@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Architecture\TestPlacement;
 use ChatomTooling\Quality\ZoneMap;
 use Symfony\Component\Process\Process;
@@ -10,6 +11,10 @@ require_once dirname(__DIR__, 2).'/scripts/quality/ZoneMap.php';
 require_once dirname(__DIR__).'/Fixtures/Architecture/TestPlacement.php';
 
 it('rejects root fallback empty package suites and unexplained composition coverage', function (): void {
+    $proofObservations = [];
+    // The detector names every root composition test file; the observation keeps one stable line per rule.
+    $stable = static fn (array $errors): array => array_values(array_unique(array_map(
+        static fn (string $error): string => preg_replace('~^tests/Integration/Composition/Packages/\S+\.php: ~', '<composition test>: ', $error), $errors)));
     $root = dirname(__DIR__, 2);
     $map = ZoneMap::load($root);
     $reasons = json_decode((string) file_get_contents($root.'/tests/Fixtures/Architecture/root-test-reasons.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -18,19 +23,21 @@ it('rejects root fallback empty package suites and unexplained composition cover
     $blank = $reasons;
     $blank['composition-packages'] = '  ';
 
-    foreach ([$missing, $blank] as $invalid) {
+    foreach (['missing-reason' => $missing, 'blank-reason' => $blank] as $name => $invalid) {
         $errors = TestPlacement::errors($root, $map, $invalid);
+        ConformanceProofControl::observeFindings($stable($errors), $proofObservations, $name);
         expect($errors)->not->toBeEmpty()
             ->and(implode("\n", $errors))->toContain('tests/Integration/Composition/Packages/', 'missing root composition reason');
     }
     foreach (['../../tests', '../core/tests'] as $path) {
-        $errors = TestPlacement::errors($root, $map, $reasons, [
+        $errors = ConformanceProofControl::observeFindings(TestPlacement::errors($root, $map, $reasons, [
             'forum' => '<phpunit><testsuites><testsuite name="invalid"><directory>'.$path.'</directory></testsuite></testsuites></phpunit>',
-        ]);
+        ]), $proofObservations, 'suite-escape '.$path);
         expect($errors)->toContain('forum: suite escapes own tests: '.$path, 'forum: empty own suite');
     }
-    expect(TestPlacement::errors($root, $map, $reasons, ['forum' => '<phpunit><testsuites/></phpunit>']))
+    expect(ConformanceProofControl::observeFindings(TestPlacement::errors($root, $map, $reasons, ['forum' => '<phpunit><testsuites/></phpunit>']), $proofObservations, 'empty-suite'))
         ->toContain('forum: empty own suite');
+    ConformanceProofControl::verifyFindings('tests/Arch/SplitMapTest.php::rejects root fallback empty package suites and unexplained composition coverage', 'test-placement/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('maps every Composer package including testkit to its read-only split repository', function (): void {

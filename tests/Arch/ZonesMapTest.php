@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Architecture\TestPlacement;
 use ChatomTooling\Quality\ZoneMap;
 use Symfony\Component\Process\Process;
@@ -17,10 +18,12 @@ require_once dirname(__DIR__, 2).'/scripts/quality/ZoneMap.php';
 require_once dirname(__DIR__).'/Fixtures/Architecture/TestPlacement.php';
 
 it('keeps package behavior in own suites and explains every retained root zone', function (): void {
+    $proofObservations = [];
     $root = dirname(__DIR__, 2);
     $reasons = json_decode((string) file_get_contents($root.'/tests/Fixtures/Architecture/root-test-reasons.json'), true, flags: JSON_THROW_ON_ERROR);
 
-    expect(TestPlacement::errors($root, ZoneMap::load($root), $reasons))->toBe([]);
+    expect(ConformanceProofControl::observeFindings(TestPlacement::errors($root, ZoneMap::load($root), $reasons), $proofObservations, 'attempt-1'))->toBe([]);
+    ConformanceProofControl::verifyFindings('tests/Arch/ZonesMapTest.php::keeps package behavior in own suites and explains every retained root zone', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 /** @return list<string> */

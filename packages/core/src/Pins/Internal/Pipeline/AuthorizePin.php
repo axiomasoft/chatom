@@ -13,7 +13,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Internal\Reads\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;

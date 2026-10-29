@@ -11,6 +11,7 @@ use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Illuminate\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
@@ -73,13 +74,21 @@ it('registers without compiling definitions, opening a database, or loading rout
     $app = assemblyBareApplication();
     $provider = new ChatomServiceProvider($app);
 
-    expect(assemblyRegisterTouchesRuntime($provider, $app))->toBeFalse()
+    $touches = assemblyRegisterTouchesRuntime($provider, $app);
+
+    expect($touches)->toBeFalse()
         ->and($app->bound(RuntimeDefinitions::class))->toBeTrue()
         ->and($app->resolved('router'))->toBeFalse()
         ->and($app->resolved('db'))->toBeFalse();
+    ConformanceProofControl::verify('tests/Integration/Composition/ProviderLifecycleContractTest.php::registers without compiling definitions, opening a database, or loading routes', 'provider-lifecycle-register/v1', [
+        'touches_runtime' => $touches, 'definitions_bound' => $app->bound(RuntimeDefinitions::class),
+        'definitions_resolved' => $app->resolved(RuntimeDefinitions::class), 'router_resolved' => $app->resolved('router'), 'db_resolved' => $app->resolved('db'),
+        'outcome' => $touches ? 'rejected' : 'accepted', 'diagnostic' => '',
+    ]);
 });
 
 it('detects a register method that compiles definitions', function (): void {
+    $proofObservations = [];
     $app = assemblyBareApplication();
     $app->singleton(RuntimeDefinitions::class, static fn (): RuntimeDefinitions => throw new LogicException('definitions compiled'));
     $provider = new class($app) extends ServiceProvider
@@ -90,7 +99,8 @@ it('detects a register method that compiles definitions', function (): void {
         }
     };
 
-    expect(fn () => assemblyRegisterTouchesRuntime($provider, $app))->toThrow(LogicException::class, 'definitions compiled');
+    expect(ConformanceProofControl::observeException(fn () => assemblyRegisterTouchesRuntime($provider, $app), $proofObservations, 'attempt-1'))->toThrow(LogicException::class, 'definitions compiled');
+    ConformanceProofControl::verifyExceptions('tests/Integration/Composition/ProviderLifecycleContractTest.php::detects a register method that compiles definitions', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('resets scoped chat manager, facade and sender authorization', function (): void {
@@ -117,13 +127,25 @@ it('keeps one node registry for a definitions snapshot and replaces it when that
     $definitions = app(RuntimeDefinitions::class);
     $registry = app(NodeRegistry::class);
 
+    $stableRegistry = app(NodeRegistry::class);
+    $stableDefinitions = app(RuntimeDefinitions::class);
+
     expect(app(NodeRegistry::class))->toBe($registry)
         ->and(app(RuntimeDefinitions::class))->toBe($definitions);
 
     app()->forgetInstance(RuntimeDefinitions::class);
 
+    $replacedDefinitions = app(RuntimeDefinitions::class);
+    $replacedRegistry = app(NodeRegistry::class);
+
     expect(app(RuntimeDefinitions::class))->not->toBe($definitions)
         ->and(app(NodeRegistry::class))->not->toBe($registry);
+    ConformanceProofControl::verify('tests/Integration/Composition/ProviderLifecycleContractTest.php::keeps one node registry for a definitions snapshot and replaces it when that snapshot is forgotten', 'provider-lifecycle-node-registry/v1', [
+        'registry_reused' => $stableRegistry === $registry, 'definitions_reused' => $stableDefinitions === $definitions,
+        'definitions_replaced' => $replacedDefinitions !== $definitions, 'registry_replaced' => $replacedRegistry !== $registry,
+        'registry_follows_definitions' => $replacedRegistry === app(NodeRegistry::class) && $replacedDefinitions === app(RuntimeDefinitions::class),
+        'outcome' => $stableRegistry === $registry && $replacedRegistry !== $registry ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('keeps cold and warm hosts and provider order on the same registered surface', function (): void {

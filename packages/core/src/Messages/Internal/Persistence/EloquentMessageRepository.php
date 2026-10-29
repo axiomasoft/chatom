@@ -13,7 +13,7 @@ use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Enums\PositionSource;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Internal\Reads\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;

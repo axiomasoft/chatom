@@ -32,6 +32,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\SchemaFixtures;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Spaces\Bound\AlphaChannel;
 use Chatom\Tests\Fixtures\Spaces\Bound\AlphaMember;
 use Chatom\Tests\Fixtures\Spaces\Bound\AlphaMessage;
@@ -224,6 +225,11 @@ it('retains event provenance and stages nonoperation audit without fabricating a
         ->and(ledgerTable()->where('source_kind', 'audit')->value('source_event_id'))->toBeNull()
         ->and(ledgerTable()->whereNull('progress')->count())->toBe(2)
         ->and(app(SpaceTransactions::class)->connection($space)->table('chatom_outbox')->count())->toBe(1);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DeliveryLedgerContractTest.php::retains event provenance and stages nonoperation audit without fabricating an event', 'outbox-delivery-ledger/v1', ['distinct_delivery_ids' => $event->value !== $audit->value,
+        'event_source_event_id' => ledgerTable()->where('source_kind', 'event')->value('source_event_id'),
+        'audit_source_event_id' => ledgerTable()->where('source_kind', 'audit')->value('source_event_id'),
+        'rows_without_progress' => ledgerTable()->whereNull('progress')->count(), 'outbox_events' => app(SpaceTransactions::class)->connection($space)->table('chatom_outbox')->count(),
+        'outcome' => ledgerTable()->where('source_kind', 'audit')->value('source_event_id') === null ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('deduplicates equal canonical content and rejects changed payload scope or version under the same identity', function (): void {
@@ -244,22 +250,28 @@ it('deduplicates equal canonical content and rejects changed payload scope or ve
 it('rolls back an event and partial fanout then reports true only with all durable rows', function (): void {
     $space = app(SpaceRegistry::class)->get('default');
     $transactions = app(SpaceTransactions::class);
+    $proofObservations = [];
     LedgerConsumer::$fail = true;
-    expect(fn () => $transactions->run($space->spaceId(), fn () => app(OutboxWriter::class)->stage($space, 'test.accepted', 'fanout', [])))
+    expect(ConformanceProofControl::observeException(fn () => $transactions->run($space->spaceId(), fn () => app(OutboxWriter::class)->stage($space, 'test.accepted', 'fanout', [])), $proofObservations, 'partial_fanout'))
         ->toThrow(RuntimeException::class, 'fanout fault');
+    $rolledBack = ['deliveries' => ledgerTable()->count(), 'event_exists' => $transactions->connection($space->spaceId())->table($space->table('outbox'))->where('event_id', 'fanout')->exists()];
     expect(ledgerTable()->count())->toBe(0)
         ->and($transactions->connection($space->spaceId())->table($space->table('outbox'))->where('event_id', 'fanout')->exists())->toBeFalse();
     LedgerConsumer::$fail = false;
     $result = $transactions->run($space->spaceId(), fn () => app(OutboxWriter::class)->stage($space, 'test.accepted', 'fanout', []));
+    $committed = ['status' => $result->status, 'has_test_delivery_consumer' => in_array('test.delivery', $result->consumers, true), 'deliveries' => ledgerTable()->count()];
     expect($result->status)->toBe('fanned')->and($result->consumers)->toContain('test.delivery')
         ->and(ledgerTable()->count())->toBe(3);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows', 'outbox-delivery-ledger/v1', ['partial_fanout' => $proofObservations['partial_fanout'], 'rolled_back' => $rolledBack, 'committed' => $committed,
+        'outcome' => $committed['deliveries'] === 3 && $rolledBack['deliveries'] === 0 ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('requires the exact space connection transaction and preserves key strategies', function (string $strategy): void {
+    $proofObservations = [];
     $alpha = ledgerIsolatedSpace($strategy);
     $writer = app(DeliveryWriter::class);
     // RefreshDatabase has a default connection transaction, but alpha has none.
-    expect(fn () => $writer->stage($alpha->spaceId(), DeliverySource::audit('same-connection'), 'test.delivery.send', 'endpoint', ledgerPayload()))
+    expect(ConformanceProofControl::observeException(fn () => $writer->stage($alpha->spaceId(), DeliverySource::audit('same-connection'), 'test.delivery.send', 'endpoint', ledgerPayload()), $proofObservations, 'attempt-1'))
         ->toThrow(LogicException::class, 'DELIVERY_TRANSACTION_REQUIRED');
     $id = app(SpaceTransactions::class)->run($alpha->spaceId(), fn () => $writer->stage($alpha->spaceId(), DeliverySource::audit('same-connection'), 'test.delivery.send', 'endpoint', ledgerPayload()));
     expect(ledgerTable($alpha->spaceId())->where('delivery_id', $id->value)->value('originating_space'))->toBe('alpha')
@@ -270,6 +282,7 @@ it('requires the exact space connection transaction and preserves key strategies
         'ulid' => strlen((string) $key) === 26,
         'uuid7' => strlen((string) $key) === 36,
     })->toBeTrue();
+    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/DeliveryLedgerContractTest.php::requires the exact space connection transaction and preserves key strategies', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with(['bigint', 'uuid7', 'ulid']);
 
 it('retains alias originating space in shared storage and refuses silent owner substitution', function (): void {

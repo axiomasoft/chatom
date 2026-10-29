@@ -11,7 +11,7 @@ use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Internal\Reads\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;

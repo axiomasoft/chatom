@@ -19,6 +19,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Composition\PortRows;
 use Chatom\Tests\Fixtures\Documents\ActionOwner;
 use Chatom\Tests\Fixtures\Operations\HandleOperation;
@@ -113,6 +114,7 @@ it('replays the committed receipt through current read-only projection without a
 });
 
 it('rejects missing authorization wrong phase and stale frames before any owner SQL', function (string $case): void {
+    $proofObservations = [];
     $input = ownedActionInput('a');
     $before = ActionOwner::$reads;
     $overrides = match ($case) {
@@ -124,8 +126,9 @@ it('rejects missing authorization wrong phase and stale frames before any owner 
             DB::rollBack();
         }],
     };
-    expect(fn () => runOwnedAction($input, $overrides))->toThrow(LogicException::class);
+    expect(ConformanceProofControl::observeException(fn () => runOwnedAction($input, $overrides), $proofObservations, 'attempt-1'))->toThrow(LogicException::class);
     expect(ActionOwner::$reads)->toBe($before)->and(ActionOwner::$mutations)->toBe(0);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Documents/NodeActionContextContractTest.php::rejects missing authorization wrong phase and stale frames before any owner SQL', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with(['authorization', 'phase', 'stale']);
 
 it('rolls owner state and message operation back together when Project fails', function (): void {
@@ -135,6 +138,7 @@ it('rolls owner state and message operation back together when Project fails', f
 });
 
 it('rejects wrong server actor space key and compiled owner before delegation', function (string $case): void {
+    $proofObservations = [];
     $input = ownedActionInput('a');
     $overrides = [];
 
@@ -150,6 +154,18 @@ it('rejects wrong server actor space key and compiled owner before delegation', 
             app()->instance(NodeRegistry::class, app(NodeRegistry::class)->with(NodeDefinition::make('probe.action')->stateStore(ActionOwner::class, 'other-owner.schema')->interactive(ActionOwner::class)));
         };
     }
-    expect(fn () => runOwnedAction($input, $overrides))->toThrow(in_array($case, ['space', 'key'], true) ? ExtensionInstanceNotFoundException::class : LogicException::class);
+    expect(ConformanceProofControl::observeException(fn () => runOwnedAction($input, $overrides), $proofObservations, 'attempt-1'))->toThrow(in_array($case, ['space', 'key'], true) ? ExtensionInstanceNotFoundException::class : LogicException::class);
     expect(ActionOwner::$reads)->toBe(0)->and(ActionOwner::$mutations)->toBe(0);
+    $exception = $proofObservations['attempt-1'];
+    $missing = [];
+
+    if ($case === 'key') {
+        preg_match('/^Message \\[([^\\]]+)\\] (carries no extension instance) \\[([^\\]]+)\\]\\.$/', $exception['message'], $missing);
+    }
+    $diagnostic = $missing[2] ?? $exception['message'];
+    ConformanceProofControl::verify('tests/Integration/Documents/NodeActionContextContractTest.php::rejects wrong server actor space key and compiled owner before delegation', 'node-action-authority/v1', [
+        'exception_class' => $exception['class'], 'message_matches' => $case === 'key' ? ($missing[1] ?? null) === (string) $input->messageId : null,
+        'instance_matches' => $case === 'key' ? ($missing[3] ?? null) === (string) $input->instanceId : null,
+        'outcome' => $exception === null ? 'accepted' : 'rejected', 'diagnostic' => $diagnostic,
+    ], $this->dataName());
 })->with(['actor', 'space', 'key', 'owner']);

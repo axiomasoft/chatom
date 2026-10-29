@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Schema\ChildStep;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Chatom\Tests\Fixtures\Schema\StateStep;
@@ -36,8 +37,10 @@ it('orders default baseline files before the forum companion steps', function ()
 });
 
 it('rejects an early or timestamp-colliding dependent step before migrations can be emitted', function (string $step): void {
+    $proofObservations = [];
     $core = new FixtureComponent('core', ['space_state'], ['2026_10_01_000002_create_space_state' => StateStep::class]);
     $child = new FixtureComponent('notes', ['notes'], [$step => ChildStep::class], ['core']);
-    expect(fn () => (new SchemaCompiler)->compile([$core, $child], [], []))
+    expect(ConformanceProofControl::observeException(fn () => (new SchemaCompiler)->compile([$core, $child], [], []), $proofObservations, 'attempt-1'))
         ->toThrow(InvalidSchemaException::class, 'dependency [core]');
+    ConformanceProofControl::verifyExceptions('tests/Integration/Schema/FreshMigrationOrderTest.php::rejects an early or timestamp-colliding dependent step before migrations can be emitted', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with(['2026_10_01_000001_create_notes', '2026_10_01_000002_create_notes']);

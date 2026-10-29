@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated;
-use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Operations\Contracts\Stage;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRelay;
@@ -13,6 +13,7 @@ use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Api\PushFixture as F;
 use Chatom\Tests\Fixtures\Budgets\DeliveryBudget;
 
@@ -30,19 +31,31 @@ function requiredEffectRegistry(): array
 }
 
 it('bounds required send work by destinations for N=1 100 10000 with paired observations', function (): void {
+    $proofObservations = [];
     $transport = new class implements BroadcastDriver
     {
         public int $calls = 0;
 
-        public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void { $this->calls++; }
+        public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
+        {
+            $this->calls++;
+        }
 
-        public function toUser(ActorRef $actor, string $event, array $payload): void { $this->calls++; }
+        public function toUser(ActorRef $actor, string $event, array $payload): void
+        {
+            $this->calls++;
+        }
 
-        public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void { $this->calls++; }
+        public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void
+        {
+            $this->calls++;
+        }
     };
     DriverTesting::register(app(), 'broadcast', 'budget', static fn () => $transport);
     // Lose only the best-effort accelerator, as in DurableBroadcastTest; the committed obligation is unchanged.
-    app()->bind(PublishMessageCreated::class, static function (): Stage { throw new RuntimeException('lost wakeup'); });
+    app()->bind(PublishMessageCreated::class, static function (): Stage {
+        throw new RuntimeException('lost wakeup');
+    });
     $observations = $counts = [];
     $registry = requiredEffectRegistry();
     foreach ($registry['push']['send']['roster_sizes'] as $n) {
@@ -51,7 +64,11 @@ it('bounds required send work by destinations for N=1 100 10000 with paired obse
             ChatomConfig::override(['chatom.drivers.push' => $mode === 'enabled' ? 'probe' : 'null', 'chatom.drivers.broadcast' => $mode === 'enabled' ? 'budget' : 'null']);
             $presenceReads = 0;
             $presence = Mockery::mock(PresenceStore::class);
-            $presence->shouldReceive('exists')->andReturnUsing(static function () use (&$presenceReads): bool { $presenceReads++; return false; });
+            $presence->shouldReceive('exists')->andReturnUsing(static function () use (&$presenceReads): bool {
+                $presenceReads++;
+
+                return false;
+            });
             app()->instance(PresenceStore::class, $presence);
             $channel = F::channel($n);
             F::db()->enableQueryLog();
@@ -74,6 +91,7 @@ it('bounds required send work by destinations for N=1 100 10000 with paired obse
                     expect($measurement['sql'], $family.' disabled delivery SQL')->toBe($registry['families'][$family]['disabled_delivery_sql']);
                 }
             }
+
             if ($mode === 'disabled') {
                 expect($delivery)->toBe([]);
             } else {
@@ -89,7 +107,7 @@ it('bounds required send work by destinations for N=1 100 10000 with paired obse
                 $sample = ['families' => $families, 'destinations' => 1, 'broadcast_rows' => $broadcast, 'broadcast_commands' => $broadcastWrites,
                     'push' => ['parent_intent_writes' => $pushWrites, 'transaction_roster_reads' => count($roster) - count($pair['disabled']['roster_sql']), 'transaction_presence_reads' => $presenceReads], 'worker_children' => $children, 'synchronous_recipient_calls' => count(F::$sent) + count(F::$bulk) + $transport->calls];
                 // The raw roster page can include the sender, who is excluded from push children.
-                expect(DeliveryBudget::violations($sample, $registry))->toBe([])->and($children)->toBeGreaterThan(0)->toBeLessThanOrEqual(min(100, $n));
+                expect(ConformanceProofControl::observeFindings(DeliveryBudget::violations($sample, $registry), $proofObservations, 'attempt-1'))->toBe([])->and($children)->toBeGreaterThan(0)->toBeLessThanOrEqual(min(100, $n));
             }
             app(DeliveryLeases::class)->rows(F::space())->delete();
         }
@@ -98,10 +116,12 @@ it('bounds required send work by destinations for N=1 100 10000 with paired obse
     }
     expect(array_unique(array_map('json_encode', $counts)))->toHaveCount(1);
     $directory = dirname(__DIR__, 3).'/var/quality/p5-3';
+
     if (! is_dir($directory)) {
         mkdir($directory, 0755, true);
     }
     file_put_contents($directory.'/required-effects-'.F::db()->getDriverName().'.json', json_encode($observations, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n");
+    ConformanceProofControl::verifyFindings('tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::bounds required send work by destinations for N=1 100 10000 with paired observations', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('detects actual extra disabled ledger SQL during send including Webhooks', function (string $family): void {
@@ -109,10 +129,12 @@ it('detects actual extra disabled ledger SQL during send including Webhooks', fu
     $channel = F::channel();
     app()->bind(PublishMessageCreated::class, static function () use ($family): Stage {
         $query = F::db()->table($family === 'webhooks' ? 'chatom_webhook_deliveries' : 'chatom_outbox_deliveries');
+
         if (! in_array($family, ['baseline_send', 'webhooks'], true)) {
             $query->where('consumer_key', 'core.'.$family);
         }
         $query->count();
+
         throw new RuntimeException('lost wakeup with injected disabled SQL');
     });
     F::db()->enableQueryLog();
@@ -127,28 +149,30 @@ it('detects actual extra disabled ledger SQL during send including Webhooks', fu
 })->with(array_keys(requiredEffectRegistry()['families']));
 
 it('detects disabled SQL member fanout synchronous work and oversized pages', function (): void {
+    $proofObservations = [];
     $registry = requiredEffectRegistry();
     $sample = ['families' => [], 'destinations' => 1, 'broadcast_rows' => 1, 'broadcast_commands' => 1, 'push' => ['parent_intent_writes' => 1, 'transaction_roster_reads' => 0, 'transaction_presence_reads' => 0], 'worker_children' => 100, 'synchronous_recipient_calls' => 0];
     foreach (array_keys($registry['families']) as $family) {
         $sample['families'][$family] = ['enabled' => false, 'sql' => 0];
         $bad = $sample;
         $bad['families'][$family]['sql'] = 1;
-        expect(DeliveryBudget::violations($bad, $registry))->toContain($family.': disabled destination SQL');
+        expect(ConformanceProofControl::observeFindings(DeliveryBudget::violations($bad, $registry), $proofObservations, 'disabled-sql:'.$family))->toContain($family.': disabled destination SQL');
     }
-    expect(DeliveryBudget::violations($sample, $registry))->toBe([]);
+    expect(ConformanceProofControl::observeFindings(DeliveryBudget::violations($sample, $registry), $proofObservations, 'clean-sample'))->toBe([]);
     $missing = $sample;
     $missing['families'] = [];
     foreach (array_keys($registry['families']) as $family) {
-        expect(DeliveryBudget::violations($missing, $registry))->toContain($family.': missing measurement');
+        expect(ConformanceProofControl::observeFindings(DeliveryBudget::violations($missing, $registry), $proofObservations, 'missing:'.$family))->toContain($family.': missing measurement');
     }
     foreach (['broadcast_rows' => 10000, 'broadcast_commands' => 2, 'worker_children' => 101, 'synchronous_recipient_calls' => 1] as $axis => $value) {
         $bad = $sample;
         $bad[$axis] = $value;
-        expect(DeliveryBudget::violations($bad, $registry))->not->toBeEmpty();
+        expect(ConformanceProofControl::observeFindings(DeliveryBudget::violations($bad, $registry), $proofObservations, 'axis:'.$axis))->not->toBeEmpty();
     }
     foreach (['parent_intent_writes' => 2, 'transaction_roster_reads' => 1, 'transaction_presence_reads' => 1] as $axis => $value) {
         $bad = $sample;
         $bad['push'][$axis] = $value;
-        expect(DeliveryBudget::violations($bad, $registry))->toContain('push: '.$axis);
+        expect(ConformanceProofControl::observeFindings(DeliveryBudget::violations($bad, $registry), $proofObservations, 'push:'.$axis))->toContain('push: '.$axis);
     }
+    ConformanceProofControl::verifyFindings('tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::detects disabled SQL member fanout synchronous work and oversized pages', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });

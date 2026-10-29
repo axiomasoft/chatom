@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\ReadBoundary;
 use Chatom\Tests\Arch\Support\WriteOwnership;
@@ -338,7 +339,9 @@ it('refuses to reclassify a known firstparty target as host compatibility', func
 });
 
 it('passes strict qualification with empty read debt and shares the guarded registry with the write gate', function (): void {
+    $proofObservations = [];
     expect(ReadBoundary::registries()['seams'])->toBe([])
-        ->and(ReadBoundary::strictViolations(readBoundaryLive()))->toBe([])
+        ->and(ConformanceProofControl::observeFindings(ReadBoundary::strictViolations(readBoundaryLive()), $proofObservations, 'attempt-1'))->toBe([])
         ->and(ReadBoundary::registries()['legacy'])->toBe(WriteOwnership::registries()['legacy']);
+    ConformanceProofControl::verifyFindings('tests/Arch/ReadBoundaryTest.php::passes strict qualification with empty read debt and shares the guarded registry with the write gate', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });

@@ -17,3 +17,13 @@ RUN apt-get update \
 RUN docker-php-ext-install -j2 pcntl
 # The ownership guards of the PHP arch suite run scripts/js-ownership.mjs (dependency-free), as in the CI test jobs.
 COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+
+# Full qualification also executes npm publication controls and real media probes.
+COPY --from=node:24-bookworm-slim /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg locales \
+    && sed -i 's/^# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
+    && locale-gen en_US.UTF-8 \
+    && apt-get clean

@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Symfony\Component\Process\Process;
+use Symfony\Component\Yaml\Yaml;
 
 it('preserves the declared platform requirements and their CI coverage', function (): void {
     $root = dirname(__DIR__, 2);
@@ -57,7 +59,7 @@ function supportMatrixConsumerGaps(array $rows, array $ciRows): array
 /** @return list<string> */
 function supportMatrixCiRows(string $root): array
 {
-    $workflow = Symfony\Component\Yaml\Yaml::parseFile($root.'/.github/workflows/ci.yml');
+    $workflow = Yaml::parseFile($root.'/.github/workflows/ci.yml');
     $covered = [];
 
     foreach (['consumer-install', 'consumer-install-postgres'] as $job) {
@@ -98,4 +100,5 @@ it('rejects a consumer row with neither CI coverage nor an omission rationale', 
     ], ['cell-php84-l13-sqlite-core']);
 
     expect($gaps)->toBe(['cell-uncovered']);
+    ConformanceProofControl::verifyFindings('tests/Arch/SupportMatrixTest.php::rejects a consumer row with neither CI coverage nor an omission rationale', 'support-consumer-gap/v1', ['gaps' => $gaps]);
 });

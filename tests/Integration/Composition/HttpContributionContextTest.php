@@ -25,6 +25,7 @@ use Chatom\Spaces\Exceptions\TenantContextMismatchException;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Tenancy\SwitchableTenantContext;
 use Illuminate\Database\SQLiteConnection;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -214,6 +215,13 @@ it('keeps Forum owner operations available when only its HTTP group is disabled'
         new CreateTopicCommand('Headless operation', $actor, body: 'still available'));
     $this->assertDatabaseHas('chatom_forum_channels', ['name' => 'Headless operation']);
     $this->assertDatabaseCount('chatom_forum_topics', 1);
+    ConformanceProofControl::verify('tests/Integration/Composition/HttpContributionContextTest.php::keeps Forum owner operations available when only its HTTP group is disabled', 'http-forum-owner-operations/v1', [
+        'forum_http_route_registered' => $router->getRoutes()->getByName('chatom.forum.topics.store') !== null,
+        'core_http_route_registered' => $router->getRoutes()->getByName('chatom.messages.store') !== null,
+        'forum_channel_names' => DB::table('chatom_forum_channels')->pluck('name')->all(),
+        'forum_topic_count' => DB::table('chatom_forum_topics')->count(),
+        'outcome' => DB::table('chatom_forum_topics')->count() === 1 && $router->getRoutes()->getByName('chatom.forum.topics.store') === null ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('reads the same subject and actor IDs only from the initialized host tenant database', function (): void {
@@ -247,10 +255,17 @@ it('reads the same subject and actor IDs only from the initialized host tenant d
         }
         HttpRequiredTenant::$databases[$tenant] = $pdo;
     }
+    $requests = [];
     foreach (['tenant-a', 'tenant-b', 'tenant-a'] as $tenant) {
-        $this->getJson(route('chatom.channels.show', ['channel' => $channel->id->value]), ['X-Host-Tenant' => $tenant, 'X-Chatom-Actor' => $actor])
+        $member = $this->getJson(route('chatom.channels.show', ['channel' => $channel->id->value]), ['X-Host-Tenant' => $tenant, 'X-Chatom-Actor' => $actor])
             ->assertOk()->assertJsonPath('data.name', $tenant);
-        $this->getJson(route('chatom.channels.show', ['channel' => $channel->id->value]), ['X-Host-Tenant' => $tenant, 'X-Chatom-Actor' => '00000000-0000-7000-8000-000000000002'])->assertNotFound();
+        $outsider = $this->getJson(route('chatom.channels.show', ['channel' => $channel->id->value]), ['X-Host-Tenant' => $tenant, 'X-Chatom-Actor' => '00000000-0000-7000-8000-000000000002'])->assertNotFound();
         expect(app(TenantContext::class)->current())->toBeNull();
+        $requests[] = ['tenant' => $tenant, 'member_status' => $member->getStatusCode(), 'channel_name' => $member->json('data.name'),
+            'outsider_status' => $outsider->getStatusCode(), 'tenant_after' => app(TenantContext::class)->current()?->value];
     }
+    ConformanceProofControl::verify('tests/Integration/Composition/HttpContributionContextTest.php::reads the same subject and actor IDs only from the initialized host tenant database', 'http-tenant-database/v1', [
+        'requests' => $requests, 'tenant_databases' => array_keys(HttpRequiredTenant::$databases),
+        'outcome' => array_unique(array_column($requests, 'member_status')) === [200] ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });

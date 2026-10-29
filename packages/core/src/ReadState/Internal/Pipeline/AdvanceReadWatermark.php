@@ -9,7 +9,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Internal\Reads\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;

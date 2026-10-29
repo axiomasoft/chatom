@@ -20,6 +20,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\SchemaFixtures;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Outbox\RelayFixture as F;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Carbon;
@@ -178,8 +179,12 @@ it('recovers a committed lost wake and repeats an unacknowledged send with the s
     $sink[] = $third->record->idempotencyKey;
     expect($sink[0])->toBe($sink[1])->and($third->record->deliveryId)->toEqual($id)
         ->and($first->token)->not->toBe($third->token);
+    $staleSettled = $leases->settle($first, DeliveryResult::succeeded());
+    expect($staleSettled)->toBeFalse();
     expect(app(DeliveryRelay::class)->dispatch($third))->toBeTrue()
         ->and(F::row()->value('status'))->toBe('succeeded');
+    ConformanceProofControl::verify('tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::recovers a committed lost wake and repeats an unacknowledged send with the same stable key', 'delivery-leases/v1', ['same_key' => $sink[0] === $sink[1], 'same_identity' => $third->record->deliveryId->value === $id->value, 'new_token' => $first->token !== $third->token, 'stale_settled' => $staleSettled, 'status' => F::row()->value('status'), 'outcome' => $staleSettled ? 'accepted' : 'rejected', 'diagnostic' => json_encode(['stale_settled' => $staleSettled], JSON_THROW_ON_ERROR)]);
+
 });
 
 it('fences every stale lease transition including retry dead cancel continuation renewal and success', function (): void {
@@ -191,13 +196,19 @@ it('fences every stale lease transition including retry dead cancel continuation
     $new = $leases->claim(F::space())[0];
     $before = (array) F::row()->first();
     $clock = DeliveryClock::read(app(SpaceTransactions::class)->connection(F::space()));
+    $settled = [];
     foreach ([DeliveryResult::succeeded(), DeliveryResult::retry($clock, 'RETRY'), DeliveryResult::permanentFailure('DEAD'),
         DeliveryResult::cancelled('CANCEL'), DeliveryResult::continued($clock)] as $result) {
-        expect($leases->settle($old, $result))->toBeFalse();
+        $settled[] = $leases->settle($old, $result);
+        expect($settled[array_key_last($settled)])->toBeFalse();
     }
-    expect($leases->renew($old, 60))->toBeFalse()
+    $renewed = $leases->renew($old, 60);
+    $unchanged = (array) F::row()->first() === $before;
+    expect($renewed)->toBeFalse()
         ->and((array) F::row()->first())->toBe($before)
         ->and($leases->settle($new, DeliveryResult::succeeded()))->toBeTrue();
+    ConformanceProofControl::verify('tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::fences every stale lease transition including retry dead cancel continuation renewal and success', 'delivery-leases/v1', ['stale_settled' => $settled, 'stale_renewed' => $renewed, 'unchanged' => $unchanged, 'current_status' => F::row()->value('status'), 'outcome' => ! in_array(true, $settled, true) && ! $renewed ? 'rejected' : 'accepted', 'diagnostic' => json_encode(['stale_settled' => $settled, 'stale_renewed' => $renewed], JSON_THROW_ON_ERROR)]);
+
 });
 
 it('bounds poison retries by DB clock and redrives the same immutable identity with an audit', function (): void {
@@ -215,6 +226,7 @@ it('bounds poison retries by DB clock and redrives the same immutable identity w
             F::due();
         }
     }
+    $poison = (array) F::row()->first(['status', 'last_error_code', 'last_error_summary', 'attempts']);
     expect(F::row()->value('status'))->toBe('dead')->and(F::row()->value('last_error_summary'))->toBeNull();
     expect(app(DeliveryOperator::class)->redrive(F::space(), $id, 1, ActorRef::of('operator', 'ops'), 'FIXED'))->toBeTrue();
     expect((array) F::row()->first(array_keys($immutable)))->toBe($immutable)->and(F::row()->value('attempts'))->toBe(0);
@@ -223,6 +235,8 @@ it('bounds poison retries by DB clock and redrives the same immutable identity w
     F::$handler = null;
     app(DeliveryRelay::class)->processSpace(F::space(), 1);
     expect(F::row()->value('status'))->toBe('succeeded')->and(F::$sent[0]->idempotencyKey)->toBe('chatom.delivery:'.$id->value);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php::bounds poison retries by DB clock and redrives the same immutable identity with an audit', 'delivery-leases/v1', ['poison' => $poison, 'immutable' => (array) F::row()->first(array_keys($immutable)) === $immutable, 'audit_matches' => json_decode($audit->payload, true)['delivery_id'] === $id->value, 'stable_key' => F::$sent[0]->idempotencyKey === 'chatom.delivery:'.$id->value, 'status' => F::row()->value('status'), 'outcome' => $poison['status'] === 'dead' ? 'rejected' : 'accepted', 'diagnostic' => $poison['last_error_code'] ?? $poison['status']]);
+
 });
 
 it('uses database time despite a skewed application clock and refuses redrive outside its horizon', function (): void {

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -21,4 +22,9 @@ it('finds the installed component of an enabled module and runs none of its step
         ->and(Schema::hasTable('chatom_attachments'))->toBeTrue()
         ->and($states['2026_10_01_000101_chatom_default_attachments_create_attachments'])->toBe('applied')
         ->and(array_unique(array_values($states)))->toBe(['applied']);
+    ConformanceProofControl::verify('tests/Integration/Schema/ReenabledComponentTest.php::finds the installed component of an enabled module and runs none of its steps twice', 'schema-reenabled-component/v1', [
+        'journal_unchanged' => DB::table('migrations')->pluck('migration')->all() === $before, 'attachments_table' => Schema::hasTable('chatom_attachments'),
+        'attachments_state' => $states['2026_10_01_000101_chatom_default_attachments_create_attachments'], 'distinct_states' => array_values(array_unique(array_values($states))),
+        'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });

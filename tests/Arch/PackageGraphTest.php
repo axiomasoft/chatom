@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
 use Chatom\Testkit\Internal\Services\CounterExtension;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\OwnershipGuards;
 use Chatom\Tests\Arch\Support\PackageGraph;
@@ -48,13 +49,17 @@ test('package graph covers every catalogue owner with no violations or allowance
     expect(array_keys($graph->edges()))->toBe(OwnersCatalogue::repository()->owners())
         ->and(conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, packageGraphAllowlist()))->toBe([])
         ->and($graph->violations(packageGraphAllowlist()))->toBe([]);
+    ConformanceProofControl::verify('tests/Arch/PackageGraphTest.php::package graph covers every catalogue owner with no violations or allowances', 'package-graph/v1', ['owners' => array_keys($graph->edges()), 'edges' => $graph->edges(), 'ratchet' => conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, packageGraphAllowlist()), 'findings' => $graph->violations(packageGraphAllowlist()), 'outcome' => $graph->violations(packageGraphAllowlist()) === [] ? 'accepted' : 'rejected', 'diagnostic' => '']);
+
 });
 
 test('Forum runtime consumes owner ports without a sibling package dependency', function (): void {
+    $proofObservations = [];
     $graph = packageGraph();
 
     expect($graph->edges()['forum'])->toBe(['core'])
-        ->and($graph->violations(packageGraphAllowlist()))->toBe([]);
+        ->and(ConformanceProofControl::observeFindings($graph->violations(packageGraphAllowlist()), $proofObservations, 'attempt-1'))->toBe([]);
+    ConformanceProofControl::verifyFindings('tests/Arch/PackageGraphTest.php::Forum runtime consumes owner ports without a sibling package dependency', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('all firstparty features consume classified owner ports with no migration debt', function (): void {
@@ -69,14 +74,18 @@ test('all firstparty features consume classified owner ports with no migration d
     expect(FirstPartyOwners::ids())->toEqualCanonicalizing(array_values(array_unique($owners)));
     expect(FirstPartyOwners::contains('', CounterExtension::class))->toBeTrue()
         ->and(FirstPartyOwners::contains('', Model::class))->toBeFalse();
+    ConformanceProofControl::verify('tests/Arch/PackageGraphTest.php::all firstparty features consume classified owner ports with no migration debt', 'owner-ports/v1', ['graph' => packageGraph()->violations(packageGraphAllowlist()), 'read' => ReadBoundary::strictViolations(ReadBoundary::report($catalogue)), 'write' => WriteOwnership::strictViolations(WriteOwnership::report($catalogue)), 'owners' => FirstPartyOwners::ids(), 'host_counter' => FirstPartyOwners::contains('', CounterExtension::class), 'foreign_model' => FirstPartyOwners::contains('', Model::class), 'outcome' => packageGraph()->violations(packageGraphAllowlist()) === [] ? 'accepted' : 'rejected', 'diagnostic' => '']);
+
 });
 
 test('package graph checks each shipped Composer autoload file for foreign Internal references', function (string $file): void {
-    $violations = packageGraph([$file => '<?php use Chatom\\Spaces\\Internal\\SpaceRegistry;'])->violations();
+    $proofObservations = [];
+    $violations = ConformanceProofControl::observeFindings(packageGraph([$file => '<?php use Chatom\\Spaces\\Internal\\SpaceRegistry;'])->violations(), $proofObservations, 'attempt-1');
 
     expect($violations)->toHaveCount(1)
         ->and($violations[0])->toStartWith('PKG-GRAPH-2 owner=testkit '.$file.':1 ')
         ->toContain('foreign Internal type Chatom\\Spaces\\Internal\\SpaceRegistry');
+    ConformanceProofControl::verifyFindings('tests/Arch/PackageGraphTest.php::package graph checks each shipped Composer autoload file for foreign Internal references', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with([
     'configuration helpers' => 'packages/testkit/fixtures/ConfigurationFixtures.php',
     'viewer helpers' => 'packages/testkit/fixtures/ViewerProjectionFixtures.php',
@@ -92,12 +101,14 @@ test('package graph fails closed for a missing declared autoload file', function
 });
 
 test('package graph checks shipped worker scripts as production sources', function (): void {
+    $proofObservations = [];
     $file = 'packages/testkit/bin/InjectedInternal.php';
-    $violations = packageGraph([$file => '<?php use Chatom\\Operations\\Internal\\Data\\ReceiptIntent;'])->violations();
+    $violations = ConformanceProofControl::observeFindings(packageGraph([$file => '<?php use Chatom\\Operations\\Internal\\Data\\ReceiptIntent;'])->violations(), $proofObservations, 'attempt-1');
 
     expect($violations)->toHaveCount(1)
         ->and($violations[0])->toStartWith('PKG-GRAPH-2 owner=testkit '.$file.':1 ')
         ->toContain('foreign Internal');
+    ConformanceProofControl::verifyFindings('tests/Arch/PackageGraphTest.php::package graph checks shipped worker scripts as production sources', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('package graph has all seven negative fixtures', function (): void {
@@ -126,6 +137,8 @@ test('package graph rejects each negative overlay with owner file line and rule'
             ->and(packageGraph($overlay)->edges(tests: true)['forum'])->toContain('attachments')
             ->and(packageGraph($overlay)->edges()['forum'])->not->toContain('attachments');
     }
+    ConformanceProofControl::verifyFindings('tests/Arch/PackageGraphTest.php::package graph rejects each negative overlay with owner file line and rule', 'package-graph-negative/v1', ['violations' => $violations], $this->dataName());
+
 })->with([
     'G1 undeclared poll to forum import' => ['G1', 'poll', 'packages/poll/src/Internal/InjectedForumImport.php', 'PKG-GRAPH-1', 'Chatom\\Forum\\Enums\\ForumProjection'],
     'G2 foreign attachments Internal' => ['G2', 'forum', 'packages/forum/src/Internal/InjectedAttachmentImport.php', 'PKG-GRAPH-2', 'foreign Internal'],
@@ -137,6 +150,7 @@ test('package graph rejects each negative overlay with owner file line and rule'
 ]);
 
 test('package graph follows require for every reference form', function (string $source): void {
+    $proofObservations = [];
     $path = 'packages/poll/src/Internal/InjectedReference.php';
     $overlay = [$path => "<?php\nnamespace Chatom\\Poll\\Internal;\n".$source];
     $violations = packageGraph($overlay)->violations(packageGraphAllowlist());
@@ -147,7 +161,8 @@ test('package graph follows require for every reference form', function (string 
         expect($violation)->toStartWith('PKG-GRAPH-1 owner=poll '.$path.':');
     }
 
-    expect(packageGraph($overlay + packageGraphRequiredForum())->violations(packageGraphAllowlist()))->toBe([]);
+    expect(ConformanceProofControl::observeFindings(packageGraph($overlay + packageGraphRequiredForum())->violations(packageGraphAllowlist()), $proofObservations, 'attempt-1'))->toBe([]);
+    ConformanceProofControl::verifyFindings('tests/Arch/PackageGraphTest.php::package graph follows require for every reference form', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with([
     'use' => ['use Chatom\\Forum\\Enums\\ForumProjection;'],
     'group use' => ['use Chatom\\Forum\\Enums\\{ForumProjection};'],
@@ -220,6 +235,7 @@ test('package graph limits schema component dependencies to core and required ow
     expect($violations)->toHaveCount(1)
         ->and($violations[0])->toStartWith("PKG-GRAPH-5 owner={$owner} {$path}:")
         ->toContain($detail);
+    ConformanceProofControl::verifyFindings('tests/Arch/PackageGraphTest.php::package graph limits schema component dependencies to core and required owners', 'package-graph-schema-negative/v1', ['findings' => $violations], $this->dataName());
 })->with([
     'core names a module component' => ['packages/core/src/Schema/Internal/InjectedComponent.php', "['forum']", 'core', 'dependsOn component forum'],
     'a require-dev owner is not required' => ['packages/forum/src/Internal/InjectedComponent.php', "['core', 'attachments']", 'forum', 'dependsOn component attachments'],
@@ -283,11 +299,13 @@ test('package graph rejects an aliased foreign Internal import in a package test
 
     expect($replacements)->toBe(1);
 
-    $violations = packageGraph([$path => $source])->violations(packageGraphAllowlist());
+    $proofObservations = [];
+    $violations = ConformanceProofControl::observeFindings(packageGraph([$path => $source])->violations(packageGraphAllowlist()), $proofObservations, 'attempt-1');
 
     expect($violations)->toHaveCount(1)
         ->and($violations[0])->toStartWith('PKG-GRAPH-2 owner=attachments '.$path.':12 ')
         ->toContain('foreign Internal type Chatom\\Testkit\\Internal\\Providers\\TestActorProvider');
+    ConformanceProofControl::verifyFindings('tests/Arch/PackageGraphTest.php::package graph rejects an aliased foreign Internal import in a package test bootstrap', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('package graph ratchet consumes a fixed number of occurrences per identity', function (): void {
@@ -320,6 +338,21 @@ test('package graph ratchet consumes a fixed number of occurrences per identity'
     }
 });
 
+test('package graph ratchet accepts the frozen baseline and shrinking occurrence identities', function (): void {
+    $entry = ['source_file' => 'packages/forum/tests/InjectedInternalImport.php', 'source_class' => '',
+        'target_fqcn' => 'Chatom\\Attachments\\Internal\\Models\\DefaultAttachment', 'kind' => 'import', 'owner' => 'forum',
+        'reason' => 'Synthetic frozen baseline control', 'removal' => 'End of control', 'occurrences' => 2];
+    $observed = [
+        'unchanged' => conformanceRatchetFindings([$entry], [$entry]),
+        'fewer_occurrences' => conformanceRatchetFindings([$entry], [array_replace($entry, ['occurrences' => 1])]),
+        'removed' => conformanceRatchetFindings([$entry], []),
+        'repository' => conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, packageGraphAllowlist()),
+    ];
+    $findings = array_merge(...array_values($observed));
+    ConformanceProofControl::verify('tests/Arch/PackageGraphTest.php::package graph ratchet accepts the frozen baseline and shrinking occurrence identities',
+        'package-ratchet/v1', [...$observed, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", array_column($findings, 0))]);
+});
+
 test('package graph ratchet compares a widened current snapshot with the frozen occurrence baseline', function (): void {
     $path = 'packages/forum/tests/InjectedInternalImport.php';
     $target = 'Chatom\\Attachments\\Internal\\Models\\DefaultAttachment';
@@ -334,4 +367,6 @@ test('package graph ratchet compares a widened current snapshot with the frozen 
         ->and(conformanceRatchetFindings([$entry], [$entry]))->toBe([])
         ->and(conformanceRatchetFindings([$entry], []))->toBe([])
         ->and(conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, [$entry])[0][0])->toBe('RATCHET_WIDENED');
+    ConformanceProofControl::verify('tests/Arch/PackageGraphTest.php::package graph ratchet compares a widened current snapshot with the frozen occurrence baseline', 'package-ratchet/v1', ['scanner' => packageGraph([$path => $source])->violations($widened), 'widened' => conformanceRatchetFindings([$entry], $widened), 'unchanged' => conformanceRatchetFindings([$entry], [$entry]), 'shrinking' => conformanceRatchetFindings([$entry], []), 'frozen' => conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, [$entry]), 'outcome' => conformanceRatchetFindings([$entry], $widened) === [] ? 'accepted' : 'rejected', 'diagnostic' => conformanceRatchetFindings([$entry], $widened)[0][0] ?? '']);
+
 });

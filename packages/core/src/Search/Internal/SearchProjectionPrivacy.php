@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Search\Internal;
 
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Messages\Internal\Reads\MessageVisibility;
 use Chatom\Messages\Internal\Reads\ReadStorage;
-use Chatom\Messages\MessageVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Forum\Internal\Settings\ForumHttpSettings;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 
 pest()->group('database-free');
 
@@ -26,8 +27,14 @@ it('validates disabled groups against all installed declarations including disab
     expect($definitions->plugins->order)->not->toContain('chatom.forum');
     $groups = array_column($definitions->plugins->routeGroups, null, 'id');
     expect($groups['chatom.forum.api']->enabled)->toBeFalse();
-    expect(fn () => app(DefinitionsLoader::class)->compileWith(['chatom.route.disabled_groups' => ['chatom.uninstalled.api']]))
+    $proofObservations = [];
+    expect(ConformanceProofControl::observeException(fn () => app(DefinitionsLoader::class)->compileWith(['chatom.route.disabled_groups' => ['chatom.uninstalled.api']]), $proofObservations, 'stale-group'))
         ->toThrow(InvalidConfigurationException::class, 'HTTP_UNKNOWN_DISABLED_GROUP chatom.uninstalled.api: remove stale');
+    ConformanceProofControl::verify('tests/Integration/Http/RouteContributionDependenciesTest.php::validates disabled groups against all installed declarations including disabled plugins', 'route-disabled-groups/v1', [
+        'forum_in_order' => in_array('chatom.forum', $definitions->plugins->order, true), 'forum_group_enabled' => $groups['chatom.forum.api']->enabled,
+        'stale_group' => $proofObservations['stale-group'],
+        'outcome' => ! in_array('chatom.forum', $definitions->plugins->order, true) && $groups['chatom.forum.api']->enabled === false ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('rejects an invalid Forum profile and nonboolean core switch', function (): void {

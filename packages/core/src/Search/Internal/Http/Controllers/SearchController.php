@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Internal\Http\Controllers;
 
-use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Http\Resources\CursorResourceCollection;
@@ -30,7 +30,7 @@ final class SearchController extends HttpController
     use ResolvesChatomHttp;
 
     public function __construct(
-        private readonly ChannelLookup $channels,
+        private readonly ChannelRepository $channels,
         private readonly SearchService $search,
         private readonly Messages $messageViews,
     ) {}

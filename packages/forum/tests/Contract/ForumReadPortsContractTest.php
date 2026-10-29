@@ -115,6 +115,22 @@ final class ForumReadPortsContractTest extends TestCase
         expect($view->title)->toBe('Read ports');
         $mutableTags = [...get_object_vars($view), 'tagIds' => [new stdClass]];
         expect(fn () => new ForumTopicView(...$mutableTags))->toThrow(InvalidArgumentException::class);
+
+        if (function_exists('chatomConformanceProof')) {
+            $implemented = array_values(class_implements(FakeForumReads::class));
+            sort($implemented);
+            \chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts', 'forum-read-ports/v1', [
+                'view' => ['title' => $view->title, 'forum_mode' => $view->forumMode, 'unread' => $view->viewerState->unread,
+                    'unread_count' => $view->viewerState->unreadCount, 'muted' => $view->viewerState->muted,
+                    'first_message_is_topic_first' => $view->firstMessageId->value === (string) $topic->first_message_id],
+                'feed' => ['item_count' => count($feed->items), 'first_equals_view' => $feed->items[0] == $view, 'next_cursor' => $feed->nextCursor],
+                'search' => ['item_count' => count($search->items), 'excerpt' => $search->items[0]->excerpt,
+                    'message_is_topic_first' => $search->items[0]->messageId->value === (string) $topic->first_message_id,
+                    'topic_equals_view' => $search->items[0]->topicId == $view->id, 'author' => [$search->items[0]->author->type, $search->items[0]->author->id]],
+                'fake_interfaces' => $implemented,
+                'outcome' => 'accepted', 'diagnostic' => '',
+            ]);
+        }
     }
 
     public function test_missing_inaccessible_and_deleted_topics_have_identical_null_semantics(): void
@@ -123,13 +139,28 @@ final class ForumReadPortsContractTest extends TestCase
         $reader = app(ForumTopicReader::class);
         $space = SpaceId::from('forum');
         ForumMember::query()->where('channel_id', $topic->channel_id)->where('actor_id', self::MEMBER)->update(['left_at' => now()]);
-        foreach ([$topic->slug, 'unknown-topic'] as $slug) {
-            expect($reader->bySlug(new ForumTopicQuery($space, $this->viewer(), $slug)))->toBeNull();
+        $proofObservations = [];
+        foreach ([$topic->slug => 'inaccessible', 'unknown-topic' => 'missing'] as $slug => $label) {
+            $proofObservations[$label] = $reader->bySlug(new ForumTopicQuery($space, $this->viewer(), (string) $slug));
+            expect($proofObservations[$label])->toBeNull();
         }
-        expect(app(ForumFeedReader::class)->paginate(new ForumFeedQuery($space, $this->viewer()))->items)->toBe([])
-            ->and(app(ForumSearch::class)->search(new ForumSearchQuery($space, $this->viewer()))->items)->toBe([]);
+        $proofObservations['feed_items'] = app(ForumFeedReader::class)->paginate(new ForumFeedQuery($space, $this->viewer()))->items;
+        $proofObservations['search_items'] = app(ForumSearch::class)->search(new ForumSearchQuery($space, $this->viewer()))->items;
+        expect($proofObservations['feed_items'])->toBe([])
+            ->and($proofObservations['search_items'])->toBe([]);
         ForumChannel::query()->whereKey($topic->channel_id)->delete();
-        expect($reader->bySlug(new ForumTopicQuery($space, ActorRef::of('user', self::OWNER), $topic->slug)))->toBeNull();
+        $proofObservations['deleted'] = $reader->bySlug(new ForumTopicQuery($space, ActorRef::of('user', self::OWNER), $topic->slug));
+        expect($proofObservations['deleted'])->toBeNull();
+
+        if (function_exists('chatomConformanceProof')) {
+            $hidden = array_filter($proofObservations, static fn (mixed $value): bool => $value === null || $value === []);
+            \chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_missing_inaccessible_and_deleted_topics_have_identical_null_semantics', 'forum-read-ports/v1', [
+                ...array_map(static fn (mixed $value): string => $value === null ? 'null' : json_encode($value, JSON_THROW_ON_ERROR), $proofObservations),
+                'outcome' => count($hidden) === count($proofObservations) ? 'rejected' : 'accepted',
+                'diagnostic' => implode("\n", array_map(static fn (string $name, mixed $value): string => $name.':'.($value === null ? 'null' : json_encode($value, JSON_THROW_ON_ERROR)),
+                    array_keys($proofObservations), $proofObservations)),
+            ]);
+        }
     }
 
     public function test_hidden_pointers_and_stale_search_content_use_current_viewer_visibility(): void
@@ -157,8 +188,24 @@ final class ForumReadPortsContractTest extends TestCase
             ->and($owner->acceptedMessageId)->toEqual($owner->firstMessageId)
             ->and($search->search(new ForumSearchQuery($space, $this->viewer(), 'needle'))->items)->toBe([])
             ->and($search->search(new ForumSearchQuery($space, ActorRef::of('user', self::OWNER), 'needle', solved: true))->items)->toHaveCount(1);
+        $memberSearch = $search->search(new ForumSearchQuery($space, $this->viewer(), 'needle'))->items;
+        $ownerSearch = $search->search(new ForumSearchQuery($space, ActorRef::of('user', self::OWNER), 'needle', solved: true))->items;
         ForumMessage::query()->whereKey($topic->first_message_id)->delete();
-        expect($reader->bySlug(new ForumTopicQuery($space, ActorRef::of('user', self::OWNER), $topic->slug))->firstMessageId)->toBeNull();
+        $deletedFirst = $reader->bySlug(new ForumTopicQuery($space, ActorRef::of('user', self::OWNER), $topic->slug))->firstMessageId;
+        expect($deletedFirst)->toBeNull();
+
+        if (function_exists('chatomConformanceProof')) {
+            \chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_hidden_pointers_and_stale_search_content_use_current_viewer_visibility', 'forum-read-ports/v1', [
+                'core_search' => ['message_ids' => $coreHits->messageIds, 'next_cursor' => $coreHits->nextCursor],
+                'stale_search_excerpt' => $hit->excerpt,
+                'hidden_member' => ['first_message' => $member->firstMessageId?->value, 'accepted_message' => $member->acceptedMessageId?->value],
+                'hidden_owner' => ['first_message_is_topic_first' => $owner->firstMessageId->value === (string) $topic->first_message_id,
+                    'accepted_equals_first' => $owner->acceptedMessageId == $owner->firstMessageId],
+                'member_search_items' => count($memberSearch), 'owner_solved_search_items' => count($ownerSearch),
+                'deleted_first_message' => $deletedFirst?->value,
+                'outcome' => 'accepted', 'diagnostic' => '',
+            ]);
+        }
     }
 
     public function test_unknown_facets_never_widen_search_or_feed_and_author_keeps_its_type(): void
@@ -216,6 +263,13 @@ final class ForumReadPortsContractTest extends TestCase
                 $connection->disableQueryLog();
             }
             expect($counts[1])->toBe($counts[0])->toBeLessThanOrEqual(14);
+
+            if (function_exists('chatomConformanceProof')) {
+                \chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows', 'forum-read-ports/v1', [
+                    'query_counts_by_limit' => ['1' => $counts[0], '5' => $counts[1]], 'lazy_loading_prevented' => Model::preventsLazyLoading(),
+                    'outcome' => 'accepted', 'diagnostic' => '',
+                ]);
+            }
         } finally {
             Model::preventLazyLoading(false);
             $connection->disableQueryLog();

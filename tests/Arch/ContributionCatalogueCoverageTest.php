@@ -21,6 +21,7 @@ use Chatom\Poll\PollPlugin;
 use Chatom\Presence\Internal\PresencePlugin;
 use Chatom\Search\Internal\SearchPlugin;
 use Chatom\Support\Data\Page;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\VoiceMessage\VoiceMessagePlugin;
 use Chatom\Webhooks\WebhooksPlugin;
 
@@ -31,6 +32,7 @@ function cataloguePlugins(): array
 
 it('covers every registrar slot with identity cardinality ordering availability type and cache controls', function (): void {
     $slots = [];
+    $observed = [];
     foreach (cataloguePlugins() as $class) {
         $plugin = new $class;
         $registrar = new PluginRegistrar($plugin->manifest()->id);
@@ -48,6 +50,7 @@ it('covers every registrar slot with identity cardinality ordering availability 
                 }
             }
             $slots[$slot] = true;
+            $observed[$plugin->manifest()->id][$slot] = ['contract' => $contract, 'types' => array_map(static fn ($value): string => is_object($value) ? $value::class : get_debug_type($value), $values)];
         }
     }
     expect(array_keys(ContributionCatalogue::DEFINITIONS))->toContain('outboxConsumers', 'healthChecks', 'rebuilders', 'messageContributors');
@@ -63,6 +66,8 @@ it('covers every registrar slot with identity cardinality ordering availability 
         ->and($graph->identities['healthChecks'])->toHaveKey('chatom.poll.stored-sources')
         ->and($graph->identities['healthChecks'])->not->toHaveKey('DOC-STORED')
         ->and($graph->identities['healthChecks'])->not->toHaveKey('DOC-WORKER');
+    ConformanceProofControl::verify('tests/Arch/ContributionCatalogueCoverageTest.php::covers every registrar slot with identity cardinality ordering availability type and cache controls', 'contribution-catalogue/v1', ['declarations' => $observed, 'slots' => $catalogued, 'audit' => $graph->identities['outboxConsumers']['chatom.forum.flag-audit'], 'health_keys' => array_keys($graph->identities['healthChecks']), 'outcome' => $catalogued === $declared ? 'accepted' : 'rejected', 'diagnostic' => '']);
+
 });
 
 it('derives exact first-party owners from package manifests and preserves every declaration through the cache', function (): void {
@@ -85,6 +90,8 @@ it('derives exact first-party owners from package manifests and preserves every 
     foreach ([array_reverse(cataloguePlugins()), [...array_slice(cataloguePlugins(), 3), ...array_slice(cataloguePlugins(), 0, 3)]] as $shuffled) {
         expect($codec->encode((new PluginGraphCompiler)->compile($shuffled)))->toBe($encoded);
     }
+    ConformanceProofControl::verify('tests/Arch/ContributionCatalogueCoverageTest.php::derives exact first-party owners from package manifests and preserves every declaration through the cache', 'contribution-catalogue/v1', ['order' => $graph->order, 'owners' => $known, 'identities' => $graph->identities, 'cache_matches' => $codec->encode($codec->decode($encoded)) === $encoded, 'outcome' => $graph->order === $expected ? 'accepted' : 'rejected', 'diagnostic' => '']);
+
 });
 
 it('omits disabled owner contributions from every compiled family', function (): void {
@@ -95,9 +102,19 @@ it('omits disabled owner contributions from every compiled family', function ():
         ->and($graph->commands)->not->toContain(RerankTopicsCommand::class)
         ->and($graph->eventFamilies)->toBe([])
         ->and($graph->schemaOwners)->not->toContain(ForumPlugin::ID);
-    foreach ($graph->identities as $claims) {
+    $identityOwners = [];
+    foreach ($graph->identities as $family => $claims) {
         expect(array_column($claims, 'owner'))->not->toContain(ForumPlugin::ID);
+        $identityOwners[$family] = array_values(array_unique(array_column($claims, 'owner')));
+        sort($identityOwners[$family]);
     }
+    $root = dirname(__DIR__, 2).'/';
+    $leaked = array_values(array_filter([...$graph->order, ...array_column($graph->identities['outboxConsumers'] ?? [], 'owner'), ...$graph->schemaOwners], static fn ($owner): bool => $owner === ForumPlugin::ID));
+    ConformanceProofControl::verify('tests/Arch/ContributionCatalogueCoverageTest.php::omits disabled owner contributions from every compiled family', 'contribution-catalogue/v1',
+        ['order' => $graph->order, 'operations' => array_map(static fn ($operation): string => $operation->command, $graph->operations),
+            'routes' => array_map(static fn ($route): string => str_replace($root, '', (string) $route), $graph->routes), 'commands' => $graph->commands,
+            'event_families' => $graph->eventFamilies, 'schema_owners' => $graph->schemaOwners, 'identity_owners' => $identityOwners,
+            'outcome' => $leaked === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $leaked)], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('keeps operation commands bounded query ports and delivery handlers in their typed mechanisms', function (): void {
@@ -112,6 +129,8 @@ it('keeps operation commands bounded query ports and delivery handlers in their 
     $delivery = new ReflectionMethod(IntegrationEventHandler::class, 'deliver');
     expect((string) $delivery->getParameters()[0]->getType())->toBe(EventDelivery::class)
         ->and((string) $delivery->getReturnType())->toBe(DeliveryResult::class);
+    ConformanceProofControl::verify('tests/Arch/ContributionCatalogueCoverageTest.php::keeps operation commands bounded query ports and delivery handlers in their typed mechanisms', 'contribution-catalogue/v1', ['commands_readonly' => array_map(static fn ($operation): bool => (new ReflectionClass($operation->command))->isReadOnly(), $graph->operations), 'query_parameter' => (string) $read->getParameters()[0]->getType(), 'query_result' => (string) $read->getReturnType(), 'delivery_parameter' => (string) $delivery->getParameters()[0]->getType(), 'delivery_result' => (string) $delivery->getReturnType(), 'outcome' => (string) $delivery->getReturnType() === DeliveryResult::class ? 'accepted' : 'rejected', 'diagnostic' => '']);
+
 });
 
 it('keeps legacy registrar signatures and offers nondeprecated typed identity methods', function (): void {

@@ -58,7 +58,7 @@ function conformanceProofWrite(string $root, string $path, array $value): array
 }
 
 /** Only a literal canonical test description is executable; no caller-supplied shell commands or suite selectors. */
-function conformanceProofRunner(string $proof, string $directory): array
+function conformanceProofRunner(string $proof, string $directory, string $database = 'sqlite'): array
 {
     $parsed = conformanceRef($proof);
 
@@ -66,19 +66,41 @@ function conformanceProofRunner(string $proof, string $directory): array
         throw new InvalidArgumentException('A canonical file and exact test description are required.');
     }
 
+    if (! in_array($database, ['sqlite', 'pgsql', 'mysql'], true)) {
+        throw new InvalidArgumentException('Unsupported proof database.');
+    }
+
+    if ($database !== 'sqlite') {
+        $sqlite = conformanceProofRunner($proof, $directory);
+
+        return ['bash', 'scripts/test-db.sh', $database, $parsed[0], $sqlite[4], $sqlite[5]];
+    }
+
     return [PHP_BINARY, 'scripts/with-clean-testbench.php', 'vendor/bin/pest', $parsed[0],
-        '--configuration=phpunit.xml', '--filter=/^(?:.*::)?(?:it )?'.preg_quote($parsed[1], '/').'$/D',
+        '--configuration=phpunit.xml', '--filter=/^(?:.*::)?(?:it )?'.preg_quote($parsed[1], '/').'(?:(?: with [^\r\n]+)? with data set (?:"[^\r\n]+"|#[0-9]+))?$/D',
         '--colors=never', '--log-junit='.$directory.'/junit.xml'];
 }
 
 /** Run one selected case, keeping stdout/stderr and detector output separate and unmodified. */
 function conformanceProofExecute(string $root, string $proof, string $directory, string $sha, array $sourceFiles): array
 {
-    $command = conformanceProofRunner($proof, $directory);
+    $controls = conformanceReadJson($root.'/'.CONFORMANCE_PROOF_CONTROLS)['cases'] ?? [];
+    $database = $controls[$proof]['input']['database'] ?? 'sqlite';
+    $command = conformanceProofRunner($proof, $directory, $database);
     $environment = getenv();
     $environment['DB_CONNECTION'] = 'sqlite';
     $environment['DB_DATABASE'] = ':memory:';
-    $environment['CHATOM_PROOF_REPORT'] = $root.'/'.$directory.'/detector.json';
+    // The clean framework skeleton has no App\Models\User; use Testbench's actual model default.
+    $environment['AUTH_MODEL'] = 'Illuminate\Foundation\Auth\User';
+    $environment['CHATOM_PROOF_REPORT'] = $directory.'/detector.json';
+
+    if ($database !== 'sqlite') {
+        $environment['TEST_LOG_DIR'] = $directory;
+        $environment['DB_PARALLEL'] = '0';
+        $environment['DB_KEEP'] = '0';
+        $environment['PHP_IMAGE_RUN'] = 'PHP84';
+    }
+    $junitPath = $directory.'/'.($database === 'sqlite' ? 'junit.xml' : $database.'-junit.xml');
     $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['file', $root.'/'.$directory.'/runner.log', 'w'],
         2 => ['file', $root.'/'.$directory.'/runner.stderr.log', 'w']], $pipes, $root, $environment);
 
@@ -96,18 +118,19 @@ function conformanceProofExecute(string $root, string $proof, string $directory,
         return [null, [...$failure, 'reason' => 'RUNNER_FAILED']];
     }
 
-    if (! is_file($root.'/'.$directory.'/junit.xml') || ! is_file($root.'/'.$directory.'/detector.json')) {
+    if (! is_file($root.'/'.$junitPath) || ! is_file($root.'/'.$directory.'/detector.json')) {
         return [null, [...$failure, 'reason' => 'RUNNER_PROOF_ABSENT']];
     }
-    $junit = conformanceProofArtifact($root, $directory.'/junit.xml');
+    $junit = conformanceProofArtifact($root, $junitPath);
     $cases = conformanceJUnitCases($root, [$junit]);
     $output = conformanceProofArtifact($root, $directory.'/detector.json');
     $report = conformanceReadJson($root.'/'.$output['path']);
     $actual = $report['cases'][0] ?? [];
+    $controls = conformanceReadJson($root.'/'.CONFORMANCE_PROOF_CONTROLS)['cases'] ?? [];
 
     // No zero-test greens, prefix matches, unrelated cases, skips, or wrapper assertion totals.
-    if ($cases === null || count($cases) !== 1 || ! conformanceCaseMatches($cases[0], $proof)
-        || $cases[0]['assertions'] < 1 || count($report['cases'] ?? []) !== 1
+    if ($cases === null || array_filter($cases, static fn (array $case): bool => ! conformanceCaseMatches($case, $proof) || $case['assertions'] < 1) !== []
+        || ! conformanceProofDatasetsMatch($actual, $cases, $controls[$proof] ?? []) || count($report['cases'] ?? []) !== 1
         || ($report['schema'] ?? null) !== 'chatom-detector-report/v1'
         || ($report['source_sha'] ?? null) !== $sha || ($actual['proof_ref'] ?? null) !== $proof
         || ! is_array($report['environment'] ?? null)) {
@@ -117,7 +140,7 @@ function conformanceProofExecute(string $root, string $proof, string $directory,
     if (conformanceHead($root) !== $sha || conformanceSourceDirty($root) || conformanceSourceFiles($root) !== $sourceFiles) {
         return [null, [...$failure, 'reason' => 'SOURCE_DRIFT']];
     }
-    $run = [...$failure, 'source_sha' => $sha, 'source_files' => $sourceFiles, 'assertions' => $cases[0]['assertions'],
+    $run = [...$failure, 'source_sha' => $sha, 'source_files' => $sourceFiles, 'assertions' => array_sum(array_column($cases, 'assertions')),
         'skips' => [], 'environment' => $report['environment'], 'proof_ref' => $proof,
         'test_sha256' => hash_file('sha256', $root.'/'.conformanceRef($proof)[0]),
         'fixture' => ['path' => CONFORMANCE_PROOF_CONTROLS, 'sha256' => hash_file('sha256', $root.'/'.CONFORMANCE_PROOF_CONTROLS)],

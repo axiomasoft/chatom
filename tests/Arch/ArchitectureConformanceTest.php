@@ -62,6 +62,8 @@ test('positive selected contract keeps the base chat domain and typed availabili
     conformanceTestWriteBundle($directory, conformanceTestReceipts($directory));
     [$exit, $report] = conformanceTestRun($directory, ['--check', '--qualification']);
     expect($exit)->toBe(0, $report)->and(file_exists($directory.'/artifacts/architecture/review.json'))->toBeFalse();
+    ConformanceProofControl::verify('tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations', 'selected-contract/v1', ['core' => $manifest['name'], 'namespace' => $manifest['autoload']['psr-4']['Chatom\\'], 'tables' => $manifest['extra']['chatom']['owns']['tables'], 'qualification_exit' => $exit, 'review_exists' => file_exists($directory.'/artifacts/architecture/review.json'), 'outcome' => $exit === 0 ? 'accepted' : 'rejected', 'diagnostic' => '']);
+
 });
 
 test('negative selected contract refuses missing question answers unowned proofs and weakened dispositions', function (): void {
@@ -177,10 +179,12 @@ test('rejects a removed invariant row at every level', function (): void {
     conformanceTestWriteBundle($directory, $bundle);
     conformanceTestWriteReview($directory, conformanceTestReview($directory, $bundle));
 
+    $observations = [];
     foreach ([['--check'], ['--check', '--qualification'], ['--check', '--closure'], ['--security-matrix']] as $arguments) {
         [$code, , $codes] = conformanceTestRun($directory, $arguments);
 
         expect($code)->toBe(1, implode(' ', $arguments))->and($codes)->toContain('ID_MISSING');
+        $observations[implode(' ', $arguments)] = ['exit' => $code, 'codes' => $codes];
     }
 
     // An unsealed deletion is caught as well, and an extra or duplicated row is not part of the fixed set.
@@ -190,6 +194,7 @@ test('rejects a removed invariant row at every level', function (): void {
     conformanceTestWriteRegistry($unsealed, $registry, seal: false);
     [, , $codes] = conformanceTestRun($unsealed, ['--check']);
     expect($codes)->toContain('ID_MISSING', 'DIGEST_MISMATCH');
+    $observations['unsealed deletion'] = $codes;
 
     $extra = conformanceTestRegistryOf(conformanceTestWorkspace());
     $extra['invariants'][] = [...$extra['invariants'][0], 'id' => 'T57'];
@@ -198,6 +203,8 @@ test('rejects a removed invariant row at every level', function (): void {
     conformanceTestWriteRegistry($directory, $extra);
     [, , $codes] = conformanceTestRun($directory, ['--check']);
     expect($codes)->toContain('ID_UNEXPECTED', 'ID_DUPLICATE');
+    ConformanceProofControl::verify('tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row at every level', 'registry-membership/v1', [...$observations, 'extra_and_duplicate' => $codes, 'outcome' => in_array('ID_UNEXPECTED', $codes, true) ? 'rejected' : 'accepted', 'diagnostic' => implode("\n", $codes)]);
+
 });
 
 test('rejects a Q answer missing from the ADR', function (): void {
@@ -244,6 +251,8 @@ test('rejects stale and missing proof, sources, owners and dispositions', functi
     [$code, , $codes] = conformanceTestRun($directory, ['--check']);
 
     expect($code)->toBe(1)->and($codes)->toContain($expected);
+    ConformanceProofControl::verify('tests/Arch/ArchitectureConformanceTest.php::rejects stale and missing proof, sources, owners and dispositions', 'registry-structure/v1', ['exit' => $code, 'codes' => $codes, 'outcome' => $code === 1 ? 'rejected' : 'accepted', 'diagnostic' => implode("\n", $codes)], $this->dataName());
+
 })->with([
     ['verified proof file removed', 'FALSE_COMPLETE'],
     ['verified proof needle stale', 'FALSE_COMPLETE'],

@@ -55,6 +55,13 @@ it('reports CAP-FILES-002 when the forum space enables files and no provider of 
         expect($exception->problems())->toContain(
             'CAP-FILES-002 [forum] attachments are enabled but no message file provider is registered. Register a MessageFileSource via PluginRegistrar::messageFiles() (a plugin that provides message files) and bind the file model of the space, or disable the attachments feature for this space.',
         )->and($exception->errorCode())->toBe('invalid_configuration');
+
+        if (function_exists('chatomConformanceProof')) {
+            \chatomConformanceProof('packages/forum/tests/Feature/AttachmentProviderRequirementTest.php::reports CAP-FILES-002 when the forum space enables files and no provider of files is registered', 'forum-attachment-provider/v1', [
+                'exception_class' => $exception::class, 'error_code' => $exception->errorCode(), 'problems' => $exception->problems(),
+                'outcome' => 'rejected', 'diagnostic' => implode("\n", $exception->problems()),
+            ]);
+        }
     }
 });
 

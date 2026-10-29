@@ -28,6 +28,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Illuminate\Support\Facades\Artisan;
 
 /**
@@ -48,7 +49,7 @@ it('registers the forum plugin and compiles every contribution into the graph', 
         ->and($graph->rebuilders)->toContain(ForumVoteRebuilder::class, ForumRankRebuilder::class, ForumSearchRebuilder::class)
         ->and($graph->commands)->toContain(RerankTopicsCommand::class)
         ->and($graph->healthChecks)->toContain(ForumContextHealthCheck::class)
-        ->and(array_filter($graph->routes, static fn (string $file): bool => str_ends_with($file, 'packages/forum/src/../routes/api.php') || str_ends_with($file, '/forum/src/../routes/api.php')))->toHaveCount(1)
+        ->and(array_values(array_filter($graph->routeGroups, static fn ($group): bool => $group->id === 'chatom.forum.api' && $group->owner === ForumPlugin::ID)))->toHaveCount(1)
         ->and($graph->stageOwners['forum.content-limits'])->toBe(ForumPlugin::ID)
         ->and($graph->stageOwners['forum.mark-rerank'])->toBe(ForumPlugin::ID)
         ->and($graph->stageOwners['forum.project-search'])->toBe(ForumPlugin::ID);
@@ -88,6 +89,12 @@ it('names no other plugin: disabling attachments leaves the forum graph valid', 
 
     expect($definitions->plugins->order)->toContain(ForumPlugin::ID)
         ->and($definitions->plugins->order)->not->toContain(AttachmentsPlugin::ID);
+    $excluded = ! in_array(AttachmentsPlugin::ID, $definitions->plugins->order, true);
+    ConformanceProofControl::verify('tests/Integration/Composition/Packages/forum/Feature/ForumPluginTest.php::names no other plugin: disabling attachments leaves the forum graph valid', 'forum-plugin-independence/v1', [
+        'order' => $definitions->plugins->order, 'forum_present' => in_array(ForumPlugin::ID, $definitions->plugins->order, true),
+        'attachments_present' => ! $excluded,
+        'outcome' => $excluded ? 'rejected' : 'accepted', 'diagnostic' => $excluded ? AttachmentsPlugin::ID.' disabled' : '',
+    ]);
 });
 
 it('does not hide the forum channel type behind the host config and lets a host override win', function (): void {
@@ -115,15 +122,17 @@ it('lets a host grant forum actions in config and rejects an unknown action at c
 });
 
 it('fails closed at compile time with FORUM_MULTIPLE_CONTEXTS when a second space claims the forum topic table', function (): void {
+    $proofObservations = [];
     ChatomConfig::set('chatom.spaces', [ForumContextPeerSpace::class]);
 
     try {
-        expect(fn () => app(RuntimeDefinitions::class))
+        expect(ConformanceProofControl::observeException(fn () => app(RuntimeDefinitions::class), $proofObservations, 'attempt-1'))
             ->toThrow(ForumSpaceMisconfiguredException::class, 'FORUM_MULTIPLE_CONTEXTS');
     } finally {
         // The Testbench teardown compiles the definitions again: leave it a valid space set.
         ChatomConfig::set('chatom.spaces', []);
     }
+    ConformanceProofControl::verifyExceptions('tests/Integration/Composition/Packages/forum/Feature/ForumPluginTest.php::fails closed at compile time with FORUM_MULTIPLE_CONTEXTS when a second space claims the forum topic table', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('compiles when the peer space lives on another connection', function (): void {
@@ -131,10 +140,16 @@ it('compiles when the peer space lives on another connection', function (): void
     ChatomConfig::set('chatom.spaces', [ForumContextPeerSpace::class]);
 
     try {
-        expect(app(RuntimeDefinitions::class)->spaces->has('board'))->toBeTrue();
+        $definitions = app(RuntimeDefinitions::class);
+        expect($definitions->spaces->has('board'))->toBeTrue();
+        $spaces = array_keys($definitions->spaces->all());
     } finally {
         ForumContextPeerSpace::$connection = null;
     }
+    ConformanceProofControl::verify('tests/Integration/Composition/Packages/forum/Feature/ForumPluginTest.php::compiles when the peer space lives on another connection', 'forum-plugin-peer-connection/v1', [
+        'spaces' => $spaces, 'peer_present' => $definitions->spaces->has('board'),
+        'outcome' => $definitions->spaces->has('board') ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('reports a clean forum.context doctor slice, and FORUM_MULTIPLE_CONTEXTS when a peer claims the topic table at runtime', function (): void {

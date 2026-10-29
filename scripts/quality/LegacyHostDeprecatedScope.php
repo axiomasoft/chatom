@@ -16,6 +16,8 @@ final class LegacyHostDeprecatedScope implements DeprecatedScopeResolver
         // Only these concrete dual-ABI implementations may declare the retained legacy contracts there.
         if ($scope->getClassReflection() === null && $scope->getFunction() === null) {
             foreach ([
+                '/packages/core/src/Channels/Internal/Services/RepositoryChannelLookup.php',
+                '/packages/core/src/Messages/Internal/Services/RepositoryMessageLookup.php',
                 '/packages/core/src/Agents/Internal/Services/MessageAgentReply.php',
                 '/packages/core/src/Audit/Internal/DatabaseAuditRecorder.php',
                 '/packages/core/src/Audit/Internal/Services/RecordingAuditRecorder.php',
@@ -40,6 +42,7 @@ final class LegacyHostDeprecatedScope implements DeprecatedScopeResolver
             'Chatom\\Audit\\Internal\\LegacyHostAuditAdapter',
             'Chatom\\Testkit\\Internal\\Compatibility\\LegacyAgentHandler',
             'Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter',
+            'Chatom\\Messages\\Internal\\Compatibility\\LegacyHostReadAdapters',
             'Chatom\\Messages\\Internal\\Compatibility\\LegacyHostMessageFacts',
             'Chatom\\Messages\\Internal\\Compatibility\\LegacyHostPurgeAdapter',
         ], true);

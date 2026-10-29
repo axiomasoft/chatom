@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnershipRegistry;
 use Chatom\Tests\Arch\Support\OwnershipTestCase;
 use Illuminate\Support\Facades\Artisan;
@@ -15,17 +16,33 @@ uses(OwnershipTestCase::class);
 test('compiled contribution and schema identities retain their exact manifest owners', function (): void {
     $graph = app(PluginContributions::class)->graph();
     $catalogue = OwnershipRegistry::fromRoot(dirname(__DIR__, 2))->catalogue();
-    foreach ($graph->identities as $claims) {
-        foreach ($claims as $claim) {
+    $identities = [];
+    $schemas = [];
+    $foreign = [];
+    foreach ($graph->identities as $family => $claims) {
+        foreach ($claims as $identity => $claim) {
             $file = (new ReflectionClass($graph->pluginClasses[$claim['owner']]))->getFileName();
             $package = $catalogue->ownerOfPath($file);
             expect($catalogue->category($package, 'plugin-ids'))->toContain($claim['owner']);
+            $identities[$family][$identity] = ['owner' => $claim['owner'], 'package' => $package, 'plugin_ids' => $catalogue->category($package, 'plugin-ids')];
+
+            if (! in_array($claim['owner'], $identities[$family][$identity]['plugin_ids'], true)) {
+                $foreign[] = $family.' '.$identity;
+            }
         }
     }
     foreach ($graph->schemaOwners as $class => $owner) {
         $package = $catalogue->ownerOfPath((new ReflectionClass($class))->getFileName());
         expect($catalogue->category($package, 'plugin-ids'))->toContain($owner);
+        $schemas[$class] = ['owner' => $owner, 'package' => $package, 'plugin_ids' => $catalogue->category($package, 'plugin-ids')];
+
+        if (! in_array($owner, $schemas[$class]['plugin_ids'], true)) {
+            $foreign[] = 'schema '.$class;
+        }
     }
+    ksort($schemas);
+    ConformanceProofControl::verify('tests/Arch/OwnershipGateTest.php::compiled contribution and schema identities retain their exact manifest owners', 'ownership-gate/v1',
+        ['identities' => $identities, 'schemas' => $schemas, 'outcome' => $foreign === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $foreign)], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('ownership gate: live surfaces have strict ownership', function (): void {

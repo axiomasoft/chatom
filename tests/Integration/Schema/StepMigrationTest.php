@@ -7,6 +7,7 @@ use Chatom\Schema\Exceptions\SchemaStateException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Schema\CompilesTestSpaces;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
@@ -144,6 +145,7 @@ it('appends an upgrade to a populated prefix without changing previous steps row
     app()->instance(CompiledSchema::class, $prefix);
     $this->files->sync($prefix, $this->directory, [], false, 'sales');
     stepMigrate($this->directory);
+    $proofObservations = ['prefix_journal' => chatomJournal()];
     DB::table('sales_fixture')->insert(['id' => str_repeat('E', 26), 'label' => 'populated prefix']);
     $before = DB::table('sales_fixture')->get()->all();
     $hashes = [];
@@ -154,10 +156,18 @@ it('appends an upgrade to a populated prefix without changing previous steps row
     $existing = app('migrator')->getMigrationFiles([$this->directory]);
     $this->files->sync($full, $this->directory, $existing, false, 'sales');
     stepMigrate($this->directory);
+    $proofObservations['upgraded_journal'] = chatomJournal();
+    $proofObservations['fixture_rows'] = ['before' => array_map(static fn (object $row): array => get_object_vars($row), $before), 'after' => DB::table('sales_fixture')->get()->map(static fn (object $row): array => get_object_vars($row))->all()];
+    $proofObservations['notes_table'] = Schema::hasTable('sales_notes');
     expect(chatomJournal())->toBe(SALES_MIGRATIONS)
         ->and(DB::table('sales_fixture')->get()->all())->toEqual($before)
         ->and(Schema::hasTable('sales_notes'))->toBeTrue();
     foreach ($hashes as $file => $hash) {
+        $proofObservations['previous_files'][basename($file)] = hash_file('sha256', $file) === $hash;
         expect(hash_file('sha256', $file))->toBe($hash);
     }
+    ksort($proofObservations['previous_files']);
+    ConformanceProofControl::verify('tests/Integration/Schema/StepMigrationTest.php::appends an upgrade to a populated prefix without changing previous steps rows or journal identities', 'schema-step-append/v1', [
+        ...$proofObservations, 'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });

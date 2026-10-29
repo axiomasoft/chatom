@@ -25,6 +25,7 @@ use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Operations\NormalizedHandleCommand;
 use Chatom\Tests\Fixtures\Plugins\Ops\OpsPlugin;
 use Chatom\Tests\Fixtures\Plugins\Ops\PersistTouch;
@@ -42,6 +43,8 @@ it('retains effect rejection through typed contribution graph composition', func
     });
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))
         ->toThrow(InvalidPluginGraphException::class, 'effects [dispatch] are not allowed in phase [validate]');
+    ConformanceProofControl::rejections('tests/Unit/Operations/EffectPolicyTest.php::retains effect rejection through typed contribution graph composition', 'effect-policy/v1', ['compile' => fn () => (new PluginGraphCompiler)->compile([$plugin])]);
+
 });
 
 function compileEffectPolicy(StageDefinition $stage, bool $plugin = true): CompiledPipelines
@@ -54,22 +57,24 @@ function compileEffectPolicy(StageDefinition $stage, bool $plugin = true): Compi
 }
 
 it('refuses normalized identity changes late command replacement and duplicate exact-class facts', function (): void {
+    $proofObservations = [];
     $context = new RunningOperation(new OperationStart(
         'probe.write', 'identity', SpaceId::from('default'), 'main', ActorRef::of('user', 'reader'), ActorKind::Human,
         new NormalizedHandleCommand('raw'),
     ));
     $context->enter(Phase::Validate, 'core.normalize');
     foreach ([['space' => 'other'], ['actor' => 'outsider'], ['channel' => 'two']] as $identity) {
-        expect(fn () => $context->replaceCommand(new NormalizedHandleCommand('new', ...$identity)))
+        expect(ConformanceProofControl::observeException(fn () => $context->replaceCommand(new NormalizedHandleCommand('new', ...$identity)), $proofObservations, 'attempt-1'))
             ->toThrow(PipelineViolationException::class, 'PIPELINE_IDENTITY_CHANGED');
     }
     foreach ([Phase::Lock, Phase::Persist] as $phase) {
         $context->enter($phase, 'core.late');
-        expect(fn () => $context->replaceCommand(new NormalizedHandleCommand('late')))
+        expect(ConformanceProofControl::observeException(fn () => $context->replaceCommand(new NormalizedHandleCommand('late')), $proofObservations, 'attempt-2'))
             ->toThrow(PipelineViolationException::class, 'only prepare and validate');
     }
     $context->put(new stdClass);
-    expect(fn () => $context->put(new stdClass))->toThrow(PipelineViolationException::class, 'overwrote');
+    expect(ConformanceProofControl::observeException(fn () => $context->put(new stdClass), $proofObservations, 'attempt-3'))->toThrow(PipelineViolationException::class, 'overwrote');
+    ConformanceProofControl::verifyExceptions('tests/Unit/Operations/EffectPolicyTest.php::refuses normalized identity changes late command replacement and duplicate exact-class facts', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('allows bounded admission only before the transaction and dispatch only after commit', function (Phase $phase): void {
@@ -123,6 +128,13 @@ it('compiles explicit admission and after-commit dispatch contributions', functi
     expect($pipelines->get('probe.write')->phase($phase)[0]->effects)->toBe($effect)
         ->and($cached->get('probe.write')->phase($phase)[0]->effects)->toBe($effect)
         ->and($cached->describe())->toBe($pipelines->describe());
+    ConformanceProofControl::verify('tests/Unit/Operations/EffectPolicyTest.php::compiles explicit admission and after-commit dispatch contributions', 'effect-policy-compile/v1', [
+        'phase' => $phase->value, 'declared' => $effect->value,
+        'compiled' => $pipelines->get('probe.write')->phase($phase)[0]->effects->value,
+        'cached' => $cached->get('probe.write')->phase($phase)[0]->effects->value,
+        'cached_describe_equals_compiled' => $cached->describe() === $pipelines->describe(),
+        'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : (string) $this->dataName());
 })->with([
     'prepare admission' => [Phase::Prepare, Effects::Admission],
     'authorize admission' => [Phase::Authorize, Effects::Admission],
@@ -132,12 +144,14 @@ it('compiles explicit admission and after-commit dispatch contributions', functi
 ]);
 
 it('rejects business delivery before commit including third-party Validate', function (Phase $phase): void {
+    $proofObservations = [];
     $stage = StageDefinition::make('plugin.deliver')->for('probe.write')->in($phase)->effects(Effects::Dispatch)->handledBy(PersistTouch::class);
 
-    expect(fn () => compileEffectPolicy($stage))->toThrow(
+    expect(ConformanceProofControl::observeException(fn () => compileEffectPolicy($stage), $proofObservations, 'attempt-1'))->toThrow(
         InvalidPipelineException::class,
         "plugin.deliver: effects [dispatch] are not allowed in phase [{$phase->value}]",
     );
+    ConformanceProofControl::verifyExceptions('tests/Unit/Operations/EffectPolicyTest.php::rejects business delivery before commit including third-party Validate', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with(array_values(array_filter(Phase::cases(), static fn (Phase $phase): bool => $phase !== Phase::AfterCommit)));
 
 it('rejects declared network queue and filesystem I/O throughout Lock to Record', function (Phase $phase, Effects $effect): void {
@@ -148,17 +162,21 @@ it('rejects declared network queue and filesystem I/O throughout Lock to Record'
         InvalidPipelineException::class,
         "plugin.io: effects [{$effect->value}] are not allowed in phase [{$phase->value}]",
     );
+    ConformanceProofControl::rejections('tests/Unit/Operations/EffectPolicyTest.php::rejects declared network queue and filesystem I/O throughout Lock to Record', 'effect-policy/v1', ['compile' => fn () => compileEffectPolicy($stage)], $this->dataName());
+
 })->with([Phase::Lock, Phase::Reauthorize, Phase::Persist, Phase::Project, Phase::Record])
     ->with([Effects::Admission, Effects::Dispatch, Effects::External]);
 
 it('requires explicit admission for plugin pretransaction legacy External while retaining host compatibility', function (Phase $phase): void {
+    $proofObservations = [];
     $stage = StageDefinition::make('plugin.legacy')->for('probe.write')->in($phase)->effects(Effects::External)->handledBy(PersistTouch::class);
 
     expect(compileEffectPolicy($stage, plugin: false)->get('probe.write')->phase($phase)[0]->effects)->toBe(Effects::External)
-        ->and(fn () => compileEffectPolicy($stage))->toThrow(
+        ->and(ConformanceProofControl::observeException(fn () => compileEffectPolicy($stage), $proofObservations, 'attempt-1'))->toThrow(
             InvalidPipelineException::class,
             'plugin.legacy: legacy effects [external] before commit are host-only; declare bounded [admission] I/O',
         );
+    ConformanceProofControl::verifyExceptions('tests/Unit/Operations/EffectPolicyTest.php::requires explicit admission for plugin pretransaction legacy External while retaining host compatibility', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with([Phase::Prepare, Phase::Authorize, Phase::Validate]);
 
 it('rejects admission after commit rather than disguising business delivery as admission', function (): void {
@@ -195,9 +213,11 @@ it('uses explicit effect metadata in real first-party declarations with owner op
     $admission = array_values(array_filter($send->phase(Phase::Validate), static fn (CompiledStage $stage): bool => $stage->id === 'core.rate-limit'));
 
     expect($admission)->toHaveCount(1)->and($admission[0]->effects)->toBe(Effects::Admission);
+    $proofEffects = [];
 
     foreach ($pipelines->pipelines as $pipeline) {
         foreach ($pipeline->stages as $stage) {
+            $proofEffects[$stage->phase->value][$stage->effects->value] = $stage->effects->value;
             expect($stage->effects)->not->toBe(Effects::External);
 
             if ($stage->phase === Phase::AfterCommit) {
@@ -205,6 +225,17 @@ it('uses explicit effect metadata in real first-party declarations with owner op
             }
         }
     }
+    ksort($proofEffects);
+    $proofEffects = array_map(static fn (array $effects): array => array_values(array_unique($effects)), array_map(static function (array $effects): array {
+        sort($effects);
+
+        return $effects;
+    }, $proofEffects));
+    ConformanceProofControl::verify('tests/Unit/Operations/EffectPolicyTest.php::uses explicit effect metadata in real first-party declarations with owner operations intact', 'effect-policy-first-party/v1', [
+        'rate_limit_stage' => ['count' => count($admission), 'effects' => $admission[0]->effects->value],
+        'effects_by_phase' => $proofEffects,
+        'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects a foreign sole writer or missing owner authorization despite legal database effects', function (string $violation): void {
@@ -230,6 +261,8 @@ it('rejects a foreign sole writer or missing owner authorization despite legal d
         [],
         stageOwners: $owners,
     ))->toThrow(InvalidPipelineException::class, $message);
+    ConformanceProofControl::rejections('tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects', 'effect-policy/v1', ['compile' => fn () => (new PipelineCompiler)->compile([OperationChain::forPlugin('ops.touch', 'test.ops', null)], $stages, [], stageOwners: $owners)], $this->dataName());
+
 })->with(['foreign writer', 'authorize', 'reauthorize']);
 
 it('rejects conditional Persist stages despite legal database effects', function (string $filter): void {

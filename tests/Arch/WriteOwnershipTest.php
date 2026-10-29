@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\ReadBoundary;
 use Chatom\Tests\Arch\Support\WriteOwnership;
@@ -103,9 +104,11 @@ it('keeps every unresolved or debt sink in the report with its reason', function
 });
 
 it('has zero firstparty migration debt after owner-state migration', function (): void {
+    $proofObservations = [];
     expect(WriteOwnership::registries()['seams'])->toBe([])
         ->and(writeOwnershipLive()['pending'])->toBe([])
-        ->and(WriteOwnership::strictViolations(writeOwnershipLive()))->toBe([]);
+        ->and(ConformanceProofControl::observeFindings(WriteOwnership::strictViolations(writeOwnershipLive()), $proofObservations, 'attempt-1'))->toBe([]);
+    ConformanceProofControl::verifyFindings('tests/Arch/WriteOwnershipTest.php::has zero firstparty migration debt after owner-state migration', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('accepts a feature writing its own tables whatever the folder is called', function (): void {

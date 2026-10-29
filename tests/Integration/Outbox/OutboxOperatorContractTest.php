@@ -19,6 +19,7 @@ use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\Signals;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Outbox\RelayFixture as F;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Artisan;
@@ -76,6 +77,12 @@ it('dry-run redrive writes nothing', function (): void {
         ->and($after->payload)->toBe($before->payload)
         ->and(operatorOutbox()->count())->toBe($outbox)
         ->and(operatorOutbox()->where('event', 'internal.delivery.operator')->count())->toBe(0);
+    ConformanceProofControl::verify('tests/Integration/Outbox/OutboxOperatorContractTest.php::dry-run redrive writes nothing', 'outbox-operator/v1', ['exit' => $result['exit'], 'apply' => $result['json']['apply'], 'writes' => $result['json']['writes'],
+        'reported_delivery_is_requested' => $result['json']['rows'][0]['delivery_id'] === $id->value, 'safe_action' => $result['json']['rows'][0]['safe_action'],
+        'status' => $after->status, 'attempts' => (int) $after->attempts, 'updated_at_unchanged' => $after->updated_at === $before->updated_at,
+        'payload_unchanged' => $after->payload === $before->payload, 'outbox_rows_added' => operatorOutbox()->count() - $outbox,
+        'operator_audit_events' => operatorOutbox()->where('event', 'internal.delivery.operator')->count(),
+        'outcome' => $result['json']['writes'] ? 'accepted' : 'rejected', 'diagnostic' => json_encode(['apply' => $result['json']['apply'], 'writes' => $result['json']['writes']], JSON_THROW_ON_ERROR)], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects redrive apply without stable ids and writes nothing', function (): void {
@@ -152,6 +159,13 @@ it('redrive apply keeps the same delivery id', function (): void {
         ->and($audit)->not->toBeNull()
         ->and($audit->payload)->toContain($id->value)
         ->and($audit->payload)->toContain('AUD-REDRIVE');
+    ConformanceProofControl::verify('tests/Integration/Outbox/OutboxOperatorContractTest.php::redrive apply keeps the same delivery id', 'outbox-operator/v1', ['exit' => $result['exit'], 'writes' => $result['json']['writes'],
+        'reported_delivery_is_requested' => $result['json']['rows'][0]['delivery_id'] === $id->value, 'row_outcome' => $result['json']['rows'][0]['outcome'],
+        'delivery_id_unchanged' => $after->delivery_id === $before->delivery_id, 'payload_unchanged' => $after->payload === $before->payload,
+        'destination_unchanged' => $after->destination_key === $before->destination_key, 'status' => $after->status, 'attempts' => (int) $after->attempts,
+        'rows_for_delivery' => F::row()->where('delivery_id', $id->value)->count(), 'audit_present' => $audit !== null,
+        'audit_names_delivery' => str_contains($audit->payload, $id->value), 'audit_code_present' => str_contains($audit->payload, 'AUD-REDRIVE'),
+        'outcome' => $result['json']['rows'][0]['outcome'] === 'applied' ? 'accepted' : 'rejected', 'diagnostic' => (string) $result['json']['rows'][0]['outcome']], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('honours redrive filters and limit in dry-run and apply', function (array $filters, int $expected, bool $apply): void {

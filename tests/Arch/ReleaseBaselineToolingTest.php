@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\ReleasePackageIdentity;
 use ChatomTooling\Quality\BcSnapshots;
 use Symfony\Component\Filesystem\Filesystem;
@@ -35,6 +36,12 @@ it('passes the self-test of each baseline tool', function (array $command, strin
 
     expect($process->getExitCode())->toBe(0, $process->getOutput().$process->getErrorOutput())
         ->and($process->getOutput())->toContain($marker);
+    ConformanceProofControl::verify('tests/Arch/ReleaseBaselineToolingTest.php::passes the self-test of each baseline tool', 'release-baseline-selftest/v1', [
+        'exit' => $process->getExitCode(),
+        'marker_lines' => array_values(array_filter(explode("\n", $process->getOutput()), static fn (string $line): bool => str_contains($line, $marker))),
+        'outcome' => $process->getExitCode() === 0 ? 'accepted' : 'rejected',
+        'diagnostic' => $process->getExitCode() === 0 ? '' : $process->getErrorOutput(),
+    ], $this->dataName() === '' ? null : $this->dataName());
 })->with([
     'baseline-ref' => [[PHP_BINARY, 'scripts/release/baseline-ref.php', '--self-test'], 'baseline-ref self-test: ok'],
     'surface-diff' => [[PHP_BINARY, 'scripts/release/surface-diff.php', '--self-test'], 'surface-diff self-test: ok'],
@@ -89,6 +96,12 @@ it('maps the baseline gate G10 to the bc job', function (): void {
 
     expect($map['gates']['G10']['jobs'])->toContain('ci:bc')
         ->and($map['gates']['G3']['jobs'])->toContain('ci:bc');
+    ConformanceProofControl::verify('tests/Arch/ReleaseBaselineToolingTest.php::maps the baseline gate G10 to the bc job', 'release-gate-map/v1', [
+        'g10_jobs' => $map['gates']['G10']['jobs'],
+        'g3_jobs' => $map['gates']['G3']['jobs'],
+        'outcome' => in_array('ci:bc', $map['gates']['G10']['jobs'], true) ? 'accepted' : 'rejected',
+        'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 require_once BASELINE_TOOLING_ROOT.'/scripts/release/baseline-ref.php';
@@ -110,6 +123,7 @@ it('records the initial core minimum as the candidate source baseline and not as
 });
 
 it('selects package tags by SemVer and never uses the release at HEAD', function (): void {
+    $proofObservations = [];
     $repo = sys_get_temp_dir().'/chatom-package-baseline-'.bin2hex(random_bytes(6));
     mkdir($repo, 0700);
     $files = new Filesystem;
@@ -122,28 +136,33 @@ it('selects package tags by SemVer and never uses the release at HEAD', function
         brGit($repo, ['config', 'tag.gpgsign', 'false']);
         brGit($repo, ['config', 'core.hooksPath', '/dev/null']);
         brGit($repo, ['commit', '--quiet', '--allow-empty', '-m', 'base']);
-        expect(brPackageResolve($repo, 'comments', 'HEAD'))->toBeNull();
+        expect($proofObservations['comments-without-tags'] = brPackageResolve($repo, 'comments', 'HEAD'))->toBeNull();
 
         foreach (['core/v1.0.9', 'core/v1.0.10', 'forum/v99.0.0', 'comments/v1.1.0-alpha.10', 'comments/v1.1.0-alpha.2'] as $tag) {
             brGit($repo, ['tag', $tag]);
         }
-        expect(fn () => brPackageResolve($repo, 'core', 'HEAD'))->toThrow(RuntimeException::class, 'tags exist');
+        expect(ConformanceProofControl::observeException(fn () => brPackageResolve($repo, 'core', 'HEAD'), $proofObservations, 'core-tag-at-head'))->toThrow(RuntimeException::class, 'tags exist');
         brGit($repo, ['commit', '--quiet', '--allow-empty', '-m', 'release']);
         brGit($repo, ['tag', 'core/v1.0.11']);
-        expect(brPackageResolve($repo, 'core', 'HEAD'))->toBe('core/v1.0.10')
-            ->and(brPackageResolve($repo, 'comments', 'HEAD'))->toBe('comments/v1.1.0-alpha.10')
-            ->and(brPackageResolve($repo, 'poll', 'HEAD'))->toBeNull();
+        expect($proofObservations['core-before-head-release'] = brPackageResolve($repo, 'core', 'HEAD'))->toBe('core/v1.0.10')
+            ->and($proofObservations['comments-prerelease-order'] = brPackageResolve($repo, 'comments', 'HEAD'))->toBe('comments/v1.1.0-alpha.10')
+            ->and($proofObservations['poll-without-tags'] = brPackageResolve($repo, 'poll', 'HEAD'))->toBeNull();
         brGit($repo, ['checkout', '--quiet', '-b', 'side']);
         brGit($repo, ['commit', '--quiet', '--allow-empty', '-m', 'unreachable']);
         brGit($repo, ['tag', 'poll/v1.0.0']);
         brGit($repo, ['checkout', '--quiet', 'main']);
-        expect(fn () => brPackageResolve($repo, 'poll', 'HEAD'))->toThrow(RuntimeException::class, 'tags exist');
+        expect(ConformanceProofControl::observeException(fn () => brPackageResolve($repo, 'poll', 'HEAD'), $proofObservations, 'poll-unreachable-tag'))->toThrow(RuntimeException::class, 'tags exist');
     } finally {
         $files->remove($repo);
     }
+    ConformanceProofControl::verify('tests/Arch/ReleaseBaselineToolingTest.php::selects package tags by SemVer and never uses the release at HEAD', 'release-package-baseline/v1', [...$proofObservations,
+        'outcome' => $proofObservations['core-before-head-release'] === 'core/v1.0.10' ? 'accepted' : 'rejected',
+        'diagnostic' => implode("\n", array_unique(array_column(array_filter([$proofObservations['core-tag-at-head'], $proofObservations['poll-unreachable-tag']], 'is_array'), 'message'))),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('bumps only the selected future package and leaves dry-run bytes untouched', function (): void {
+    $proofObservations = [];
     $repo = sys_get_temp_dir().'/chatom-package-bump-'.bin2hex(random_bytes(6));
     $files = new Filesystem;
     $files->mkdir($repo.'/scripts/release');
@@ -168,9 +187,15 @@ it('bumps only the selected future package and leaves dry-run bytes untouched', 
         $dry->run();
         expect($dry->getExitCode())->toBe(0, $dry->getErrorOutput())
             ->and($dry->getOutput())->toContain('packages/comments/CHANGELOG.md', 'packages/comments/package.json');
+        $proofObservations['dry_run'] = ['exit' => $dry->getExitCode(), 'output' => str_replace($repo.'/', '', $dry->getOutput())];
+        $proofObservations['dry_run_changed'] = [];
 
         foreach ($before as $path => $hash) {
             expect(hash_file('sha256', $path))->toBe($hash);
+
+            if (hash_file('sha256', $path) !== $hash) {
+                $proofObservations['dry_run_changed'][] = substr($path, strlen($repo) + 1);
+            }
         }
         $apply = new Process([PHP_BINARY, 'scripts/bump-version.php', '--package=comments', '--to=2.0.0-rc.1+build.2'], $repo);
         $apply->run();
@@ -180,12 +205,21 @@ it('bumps only the selected future package and leaves dry-run bytes untouched', 
             ->and(releaseJson($repo.'/packages/core/composer.json')['repositories'][0]['options']['versions'])->toBe(['axiomasoft/chatom' => '1.0.0', 'axiomasoft/chatom-comments' => '2.0.0-rc.1+build.2'])
             ->and(hash_file('sha256', $repo.'/packages/core/package.json'))->toBe($before[$repo.'/packages/core/package.json'])
             ->and(hash_file('sha256', $repo.'/packages/core/CHANGELOG.md'))->toBe($before[$repo.'/packages/core/CHANGELOG.md']);
+        $proofObservations['apply'] = ['exit' => $apply->getExitCode(), 'root_packages' => $root['extra']['chatom']['packages'],
+            'core_repository_versions' => releaseJson($repo.'/packages/core/composer.json')['repositories'][0]['options']['versions'],
+            'core_npm_unchanged' => hash_file('sha256', $repo.'/packages/core/package.json') === $before[$repo.'/packages/core/package.json'],
+            'core_changelog_unchanged' => hash_file('sha256', $repo.'/packages/core/CHANGELOG.md') === $before[$repo.'/packages/core/CHANGELOG.md']];
         $invalid = new Process([PHP_BINARY, 'scripts/bump-version.php', '--package=comments', '--to=1.0.0-01'], $repo);
         $invalid->run();
         expect($invalid->getExitCode())->toBe(1);
+        $proofObservations['invalid'] = ['exit' => $invalid->getExitCode(), 'error' => str_replace($repo.'/', '', $invalid->getErrorOutput())];
     } finally {
         $files->remove($repo);
     }
+    ConformanceProofControl::verify('tests/Arch/ReleaseBaselineToolingTest.php::bumps only the selected future package and leaves dry-run bytes untouched', 'release-bump-version/v1', [...$proofObservations,
+        'outcome' => $proofObservations['apply']['exit'] === 0 ? 'accepted' : 'rejected',
+        'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('detects a real core PHP method removal despite a forum major bump', function (): void {
@@ -197,9 +231,16 @@ it('detects a real core PHP method removal despite a forum major bump', function
         expect($report['packages']['core']['exit'])->toBe(3)
             ->and($report['packages']['core']['comparison']['errors'])->not->toBeEmpty()
             ->and($report['packages']['core']['surfaces']['major'])->toBeFalse();
+        $proofObservations = ['core_exit' => $report['packages']['core']['exit'],
+            'core_errors' => $report['packages']['core']['comparison']['errors'],
+            'core_major' => $report['packages']['core']['surfaces']['major']];
     } finally {
         BcSnapshots::remove($directory);
     }
+    ConformanceProofControl::verify('tests/Arch/ReleaseBaselineToolingTest.php::detects a real core PHP method removal despite a forum major bump', 'release-bc-snapshots/v1', [...$proofObservations,
+        'outcome' => $proofObservations['core_errors'] === [] ? 'accepted' : 'rejected',
+        'diagnostic' => json_encode($proofObservations['core_errors'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('attributes shared identities to their owning packages under independent versions', function (): void {
@@ -292,6 +333,7 @@ it('attributes shared identities to their owning packages under independent vers
 });
 
 it('checks tags and builds Composer archives with each package version after a poll patch', function (): void {
+    $proofObservations = [];
     $repo = sys_get_temp_dir().'/chatom-package-artifacts-'.bin2hex(random_bytes(6));
     $files = new Filesystem;
     $files->mkdir($repo.'/scripts/release');
@@ -316,10 +358,12 @@ it('checks tags and builds Composer archives with each package version after a p
         $bump->mustRun();
         $versions['poll'] = '1.0.1';
         expect(releaseJson($repo.'/composer.json')['extra']['chatom']['packages'])->toBe($versions);
+        $proofObservations['bumped_packages'] = releaseJson($repo.'/composer.json')['extra']['chatom']['packages'];
 
         foreach ($versions as $slug => $version) {
             $check = new Process([PHP_BINARY, 'scripts/release/check-version.php', $slug.'/v'.$version], $repo);
             $check->mustRun();
+            $proofObservations['check_'.$slug] = ['exit' => $check->getExitCode(), 'error' => str_replace($repo.'/', '', $check->getErrorOutput())];
         }
         $source = (string) file_get_contents(BASELINE_TOOLING_ROOT.'/scripts/test-consumer-install.sh');
         expect(preg_match('/^profile_requirements\(\) \{.*?^\}/ms', $source, $function))->toBe(1);
@@ -327,9 +371,11 @@ it('checks tags and builds Composer archives with each package version after a p
         $requirements = new Process(['bash', '-c', $function[0]."\nROOT=".escapeshellarg($repo)."\nPROJECTS=".escapeshellarg($repo.'/profiles')."\nPACKAGE_VERSION=1.4.0\nprofile_requirements independent"], $repo);
         $requirements->mustRun();
         expect($requirements->getOutput())->toBe("axiomasoft/chatom:1.4.0\naxiomasoft/chatom-forum:2.0.0\naxiomasoft/chatom-poll:1.0.1\n");
+        $proofObservations['requirements'] = $requirements->getOutput();
         $archive = new Process(['bash', 'scripts/release/build-archives.sh', $repo.'/archives', '--composer-only'], $repo, timeout: 120);
         $archive->mustRun();
         expect(glob($repo.'/archives/*.zip'))->toHaveCount(3);
+        $proofObservations['archives'] = array_map('basename', glob($repo.'/archives/*.zip'));
         foreach ($versions as $slug => $version) {
             $basename = str_replace('/', '-', $names[$slug]).'-'.$version.'.zip';
             $zip = new ZipArchive;
@@ -337,6 +383,7 @@ it('checks tags and builds Composer archives with each package version after a p
             $manifest = json_decode($zip->getFromName('composer.json'), true, flags: JSON_THROW_ON_ERROR);
             $zip->close();
             expect($manifest['name'])->toBe($names[$slug])->and($manifest['version'])->toBe($version);
+            $proofObservations['manifest_'.$slug] = ['name' => $manifest['name'], 'version' => $manifest['version']];
         }
         $npm = releaseJson($repo.'/packages/forum/package.json');
         $npm['version'] = '1.0.0';
@@ -345,6 +392,7 @@ it('checks tags and builds Composer archives with each package version after a p
         $badNpm->run();
         expect($badNpm->getExitCode())->toBe(1)
             ->and($badNpm->getErrorOutput())->toContain('packages/forum/package.json version');
+        $proofObservations['bad_npm'] = ['exit' => $badNpm->getExitCode(), 'error' => str_replace($repo.'/', '', $badNpm->getErrorOutput())];
         $manifest = releaseJson($repo.'/packages/forum/composer.json');
         $manifest['repositories'][0]['options']['versions'][$names['poll']] = '1.0.0';
         $files->dumpFile($repo.'/packages/forum/composer.json', json_encode($manifest));
@@ -352,9 +400,14 @@ it('checks tags and builds Composer archives with each package version after a p
         $badRepository->run();
         expect($badRepository->getExitCode())->toBe(1)
             ->and($badRepository->getErrorOutput())->toContain('packages/forum/composer.json repositories[0] version of axiomasoft/chatom-poll');
+        $proofObservations['bad_repository'] = ['exit' => $badRepository->getExitCode(), 'error' => str_replace($repo.'/', '', $badRepository->getErrorOutput())];
     } finally {
         $files->remove($repo);
     }
+    ConformanceProofControl::verify('tests/Arch/ReleaseBaselineToolingTest.php::checks tags and builds Composer archives with each package version after a poll patch', 'release-artifacts/v1', [...$proofObservations,
+        'outcome' => ($proofObservations['check_core']['exit'] + $proofObservations['check_forum']['exit'] + $proofObservations['check_poll']['exit']) === 0 ? 'accepted' : 'rejected',
+        'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('accepts independent package versions, tags, splits, changelogs and archives', function (): void {
@@ -363,9 +416,11 @@ it('accepts independent package versions, tags, splits, changelogs and archives'
         'archives' => ['forum' => ['name' => 'axiomasoft/chatom-forum', 'version' => '1.0.0']],
     ]);
 
-    expect($matching)->toBe([])
+    $proofObservations = [];
+    expect(ConformanceProofControl::observeFindings($matching, $proofObservations, 'matching-identity'))->toBe([])
         ->and(is_file($root.'/split.json'))->toBeTrue()
         ->and(is_file($root.'/packages/forum/CHANGELOG.md'))->toBeTrue();
+    ConformanceProofControl::verifyFindings('tests/Arch/ReleaseBaselineToolingTest.php::accepts independent package versions, tags, splits, changelogs and archives', 'release-package-identity/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects a broken forum split identity', function (): void {
@@ -375,6 +430,7 @@ it('rejects a broken forum split identity', function (): void {
 
     expect($problems)->toContain('packages/forum split identity does not match the package slug')
         ->and($problems)->toContain('packages/forum composer name does not match split.json');
+    ConformanceProofControl::verifyFindings('tests/Arch/ReleaseBaselineToolingTest.php::rejects a broken forum split identity', 'release-package-identity/v1', ['overlay' => $problems], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects a forum changelog that does not contain its package version', function (): void {
@@ -383,6 +439,7 @@ it('rejects a forum changelog that does not contain its package version', functi
     ]);
 
     expect($problems)->toContain('forum changelog has no section for 1.0.0');
+    ConformanceProofControl::verifyFindings('tests/Arch/ReleaseBaselineToolingTest.php::rejects a forum changelog that does not contain its package version', 'release-package-identity/v1', ['overlay' => $problems], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects an invalid independent package version', function (): void {
@@ -391,6 +448,7 @@ it('rejects an invalid independent package version', function (): void {
     ]);
 
     expect($problems)->toContain('forum version is not an independent SemVer');
+    ConformanceProofControl::verifyFindings('tests/Arch/ReleaseBaselineToolingTest.php::rejects an invalid independent package version', 'release-package-identity/v1', ['overlay' => $problems], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects an archive whose manifest version is not the package version', function (): void {
@@ -399,9 +457,11 @@ it('rejects an archive whose manifest version is not the package version', funct
     ]);
 
     expect($problems)->toContain('forum archive manifest does not match the package version');
+    ConformanceProofControl::verifyFindings('tests/Arch/ReleaseBaselineToolingTest.php::rejects an archive whose manifest version is not the package version', 'release-package-identity/v1', ['overlay' => $problems], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects a package tag that is not an ancestor of HEAD', function (): void {
+    $proofObservations = [];
     $repo = sys_get_temp_dir().'/chatom-package-tag-'.bin2hex(random_bytes(4));
     $files = new Filesystem;
     mkdir($repo, 0700);
@@ -419,9 +479,10 @@ it('rejects a package tag that is not an ancestor of HEAD', function (): void {
         brGit($repo, ['tag', 'forum/v1.0.0']);
         brGit($repo, ['checkout', '--quiet', 'main']);
 
-        expect(fn () => brPackageResolve($repo, 'forum', 'HEAD'))
+        expect(ConformanceProofControl::observeException(fn () => brPackageResolve($repo, 'forum', 'HEAD'), $proofObservations, 'attempt-1'))
             ->toThrow(RuntimeException::class, 'Package tags exist but no earlier reachable baseline');
     } finally {
         $files->remove($repo);
     }
+    ConformanceProofControl::verifyExceptions('tests/Arch/ReleaseBaselineToolingTest.php::rejects a package tag that is not an ancestor of HEAD', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });

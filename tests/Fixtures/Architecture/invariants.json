@@ -1,17 +1,103 @@
 {
     "schema": "chatom-invariants/v1",
-    "phase_gates": ["P1.5", "P2.6", "P3.10", "P4.5", "P5.5"],
+    "phase_gates": [
+        "P1.5",
+        "P2.6",
+        "P3.10",
+        "P4.5",
+        "P5.5"
+    ],
     "qualification_checks": [
-        {"id":"php-suite","command":"php vendor/bin/pest","format":"junit","coverage":"phpunit.xml","environment":{"database":"sqlite"}},
-        {"id":"package-suites","command":"bash scripts/test-packages.sh","format":"junit","coverage":"packages/*/phpunit.xml","environment":{"database":"sqlite"}},
-        {"id":"phpstan","command":"php vendor/bin/phpstan analyse --error-format=json --no-progress","format":"phpstan","coverage":"phpstan.neon","environment":{"profile":"static"}},
-        {"id":"contracts-docs","command":"composer docs:check","format":"jobs","coverage":"contracts-docs","environment":{"profile":"contracts-docs"}},
-        {"id":"composer-consumers","command":"bash scripts/test-consumer-install.sh","format":"jobs","coverage":"packed-composer","environment":{"profile":"packed-composer"}},
-        {"id":"npm-consumers","command":"bash scripts/test-typescript-reference-consumer.sh","format":"jobs","coverage":"packed-npm","environment":{"profile":"packed-npm"}},
-        {"id":"mysql-semantics","command":"bash scripts/test-db.sh mysql","format":"junit","coverage":"tests/Fixtures/Architecture/projections.json","environment":{"database":"mysql"}},
-        {"id":"pgsql-semantics","command":"bash scripts/test-db.sh pgsql","format":"junit","coverage":"tests/Fixtures/Architecture/projections.json","environment":{"database":"pgsql"}},
-        {"id":"support-minimum","command":"bash scripts/test-consumer-install.sh","format":"jobs","coverage":"minimum","environment":{"profile":"minimum"}},
-        {"id":"support-current","command":"bash scripts/test-consumer-install.sh","format":"jobs","coverage":"current","environment":{"profile":"current"}}
+        {
+            "id": "php-suite",
+            "command": "php vendor/bin/pest",
+            "format": "junit",
+            "coverage": "phpunit.xml",
+            "environment": {
+                "database": "sqlite"
+            }
+        },
+        {
+            "id": "package-suites",
+            "command": "bash scripts/test-packages.sh",
+            "format": "junit",
+            "coverage": "packages/*/phpunit.xml",
+            "environment": {
+                "database": "sqlite"
+            }
+        },
+        {
+            "id": "phpstan",
+            "command": "php vendor/bin/phpstan analyse --error-format=json --no-progress",
+            "format": "phpstan",
+            "coverage": "phpstan.neon",
+            "environment": {
+                "profile": "static"
+            }
+        },
+        {
+            "id": "contracts-docs",
+            "command": "composer docs:check",
+            "format": "jobs",
+            "coverage": "contracts-docs",
+            "environment": {
+                "profile": "contracts-docs"
+            }
+        },
+        {
+            "id": "composer-consumers",
+            "command": "bash scripts/test-consumer-install.sh",
+            "format": "jobs",
+            "coverage": "packed-composer",
+            "environment": {
+                "profile": "packed-composer"
+            }
+        },
+        {
+            "id": "npm-consumers",
+            "command": "bash scripts/test-typescript-reference-consumer.sh",
+            "format": "jobs",
+            "coverage": "packed-npm",
+            "environment": {
+                "profile": "packed-npm"
+            }
+        },
+        {
+            "id": "mysql-semantics",
+            "command": "bash scripts/test-db.sh mysql",
+            "format": "junit",
+            "coverage": "tests/Fixtures/Architecture/projections.json",
+            "environment": {
+                "database": "mysql"
+            }
+        },
+        {
+            "id": "pgsql-semantics",
+            "command": "bash scripts/test-db.sh pgsql",
+            "format": "junit",
+            "coverage": "tests/Fixtures/Architecture/projections.json",
+            "environment": {
+                "database": "pgsql"
+            }
+        },
+        {
+            "id": "support-minimum",
+            "command": "bash scripts/test-consumer-install.sh",
+            "format": "jobs",
+            "coverage": "minimum",
+            "environment": {
+                "profile": "minimum"
+            }
+        },
+        {
+            "id": "support-current",
+            "command": "bash scripts/test-consumer-install.sh",
+            "format": "jobs",
+            "coverage": "current",
+            "environment": {
+                "profile": "current"
+            }
+        }
     ],
     "baseline_head": "17168c71241ac8c9724748117a4cb78b5f6cd15b",
     "audit": "audits/2026-10-19-perplexity-primary.md",
@@ -130,10 +216,12 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "16b872d5deba97d46ec28ca46246f14784c3016682d276a7eefb0ca789c7b14b",
+    "digest": "58f9c743f42a1a5d6458aae9c5377f9570e3eee9c6182d3b5f2fd112993e479c",
     "invariants": [
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -156,12 +244,15 @@
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::canonical distribution rejects renames replacement packages and foreign repository identities",
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row at every level"
                 ]
             }
         },
         {
-            "implementation_owners": ["P1.3", "P5.4"],
+            "implementation_owners": [
+                "P1.3",
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "T02",
@@ -189,7 +280,11 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P1.2", "P2.3", "P2.5"],
+            "implementation_owners": [
+                "P1.2",
+                "P2.3",
+                "P2.5"
+            ],
             "proof_owner": "P2.5",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -216,7 +311,9 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -230,20 +327,23 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "docs/architecture/adr/0006-package-boundary-1-0.md"
+                "docs/architecture/adr/0006-package-boundary-1-0.md",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::### Boundary criterion",
-                    "docs/architecture/adr/0006-package-boundary-1-0.md"
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row at every level",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             }
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -257,20 +357,24 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "docs/architecture/adr/0006-package-boundary-1-0.md"
+                "docs/architecture/adr/0006-package-boundary-1-0.md",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::### Boundary criterion",
-                    "docs/architecture/adr/0006-package-boundary-1-0.md"
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row at every level",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             }
         },
         {
-            "implementation_owners": ["P1.1", "P5.3"],
+            "implementation_owners": [
+                "P1.1",
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -284,20 +388,24 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/CoreBudgetTest.php"
+                "tests/Arch/CoreBudgetTest.php",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::### Core chat domain",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row at every level",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             }
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -311,15 +419,16 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "docs/architecture/adr/0006-package-boundary-1-0.md"
+                "docs/architecture/adr/0006-package-boundary-1-0.md",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::### Drivers",
-                    "docs/architecture/adr/0006-package-boundary-1-0.md"
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row at every level",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "non_goals": [
@@ -330,7 +439,9 @@
             ]
         },
         {
-            "implementation_owners": ["P4.1"],
+            "implementation_owners": [
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -358,7 +469,9 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/1, /receipts/2; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P4.1"],
+            "implementation_owners": [
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -385,7 +498,9 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/4; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P4.1"],
+            "implementation_owners": [
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -413,7 +528,9 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/5, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P4.1"],
+            "implementation_owners": [
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -440,7 +557,11 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/7, /receipts/8; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P1.4", "P2.2", "P4.1"],
+            "implementation_owners": [
+                "P1.4",
+                "P2.2",
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -468,7 +589,11 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/9, /receipts/10, /receipts/11; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P1.4", "P2.2", "P4.1"],
+            "implementation_owners": [
+                "P1.4",
+                "P2.2",
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -498,7 +623,11 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/9, /receipts/12, /receipts/13, /receipts/14, /receipts/15; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P2.1", "P2.3", "P2.5"],
+            "implementation_owners": [
+                "P2.1",
+                "P2.3",
+                "P2.5"
+            ],
             "proof_owner": "P2.5",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -662,7 +791,10 @@
             "phase_gate": "P3.10"
         },
         {
-            "implementation_owners": ["P3.1", "P3.2"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2"
+            ],
             "proof_owner": "P3.2",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -690,7 +822,10 @@
             "notes": "Storage and relay have concrete staging, lease-CAS, DB-clock, recovery, retry/dead/redrive, rolling-version, cancellation, tenancy and privacy proofs. Server-wide concurrency qualification remains a later gate. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.1", "P3.2"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2"
+            ],
             "proof_owner": "P3.2",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -739,7 +874,7 @@
             "proof": {
                 "positive": [
                     "tests/Integration/Outbox/DurableSearchProjectionTest.php::writes database search and dirty marks before the outer commit without a core search driver",
-                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::rolls back external intents source sequence search and dirty markers together"
+                    "tests/Integration/Outbox/DurableSearchProjectionTest.php::records external intent atomically and delivers only after commit with stable document identity"
                 ],
                 "negative": [
                     "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php::rejects a reader-only sink and rejects a configured destination without its explicit descriptor before writes"
@@ -754,7 +889,15 @@
             "status_reason": "P3.5 implements same-connection Project search/dirty rollback and required external intent. Focused SQLite and disposable PostgreSQL/MySQL source-sequence proofs are in var/quality/p3-5. Send/vote reranking stays asynchronous; existing moderation/delete privacy rescoring and failed-delete dirty recovery are preserved. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.2", "P3.4", "P3.9", "P3.5", "P3.6", "P3.7", "P3.8"],
+            "implementation_owners": [
+                "P3.2",
+                "P3.4",
+                "P3.9",
+                "P3.5",
+                "P3.6",
+                "P3.7",
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -801,7 +944,9 @@
             "notes": "P3.4 broadcast, P3.5 external search, P3.6 audit and P3.7 agents have real producer staging/rollback/retry proofs. P3.7 adds opt-in handler/version capture, lost-wake polling, atomic first-write-wins reply slots, streaming change checkpoints, manual-edit and stale-worker negatives, receipt-pruned replay and compatible v1 deployment proofs. Legacy host handlers stay deprecated best effort. RequiredEffectsContractTest remains the canonical shared proof. P3.9 adds configured push atomic-parent/rollback canonical proofs plus bounded fanout, membership cutoff, activation, strict doctor and current delivery checks. P3.8 adds the checked effect catalogue and binds these selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "T23",
@@ -828,7 +973,9 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -843,20 +990,23 @@
             "security": false,
             "sources": [
                 "split.json",
-                "pnpm-workspace.yaml"
+                "pnpm-workspace.yaml",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::### Repository layout",
-                    "split.json"
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row at every level",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             }
         },
         {
-            "implementation_owners": ["P4.2"],
+            "implementation_owners": [
+                "P4.2"
+            ],
             "proof_owner": "P4.2",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -885,7 +1035,9 @@
             "verification_notes": "P4.2 compares the normalized graph, bindings, routes and error output with the surface captured before the split. The NodeRegistry factory is locked by identity for one definitions snapshot and by a new object after that snapshot is forgotten. Gate P4.5."
         },
         {
-            "implementation_owners": ["P4.2"],
+            "implementation_owners": [
+                "P4.2"
+            ],
             "proof_owner": "P4.2",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -919,7 +1071,9 @@
             ]
         },
         {
-            "implementation_owners": ["P4.2"],
+            "implementation_owners": [
+                "P4.2"
+            ],
             "proof_owner": "P4.2",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -947,7 +1101,9 @@
             "verification_notes": "P4.2 delegates ForumPlugin::register to the fixed contributions and keeps the public ids. Gate P4.5."
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "T28",
@@ -957,35 +1113,38 @@
             "contract": "Each manifest requires only its real dependencies; optional ones live in the package that needs them.",
             "owner": "package-boundaries",
             "disposition": "preserve_adapted",
-      "status": "verified",
+            "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/composer.json",
                 "tests/Arch/Support/FeatureDependencyOwnership.php",
-        "tests/Fixtures/Architecture/dependency-process-probe.php",
-        "tests/Fixtures/Architecture/dependency-necessity.json",
-        "tests/Fixtures/Architecture/dependency-runtime-probe.php"
+                "tests/Fixtures/Architecture/dependency-process-probe.php",
+                "tests/Fixtures/Architecture/dependency-necessity.json",
+                "tests/Fixtures/Architecture/dependency-runtime-probe.php"
             ],
             "proof": {
                 "positive": [
                     "tests/Arch/PackageBoundaryTest.php::proves each feature manifest requires only dependencies its own sources use",
-          "tests/Arch/PackageBoundaryTest.php::every production manifest requirement has an owned executable or runtime contract necessity witness",
-          "tests/Arch/PackageBoundaryTest.php::proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation",
-          "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations need their declared dependency at runtime"
+                    "tests/Arch/PackageBoundaryTest.php::every production manifest requirement has an owned executable or runtime contract necessity witness",
+                    "tests/Arch/PackageBoundaryTest.php::proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation",
+                    "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations need their declared dependency at runtime"
                 ],
                 "negative": [
-                    "tests/Arch/PackageBoundaryTest.php::proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation",
-          "tests/Arch/PackageBoundaryTest.php::dependency necessity inventory rejects incomplete stale unowned and token-only witnesses",
-          "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations need their declared dependency at runtime",
+                    "tests/Arch/PackageBoundaryTest.php::refuses missing voice executables while retaining the declared Process dependency",
+                    "tests/Arch/PackageBoundaryTest.php::dependency necessity inventory rejects incomplete stale unowned and token-only witnesses",
+                    "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations refuse unavailable declared dependencies",
                     "tests/Arch/OwnershipNegativeControlsTest.php::rejects an unused forum predis dependency through the shared detector",
                     "tests/Arch/OwnershipNegativeControlsTest.php::rejects a core manifest that requires a module-only dependency"
                 ]
             },
-      "status_reason": "P6.2 inventories all 76 require entries of the six production packages, including core: exact constraints, owned production AST call sites or typed runtime integration contracts, and actual installed symbol/extension ownership. Testkit has an explicit runner-only exclusion. Import/comment tokens, missing/stale dependency or package entries, changed constraints, foreign paths, unavailable symbols and wrong providers fail. Actual positive/negative subprocess controls cover voice Process, lazy attachment filesystem resolution, core/webhook Queueable, webhook queue interaction, command attribute discovery and webhook curl DNS pinning (real no-curl interpreter). No unused production requirement was found or removed. These focused proofs complete T28 implementation; final required receipts must still run on the frozen qualified SHA.",
-      "remaining_owners": []
+            "status_reason": "P6.2 inventories all 76 require entries of the six production packages, including core: exact constraints, owned production AST call sites or typed runtime integration contracts, and actual installed symbol/extension ownership. Testkit has an explicit runner-only exclusion. Import/comment tokens, missing/stale dependency or package entries, changed constraints, foreign paths, unavailable symbols and wrong providers fail. Actual positive/negative subprocess controls cover voice Process, lazy attachment filesystem resolution, core/webhook Queueable, webhook queue interaction, command attribute discovery and webhook curl DNS pinning (real no-curl interpreter). No unused production requirement was found or removed. These focused proofs complete T28 implementation; final required receipts must still run on the frozen qualified SHA.",
+            "remaining_owners": []
         },
         {
-            "implementation_owners": ["P1.3", "P2.3"],
+            "implementation_owners": [
+                "P1.3",
+                "P2.3"
+            ],
             "proof_owner": "P2.3",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -1012,7 +1171,9 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
-            "implementation_owners": ["P2.3"],
+            "implementation_owners": [
+                "P2.3"
+            ],
             "proof_owner": "P2.3",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -1162,7 +1323,9 @@
             "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs WriteOwnershipSpaceMappingTest on SQLite/PostgreSQL/MySQL: disabling Poll removes contributions while preserving rows/journal; removed component up/down calls fail, reinstall keeps populated data/journal, dependency uninstall is refused, and explicit feature uninstall removes only its own table. V5.json separately proves removed migration calls fail before opening any connection. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
-            "implementation_owners": ["P4.2"],
+            "implementation_owners": [
+                "P4.2"
+            ],
             "proof_owner": "P4.2",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -1190,7 +1353,10 @@
             "verification_notes": "P4.2 proves register-only stays free of definitions, SQL and routes, and that scoped services still reset. Gate P4.5."
         },
         {
-            "implementation_owners": ["P5.3", "P6.1"],
+            "implementation_owners": [
+                "P5.3",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -1221,7 +1387,9 @@
             "verification_notes": "P5.3 public-surface work retained. P6.1.F-budget and P6.1.F-api-classification prove optional separate SPI versus required Implement methods; P6.1.F-api-manifest has zero ABI delta after generation. Unreleased host-adapter announcement is checked explicitly."
         },
         {
-            "implementation_owners": ["P5.3"],
+            "implementation_owners": [
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -1251,7 +1419,10 @@
             }
         },
         {
-            "implementation_owners": ["P1.2", "P6.1"],
+            "implementation_owners": [
+                "P1.2",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "id": "T38",
@@ -1270,7 +1441,7 @@
             "proof": {
                 "positive": [
                     "tests/Arch/ArchitectureConformanceTest.php::the real registry is cross-checked: every row has an owner, both proofs, a disposition and an ADR answer",
-                    "tests/Arch/ConformanceCorrectionEvidenceTest.php::final phase review is a gate and cannot become an implementation prerequisite"
+                    "tests/Arch/ConformanceCorrectionEvidenceTest.php::P6 qualification proof owners do not depend on the future final assurance session"
                 ],
                 "negative": [
                     "tests/Arch/ArchitectureConformanceTest.php::rejects stale and missing proof, sources, owners and dispositions",
@@ -1282,7 +1453,9 @@
             "verification_notes": "P6.1.F-registry checks all 138 dispositions and synthetic missing/stale controls. This is structural proof, not a substitute for remaining gate implementation/receipts."
         },
         {
-            "implementation_owners": ["P4.3"],
+            "implementation_owners": [
+                "P4.3"
+            ],
             "proof_owner": "P4.3",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -1323,7 +1496,10 @@
             ]
         },
         {
-            "implementation_owners": ["P4.3", "P6.1"],
+            "implementation_owners": [
+                "P4.3",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -1354,7 +1530,9 @@
             "verification_notes": "P4.3 implementation/cache/context proofs retained. P6.1.F-http-typed and P6.1.F-http-negative prove default route parity and executable rejected declarations. docs/reference/http-contributions.md and upgrade.md describe compiled-config/restart limits; OpenAPI remains the default enabled profile."
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "T41",
@@ -1367,14 +1545,17 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "packages/core/package.json"
+                "packages/core/package.json",
+                "scripts/check-js-pack.mjs",
+                "scripts/js-ownership.mjs"
             ],
             "proof": {
                 "positive": [
-                    "scripts/check-js-pack.mjs::exports not covered by sideEffects"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::npm publication checks every live package export and CSS side effect"
                 ],
                 "negative": [
-                    "scripts/js-ownership.mjs::react-dom"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::negative control N8: the JS guard reports a sibling source import and a headless leak",
+                    "tests/Arch/OwnershipNegativeControlsTest.php::npm publication rejects an unprotected CSS export and accepts its valid twin"
                 ]
             },
             "non_goals": [
@@ -1387,7 +1568,10 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P5.4", "P6.2"],
+            "implementation_owners": [
+                "P5.4",
+                "P6.2"
+            ],
             "proof_owner": "P6.2",
             "phase_gate": "P6.4",
             "id": "T42",
@@ -1416,7 +1600,10 @@
             ]
         },
         {
-            "implementation_owners": ["P5.4", "P6.2"],
+            "implementation_owners": [
+                "P5.4",
+                "P6.2"
+            ],
             "proof_owner": "P6.2",
             "phase_gate": "P6.4",
             "id": "T43",
@@ -1436,7 +1623,6 @@
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::keeps default-space core data while forum is installed disabled removed and reinstalled"
                 ],
                 "negative": [
-                    "scripts/test-consumer-install.sh::refusing workspace source fallback",
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle install that falls back to workspace package sources",
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle record that loses default-space core data"
                 ]
@@ -1462,12 +1648,12 @@
             ],
             "proof": {
                 "positive": [
-                    "scripts/test-db.sh",
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::wires an isolated loopback port and refuses a non-test database",
                     "tests/Arch/ProjectionRecoveryCoverageTest.php::requires exact lifecycle lock replay and configured durable push cases on every applicable engine"
                 ],
                 "negative": [
-                    "tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::isolates named separate and alias spaces on the selected database engine",
-                    "tests/Arch/ProjectionRecoveryCoverageTest.php::never counts a required server skip or a missing receipt as recovery proof"
+                    "tests/Arch/ProjectionRecoveryCoverageTest.php::never counts a required server skip or a missing receipt as recovery proof",
+                    "tests/Arch/ConformanceCorrectionEvidenceTest.php::runtime applicability never converts a required skip or an unexecuted server case into a pass"
                 ]
             },
             "implementation_owners": [
@@ -1544,7 +1730,9 @@
             "status_reason": "P5.1 supplies executable threat and recovery matrices. P6.2 still owns complete integrated qualification, required engine receipts and skip accounting; keep planned."
         },
         {
-            "implementation_owners": ["P5.3"],
+            "implementation_owners": [
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -1572,13 +1760,15 @@
                 "negative": [
                     "tests/Arch/PublicBudgetTest.php::detects a budget regression against the frozen base without resetting it",
                     "tests/Unit/Testkit/PackageBudgetToolingTest.php::keeps boot and memory observational and marks missing noisy or mismatched pairs inconclusive",
-                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::binds bounded Forum observations to real raw samples and rejects missing stale or unsuccessful proof",
+                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::rejects missing stale or unsuccessful bounded Forum samples",
                     "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::detects disabled SQL member fanout synchronous work and oversized pages"
                 ]
             }
         },
         {
-            "implementation_owners": ["P5.3"],
+            "implementation_owners": [
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "id": "T48",
@@ -1609,7 +1799,7 @@
                 ],
                 "negative": [
                     "tests/Arch/PublicBudgetTest.php::detects a budget regression against the frozen base without resetting it",
-                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::requires calibrated seven-pair Forum timing evidence and rejects regressions without relaxing five percent",
+                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::rejects uncalibrated noisy or regressed Forum timing evidence without relaxing five percent",
                     "tests/Unit/Testkit/PackageBudgetToolingTest.php::keeps boot and memory observational and marks missing noisy or mismatched pairs inconclusive",
                     "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::detects disabled SQL member fanout synchronous work and oversized pages"
                 ]
@@ -1618,7 +1808,9 @@
             "status_reason": "Owner Q1 option a binds the existing 5% qualification policy after separate bounded Forum A/A calibration. P6.2 preserves every prior receipt and records one actual seven-pair A/A PASS and one seven-pair A/B PASS on baseline 82af55d5 and observed candidate 1f4e1910, with hashed raw outputs, 19 assertions per subprocess, bounded queries, rerank and durable backlog identities. All four timing ratios pass without threshold adjustment or retries. The detector rejects regression, noise, failed/missing calibration, required skip and changed source/environment/harness. The historical tests/Fixtures/Budgets/forum-timing-20261029.json and its raw archive remain unchanged and bound to observed candidate 1f4e1910abb6075226817ae7d31433c2ae7a1200, with qualified_source false. T48 is verified for the bounded contract after independently replaying the actual seven-pair qualification in var/quality/p6-2-timing/qualified-0343949/bundle.json (digest 1af61afadfd6e5ee5eccbd6f8f8025a07957b6b0adfac33e4773f309a127a5bb) and timing-result.json on committed candidate 0343949ac81980ec1a07213c093446b5ab615d83 against baseline 82af55d5be9928b2a8f4a4775c161b43b4fb90ad. Its owner-approved A/A calibration in var/quality/p6-2-timing/aa-20261029/bundle.json retains digest b00ae59e030128df70efd53acb5659232a160a2164681c10c5d73972d4840611 and passes in both directions. Raw receipt hashes, zero skips/failures, 19 assertions per subprocess, committed source archives/trees and matching source/environment/harness bindings were checked. Latency, lag, rerank and backlog ratios are respectively 0.9924703132777404, 1.004059271182468, 1.0126141059906244 and 1.0111041367504976; all pass the unchanged 0.05 threshold. This proof covers only local core+forum with the testkit harness, isolated SQLite :memory:, four topics, read limits 1/4 with three reads each, rerank chunk 2 and relay limit 12. Lag includes producer/read/rerank phases, not production worker scheduling. The final accepted-SHA measurement must be rerun after this registry commit freezes the accepted source; the measured candidate SHA and historical raw proof must never be rebound by metadata."
         },
         {
-            "implementation_owners": ["P5.2"],
+            "implementation_owners": [
+                "P5.2"
+            ],
             "proof_owner": "P5.2",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -1636,7 +1828,7 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::stable operation and delivery fields"
+                    "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::keeps stable operation and delivery fields and bounds metric labels"
                 ],
                 "negative": [
                     "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::metric labels reject tenant user and message ids"
@@ -1644,7 +1836,9 @@
             }
         },
         {
-            "implementation_owners": ["P5.2"],
+            "implementation_owners": [
+                "P5.2"
+            ],
             "proof_owner": "P5.2",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -1662,7 +1856,7 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::one outbox command family",
+                    "tests/Unit/Telemetry/OperationDeliverySignalsTest.php::exposes one outbox command family",
                     "tests/Integration/Outbox/OutboxOperatorContractTest.php::redrive apply keeps the same delivery id"
                 ],
                 "negative": [
@@ -1672,7 +1866,9 @@
             }
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "T51",
@@ -1705,7 +1901,10 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P5.3", "P6.1"],
+            "implementation_owners": [
+                "P5.3",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -1723,16 +1922,18 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ReleaseBaselineToolingTest.php"
+                    "tests/Arch/ReleaseBaselineToolingTest.php::accepts independent package versions, tags, splits, changelogs and archives"
                 ],
                 "negative": [
-                    "tests/Arch/SupportMatrixTest.php"
+                    "tests/Arch/SupportMatrixTest.php::rejects a consumer row with neither CI coverage nor an omission rationale"
                 ]
             },
             "verification_notes": "P5.3 baseline tools retained. P6.1.F-release-baseline and P6.1.F-support-matrix prove baseline selection, owned compatibility surfaces and negative support cells. The initial source catalogue binds the current candidate; it makes no historical-release claim."
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -1746,23 +1947,29 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "docs/architecture/adr/0006-package-boundary-1-0.md"
+                "docs/architecture/adr/0006-package-boundary-1-0.md",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::### Sequencing",
-                    "docs/architecture/adr/0006-package-boundary-1-0.md"
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a removed invariant row at every level",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             }
         },
         {
-            "implementation_owners": ["P1.1", "P6.3"],
+            "implementation_owners": [
+                "P1.1",
+                "P6.3"
+            ],
             "proof_owner": "P6.3",
             "phase_gate": "P6.4",
-            "remaining_owners": ["P6.2"],
+            "remaining_owners": [
+                "P6.2"
+            ],
             "final_assurance_owner": "P6.4",
             "status_reason": "P6.3 controls exist; planned pending real P6.2 proofs. P6.4 final assurance is a separate closure gate, not a qualification prerequisite.",
             "id": "T54",
@@ -1777,13 +1984,24 @@
             "sources": [
                 "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
-            "proof": {"positive": ["tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"], "negative": ["tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"]}
+            "proof": {
+                "positive": [
+                    "tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"
+                ]
+            }
         },
         {
-            "implementation_owners": ["P6.3"],
+            "implementation_owners": [
+                "P6.3"
+            ],
             "proof_owner": "P6.3",
             "phase_gate": "P6.4",
-            "remaining_owners": ["P6.2"],
+            "remaining_owners": [
+                "P6.2"
+            ],
             "final_assurance_owner": "P6.4",
             "status_reason": "P6.3 controls exist; planned pending real P6.2 proofs. P6.4 final assurance is a separate closure gate, not a qualification prerequisite.",
             "id": "T55",
@@ -1798,13 +2016,27 @@
             "sources": [
                 "audits/2026-10-19-perplexity-primary.md"
             ],
-            "proof": {"positive": ["tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations", "tests/Arch/ConformanceCorrectionEvidenceTest.php::v2 corrected_after preserves the raw verdict and requalifies every required proof on the accepted source"], "negative": ["tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions", "tests/Arch/ConformanceCorrectionEvidenceTest.php::v2 fails closed on broken correction evidence"]}
+            "proof": {
+                "positive": [
+                    "tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations",
+                    "tests/Arch/ConformanceCorrectionEvidenceTest.php::v2 corrected_after preserves the raw verdict and requalifies every required proof on the accepted source"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions",
+                    "tests/Arch/ConformanceCorrectionEvidenceTest.php::v2 fails closed on broken correction evidence"
+                ]
+            }
         },
         {
-            "implementation_owners": ["P1.1", "P6.3"],
+            "implementation_owners": [
+                "P1.1",
+                "P6.3"
+            ],
             "proof_owner": "P6.3",
             "phase_gate": "P6.4",
-            "remaining_owners": ["P6.2"],
+            "remaining_owners": [
+                "P6.2"
+            ],
             "final_assurance_owner": "P6.4",
             "status_reason": "P6.3 controls exist; planned pending real P6.2 proofs. P6.4 final assurance is a separate closure gate, not a qualification prerequisite.",
             "id": "T56",
@@ -1819,10 +2051,19 @@
             "sources": [
                 "audits/2026-10-19-perplexity-primary.md"
             ],
-            "proof": {"positive": ["tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"], "negative": ["tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"]}
+            "proof": {
+                "positive": [
+                    "tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"
+                ],
+                "negative": [
+                    "tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"
+                ]
+            }
         },
         {
-            "implementation_owners": ["P1.2"],
+            "implementation_owners": [
+                "P1.2"
+            ],
             "proof_owner": "P1.2",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -1843,14 +2084,16 @@
                     "tests/Arch/PackageGraphTest.php::package graph covers every catalogue owner with no violations or allowances"
                 ],
                 "negative": [
-                    "tests/Arch/PackageGraphTest.php::G4 core requires a feature",
-                    "tests/Arch/PackageGraphTest.php::core names a module component",
-                    "tests/Arch/OwnershipNegativeControlsTest.php::N2 core → module import"
+                    "tests/Arch/PackageGraphTest.php::package graph rejects each negative overlay with owner file line and rule",
+                    "tests/Arch/PackageGraphTest.php::package graph limits schema component dependencies to core and required owners",
+                    "tests/Arch/OwnershipNegativeControlsTest.php::negative control: the owning PHP guard names the injected file"
                 ]
             }
         },
         {
-            "implementation_owners": ["P1.2"],
+            "implementation_owners": [
+                "P1.2"
+            ],
             "proof_owner": "P1.2",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -1877,7 +2120,9 @@
             }
         },
         {
-            "implementation_owners": ["P1.2"],
+            "implementation_owners": [
+                "P1.2"
+            ],
             "proof_owner": "P1.2",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -1899,15 +2144,16 @@
                     "tests/Arch/PackageGraphTest.php::package graph follows require for every reference form"
                 ],
                 "negative": [
-                    "tests/Arch/PackageGraphTest.php::G1 undeclared poll to forum import",
-                    "tests/Arch/PackageGraphTest.php::G2 foreign attachments Internal",
-                    "tests/Arch/PackageGraphTest.php::G5 suggested attachments grant no runtime edge",
+                    "tests/Arch/PackageGraphTest.php::package graph rejects each negative overlay with owner file line and rule",
                     "tests/Arch/PackageGraphTest.php::package graph rejects an aliased foreign Internal import in a package test bootstrap"
                 ]
             }
         },
         {
-            "implementation_owners": ["P1.2", "P2.5"],
+            "implementation_owners": [
+                "P1.2",
+                "P2.5"
+            ],
             "proof_owner": "P2.5",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -1937,7 +2183,9 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P5.3"],
+            "implementation_owners": [
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -1967,7 +2215,9 @@
             }
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "A6",
@@ -1995,7 +2245,9 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P4.1"],
+            "implementation_owners": [
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -2023,7 +2275,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/5, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P1.4", "P2.2"],
+            "implementation_owners": [
+                "P1.4",
+                "P2.2"
+            ],
             "proof_owner": "P2.2",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -2052,7 +2307,9 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P1.4"],
+            "implementation_owners": [
+                "P1.4"
+            ],
             "proof_owner": "P1.4",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -2079,7 +2336,9 @@
             }
         },
         {
-            "implementation_owners": ["P1.4"],
+            "implementation_owners": [
+                "P1.4"
+            ],
             "proof_owner": "P1.4",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -2110,7 +2369,9 @@
             }
         },
         {
-            "implementation_owners": ["P3.8"],
+            "implementation_owners": [
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -2159,7 +2420,7 @@
                     "tests/Arch/ProjectionRecoveryCoverageTest.php::maps the live schema and contribution projection catalogue to owning writers rebuilders and exact cases",
                     "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects",
                     "tests/Integration/Schema/ProjectionRecoveryTest.php::reconstructs all search document fields after corruption and deletion without changing the post",
-                    "tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys"
+                    "tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds rank keys and poll tallies repeatedly without altering their authoritative choices"
                 ],
                 "negative": [
                     "tests/Arch/ProjectionRecoveryCoverageTest.php::detects a missing projection foreign writer wrong schema field and absent recovery control",
@@ -2236,7 +2497,11 @@
             "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs StepMigrationTest and FreshMigrationOrderTest on SQLite/PostgreSQL/MySQL: appending to a populated prefix preserves existing migration file hashes, rows and exact journal identities; early and timestamp-colliding dependent steps are rejected by the compiler before migration emission. Those files are unchanged since the P5.1 SHA. The same cases also pass in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json (187 passed/1567 assertions on SQLite; recorded base SHA 90b0532797094e37449e88d66adbed2697c24674, no dirty digest; corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per manifest.json)."
         },
         {
-            "implementation_owners": ["P4.1", "P4.3", "P5.4"],
+            "implementation_owners": [
+                "P4.1",
+                "P4.3",
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "A15",
@@ -2256,13 +2521,11 @@
                     "tests/Arch/ContributionCatalogueCoverageTest.php::omits disabled owner contributions from every compiled family",
                     "tests/Integration/Composition/TypedHttpContributionTest.php::switches core feature and master HTTP independently in a real host",
                     "tests/Integration/Http/RouteContributionDependenciesTest.php::validates disabled groups against all installed declarations including disabled plugins",
-                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php",
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::reports a disabled forum plugin as unregistered from the graph while its rows stay"
                 ],
                 "negative": [
                     "tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects a cached graph that reintroduces an explicitly disabled owner",
                     "tests/Integration/Http/CachedRouteDisableTest.php::denies a route-cached disabled feature before its controller executes",
-                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php",
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a disabled plugin whose physical rows were dropped"
                 ]
             },
@@ -2271,7 +2534,9 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "A16",
@@ -2291,14 +2556,16 @@
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::boots core with the forum archive absent and no forum class provider route or schema"
                 ],
                 "negative": [
-                    "scripts/test-consumer-install.sh::missing Forum source is not autoloadable"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle install that falls back to workspace package sources"
                 ]
             },
             "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "A17",
@@ -2318,14 +2585,16 @@
                     "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::installs archives from the artifact repository and refuses a workspace path"
                 ],
                 "negative": [
-                    "scripts/test-consumer-install.sh::refusing workspace source fallback"
+                    "tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle install that falls back to workspace package sources"
                 ]
             },
             "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification.",
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P6.1"],
+            "implementation_owners": [
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -2359,7 +2628,10 @@
             "detector": "scripts/architecture-conformance.php::conformanceDocumentationBoundary"
         },
         {
-            "implementation_owners": ["P1.2", "P4.1"],
+            "implementation_owners": [
+                "P1.2",
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -2386,7 +2658,9 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/26, /receipts/27; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P4.1"],
+            "implementation_owners": [
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -2413,7 +2687,9 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/28; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P4.1"],
+            "implementation_owners": [
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -2441,7 +2717,9 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/1, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P4.4"],
+            "implementation_owners": [
+                "P4.4"
+            ],
             "proof_owner": "P4.4",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -2471,7 +2749,11 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/29, /receipts/30; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
-            "implementation_owners": ["P1.2", "P2.3", "P2.5"],
+            "implementation_owners": [
+                "P1.2",
+                "P2.3",
+                "P2.5"
+            ],
             "proof_owner": "P2.5",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -2533,7 +2815,11 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P1.2", "P5.3", "P6.3"],
+            "implementation_owners": [
+                "P1.2",
+                "P5.3",
+                "P6.3"
+            ],
             "proof_owner": "P6.3",
             "phase_gate": "P6.4",
             "status_reason": "P6.3 focused frozen-baseline regression passed: a widened current scanner snapshot is rejected, legal/shrinking allowances pass. Final qualification and review remain separate gates.",
@@ -2546,12 +2832,26 @@
             "disposition": "complete_and_prove",
             "status": "verified",
             "security": false,
-            "sources": ["scripts/architecture-conformance.php", "tests/Arch/PackageGraphTest.php"],
-            "proof": {"positive": ["tests/Arch/PackageGraphTest.php::package graph ratchet compares a widened current snapshot with the frozen occurrence baseline", "tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"], "negative": ["tests/Arch/PackageGraphTest.php::package graph ratchet compares a widened current snapshot with the frozen occurrence baseline", "tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"]},
+            "sources": [
+                "scripts/architecture-conformance.php",
+                "tests/Arch/PackageGraphTest.php"
+            ],
+            "proof": {
+                "positive": [
+                    "tests/Arch/PackageGraphTest.php::package graph ratchet accepts the frozen baseline and shrinking occurrence identities",
+                    "tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"
+                ],
+                "negative": [
+                    "tests/Arch/PackageGraphTest.php::package graph ratchet compares a widened current snapshot with the frozen occurrence baseline",
+                    "tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"
+                ]
+            },
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -2581,7 +2881,9 @@
             "answer_anchor": "**Q1–Q4**"
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -2611,7 +2913,9 @@
             "answer_anchor": "**Q1–Q4**"
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -2641,7 +2945,9 @@
             "answer_anchor": "**Q1–Q4**"
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -2671,7 +2977,10 @@
             "answer_anchor": "**Q1–Q4**"
         },
         {
-            "implementation_owners": ["P1.1", "P5.3"],
+            "implementation_owners": [
+                "P1.1",
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -2685,21 +2994,26 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/CoreBudgetTest.php"
+                "tests/Arch/CoreBudgetTest.php",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q5–Q9**"
         },
         {
-            "implementation_owners": ["P1.1", "P5.3"],
+            "implementation_owners": [
+                "P1.1",
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -2713,21 +3027,26 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/CoreBudgetTest.php"
+                "tests/Arch/CoreBudgetTest.php",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q5–Q9**"
         },
         {
-            "implementation_owners": ["P1.1", "P5.3"],
+            "implementation_owners": [
+                "P1.1",
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -2741,21 +3060,26 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/CoreBudgetTest.php"
+                "tests/Arch/CoreBudgetTest.php",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q5–Q9**"
         },
         {
-            "implementation_owners": ["P1.1", "P5.3"],
+            "implementation_owners": [
+                "P1.1",
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -2769,21 +3093,26 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/CoreBudgetTest.php"
+                "tests/Arch/CoreBudgetTest.php",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q5–Q9**"
         },
         {
-            "implementation_owners": ["P1.1", "P5.3"],
+            "implementation_owners": [
+                "P1.1",
+                "P5.3"
+            ],
             "proof_owner": "P5.3",
             "phase_gate": "P5.5",
             "remaining_owners": [],
@@ -2797,21 +3126,26 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "tests/Arch/CoreBudgetTest.php"
+                "tests/Arch/CoreBudgetTest.php",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q5–Q9**",
-                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline"
+                    "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q5–Q9**"
         },
         {
-            "implementation_owners": ["P1.3", "P2.3"],
+            "implementation_owners": [
+                "P1.3",
+                "P2.3"
+            ],
             "proof_owner": "P2.3",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -2839,7 +3173,10 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
-            "implementation_owners": ["P1.3", "P2.3"],
+            "implementation_owners": [
+                "P1.3",
+                "P2.3"
+            ],
             "proof_owner": "P2.3",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -2867,7 +3204,9 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -2881,21 +3220,24 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "packages/forum/docs/index.md"
+                "packages/forum/docs/index.md",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q10–Q14**",
-                    "packages/forum/docs/index.md::FORUM_MULTIPLE_CONTEXTS"
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q10–Q14**"
         },
         {
-            "implementation_owners": ["P2.3"],
+            "implementation_owners": [
+                "P2.3"
+            ],
             "proof_owner": "P2.3",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -2923,7 +3265,9 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
-            "implementation_owners": ["P2.3"],
+            "implementation_owners": [
+                "P2.3"
+            ],
             "proof_owner": "P2.3",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -2951,7 +3295,9 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
-            "implementation_owners": ["P1.1"],
+            "implementation_owners": [
+                "P1.1"
+            ],
             "proof_owner": "P1.1",
             "phase_gate": "P1.5",
             "remaining_owners": [],
@@ -2965,15 +3311,16 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "packages/forum/composer.json"
+                "packages/forum/composer.json",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q15**",
-                    "packages/forum/composer.json"
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q15**",
@@ -3059,7 +3406,9 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P3.6"],
+            "implementation_owners": [
+                "P3.6"
+            ],
             "proof_owner": "P3.6",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3093,7 +3442,10 @@
             "notes": "P3.6 implementation and canonical positive/negative proofs exist; targeted SQLite and PostgreSQL duplicate-isolation receipts are recorded by the executor. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted. No cross-DB atomicity or exactly-once claim."
         },
         {
-            "implementation_owners": ["P1.4", "P2.2"],
+            "implementation_owners": [
+                "P1.4",
+                "P2.2"
+            ],
             "proof_owner": "P2.2",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -3123,7 +3475,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P1.4", "P2.2"],
+            "implementation_owners": [
+                "P1.4",
+                "P2.2"
+            ],
             "proof_owner": "P2.2",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -3153,7 +3508,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P1.4", "P2.2"],
+            "implementation_owners": [
+                "P1.4",
+                "P2.2"
+            ],
             "proof_owner": "P2.2",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -3183,7 +3541,9 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P2.2"],
+            "implementation_owners": [
+                "P2.2"
+            ],
             "proof_owner": "P2.2",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -3211,7 +3571,9 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P2.2"],
+            "implementation_owners": [
+                "P2.2"
+            ],
             "proof_owner": "P2.2",
             "phase_gate": "P2.6",
             "remaining_owners": [],
@@ -3241,7 +3603,9 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P4.1"],
+            "implementation_owners": [
+                "P4.1"
+            ],
             "proof_owner": "P4.1",
             "phase_gate": "P4.5",
             "remaining_owners": [],
@@ -3486,7 +3850,11 @@
             "phase_gate": "P3.10"
         },
         {
-            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2",
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3516,7 +3884,11 @@
             "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2",
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3546,7 +3918,11 @@
             "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2",
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3576,7 +3952,11 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2",
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3606,7 +3986,11 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2",
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3636,7 +4020,11 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2",
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3666,7 +4054,11 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "implementation_owners": [
+                "P3.1",
+                "P3.2",
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3696,7 +4088,9 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
-            "implementation_owners": ["P3.8"],
+            "implementation_owners": [
+                "P3.8"
+            ],
             "proof_owner": "P3.8",
             "phase_gate": "P3.10",
             "remaining_owners": [],
@@ -3914,7 +4308,7 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Integration/Schema/SpaceSchemaRulesTest.php::fails closed when a populated space changes identity without renaming any objects"
+                    "tests/Integration/Schema/SpaceSchemaRulesTest.php::keeps a populated space with its stored identity and does not rename its objects"
                 ],
                 "negative": [
                     "tests/Integration/Schema/SpaceSchemaRulesTest.php::fails closed when a populated space changes identity without renaming any objects"
@@ -4010,7 +4404,10 @@
             "status_reason": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
-            "implementation_owners": ["P5.3", "P6.1"],
+            "implementation_owners": [
+                "P5.3",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -4039,7 +4436,10 @@
             "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
-            "implementation_owners": ["P5.3", "P6.1"],
+            "implementation_owners": [
+                "P5.3",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -4068,7 +4468,10 @@
             "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
-            "implementation_owners": ["P5.3", "P6.1"],
+            "implementation_owners": [
+                "P5.3",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -4097,7 +4500,10 @@
             "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
-            "implementation_owners": ["P5.3", "P6.1"],
+            "implementation_owners": [
+                "P5.3",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -4126,7 +4532,9 @@
             "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "Q51",
@@ -4154,7 +4562,9 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "Q52",
@@ -4182,7 +4592,9 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "Q53",
@@ -4210,7 +4622,9 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "Q54",
@@ -4238,7 +4652,9 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P5.4"],
+            "implementation_owners": [
+                "P5.4"
+            ],
             "proof_owner": "P5.4",
             "phase_gate": "P5.5",
             "id": "Q55",
@@ -4266,7 +4682,11 @@
             "remaining_owners": []
         },
         {
-            "implementation_owners": ["P1.1", "P5.4", "P6.1"],
+            "implementation_owners": [
+                "P1.1",
+                "P5.4",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -4280,15 +4700,16 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "SECURITY.md"
+                "SECURITY.md",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q56**",
-                    "SECURITY.md"
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q56**",
@@ -4301,7 +4722,11 @@
             "verification_notes": "P6.1.F-support-matrix retains minimum/current dependency cells and rejects missing cells; no new calendar SLA is announced."
         },
         {
-            "implementation_owners": ["P1.1", "P5.4", "P6.1"],
+            "implementation_owners": [
+                "P1.1",
+                "P5.4",
+                "P6.1"
+            ],
             "proof_owner": "P6.1",
             "phase_gate": "P6.4",
             "remaining_owners": [],
@@ -4315,16 +4740,17 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "docs/reference/semver-policy.md"
+                "docs/reference/semver-policy.md",
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
-                    "docs/architecture/adr/0011-core-conformance-contract.md::**Q57**",
-                    "docs/reference/semver-policy.md",
-                    "tests/Arch/ApiClassificationTest.php::announces retained host model adapters with versioned markers and migration successors"
+                    "tests/Arch/ApiClassificationTest.php::announces retained host model adapters with versioned markers and migration successors",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects a Q answer missing from the ADR",
+                    "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations reject a missing required fact from each authoritative source"
                 ]
             },
             "answer_anchor": "**Q57**",

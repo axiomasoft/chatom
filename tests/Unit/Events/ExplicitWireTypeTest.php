@@ -28,6 +28,7 @@ use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
 use Error;
 use InvalidArgumentException;
@@ -107,6 +108,12 @@ it('preserves all legacy names and separates explicit unsuffixed v1 from v2 with
         ->and($copy->eventFamilies[1]->type())->toBe('acme.events.changed.v2')
         ->and($copy->eventFamilies[1]->dataschema())->toBe('urn:chatom:event:acme.events.changed.v2:2')
         ->and($copy->eventSchemas)->toBe($graph->eventSchemas);
+    ConformanceProofControl::verify('tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity', 'event-wire/v1', [
+        'legacy' => [$legacy->type(), $legacy->family],
+        'types' => array_map(static fn ($family): array => [$family->type(), $family->dataschema()], $copy->eventFamilies),
+        'schemas_match' => $copy->eventSchemas === $graph->eventSchemas,
+        'outcome' => $copy->eventSchemas === $graph->eventSchemas ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('rejects double prefix incorrect version foreign namespace and legacy rendered collisions', function (string $case): void {
@@ -148,6 +155,14 @@ it('catalogues ten versioned Forum facts with separate revision audience and rec
         ->and($families[3]->revisionScope)->toBe('message')
         ->and($families[3]->metadataTombstone)->toBeTrue()
         ->and($families[4]->metadataTombstone)->toBeFalse();
+    ConformanceProofControl::verify('tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics', 'event-wire/v1', [
+        'families' => array_map(static fn ($family): array => ['family' => $family->family, 'type' => $family->type(),
+            'schema' => $family->dataschema(), 'kind' => $family->kind->value, 'audience' => $family->audience->value,
+            'recipients' => $family->recipientPolicy->value, 'revision' => $family->revisionScope, 'tombstone' => $family->metadataTombstone], $families),
+        'fact_class' => $fact::class,
+        'envelope' => ['final' => (new ReflectionClass(EventEnvelope::class))->isFinal(), 'readonly' => (new ReflectionClass(EventEnvelope::class))->isReadOnly()],
+        'outcome' => count($families) === 10 ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('copies immutable JSON without retaining references and rejects objects and fake revision zero', function (): void {
@@ -188,6 +203,14 @@ it('keeps the readonly envelope deeply immutable without retaining object or ref
     expect($envelope->toArray()['data'])->toBe(['nested' => ['id' => 'one']])
         ->and(fn () => $wrap(['model' => new stdClass]))->toThrow(InvalidArgumentException::class)
         ->and(fn () => $envelope->data['nested']['id'] = 'two')->toThrow(Error::class);
+    ConformanceProofControl::verify('tests/Unit/Events/ExplicitWireTypeTest.php::keeps the readonly envelope deeply immutable without retaining object or reference inputs', 'event-wire/v1', [
+        'data' => $envelope->toArray()['data'],
+        'invalid_inputs' => ConformanceProofControl::exceptions([
+            'object' => fn () => $wrap(['model' => new stdClass]),
+            'mutation' => fn () => $envelope->data['nested']['id'] = 'two',
+        ]),
+        'outcome' => $envelope->toArray()['data'] === ['nested' => ['id' => 'one']] ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 abstract class AbstractWireHandler implements IntegrationEventHandler {}
@@ -202,6 +225,9 @@ it('keeps broadcast delivery metadata and viewer projections out of the shared w
     ], null);
     expect($projected)->toBe(['message_id' => 'one', 'data' => ['count' => 3]])
         ->and(json_encode($projected))->not->toContain('private')->not->toContain('voted');
+    ConformanceProofControl::verify('tests/Unit/Events/ExplicitWireTypeTest.php::keeps broadcast delivery metadata and viewer projections out of the shared webhook wire', 'event-wire/v1', [
+        'shared_payload' => $projected, 'outcome' => $projected === ['message_id' => 'one', 'data' => ['count' => 3]] ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 final class ConcreteWireHandler implements IntegrationEventHandler

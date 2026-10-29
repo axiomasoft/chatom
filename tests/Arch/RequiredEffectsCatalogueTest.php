@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Operations\Pipeline\Phase;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\TestCase;
 
 uses(TestCase::class);
@@ -310,6 +311,7 @@ function requiredEffectViolations(array $document, array $subjects, array $sourc
 }
 
 it('binds every first-party stage consumer handler observer and hook to a truthful effect contract', function (): void {
+    $proofObservations = [];
     $root = dirname(__DIR__, 2);
     $document = json_decode((string) file_get_contents($root.'/tests/Fixtures/Architecture/effects.json'), true);
     $budgets = json_decode((string) file_get_contents($root.'/tests/Fixtures/Architecture/effect-budgets.json'), true);
@@ -317,7 +319,7 @@ it('binds every first-party stage consumer handler observer and hook to a truthf
     $entries = collect($document['entries'])->keyBy('id');
 
     expect($document['schema'])->toBe('chatom-effects/v1')
-        ->and(requiredEffectViolations($document, $subjects, $subjects['sources']))->toBe([]);
+        ->and(ConformanceProofControl::observeFindings(requiredEffectViolations($document, $subjects, $subjects['sources']), $proofObservations, 'attempt-1'))->toBe([]);
 
     foreach (REQUIRED_EFFECT_IDS as $id) {
         expect($entries[$id]['required'] ?? null)->toBeTrue("{$id} is required")
@@ -340,9 +342,11 @@ it('binds every first-party stage consumer handler observer and hook to a truthf
         ->and($entries['push.intent']['preference_timing'])->toContain('posting mute')
         ->and($entries['push.intent']['continuation'])->toContain('100')
         ->and($entries['webhooks.delivery']['ledger'])->toBe('webhooks');
+    ConformanceProofControl::verifyFindings('tests/Arch/RequiredEffectsCatalogueTest.php::binds every first-party stage consumer handler observer and hook to a truthful effect contract', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback', function (): void {
+    $proofObservations = [];
     $document = [
         'entries' => [
             [
@@ -445,7 +449,7 @@ it('rejects a required effect whose producer does not write durable storage and 
         'Chatom\\Outbox\\Internal\\DeliveryStorage' => "<?php\nclass DeliveryStorage { public const string TABLE = 'outbox_deliveries'; }\n",
     ];
 
-    expect(requiredEffectViolations($document, $subjects, $sources))->toBe([
+    expect(ConformanceProofControl::observeFindings(requiredEffectViolations($document, $subjects, $sources), $proofObservations, 'attempt-1'))->toBe([
         'catalogue stage acme.stale is not an after-commit stage',
         'class Chatom\\Acme\\Hidden has no catalogue row',
         'entry acme.best is required and best effort',
@@ -458,4 +462,5 @@ it('rejects a required effect whose producer does not write durable storage and 
         'stage acme.hidden has no catalogue row',
         'wakeup packages/acme/src/Hidden.php has no catalogue row',
     ]);
+    ConformanceProofControl::verifyFindings('tests/Arch/RequiredEffectsCatalogueTest.php::rejects a required effect whose producer does not write durable storage and an unlisted after-commit callback', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });

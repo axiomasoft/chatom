@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Tests\Arch\Support\ApiManifest;
 use Chatom\Tests\Arch\Support\ApiManifestPlatform;
 use Chatom\Tests\Arch\Support\ApiSurface;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\TestCase;
 
@@ -43,9 +44,11 @@ it('keeps every php-api.json manifest in sync with the code', function (): void 
     $surface = ApiSurface::fromRoot($root);
     $manifests = (new ApiManifest($surface))->build(ApiManifestPlatform::collect($this->app, $root));
 
+    $observed = [];
     foreach ($manifests as $package => $manifest) {
         $path = ApiManifest::path($root, $package);
         $encoded = ApiManifest::encode($manifest);
+        $observed[$package] = ['generated_sha256' => hash('sha256', $encoded), 'published_sha256' => is_file($path) ? hash_file('sha256', $path) : null];
 
         if (getenv('CHATOM_UPDATE_API_MANIFEST') === '1') {
             @mkdir(dirname($path), 0755, true);
@@ -63,6 +66,8 @@ it('keeps every php-api.json manifest in sync with the code', function (): void 
         array_push($present, ...(glob($resources.'/contracts/php-api.json') ?: []));
     }
     expect(array_values(array_diff($present, $expected)))->toBe([]);
+    ConformanceProofControl::verify('tests/Arch/ApiManifestTest.php::keeps every php-api.json manifest in sync with the code', 'api-manifest/v1', ['manifests' => $observed, 'orphans' => array_values(array_diff($present, $expected)), 'matches' => array_filter($observed, static fn ($pair): bool => $pair['generated_sha256'] !== $pair['published_sha256']) === [], 'outcome' => array_filter($observed, static fn ($pair): bool => $pair['generated_sha256'] !== $pair['published_sha256']) === [] ? 'accepted' : 'rejected', 'diagnostic' => '']);
+
 });
 
 it('identifies package ownership below a parent directory also named packages', function (): void {

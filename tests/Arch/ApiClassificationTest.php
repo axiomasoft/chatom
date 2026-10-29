@@ -13,6 +13,7 @@ use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\ViewerProjection;
 use Chatom\Tests\Arch\Support\ApiSurface;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\PublicBudget;
 use PHPUnit\Framework\Assert;
 
@@ -66,6 +67,8 @@ it('rejects missing necessity unresolved evidence duplicates stale records and c
             break;
     }
     expect(PublicBudget::violations($base, $candidate, $records, dirname(__DIR__, 2)))->not->toBeEmpty();
+    ConformanceProofControl::verify('tests/Arch/ApiClassificationTest.php::rejects missing necessity unresolved evidence duplicates stale records and category evasion', 'public-budget/v1', ['findings' => PublicBudget::violations($base, $candidate, $records, dirname(__DIR__, 2)), 'outcome' => PublicBudget::violations($base, $candidate, $records, dirname(__DIR__, 2)) === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", PublicBudget::violations($base, $candidate, $records, dirname(__DIR__, 2)))], $this->dataName());
+
 })->with(['missing rationale', 'missing caller', 'missing test', 'missing selector', 'duplicate', 'stale', 'unrecorded', 'wrong package', 'category downgrade', 'annotation reclassification', 'required method disguised as optional']);
 
 /** @param array<string, array{signature: string, internal_types: list<string>, compatibility: string}> $retainedConstructors */
@@ -251,8 +254,20 @@ it('announces retained host model adapters with versioned markers and migration 
         [MessageContributor::class, 'hydrate', 'MessageViewContributor'],
         [ResolvesChatomHttp::class, 'viewableChannelIds', 'ChannelListingScope'],
     ];
+    $firstLine = static function (string $text, string $needle): ?string {
+        foreach (explode("\n", $text) as $line) {
+            if (str_contains($line, $needle)) {
+                return trim($line);
+            }
+        }
+
+        return null;
+    };
+    $announcements = [];
     foreach ($surfaces as [$type, $method, $successor]) {
         $reflection = $method === null ? new ReflectionClass($type) : new ReflectionMethod($type, $method);
+        $announcements[$type.($method === null ? '' : '::'.$method)] = ['marker' => $firstLine((string) $reflection->getDocComment(), '@deprecated'),
+            'changelog' => $firstLine($changelog, $successor), 'upgrade' => $firstLine($upgrade, $successor)];
         Assert::assertStringContainsString('@deprecated 1.0 '.$successor, (string) $reflection->getDocComment());
         Assert::assertStringContainsString($successor, $changelog);
         Assert::assertStringContainsString($successor, $upgrade);
@@ -261,4 +276,8 @@ it('announces retained host model adapters with versioned markers and migration 
     Assert::assertStringContainsString('[1.0.0] - Unreleased', $changelog);
     Assert::assertStringContainsString('Removal is **not scheduled**', $upgrade);
     Assert::assertStringContainsString('released 1.x minor', $upgrade);
+    $missing = array_keys(array_filter($announcements, static fn (array $row): bool => in_array(null, $row, true)));
+    ConformanceProofControl::verify('tests/Arch/ApiClassificationTest.php::announces retained host model adapters with versioned markers and migration successors', 'api-deprecation-announcements/v1',
+        ['announcements' => $announcements, 'release' => $firstLine($changelog, '[1.0.0] - Unreleased'), 'removal' => $firstLine($upgrade, 'Removal is **not scheduled**'),
+            'minor' => $firstLine($upgrade, 'released 1.x minor'), 'outcome' => $missing === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $missing)], $this->dataName() === '' ? null : $this->dataName());
 });

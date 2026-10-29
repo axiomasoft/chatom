@@ -48,6 +48,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
 use Chatom\Webhooks\Internal\Services\SharedIntegrationPayload;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
@@ -139,6 +140,11 @@ final class ForumEventAudienceTest extends ForumEventTestCase
             ->and(json_encode($sent->envelopes))->not->toContain('obsolete private body')->not->toContain('private note');
         // Explicit subscriptions remain necessary for the separate versioned Forum families.
         expect($sent->envelopes[0]['type'])->not->toBe('chatom.forum.post.hidden');
+        ConformanceProofControl::verify('tests/Integration/Security/ForumEventAudienceTest.php::test_durable_broadcast_cancels_stale_body_and_emits_a_distinct_metadata_tombstone', 'forum-event-audience/v1', [
+            'stale_status' => $old->status, 'wire_type' => $sent->envelopes[0]['type'],
+            'data_fields' => array_keys($sent->envelopes[0]['data']), 'payload_unchanged' => $old->payload === $canonical,
+            'outcome' => $old->status === 'cancelled' ? 'rejected' : 'accepted', 'diagnostic' => $old->status,
+        ]);
     }
 
     protected function setUp(): void
@@ -298,6 +304,12 @@ final class ForumEventAudienceTest extends ForumEventTestCase
         };
         $this->relay();
         expect($this->recipients('flag.created'))->toBe(['user:'.$this->owner->getChatomId()]);
+        $roles = array_map(fn ($recipient): string => $recipient === 'user:'.$this->owner->getChatomId() ? 'current-owner' : 'revoked-moderator', $this->recipients('flag.created'));
+        ConformanceProofControl::verify('tests/Integration/Security/ForumEventAudienceTest.php::test_moderators_are_selected_by_current_grants_and_rechecked_between_sends', 'forum-event-audience/v1', [
+            'recipient_roles' => $roles,
+            'outcome' => ! in_array('user:'.$this->member->getChatomId(), $this->recipients('flag.created'), true) ? 'rejected' : 'accepted',
+            'diagnostic' => implode(',', $roles),
+        ]);
     }
 
     public function test_revoke_and_new_grant_after_commit_do_not_reuse_a_stale_moderator_list(): void
@@ -343,6 +355,16 @@ final class ForumEventAudienceTest extends ForumEventTestCase
         foreach (['viewer.read', 'presence.changed'] as $wire) {
             expect(fn () => app(PayloadAudience::class)->project(app(EventFamilyRegistry::class)->requireWire($wire), [], null))->toThrow(LogicException::class);
         }
+        ConformanceProofControl::verify('tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes', 'forum-event-audience/v1', [
+            'broadcast' => app(RealtimeOutboxFanout::class)->consume($space, $record),
+            'webhooks' => app(WebhookFanout::class)->consume($space, $record),
+            ...ConformanceProofControl::exceptions([
+                'process_projection' => fn () => app(PayloadAudience::class)->project($family, $event['data'], null),
+                'shared_envelope' => fn () => app(EventEnvelopeFactory::class)->wrap($family->wireKey, (string) Str::uuid7(), $event['data'], 'forum', null),
+                'viewer_projection' => fn () => app(PayloadAudience::class)->project(app(EventFamilyRegistry::class)->requireWire('viewer.read'), [], null),
+                'presence_projection' => fn () => app(PayloadAudience::class)->project(app(EventFamilyRegistry::class)->requireWire('presence.changed'), [], null),
+            ]),
+        ]);
     }
 
     public function test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types(): void
@@ -359,6 +381,11 @@ final class ForumEventAudienceTest extends ForumEventTestCase
             ->toThrow(InvalidArgumentException::class, 'INTEGRATION_EVENT_PAYLOAD_INVALID')
             ->and(fn () => EventSchema::validate($schema, [...$data, 'my_vote' => 1]))
             ->toThrow(InvalidArgumentException::class, 'INTEGRATION_EVENT_PAYLOAD_INVALID');
+        ConformanceProofControl::rejections('tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types', 'forum-event-audience/v1', [
+            'version' => fn () => EventSchema::compile(str_replace(':1"', ':2"', $schema), $family),
+            'aggregate_type' => fn () => EventSchema::validate($schema, [...$data, 'score' => '1']),
+            'private_field' => fn () => EventSchema::validate($schema, [...$data, 'my_vote' => 1]),
+        ]);
     }
 
     public function test_shared_aggregate_delivery_cancels_after_hide_but_tombstone_has_a_distinct_identity(): void
@@ -377,6 +404,12 @@ final class ForumEventAudienceTest extends ForumEventTestCase
                 'message_id' => (string) $this->topic->first_message_id, 'status' => 'hidden', 'revision' => $this->message()->revision]);
         $storedVote = $this->facts('vote.changed')[0];
         expect($storedVote)->toBe($vote);
+        $status = $this->rows('outbox_deliveries')->where('source_event_id', $vote['id'])->where('consumer_key', 'acme.audience.channel')->value('status');
+        ConformanceProofControl::verify('tests/Integration/Security/ForumEventAudienceTest.php::test_shared_aggregate_delivery_cancels_after_hide_but_tombstone_has_a_distinct_identity', 'forum-event-audience/v1', [
+            'withheld_recipients' => $this->recipients('vote.changed'), 'tombstone_recipients' => count($this->recipients('post.hidden')),
+            'tombstone_fields' => array_keys($hide['data']), 'vote_unchanged' => $storedVote === $vote, 'vote_status' => $status,
+            'outcome' => $this->recipients('vote.changed') === [] ? 'rejected' : 'accepted', 'diagnostic' => $status,
+        ]);
     }
 
     public function test_accept_answer_sanitizes_a_withheld_previous_pointer(): void
@@ -396,6 +429,11 @@ final class ForumEventAudienceTest extends ForumEventTestCase
         ]);
         expect(fn () => $this->perform('answer.accepted'))->toThrow(MessageNotFoundException::class)
             ->and($this->facts('answer.accepted'))->toHaveCount(1);
+        ConformanceProofControl::verify('tests/Integration/Security/ForumEventAudienceTest.php::test_accept_answer_sanitizes_a_withheld_previous_pointer', 'forum-event-audience/v1', [
+            'previous_accepted_message_id' => $this->facts('answer.accepted')[0]['data']['previous_accepted_message_id'],
+            'fact_count' => count($this->facts('answer.accepted')),
+            ...ConformanceProofControl::exceptions(['withheld_answer' => fn () => $this->perform('answer.accepted')]),
+        ]);
     }
 
     public function test_shared_webhook_projection_keeps_exact_identity_and_rechecks_visibility_without_metadata(): void

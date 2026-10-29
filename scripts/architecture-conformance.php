@@ -282,7 +282,8 @@ function conformanceProofFindings(array $receipt, array $row, string $root): arr
         || ($expectedCase['kind'] ?? null) !== ($receipt['kind'] ?? false)
         || ($expectedAssertions === []) || ! is_array($actualAssertions)
         || array_keys($expectedAssertions) !== array_keys($actualAssertions)
-        || ($run['assertions'] ?? null) !== count($actualAssertions)) {
+        || ($actual['assertion_count'] ?? count($actualAssertions)) < count($actualAssertions)
+        || ($run['assertions'] ?? null) !== ($actual['assertion_count'] ?? count($actualAssertions))) {
         conformanceAdd($errors, 'CASE_NOT_PROVEN', $subject, 'raw detector result must execute the canonical case, fixture, diagnostic and assertion set.');
     } else {
         foreach ($expectedAssertions as $name => $expectedAssertion) {
@@ -300,15 +301,57 @@ function conformanceProofFindings(array $receipt, array $row, string $root): arr
     $junit = conformanceJUnitCases($root, (array) ($run['reports'] ?? []));
     $matched = array_filter($junit ?? [], static fn (array $case): bool => conformanceCaseMatches($case, (string) $proof));
 
-    if ($matched === [] || array_sum(array_column($matched, 'assertions')) !== ($run['assertions'] ?? null)) {
+    if ($matched === [] || count($matched) !== count($junit ?? []) || ! conformanceProofDatasetsMatch($actual, array_values($matched), $expectedCase ?? [])
+        || array_sum(array_column($matched, 'assertions')) !== ($run['assertions'] ?? null)) {
         conformanceAdd($errors, 'CASE_NOT_PROVEN', $subject, 'the raw test-runner report must contain the passing canonical case and its actual assertion count.');
     }
 
     return $errors;
 }
 
+/** Each data-provider invocation must have its own actual JUnit count; no selected subset is a complete proof. */
+function conformanceProofDatasetsMatch(array $actual, array $cases, array $control = []): bool
+{
+    if (! isset($actual['datasets'])) {
+        return ! isset($control['input']['datasets']) && count($cases) === 1;
+    }
+
+    if (! is_array($actual['datasets']) || $actual['datasets'] === []) {
+        return false;
+    }
+    $names = array_keys($actual['datasets']);
+    $required = $control['input']['datasets'] ?? null;
+
+    if (! is_array($required) || $required === []) {
+        return false;
+    }
+    sort($names);
+    sort($required);
+
+    if ($names !== $required) {
+        return false;
+    }
+    $observed = [];
+    foreach ($cases as $case) {
+        if (preg_match('/ with data set (?:"(.*)"|#([0-9]+))$/s', $case['name'], $match) !== 1) {
+            return false;
+        }
+        $name = $match[1] !== '' ? $match[1] : ($match[2] ?? '');
+
+        if (isset($observed[$name])) {
+            return false;
+        }
+        $observed[$name] = $case['assertions'];
+    }
+    $expected = $actual['datasets'];
+    ksort($observed);
+    ksort($expected);
+
+    return $observed === $expected;
+}
+
 /** Parse actual PHPUnit/Pest JUnit case outcomes; wrapper totals never stand in for executed cases. */
-function conformanceJUnitCases(string $root, array $reports): ?array
+function conformanceJUnitCases(string $root, array $reports, array $inapplicable = []): ?array
 {
     $cases = [];
     foreach ($reports as $artifact) {
@@ -346,10 +389,31 @@ function conformanceJUnitCases(string $root, array $reports): ?array
 
             if (conformanceRef($file) === null || ! ctype_digit($case->getAttribute('assertions'))
                 || $case->getElementsByTagName('failure')->length > 0
-                || $case->getElementsByTagName('error')->length > 0 || $case->getElementsByTagName('skipped')->length > 0) {
+                || $case->getElementsByTagName('error')->length > 0) {
                 return null;
             }
-            $cases[] = ['file' => $file, 'class' => $class, 'name' => $name, 'runner_id' => $runnerId, 'assertions' => (int) $case->getAttribute('assertions')];
+            $observed = ['file' => $file, 'class' => $class, 'name' => $name, 'runner_id' => $runnerId, 'assertions' => (int) $case->getAttribute('assertions')];
+            $skipped = $case->getElementsByTagName('skipped');
+
+            if ($skipped->length > 0) {
+                $reason = trim($skipped->item(0)->textContent);
+                $rules = array_values(array_filter($inapplicable, static function (array $rule) use ($observed, $reason): bool {
+                    // PHPUnit JUnit normally emits an empty <skipped/>. Do not invent an observed reason;
+                    // exact declared applicability and a real passing counterpart remain mandatory.
+                    if (! conformanceCaseMatches($observed, $rule['proof']) || ($reason !== '' && ! in_array($reason, $rule['skip_messages'], true))) {
+                        return false;
+                    }
+
+                    return ! isset($rule['datasets']) || array_filter($rule['datasets'], static fn (string $dataset): bool => str_ends_with($observed['name'], ' with data set "'.$dataset.'"')) !== [];
+                }));
+
+                if ($skipped->length !== 1 || count($rules) !== 1 || $observed['assertions'] !== 0) {
+                    return null;
+                }
+                $observed['skipped'] = $reason;
+                $observed['applicability'] = $rules[0];
+            }
+            $cases[] = $observed;
         }
     }
 
@@ -371,10 +435,73 @@ function conformanceCaseMatches(array $case, string $ref): bool
     }
 
     return $parsed[1] === null || $name === $parsed[1]
-        || preg_match('/^'.preg_quote($parsed[1], '/').' with data set (?:"[^"\r\n]+"|#[0-9]+)$/D', $name) === 1;
+        || preg_match('/^'.preg_quote($parsed[1], '/').' with data set (?:"[^\r\n]+"|#[0-9]+)$/D', $name) === 1;
 }
 
 /** Mandatory jobs are whole commands, not invariant proof selectors. */
+function conformanceRuntimeSkipScope(string $root, string $database): array
+{
+    $rules = conformanceReadJson($root.'/tests/Fixtures/Architecture/runtime-applicability.json');
+
+    if (($rules['schema'] ?? null) !== 'chatom-runtime-applicability/v1') {
+        return [];
+    }
+
+    return array_values(array_filter((array) ($rules['cases'] ?? []), static fn (array $rule): bool => ! in_array($database, $rule['engines'] ?? [], true) || ($rule['profile'] ?? null) === 'forum_testing'));
+}
+
+/** The receipt author cannot invent or omit a scope exclusion: derive it from the actual JUnit cases. */
+function conformanceObservedSkips(array $cases, string $database): array
+{
+    $skips = [];
+    foreach ($cases as $case) {
+        if (isset($case['skipped'])) {
+            $skips[] = ['proof_ref' => $case['applicability']['proof'], 'file' => $case['file'], 'case' => $case['name'],
+                'database' => $database, 'required' => false, 'reason' => $case['skipped']];
+        }
+    }
+    usort($skips, static fn (array $a, array $b): int => [$a['file'], $a['case']] <=> [$b['file'], $b['case']]);
+
+    return $skips;
+}
+
+/** An inapplicable case is never a pass: the same dataset must actually pass in an applicable final environment. */
+function conformanceRuntimeCoverageFindings(array $runs): array
+{
+    $findings = [];
+    foreach ($runs as $run) {
+        foreach ($run['cases'] as $case) {
+            if (! isset($case['skipped'])) {
+                continue;
+            }
+            $rule = $case['applicability'];
+            $proofs = [$rule['proof'], ...($rule['aliases'] ?? [])];
+            // Package-local and explicitly retained composition copies must refer to the same dataset.
+            $name = str_starts_with($case['name'], 'it ') ? substr($case['name'], 3) : $case['name'];
+            $passed = false;
+            foreach ($runs as $candidate) {
+                if (! in_array($candidate['database'], $rule['engines'], true)) {
+                    continue;
+                }
+                foreach ($candidate['cases'] as $actual) {
+                    $actualName = str_starts_with($actual['name'], 'it ') ? substr($actual['name'], 3) : $actual['name'];
+
+                    if (! isset($actual['skipped']) && $actual['assertions'] > 0 && $actualName === $name
+                        && array_filter($proofs, static fn (string $proof): bool => conformanceCaseMatches($actual, $proof)) !== []) {
+                        $passed = true;
+                    }
+                }
+            }
+
+            if (! $passed) {
+                conformanceAdd($findings, 'APPLICABLE_CASE_NOT_PROVEN', $case['file'].'::'.$case['name'], 'the declared scope exclusion has no passing receipt in an applicable database environment.');
+            }
+        }
+    }
+
+    return array_values(array_unique($findings, SORT_REGULAR));
+}
+
 function conformanceQualificationChecks(): array
 {
     $definitions = [
@@ -431,7 +558,8 @@ function conformanceRequiredCheckFindings(array $required, array $check, string 
     $command = (string) preg_replace('~^(?:/[^ ]+/)?php(?:8\.[45])? ~', 'php ', $command);
     $command = (string) preg_replace('~ --(?:colors=never|log-junit(?:=| +)[A-Za-z0-9_./-]+)~', '', $command);
     $valid = is_array($run) && $command === $required['command'] && ($check['source_sha'] ?? null) === $sha
-        && ($check['exit_code'] ?? null) === 0 && ($check['outcome'] ?? null) === 'pass' && ($check['skips'] ?? null) === []
+        && ($check['exit_code'] ?? null) === 0 && ($check['outcome'] ?? null) === 'pass' && is_array($check['skips'] ?? null)
+        && ($required['format'] === 'junit' || $check['skips'] === [])
         && array_diff_assoc($required['environment'], (array) ($check['environment'] ?? [])) === [];
     foreach (['source_sha', 'command', 'exit_code', 'skips', 'environment'] as $key) {
         $valid = $valid && array_key_exists($key, $check) && ($run[$key] ?? null) === $check[$key];
@@ -440,8 +568,10 @@ function conformanceRequiredCheckFindings(array $required, array $check, string 
     $valid = $valid && $output !== null;
 
     if ($required['format'] === 'junit') {
-        $cases = conformanceJUnitCases($root, (array) ($run['reports'] ?? []));
-        $valid = $valid && $cases !== null && array_sum(array_column($cases ?? [], 'assertions')) === ($run['assertions'] ?? null);
+        $database = $required['environment']['database'];
+        $cases = conformanceJUnitCases($root, (array) ($run['reports'] ?? []), conformanceRuntimeSkipScope($root, $database));
+        $valid = $valid && $cases !== null && array_sum(array_column($cases ?? [], 'assertions')) === ($run['assertions'] ?? null)
+            && conformanceObservedSkips($cases ?? [], $database) === ($check['skips'] ?? null);
 
         if (in_array($id, ['php-suite', 'package-suites'], true)) {
             $inventory = conformanceArtifact($root, $run['test_inventory'] ?? null);
@@ -943,10 +1073,23 @@ function conformanceQualify(array $registry, int $pending, string $root, string 
         }
     }
 
+    $runtimeRuns = [];
     foreach (conformanceQualificationChecks() as $required) {
         $check = $bundle['checks'][$required['id']] ?? [];
         $findings = [...$findings, ...conformanceRequiredCheckFindings($required, $check, $root, $expected)];
+
+        if ($required['format'] === 'junit') {
+            $raw = conformanceArtifact($root, $check['raw'] ?? null);
+            $run = $raw === null ? null : json_decode($raw, true);
+            $database = $required['environment']['database'];
+            $cases = conformanceJUnitCases($root, (array) ($run['reports'] ?? []), conformanceRuntimeSkipScope($root, $database));
+
+            if ($cases !== null && ($run['source_sha'] ?? null) === $expected && ($run['exit_code'] ?? null) === 0) {
+                $runtimeRuns[] = ['database' => $database, 'cases' => $cases];
+            }
+        }
     }
+    $findings = [...$findings, ...conformanceRuntimeCoverageFindings($runtimeRuns)];
 
     foreach ((array) ($registry['phase_gates'] ?? []) as $gate) {
         $phase = $bundle['phase_reviews'][$gate] ?? [];

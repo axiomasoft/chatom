@@ -16,6 +16,7 @@ use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\Pipeline\ResolvedNode;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Composition\PortRows;
 use Chatom\Tests\Support\Composition\PollStateFixture as Poll;
 use Illuminate\Database\Schema\Blueprint;
@@ -55,10 +56,12 @@ it('retains external-host own-schema writes reads reconciliation source health a
     $attrs = ['instanceId' => 'counter', 'data' => ['count' => 3], 'source' => ['type' => 'host.counter', 'id' => 7]];
     $adapter->persist($definition, $space, $id, $attrs);
     $row = $adapter->find($definition, $space, $id, 'counter');
+    $proofObservations = ['persisted' => ['data' => $row->data, 'source_id' => $row->source_id]];
     expect($row->data)->toBe(['count' => 3])->and($row->source_id)->toBe('7');
     $row->forceFill(['data' => ['count' => 9], 'source_type' => 'App\\LegacyCounter'])->save();
     $attrs['source']['type'] = 'App\\LegacyCounter';
     $adapter->persist($definition, $space, $id, $attrs);
+    $proofObservations['legacy_read'] = ['data' => $adapter->loadRows($definition, $space, [$id])[0]->data, 'health' => $adapter->inspectStored($definition, $space)];
     expect($adapter->loadRows($definition, $space, [$id])[0]->data)->toBe(['count' => 9])
         ->and($adapter->inspectStored($definition, $space))->toBe(['legacy_source_types' => 1, 'status' => 'legacy']);
     $actor = app(ActorDirectory::class)->resolve(PortRows::viewer());
@@ -66,14 +69,20 @@ it('retains external-host own-schema writes reads reconciliation source health a
     $node = new ResolvedNode($message, $definition, $row, $handler, 1);
     $bridge = new LegacyHostExtensionAdapter($adapter);
     $result = $bridge->handle($node, new NodeActionInput($id, $message->channel_id, 'default', 'counter', 'increment', null, $actor, 'host'));
+    $proofObservations['action'] = ['response_state' => $result->responseState];
     expect($result->responseState)->toBe(['count' => 10]);
     $replay = $bridge->replayProjection($definition, $space, $handler, $message, $row, $actor);
+    $proofObservations['replay'] = ['response_state' => $replay->responseState, 'handler_mutations' => HostHandler::$mutations];
     expect($replay->responseState)->toBe(['count' => 10])->and(HostHandler::$mutations)->toBe(1);
     $attrs['source']['type'] = 'host.counter';
     $adapter->persist($definition, $space, 'other', $attrs);
     $adapter->reconcile($definition, $space, $id, []);
+    $proofObservations['reconcile'] = ['reconciled_row' => $adapter->find($definition, $space, $id, 'counter')?->getKey(), 'other_rows' => count($adapter->loadRows($definition, $space, ['other']))];
     expect($adapter->find($definition, $space, $id, 'counter'))->toBeNull()
         ->and($adapter->loadRows($definition, $space, ['other']))->toHaveCount(1);
+    ConformanceProofControl::verify('tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php::retains external-host own-schema writes reads reconciliation source health and readonly action replay', 'legacy-host-node/v1', [
+        ...$proofObservations, 'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects firstparty owners forged core models foreign components and wrong spaces before owner SQL', function (string $case): void {

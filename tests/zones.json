@@ -194,7 +194,8 @@
             "uses": [
                 "core",
                 "testkit",
-                "attachments"
+                "attachments",
+                "forum"
             ]
         },
         "quality": {

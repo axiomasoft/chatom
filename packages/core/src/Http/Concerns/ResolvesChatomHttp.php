@@ -12,8 +12,8 @@ use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
-use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Http\Internal\Contract\HistoryCursor;
@@ -22,7 +22,7 @@ use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Internal\Reads\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceSelector;
@@ -111,7 +111,7 @@ trait ResolvesChatomHttp
     protected function visibleMessageOrFail(Request $request, ?Message $message, string $id, bool $moderation = false): Message
     {
         $channel = $message instanceof Message
-            ? resolve(ChannelLookup::class)->find(id: Values::string($message->channel_id), space: $this->space($request))
+            ? resolve(ChannelRepository::class)->find(id: Values::string($message->channel_id), space: $this->space($request))
             : null;
 
         if (! $message instanceof Message || ! $channel instanceof Channel || ! $this->mayView($request, $channel)

@@ -25,6 +25,7 @@ use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Plugins\GraphSnapshot;
 use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Illuminate\Auth\AuthenticationException;
@@ -337,9 +338,13 @@ it('preserves the normalized core and forum graph captured before the assembly s
     $expectedOperations = $operations;
     sort($expectedOperations);
 
+    $liveSurface = assemblyLiveSurface();
+    $encodedGraph = GraphSnapshot::encode($graph);
+    $encodedCore = GraphSnapshot::encode($core->plugins);
+
     expect(GraphSnapshot::encode($graph))->toBe(file_get_contents($root.'/tests/Fixtures/Plugins/compiled-graph.json'))
         ->and(GraphSnapshot::encode($core->plugins))->toBe(file_get_contents($root.'/tests/Fixtures/Composition/core-only-graph.json'))
-        ->and(assemblyLiveSurface())->toBe($surface)
+        ->and($liveSurface)->toBe($surface)
         ->and($forumOperations)->toBe($expectedOperations)
         ->and(array_map(static fn ($stage): string => $stage->id, ForumPlugin::stages()))->toBe([
             'forum.content-limits',
@@ -351,12 +356,15 @@ it('preserves the normalized core and forum graph captured before the assembly s
             'forum.retract-private-search',
         ]);
 
+    $persistCounts = [];
+
     foreach ($operations as $operation) {
         $persists = array_values(array_filter(
             $graph->stages,
             static fn ($stage): bool => $stage->phase === Phase::Persist && in_array($operation, $stage->operations, true),
         ));
         expect($persists)->toHaveCount(1, $operation);
+        $persistCounts[$operation] = count($persists);
     }
 
     $counts = array_count_values(array_map(static fn ($stage): string => $stage->id, $graph->stages));
@@ -366,23 +374,53 @@ it('preserves the normalized core and forum graph captured before the assembly s
         ->and($counts['forum.authorize-subscription'])->toBe(1)
         ->and($counts['forum.reauthorize-subscription'])->toBe(1)
         ->and($counts['forum.record-audit'])->toBe(1);
+    ConformanceProofControl::verify('tests/Integration/Composition/BootstrapAssemblyParityTest.php::preserves the normalized core and forum graph captured before the assembly split', 'bootstrap-assembly-graph/v1', [
+        'graph_sha256' => hash('sha256', $encodedGraph), 'core_graph_sha256' => hash('sha256', $encodedCore),
+        'surface_sha256' => hash('sha256', json_encode($liveSurface, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)),
+        'forum_operations' => $forumOperations, 'forum_facade_stages' => array_map(static fn ($stage): string => $stage->id, ForumPlugin::stages()),
+        'persist_stage_counts' => $persistCounts,
+        'stage_counts' => array_intersect_key($counts, array_flip(['forum.authorize-moderation', 'forum.reauthorize-moderation', 'forum.authorize-subscription', 'forum.reauthorize-subscription', 'forum.record-audit'])),
+        'outcome' => $encodedGraph === file_get_contents($root.'/tests/Fixtures/Plugins/compiled-graph.json')
+            && $encodedCore === file_get_contents($root.'/tests/Fixtures/Composition/core-only-graph.json') && $liveSurface === $surface ? 'accepted' : 'rejected',
+        'diagnostic' => '',
+    ]);
 });
 
 it('rejects a second auto-discovered core provider', function (): void {
+    $discovered = assemblyCoreProviderClasses();
+    $injected = assemblyProviderNames("final class PolicyBootstrap extends ServiceProvider\n{\n}\n");
+    $withInjected = [...$discovered, ...$injected];
+    sort($withInjected);
+    $second = array_values(array_diff($withInjected, ['ChatomServiceProvider']));
+
     expect(assemblyCoreProviderClasses())->toBe(['ChatomServiceProvider'])
         ->and(json_decode((string) file_get_contents(dirname(__DIR__, 3).'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['laravel']['providers'])->toBe([ChatomServiceProvider::class])
         ->and(assemblyProviderNames("final class PolicyBootstrap extends ServiceProvider\n{\n}\n"))->toBe(['PolicyBootstrap'])
         ->and(in_array('PolicyBootstrap', assemblyCoreProviderClasses(), true))->toBeFalse();
+    ConformanceProofControl::verify('tests/Integration/Composition/BootstrapAssemblyParityTest.php::rejects a second auto-discovered core provider', 'bootstrap-assembly-providers/v1', [
+        'discovered' => $discovered, 'composer_providers' => json_decode((string) file_get_contents(dirname(__DIR__, 3).'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['laravel']['providers'],
+        'injected' => $injected, 'second_providers' => $second,
+        'outcome' => $second === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $second),
+    ]);
 });
 
 it('keeps forum contributions in their owning modules', function (): void {
     $plugin = (string) file_get_contents(dirname(__DIR__, 3).'/packages/forum/src/ForumPlugin.php');
+    $owned = assemblyOwnedDeclarations();
 
     expect($plugin)->toContain('ForumContributions::register($registrar, dirname(__DIR__))')
         ->and($plugin)->not->toContain('StageDefinition::make(')
         ->and($plugin)->toContain('return ForumContributions::messageStages()')
         ->and($plugin)->toContain('return ForumFoundationContribution::channelType()')
         ->and(assemblyOwnedDeclarations())->toBe(assemblyExpectedDeclarations());
+    ConformanceProofControl::verify('tests/Integration/Composition/BootstrapAssemblyParityTest.php::keeps forum contributions in their owning modules', 'bootstrap-assembly-owners/v1', [
+        'owned' => $owned,
+        'plugin_stage_definition_make' => substr_count($plugin, 'StageDefinition::make('),
+        'plugin_contributions_register' => substr_count($plugin, 'ForumContributions::register($registrar, dirname(__DIR__))'),
+        'plugin_message_stages' => substr_count($plugin, 'return ForumContributions::messageStages()'),
+        'plugin_channel_type' => substr_count($plugin, 'return ForumFoundationContribution::channelType()'),
+        'outcome' => $owned === assemblyExpectedDeclarations() ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('rejects a forum contribution outside the fixed module list', function (): void {
@@ -392,11 +430,22 @@ it('rejects a forum contribution outside the fixed module list', function (): vo
     $foreignOperations = array_merge(...array_column($modules, 'operations'));
     $foreignStages = array_merge(...array_column($modules, 'stages'));
 
+    $foundationOperations = array_values(array_intersect($live['foundation']['operations'], $foreignOperations));
+    $foundationStages = array_values(array_intersect($live['foundation']['stages'], $foreignStages));
+    // The same detector over a foundation that leaked a topic stage: the foreign overlap must surface.
+    $leaked = array_values(array_intersect([...$live['foundation']['stages'], $expected['topic']['stages'][0]], $foreignStages));
+
     expect(array_intersect($live['foundation']['operations'], $foreignOperations))->toBe([])
         ->and(array_intersect($live['foundation']['stages'], $foreignStages))->toBe([])
         ->and($live['foundation']['stages'])->toContain('forum.content-limits', 'forum.record-audit')
         ->and($live['topic']['operations'])->toBe([ForumPlugin::CREATE_TOPIC, ForumPlugin::ACCEPT_ANSWER])
         ->and($live['topic']['stages'])->toBe($expected['topic']['stages']);
+    ConformanceProofControl::verify('tests/Integration/Composition/BootstrapAssemblyParityTest.php::rejects a forum contribution outside the fixed module list', 'bootstrap-assembly-fixed-modules/v1', [
+        'foundation_foreign_operations' => $foundationOperations, 'foundation_foreign_stages' => $foundationStages,
+        'foundation_stages' => $live['foundation']['stages'], 'topic_operations' => $live['topic']['operations'], 'topic_stages' => $live['topic']['stages'],
+        'leaked_foreign_stages' => $leaked,
+        'outcome' => $leaked === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $leaked),
+    ]);
 });
 
 it('keeps forum facade ids and delegates registration to the fixed contributions', function (): void {
@@ -412,20 +461,34 @@ it('keeps forum facade ids and delegates registration to the fixed contributions
 
     expect(array_keys($registrar->declarations()))->toEqualCanonicalizing(array_keys($again->declarations()));
 
+    $slots = [];
+
     foreach ($registrar->declarations() as $slot => $declarations) {
         expect(count($declarations))->toBe(count($again->declarations()[$slot]), $slot);
+        $slots[$slot] = [count($declarations), count($again->declarations()[$slot])];
     }
+    ConformanceProofControl::verify('tests/Integration/Composition/BootstrapAssemblyParityTest.php::keeps forum facade ids and delegates registration to the fixed contributions', 'bootstrap-assembly-facade/v1', [
+        'id' => ForumPlugin::ID, 'type' => ForumPlugin::TYPE, 'manifest_id' => (new ForumPlugin)->manifest()->id,
+        'register_declaring_class' => (new ReflectionMethod(ForumPlugin::class, 'register'))->getDeclaringClass()->getName(),
+        'facade_slots' => array_keys($registrar->declarations()), 'contribution_slots' => array_keys($again->declarations()),
+        'slot_counts' => $slots,
+        'outcome' => array_values(array_map(static fn (array $pair): bool => $pair[0] === $pair[1], $slots)) === array_fill(0, count($slots), true) ? 'accepted' : 'rejected',
+        'diagnostic' => '',
+    ]);
 });
 
 it('rejects a second shared moderation authorize stage', function (): void {
+    $proofObservations = [];
+
     try {
-        (new PluginGraphCompiler)->compile([AssemblyDuplicateModerationPlugin::class]);
+        ConformanceProofControl::observeException(fn () => (new PluginGraphCompiler)->compile([AssemblyDuplicateModerationPlugin::class]), $proofObservations, 'attempt-1')();
         $problems = [];
     } catch (InvalidPluginGraphException $exception) {
         $problems = $exception->problems();
     }
 
     expect(implode("\n", $problems))->toContain('PLUGIN_DUPLICATE_CONTRIBUTION stage forum.authorize-moderation');
+    ConformanceProofControl::verifyExceptions('tests/Integration/Composition/BootstrapAssemblyParityTest.php::rejects a second shared moderation authorize stage', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 final class AssemblyDuplicateModerationPlugin implements Plugin

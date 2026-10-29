@@ -25,6 +25,7 @@ use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Internal\Services\RepairService;
 use Chatom\Telemetry\Enums\ProjectionCode;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Composition\PollStateFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -73,7 +74,7 @@ function recoveryEffects(): array
 }
 
 /** Assert drift before repair, exact semantic output afterwards and stable repeated application. */
-function recoverExactly(Projection $projection, string $space, string $id, Closure $snapshot, mixed $expected): void
+function recoverExactly(Projection $projection, string $space, string $id, Closure $snapshot, mixed $expected, array &$observed = []): void
 {
     Http::preventStrayRequests();
     $repair = app(RepairService::class);
@@ -81,15 +82,25 @@ function recoverExactly(Projection $projection, string $space, string $id, Closu
     $preview = $repair->dryRun(recoveryScope($projection, $space, $id));
     expect($preview->drifted)->toBe(1);
     $scope = recoveryScope($projection, $space, $id, $preview->digest);
-    expect($repair->apply($scope)->outcome)->toBe(RepairOutcome::Applied)
+    $first = $repair->apply($scope)->outcome;
+    $afterFirst = $snapshot() == $expected;
+    $driftAfter = $repair->dryRun(recoveryScope($projection, $space, $id))->drifted;
+    expect($first)->toBe(RepairOutcome::Applied)
         ->and($snapshot())->toEqual($expected)
-        ->and($repair->dryRun(recoveryScope($projection, $space, $id))->drifted)->toBe(0);
-    expect($repair->apply($scope)->outcome)->toBe(RepairOutcome::Applied)
+        ->and($driftAfter)->toBe(0);
+    $second = $repair->apply($scope)->outcome;
+    $afterSecond = $snapshot() == $expected;
+    $effectsUnchanged = recoveryEffects() == $effects;
+    $observed[] = ['projection' => $projection->name, 'space' => $space, 'drifted_before' => $preview->drifted, 'first_apply' => $first->value,
+        'snapshot_matches_after_first' => $afterFirst, 'drifted_after' => $driftAfter, 'second_apply' => $second->value,
+        'snapshot_matches_after_second' => $afterSecond, 'effects_unchanged' => $effectsUnchanged];
+    expect($second)->toBe(RepairOutcome::Applied)
         ->and($snapshot())->toEqual($expected)
         ->and(recoveryEffects())->toEqual($effects);
 }
 
 it('detects every corrupted vote statistic even when the net score is unchanged', function (): void {
+    $proofObservations = [];
     [, $message] = recoveryForum();
     ForumMessageVote::query()->create(['message_id' => $message->getKey(), 'member_type' => 'user',
         'member_id' => fakeId('recovery-voter'), 'vote' => ForumMessageVote::UP]);
@@ -103,13 +114,18 @@ it('detects every corrupted vote statistic even when the net score is unchanged'
     foreach ([['up_count' => 8, 'down_count' => 7], ['wilson' => $expected['wilson'] + 0.0000000001], ['last_vote_at' => null]] as $corruption) {
         $stat->forceFill($corruption)->save();
         recoverExactly(ForumProjection::Vote, 'forum', (string) $message->getKey(),
-            fn () => $stat->fresh()->only(array_keys($expected)), $expected);
+            fn () => $stat->fresh()->only(array_keys($expected)), $expected, $proofObservations);
         $stat->refresh();
     }
     expect(ForumMessageVote::query()->get()->toArray())->toBe($ballots);
     $stat->delete();
     recoverExactly(ForumProjection::Vote, 'forum', (string) $message->getKey(),
-        fn () => ForumMessageVoteStat::query()->findOrFail($message->getKey())->only(array_keys($expected)), $expected);
+        fn () => ForumMessageVoteStat::query()->findOrFail($message->getKey())->only(array_keys($expected)), $expected, $proofObservations);
+    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::detects every corrupted vote statistic even when the net score is unchanged', 'projection-recovery/v1', [
+        'recoveries' => $proofObservations, 'ballots_unchanged' => ForumMessageVote::query()->get()->toArray() === $ballots,
+        'outcome' => array_filter($proofObservations, static fn (array $row): bool => $row['drifted_before'] !== 1) === [] ? 'rejected' : 'accepted',
+        'diagnostic' => implode("\n", array_map(static fn (array $row): string => $row['projection'].' drifted='.$row['drifted_before'], $proofObservations)),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('compares Wilson scores independently of the PHP precision used to persist them', function (int $writerPrecision, int $readerPrecision): void {
@@ -135,6 +151,7 @@ it('compares Wilson scores independently of the PHP precision used to persist th
 })->with([[14, 17], [17, 14]]);
 
 it('reconstructs all search document fields after corruption and deletion without changing the post', function (): void {
+    $proofObservations = [];
     [$channel, $message] = recoveryForum();
     $repair = app(RepairService::class);
     $id = (string) $message->getKey();
@@ -144,14 +161,20 @@ it('reconstructs all search document fields after corruption and deletion withou
     $expected = $doc->getAttributes();
     $authoritative = $message->fresh()->getAttributes();
     $doc->forceFill(['author_id' => fakeId('wrong-search-author')])->save();
-    recoverExactly(ForumProjection::Search, 'forum', $id, fn () => $doc->fresh()->getAttributes(), $expected);
+    recoverExactly(ForumProjection::Search, 'forum', $id, fn () => $doc->fresh()->getAttributes(), $expected, $proofObservations);
     $doc->delete();
-    recoverExactly(ForumProjection::Search, 'forum', $id, fn () => ForumSearchDocument::query()->findOrFail($id)->getAttributes(), $expected);
+    recoverExactly(ForumProjection::Search, 'forum', $id, fn () => ForumSearchDocument::query()->findOrFail($id)->getAttributes(), $expected, $proofObservations);
     expect($message->fresh()->getAttributes())->toBe($authoritative)
         ->and((string) ForumSearchDocument::query()->findOrFail($id)->channel_id)->toBe((string) $channel->getKey());
+    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::reconstructs all search document fields after corruption and deletion without changing the post', 'projection-recovery/v1', [
+        'recoveries' => $proofObservations, 'post_unchanged' => $message->fresh()->getAttributes() === $authoritative,
+        'document_channel_matches' => (string) ForumSearchDocument::query()->findOrFail($id)->channel_id === (string) $channel->getKey(),
+        'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects', function (string $damage): void {
+    $proofObservations = [];
     $actor = fakeId('recovery-member');
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $actor, 'member_count' => 1]);
     $member = ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $actor,
@@ -171,22 +194,31 @@ it('rebuilds core projections exactly and repeatedly while retaining authoritati
         'last_message_id' => null, 'last_message_at' => null]);
     DB::table('chatom_messages')->where('id', $reply->getKey())->update(['reaction_summary' => $broken === null ? null : '{"bogus":99}',
         'thread_root_id' => $broken === null ? null : $reply->getKey()]);
-    recoverExactly(ProjectionCode::MemberCount, 'default', (string) $channel->getKey(), fn () => (int) $channel->fresh()->member_count, 1);
+    recoverExactly(ProjectionCode::MemberCount, 'default', (string) $channel->getKey(), fn () => (int) $channel->fresh()->member_count, 1, $proofObservations);
     recoverExactly(ProjectionCode::Activity, 'default', (string) $channel->getKey(),
         fn () => $channel->fresh()->only(['last_message_id', 'last_message_at']),
-        ['last_message_id' => (string) $reply->getKey(), 'last_message_at' => $reply->created_at]);
-    recoverExactly(ProjectionCode::Reaction, 'default', (string) $reply->getKey(), fn () => $reply->fresh()->reaction_summary, ['x' => 1]);
-    recoverExactly(ProjectionCode::ThreadRoot, 'default', (string) $reply->getKey(), fn () => (string) $reply->fresh()->thread_root_id, (string) $root->getKey());
+        ['last_message_id' => (string) $reply->getKey(), 'last_message_at' => $reply->created_at], $proofObservations);
+    recoverExactly(ProjectionCode::Reaction, 'default', (string) $reply->getKey(), fn () => $reply->fresh()->reaction_summary, ['x' => 1], $proofObservations);
+    recoverExactly(ProjectionCode::ThreadRoot, 'default', (string) $reply->getKey(), fn () => (string) $reply->fresh()->thread_root_id, (string) $root->getKey(), $proofObservations);
     $repair = app(RepairService::class);
     $scope = recoveryScope(ProjectionCode::PublicRead, 'default', (string) $channel->getKey());
     $digest = $repair->dryRun($scope)->digest;
+    $publicRead = [];
     foreach (range(1, 2) as $_) {
-        expect($repair->apply(recoveryScope(ProjectionCode::PublicRead, 'default', (string) $channel->getKey(), $digest))->outcome)->toBe(RepairOutcome::Applied);
+        $applied = $repair->apply(recoveryScope(ProjectionCode::PublicRead, 'default', (string) $channel->getKey(), $digest))->outcome;
+        $publicRead[] = $applied->value;
+        expect($applied)->toBe(RepairOutcome::Applied);
     }
     expect($member->fresh()->getAttributes())->toBe($memberBefore)
         ->and($root->fresh()->getAttributes())->toBe($rootBefore)
         ->and($reply->fresh()->only(['body', 'content', 'sender_type', 'sender_id', 'revision', 'position', 'parent_id']))
         ->toBe($replyBefore);
+    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds core projections exactly and repeatedly while retaining authoritative rows and effects', 'projection-recovery/v1', [
+        'recoveries' => $proofObservations, 'public_read_applies' => $publicRead,
+        'authoritative_unchanged' => ['member' => $member->fresh()->getAttributes() === $memberBefore, 'root' => $root->fresh()->getAttributes() === $rootBefore,
+            'reply' => $reply->fresh()->only(['body', 'content', 'sender_type', 'sender_id', 'revision', 'position', 'parent_id']) === $replyBefore],
+        'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 })->with(['corrupted', 'deleted']);
 
 it('refuses to regenerate authoritative position revision receipt and attempt identities', function (ProjectionCode $projection): void {
@@ -214,6 +246,7 @@ it('rebuilds rank keys and poll tallies repeatedly without altering their author
     recoverExactly(PollProjection::Tally, 'default', (string) $poll->getKey(), fn () => $poll->fresh()->data,
         ['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1, 'closed' => true]);
     expect(PollVote::query()->get()->toArray())->toBe($ballots)->and($message->fresh()->body)->toBe('authoritative post');
+    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds rank keys and poll tallies repeatedly without altering their authoritative choices', 'projection-recovery-twin/v1', ['poll' => $poll->fresh()->data, 'hot_rank_key' => $topic->fresh()->hot_rank_key, 'top_rank_key' => $topic->fresh()->top_rank_key, 'ballots_unchanged' => PollVote::query()->get()->toArray() === $ballots, 'body' => $message->fresh()->body, 'outcome' => 'accepted', 'diagnostic' => '']);
 });
 
 it('restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys', function (): void {
@@ -227,6 +260,7 @@ it('restores deleted zero-vote option tallies from the authoritative document an
         recoverExactly(PollProjection::Tally, 'default', (string) $poll->getKey(), fn () => $poll->fresh()->data, $expected);
     }
     expect(PollVote::query()->get()->toArray())->toBe($ballots);
+    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys', 'poll-projection-recovery/v1', ['restored' => $poll->fresh()->data, 'ballots_unchanged' => PollVote::query()->get()->toArray() === $ballots, 'outcome' => 'rejected', 'diagnostic' => 'invented projection keys removed']);
 });
 
 it('ignores orphan ballots after a poll option edit and agrees with the next production vote', function (): void {

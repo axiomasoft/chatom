@@ -2802,6 +2802,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostReadAdapters.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/Contracts/MessageRepository.php",
             "package": "core",
             "zone": "general",
@@ -3047,6 +3052,11 @@
             "zone": "security"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Reads/MessageVisibility.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/Reads/ReadInputs.php",
             "package": "core",
             "zone": "general"
@@ -3098,6 +3108,11 @@
         },
         {
             "path": "packages/core/src/Messages/Internal/Reads/TransactionReadLocks.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/ViewerProjection.php",
             "package": "core",
             "zone": "general"
         },

@@ -10,6 +10,7 @@ use Chatom\Http\RouteContribution;
 use Chatom\Plugins\Internal\Compilation\ContributionChecks;
 use Chatom\Plugins\Internal\Compilation\HttpCompiler;
 use Chatom\Plugins\PluginManifest;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Chatom\Tests\Support\Http\HttpContributionFixture as Fixture;
 use Chatom\Tests\Support\Http\HttpFixtureController;
@@ -59,6 +60,13 @@ it('preserves original route defaults and the names URIs actions and middleware 
     }
     ksort($routes);
     expect($routes)->toBe($baseline);
+    ConformanceProofControl::verify('tests/Integration/Composition/TypedHttpContributionTest.php::preserves original route defaults and the names URIs actions and middleware baseline', 'typed-http-route-baseline/v1', [
+        'defaults' => [$settings->enabled, $settings->coreEnabled, $settings->disabledGroups],
+        'baseline_count' => count($baseline), 'route_count' => count($routes), 'route_names' => array_keys($routes),
+        'baseline_sha256' => hash('sha256', json_encode($baseline, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)),
+        'routes_sha256' => hash('sha256', json_encode($routes, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)),
+        'outcome' => $routes === $baseline ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('compiles owner and stable identity and round trips descriptors without resolving handlers', function (): void {
@@ -91,15 +99,26 @@ it('allows disjoint methods and distinct explicit domains', function (): void {
 
 it('switches core feature and master HTTP independently in a real host', function (): void {
     $host = HttpHost::create('typed-http-flags');
-    expect(HttpHost::names($host))->toContain('chatom.messages.store', 'chatom.forum.topics.store');
+    $observed = [];
+    $probe = static function (string $step) use ($host, &$observed): array {
+        $names = HttpHost::names($host);
+        $chatom = array_values(array_filter($names, static fn (?string $name): bool => str_starts_with($name ?? '', 'chatom.')));
+        $observed[$step] = ['core' => in_array('chatom.messages.store', $names, true), 'forum' => in_array('chatom.forum.topics.store', $names, true), 'chatom_routes' => count($chatom)];
+
+        return $names;
+    };
+    expect($probe('default'))->toContain('chatom.messages.store', 'chatom.forum.topics.store');
     HttpHost::configure($host, ['disabled_groups' => ['chatom.forum.api']]);
-    expect(HttpHost::names($host))->toContain('chatom.messages.store')->not->toContain('chatom.forum.topics.store');
+    expect($probe('forum_group_disabled'))->toContain('chatom.messages.store')->not->toContain('chatom.forum.topics.store');
     HttpHost::configure($host, ['core_enabled' => false], 'headless');
-    expect(HttpHost::names($host))->toContain('chatom.forum.topics.store')->not->toContain('chatom.messages.store');
+    expect($probe('core_disabled_headless'))->toContain('chatom.forum.topics.store')->not->toContain('chatom.messages.store');
     HttpHost::configure($host, ['enabled' => false]);
-    expect(array_filter(HttpHost::names($host), fn (?string $name): bool => str_starts_with($name ?? '', 'chatom.')))->toBe([]);
+    expect(array_filter($probe('master_disabled'), fn (?string $name): bool => str_starts_with($name ?? '', 'chatom.')))->toBe([]);
     HttpHost::configure($host, [], pluginEnabled: false);
-    expect(HttpHost::names($host))->toContain('chatom.messages.store')->not->toContain('chatom.forum.topics.store');
+    expect($probe('forum_plugin_disabled'))->toContain('chatom.messages.store')->not->toContain('chatom.forum.topics.store');
+    ConformanceProofControl::verify('tests/Integration/Composition/TypedHttpContributionTest.php::switches core feature and master HTTP independently in a real host', 'typed-http-switches/v1', [
+        ...$observed, 'outcome' => $observed['master_disabled']['chatom_routes'] === 0 ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('exposes typed route and Forum profile keys in the generated config schema', function (): void {

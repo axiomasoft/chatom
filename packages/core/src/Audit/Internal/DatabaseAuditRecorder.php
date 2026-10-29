@@ -170,6 +170,11 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
 
             $rendered = (string) $value;
 
+            // A reason code is an identifier; free-form moderation text stays in the owner store.
+            if ($key === 'reason_code' && preg_match('/\A[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}\z/', $rendered) !== 1) {
+                continue;
+            }
+
             // Rotation records a decimal key version. Any other value under this
             // key is dropped so a secret cannot ride along under that name.
             if ($key === 'version' && preg_match('/\A[0-9]+\z/', $rendered) !== 1) {

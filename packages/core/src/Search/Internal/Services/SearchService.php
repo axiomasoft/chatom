@@ -10,7 +10,7 @@ use Chatom\ChatManager;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Messages\Data\SearchQuery;
 use Chatom\Messages\Data\SearchResult;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Internal\Reads\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;

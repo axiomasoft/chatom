@@ -27,6 +27,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\SchemaFixtures;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Audit\AuditSinkPlugin;
 use Chatom\Tests\Fixtures\Audit\FaultAuditSink;
 use Chatom\Tests\Support\Composition\ForumPortFixture;
@@ -65,23 +66,34 @@ it('captures sanitized moderation audit in Record before commit and survives a l
     $schema = json_decode(file_get_contents(dirname(__DIR__, 3).'/packages/core/resources/contracts/audit-intent.json'), flags: JSON_THROW_ON_ERROR);
     $validator = new Validator;
     $data = json_decode($row->payload, flags: JSON_THROW_ON_ERROR);
+    $schemaValid = $validator->validate($data, $schema)->isValid();
     expect($validator->validate($data, $schema)->isValid())->toBeTrue();
     $data->record->target->note = 'private note';
+    $tamperedValid = $validator->validate($data, $schema)->isValid();
     expect($validator->validate($data, $schema)->isValid())->toBeFalse();
+    $staged = ['schema_valid' => $schemaValid, 'tampered_schema_valid' => $tamperedValid, 'source_kind' => $row->source_kind, 'status' => $row->status,
+        'actor_is_owner' => $payload['record']['actor_id'] === ForumPortFixture::OWNER, 'record_id_is_source_id' => $payload['record']['id'] === $row->source_id,
+        'originating_space' => $row->originating_space,
+        'leaked_private_text' => array_values(array_filter(['private moderator note', 'private reason', '__integration', 'private body'], static fn (string $needle): bool => str_contains($row->payload, $needle))),
+        'sink_ids' => $sink->ids];
     expect($row->source_kind)->toBe('audit')->and($row->status)->toBe('pending')
         ->and($payload['record']['actor_id'])->toBe(ForumPortFixture::OWNER)
         ->and($payload['record']['id'])->toBe($row->source_id)
         ->and($row->originating_space)->toBe('forum')
-        ->and($row->payload)->not->toContain('private moderator note', 'private reason', '__integration', 'private body')
+        ->and($staged['leaked_private_text'])->toBe([])
         ->and($sink->ids)->toBe([]);
     $connection->commit();
     // No queue/wake is run. Polling alone recovers the committed required work.
     app(DeliveryRelay::class)->processSpace($space, 10);
+    $recovered = ['sink_audit_rows' => $sink->database->table('audit')->count(), 'status' => app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status')];
     expect($sink->database->table('audit')->count())->toBe(1)
         ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status'))->toBe('succeeded');
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableAuditTest.php::captures sanitized moderation audit in Record before commit and survives a lost wake', 'outbox-audit/v1', ['staged' => $staged, 'recovered' => $recovered,
+        'outcome' => $recovered['status'] === 'succeeded' ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rolls back the mutation event and audit intent together when Record fails', function (): void {
+    $proofObservations = [];
     $topic = ForumPortFixture::topic();
     $space = SpaceId::from('forum');
     $connection = app(SpaceTransactions::class)->connection($space);
@@ -94,11 +106,12 @@ it('rolls back the mutation event and audit intent together when Record fails', 
             throw new RuntimeException('local audit intent unavailable');
         }
     });
-    expect(fn () => durableAuditHide($topic))->toThrow(RuntimeException::class, 'local audit intent unavailable');
+    expect(ConformanceProofControl::observeException(fn () => durableAuditHide($topic), $proofObservations, 'attempt-1'))->toThrow(RuntimeException::class, 'local audit intent unavailable');
     expect(ForumMessage::query()->findOrFail($topic->first_message_id)->status->value)->toBe('sent')
         ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->count())->toBe(0)
         ->and($connection->table('chatom_forum_outbox')->count())->toBe($events)
         ->and(DB::table('chatom_audit_records')->count())->toBe(0);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/DurableAuditTest.php::rolls back the mutation event and audit intent together when Record fails', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('writes the built-in same-connection audit synchronously and rolls it back with the outer transaction', function (): void {
@@ -123,6 +136,8 @@ it('keeps a real Forum mutation and its local intent when the default audit data
     $source = app(SpaceTransactions::class)->connection($space);
     $source->beginTransaction();
     durableAuditHide($topic);
+    $staged = ['default_store_records' => DB::table('chatom_audit_records')->count(),
+        'intent_rows' => app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->count()];
     expect(DB::table('chatom_audit_records')->count())->toBe(0)
         ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->count())->toBe(1);
     $source->commit();
@@ -133,6 +148,8 @@ it('keeps a real Forum mutation and its local intent when the default audit data
         }
     });
     app(DeliveryRelay::class)->processSpace($space, 1);
+    $outage = ['message_status' => ForumMessage::query()->findOrFail($topic->first_message_id)->status->value,
+        'delivery_status' => app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status'), 'audit_records' => DB::table('chatom_audit_records')->count()];
     expect(ForumMessage::query()->findOrFail($topic->first_message_id)->status->value)->toBe('hidden')
         ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status'))->toBe('pending');
     $unavailable = false;
@@ -141,6 +158,9 @@ it('keeps a real Forum mutation and its local intent when the default audit data
     app(DeliveryRelay::class)->processSpace($space, 1);
     expect(DB::table('chatom_audit_records')->count())->toBe(1)
         ->and(app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status'))->toBe('succeeded');
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableAuditTest.php::keeps a real Forum mutation and its local intent when the default audit database is a different connection', 'outbox-audit/v1', ['staged_on_source' => $staged, 'during_outage' => $outage,
+        'recovered' => ['audit_records' => DB::table('chatom_audit_records')->count(), 'delivery_status' => app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit')->value('status')],
+        'outcome' => $outage['delivery_status'] === 'pending' && $outage['message_status'] === 'hidden' ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('creates no required rows with disabled audit and requires an active owning transaction', function (): void {

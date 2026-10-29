@@ -9,6 +9,7 @@ use Chatom\Events\EventFamilyRegistry;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Outbox\RelayFixture as F;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
@@ -48,9 +49,11 @@ it('stages webhook work once in its own ledger without a core shadow or relay tr
 });
 
 it('rolls back webhook staging with a later required fanout fault', function (): void {
+    $proofObservations = [];
     F::$failFanout = true;
     $space = app(SpaceDefinitions::class)->default();
-    expect(fn () => app(OutboxWriter::class)->stage($space, 'test.relay.accepted', 'rollback', []))->toThrow(RuntimeException::class);
+    expect(ConformanceProofControl::observeException(fn () => app(OutboxWriter::class)->stage($space, 'test.relay.accepted', 'rollback', []), $proofObservations, 'attempt-1'))->toThrow(RuntimeException::class);
     expect(WebhookDelivery::query()->count())->toBe(0)->and(F::row()->count())->toBe(0)
         ->and(app(SpaceTransactions::class)->connection(F::space())->table($space->table('outbox'))->count())->toBe(0);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Composition/WebhookLedgerCoexistenceTest.php::rolls back webhook staging with a later required fanout fault', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });

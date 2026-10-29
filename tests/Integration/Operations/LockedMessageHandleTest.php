@@ -31,6 +31,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\SchemaFixtures;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Composition\PortRows;
 use Chatom\Tests\Fixtures\Operations\HandleOperation;
 use Illuminate\Database\DeadlockException;
@@ -119,8 +120,10 @@ it('binds channel seat message authority and typed revision updates to one dispa
     $transitions = app(MessageTransitionsV2::class);
     $scope = $locked = $authorized = $target = null;
     $context = null;
+    $proof = [];
+    $proofObservations = [];
     HandleOperation::run([
-        'lock' => function ($ctx) use ($access, $transitions, $channel, $message, &$locked, &$target, &$context): void {
+        'lock' => function ($ctx) use ($access, $transitions, $channel, $message, &$locked, &$target, &$context, &$proof): void {
             $context = $ctx;
             DB::enableQueryLog();
             DB::flushQueryLog();
@@ -130,16 +133,18 @@ it('binds channel seat message authority and typed revision updates to one dispa
             expect($queries[0]['query'])->toContain('channels')
                 ->and($queries[1]['query'])->toContain('members')
                 ->and($queries[2]['query'])->toContain('messages');
+            $proof['lock_queries'] = array_map(static fn (array $query): string => $query['query'], array_slice($queries, 0, 3));
         },
         'reauthorize' => function ($ctx) use ($access, &$locked, &$authorized): void {
             $authorized = $access->reauthorize($ctx, $locked, ChannelAction::DeleteAnyMessage, ChannelAccessIntent::Write);
         },
-        'persist' => function ($ctx) use ($transitions, &$target, &$authorized, &$locked, &$scope): void {
+        'persist' => function ($ctx) use ($transitions, &$target, &$authorized, &$locked, &$scope, &$proof, &$proofObservations): void {
             $scope = app(MessageReadLocks::class)->fromOperation($ctx, [$locked]);
-            expect(fn () => app(MessageReadLocks::class)->forTransaction($ctx->space(), [$locked->snapshot->id]))->toThrow(LogicException::class, 'fromOperation');
+            expect(ConformanceProofControl::observeException(fn () => app(MessageReadLocks::class)->forTransaction($ctx->space(), [$locked->snapshot->id]), $proofObservations, 'second-scope'))->toThrow(LogicException::class, 'fromOperation');
             $result = $transitions->transition($ctx, $authorized, $target, new TransitionMessageStatus($target->snapshot->id, 1, MessageStatus::Hidden));
             expect($result->changed)->toBeTrue()->and($result->revision)->toBe(2)->and($result->previousStatus)->toBe(MessageStatus::Sent);
-            expect(fn () => $transitions->transition($ctx, $authorized, $target, new TransitionMessageStatus($target->snapshot->id, 1, MessageStatus::Sent)))->toThrow(MessageTransitionException::class, 'revision');
+            $proof['transition'] = ['changed' => $result->changed, 'revision' => $result->revision, 'previous_status' => $result->previousStatus->value];
+            expect(ConformanceProofControl::observeException(fn () => $transitions->transition($ctx, $authorized, $target, new TransitionMessageStatus($target->snapshot->id, 1, MessageStatus::Sent)), $proofObservations, 'stale-revision'))->toThrow(MessageTransitionException::class, 'revision');
         },
     ]);
     expect($message->fresh()->status)->toBe(MessageStatus::Hidden)
@@ -148,10 +153,15 @@ it('binds channel seat message authority and typed revision updates to one dispa
         ->and(fn () => serialize($authorized))->toThrow(LogicException::class)
         ->and(fn () => clone $locked)->toThrow(Error::class)
         ->and(fn () => unserialize('O:'.strlen(LockedChannel::class).':"'.LockedChannel::class.'":0:{}'))->toThrow(LogicException::class)
-        ->and(fn () => app(MessageReadLocks::class)->assertValid($scope, SpaceId::from('default'), [ChannelId::from($channel->getKey())]))->toThrow(LogicException::class);
-    HandleOperation::run(['persist' => function ($ctx) use ($transitions, $authorized, $target): void {
-        expect(fn () => $transitions->transition($ctx, $authorized, $target, new TransitionMessageStatus($target->snapshot->id, 2, MessageStatus::Sent)))->toThrow(LogicException::class);
+        ->and(ConformanceProofControl::observeException(fn () => app(MessageReadLocks::class)->assertValid($scope, SpaceId::from('default'), [ChannelId::from($channel->getKey())]), $proofObservations, 'expired-scope'))->toThrow(LogicException::class);
+    HandleOperation::run(['persist' => function ($ctx) use ($transitions, $authorized, $target, &$proofObservations): void {
+        expect(ConformanceProofControl::observeException(fn () => $transitions->transition($ctx, $authorized, $target, new TransitionMessageStatus($target->snapshot->id, 2, MessageStatus::Sent)), $proofObservations, 'stale-handle'))->toThrow(LogicException::class);
     }]);
+    ConformanceProofControl::verify('tests/Integration/Operations/LockedMessageHandleTest.php::binds channel seat message authority and typed revision updates to one dispatcher transaction', 'locked-message-handle/v1', [
+        ...$proof, 'final_status' => $message->fresh()->status->value, 'final_revision' => $message->fresh()->revision,
+        'rejections' => $proofObservations,
+        'outcome' => $message->fresh()->status === MessageStatus::Hidden && ! in_array(null, $proofObservations, true) ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('rejects forged and rolled back channel handles before issuing read authority', function (): void {
@@ -259,7 +269,8 @@ it('rolls typed message transition and foreign owner writes back in one transact
     $message = PortRows::message($channel);
     $message->update(['revision' => 1]);
     $held = $target = $authorized = null;
-    expect(fn () => HandleOperation::run([
+    $proofObservations = [];
+    expect(ConformanceProofControl::observeException(fn () => HandleOperation::run([
         'lock' => function ($context) use ($channel, $message, &$held, &$target): void {
             $held = app(ChannelAccess::class)->lock($context, ChannelId::from($channel->getKey()));
             $target = app(MessageTransitionsV2::class)->lock($context, $held, MessageId::from($message->getKey()));
@@ -273,8 +284,13 @@ it('rolls typed message transition and foreign owner writes back in one transact
         'project' => function (): void {
             throw new RuntimeException('owner row failed');
         },
-    ]))->toThrow(RuntimeException::class, 'owner row failed');
+    ]), $proofObservations, 'owner-write'))->toThrow(RuntimeException::class, 'owner row failed');
     expect($message->fresh()->status)->toBe(MessageStatus::Sent)->and($message->fresh()->revision)->toBe(1);
+    ConformanceProofControl::verify('tests/Integration/Operations/LockedMessageHandleTest.php::rolls typed message transition and foreign owner writes back in one transaction', 'locked-message-rollback/v1', [
+        'owner_write' => $proofObservations['owner-write'], 'transitioned_before_failure' => $target !== null && $authorized !== null,
+        'status' => $message->fresh()->status->value, 'revision' => $message->fresh()->revision,
+        'outcome' => $message->fresh()->status === MessageStatus::Sent && $message->fresh()->revision === 1 ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('proves physical sorted multi-channel contention without a reverse-order deadlock on server engines', function (string $strategy, bool $mapped, string $access): void {

@@ -114,6 +114,12 @@
             "concrete": "Chatom\\Audit\\Audits"
         },
         {
+            "abstract": "Chatom\\Audit\\Contracts\\AuditIds",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Audit\\Internal\\Services\\AuditIdFactory"
+        },
+        {
             "abstract": "Chatom\\Audit\\Contracts\\AuditRecorder",
             "shared": true,
             "scoped": false,

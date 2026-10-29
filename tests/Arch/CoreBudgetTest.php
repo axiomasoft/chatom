@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Core\Tests\TestCase;
 use Chatom\Messages\Internal\Reads\TransactionEventsServiceProvider;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Artisan;
@@ -83,6 +84,9 @@ test('core and Forum retain the immutable measured artifact baseline', function 
         expect(packageBudgetObservation($base['profiles'][$profile]['observation'], null)['verdict'])->toBe('INCONCLUSIVE');
     }
     expect($base['profiles']['forum']['deterministic']['route_count'])->toBeGreaterThan($base['profiles']['core-only']['deterministic']['route_count']);
+    $findings = packageBudgetCompare($base, $base, []);
+    ConformanceProofControl::verify('tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline', 'artifact-budget/v1', ['input_sha' => $base['input_sha'], 'source_tree' => $base['source_tree'], 'deterministic' => array_map(static fn ($profile): array => array_intersect_key($profile['deterministic'], array_flip(['route_count', 'graph_bytes', 'autoload_count', 'php_core_compressed_bytes', 'php_core_unpacked_bytes', 'php_core_files', 'npm_compressed_bytes', 'npm_unpacked_bytes', 'npm_files', 'logical_tables'])), $base['profiles']), 'findings' => $findings, 'outcome' => $findings === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $findings)]);
+
 });
 
 test('Forum paired observations preserve actual source identities and never turn timings into qualified budgets', function (): void {
@@ -91,18 +95,26 @@ test('Forum paired observations preserve actual source identities and never turn
     $bundle = json_decode(file_get_contents($directory.'/bundle.json'), true, flags: JSON_THROW_ON_ERROR);
     $observations = json_decode(file_get_contents($root.'/tests/Fixtures/Budgets/forum-observations.json'), true, flags: JSON_THROW_ON_ERROR);
     $prior = json_decode(file_get_contents($root.'/'.$observations['prior_receipt']), true, flags: JSON_THROW_ON_ERROR);
-    expect(packageBudgetForumPair($bundle, $directory))->toBe([])
+    $pairFindings = packageBudgetForumPair($bundle, $directory);
+    expect($pairFindings)->toBe([])
         ->and($bundle['sources']['base']['source_sha'])->toBe('82af55d5be9928b2a8f4a4775c161b43b4fb90ad')
         ->and($bundle['sources']['candidate']['source_sha'])->toBe('1f4e1910abb6075226817ae7d31433c2ae7a1200')
         ->and($observations['paired_bundle_digest'])->toBe($bundle['digest'])
         ->and($bundle['protocol']['timing_threshold'])->toBeNull();
+    $axes = [];
     foreach (['latency', 'lag', 'rerank', 'backlog'] as $axis) {
+        $axes[$axis] = ['verdict' => $observations[$axis]['verdict'], 'base_samples' => count($observations[$axis]['samples']['base']),
+            'candidate_samples' => count($observations[$axis]['samples']['candidate']), 'prior_verdict' => $prior[$axis]['verdict'], 'prior_samples' => count($prior[$axis]['samples'])];
         expect($observations[$axis]['verdict'])->toBe('OBSERVED')
             ->and($observations[$axis]['samples']['base'])->toHaveCount(3)
             ->and($observations[$axis]['samples']['candidate'])->toHaveCount(3)
             ->and($prior[$axis]['verdict'])->toBe('INCONCLUSIVE')
             ->and($prior[$axis]['samples'])->toBe([]);
     }
+    ConformanceProofControl::verify('tests/Arch/CoreBudgetTest.php::Forum paired observations preserve actual source identities and never turn timings into qualified budgets', 'forum-paired-observations/v1',
+        ['findings' => $pairFindings, 'base_sha' => $bundle['sources']['base']['source_sha'], 'candidate_sha' => $bundle['sources']['candidate']['source_sha'],
+            'bundle_digest' => $bundle['digest'], 'timing_threshold' => $bundle['protocol']['timing_threshold'], 'axes' => $axes,
+            'outcome' => $pairFindings === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $pairFindings)], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('Forum calibrated timing receipt replays real raw A/A and A/B evidence with the approved five percent policy', function (): void {
@@ -114,6 +126,7 @@ test('Forum calibrated timing receipt replays real raw A/A and A/B evidence with
         ->and($record['qualified_source'])->toBeFalse();
     $directory = $root.'/var/quality/forum-timing-replay-'.bin2hex(random_bytes(6));
     mkdir($directory, 0755, true);
+    $replays = [];
 
     try {
         (new PharData($archive))->extractTo($directory);
@@ -126,6 +139,7 @@ test('Forum calibrated timing receipt replays real raw A/A and A/B evidence with
                 ->and($result)->toEqual($record[$kind]['result'])
                 ->and($result['exit'])->toBe(0)
                 ->and($bundle['sources']['base']['source_sha'])->toBe($record['base_sha']);
+            $replays[$kind] = ['digest' => $bundle['digest'], 'base_sha' => $bundle['sources']['base']['source_sha'], 'result' => $result];
             foreach ($result['metrics'] as $metric) {
                 expect($metric['status'])->toBe('PASS')
                     ->and($metric['samples']['base'])->toHaveCount(7)
@@ -135,4 +149,8 @@ test('Forum calibrated timing receipt replays real raw A/A and A/B evidence with
     } finally {
         (new Filesystem)->deleteDirectory($directory);
     }
+    $failed = array_filter($replays, static fn (array $replay): bool => $replay['result']['exit'] !== 0);
+    ConformanceProofControl::verify('tests/Arch/CoreBudgetTest.php::Forum calibrated timing receipt replays real raw A/A and A/B evidence with the approved five percent policy', 'forum-timing-replay/v1',
+        [...$replays, 'threshold' => $record['threshold'], 'outcome' => $failed === [] ? 'accepted' : 'rejected',
+            'diagnostic' => implode("\n", array_map(static fn (array $replay): string => implode("\n", $replay['result']['errors']), $failed))], $this->dataName() === '' ? null : $this->dataName());
 });

@@ -83,8 +83,8 @@ return [
         'Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers::handle' => 'P2.1 AfterCommit: withheld CompletedMessage sends no notification.',
         'Chatom\\Messages\\Internal\\Reads\\SqlMessageListing::streamStatuses' => 'P2.1 owner SQL predicate: the canonical status set used by viewer listings and stream aggregates.',
         'Chatom\\Messages\\Internal\\Services\\OperationMessageTransitions::transition' => 'P2.2 owner transition rejects invalid withheld restore targets on authorized locked handles.',
-        'Chatom\\Messages\\MessageVisibility::shows' => 'the predicate',
-        'Chatom\\Messages\\MessageVisibility::streamStatuses' => 'the predicate',
+        'Chatom\\Messages\\Internal\\Reads\\MessageVisibility::shows' => 'the predicate',
+        'Chatom\\Messages\\Internal\\Reads\\MessageVisibility::streamStatuses' => 'the predicate',
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistHidePost::handle' => 'write: the hide transition sets Hidden',
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost::handle' => 'write: restore applies to a Hidden post only',
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost::restoreTarget' => 'write: never restores into a withheld status',
@@ -114,5 +114,7 @@ return [
         'Chatom\\Search\\Internal\\Http\\Controllers\\SearchController::index' => 'views of the hits SearchService::search() already narrowed with MessageVisibility',
     ],
     'decided' => [
+        'Chatom\\Messages\\MessageVisibility::constrain' => 'Host wrapper delegates its already decided immutable flag to the owner predicate.',
+        'Chatom\\Messages\\MessageVisibility::shows' => 'Host wrapper delegates its already decided immutable flag to the owner predicate.',
     ],
 ];

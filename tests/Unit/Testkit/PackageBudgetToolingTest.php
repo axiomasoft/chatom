@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Illuminate\Filesystem\Filesystem;
 
 require_once dirname(__DIR__, 3).'/scripts/measure-package-budgets.php';
@@ -73,23 +74,30 @@ it('rejects fabricated source archive digests extra bytes and swapped profiles',
 });
 
 it('keeps boot and memory observational and marks missing noisy or mismatched pairs inconclusive', function (): void {
+    $proofObservations = [];
     $sample = ['host' => 'same-host', 'php' => '8.4', 'dependencies' => 'same-lock', 'cache' => 'cold', 'profile' => 'forum', 'repeats' => 3, 'boot_ms' => [10, 10.1, 10.2], 'memory_bytes' => [1000, 1000, 1000]];
-    expect(packageBudgetObservation($sample, $sample)['verdict'])->toBe('OBSERVED')
-        ->and(packageBudgetObservation(null, $sample)['verdict'])->toBe('INCONCLUSIVE');
+    expect($proofObservations['identical-pair'] = packageBudgetObservation($sample, $sample))->toHaveKey('verdict', 'OBSERVED')
+        ->and($proofObservations['missing-base'] = packageBudgetObservation(null, $sample))->toHaveKey('verdict', 'INCONCLUSIVE');
     foreach (['host', 'php', 'dependencies', 'cache', 'profile', 'repeats'] as $field) {
         $bad = $sample;
         $bad[$field] = 'different';
-        expect(packageBudgetObservation($sample, $bad)['verdict'])->toBe('INCONCLUSIVE');
+        expect($proofObservations['mismatched-'.$field] = packageBudgetObservation($sample, $bad))->toHaveKey('verdict', 'INCONCLUSIVE');
     }
     $bad = $sample;
     $bad['boot_ms'] = [1, 10, 100];
-    expect(packageBudgetObservation($sample, $bad)['verdict'])->toBe('INCONCLUSIVE');
+    expect($proofObservations['noisy-boot'] = packageBudgetObservation($sample, $bad))->toHaveKey('verdict', 'INCONCLUSIVE');
     $slow = $sample;
     $slow['boot_ms'] = [1000, 1001, 1002];
-    expect(packageBudgetObservation($sample, $slow)['verdict'])->toBe('OBSERVED');
+    expect($proofObservations['slow-boot'] = packageBudgetObservation($sample, $slow))->toHaveKey('verdict', 'OBSERVED');
+    $verdicts = array_column($proofObservations, 'verdict');
+    ConformanceProofControl::verify('tests/Unit/Testkit/PackageBudgetToolingTest.php::keeps boot and memory observational and marks missing noisy or mismatched pairs inconclusive', 'package-budget-observation/v1', [...$proofObservations,
+        'outcome' => in_array('INCONCLUSIVE', $verdicts, true) ? 'rejected' : 'accepted',
+        'diagnostic' => implode("\n", array_unique($verdicts)),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
-it('binds bounded Forum observations to real raw samples and rejects missing stale or unsuccessful proof', function (string $mutation): void {
+$forumPairProof = function (string $mutation): void {
+    $proof = 'tests/Unit/Testkit/PackageBudgetToolingTest.php::'.($mutation === 'valid' ? 'binds bounded Forum observations to real raw samples and rejects missing stale or unsuccessful proof' : 'rejects missing stale or unsuccessful bounded Forum samples');
     $directory = dirname(__DIR__, 3).'/var/quality/forum-pair-control-'.bin2hex(random_bytes(6));
     mkdir($directory, 0755, true);
     $shas = ['base' => str_repeat('a', 40), 'candidate' => str_repeat('b', 40)];
@@ -161,12 +169,17 @@ it('binds bounded Forum observations to real raw samples and rejects missing sta
         } else {
             expect(packageBudgetForumPair($bundle, $directory))->not->toBeEmpty();
         }
+        ConformanceProofControl::verify($proof, 'forum-budget-proof/v1', ['findings' => packageBudgetForumPair($bundle, $directory), 'outcome' => $mutation === 'valid' ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", packageBudgetForumPair($bundle, $directory))], $this->dataName());
     } finally {
         (new Filesystem)->deleteDirectory($directory);
     }
-})->with(['valid', 'observed SHA', 'dirty rerank', 'backlog', 'identity', 'empty assertions', 'missing timing', 'missing reads', 'required skip', 'runner failure', 'missing pair', 'changed raw', 'digest', 'query regression']);
+};
 
-it('requires calibrated seven-pair Forum timing evidence and rejects regressions without relaxing five percent', function (string $mutation): void {
+it('binds bounded Forum observations to real raw samples and rejects missing stale or unsuccessful proof', $forumPairProof)->with(['valid']);
+it('rejects missing stale or unsuccessful bounded Forum samples', $forumPairProof)->with(['observed SHA', 'dirty rerank', 'backlog', 'identity', 'empty assertions', 'missing timing', 'missing reads', 'required skip', 'runner failure', 'missing pair', 'changed raw', 'digest', 'query regression']);
+
+$forumTimingProof = function (string $mutation): void {
+    $proof = 'tests/Unit/Testkit/PackageBudgetToolingTest.php::'.($mutation === 'valid' ? 'requires calibrated seven-pair Forum timing evidence and rejects regressions without relaxing five percent' : 'rejects uncalibrated noisy or regressed Forum timing evidence without relaxing five percent');
     $directory = dirname(__DIR__, 3).'/var/quality/forum-timing-control-'.bin2hex(random_bytes(6));
     $fixture = static function (string $mode) use ($directory, $mutation): array {
         $path = $directory.'/'.$mode;
@@ -261,10 +274,14 @@ it('requires calibrated seven-pair Forum timing evidence and rejects regressions
         } else {
             expect($result['exit'])->toBe(1)->and($result['status'])->toBe('NOT_PROVEN')->and($result['errors'])->not->toBeEmpty();
         }
+        ConformanceProofControl::verify($proof, 'forum-budget-proof/v1', ['exit' => $result['exit'], 'status' => $result['status'] ?? null, 'metric_statuses' => array_column($result['metrics'] ?? [], 'status'), 'errors' => $result['errors'] ?? [], 'outcome' => $mutation === 'valid' ? 'accepted' : 'rejected', 'diagnostic' => $mutation === 'valid' ? '' : ($result['status'] ?? implode("\n", array_column($result['metrics'] ?? [], 'status')))], $this->dataName());
     } finally {
         (new Filesystem)->deleteDirectory($directory);
     }
-})->with(['valid', 'regression', 'noise', 'threshold', 'short series', 'environment', 'harness', 'base source',
+};
+
+it('requires calibrated seven-pair Forum timing evidence and rejects regressions without relaxing five percent', $forumTimingProof)->with(['valid']);
+it('rejects uncalibrated noisy or regressed Forum timing evidence without relaxing five percent', $forumTimingProof)->with(['regression', 'noise', 'threshold', 'short series', 'environment', 'harness', 'base source',
     'calibration hash', 'required skip', 'missing calibration', 'failed calibration', 'reverse calibration']);
 
 it('rejects substituted npm identities incomplete exports and changed build bytes', function (string $mutation): void {

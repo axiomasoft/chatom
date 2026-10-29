@@ -14,6 +14,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Schema\SchemaDump;
 use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
 use Illuminate\Support\Facades\DB;
@@ -73,4 +74,11 @@ it('gives the same schema when everything is installed at once and when componen
         ->and(count($applied))->toBe($freshCount)
         ->and($fresh)->toContain('== fu_messages')->and($fresh)->toContain('== fu_forum_topics')
         ->and($upgraded)->toBe($fresh);
+    preg_match_all('/^== (\S+)/m', $fresh, $freshTables);
+    preg_match_all('/^== (\S+)/m', $upgraded, $upgradedTables);
+    ConformanceProofControl::verify('tests/Integration/Schema/FreshUpgradedTest.php::gives the same schema when everything is installed at once and when components are added later', 'schema-fresh-upgraded/v1', [
+        'fresh_steps' => $freshCount, 'core_only_steps' => $coreOnly, 'upgraded_steps' => count($applied),
+        'fresh_tables' => $freshTables[1], 'upgraded_tables' => $upgradedTables[1], 'dumps_identical' => $upgraded === $fresh,
+        'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });

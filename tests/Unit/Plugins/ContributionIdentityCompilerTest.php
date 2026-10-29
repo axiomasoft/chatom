@@ -38,6 +38,7 @@ use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Data\RebuilderDefinition;
 use Chatom\Search\Data\SearchProjectionDefinition;
 use Chatom\Storage\Enums\MediaKind;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Unit\Plugins\Identity\Actions;
 use Chatom\Tests\Unit\Plugins\Identity\Codec;
 use Chatom\Tests\Unit\Plugins\Identity\ConsoleCommand;
@@ -102,6 +103,8 @@ it('compiles every typed identity without constructor effects and roundtrips its
     };
     $encoded['a'][$field] = ['@a' => []];
     expect(fn () => $codec->decode($encoded))->toThrow(LogicException::class, 'PLUGIN_CACHE_GRAPH_INVALID');
+    ConformanceProofControl::rejections('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::compiles every typed identity without constructor effects and roundtrips its owner key and handler', 'contribution-identity/v1', ['cache' => fn () => $codec->decode($encoded)], $this->dataName());
+
 })->with(array_keys(ContributionCatalogue::DEFINITIONS));
 
 it('rejects duplicate declarations of every typed identity even from the same owner', function (string $slot): void {
@@ -110,6 +113,8 @@ it('rejects duplicate declarations of every typed identity even from the same ow
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))->toThrow(function (InvalidPluginGraphException $e): void {
         expect($e->getMessage())->toContain('PLUGIN_DUPLICATE_CONTRIBUTION', '(fixture.identity, fixture.identity)', 'declarations [', '[0]', '[1]');
     });
+    ConformanceProofControl::rejections('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects duplicate declarations of every typed identity even from the same owner', 'contribution-identity/v1', ['compile' => fn () => (new PluginGraphCompiler)->compile([$plugin])], $this->dataName());
+
 })->with(array_keys(ContributionCatalogue::DEFINITIONS));
 
 it('rejects distinct handler classes with one logical key for either owner order', function (bool $sameOwner, bool $reverse, string $method): void {
@@ -206,6 +211,8 @@ it('rejects malformed cache identities instead of silently replacing a compiled 
         'slot' => $encoded['a']['identities']['@a']['unknownRequired'] = ['@a' => []],
     };
     expect(fn () => $codec->decode($encoded))->toThrow(LogicException::class, 'PLUGIN_CACHE_GRAPH_INVALID');
+    ConformanceProofControl::rejections('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects malformed cache identities instead of silently replacing a compiled handler', 'contribution-identity/v1', ['cache' => fn () => $codec->decode($encoded)], $this->dataName());
+
 })->with(['owner', 'handler', 'slot']);
 
 function otherIdentityCases(): array
@@ -257,6 +264,8 @@ it('accepts a legal declaration and rejects a duplicate for every remaining cata
         $register($r);
     });
     expect(fn () => (new PluginGraphCompiler)->compile($plugins))->toThrow(InvalidPluginGraphException::class, 'PLUGIN_DUPLICATE_CONTRIBUTION');
+    ConformanceProofControl::rejections('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::accepts a legal declaration and rejects a duplicate for every remaining catalogue slot', 'contribution-identity/v1', ['cache' => fn () => $codec->decode($encoded), 'duplicate' => fn () => (new PluginGraphCompiler)->compile($plugins)], $this->dataName());
+
 })->with(['stages', 'operations', 'channelTypes', 'channelActions', 'capabilities', 'drivers', 'routes', 'messageFiles', 'mediaProbes', 'spaceEntities', 'models', 'agents', 'nodes', 'deliveries', 'searchProjections', 'auditSinks', 'eventFamilies', 'eventSubscriptions', 'telemetryLabels']);
 
 it('rejects an unknown required slot rather than discarding its declaration', function (): void {
@@ -280,6 +289,8 @@ it('composes the existing pipeline compiler for unknown capabilities missing anc
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))->toThrow(InvalidPluginGraphException::class, match ($case) {
         'capability' => 'unknown capability', 'anchor' => 'does not exist', 'cycle' => 'cycle',
     });
+    ConformanceProofControl::rejections('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::composes the existing pipeline compiler for unknown capabilities missing anchors and cycles', 'contribution-identity/v1', ['compile' => fn () => (new PluginGraphCompiler)->compile([$plugin])], $this->dataName());
+
 })->with(['capability', 'anchor', 'cycle']);
 
 it('canonicalizes shuffled declarations as well as shuffled plugin registration', function (): void {
@@ -301,6 +312,10 @@ it('canonicalizes shuffled declarations as well as shuffled plugin registration'
         $encoded ??= $candidate;
         expect($candidate)->toBe($encoded)->and($codec->encode($codec->decode($candidate)))->toBe($encoded);
     }
+    $candidate['a']['order']['@a'][] = 'fixture.identity';
+    expect(fn () => $codec->decode($candidate))->toThrow(LogicException::class, 'PLUGIN_CACHE_GRAPH_INVALID');
+    ConformanceProofControl::rejections('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::canonicalizes shuffled declarations as well as shuffled plugin registration', 'contribution-identity/v1', ['duplicate_owner_order' => fn () => $codec->decode($candidate)]);
+
 });
 
 it('refuses a delivery consumer used as an in-transaction stage instead of the Stage contract', function (): void {
@@ -308,14 +323,18 @@ it('refuses a delivery consumer used as an in-transaction stage instead of the S
         $r->stage(StageDefinition::make('fixture.wrong-mechanism')->for('message.send')->in(Phase::Project)->handledBy(Handler::class));
     });
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))->toThrow(InvalidPluginGraphException::class, 'Stage');
+    ConformanceProofControl::rejections('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::refuses a delivery consumer used as an in-transaction stage instead of the Stage contract', 'contribution-identity/v1', ['compile' => fn () => (new PluginGraphCompiler)->compile([$plugin])]);
+
 });
 
 it('rejects a cached graph that reintroduces an explicitly disabled owner', function (): void {
+    $proofObservations = [];
     $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class)));
     $codec = new DefinitionsCodec;
     $encoded = $codec->encode((new PluginGraphCompiler)->compile([$plugin]));
     $encoded['a']['disabled'] = ['@a' => ['fixture.identity']];
-    expect(fn () => $codec->decode($encoded))->toThrow(LogicException::class, 'PLUGIN_CACHE_GRAPH_INVALID');
+    expect(ConformanceProofControl::observeException(fn () => $codec->decode($encoded), $proofObservations, 'attempt-1'))->toThrow(LogicException::class, 'PLUGIN_CACHE_GRAPH_INVALID');
+    ConformanceProofControl::verifyExceptions('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects a cached graph that reintroduces an explicitly disabled owner', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('defers legacy reserved identity checks until runtime without granting a compiled identity', function (string $method, string $accessor): void {

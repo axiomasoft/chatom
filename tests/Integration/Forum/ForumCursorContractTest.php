@@ -28,6 +28,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Contracts\ScopedCursorCodec;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Composition\ForumPortFixture;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -98,6 +99,7 @@ it('normalizes omitted HTTP limits to the configured maximum and preserves conti
 ]);
 
 it('matches public topic nulls with HTTP not-found for missing inaccessible and deleted topics', function (): void {
+    $proofObservations = [];
     $topic = ForumPortFixture::topic();
     $reader = app(ForumTopicReader::class);
     $controller = app(ForumTopicController::class);
@@ -107,14 +109,15 @@ it('matches public topic nulls with HTTP not-found for missing inaccessible and 
 
     foreach ([$topic->slug, 'unknown-topic'] as $slug) {
         expect($reader->bySlug(new ForumTopicQuery($space, $member, $slug)))->toBeNull()
-            ->and(fn () => $controller->show(ForumPortFixture::request(ForumPortFixture::MEMBER), $slug))
+            ->and(ConformanceProofControl::observeException(fn () => $controller->show(ForumPortFixture::request(ForumPortFixture::MEMBER), $slug), $proofObservations, 'attempt-1'))
             ->toThrow(ChannelNotFoundException::class);
     }
 
     ForumChannel::query()->whereKey($topic->channel_id)->delete();
     expect($reader->bySlug(new ForumTopicQuery($space, ActorRef::of('user', ForumPortFixture::OWNER), $topic->slug)))->toBeNull()
-        ->and(fn () => $controller->show(ForumPortFixture::request(ForumPortFixture::OWNER), $topic->slug))
+        ->and(ConformanceProofControl::observeException(fn () => $controller->show(ForumPortFixture::request(ForumPortFixture::OWNER), $topic->slug), $proofObservations, 'attempt-2'))
         ->toThrow(ChannelNotFoundException::class);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Forum/ForumCursorContractTest.php::matches public topic nulls with HTTP not-found for missing inaccessible and deleted topics', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('reuses the public scoped codec with unchanged wire and cursor validation semantics', function (): void {
@@ -141,6 +144,7 @@ it('reuses the public scoped codec with unchanged wire and cursor validation sem
 });
 
 it('rejects an authenticated envelope with an invalid endpoint seek format', function (): void {
+    $proofObservations = [];
     ForumPortFixture::topic('one');
     ForumPortFixture::topic('two');
     $reader = app(ForumFeedReader::class);
@@ -151,11 +155,16 @@ it('rejects an authenticated envelope with an invalid endpoint seek format', fun
     $invalid = app(ScopedCursorCodec::class)->encode($payload['s'], 'not-a-keyset');
 
     try {
-        $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $invalid, limit: 1));
+        ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $invalid, limit: 1)), $proofObservations, 'attempt-1')();
         $this->fail('Signed envelopes must still validate the endpoint seek format.');
     } catch (ValidationException $error) {
         expect($error->errors())->toBe(['cursor' => ['invalid_cursor']]);
+        $proofObservations['errors'] = $error->errors();
     }
+    ConformanceProofControl::verify('tests/Integration/Forum/ForumCursorContractTest.php::rejects an authenticated envelope with an invalid endpoint seek format', 'forum-cursor-seek/v1', [
+        ...$proofObservations, 'outcome' => ($proofObservations['attempt-1'] ?? null) === null ? 'accepted' : 'rejected',
+        'diagnostic' => implode("\n", array_unique(array_filter([$proofObservations['attempt-1']['message'] ?? '', json_encode($proofObservations['errors'] ?? [], JSON_THROW_ON_ERROR)]))),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('traverses fixed feed ties completely for every sort and never places a skipped private key in a cursor', function (): void {
@@ -224,6 +233,7 @@ it('issues readable integrity-only feed cursors bound to viewer and filters and 
 });
 
 it('shares feed cursors between the host port and HTTP while rejecting changed viewer endpoint filters and storage', function (): void {
+    $proofObservations = [];
     ForumPortFixture::topic('first');
     ForumPortFixture::topic('second');
     ForumPortFixture::topic('third');
@@ -240,23 +250,25 @@ it('shares feed cursors between the host port and HTTP while rejecting changed v
     expect($nextPort->items[0]->id->value)->toBe($nextHttp['data'][0]['channel_id']);
     foreach ([['viewer' => ActorRef::of('user', ForumPortFixture::OWNER)], ['sort' => ForumFeedOrder::Top], ['categorySlug' => 'missing'], ['tagSlug' => 'missing']] as $change) {
         $args = ['space' => $space, 'viewer' => $viewer, 'cursor' => $port->nextCursor, 'limit' => 1, ...$change];
-        expect(fn () => $reader->paginate(new ForumFeedQuery(...$args)))->toThrow(HttpResponseException::class);
+        expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery(...$args)), $proofObservations, 'attempt-1'))->toThrow(HttpResponseException::class);
     }
-    expect(fn () => app(ForumSearch::class)->search(new ForumSearchQuery($space, $viewer, cursor: $port->nextCursor)))
+    expect(ConformanceProofControl::observeException(fn () => app(ForumSearch::class)->search(new ForumSearchQuery($space, $viewer, cursor: $port->nextCursor)), $proofObservations, 'attempt-2'))
         ->toThrow(HttpResponseException::class);
-    expect(fn () => $reader->paginate(new ForumFeedQuery(SpaceId::from('default'), $viewer, cursor: $port->nextCursor)))
+    expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery(SpaceId::from('default'), $viewer, cursor: $port->nextCursor)), $proofObservations, 'attempt-3'))
         ->toThrow(InvalidArgumentException::class);
     $payload = json_decode(explode('.', base64_decode(strtr($port->nextCursor, '-_', '+/')), 2)[1], true, flags: JSON_THROW_ON_ERROR);
     $storage = hash('sha256', app(SpaceDefinitions::class)->get($space)->storageFingerprint());
     $otherStorage = HistoryCursor::wrap(str_replace($storage, str_repeat('0', 64), $payload['s']), $payload['c']);
-    expect(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $otherStorage)))
+    expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $otherStorage)), $proofObservations, 'attempt-4'))
         ->toThrow(HttpResponseException::class);
     $legacy = HistoryCursor::wrap('forum-topics:forum:index', $payload['c']);
-    expect(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $legacy)))
+    expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $legacy)), $proofObservations, 'attempt-5'))
         ->toThrow(ValidationException::class, 'CURSOR_SCOPE_UPGRADE');
+    ConformanceProofControl::verifyExceptions('tests/Integration/Forum/ForumCursorContractTest.php::shares feed cursors between the host port and HTTP while rejecting changed viewer endpoint filters and storage', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects search cursor scope changes and exposes only the last returned visible seek key', function (): void {
+    $proofObservations = [];
     $one = ForumPortFixture::topic('one');
     ForumPortFixture::post($one, 'needle second');
     ForumPortFixture::post($one, 'needle third');
@@ -273,12 +285,13 @@ it('rejects search cursor scope changes and exposes only the last returned visib
     foreach ([['viewer' => ActorRef::of('user', ForumPortFixture::OWNER)], ['term' => 'other'], ['solved' => false],
         ['author' => ActorRef::of('bot', ForumPortFixture::OWNER)], ['categorySlug' => 'unknown'], ['tagSlug' => 'unknown']] as $change) {
         $args = ['space' => $space, 'viewer' => $viewer, 'term' => 'needle', 'cursor' => $page->nextCursor, 'limit' => 1, ...$change];
-        expect(fn () => $reader->search(new ForumSearchQuery(...$args)))->toThrow(HttpResponseException::class);
+        expect(ConformanceProofControl::observeException(fn () => $reader->search(new ForumSearchQuery(...$args)), $proofObservations, 'attempt-1'))->toThrow(HttpResponseException::class);
     }
     $legacy = HistoryCursor::wrap('forum-search:forum:results', $payload['c']);
-    expect(fn () => $reader->search(new ForumSearchQuery($space, $viewer, 'needle', cursor: $legacy)))
+    expect(ConformanceProofControl::observeException(fn () => $reader->search(new ForumSearchQuery($space, $viewer, 'needle', cursor: $legacy)), $proofObservations, 'attempt-2'))
         ->toThrow(ValidationException::class, 'CURSOR_SCOPE_UPGRADE');
     $tampered = rtrim(strtr(base64_encode(str_replace('needle', 'other', $decoded)), '+/', '-_'), '=');
-    expect(fn () => $reader->search(new ForumSearchQuery($space, $viewer, 'other', cursor: $tampered)))
+    expect(ConformanceProofControl::observeException(fn () => $reader->search(new ForumSearchQuery($space, $viewer, 'other', cursor: $tampered)), $proofObservations, 'attempt-3'))
         ->toThrow(HttpResponseException::class);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Forum/ForumCursorContractTest.php::rejects search cursor scope changes and exposes only the last returned visible seek key', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });

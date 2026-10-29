@@ -35,6 +35,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Security\MatrixEntries;
 use Chatom\Tests\Support\Security\MatrixFixture;
 use Chatom\Tests\Support\Security\MatrixPolicyCheck;
@@ -46,19 +47,26 @@ use PHPUnit\Framework\AssertionFailedError;
 uses(RefreshDatabase::class)->group('security');
 
 it('detects omitted threats empty controls and invented case selectors', function (): void {
+    $proofObservations = [];
     $matrix = ThreatMatrix::load();
-    expect(ThreatMatrix::errors($matrix))->toBe([]);
+    expect(ConformanceProofControl::observeFindings(ThreatMatrix::errors($matrix), $proofObservations, 'valid-matrix'))->toBe([]);
     $missing = $matrix;
     $missing['threats'] = array_values(array_filter($missing['threats'], static fn ($row) => $row['id'] !== 'idor'));
-    expect(ThreatMatrix::errors($missing))->toContain('missing or duplicate threat: idor');
+    expect(ConformanceProofControl::observeFindings(ThreatMatrix::errors($missing), $proofObservations, 'omitted-threat'))->toContain('missing or duplicate threat: idor');
     $empty = $matrix;
     $empty['threats'][0]['negative'] = [];
-    expect(ThreatMatrix::errors($empty))->toContain('idor: missing negative');
+    expect(ConformanceProofControl::observeFindings(ThreatMatrix::errors($empty), $proofObservations, 'empty-control'))->toContain('idor: missing negative');
     $fake = $matrix;
     $fake['threats'][0]['positive'] = ['tests/Integration/Security/AuthorizationMatrixCoverageTest.php::invented proof'];
-    expect(ThreatMatrix::errors($fake))->toContain('idor: missing positive case '.$fake['threats'][0]['positive'][0]);
+    expect(ConformanceProofControl::observeFindings(ThreatMatrix::errors($fake), $proofObservations, 'invented-selector'))->toContain('idor: missing positive case '.$fake['threats'][0]['positive'][0]);
     // A directory of tests and a name written in a comment are not executable proof bindings.
-    expect(ThreatMatrix::hasCase('tests/Integration/Security::invented proof'))->toBeFalse();
+    $directoryCase = ThreatMatrix::hasCase('tests/Integration/Security::invented proof');
+    expect($directoryCase)->toBeFalse();
+    $detected = $proofObservations['omitted-threat'] !== [] && $proofObservations['empty-control'] !== [] && $proofObservations['invented-selector'] !== [] && ! $directoryCase;
+    ConformanceProofControl::verify('tests/Integration/Security/AuthorizationMatrixSensitivityTest.php::detects omitted threats empty controls and invented case selectors', 'authorization-threat-matrix/v1', [
+        ...$proofObservations, 'directory-selector-has-case' => $directoryCase,
+        'outcome' => $detected ? 'rejected' : 'accepted', 'diagnostic' => implode("\n", array_merge($proofObservations['omitted-threat'], $proofObservations['empty-control'], $proofObservations['invented-selector'])),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 $cases = [];
@@ -78,7 +86,8 @@ dataset('authorization-mutants', $cases);
 
 it('AuthorizationMatrix detects authorization removed from each gated operation', function (array $row, string $role): void {
     $fixture = new MatrixFixture($row, $role);
-    expect(MatrixEntries::run($fixture, 'php'))->toBe(MatrixRows::expected($row, 'php', $role));
+    $baseline = MatrixEntries::run($fixture, 'php');
+    expect($baseline)->toBe(MatrixRows::expected($row, 'php', $role));
     $pipeline = app(RuntimeDefinitions::class)->pipelines->get($row['op']);
     $gates = array_filter($pipeline->stages, static fn ($stage) => in_array($stage->phase->value, ['authorize', 'reauthorize'], true));
     expect($gates)->not->toBeEmpty();
@@ -178,9 +187,18 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
     // Let an unrelated fixture/phase failure retain its cause and stack trace.
     // Success must perform the transition, rather than merely return a denial code.
     $fixture->php();
+    $transitioned = $fixture->snapshot() !== $beforeMutation;
     expect($fixture->snapshot())->not->toBe($beforeMutation, 'Permissive mutant must perform a real unauthorized transition.');
-    expect(fn () => expect('allow')->toBe(MatrixRows::expected($row, 'php', $role)))
+    $proofObservations = [];
+    expect(ConformanceProofControl::observeException(fn () => expect('allow')->toBe(MatrixRows::expected($row, 'php', $role)), $proofObservations, 'mutant-matches-expected'))
         ->toThrow(AssertionFailedError::class);
+    ConformanceProofControl::verify('tests/Integration/Security/AuthorizationMatrixSensitivityTest.php::AuthorizationMatrix detects authorization removed from each gated operation', 'authorization-matrix-mutant/v1', [
+        'operation' => $row['op'], 'role' => $role, 'baseline_decision' => $baseline,
+        'gate_phases' => array_values(array_unique(array_map(static fn ($stage) => $stage->phase->value, $gates))),
+        'mutant_transition_performed' => $transitioned,
+        'mutant_vs_expected' => ['class' => $proofObservations['mutant-matches-expected']['class'] ?? null, 'rejected' => ($proofObservations['mutant-matches-expected'] ?? null) !== null],
+        'outcome' => str_starts_with($baseline, 'deny:') ? 'rejected' : 'accepted', 'diagnostic' => $baseline,
+    ], $this->dataName() === '' ? null : $this->dataName());
 })->with('authorization-mutants');
 
 it('AuthorizationMatrix sensitivity declares a deny case for every compiled authorize operation', function (): void {

@@ -6,8 +6,8 @@ namespace Chatom\Presence\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Presence\Internal\Http\Requests\PresenceWriteRequest;
@@ -30,7 +30,7 @@ final class PresenceController extends HttpController
     use ResolvesChatomHttp;
 
     public function __construct(
-        private readonly ChannelLookup $channels,
+        private readonly ChannelRepository $channels,
         private readonly Realtime $realtime,
         private readonly ActorDirectory $actors,
     ) {}

@@ -23,6 +23,7 @@ use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Outbox\AgentFixture as F;
 use Chatom\Tests\Support\Outbox\ReplacementAgentHandler;
 use Illuminate\Contracts\Cache\Repository;
@@ -47,12 +48,17 @@ it('replays the first reply after a crash between two replies despite changed LL
         $reply->send('followup', MessageDocument::fromPlainText('second outcome'));
     };
     F::retry();
+    $crashed = ['status' => F::rows()->value('status'), 'journal' => F::journal()->count()];
     expect(F::rows()->value('status'))->toBe('pending')->and(F::journal()->count())->toBe(1);
     F::retry();
+    $replayed = ['same_first_reply_id' => $ids[0] == $ids[1], 'messages' => Message::query()->count(), 'first_reply_body' => Message::query()->findOrFail($ids[0]->value)->body,
+        'committed_journal' => F::journal()->where('state', 'committed')->count(), 'status' => F::rows()->value('status')];
     expect($ids[0])->toEqual($ids[1])->and(Message::query()->count())->toBe(3)
         ->and(Message::query()->findOrFail($ids[0]->value)->body)->toBe('nondeterministic answer 1')
         ->and(F::journal()->where('state', 'committed')->count())->toBe(2)
         ->and(F::rows()->value('status'))->toBe('succeeded');
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableAgentReplySlotsTest.php::replays the first reply after a crash between two replies despite changed LLM text', 'outbox-agent-reply-slots/v1', ['crashed' => $crashed, 'replayed' => $replayed,
+        'outcome' => $replayed['status'] === 'succeeded' ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('commits message receipt and slot atomically and rolls all of them back on a journal failure', function (): void {
@@ -108,13 +114,20 @@ it('resumes stable streaming checkpoints and ignores changed replayed chunks', f
     };
     F::retry();
     $first = F::journal('agent_reply_changes')->sole();
+    $firstBody = Message::query()->findOrFail($draft->value)->body;
     expect(Message::query()->findOrFail($draft->value)->body)->toBe('chunk one 1');
     F::retry();
+    $resumed = ['draft_body' => Message::query()->findOrFail($draft->value)->body, 'changes' => F::journal('agent_reply_changes')->count(),
+        'checkpoint_1_content_unchanged' => F::journal('agent_reply_changes')->where('change_key', 'checkpoint:1')->value('content') === $first->content,
+        'checkpoint_1_revision_unchanged' => F::journal('agent_reply_changes')->where('change_key', 'checkpoint:1')->value('result_revision') === $first->result_revision,
+        'journal' => F::journal()->count(), 'messages' => Message::query()->count()];
     expect(Message::query()->findOrFail($draft->value)->body)->toBe('final draft')
         ->and(F::journal('agent_reply_changes')->count())->toBe(2)
         ->and(F::journal('agent_reply_changes')->where('change_key', 'checkpoint:1')->value('content'))->toBe($first->content)
         ->and(F::journal('agent_reply_changes')->where('change_key', 'checkpoint:1')->value('result_revision'))->toBe($first->result_revision)
         ->and(F::journal()->count())->toBe(2)->and(Message::query()->count())->toBe(3);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableAgentReplySlotsTest.php::resumes stable streaming checkpoints and ignores changed replayed chunks', 'outbox-agent-reply-slots/v1', ['first_checkpoint_body' => $firstBody, 'resumed' => $resumed,
+        'outcome' => $resumed['checkpoint_1_content_unchanged'] && $resumed['checkpoint_1_revision_unchanged'] ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rolls back an interrupted draft change while retaining earlier committed checkpoints', function (): void {
@@ -156,9 +169,13 @@ it('does not overwrite a manual edit with a new streaming checkpoint', function 
     $message = Message::query()->findOrFail($draft->value);
     app(Messages::class)->edit(new EditMessage($draft, F::$invocations[0]->agent, MessageDocument::fromPlainText('manual edit'), (int) $message->revision));
     F::retry();
+    $conflict = ['body' => Message::query()->findOrFail($draft->value)->body, 'status' => F::rows()->value('status'),
+        'last_error_code' => F::rows()->value('last_error_code'), 'changes' => F::journal('agent_reply_changes')->count()];
     expect(Message::query()->findOrFail($draft->value)->body)->toBe('manual edit')
         ->and(F::rows()->value('status'))->toBe('dead')->and(F::rows()->value('last_error_code'))->toBe('AGENT_REPLY_EDIT_CONFLICT')
         ->and(F::journal('agent_reply_changes')->count())->toBe(1);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableAgentReplySlotsTest.php::does not overwrite a manual edit with a new streaming checkpoint', 'outbox-agent-reply-slots/v1', ['conflict' => $conflict,
+        'outcome' => $conflict['status'] === 'dead' && $conflict['body'] === 'manual edit' ? 'rejected' : 'accepted', 'diagnostic' => (string) $conflict['last_error_code']], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('reuses completed outcomes after receipt pruning and hiding the previous reply', function (): void {
@@ -246,7 +263,7 @@ it('diagnoses agent versions per recipient before and after parking', function (
         }
         [$findings, $facts] = app(RelayDoctor::class)->slice($space);
         expect($facts['oldest_unsupported_at'])->toBe($compatible ? null : $createdAt)
-            ->and(array_column($findings, 'code'))->toBe($compatible ? [] : ['DELIVERY_PAYLOAD_VERSION_UNSUPPORTED'])
+            ->and(array_column($findings, 'code'))->toBe($compatible ? [] : ($status === 'dead' ? ['DELIVERY_PAYLOAD_VERSION_UNSUPPORTED', 'DOC-RELAY-DEAD'] : ['DELIVERY_PAYLOAD_VERSION_UNSUPPORTED']))
             ->and(F::rows()->value('status'))->toBe($status)->and(F::rows()->value('attempts'))->toBe(0);
 
         if ($status === 'pending') {
@@ -263,6 +280,7 @@ it('diagnoses agent versions per recipient before and after parking', function (
 ]);
 
 it('fences a stale worker from starting another reply after lease expiry and reclamation', function (): void {
+    $proofObservations = [];
     F::send();
     $staleReply = null;
     F::$work = static function (AgentInvocation $i, DurableAgentReply $r) use (&$staleReply): void {
@@ -274,8 +292,9 @@ it('fences a stale worker from starting another reply after lease expiry and rec
     F::rows()->update(['leased_until' => DeliveryClock::offset(app(SpaceTransactions::class)->connection(F::space()), -1)]);
     $leases->recover(F::space());
     $new = $leases->claim(F::space())[0];
-    expect(fn () => $staleReply->send('answer', MessageDocument::fromPlainText('stale')))->toThrow(RuntimeException::class, 'AGENT_INVOCATION_LEASE_LOST');
+    expect(ConformanceProofControl::observeException(fn () => $staleReply->send('answer', MessageDocument::fromPlainText('stale')), $proofObservations, 'attempt-1'))->toThrow(RuntimeException::class, 'AGENT_INVOCATION_LEASE_LOST');
     expect($new->token)->not->toBe($old->token)->and(F::journal()->count())->toBe(0)->and(Message::query()->count())->toBe(1);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/DurableAgentReplySlotsTest.php::fences a stale worker from starting another reply after lease expiry and reclamation', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('keeps the normal message fingerprint guard strict while semantic slots accept changed proposals', function (): void {

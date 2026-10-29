@@ -2,4 +2,6 @@
 import { poll } from "@axiomasoft/chatom/poll/vue";
 import { ref } from "vue";
 
-export const injected = [poll, ref];
+import { createRoot } from "react-dom/client";
+
+export const injected = [poll, ref, createRoot];

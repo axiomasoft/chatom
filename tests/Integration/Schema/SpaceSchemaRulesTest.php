@@ -10,6 +10,7 @@ use Chatom\Schema\Internal\Services\LiveSchemaWriter;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Schema\Internal\Services\SpaceSchemaFactory;
 use Chatom\Schema\SpaceSchema;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Schema\CompilesTestSpaces;
 use Chatom\Tests\Support\Schema\SchemaDoctorHarness as Harness;
 use Chatom\Tests\Support\Schema\SchemaDump;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 it('fails closed when a populated space changes identity without renaming any objects', function (): void {
+    $observations = [];
     $directory = Harness::boot($this->app, CompilesTestSpaces::components());
 
     try {
@@ -33,15 +35,16 @@ it('fails closed when a populated space changes identity without renaming any ob
         $rows = DB::table('sales_fixture')->get()->all();
         $state = DB::table('sales_space_state')->get()->all();
         $journal = DB::table('migrations')->get()->all();
-        expect(fn () => $runner->up('renamed', 'notes', '2026_10_01_000301_create_notes'))
+        expect(ConformanceProofControl::observeException(fn () => $runner->up('renamed', 'notes', '2026_10_01_000301_create_notes'), $observations, 'up'))
             ->toThrow(SchemaStateException::class, 'Restore the original space id [sales]');
         // Down must also refuse: it is not authority to drop the previous identity's table.
-        expect(fn () => $runner->down('renamed', 'notes', '2026_10_01_000301_create_notes'))
+        expect(ConformanceProofControl::observeException(fn () => $runner->down('renamed', 'notes', '2026_10_01_000301_create_notes'), $observations, 'down'))
             ->toThrow(SchemaStateException::class, 'Configured space [renamed] uses storage owned by stored space [sales]');
         expect(DB::table('sales_fixture')->get()->all())->toEqual($rows)
             ->and(DB::table('sales_space_state')->get()->all())->toEqual($state)
             ->and(DB::table('migrations')->get()->all())->toEqual($journal)
             ->and(SchemaDump::normalize(DB::connection('testing'), 'sales_'))->toBe($tables);
+        ConformanceProofControl::verifyExceptions('tests/Integration/Schema/SpaceSchemaRulesTest.php::fails closed when a populated space changes identity without renaming any objects', 'schema-identity-rejection/v1', $observations);
     } finally {
         Harness::shutdown($directory);
     }
@@ -91,16 +94,19 @@ it('rejects a table the component does not own', function (): void {
 });
 
 it('rejects a foreign key to a table outside the dependencies', function (): void {
+    $proofObservations = [];
     $schema = ruleSchema(component: 'core');
 
-    expect(fn () => $schema->create('fixture', static function (Blueprint $t) use ($schema): void {
+    expect(ConformanceProofControl::observeException(fn () => $schema->create('fixture', static function (Blueprint $t) use ($schema): void {
         $t->string('vote_id')->nullable();
         $schema->index($t, ['vote_id'], 'vote_idx');
         $schema->foreign($t, 'vote_id', 'poll_votes', 'vote_fk');
-    }))->toThrow(LogicException::class, 'SCHEMA_FK_UNDECLARED [core] fixture -> poll_votes: add the owner to dependsOn()');
+    }), $proofObservations, 'attempt-1'))->toThrow(LogicException::class, 'SCHEMA_FK_UNDECLARED [core] fixture -> poll_votes: add the owner to dependsOn()');
+    ConformanceProofControl::verifyExceptions('tests/Integration/Schema/SpaceSchemaRulesTest.php::rejects a foreign key to a table outside the dependencies', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('allows a declared same-space dependency and enforces its foreign key on real rows', function (): void {
+    $proofObservations = [];
     $sqlite = DB::connection()->getDriverName() === 'sqlite';
     $foreignKeys = $sqlite ? (int) DB::scalar('PRAGMA foreign_keys') : null;
 
@@ -121,12 +127,17 @@ it('allows a declared same-space dependency and enforces its foreign key on real
         $channel = fakeId('declared-parent');
         DB::table('p51_fk_channels')->insert(['id' => $channel]);
         DB::table('p51_fk_fixture')->insert(['id' => fakeId('declared-child'), 'channel_id' => $channel]);
+        $proofObservations['child_parent_matches'] = DB::table('p51_fk_fixture')->value('channel_id') === $channel;
         expect(DB::table('p51_fk_fixture')->value('channel_id'))->toBe($channel);
         // On PostgreSQL the failed statement is isolated so the following cleanup can still run.
-        expect(fn () => DB::transaction(fn () => DB::table('p51_fk_fixture')->insert([
+        expect(ConformanceProofControl::observeException(fn () => DB::transaction(fn () => DB::table('p51_fk_fixture')->insert([
             'id' => fakeId('orphan-child'), 'channel_id' => fakeId('missing-parent'),
-        ])))->toThrow(QueryException::class);
+        ])), $proofObservations, 'orphan-insert'))->toThrow(QueryException::class);
+        $proofObservations['rows_after_orphan'] = DB::table('p51_fk_fixture')->count();
         expect(DB::table('p51_fk_fixture')->count())->toBe(1);
+        ConformanceProofControl::verify('tests/Integration/Schema/SpaceSchemaRulesTest.php::allows a declared same-space dependency and enforces its foreign key on real rows', 'schema-declared-dependency/v1', [
+            'driver' => DB::connection()->getDriverName(), ...$proofObservations, 'outcome' => 'accepted', 'diagnostic' => '',
+        ], $this->dataName() === '' ? null : $this->dataName());
     } finally {
         Schema::dropIfExists('p51_fk_fixture');
         Schema::dropIfExists('p51_fk_channels');
@@ -160,4 +171,23 @@ it('truncates a long index name to 63 bytes with an 8-hex suffix', function (): 
     expect(strlen($name))->toBe(63)
         ->and($name)->toMatch('/_[0-9a-f]{8}$/')
         ->and(Schema::connection('testing')->hasTable("{$prefix}_fixture"))->toBeTrue();
+});
+
+it('keeps a populated space with its stored identity and does not rename its objects', function (): void {
+    $directory = Harness::boot($this->app, CompilesTestSpaces::components());
+
+    try {
+        Harness::migrate($directory);
+        DB::table('sales_fixture')->insert(['id' => str_repeat('C', 26), 'label' => 'keep original identity']);
+        $compiled = app(CompiledSchema::class);
+        $before = SchemaDump::normalize(DB::connection('testing'), 'sales_');
+        $journal = DB::table('migrations')->get()->all();
+        Harness::migrate($directory);
+        expect(SchemaDump::normalize(DB::connection('testing'), 'sales_'))->toBe($before)
+            ->and(DB::table('migrations')->get()->all())->toEqual($journal)
+            ->and(DB::table('sales_fixture')->value('label'))->toBe('keep original identity');
+        ConformanceProofControl::verify('tests/Integration/Schema/SpaceSchemaRulesTest.php::keeps a populated space with its stored identity and does not rename its objects', 'schema-identity-twin/v1', ['schema_unchanged' => SchemaDump::normalize(DB::connection('testing'), 'sales_') === $before, 'journal_unchanged' => DB::table('migrations')->get()->all() == $journal, 'label' => DB::table('sales_fixture')->value('label'), 'outcome' => 'accepted', 'diagnostic' => '']);
+    } finally {
+        Harness::shutdown($directory);
+    }
 });

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
@@ -124,6 +125,12 @@ test('proves forum lifecycle tooling from the packed archive without a monorepo 
     } finally {
         (new Filesystem)->deleteDirectory($directory);
     }
+    ConformanceProofControl::verify('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::proves forum lifecycle tooling from the packed archive without a monorepo source fallback', 'consumer-lifecycle-fallback/v1', [
+        'exit' => $process->getExitCode(),
+        'error' => str_replace($directory, '<install>', $process->getErrorOutput()),
+        'outcome' => $process->getExitCode() === 0 ? 'accepted' : 'rejected',
+        'diagnostic' => $process->getExitCode() === 0 ? '' : str_replace($directory, '<install>', $process->getErrorOutput()),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('rejects a lifecycle install that falls back to workspace package sources', function (): void {
@@ -143,6 +150,12 @@ test('rejects a lifecycle install that falls back to workspace package sources',
     } finally {
         (new Filesystem)->deleteDirectory($directory);
     }
+    ConformanceProofControl::verify('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle install that falls back to workspace package sources', 'consumer-lifecycle-fallback/v1', [
+        'exit' => $process->getExitCode(),
+        'error' => str_replace([$directory, dirname(__DIR__, 3)], ['<install>', '<repo>'], $process->getErrorOutput()),
+        'outcome' => $process->getExitCode() === 0 ? 'accepted' : 'rejected',
+        'diagnostic' => $process->getExitCode() === 0 ? '' : str_replace([$directory, dirname(__DIR__, 3)], ['<install>', '<repo>'], $process->getErrorOutput()),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('boots core with the forum archive absent and no forum class provider route or schema', function (): void {
@@ -151,52 +164,84 @@ test('boots core with the forum archive absent and no forum class provider route
     expect($result['ok'])->toBeTrue()
         ->and($result['lines'])->toContain('lifecycle: forum-source=unautoloadable')
         ->and($result['state']['core']['message_id'])->toBe('message-1');
+    ConformanceProofControl::verify('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::boots core with the forum archive absent and no forum class provider route or schema', 'consumer-lifecycle-evaluate/v1', [
+        'problems' => $result['problems'],
+        'lines' => $result['lines'],
+        'core' => $result['state']['core'],
+        'outcome' => $result['problems'] === [] ? 'accepted' : 'rejected',
+        'diagnostic' => implode("\n", $result['problems']),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('installs archives from the artifact repository and refuses a workspace path', function (): void {
     $directory = sys_get_temp_dir().'/chatom-lifecycle-artifact-'.bin2hex(random_bytes(4));
+    $clean = sys_get_temp_dir().'/chatom-lifecycle-artifact-clean-'.bin2hex(random_bytes(4));
     mkdir($directory);
+    mkdir($clean);
+    file_put_contents($clean.'/composer.json', json_encode([
+        'repositories' => [['type' => 'artifact', 'url' => $clean.'/archives']],
+    ], JSON_THROW_ON_ERROR));
     file_put_contents($directory.'/composer.json', json_encode([
         'repositories' => [
             ['type' => 'artifact', 'url' => $directory.'/archives'],
             ['type' => 'path', 'url' => '../../packages/forum'],
         ],
     ], JSON_THROW_ON_ERROR));
+    $artifactOnly = new Process([
+        PHP_BINARY, 'scripts/consumer-matrix-rows.php', '--assert-no-workspace-fallback', $clean, dirname(__DIR__, 3),
+    ], dirname(__DIR__, 3));
+    $artifactOnly->run();
     $process = new Process([
         PHP_BINARY, 'scripts/consumer-matrix-rows.php', '--assert-no-workspace-fallback', $directory, dirname(__DIR__, 3),
     ], dirname(__DIR__, 3));
     $process->run();
+    $normalize = static fn (string $text): string => str_replace([$directory, $clean, dirname(__DIR__, 3)], ['<install>', '<install>', '<repo>'], $text);
 
     try {
-        expect($process->getExitCode())->not->toBe(0)
+        expect($artifactOnly->getExitCode())->toBe(0)
+            ->and($artifactOnly->getErrorOutput())->toBe('')
+            ->and($process->getExitCode())->not->toBe(0)
             ->and($process->getErrorOutput())->toContain('refusing workspace source fallback');
     } finally {
         (new Filesystem)->deleteDirectory($directory);
+        (new Filesystem)->deleteDirectory($clean);
     }
+    ConformanceProofControl::verify('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::installs archives from the artifact repository and refuses a workspace path', 'consumer-lifecycle-fallback/v1', [
+        'artifact_only_exit' => $artifactOnly->getExitCode(),
+        'artifact_only_error' => $normalize($artifactOnly->getErrorOutput()),
+        'workspace_path_exit' => $process->getExitCode(),
+        'workspace_path_error' => $normalize($process->getErrorOutput()),
+        'outcome' => $artifactOnly->getExitCode() === 0 && $process->getExitCode() !== 0 ? 'accepted' : 'rejected',
+        'diagnostic' => $normalize($process->getErrorOutput()),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('keeps default-space core data while forum is installed disabled removed and reinstalled', function (): void {
+    $proofObservations = [];
     $state = [];
     foreach (lifecycleSequenceObservations() as $stage => $observation) {
         $result = consumerLifecycleEvaluate($stage, $observation, $state);
-        expect($result['problems'])->toBe([], $stage)
+        expect(ConformanceProofControl::observeFindings($result['problems'], $proofObservations, 'attempt-1'))->toBe([], $stage)
             ->and($result['ok'])->toBeTrue($stage)
             ->and($result['state']['core'])->toBe(consumerLifecycleCoreSnapshot(lifecycleCoreObservation()));
         $state = $result['state'];
     }
+    ConformanceProofControl::verifyFindings('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::keeps default-space core data while forum is installed disabled removed and reinstalled', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('rejects a lifecycle record that loses default-space core data', function (): void {
+    $proofObservations = [];
     $state = [];
     foreach (lifecycleSequenceObservations() as $stage => $observation) {
         if ($stage !== 'core-only') {
             $drifted = array_replace($observation, ['core_body_sha256' => hash('sha256', 'lost core data')]);
             $result = consumerLifecycleEvaluate($stage, $drifted, $state);
             expect($result['ok'])->toBeFalse($stage)
-                ->and($result['problems'])->toContain('default-space core body_sha256 changed');
+                ->and(ConformanceProofControl::observeFindings($result['problems'], $proofObservations, $stage))->toContain('default-space core body_sha256 changed');
         }
         $state = consumerLifecycleEvaluate($stage, $observation, $state)['state'];
     }
+    ConformanceProofControl::verifyFindings('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a lifecycle record that loses default-space core data', 'consumer-lifecycle-evaluate/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('reports a disabled forum plugin as unregistered from the graph while its rows stay', function (): void {
@@ -213,6 +258,12 @@ test('reports a disabled forum plugin as unregistered from the graph while its r
 
     expect($result['ok'])->toBeTrue()
         ->and($result['lines'])->toContain('lifecycle: disabled contributions=unregistered data=retained schema-component=unregistered');
+    ConformanceProofControl::verify('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::reports a disabled forum plugin as unregistered from the graph while its rows stay', 'consumer-lifecycle-evaluate/v1', [
+        'problems' => $result['problems'],
+        'lines' => $result['lines'],
+        'outcome' => $result['problems'] === [] ? 'accepted' : 'rejected',
+        'diagnostic' => implode("\n", $result['problems']),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('rejects a disabled plugin whose physical rows were dropped', function (): void {
@@ -226,6 +277,7 @@ test('rejects a disabled plugin whose physical rows were dropped', function (): 
 
     expect($result['ok'])->toBeFalse()
         ->and(implode("\n", $result['problems']))->toContain('disabling the plugin dropped forum rows');
+    ConformanceProofControl::verifyFindings('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a disabled plugin whose physical rows were dropped', 'consumer-lifecycle-evaluate/v1', ['disabled-retain' => $result['problems']], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('rejects a second journal row for a schema step on reinstall', function (): void {
@@ -248,6 +300,7 @@ test('rejects a second journal row for a schema step on reinstall', function ():
 
     expect($result['ok'])->toBeFalse()
         ->and(implode("\n", $result['problems']))->toContain('duplicate schema steps: step-a');
+    ConformanceProofControl::verifyFindings('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::rejects a second journal row for a schema step on reinstall', 'consumer-lifecycle-evaluate/v1', ['reinstalled' => $result['problems']], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('rejects a catalogue whose package hash is not the source archive', function (): void {
@@ -471,6 +524,7 @@ test('wires an isolated loopback port and refuses a non-test database', function
 
     expect($process->getExitCode())->not->toBe(0)
         ->and($process->getErrorOutput())->toContain('refusing non-test database');
+    ConformanceProofControl::verify('tests/Unit/Testkit/ConsumerLifecycleHarnessTest.php::wires an isolated loopback port and refuses a non-test database', 'consumer-db-isolation/v1', ['loopback_port' => consumerDbHostPort('[{"HostIp":"127.0.0.1","HostPort":"54321"}]'), 'unsafe_database_exit' => $process->getExitCode(), 'diagnostic' => trim($process->getErrorOutput()), 'outcome' => 'accepted']);
 });
 
 test('times out when the isolated database never becomes ready', function (): void {

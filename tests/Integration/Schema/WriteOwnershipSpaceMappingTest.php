@@ -18,6 +18,7 @@ use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\WriteOwnership;
 use Chatom\Tests\Support\Schema\CompilesTestSpaces;
@@ -64,6 +65,7 @@ it('attributes every physical table of every compiled space to the owner of its 
     $catalogue = OwnersCatalogue::repository();
     $expected = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/Schema/logical-ownership.json'), true, flags: JSON_THROW_ON_ERROR)['tables'];
     $components = [];
+    $proofOwners = [];
 
     foreach ($catalogue->owners() as $owner) {
         foreach ($catalogue->category($owner, 'schema-components') as $component) {
@@ -75,11 +77,20 @@ it('attributes every physical table of every compiled space to the owner of its 
         expect($mapping)->not->toBeEmpty();
 
         foreach ($mapping as $logical => $physical) {
-            expect(WriteOwnership::ownerOfMapped($catalogue, $mapping, $physical))->toBe($components[$expected[$logical]], "{$space}: {$physical}");
+            $proofOwners[$space]['owners'][$physical] = WriteOwnership::ownerOfMapped($catalogue, $mapping, $physical);
+            expect($proofOwners[$space]['owners'][$physical])->toBe($components[$expected[$logical]], "{$space}: {$physical}");
         }
         // A physical name outside the mapping has no owner here: a wrong mapping never borrows another component's.
-        expect(WriteOwnership::ownerOfMapped($catalogue, $mapping, 'unmapped_chat_messages'))->toBeNull();
+        $proofOwners[$space]['unmapped'] = WriteOwnership::ownerOfMapped($catalogue, $mapping, 'unmapped_chat_messages');
+        expect($proofOwners[$space]['unmapped'])->toBeNull();
     }
+    foreach ($proofOwners as &$proofSpace) {
+        ksort($proofSpace['owners']);
+    }
+    unset($proofSpace);
+    ConformanceProofControl::verify('tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::attributes every physical table of every compiled space to the owner of its logical component', 'write-ownership-mapping/v1', [
+        ...$proofOwners, 'outcome' => 'accepted', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('keeps the owner under a custom prefix and an alternate connection, and rejects a foreign write there', function (): void {
@@ -117,6 +128,7 @@ PHP;
 });
 
 it('preserves populated data through code removal reinstall and dependency refusal', function (): void {
+    $proofObservations = [];
     $directory = Harness::boot($this->app, CompilesTestSpaces::components());
 
     try {
@@ -132,26 +144,41 @@ it('preserves populated data through code removal reinstall and dependency refus
             app()->instance(CompiledSchema::class, new CompiledSchema(
                 array_intersect_key($original->components, array_flip($available)), $original->spaces, ['sales' => $available],
             ));
-            expect(fn () => app(SchemaStepRunner::class)->up('sales', 'notes', '2026_10_01_000301_create_notes'))
+            expect(ConformanceProofControl::observeException(fn () => app(SchemaStepRunner::class)->up('sales', 'notes', '2026_10_01_000301_create_notes'), $proofObservations, 'removed-code-up'))
                 ->toThrow(SchemaStateException::class, 'Register the package');
-            expect(fn () => app(SchemaStepRunner::class)->down('sales', 'notes', '2026_10_01_000301_create_notes'))
+            expect(ConformanceProofControl::observeException(fn () => app(SchemaStepRunner::class)->down('sales', 'notes', '2026_10_01_000301_create_notes'), $proofObservations, 'removed-code-down'))
                 ->toThrow(SchemaStateException::class, 'Register the package');
+            $proofObservations['after_removed_code'] = ['notes' => DB::table('sales_notes')->get()->all(), 'core' => DB::table('sales_fixture')->get()->all(),
+                'journal' => DB::table('migrations')->orderBy('migration')->pluck('migration')->all()];
             expect(DB::table('sales_notes')->get()->all())->toEqual($notes)
                 ->and(DB::table('sales_fixture')->get()->all())->toEqual($core)
                 ->and(DB::table('migrations')->orderBy('migration')->get()->all())->toEqual($journal);
         }
         app()->instance(CompiledSchema::class, $original);
-        expect(Harness::migrate($directory))->toBe(0)
+        $proofObservations['reinstall'] = ['exit' => Harness::migrate($directory), 'journal' => DB::table('migrations')->orderBy('migration')->pluck('migration')->all(),
+            'notes' => DB::table('sales_notes')->get()->all()];
+        expect($proofObservations['reinstall']['exit'])->toBe(0)
             ->and(DB::table('migrations')->orderBy('migration')->get()->all())->toEqual($journal)
             ->and(DB::table('sales_notes')->get()->all())->toEqual($notes);
         [$code, $output] = Harness::command('chatom:schema:uninstall', ['--space' => 'sales', '--component' => 'core', '--force' => true]);
+        $proofObservations['dependent_refusal'] = ['exit' => $code, 'diagnostic_code' => preg_match('/SCHEMA_UNINSTALL_DEPENDENT/', $output, $matched) === 1 ? $matched[0] : null,
+            'core' => DB::table('sales_fixture')->get()->all()];
         expect($code)->toBe(1)->and($output)->toContain('SCHEMA_UNINSTALL_DEPENDENT')
             ->and(DB::table('sales_fixture')->get()->all())->toEqual($core);
-        expect(Artisan::call('chatom:schema:uninstall', ['--space' => 'sales', '--component' => 'notes', '--force' => true]))->toBe(0)
+        $uninstall = Artisan::call('chatom:schema:uninstall', ['--space' => 'sales', '--component' => 'notes', '--force' => true]);
+        $proofObservations['notes_uninstall'] = ['exit' => $uninstall, 'notes_table' => Schema::hasTable('sales_notes'), 'core' => DB::table('sales_fixture')->get()->all()];
+        expect($uninstall)->toBe(0)
             ->and(Schema::hasTable('sales_notes'))->toBeFalse()
             ->and(DB::table('sales_fixture')->get()->all())->toEqual($core);
-        expect(Harness::migrate($directory))->toBe(0)->and(DB::table('sales_notes')->count())->toBe(0)
+        $proofObservations['final_migrate'] = ['exit' => Harness::migrate($directory), 'notes_rows' => DB::table('sales_notes')->count(), 'core' => DB::table('sales_fixture')->get()->all()];
+        expect($proofObservations['final_migrate']['exit'])->toBe(0)->and($proofObservations['final_migrate']['notes_rows'])->toBe(0)
             ->and(DB::table('sales_fixture')->get()->all())->toEqual($core);
+        $proofObservations = json_decode(json_encode($proofObservations, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+        ConformanceProofControl::verify('tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::preserves populated data through code removal reinstall and dependency refusal', 'schema-data-preservation/v1', [
+            ...$proofObservations, 'outcome' => $proofObservations['dependent_refusal']['exit'] === 1 ? 'accepted' : 'rejected',
+            'diagnostic' => implode("\n", array_unique(array_filter([$proofObservations['removed-code-up']['message'] ?? '', $proofObservations['removed-code-down']['message'] ?? '',
+                $proofObservations['dependent_refusal']['diagnostic_code'] ?? '']))),
+        ], $this->dataName() === '' ? null : $this->dataName());
     } finally {
         app()->instance(CompiledSchema::class, $original ?? app(CompiledSchema::class));
         Harness::shutdown($directory);
@@ -159,6 +186,7 @@ it('preserves populated data through code removal reinstall and dependency refus
 });
 
 it('keeps disabled Poll contributions absent while preserving installed data and journal', function (): void {
+    $proofObservations = [];
     Harness::migrateApplication();
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => fakeId('disabled-owner')]);
     $message = Message::query()->create(['channel_id' => $channel->getKey(), 'sender_type' => 'user',
@@ -170,16 +198,26 @@ it('keeps disabled Poll contributions absent while preserving installed data and
 
     try {
         ChatomConfig::set('chatom.plugins.disabled', ['chatom.poll']);
+        $proofObservations['disabled'] = ['plugin_node_present' => array_key_exists('chatom.poll', app(RuntimeDefinitions::class)->plugins->nodes),
+            'schema_component_present' => array_key_exists('poll', app(CompiledSchema::class)->components), 'table_exists' => Schema::hasTable('chatom_polls'),
+            'row_unchanged' => DB::table('chatom_polls')->where('id', $poll->getKey())->first() == $before,
+            'journal_unchanged' => DB::table('migrations')->orderBy('migration')->get()->all() == $journal];
         expect(app(RuntimeDefinitions::class)->plugins->nodes)->not->toHaveKey('chatom.poll')
             ->and(app(CompiledSchema::class)->components)->not->toHaveKey('poll')
             ->and(Schema::hasTable('chatom_polls'))->toBeTrue()
             ->and(DB::table('chatom_polls')->where('id', $poll->getKey())->first())->toEqual($before)
             ->and(DB::table('migrations')->orderBy('migration')->get()->all())->toEqual($journal);
         ChatomConfig::set('chatom.plugins.disabled', []);
+        $proofObservations['reenabled'] = ['plugin_node_present' => array_key_exists('chatom.poll', app(RuntimeDefinitions::class)->plugins->nodes), 'migrate_exit' => Artisan::call('migrate'),
+            'journal_unchanged' => DB::table('migrations')->orderBy('migration')->get()->all() == $journal,
+            'row_unchanged' => DB::table('chatom_polls')->where('id', $poll->getKey())->first() == $before];
         expect(app(RuntimeDefinitions::class)->plugins->nodes)->toHaveKey('chatom.poll')
-            ->and(Artisan::call('migrate'))->toBe(0)
+            ->and($proofObservations['reenabled']['migrate_exit'])->toBe(0)
             ->and(DB::table('migrations')->orderBy('migration')->get()->all())->toEqual($journal)
             ->and(DB::table('chatom_polls')->where('id', $poll->getKey())->first())->toEqual($before);
+        ConformanceProofControl::verify('tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::keeps disabled Poll contributions absent while preserving installed data and journal', 'schema-disabled-poll/v1', [
+            ...$proofObservations, 'outcome' => 'accepted', 'diagnostic' => '',
+        ], $this->dataName() === '' ? null : $this->dataName());
     } finally {
         ChatomConfig::set('chatom.plugins.disabled', []);
         $message->forceDelete();
@@ -244,6 +282,7 @@ it('isolates named separate and alias spaces on the selected database engine', f
             ->and($second->getSchemaBuilder()->hasTable('p51_owned_notes'))->toBeTrue()
             ->and(SchemaDump::normalize($second, 'p51_owned'))->toBe($before)
             ->and($second->table('p51_owned_fixture')->value('label'))->toBe('separate owner');
+        ConformanceProofControl::verify('tests/Integration/Schema/WriteOwnershipSpaceMappingTest.php::isolates named separate and alias spaces on the selected database engine', 'schema-space-isolation/v1', ['owner_label' => $primary->table('p51_owned_fixture')->value('label'), 'other_connection_label' => $second->table('p51_owned_fixture')->value('label'), 'owner_notes_exist' => $primary->getSchemaBuilder()->hasTable('p51_owned_notes'), 'other_notes_exist' => $second->getSchemaBuilder()->hasTable('p51_owned_notes'), 'other_schema_unchanged' => SchemaDump::normalize($second, 'p51_owned') === $before, 'alias_matches_owner' => $alias->table('fixture') === $registry->get('p51_named')->table('fixture'), 'outcome' => 'accepted', 'diagnostic' => '']);
     } finally {
         ChatomConfig::set('chatom.spaces', $providers);
         SchemaDump::dropPrefixed($primary, 'p51_owned');

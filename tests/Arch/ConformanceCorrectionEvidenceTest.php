@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
+use Illuminate\Foundation\Auth\User;
 use PHPUnit\Framework\ExpectationFailedException;
 
 require_once __DIR__.'/../Fixtures/Architecture/ConformanceWorkspace.php';
@@ -76,13 +77,15 @@ test('v2 approved exact source permits the historical Sonnet model in a distinct
 test('v2 corrected_after preserves the raw verdict and requalifies every required proof on the accepted source', function (): void {
     [$directory, $bundle, $review] = correctionTestCandidate();
     $before = hash_file('sha256', $directory.'/'.$review['raw_review']['path']);
-    [$exit, $report] = conformanceTestRun($directory, ['--check', '--closure']);
+    [$exit, $report, $codes] = conformanceTestRun($directory, ['--check', '--closure']);
 
     expect($exit)->toBe(0, $report)
         ->and($review['verdict'])->toBe('attention')
         ->and($review['acceptance'])->toBe('corrected_after')
         ->and(hash_file('sha256', $directory.'/'.$review['raw_review']['path']))->toBe($before)
         ->and(array_unique(array_column($bundle['receipts'], 'source_sha')))->toBe([$bundle['source_sha']]);
+    ConformanceProofControl::verify('tests/Arch/ConformanceCorrectionEvidenceTest.php::v2 corrected_after preserves the raw verdict and requalifies every required proof on the accepted source', 'conformance-correction/v1',
+        ['exit' => $exit, 'codes' => $codes, 'outcome' => $exit === 0 ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $codes)], $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('v2 fails closed on broken correction evidence', function (string $case, string $diagnostic): void {
@@ -182,6 +185,8 @@ test('v2 fails closed on broken correction evidence', function (string $case, st
     conformanceTestWriteReview($directory, $review);
     [$exit, $report, $codes] = conformanceTestRun($directory, ['--check', '--closure']);
     expect($exit)->toBe(1, $report)->and($codes)->toContain($diagnostic);
+    ConformanceProofControl::verify('tests/Arch/ConformanceCorrectionEvidenceTest.php::v2 fails closed on broken correction evidence', 'conformance-correction/v1',
+        ['exit' => $exit, 'codes' => $codes, 'outcome' => $exit === 0 ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $codes)], $this->dataName() === '' ? null : $this->dataName());
 })->with([
     ['second review', 'REVIEW_LIMIT'], ['second fix', 'REVIEW_LIMIT'], ['raw hash', 'REVIEW_RAW_INVALID'],
     ['raw verdict rewritten', 'REVIEW_RAW_MISMATCH'], ['wrong reviewed source', 'CORRECTION_BINDING'],
@@ -382,7 +387,7 @@ test('P6 qualification proof owners do not depend on the future final assurance 
     foreach ($registry['invariants'] as &$row) {
         if (in_array($row['id'], ['T54', 'T55', 'T56'], true)) {
             $actual = $production[$row['id']];
-            expect($actual['status'])->toBe('planned')->and($actual['remaining_owners'])->toBe(['P6.2'])
+            expect($actual['status'])->toBeIn(['planned', 'verified'])->and($actual['remaining_owners'])->toBe($actual['status'] === 'planned' ? ['P6.2'] : [])
                 ->and($actual['phase_gate'])->toBe('P6.4')->and($actual['final_assurance_owner'])->toBe('P6.4');
             $row['remaining_owners'] = array_values(array_diff($actual['remaining_owners'], ['P6.2']));
             $row['phase_gate'] = $actual['phase_gate'];
@@ -396,6 +401,7 @@ test('P6 qualification proof owners do not depend on the future final assurance 
     expect($exit)->toBe(0, $report);
     [$exit, , $codes] = conformanceTestRun($directory, ['--check', '--closure']);
     expect($exit)->toBe(1)->and($codes)->toBe(['FINAL_REVIEW_REQUIRED']);
+    ConformanceProofControl::verify('tests/Arch/ConformanceCorrectionEvidenceTest.php::P6 qualification proof owners do not depend on the future final assurance session', 'qualification-before-review/v1', ['closure_exit' => $exit, 'codes' => $codes, 'outcome' => 'accepted', 'diagnostic' => '']);
 });
 
 test('final phase review is a gate and cannot become an implementation prerequisite', function (string $field): void {
@@ -418,6 +424,7 @@ test('final phase review is a gate and cannot become an implementation prerequis
     conformanceTestWriteRegistry($directory, $registry);
     [$exit, , $codes] = conformanceTestRun($directory, ['--check']);
     expect($exit)->toBe(1)->and($codes)->toContain('PHASE_GATE_AS_OWNER');
+    ConformanceProofControl::verify('tests/Arch/ConformanceCorrectionEvidenceTest.php::final phase review is a gate and cannot become an implementation prerequisite', 'phase-gate-owner/v1', ['exit' => $exit, 'codes' => $codes, 'outcome' => $exit === 1 ? 'rejected' : 'accepted', 'diagnostic' => implode("\n", $codes)], $this->dataName());
 })->with(['implementation_owners', 'proof_owner', 'remaining_owners']);
 
 test('native Pest JUnit descriptions map to discovery IDs including datasets', function (): void {
@@ -435,6 +442,42 @@ test('proof selectors reject invented suffixes and unrelated datasets', function
     expect(conformanceCaseMatches($case, 'tests/Arch/ExampleTest.php::canonical'))->toBeTrue()
         ->and(conformanceCaseMatches($case, 'tests/Arch/ExampleTest.php::invalid'))->toBeFalse()
         ->and(conformanceCaseMatches($case, 'tests/Arch/OtherTest.php::canonical'))->toBeFalse();
+});
+
+test('collector selectors include ordinary dataset letters and reject line breaks and unrelated suffixes', function (): void {
+    $command = conformanceProofRunner('tests/Arch/ExampleTest.php::canonical', 'artifacts/architecture/example');
+    $filter = substr(array_values(array_filter($command, static fn (string $argument): bool => str_starts_with($argument, '--filter=')))[0], strlen('--filter='));
+    foreach (['canonical', 'it canonical', 'Tests\\Arch\\ExampleTest::canonical with data set "runner"', 'it canonical with (\'invalid\') with data set "runner"', 'canonical with data set #0'] as $name) {
+        expect(preg_match($filter, $name))->toBe(1, $name);
+    }
+    foreach (["canonical with data set \"run\nner\"", 'canonical with unrelated suffix', 'different with data set "runner"'] as $name) {
+        expect(preg_match($filter, $name))->toBe(0, $name);
+    }
+});
+
+test('exception observations preserve repeated attempts and propagate the same actual exception once', function (): void {
+    $observations = [];
+    $calls = 0;
+    $error = new LogicException('controlled invalid input');
+    $attempt = ConformanceProofControl::observeException(function () use (&$calls, $error): never {
+        $calls++;
+
+        throw $error;
+    }, $observations, 'rejection');
+    foreach ([1, 2] as $expectedCalls) {
+        try {
+            $attempt();
+            test()->fail('The detector exception was swallowed.');
+        } catch (LogicException $caught) {
+            expect($caught)->toBe($error)->and($calls)->toBe($expectedCalls);
+        }
+    }
+    $accepted = ConformanceProofControl::observeException(static fn (): string => 'accepted', $observations, 'rejection');
+    expect($accepted())->toBe('accepted')
+        ->and(array_keys($observations))->toBe(['rejection', 'rejection#2', 'rejection#3'])
+        ->and($observations['rejection'])->toBe(['class' => LogicException::class, 'message' => $error->getMessage()])
+        ->and($observations['rejection#2'])->toBe($observations['rejection'])
+        ->and($observations['rejection#3'])->toBeNull();
 });
 
 /** Execute actual test cases once; mutation tests only replace their evidence in the throwaway evidence directory. */
@@ -470,11 +513,69 @@ test('production proof collector executes valid invalid controls and binds actua
             ->and($receipt['assertions'])->toBe($junit[0]['assertions'])->toBe(3)
             ->and($receipt['environment']['database'])->toBe('sqlite')
             ->and($receipt['environment']['database_name'])->toBe(':memory:')
+            ->and($receipt['environment']['auth_model'])->toBe(User::class)
             ->and($receipt['skips'])->toBe([])
             ->and(conformanceArtifact($directory, $run['runner_output']))->toContain('PASS')
             ->and(conformanceProofFindings($receipt, array_column($registry['invariants'], null, 'id')[$receipt['invariant']], $directory))->toBe([]);
     }
     expect(conformanceReadJson($directory.'/artifacts/architecture/real-controls/collection.json'))->toBe($result);
+});
+
+test('dataset proofs bind every real invocation and refuse a selected subset or invented per-case count', function (): void {
+    $directory = conformanceTestCollectorWorkspace();
+    $proof = 'tests/Arch/DocumentationBoundaryTest.php::documentation datasets reject each unpublished reference with its actual source diagnostic';
+    $registry = conformanceReadJson($directory.'/'.CONFORMANCE_REGISTRY);
+    foreach ($registry['invariants'] as &$row) {
+        if ($row['id'] === 'T02') {
+            $row['proof']['negative'] = [$proof];
+        }
+    }
+    unset($row);
+    $registry = conformanceTestSeal($registry);
+    file_put_contents($directory.'/'.CONFORMANCE_REGISTRY, json_encode($registry, JSON_THROW_ON_ERROR));
+    // This is an actual throwaway source commit, never an override of the work checkout's identity.
+    conformanceTestCommit($directory);
+    [$exit, $result] = conformanceProofCollection($directory, $registry, [$proof], 'artifacts/architecture/datasets');
+    expect($exit)->toBe(0, json_encode($result['failures']))->and($result['receipts'])->toHaveCount(1);
+    $receipt = $result['receipts'][0];
+    $run = json_decode(conformanceArtifact($directory, $receipt['raw']), true, flags: JSON_THROW_ON_ERROR);
+    $report = json_decode(conformanceArtifact($directory, $run['output']), true, flags: JSON_THROW_ON_ERROR);
+    $actual = $report['cases'][0];
+    $cases = conformanceJUnitCases($directory, $run['reports']);
+    $control = conformanceReadJson($directory.'/'.CONFORMANCE_PROOF_CONTROLS)['cases'][$proof];
+    expect($cases)->toHaveCount(2)
+        ->and($run['assertions'])->toBe(array_sum(array_column($cases, 'assertions')))
+        ->and(conformanceProofDatasetsMatch($actual, $cases, $control))->toBeTrue()
+        ->and(conformanceProofFindings($receipt, array_column($registry['invariants'], null, 'id')['T02'], $directory))->toBe([]);
+
+    $subset = $actual;
+    unset($subset['datasets'][array_key_last($subset['datasets'])]);
+    $subsetCases = array_values(array_filter($cases, static fn (array $case): bool => str_contains($case['name'], '"'.array_key_first($subset['datasets']).'"')));
+    expect($subsetCases)->toHaveCount(1)
+        ->and(conformanceProofDatasetsMatch($subset, $subsetCases, $control))->toBeFalse();
+    $wrongCount = $actual;
+    $wrongCount['datasets'][array_key_first($wrongCount['datasets'])]++;
+    expect(conformanceProofDatasetsMatch($wrongCount, $cases, $control))->toBeFalse();
+    $unreported = $actual;
+    unset($unreported['datasets']);
+    expect(conformanceProofDatasetsMatch($unreported, $subsetCases, $control))->toBeFalse();
+
+    // Even retaining all canonical observations cannot turn a one-dataset JUnit run into complete evidence.
+    $report['cases'][0] = $subset;
+    $run['output'] = conformanceTestArtifact($directory, 'dataset-subset.json', json_encode($report, JSON_THROW_ON_ERROR));
+    $xml = new DOMDocument;
+    $xml->loadXML(conformanceArtifact($directory, $run['reports'][0]));
+    foreach (iterator_to_array($xml->getElementsByTagName('testcase')) as $case) {
+        if (! str_contains($case->getAttribute('name'), '"'.array_key_first($subset['datasets']).'"')) {
+            $case->parentNode->removeChild($case);
+        }
+    }
+    $run['reports'] = [conformanceTestArtifact($directory, 'dataset-subset.xml', $xml->saveXML())];
+    $run['assertions'] = $report['cases'][0]['assertion_count'] = array_sum($subset['datasets']);
+    $run['output'] = conformanceTestArtifact($directory, 'dataset-subset-counted.json', json_encode($report, JSON_THROW_ON_ERROR));
+    $receipt['raw'] = conformanceTestArtifact($directory, 'dataset-subset-run.json', json_encode($run, JSON_THROW_ON_ERROR));
+    $errors = conformanceProofFindings($receipt, array_column($registry['invariants'], null, 'id')['T02'], $directory);
+    expect(array_column($errors, 0))->toContain('CASE_NOT_PROVEN');
 });
 
 test('production proof inventory accounts for every canonical binding without turning references into receipts', function (): void {
@@ -649,4 +750,28 @@ test('proof producer does not label a successful invalid input as a rejection', 
     $proof = 'tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization';
     expect(fn () => ConformanceProofControl::rejections($proof, 'unconditional-persist/v1',
         ['foreign' => static fn (): int => 42]))->toThrow(ExpectationFailedException::class);
+});
+
+test('runtime applicability never converts a required skip or an unexecuted server case into a pass', function (): void {
+    $directory = conformanceTestWorkspace();
+    $proof = 'tests/Unit/ExampleTest.php::server lock';
+    $rule = ['proof' => $proof, 'engines' => ['pgsql', 'mysql'], 'skip_messages' => ['server row locks required'], 'reason' => 'SQLite cannot supply row locks.'];
+    $xml = '<testsuite><testcase name="server lock" file="tests/Unit/ExampleTest.php" class="ExampleTest" assertions="0"><skipped/></testcase></testsuite>';
+    $raw = conformanceTestArtifact($directory, 'runtime-scope.xml', $xml);
+    expect(conformanceJUnitCases($directory, [$raw]))->toBeNull();
+    $cases = conformanceJUnitCases($directory, [$raw], [$rule]);
+    expect($cases)->toHaveCount(1)->and($cases[0]['skipped'])->toBe('');
+    $without = conformanceRuntimeCoverageFindings([['database' => 'sqlite', 'cases' => $cases]]);
+    expect(array_column($without, 0))->toBe(['APPLICABLE_CASE_NOT_PROVEN']);
+    $passing = $cases[0];
+    unset($passing['skipped'], $passing['applicability']);
+    $passing['assertions'] = 7;
+    $with = conformanceRuntimeCoverageFindings([['database' => 'sqlite', 'cases' => $cases], ['database' => 'pgsql', 'cases' => [$passing]]]);
+    expect($with)->toBe([]);
+    $unknown = str_replace('server lock', 'unknown skip', $xml);
+    expect(conformanceJUnitCases($directory, [conformanceTestArtifact($directory, 'unknown-scope.xml', $unknown)], [$rule]))->toBeNull();
+    file_put_contents($directory.'/tests/Fixtures/Architecture/runtime-applicability.json', json_encode(['schema' => 'chatom-runtime-applicability/v1', 'cases' => [$rule]], JSON_THROW_ON_ERROR));
+    expect(conformanceRuntimeSkipScope($directory, 'pgsql'))->toBe([])
+        ->and(conformanceJUnitCases($directory, [$raw], conformanceRuntimeSkipScope($directory, 'pgsql')))->toBeNull();
+    ConformanceProofControl::verify('tests/Arch/ConformanceCorrectionEvidenceTest.php::runtime applicability never converts a required skip or an unexecuted server case into a pass', 'runtime-applicability/v1', ['missing_counterpart' => array_column($without, 0), 'real_counterpart' => $with, 'outcome' => 'rejected', 'diagnostic' => 'APPLICABLE_CASE_NOT_PROVEN']);
 });

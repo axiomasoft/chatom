@@ -5,106 +5,43 @@ declare(strict_types=1);
 namespace Chatom\Messages;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use Chatom\Authorization\Contracts\Authorizer;
-use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
-use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Internal\Reads\MessageVisibility as OwnerVisibility;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\Data\SpaceId;
-use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
-/**
- * The one rule of which messages a reader is shown, inside a channel the channel policy already lets that reader view.
- * A message is shown when it is not deleted and not withheld from the stream (MessageStatus::isHiddenFromStream:
- * pending, hidden). A moderator of its channel — an active member whose role is granted ChannelAction::DeleteAnyMessage
- * — is shown the withheld ones too. A deleted message is shown to nobody; its author has no exception either.
- *
- * Every read of a messages table whose rows, counts or ids reach a reader — a page, a lookup, a counter, a pointer, a
- * rank, a search hit — narrows through a value of this class (tests/Arch/MessageVisibilityTest fails on one that
- * does not). stream() is what every member is shown and the only scope of anything shared between readers: a
- * counter, a rank, a post number, a realtime fan-out, a listing across channels. It never shows too much, so it is
- * also the answer wherever a surface cannot tell who reads. Withheld messages are included only by forViewer(), which
- * decides the moderator exception for one reader in one channel, or decided(), for a decision already taken on rows
- * locked by a Reauthorize stage.
- */
 /** @deprecated 1.0 ViewerMessageReader and MessageListingScope. Host-only compatibility; unreleased announcement, no removal scheduled. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class MessageVisibility
 {
     private function __construct(public bool $includesWithheld) {}
 
-    /** What every member of a channel is shown: messages that are neither deleted nor withheld. */
     public static function stream(): self
     {
         return new self(includesWithheld: false);
     }
 
-    /** What $viewer is shown in $channel: the stream, plus its withheld messages when $viewer moderates $channel. */
     public static function forViewer(Actor $viewer, Channel $channel): self
     {
-        return new self(includesWithheld: resolve(Authorizer::class)->can(
-            actor: resolve(ActorDirectory::class)->refOf($viewer),
-            action: ChannelAction::DeleteAnyMessage,
-            channel: ChannelId::from(Values::string($channel->getKey())),
-            space: SpaceId::from($channel->chatomSpaceId()),
-        ));
+        return new self(includesWithheld: OwnerVisibility::forViewer($viewer, $channel)->includesWithheld);
     }
 
-    /**
-     * The visibility of a caller whose moderator right was decided on the channel and seat rows a Reauthorize stage
-     * holds locked; a plain read there could see a snapshot older than the lock. Anywhere else use forViewer().
-     */
     public static function decided(bool $moderator): self
     {
         return new self(includesWithheld: $moderator);
     }
 
-    /**
-     * Narrow a query over a messages table to the rows shown. $table qualifies the columns when the messages table is
-     * joined or aliased. A status outside MessageStatus is not shown to a non-moderator.
-     *
-     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>|QueryBuilder  $query
-     */
+    /** @param Builder<covariant \Illuminate\Database\Eloquent\Model>|QueryBuilder $query */
     public function constrain(Builder|QueryBuilder $query, ?string $table = null): void
     {
-        $prefix = $table === null ? '' : $table.'.';
-        $query->whereNull($prefix.'deleted_at');
-
-        if (! $this->includesWithheld) {
-            $query->whereIn($prefix.'status', self::streamStatuses());
-        }
+        OwnerVisibility::decided($this->includesWithheld)->constrain($query, $table);
     }
 
-    /** Whether $message is shown. */
     public function shows(Message $message): bool
     {
-        if ($message->trashed()) {
-            return false;
-        }
-
-        $status = $message->getAttribute('status');
-        $status = $status instanceof MessageStatus ? $status : MessageStatus::tryFrom(is_string($status) ? $status : '');
-
-        return $this->includesWithheld || ($status instanceof MessageStatus && ! $status->isHiddenFromStream());
-    }
-
-    /** @return list<string> */
-    private static function streamStatuses(): array
-    {
-        $statuses = [];
-
-        foreach (MessageStatus::cases() as $status) {
-            if (! $status->isHiddenFromStream()) {
-                $statuses[] = $status->value;
-            }
-        }
-
-        return $statuses;
+        return OwnerVisibility::decided($this->includesWithheld)->shows($message);
     }
 }

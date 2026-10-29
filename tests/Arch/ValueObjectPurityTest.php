@@ -34,6 +34,7 @@ use Chatom\Spaces\Data\TenantKey;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\ReadonlyValues;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\ValueObjectPurity;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
@@ -61,13 +62,14 @@ function purityTrigger(string $agentId = 'a', string $messageId = 'm-1'): AgentT
 }
 
 it('accepts pure scalar and nested values and keeps EventEnvelope pure', function (): void {
+    $proofObservations = [];
     $root = dirname(__DIR__, 2);
     $purity = ValueObjectPurity::repository($root);
     $scanned = $purity->scanned();
 
-    expect(purityFixture('pure-scalar')->violations())->toBe([])
-        ->and(purityFixture('nested-value')->violations())->toBe([])
-        ->and($purity->violations())->toBe([])
+    expect(ConformanceProofControl::observeFindings(purityFixture('pure-scalar')->violations(), $proofObservations, 'attempt-1'))->toBe([])
+        ->and(ConformanceProofControl::observeFindings(purityFixture('nested-value')->violations(), $proofObservations, 'attempt-2'))->toBe([])
+        ->and(ConformanceProofControl::observeFindings($purity->violations(), $proofObservations, 'attempt-3'))->toBe([])
         ->and($scanned)->toContain(
             EventEnvelope::class,
             IntegrationEvent::class,
@@ -83,18 +85,20 @@ it('accepts pure scalar and nested values and keeps EventEnvelope pure', functio
         expect($reason)->not->toBe('')
             ->and($scanned)->not->toContain($class);
     }
+    ConformanceProofControl::verifyFindings('tests/Arch/ValueObjectPurityTest.php::accepts pure scalar and nested values and keeps EventEnvelope pure', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects resolve helpers, static container lookups, mutable children and first-party legacy calls', function (): void {
-    $resolve = purityFixture('resolve-helper')->violations();
-    $container = purityFixture('static-container')->violations();
-    $mutable = purityFixture('mutable-child')->violations();
-    $legacy = purityFixture('legacy-host-factory')->violations();
-    $calls = purityFixture('first-party-legacy-call')->violations();
-    $nested = purityFixture('nested-mutable')->violations();
-    $mint = purityFixture('context-mint')->violations();
-    $unclassified = purityFixture('unclassified-value')->violations();
-    $gap = purityFixture('data-gap')->violations();
+    $proofObservations = [];
+    $resolve = ConformanceProofControl::observeFindings(purityFixture('resolve-helper')->violations(), $proofObservations, 'resolve-helper');
+    $container = ConformanceProofControl::observeFindings(purityFixture('static-container')->violations(), $proofObservations, 'static-container');
+    $mutable = ConformanceProofControl::observeFindings(purityFixture('mutable-child')->violations(), $proofObservations, 'mutable-child');
+    $legacy = ConformanceProofControl::observeFindings(purityFixture('legacy-host-factory')->violations(), $proofObservations, 'legacy-host-factory');
+    $calls = ConformanceProofControl::observeFindings(purityFixture('first-party-legacy-call')->violations(), $proofObservations, 'first-party-legacy-call');
+    $nested = ConformanceProofControl::observeFindings(purityFixture('nested-mutable')->violations(), $proofObservations, 'nested-mutable');
+    $mint = ConformanceProofControl::observeFindings(purityFixture('context-mint')->violations(), $proofObservations, 'context-mint');
+    $unclassified = ConformanceProofControl::observeFindings(purityFixture('unclassified-value')->violations(), $proofObservations, 'unclassified-value');
+    $gap = ConformanceProofControl::observeFindings(purityFixture('data-gap')->violations(), $proofObservations, 'data-gap');
 
     expect(array_column($resolve, 'reason'))->toContain('calls resolve() at line 11', 'calls config() at line 13', 'calls env() at line 11')
         ->and($container[0]['code'])->toBe('static-container')
@@ -117,6 +121,7 @@ it('rejects resolve helpers, static container lookups, mutable children and firs
         ->and($unclassified[0]['subject'])->toBe('Fixture\\Events\\LooseValue')
         ->and($gap[0]['code'])->toBe('unclassified-data')
         ->and($gap[0]['subject'])->toBe('Fixture\\Data\\MissingValue');
+    ConformanceProofControl::verifyFindings('tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and first-party legacy calls', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('names the deprecated host adapters exactly and keeps their replacement factories container-free', function (): void {

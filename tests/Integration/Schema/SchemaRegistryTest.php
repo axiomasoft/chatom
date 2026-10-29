@@ -10,6 +10,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Chatom\Tests\Fixtures\Schema\Registry\EuItemsStep;
 use Chatom\Tests\Fixtures\Schema\Registry\ItemsIndexStep;
@@ -424,14 +425,27 @@ it('refuses to uninstall a component whose dependent is no longer registered', f
 
     registryDisable(['chatom.attachments', 'chatom.voice-message', 'chatom.poll', 'chatom.webhooks', 'chatom.forum']);
 
-    expect(array_keys(app(CompiledSchema::class)->components))->toBe(['audit', 'core', 'registry'])
-        ->and(Artisan::call('chatom:schema:uninstall', ['--space' => 'default', '--component' => 'core', '--force' => true]))->toBe(1)
-        ->and(Artisan::output())->toContain('SCHEMA_UNINSTALL_DEPENDENT [default] core is required by attachments, poll')
-        ->and(Schema::hasTable('chatom_channels'))->toBeTrue()
-        ->and(Schema::hasTable('chatom_polls'))->toBeTrue()
+    $components = array_keys(app(CompiledSchema::class)->components);
+    $exit = Artisan::call('chatom:schema:uninstall', ['--space' => 'default', '--component' => 'core', '--force' => true]);
+    $output = Artisan::output();
+    $lines = array_values(array_filter(array_map('trim', explode("\n", $output)), static fn (string $line): bool => str_contains($line, 'SCHEMA_UNINSTALL_DEPENDENT')));
+    $tables = ['chatom_channels' => Schema::hasTable('chatom_channels'), 'chatom_polls' => Schema::hasTable('chatom_polls')];
+    $unchanged = ['journal' => registryJournal() === $journal, 'registry' => registryRows() === $registry];
+    $status = registryStatus()[0];
+
+    expect($components)->toBe(['audit', 'core', 'registry'])
+        ->and($exit)->toBe(1)
+        ->and($output)->toContain('SCHEMA_UNINSTALL_DEPENDENT [default] core is required by attachments, poll')
+        ->and($tables['chatom_channels'])->toBeTrue()
+        ->and($tables['chatom_polls'])->toBeTrue()
         ->and(registryJournal())->toBe($journal)
         ->and(registryRows())->toBe($registry)
-        ->and(registryStatus()[0])->toBe(0);
+        ->and($status)->toBe(0);
+    ConformanceProofControl::verify('tests/Integration/Schema/SchemaRegistryTest.php::refuses to uninstall a component whose dependent is no longer registered', 'schema-uninstall-dependent/v1', [
+        'registered_components' => $components, 'uninstall_exit' => $exit, 'refusal_lines' => $lines, 'tables_kept' => $tables,
+        'unchanged' => $unchanged, 'status_exit' => $status,
+        'outcome' => $exit === 0 ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $lines),
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('uninstalls a component nothing depends on and drops its registry rows, then restores them with migrate', function (): void {

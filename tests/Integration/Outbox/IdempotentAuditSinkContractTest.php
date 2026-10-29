@@ -27,6 +27,7 @@ use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Audit\AuditSinkPlugin;
 use Chatom\Tests\Fixtures\Audit\FaultAuditSink;
 
@@ -37,6 +38,15 @@ function sinkRecord(string $outcome = 'created', ?AuditId $id = null): AuditReco
     return AuditContent::capture(new AuditIntent($id ?? AuditId::generate(), SpaceId::from('default'), AuditAction::Moderate,
         ActorRef::of('user', 'moderator'), ['message_id' => '42'], $outcome, new DateTimeImmutable('2026-10-27T10:00:00Z')));
 }
+
+it('keeps bounded reason identifiers while excluding free-form moderation text from audit targets', function (): void {
+    foreach (['spam', 'MOD-SPAM', 'policy.abuse:1'] as $code) {
+        expect(DatabaseAuditRecorder::target(['reason_code' => $code]))->toBe(['reason_code' => $code]);
+    }
+    foreach (['private reason', "private\nnote", str_repeat('x', 101)] as $text) {
+        expect(DatabaseAuditRecorder::target(['reason_code' => $text, 'note' => $text, 'message_id' => 'm-1']))->toBe(['message_id' => 'm-1']);
+    }
+});
 
 it('keeps legacy custom recorder synchronous with nullable IDs and rejects it as a required sink', function (): void {
     $legacy = new class implements AuditRecorder
@@ -56,12 +66,14 @@ it('keeps legacy custom recorder synchronous with nullable IDs and rejects it as
     (new Audits($legacy))->record(AuditAction::Repair, ActorRef::of('operator', 'ops'), ['space' => 'default', 'note' => 'private'], 'dry_run');
     expect($legacy->recorded())->toHaveCount(1)->and($legacy->recorded()[0]->id)->toBeNull()
         ->and($legacy->recorded()[0]->target)->toBe(['space' => 'default']);
-    expect(fn () => new AuditSinkDefinition('legacy', $legacy::class, 1))
+    $proofObservations = [];
+    expect(ConformanceProofControl::observeException(fn () => new AuditSinkDefinition('legacy', $legacy::class, 1), $proofObservations, 'sink-definition'))
         ->toThrow(InvalidArgumentException::class, 'IDEMPOTENT_AUDIT_SINK_REQUIRED');
     ChatomConfig::set('chatom.operations.audit_recorder', $legacy::class);
-    expect(fn () => app(RuntimeDefinitions::class))->toThrow(InvalidConfigurationException::class, 'IDEMPOTENT_AUDIT_SINK_REQUIRED');
+    expect(ConformanceProofControl::observeException(fn () => app(RuntimeDefinitions::class), $proofObservations, 'runtime-definitions'))->toThrow(InvalidConfigurationException::class, 'IDEMPOTENT_AUDIT_SINK_REQUIRED');
     ChatomConfig::set('chatom.audit.enabled', false);
     expect(app(RuntimeDefinitions::class))->toBeInstanceOf(RuntimeDefinitions::class);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::keeps legacy custom recorder synchronous with nullable IDs and rejects it as a required sink', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('caches sink descriptors without constructing destination adapters', function (): void {
@@ -80,21 +92,23 @@ it('uses the fixed UUIDv5 namespace and length framing to avoid ambiguous source
 });
 
 it('isolates duplicate inserts in PostgreSQL and rejects changed stored content under the same ID', function (): void {
+    $proofObservations = [];
     $connection = app(SpaceTransactions::class)->connection(SpaceId::from('default'));
     $sink = new DatabaseAuditRecorder($connection);
     $record = sinkRecord();
-    $connection->transaction(function () use ($connection, $sink, $record): void {
+    $connection->transaction(function () use ($connection, $sink, $record, &$proofObservations): void {
         expect($sink->append($record, AuditContent::hash($record)))->toBe(AuditAppendResult::Appended)
             ->and($sink->append($record, AuditContent::hash($record)))->toBe(AuditAppendResult::AlreadyPresent);
         // A successful unrelated statement proves a PG duplicate did not poison the outer transaction.
         expect($connection->selectOne('SELECT 41 + 1 AS answer')->answer)->toBe(42);
         $changed = sinkRecord('changed', new AuditId($record->id));
-        expect(fn () => $sink->append($changed, AuditContent::hash($changed)))->toThrow(AuditContentConflict::class);
+        expect(ConformanceProofControl::observeException(fn () => $sink->append($changed, AuditContent::hash($changed)), $proofObservations, 'attempt-1'))->toThrow(AuditContentConflict::class);
         expect($connection->selectOne('SELECT 41 + 1 AS answer')->answer)->toBe(42);
     });
     expect($sink->recorded())->toHaveCount(1)->and($sink->recorded()[0]->outcome)->toBe('created');
     $connection->table('chatom_audit_records')->where('id', $record->id)->update(['target' => '{"message_id":"changed outside adapter"}']);
-    expect(fn () => $sink->append($record, AuditContent::hash($record)))->toThrow(AuditContentConflict::class);
+    expect(ConformanceProofControl::observeException(fn () => $sink->append($record, AuditContent::hash($record)), $proofObservations, 'attempt-2'))->toThrow(AuditContentConflict::class);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::isolates duplicate inserts in PostgreSQL and rejects changed stored content under the same ID', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('retries a destination commit with a lost response and parks a conflicting record', function (): void {
@@ -111,9 +125,12 @@ it('retries a destination commit with a lost response and parks a conflicting re
     expect($sink->ids)->toBe([])->and($rows->count())->toBe(1);
     $sink->loseResponse = true;
     app(DeliveryRelay::class)->processSpace($space, 1);
+    $lost = ['status' => $rows->value('status'), 'sink_rows' => $sink->database->table('audit')->count()];
     expect($rows->value('status'))->toBe('pending')->and($sink->database->table('audit')->count())->toBe(1);
     $rows->update(['available_at' => DeliveryClock::now($connection)]);
     app(DeliveryRelay::class)->processSpace($space, 1);
+    $retried = ['status' => app(DeliveryLeases::class)->rows($space)->where('source_id', $intent->id->value)->sole()->status,
+        'attempts_used_same_id' => $sink->ids === [$intent->id->value, $intent->id->value], 'sink_rows' => $sink->database->table('audit')->count()];
     expect(app(DeliveryLeases::class)->rows($space)->where('source_id', $intent->id->value)->sole()->status)->toBe('succeeded')->and($sink->ids)->toBe([$intent->id->value, $intent->id->value])
         ->and($sink->database->table('audit')->count())->toBe(1);
 
@@ -125,6 +142,9 @@ it('retries a destination commit with a lost response and parks a conflicting re
     app(DeliveryRelay::class)->processSpace($space, 1);
     $dead = app(DeliveryLeases::class)->rows($space)->where('source_id', $conflict->id->value)->sole();
     expect($dead->status)->toBe('dead')->and($dead->last_error_code)->toBe('AUDIT_CONTENT_CONFLICT');
+    ConformanceProofControl::verify('tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::retries a destination commit with a lost response and parks a conflicting record', 'outbox-idempotent-audit-sink/v1', ['lost_response' => $lost, 'retried' => $retried,
+        'conflict' => ['status' => $dead->status, 'last_error_code' => $dead->last_error_code],
+        'outcome' => $dead->status === 'dead' ? 'rejected' : 'accepted', 'diagnostic' => (string) $dead->last_error_code], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects an unsanitized direct sink append instead of persisting private notes', function (): void {

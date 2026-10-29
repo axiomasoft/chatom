@@ -40,6 +40,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Actors\TestActor;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Search\AtomicSearchSink;
 use Chatom\Tests\Fixtures\Search\SearchSinkPlugin;
 use Chatom\Tests\Support\Composition\ForumPortFixture;
@@ -129,17 +130,26 @@ it('writes database search and dirty marks before the outer commit without a cor
     $connection->beginTransaction();
     $topic = ForumPortFixture::topic();
     $id = MessageId::from((string) $topic->first_message_id);
+    $created = ['body' => ForumSearchDocument::query()->whereKey($id->value)->value('body_text'),
+        'needs_rerank' => $topic->fresh()->needs_rerank, 'delivery_rows' => searchProjectionRows()->count()];
     expect(ForumSearchDocument::query()->whereKey($id->value)->value('body_text'))->toBe('first')
         ->and($topic->fresh()->needs_rerank)->toBeTrue()->and(searchProjectionRows()->count())->toBe(0);
     app(Messages::class)->edit(new EditMessage($id, ActorRef::of('user', ForumPortFixture::OWNER),
         MessageDocument::fromPlainText('edited before commit'), 1, space: $space));
+    $edited = ForumSearchDocument::query()->whereKey($id->value)->value('body_text');
     expect(ForumSearchDocument::query()->whereKey($id->value)->value('body_text'))->toBe('edited before commit');
     app(Messages::class)->delete(new DeleteMessage($id, ActorRef::of('user', ForumPortFixture::OWNER), DeleteScope::Everyone, 2, space: $space));
+    $deleted = ['document_exists' => ForumSearchDocument::query()->whereKey($id->value)->exists(),
+        'needs_rerank' => $topic->fresh()->needs_rerank, 'sink_levels' => $this->sinkLevels];
     expect(ForumSearchDocument::query()->whereKey($id->value)->exists())->toBeFalse()
         ->and($topic->fresh()->needs_rerank)->toBeFalse()->and($this->sinkLevels)->toBe([]);
     $connection->rollBack();
+    $rolledBack = ['topics' => ForumTopic::query()->count(), 'messages' => ForumMessage::query()->count(), 'documents' => ForumSearchDocument::query()->count()];
     expect(ForumTopic::query()->count())->toBe(0)->and(ForumMessage::query()->count())->toBe(0)
         ->and(ForumSearchDocument::query()->count())->toBe(0);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableSearchProjectionTest.php::writes database search and dirty marks before the outer commit without a core search driver', 'outbox-search-projection/v1', ['created' => $created, 'edited_body' => $edited,
+        'deleted' => $deleted, 'rolled_back' => $rolledBack,
+        'outcome' => $rolledBack === ['topics' => 0, 'messages' => 0, 'documents' => 0] ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rolls back the domain write when synchronous database projection fails', function (): void {
@@ -163,29 +173,41 @@ it('records external intent atomically and delivers only after commit with stabl
     $connection->beginTransaction();
     $topic = ForumPortFixture::topic();
     $payload = searchProjectionPayload((string) $topic->first_message_id);
+    $staged = ['rows' => searchProjectionRows()->count(), 'status' => searchProjectionRows()->value('status'),
+        'revision' => $payload['revision'], 'sink_levels' => $this->sinkLevels];
     expect(searchProjectionRows()->count())->toBe(1)->and(searchProjectionRows()->value('status'))->toBe('pending')
         ->and($payload['revision'])->toBe(1)->and($this->sinkLevels)->toBe([]);
     $connection->commit();
     app(DeliveryRelay::class)->processSpace($space, 10);
+    $documentKeys = array_keys($payload['document']);
+    sort($documentKeys);
+    $delivered = ['sink_levels' => $this->sinkLevels, 'status' => searchProjectionRows()->value('status'),
+        'sink_kind' => $this->sink->row($payload['document_id'])['kind'], 'document_keys' => $documentKeys];
     expect($this->sinkLevels)->toBe([0])->and(searchProjectionRows()->value('status'))->toBe('succeeded')
         ->and($this->sink->row($payload['document_id'])['kind'])->toBe('upsert')
         ->and(array_keys($payload['document']))->toEqualCanonicalizing(['channel_id', 'body', 'category_id', 'accepted', 'score']);
     app(ForumSearchRebuilder::class)->applyOne(app(SpaceDefinitions::class)->get($space), (string) $topic->first_message_id);
+    $rowsAfterRepair = searchProjectionRows()->count();
     expect(searchProjectionRows()->count())->toBe(1);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableSearchProjectionTest.php::records external intent atomically and delivers only after commit with stable document identity', 'outbox-search-projection/v1', ['staged' => $staged, 'delivered' => $delivered,
+        'rows_after_repair' => $rowsAfterRepair,
+        'outcome' => $delivered['status'] === 'succeeded' ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rolls back external intents source sequence search and dirty markers together', function (): void {
+    $observations = [];
     ChatomConfig::set('chatom.search_projection.destination', 'test.search');
     $connection = app(SpaceTransactions::class)->connection(SpaceId::from('forum'));
-    expect(fn () => $connection->transaction(function (): void {
+    expect(ConformanceProofControl::observeException(fn () => $connection->transaction(function (): void {
         ForumPortFixture::topic();
         expect(searchProjectionRows()->count())->toBe(1);
 
         throw new RuntimeException('rollback all');
-    }))->toThrow(RuntimeException::class, 'rollback all');
+    }), $observations, 'rollback'))->toThrow(RuntimeException::class, 'rollback all');
     expect(searchProjectionRows()->count())->toBe(0)->and(ForumTopic::query()->count())->toBe(0)
         ->and(ForumSearchDocument::query()->count())->toBe(0)
         ->and($connection->table('chatom_forum_search_projection_state')->count())->toBe(0)->and($this->sinkLevels)->toBe([]);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/DurableSearchProjectionTest.php::rolls back external intents source sequence search and dirty markers together', 'search-rollback/v1', $observations);
 });
 
 it('retries a lost external acknowledgement without changing the mutation or delivery key', function (): void {
@@ -248,12 +270,17 @@ it('repairs already indexed public content after a channel becomes private even 
     expect(searchProjectionRows()->count())->toBe(2)->and($delete['revision'])->toBe(2)
         ->and($delete['document'])->toBe([])->and($delete['document_id'])->toBe($payload['document_id']);
     app(DeliveryRelay::class)->processSpace($space, 10);
+    $retracted = ['kind' => $sink->row($payload['document_id'])['kind'], 'document' => $sink->row($payload['document_id'])['document']];
+    $delayed = $sink->apply(new SearchProjectionMutation('test.search', $payload['document_id'], $space, null,
+        $payload['generation'], $payload['revision'], ProjectionMutationKind::Upsert, $payload['document'], 'delayed-upsert'));
     expect($sink->row($payload['document_id'])['kind'])->toBe('delete')
-        ->and($sink->row($payload['document_id'])['document'])->toBe('[]')
-        ->and($sink->apply(new SearchProjectionMutation('test.search', $payload['document_id'], $space, null,
-            $payload['generation'], $payload['revision'], ProjectionMutationKind::Upsert, $payload['document'], 'delayed-upsert')))
-        ->toBe(ProjectionWriteResult::Superseded)
-        ->and($sink->row($payload['document_id'])['kind'])->toBe('delete');
+        ->and($retracted)->toBe(['kind' => 'delete', 'document' => '[]'])
+        ->and($delayed)->toBe(ProjectionWriteResult::Superseded);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableSearchProjectionTest.php::repairs already indexed public content after a channel becomes private even when the local body has no drift', 'outbox-search-projection/v1', ['manifest_drifted' => $manifest['drifted'],
+        'rows' => searchProjectionRows()->count(), 'delete_revision' => $delete['revision'], 'delete_document' => $delete['document'],
+        'same_document_id' => $delete['document_id'] === $payload['document_id'], 'retracted' => $retracted,
+        'delayed_upsert' => $delayed->name, 'kind_after_delayed' => $sink->row($payload['document_id'])['kind'],
+        'outcome' => $delayed === ProjectionWriteResult::Superseded ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('automatically retracts indexed content in the channel privacy transaction and fences stale retries', function (bool $lostAcknowledgement): void {
@@ -407,11 +434,18 @@ it('orders Forum-owned votes and accepted answers with its own sequence when mes
     foreach ([$claims[2], $claims[0], $claims[1]] as $claim) {
         app(SearchProjectionDelivery::class)->deliver($claim->record);
     }
+    $destination = ['revision' => $this->sink->row($payloads[2]['document_id'])['revision'],
+        'accepted' => json_decode($this->sink->row($payloads[2]['document_id'])['document'], true)['accepted']];
     expect($this->sink->row($payloads[2]['document_id'])['revision'])->toBe(3)
         ->and(json_decode($this->sink->row($payloads[2]['document_id'])['document'], true)['accepted'])->toBeTrue();
     $count = searchProjectionRows()->count();
     app(ForumSearchRebuilder::class)->applyOne(app(SpaceDefinitions::class)->get(SpaceId::from('forum')), (string) $message->getKey());
     expect(searchProjectionRows()->count())->toBe($count);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableSearchProjectionTest.php::orders Forum-owned votes and accepted answers with its own sequence when message revision is unchanged', 'outbox-search-projection/v1', ['revisions' => $payloads->pluck('revision')->all(),
+        'message_revisions' => $payloads->pluck('message_revision')->unique()->values()->all(),
+        'vote_score' => $payloads[1]['document']['score'], 'answer_accepted' => $payloads[2]['document']['accepted'],
+        'claims' => count($claims), 'destination' => $destination, 'rows_before_repair' => $count, 'rows_after_repair' => searchProjectionRows()->count(),
+        'outcome' => $destination['revision'] === 3 ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('dead letters an equal-version content conflict instead of overwriting the destination', function (): void {

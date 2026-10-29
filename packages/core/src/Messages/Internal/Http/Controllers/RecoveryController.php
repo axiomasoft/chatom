@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Http\Controllers;
 
-use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Internal\Contract\HistoryCursor;
 use Chatom\Http\Internal\Contract\HttpError;
@@ -67,7 +67,7 @@ final class RecoveryController extends Controller
 
     private function viewable(Request $request, string $id): bool
     {
-        $channel = resolve(ChannelLookup::class)->find(id: $id, space: $this->space($request));
+        $channel = resolve(ChannelRepository::class)->find(id: $id, space: $this->space($request));
 
         return $channel instanceof Channel && $this->mayView($request, $channel);
     }

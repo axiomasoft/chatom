@@ -25,6 +25,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Internal\Services\DlqRedrive;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
@@ -247,4 +248,8 @@ it('retains the endpoint audit ID time and canonical payload when its owning tra
     expect($payloads)->toHaveCount(2)->and($payloads[0])->toBe($payloads[1])
         ->and(nonOperationIntents()->count())->toBe(1)->and(DB::table('chatom_audit_records')->count())->toBe(1)
         ->and($endpoint->fresh()->revision)->toBe(2)->and($endpoint->fresh()->is_active)->toBeFalse();
+    ConformanceProofControl::verify('tests/Integration/Outbox/NonOperationAuditIntentsTest.php::retains the endpoint audit ID time and canonical payload when its owning transaction retries', 'outbox-non-operation-audit/v1', ['insert_attempts' => count($payloads), 'payloads_identical' => count(array_unique($payloads)) === 1,
+        'intent_rows' => nonOperationIntents()->count(), 'audit_records' => DB::table('chatom_audit_records')->count(),
+        'endpoint_revision' => $endpoint->fresh()->revision, 'endpoint_active' => $endpoint->fresh()->is_active,
+        'outcome' => count(array_unique($payloads)) === 1 && nonOperationIntents()->count() === 1 ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Repair\Internal\Services\ProjectionRepairRegistry;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Support\Security\ThreatMatrix;
 use Chatom\Tests\TestCase;
@@ -112,30 +113,35 @@ function recoveryMatrixDisposition(array $scenario, string $engine, string $resu
 }
 
 it('maps the live schema and contribution projection catalogue to owning writers rebuilders and exact cases', function (): void {
-    expect(projectionCoverageErrors(projectionCatalogue()))->toBe([]);
+    $proofObservations = [];
+    expect(ConformanceProofControl::observeFindings(projectionCoverageErrors(projectionCatalogue()), $proofObservations, 'attempt-1'))->toBe([]);
+    ConformanceProofControl::verifyFindings('tests/Arch/ProjectionRecoveryCoverageTest.php::maps the live schema and contribution projection catalogue to owning writers rebuilders and exact cases', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('detects a missing projection foreign writer wrong schema field and absent recovery control', function (): void {
+    $proofObservations = [];
     $catalogue = projectionCatalogue();
-    expect(projectionCoverageErrors($catalogue))->toBe([]);
+    expect(ConformanceProofControl::observeFindings(projectionCoverageErrors($catalogue), $proofObservations, 'live'))->toBe([]);
     $missing = $catalogue;
     array_shift($missing['projections']);
-    expect(projectionCoverageErrors($missing))->toContain('missing or duplicate projection: PRJ-ACTIVITY');
+    expect(ConformanceProofControl::observeFindings(projectionCoverageErrors($missing), $proofObservations, 'missing-projection'))->toContain('missing or duplicate projection: PRJ-ACTIVITY');
     $foreign = $catalogue;
     $foreign['projections'][0]['writer'] = 'packages/forum/src/ForumPlugin.php';
-    expect(projectionCoverageErrors($foreign))->toContain('foreign or missing writer: PRJ-ACTIVITY');
+    expect(ConformanceProofControl::observeFindings(projectionCoverageErrors($foreign), $proofObservations, 'foreign-writer'))->toContain('foreign or missing writer: PRJ-ACTIVITY');
     $field = $catalogue;
     $field['projections'][0]['tables']['channels'][] = 'invented_field';
-    expect(projectionCoverageErrors($field))->toContain('missing projection field: PRJ-ACTIVITY channels.invented_field');
+    expect(ConformanceProofControl::observeFindings(projectionCoverageErrors($field), $proofObservations, 'wrong-field'))->toContain('missing projection field: PRJ-ACTIVITY channels.invented_field');
     $empty = $catalogue;
     $empty['projections'][0]['negative'] = [];
-    expect(projectionCoverageErrors($empty))->toContain('PRJ-ACTIVITY: missing negative');
+    expect(ConformanceProofControl::observeFindings(projectionCoverageErrors($empty), $proofObservations, 'absent-recovery-control'))->toContain('PRJ-ACTIVITY: missing negative');
+    ConformanceProofControl::verifyFindings('tests/Arch/ProjectionRecoveryCoverageTest.php::detects a missing projection foreign writer wrong schema field and absent recovery control', 'projection-coverage/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('requires exact lifecycle lock replay and configured durable push cases on every applicable engine', function (): void {
     $catalogue = projectionCatalogue();
     $scenarios = [...$catalogue['database_matrix'], ...$catalogue['additional_server_scenarios']];
     $ids = array_column($scenarios, 'id');
+    $proofObservations = ['scenarios' => $ids, 'engines' => []];
     foreach (['fresh-install', 'append-upgrade', 'disable', 'remove-code-reinstall', 'uninstall-dependency', 'uninstall-dry-run',
         'named-separate-alias-space', 'populated-identity-change', 'projection-rebuild', 'delivery-leases', 'lost-wake-send-ack',
         'locked-oldest-row', 'production-ranking-locks', 'current-snapshot-revocation', 'node-current-read', 'node-replay',
@@ -144,9 +150,13 @@ it('requires exact lifecycle lock replay and configured durable push cases on ev
     }
     foreach ($scenarios as $scenario) {
         expect(ThreatMatrix::hasCase($scenario['proof']))->toBeTrue($scenario['proof']);
+        $proofObservations['engines'][$scenario['id']] = [];
         foreach (['sqlite', 'pgsql', 'mysql'] as $engine) {
             $rule = $scenario['engines'][$engine];
             expect($rule['requirement'])->toBeIn(['required', 'not_applicable']);
+            $proofObservations['engines'][$scenario['id']][$engine] = ['requirement' => $rule['requirement'],
+                'skipped' => recoveryMatrixDisposition($scenario, $engine, 'skipped'), 'missing' => recoveryMatrixDisposition($scenario, $engine, 'missing'),
+                'passed' => recoveryMatrixDisposition($scenario, $engine, 'passed')];
 
             if ($rule['requirement'] === 'not_applicable') {
                 expect($engine)->toBe('sqlite')->and($rule['reason'])->not->toBeEmpty();
@@ -157,6 +167,8 @@ it('requires exact lifecycle lock replay and configured durable push cases on ev
             }
         }
     }
+    ConformanceProofControl::verify('tests/Arch/ProjectionRecoveryCoverageTest.php::requires exact lifecycle lock replay and configured durable push cases on every applicable engine', 'projection-recovery-matrix/v1',
+        [...$proofObservations, 'outcome' => 'accepted', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('never counts a required server skip or a missing receipt as recovery proof', function (): void {
@@ -164,4 +176,8 @@ it('never counts a required server skip or a missing receipt as recovery proof',
     expect(recoveryMatrixDisposition($lock, 'sqlite', 'skipped'))->toBe('not_applicable')
         ->and(recoveryMatrixDisposition($lock, 'pgsql', 'skipped'))->toBe('skipped_required')
         ->and(recoveryMatrixDisposition($lock, 'mysql', 'missing'))->toBe('not_proven');
+    $dispositions = ['sqlite_skipped' => recoveryMatrixDisposition($lock, 'sqlite', 'skipped'),
+        'pgsql_skipped' => recoveryMatrixDisposition($lock, 'pgsql', 'skipped'), 'mysql_missing' => recoveryMatrixDisposition($lock, 'mysql', 'missing')];
+    ConformanceProofControl::verify('tests/Arch/ProjectionRecoveryCoverageTest.php::never counts a required server skip or a missing receipt as recovery proof', 'projection-recovery-matrix/v1',
+        [...$dispositions, 'outcome' => in_array('proven', $dispositions, true) ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $dispositions)], $this->dataName() === '' ? null : $this->dataName());
 });

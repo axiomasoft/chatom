@@ -36,4 +36,10 @@ $process->setTimeout(null);
 $process->run(static function (string $type, string $buffer): void {
     fwrite($type === Process::ERR ? STDERR : STDOUT, $buffer);
 });
-exit($process->getExitCode() ?? 2);
+$status = $process->getExitCode() ?? 2;
+
+// The successful runner owns this skeleton; raw logs and detector receipts live outside it.
+if ($status === 0) {
+    $files->deleteDirectory($base);
+}
+exit($status);

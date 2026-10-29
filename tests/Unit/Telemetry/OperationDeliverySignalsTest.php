@@ -13,6 +13,7 @@ use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\Signals;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 
 it('keeps stable operation and delivery fields and bounds metric labels', function (): void {
@@ -70,6 +71,7 @@ it('keeps stable operation and delivery fields and bounds metric labels', functi
         ->and($recorder->events()[3]['fields'])->not->toHaveKey('destination_key')
         ->and(json_encode($recorder->events()[0]['labels']))->not->toContain('tenant-a')
         ->and(json_encode($recorder->events()[2]['labels']))->not->toContain('tenant-a');
+    ConformanceProofControl::verify('tests/Unit/Telemetry/OperationDeliverySignalsTest.php::keeps stable operation and delivery fields and bounds metric labels', 'telemetry-stable-fields/v1', ['events' => $recorder->events(), 'outcome' => 'accepted', 'diagnostic' => '']);
 });
 
 it('metric labels reject tenant user and message ids', function (): void {
@@ -138,6 +140,12 @@ it('metric labels reject tenant user and message ids', function (): void {
         ->and($trace)->not->toContain('endpoint-secret')
         ->and($trace)->not->toContain('private body text')
         ->and($trace)->toContain('message-kept');
+    $secretInLabels = str_contains($labels, $secret);
+    ConformanceProofControl::verify('tests/Unit/Telemetry/OperationDeliverySignalsTest.php::metric labels reject tenant user and message ids', 'telemetry-signal-labels/v1', [
+        'operation_labels' => $recorder->events()[0]['labels'], 'operation_fields' => $recorder->events()[1]['fields'],
+        'delivery_labels' => $recorder->events()[2]['labels'], 'delivery_fields' => $recorder->events()[3]['fields'],
+        'outcome' => $secretInLabels ? 'accepted' : 'rejected', 'diagnostic' => $labels,
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('redacts operation and delivery fields before calling a host recorder', function (): void {
@@ -175,6 +183,7 @@ it('exposes one outbox command family', function (): void {
         ->and($signature)->toContain('--apply')
         ->and($signature)->not->toContain('chatom:outbox:status')
         ->and($signature)->not->toContain('chatom:outbox:redrive');
+    ConformanceProofControl::verify('tests/Unit/Telemetry/OperationDeliverySignalsTest.php::exposes one outbox command family', 'outbox-command-signature/v1', ['signature' => $signature, 'outcome' => 'accepted', 'diagnostic' => '']);
 });
 
 it('does not register a separate outbox status alias', function (): void {
@@ -186,6 +195,13 @@ it('does not register a separate outbox status alias', function (): void {
         ->and($console)->toContain("'chatom:outbox")
         ->and($console)->not->toContain('chatom:outbox:status')
         ->and($console)->not->toContain('chatom:outbox:redrive');
+    $registersCommand = str_contains($provider, 'OutboxCommand::class');
+    $statusAlias = str_contains($console, 'chatom:outbox:status');
+    $redriveAlias = str_contains($console, 'chatom:outbox:redrive');
+    ConformanceProofControl::verify('tests/Unit/Telemetry/OperationDeliverySignalsTest.php::does not register a separate outbox status alias', 'outbox-command-family/v1', [
+        'provider_registers_outbox_command' => $registersCommand, 'console_declares_status_alias' => $statusAlias, 'console_declares_redrive_alias' => $redriveAlias,
+        'outcome' => $statusAlias || $redriveAlias ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('records an operation signal when a pipeline completes', function (): void {

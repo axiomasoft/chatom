@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Core\Tests\EndpointsTestCase;
 use Chatom\Support\Internal\CanonicalJson;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Composition\VoiceMessageTestCase;
 use Chatom\Tests\TestCase;
 use ChatomTooling\Quality\ZoneMap;
@@ -17,6 +18,12 @@ require_once dirname(__DIR__).'/packages/poll/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/voice-message/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/webhooks/tests/Pest.php';
 require_once dirname(__DIR__).'/packages/forum/tests/Pest.php';
+
+/** Optional composition-root observer; package suites remain independent of root architecture helpers. */
+function chatomConformanceProof(string $proof, string $version, array $observations, ?string $dataset = null): void
+{
+    ConformanceProofControl::verify($proof, $version, $observations, $dataset);
+}
 
 $integration = [];
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__.'/Integration', FilesystemIterator::SKIP_DOTS)) as $file) {

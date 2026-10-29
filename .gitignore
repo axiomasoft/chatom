@@ -126,3 +126,6 @@ plans/*/artifacts/**/*.jsonl
 
 # previous version of moved residue packages (not committed)
 # /old/
+
+# Owner-owned local audit is outside the versioned product and qualification source.
+/audits/2026-10-24-core-conformance.md

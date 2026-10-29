@@ -10,6 +10,7 @@ use Chatom\Forum\Tests\Support\DefaultSpaceAttachment;
 use Chatom\Forum\Tests\Support\HostForumAttachment;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 
 /**
  * chatom-forum.models and chatom-forum.features are laid over the forum space defaults: the forum itself declares
@@ -39,6 +40,11 @@ it('lays the host models and features over the forum space', function (): void {
         ->and($space->featureEnabled('attachments'))->toBeTrue()
         ->and($space->featureEnabled('reactions'))->toBeFalse()
         ->and($space->featureEnabled('threads'))->toBeTrue();
+    ConformanceProofControl::verify('tests/Integration/Composition/ForumSpaceModelsConfigTest.php::lays the host models and features over the forum space', 'forum-space-models-config/v1', [
+        'attachment_model' => $space->model('attachment'),
+        'features' => ['attachments' => $space->featureEnabled('attachments'), 'reactions' => $space->featureEnabled('reactions'), 'threads' => $space->featureEnabled('threads')],
+        'outcome' => $space->model('attachment') === HostForumAttachment::class ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('rejects a model that is not an Eloquent model class and a non-boolean feature', function (): void {

@@ -1,0 +1,985 @@
+{
+    "schema": "chatom-runtime-applicability/v1",
+    "cases": [
+        {
+            "proof": "packages/attachments/tests/Feature/AttachmentSweepPostgresRaceTest.php::rechecks a locked staging row before deleting its blob",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Requires two PostgreSQL connections."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "packages/forum/tests/Feature/MySqlParentGuardTest.php::rejects raw self-parent inserts and updates while preserving parent deletion",
+            "engines": [
+                "mysql"
+            ],
+            "skip_messages": [
+                "MySQL BEFORE trigger contract; other drivers retain their existing constraints."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Golden/SchemaGoldenTest.php::preserves the PostgreSQL default space schema",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Schema golden requires isolated PostgreSQL; SQLite cannot represent its SQL contracts."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Performance/PostgresContentionTest.php::records independent-session lock wait on OPS-SEND and none on QRY-HISTORY",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Performance/PostgresContentionTest.php::records SKIP LOCKED so a second due-claim session does not wait (QRY-OUTBOX-DUE)",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Performance/QueryPlan/NaturalChoiceReportTest.php::captures the entire owner catalog on ci cardinalities without planner switches",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Nightly PostgreSQL owner catalog evidence (BENCH_EXPLAIN_CATALOG=1)."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Performance/QueryPlan/PostgresIndexUsabilityTest.php::serves every cataloged owner query through its documented index on PostgreSQL",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Performance/QueryPlan/NegativeControlTest.php::fails the plan assertion once the index that serves history is dropped",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Performance/QueryPlan/NegativeControlTest.php::restores competing indexes after a failing usability assertion",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Performance/QueryPlan/MysqlIndexChoiceTest.php::lets the MySQL optimizer choose the documented index for every cataloged owner query",
+            "engines": [
+                "mysql"
+            ],
+            "skip_messages": [
+                "MySQL-only proof (optimizer natural choice, EXPLAIN FORMAT=JSON); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Feature/Operations/PipelineSafetyMatrixTest.php::M12 reauthorizes a sender after a concurrent membership removal holds the channel lock",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Regression/IdempotencyReproducerTest.php::REG-N01: unique-violation loser re-reads the winner instead of 25P02",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Regression/DeliveryReproducerTest.php::REG-N02: crash after claim and before fan-out leaves recoverable work",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Regression/DeliveryReproducerTest.php::REG-CH-007: concurrent rejoin keeps member_count aligned with the active roster",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::refuses a send of a sender revoked after the host transaction read the seat, writing nothing",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "An enclosing snapshot needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::refuses the replay of a send key to a sender revoked after the host transaction read the seat",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "An enclosing snapshot needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::refuses an edit of an author revoked after the host transaction read the seat",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "An enclosing snapshot needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::refuses a send of a sender muted after the host transaction read the seat",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "An enclosing snapshot needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/EnclosingSnapshotReauthorizeTest.php::refuses a contributed operation of an actor revoked after the host transaction read the seat",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "An enclosing snapshot needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/LockOrderTest.php::locks the channel before any seat or message in every operation",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Row locks are visible on PostgreSQL and MySQL only."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/LockOrderTest.php::locks the channel row before any seat or target row in every registered operation",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Row locks are visible on PostgreSQL and MySQL only."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/LockOrderTest.php::locks forum category and tag rows before the channel row when a topic is created with them",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Row locks are visible on PostgreSQL and MySQL only."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Pipelines/LockOrderTest.php::lets a member mark a message read while an edit of it holds the message and asks for the seat",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Row locks are visible on PostgreSQL and MySQL only."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/ForumRankingLockOrderTest.php::serializes the production reranker before competing send vote hide and restore without a reversed wait cycle",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Real two-session row-lock contention requires PostgreSQL or MySQL."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/ForumRankingLockOrderTest.php::rechecks duplicate candidates under channel locks instead of clearing another rerankers work",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Two rerankers need independent PostgreSQL or MySQL sessions."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/ForumRankingLockOrderTest.php::includes a committed post or vote after an old outer snapshot before clearing dirty",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Old snapshot/current-lock semantics require PostgreSQL or MySQL."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/poll/Feature/PollPostgresRaceTest.php::serializes poll votes and close on a populated PostgreSQL instance",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Requires an isolated PostgreSQL test database."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresReadWatermarkRaceTest.php::linearizes concurrent duplicate mark as one created and one unchanged",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresReadWatermarkRaceTest.php::keeps the greater watermark when low and high marks race",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMessageOrderRaceTest.php::orders concurrent sends by commit position even when the later-started id commits first",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresIdempotencyReceiptRaceTest.php::gives one session the receipt and the other a replay without 25P02",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresExtensionActionRaceTest.php::gives one session the extension transition and the other a replay",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresExtensionActionRaceTest.php::rejects a node action that waited for a concurrently removed membership",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresExtensionActionRaceTest.php::uses the committed document when a node action waits behind a message edit",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMessageRevisionRaceTest.php::rejects a concurrent edit at the same expected revision",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresReactionPinRaceTest.php::linearizes concurrent duplicate reaction add as one created and one unchanged",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresReactionPinRaceTest.php::linearizes concurrent remove and add on the same reaction key",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresReactionPinRaceTest.php::linearizes concurrent duplicate pin as one created and one unchanged",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresReactionPinRaceTest.php::linearizes concurrent pin and unpin on the same message",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMessageIdempotencyRaceTest.php::gives one session the message and the other a replay without a second intent",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php::skips PostgreSQL concurrency proof on the default sqlite profile with an explicit reason",
+            "engines": [
+                "mysql",
+                "sqlite"
+            ],
+            "skip_messages": [
+                "This skip-reason assertion is for the default sqlite profile; PostgreSQL runs the live harness instead."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php::two process actors expose distinct backend PIDs and meet a named barrier",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php::a staged insert and controlled release select the unique-winner without sleeps",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php::a deliberately unreleased barrier times out, cleans up and fails diagnostically",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php::a killed worker leaves no hanging child or open test transaction",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php::cleanup reaps work and auxiliary backends while protecting other sessions",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/ConcurrencyHarnessTest.php::detects a negative control that reuses one physical connection",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresDirectChannelRaceTest.php::converges on one direct channel after two concurrent inserts contend on its unique id",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMembershipTransitionRaceTest.php::linearizes concurrent rejoin so member_count matches the active roster",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMembershipTransitionRaceTest.php::linearizes concurrent duplicate add as one created and one unchanged",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMembershipTransitionRaceTest.php::linearizes add after remove as a single active rejoin seat",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMembershipTransitionRaceTest.php::rejects role change on a seat removed under lock ordering",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMembershipTransitionRaceTest.php::rejects removing the last owner under concurrency",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/IdempotencyReceiptStoreTest.php::rethrows another unique, foreign-key or check failure",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "SQLite cannot enforce the baseline named CHECK objects."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts.",
+            "datasets": [
+                "('check')"
+            ]
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/core/Feature/IdempotencyReceiptStoreTest.php::states the sqlite isolation limit instead of claiming a postgres result",
+            "engines": [
+                "mysql",
+                "sqlite"
+            ],
+            "skip_messages": [
+                "PostgreSQL isolation is covered by the receipt race proof."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/TopicReplayLockOrderTest.php::lets a channel operation on the topic pass while a create-topic replay holds its tags",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::refuses an operation whose actor is revoked after Authorize, leaving nothing",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::holds an operation behind a revoke in flight, then refuses it once the revoke commits",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::makes a revoke wait for an operation that holds the lock, which then commits first",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::refuses a topic whose tag became restricted after Authorize, leaving nothing — not even a receipt",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::refuses a vote whose topic is archived after Authorize, leaving nothing",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::refuses a vote or a flag on a post hidden or deleted after Authorize like a missing post, leaving nothing",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::still lets a moderator flag a post hidden after Authorize",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumReauthorizeRaceTest.php::decides on the locked seat even inside a transaction that read the seat before a demotion committed",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Lock ordering needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/RescoreVoteRaceTest.php::rescores a topic on hide with a vote committed after the host transaction read the stats",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "An enclosing snapshot needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/RescoreVoteRaceTest.php::counts the replies as committed now when it rescores inside the host transaction",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "An enclosing snapshot needs two independent sessions on PostgreSQL or MySQL; SQLite has a single writer."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/forum/Feature/ForumNamedPostgresTest.php::keeps forum writes, lock contention and populated upgrades on its named PostgreSQL connection",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Requires two isolated PostgreSQL test databases and forum_testing."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts.",
+            "profile": "forum_testing"
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/webhooks/Feature/Evidence/PostgresOutboxFanoutCrashTest.php::keeps one destination row when two PostgreSQL sessions insert the same identity",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Composition/Packages/webhooks/Feature/Evidence/PostgresDeliveryLeaseRaceTest.php::does not let a stale PostgreSQL token overwrite the newer lease",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Forum/ForumSearchTest.php::matches literal percent underscore escape marker and backslash in substring search",
+            "engines": [
+                "mysql",
+                "sqlite"
+            ],
+            "skip_messages": [
+                "This checks the non-PostgreSQL substring fallback."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/RepairProofTest.php::refuses a column whose length differs and writes nothing",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "lengths are attested on PostgreSQL and MySQL only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/SchemaDumpTest.php::includes PostgreSQL function bodies and trigger enablement in the equality oracle",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL functions and trigger enablement"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/ServerRecoveryMatrixTest.php::serializes concurrent production votes and accepted answers with independent server sessions",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "not_applicable: SQLite has one writer; independent server row-lock contention requires PostgreSQL or MySQL."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/ServerRecoveryMatrixTest.php::serializes forum vote repair with a competing production vote and an older host snapshot",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "Independent row locks and old snapshots require PostgreSQL or MySQL."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/CatalogObjectsProofTest.php::refuses changed cycle-guard function bodies and catalog attributes",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL 17 V1 objects"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/CatalogObjectsProofTest.php::refuses changed trigger events, WHEN clauses and enablement",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL 17 V1 objects"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/CatalogObjectsProofTest.php::refuses generated-expression and GIN-method drift",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL 17 V1 objects"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::starts from provable columns, an ordinary index, CHECK and foreign key",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses changed physical column shapes without changing the journal",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses a CHECK that kept its name but changed its expression",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses an unsupported CHECK expression even with the same name",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses a foreign key that kept its name but changed an action",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses PostgreSQL foreign key modifiers without changing the journal",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL constraint modifiers",
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses PostgreSQL CHECK validation and inheritance modifiers",
+            "engines": [
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL constraint modifiers",
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses MySQL unsigned drift for integer and decimal columns",
+            "engines": [
+                "mysql"
+            ],
+            "skip_messages": [
+                "MySQL unsigned physical types",
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses a MySQL CHECK that is NOT ENFORCED",
+            "engines": [
+                "mysql"
+            ],
+            "skip_messages": [
+                "MySQL CHECK enforcement",
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses missing actual action metadata through the repair command",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::refuses an unknown expected FK modifier even when the grammar ignored it",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorCapabilitiesTest.php::keeps primary and unique modifiers unverified and refuses repair",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "the catalog proof covers PostgreSQL 17 and MySQL 8.4 only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/PopulatedBaselineTest.php::proves the definitions the doctor marks unverified",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "This database does not report CHECK/default/collation definitions the doctor can prove (only PostgreSQL 17 and MySQL 8.4 catalogs are proven); their presence is checked by the structural test."
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/BaselineCapabilitiesTest.php::proves the complete installed V1 baseline clean",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "PostgreSQL 17 and MySQL 8.4 catalog capabilities"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorNegativeControlsTest.php::reports column-type when a column type changes",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "column types are attested on PostgreSQL and MySQL only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Integration/Schema/DoctorNegativeControlsTest.php::reports missing-object when a CHECK constraint is dropped by hand",
+            "engines": [
+                "mysql",
+                "pgsql"
+            ],
+            "skip_messages": [
+                "CHECK constraints exist on PostgreSQL and MySQL only"
+            ],
+            "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        }
+    ]
+}

@@ -11,7 +11,6 @@ use Chatom\Messages\Contracts\MessageViewerProjection;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Data\ViewerMessageState;
 use Chatom\Messages\Internal\Persistence\MessageBatchReader;
-use Chatom\Messages\ViewerProjection;
 use Chatom\Spaces\Data\SpaceId;
 use InvalidArgumentException;
 

@@ -19,6 +19,8 @@ use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Tests\Arch\Support\ApiSurface;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
+use Chatom\Tests\Arch\Support\FeatureDependencyOwnership;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\Arch\Support\OwnershipGuards;
 use Chatom\Tests\Arch\Support\PackageGraph;
@@ -48,43 +50,51 @@ require_once dirname(__DIR__, 2).'/scripts/quality/MutationPlan.php';
 const OWNERSHIP_VIOLATIONS = __DIR__.'/fixtures/ownership-violations';
 
 test('a Chatom namespace or a known owner ID alone cannot impersonate a first-party manifest owner', function (): void {
+    $proofObservations = [];
     require_once dirname(__DIR__).'/Unit/Plugins/Support/plugins.php';
     $class = ChatomNamedPlugin::define(new PluginManifest('chatom.poll'));
-    expect(fn () => (new PluginGraphCompiler)->compile([$class]))
+    expect(ConformanceProofControl::observeException(fn () => (new PluginGraphCompiler)->compile([$class]), $proofObservations, 'attempt-1'))
         ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_RESERVED_ID chatom.poll');
+    ConformanceProofControl::verifyExceptions('tests/Arch/OwnershipNegativeControlsTest.php::a Chatom namespace or a known owner ID alone cannot impersonate a first-party manifest owner', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('refuses removed component migration calls before opening a connection', function (): void {
+    $proofObservations = [];
     $space = new SchemaSpace('disabled', false, 'unopened', '', IdStrategy::Uuid7, 'kept');
     $schema = new CompiledSchema([], ['disabled' => $space], ['disabled' => []]);
     $connections = Mockery::mock(ConnectionResolverInterface::class);
     $connections->shouldNotReceive('connection');
     $runner = new SchemaStepRunner($schema, $connections);
     foreach (['up', 'down'] as $direction) {
-        expect(fn () => $runner->{$direction}('disabled', 'poll', '2026_10_01_000201_create_polls'))
+        expect(ConformanceProofControl::observeException(fn () => $runner->{$direction}('disabled', 'poll', '2026_10_01_000201_create_polls'), $proofObservations, 'attempt-1'))
             ->toThrow(SchemaStateException::class, 'Register the package');
     }
+    ConformanceProofControl::verifyExceptions('tests/Arch/OwnershipNegativeControlsTest.php::refuses removed component migration calls before opening a connection', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('detects foreign DDL injected into the real Poll schema writer', function (): void {
+    $proofObservations = [];
     $catalogue = OwnersCatalogue::repository();
     $file = 'packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php';
     $source = (string) file_get_contents($catalogue->root.'/'.$file);
     $original = "\$schema->create('polls',";
     expect(substr_count($source, $original))->toBe(1);
     $legal = array_values(array_filter(OwnershipGuards::scan($catalogue), static fn ($hit) => $hit['file'] === $file));
-    expect($legal)->toBe([]);
+    expect(ConformanceProofControl::observeFindings($legal, $proofObservations, 'legal'))->toBe([]);
     $hits = OwnershipGuards::scan($catalogue, [$file => str_replace($original, "\$schema->create('messages',", $source)]);
     $mine = array_values(array_filter($hits, static fn ($hit) => $hit['file'] === $file && $hit['guard'] === 'table'));
-    expect($mine)->not->toBeEmpty()->and($mine[0]['detail'])->toContain('schema step changes table messages');
+    expect(ConformanceProofControl::observeFindings($mine, $proofObservations, 'injected'))->not->toBeEmpty()->and($mine[0]['detail'])->toContain('schema step changes table messages');
+    ConformanceProofControl::verifyFindings('tests/Arch/OwnershipNegativeControlsTest.php::detects foreign DDL injected into the real Poll schema writer', 'ownership-guards/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 test('rejects different space owners claiming the same physical table on one connection', function (): void {
+    $proofObservations = [];
     $component = new FixtureComponent;
     $spaces = array_map(static fn ($id) => new SchemaSpace($id, false, 'test', '', IdStrategy::Uuid7, 'same'), ['first', 'second']);
     $identity = ConnectionIdentity::of('test', ['driver' => 'sqlite', 'database' => ':memory:']);
-    expect(fn () => (new SchemaCompiler)->compile([$component], $spaces, ['test' => $identity]))
+    expect(ConformanceProofControl::observeException(fn () => (new SchemaCompiler)->compile([$component], $spaces, ['test' => $identity]), $proofObservations, 'attempt-1'))
         ->toThrow(InvalidSchemaException::class, 'same_fixture');
+    ConformanceProofControl::verifyExceptions('tests/Arch/OwnershipNegativeControlsTest.php::rejects different space owners claiming the same physical table on one connection', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 /** @return array<string, string> */
@@ -149,8 +159,9 @@ test('every negative control of the catalogue has its fixture', function (): voi
 });
 
 test('negative control: the owning PHP guard names the injected file', function (string $case, array $expected): void {
+    $proofObservations = [];
     $overlay = ownershipOverlay($case);
-    $hits = OwnershipGuards::scan(OwnersCatalogue::repository(), $overlay);
+    $hits = ConformanceProofControl::observeFindings(OwnershipGuards::scan(OwnersCatalogue::repository(), $overlay), $proofObservations, 'hits');
 
     foreach ($expected as [$guard, $file, $detail]) {
         $found = array_filter($hits, static fn (array $hit): bool => $hit['guard'] === $guard && $hit['file'] === $file && str_contains($hit['detail'], $detail));
@@ -159,6 +170,7 @@ test('negative control: the owning PHP guard names the injected file', function 
 
     // The overlay adds violations only: nothing of the real tree turns red with it.
     expect(array_values(array_diff(array_unique(array_column($hits, 'file')), array_keys($overlay))))->toBe([]);
+    ConformanceProofControl::verifyFindings('tests/Arch/OwnershipNegativeControlsTest.php::negative control: the owning PHP guard names the injected file', 'ownership-guards/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with([
     'N1 module ↔ module import' => ['N1', [['import', ownershipPath('poll', 'src/Internal/InjectedSiblingImport.php'), 'module poll imports sibling forum']]],
     'N2 core → module import' => ['N2', [['import', ownershipPath('core', 'src/Messages/Internal/InjectedModuleImport.php'), 'core imports module attachments']]],
@@ -189,6 +201,8 @@ test('negative control N8: the JS guard reports a sibling source import and a he
         ->and($output)->toContain($file.': relative import "'.$import.'" leaves poll (into forum)')
         ->and($output)->toContain(ownershipPath('core', 'js/core/injectedLeak.ts').': core imports module poll through "@axiomasoft/chatom/poll/vue"')
         ->and($output)->toContain(ownershipPath('core', 'js/core/injectedLeak.ts').': headless entry of core imports "vue"');
+    expect($output)->toContain('headless entry of core imports "react-dom/client"');
+    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::negative control N8: the JS guard reports a sibling source import and a headless leak', 'js-ownership-negative/v1', ['exit' => $exit, 'output' => $output, 'outcome' => $exit === 1 ? 'rejected' : 'accepted', 'diagnostic' => trim($output)]);
 });
 
 test('negative control N10: publication follows location', function (): void {
@@ -353,6 +367,8 @@ test('N13: the audited feature to core UPDATE passes the import, table and class
         ->and($mine)->toHaveCount(1)
         ->and($mine[0])->toMatch('~'.preg_quote($file, '~').':\d+ .* writes physical:chatom_messages owned by core, not by forum~')
         ->and($report['pending'])->toHaveCount(count(WriteOwnership::registries()['seams']));
+    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::N13: the audited feature to core UPDATE passes the import, table and classmap guards and is caught by the write gate', 'write-ownership/v1', ['older_guards' => $guards, 'findings' => $mine, 'pending' => $report['pending'], 'outcome' => $mine === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $mine)]);
+
 });
 
 test('N14: the read gate catches a foreign table read with no foreign model in sight, and an unlisted growth of the inventory', function (): void {
@@ -381,7 +397,9 @@ final class InjectedOwnerBoundary {
     public function read(NodeStateStore $store, NodeStateReadBatch $batch): array { return $store->readMany($batch); }
 }
 PHP;
-    expect(ReadBoundary::report($catalogue, [$path => $positive])['violations'])->toBe([]);
+    $legalFindings = ReadBoundary::report($catalogue, [$path => $positive])['violations'];
+    expect($legalFindings)->toBe([]);
+    $invalidFindings = [];
     foreach ([
         'mutation' => 'public function mutate(\Chatom\Documents\Contracts\NodeStateStore $store, \Chatom\Documents\Data\NodeStateWrite $write): void { $store->persist($write); }',
         'legacy alias' => 'public function legacy(): string { return \Chatom\Documents\Contracts\ExtensionHandler::class; }',
@@ -395,8 +413,11 @@ PHP;
     ] as $name => $body) {
         $source = "<?php\nnamespace Chatom\\Poll\\Internal;\nfinal class InjectedOwnerBoundary { {$body} }";
         $report = ReadBoundary::report($catalogue, [$path => $source]);
-        expect(array_filter($report['violations'], static fn (string $violation): bool => str_contains($violation, 'InjectedOwnerBoundary')))->not->toBe([], $name);
+        $invalidFindings[$name] = array_values(array_filter($report['violations'], static fn (string $violation): bool => str_contains($violation, 'InjectedOwnerBoundary')));
+        expect($invalidFindings[$name])->not->toBe([], $name);
     }
+    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass', 'read-ownership/v1', ['legal' => $legalFindings, 'invalid' => $invalidFindings, 'outcome' => ! in_array([], $invalidFindings, true) ? 'rejected' : 'accepted', 'diagnostic' => implode("\n", array_merge(...array_values($invalidFindings)))]);
+
 });
 
 test('N16: firstparty compilation refuses an external-looking legacy model descriptor by owner identity', function (string $id): void {
@@ -418,6 +439,8 @@ test('N17: package graph rejects foreign internals while immutable ports stay le
     $foreign = str_replace('Chatom\\Messages\\Data\\MessageSnapshot', 'Chatom\\Messages\\Internal\\MessageExtensionResolver', $legal);
     $violations = (new PackageGraph(OwnersCatalogue::repository(), [$path => $foreign]))->violations();
     expect(implode("\n", $violations))->toContain('PKG-GRAPH-2')->toContain('InjectedDependency.php')->toContain('foreign Internal');
+    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::N17: package graph rejects foreign internals while immutable ports stay legal', 'package-graph/v1', ['legal' => (new PackageGraph(OwnersCatalogue::repository(), [$path => $legal]))->violations(), 'foreign' => $violations, 'outcome' => $violations === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $violations)]);
+
 });
 
 test('rejects an unused forum predis dependency through the shared detector', function (): void {
@@ -425,12 +448,14 @@ test('rejects an unused forum predis dependency through the shared detector', fu
     $forum = json_decode((string) file_get_contents($root.'/packages/forum/composer.json'), true, flags: JSON_THROW_ON_ERROR);
     $forum['require']['predis/predis'] = '^2.0';
     $forum['repositories'][] = ['type' => 'path', 'url' => '../../packages/core'];
-    $problems = \Chatom\Tests\Arch\Support\FeatureDependencyOwnership::problems($root, [
+    $problems = FeatureDependencyOwnership::problems($root, [
         'forum' => ['manifest' => $forum],
     ]);
 
     expect($problems)->toContain('forum requires unused predis/predis')
         ->and($problems)->toContain('forum path-imports the monorepo');
+    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::rejects an unused forum predis dependency through the shared detector', 'dependency-ownership/v1', ['findings' => $problems, 'outcome' => $problems === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $problems)]);
+
 });
 
 test('rejects a core manifest that requires a module-only dependency', function (): void {
@@ -439,13 +464,14 @@ test('rejects a core manifest that requires a module-only dependency', function 
     $manifest['require']['ext-redis'] = '*';
     $manifest['require']['predis/predis'] = '^2.0';
     $manifest['require']['symfony/process'] = '^7.0';
-    $problems = \Chatom\Tests\Arch\Support\FeatureDependencyOwnership::problems($root, [
+    $problems = FeatureDependencyOwnership::problems($root, [
         'core' => ['manifest' => $manifest],
     ]);
 
     expect($problems)->toContain('core requires unused ext-redis')
         ->and($problems)->toContain('core requires unused predis/predis')
         ->and($problems)->toContain('core requires unused symfony/process');
+    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::rejects a core manifest that requires a module-only dependency', 'dependency-ownership/v1', ['findings' => $problems, 'outcome' => $problems === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $problems)]);
 });
 
 test('N18: readonly owner replay cannot write even its own table', function (): void {
@@ -455,4 +481,49 @@ test('N18: readonly owner replay cannot write even its own table', function (): 
     expect($changed)->not->toBe($source);
     $report = WriteOwnership::report(OwnersCatalogue::repository(), [$path => $changed]);
     expect(implode("\n", $report['violations']))->toContain('readonly projectAction cannot write owned state');
+});
+
+test('npm publication checks every live package export and CSS side effect', function (): void {
+    $process = new Process(['node', 'scripts/check-js-pack.mjs'], ownershipRoot());
+    $process->mustRun();
+    preg_match_all('/^([^\s]+): npm pack/m', $process->getOutput(), $matches);
+    $reported = $matches[1];
+    sort($reported);
+    $expected = [];
+    foreach (glob(ownershipRoot().'/packages/*/package.json') as $path) {
+        $manifest = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+        if (! ($manifest['private'] ?? false)) {
+            $expected[] = $manifest['name'];
+        }
+    }
+    sort($expected);
+    expect($reported)->toBe($expected)->not->toBe([]);
+    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::npm publication checks every live package export and CSS side effect', 'npm-pack-exports/v1', ['exit' => $process->getExitCode(), 'packages' => $reported, 'outcome' => 'accepted', 'diagnostic' => '']);
+});
+
+test('npm publication rejects an unprotected CSS export and accepts its valid twin', function (): void {
+    $root = sys_get_temp_dir().'/chatom-pack-control-'.bin2hex(random_bytes(6));
+    $files = new Filesystem;
+    $files->ensureDirectoryExists($root.'/packages/probe/dist');
+    $files->put($root.'/packages/probe/dist/index.js', 'export const value = true;');
+    $files->put($root.'/packages/probe/dist/style.css', '.proof { display: block; }');
+    $manifest = ['name' => '@proof/exports', 'version' => '1.0.0', 'files' => ['dist'], 'exports' => ['.' => './dist/index.js', './style.css' => './dist/style.css'], 'sideEffects' => false];
+
+    try {
+        $files->put($root.'/packages/probe/package.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+        $invalid = new Process(['node', ownershipRoot().'/scripts/check-js-pack.mjs'], $root);
+        $invalid->run();
+        preg_match('/Error: ([^\r\n]+)/', $invalid->getErrorOutput(), $match);
+        $diagnostic = $match[1] ?? '';
+        expect($invalid->getExitCode())->toBe(1)
+            ->and($diagnostic)->toBe('@proof/exports: exports not covered by sideEffects: dist/style.css');
+        $manifest['sideEffects'] = ['**/*.css'];
+        $files->put($root.'/packages/probe/package.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+        $valid = new Process(['node', ownershipRoot().'/scripts/check-js-pack.mjs'], $root);
+        $valid->mustRun();
+        ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::npm publication rejects an unprotected CSS export and accepts its valid twin', 'npm-pack-exports/v1', ['invalid_exit' => $invalid->getExitCode(), 'valid_exit' => $valid->getExitCode(), 'outcome' => 'rejected', 'diagnostic' => $diagnostic]);
+    } finally {
+        $files->deleteDirectory($root);
+    }
 });

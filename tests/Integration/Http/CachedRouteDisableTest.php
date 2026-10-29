@@ -12,6 +12,7 @@ use Chatom\Forum\Topics\Internal\Http\Controllers\ForumTopicController;
 use Chatom\Http\Internal\Bootstrap\HttpBootstrap;
 use Chatom\Http\Internal\Routing\HttpRouteCacheDoctor;
 use Chatom\Testkit\Internal\Actors\TestActor;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Chatom\Tests\Support\Http\HttpHost;
 use Illuminate\Filesystem\Filesystem;
@@ -33,9 +34,16 @@ afterEach(function (): void {
 it('denies a route-cached disabled feature before its controller executes', function (): void {
     $host = HttpHost::create('cached-disable-effective');
     $host->artisan('route:cache');
-    expect(HttpHost::dispatch($host, '/api/v1/chatom/forum/topics')['status'])->toBe(401)
-        ->and(HttpHost::dispatch($host, '/api/v1/chatom/forum/topics', '--disable=chatom.forum.api')['status'])->toBe(404)
-        ->and(HttpHost::dispatch($host, '/api/v1/chatom/channels', '--core-off')['status'])->toBe(404);
+    $enabled = HttpHost::dispatch($host, '/api/v1/chatom/forum/topics');
+    $forumOff = HttpHost::dispatch($host, '/api/v1/chatom/forum/topics', '--disable=chatom.forum.api');
+    $coreOff = HttpHost::dispatch($host, '/api/v1/chatom/channels', '--core-off');
+    expect($enabled['status'])->toBe(401)
+        ->and($forumOff['status'])->toBe(404)
+        ->and($coreOff['status'])->toBe(404);
+    ConformanceProofControl::verify('tests/Integration/Http/CachedRouteDisableTest.php::denies a route-cached disabled feature before its controller executes', 'cached-route-disable/v1', [
+        'enabled_status' => $enabled['status'], 'forum_disabled_status' => $forumOff['status'], 'core_disabled_status' => $coreOff['status'],
+        'outcome' => $forumOff['status'] === 404 && $coreOff['status'] === 404 ? 'rejected' : 'accepted', 'diagnostic' => 'disabled route group refused with 404',
+    ]);
 });
 
 it('refuses stale route fingerprints until route cache rebuild', function (): void {
@@ -46,6 +54,11 @@ it('refuses stale route fingerprints until route cache rebuild', function (): vo
     $doctor = HttpHost::dispatch($host, '/api/v1/chatom/forum/topics', '--prefix=api/v2/chatom', '--doctor');
     expect($doctor['findings'][0]['code'])->toBe('HTTP_ROUTE_CACHE_STALE')
         ->and($doctor['findings'][0]['remediation'])->toContain('route:cache', 'restart');
+    ConformanceProofControl::verify('tests/Integration/Http/CachedRouteDisableTest.php::refuses stale route fingerprints until route cache rebuild', 'cached-route-stale/v1', [
+        'stale_status' => $stale['status'], 'stale_diagnostic' => $stale['diagnostic'],
+        'doctor_codes' => array_column($doctor['findings'], 'code'), 'doctor_remediation' => $doctor['findings'][0]['remediation'],
+        'outcome' => $stale['status'] === 500 ? 'rejected' : 'accepted', 'diagnostic' => $doctor['findings'][0]['code'],
+    ]);
 });
 
 it('cannot observe changed raw config in a worker that retains Laravel config cache', function (): void {
@@ -59,6 +72,7 @@ it('cannot observe changed raw config in a worker that retains Laravel config ca
 });
 
 it('refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade', function (array $overrides, string $uri, bool $disabled): void {
+    $proofObservations = [];
     $this->withoutExceptionHandling();
     $router = app(Router::class);
     $router->middlewareGroup('api', []);
@@ -105,9 +119,10 @@ it('refuses pre-metadata compiled routes before controller effects and diagnoses
     $settings = $definitions->get(RouteSettings::class);
     app()->instance(RouteSettings::class, $settings);
 
-    expect(fn () => $router->dispatch(Request::create($uri)))
+    expect(ConformanceProofControl::observeException(fn () => $router->dispatch(Request::create($uri)), $proofObservations, 'pre-metadata-dispatch'))
         ->toThrow($disabled ? NotFoundHttpException::class : LogicException::class, $disabled ? null : 'HTTP_ROUTE_CACHE_STALE');
     expect($spy->hits)->toBe(0);
+    $hitsAfterRefusal = $spy->hits;
     $findings = HttpRouteCacheDoctor::findings($router, $definitions);
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->code)->toBe('HTTP_ROUTE_CACHE_STALE')
@@ -125,11 +140,12 @@ it('refuses pre-metadata compiled routes before controller effects and diagnoses
         $route->prepareForSerialization();
     }
     $router->setCompiledRoutes(eval('return '.var_export($router->getRoutes()->compile(), true).';'));
-    expect(HttpRouteCacheDoctor::findings($router, $definitions))->toBe([]);
+    $rebuiltFindings = HttpRouteCacheDoctor::findings($router, $definitions);
+    expect($rebuiltFindings)->toBe([]);
     $before = $spy->hits;
 
     if ($disabled) {
-        expect(fn () => $router->dispatch(Request::create($uri)))->toThrow(NotFoundHttpException::class);
+        expect(ConformanceProofControl::observeException(fn () => $router->dispatch(Request::create($uri)), $proofObservations, 'rebuilt-disabled-dispatch'))->toThrow(NotFoundHttpException::class);
         expect($spy->hits)->toBe($before);
     }
     foreach (['/host/protected-health', ...($settings->enabled && $settings->coreEnabled ? ['/'.$settings->prefix.'/channels'] : []),
@@ -139,6 +155,14 @@ it('refuses pre-metadata compiled routes before controller effects and diagnoses
         $before++;
     }
     expect($spy->hits)->toBe($before);
+    ConformanceProofControl::verify('tests/Integration/Http/CachedRouteDisableTest.php::refuses pre-metadata compiled routes before controller effects and diagnoses the upgrade', 'cached-route-pre-metadata/v1', [
+        ...$proofObservations,
+        'hits_after_refusal' => $hitsAfterRefusal,
+        'findings' => array_map(static fn ($finding): array => ['code' => $finding->code, 'remediation' => $finding->remediation], $findings),
+        'rebuilt_findings' => $rebuiltFindings, 'hits_after_enabled_dispatches' => $spy->hits,
+        'outcome' => $proofObservations['pre-metadata-dispatch'] !== null && $findings !== [] ? 'rejected' : 'accepted',
+        'diagnostic' => implode("\n", array_column($findings === [] ? [] : array_map(static fn ($finding): array => ['code' => $finding->code], $findings), 'code')),
+    ], $this->dataName() === '' ? null : $this->dataName());
 })->with([
     'feature disabled' => [['chatom.route.disabled_groups' => ['chatom.forum.api']], '/api/v1/chatom/forum/topics', true],
     'core disabled with explicit headless profile' => [['chatom.route.core_enabled' => false, 'chatom-forum.http.profile' => 'headless'], '/api/v1/chatom/channels', true],

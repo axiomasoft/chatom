@@ -31,6 +31,7 @@ use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\TenantKey;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Outbox\AgentFixture as F;
 use Chatom\Tests\Support\Outbox\AgentFixturePlugin;
 use Chatom\Tests\Support\Outbox\LegacyAgentHandler;
@@ -50,6 +51,11 @@ it('records selected invocation before commit and recovers a lost wake with the 
     $row = F::rows()->sole();
     $invocation = InvocationPayload::decode(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR));
     $legacy = new AgentTrigger($invocation->space, $invocation->channel, $sent->message, $invocation->agent)->withInvocation('matrix');
+    $staged = ['invocation_key_matches_legacy' => $invocation->invocationKey === $legacy->invocationKey(), 'handler_version' => $invocation->handlerVersion,
+        'content_matches_sent' => $invocation->message->content->toArray() == $sent->message->content->toArray(),
+        'destination_matches_legacy_key' => $row->destination_key === 'matrixbot:'.$legacy->invocationKey(), 'status' => $row->status,
+        'leaked_internal_fields' => array_values(array_filter(['contributions', 'extra_data', 'credentials'], static fn (string $needle): bool => str_contains($row->payload, $needle))),
+        'invocations' => F::$invocations];
     expect($invocation->invocationKey)->toBe($legacy->invocationKey())
         ->and($invocation->handlerVersion)->toBe(1)->and($invocation->message->content->toArray())->toBeSameJson($sent->message->content->toArray())
         ->and($row->destination_key)->toBe('matrixbot:'.$legacy->invocationKey())->and($row->status)->toBe('pending')
@@ -59,11 +65,15 @@ it('records selected invocation before commit and recovers a lost wake with the 
         $reply->send('answer', MessageDocument::fromPlainText('recovered'));
     };
     app(DeliveryRelay::class)->processSpace(F::space(), 1);
+    $recovered = ['invocations' => count(F::$invocations), 'status' => F::rows()->value('status'), 'messages' => Message::query()->count()];
     expect(F::$invocations)->toHaveCount(1)->and(F::rows()->value('status'))->toBe('succeeded')
         ->and(Message::query()->count())->toBe(2);
+    ConformanceProofControl::verify('tests/Integration/Outbox/DurableAgentInvocationTest.php::records selected invocation before commit and recovers a lost wake with the existing identity', 'outbox-agent-invocation/v1', ['staged' => $staged, 'recovered' => $recovered,
+        'outcome' => $recovered['status'] === 'succeeded' ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rolls back the message event and invocation when local agent staging fails', function (): void {
+    $proofObservations = [];
     $fail = true;
     DB::listen(static function (QueryExecuted $query) use (&$fail): void {
         if ($fail && str_contains($query->sql, 'outbox_deliveries') && str_starts_with(strtolower($query->sql), 'insert')) {
@@ -72,9 +82,10 @@ it('rolls back the message event and invocation when local agent staging fails',
             throw new RuntimeException('agent staging fault');
         }
     });
-    expect(fn () => F::send())->toThrow(RuntimeException::class, 'agent staging fault');
+    expect(ConformanceProofControl::observeException(fn () => F::send(), $proofObservations, 'attempt-1'))->toThrow(RuntimeException::class, 'agent staging fault');
     expect(Message::query()->count())->toBe(0)->and(F::rows()->count())->toBe(0)
         ->and(F::journal('outbox')->count())->toBe(0)->and(F::$invocations)->toBe([]);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/DurableAgentInvocationTest.php::rolls back the message event and invocation when local agent staging fails', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rechecks membership visibility and handler identity before invoking a host', function (string $revocation, string $reason): void {

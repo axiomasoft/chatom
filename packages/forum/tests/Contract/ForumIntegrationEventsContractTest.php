@@ -94,6 +94,14 @@ final class ForumIntegrationEventsContractTest extends ForumEventTestCase
             $this->perform($name);
         }
         expect($this->facts($name))->toBe($facts);
+
+        if (function_exists('chatomConformanceProof')) {
+            \chatomConformanceProof('packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields', 'forum-event-schema/v1', [
+                'type' => $event['type'], 'dataschema' => $event['dataschema'], 'specversion' => $event['specversion'], 'space' => $event['chatomspace'],
+                'data_fields' => array_keys($event['data']), 'replay_fact_count' => count($this->facts($name)) - $before,
+                'outcome' => count($this->facts($name)) === $before + 1 ? 'accepted' : 'rejected', 'diagnostic' => '',
+            ], $this->dataName());
+        }
     }
 
     public function test_reopening_a_resolved_flag_is_a_new_fact_but_refreshing_an_open_flag_is_not(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attachments\Internal\Plugin\AttachmentFileSource;
+use Chatom\Audit\Internal\AuditSettings;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
@@ -22,6 +23,7 @@ use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Files\AcmeFileSource;
 use Chatom\Tests\Fixtures\Files\AcmeFilesPlugin;
 use Chatom\Tests\Fixtures\Files\WithoutAttachmentsPlugin;
@@ -59,6 +61,8 @@ function compileMessageFilesRequired(CompiledPluginGraph $plugins, array $provid
     $current = app(RuntimeDefinitions::class);
     $settings = $current->settings;
     $settings[SpaceProviders::class] = new SpaceProviders($default, $providers);
+    // This minimal graph exercises file capabilities and declares no audit destination.
+    $settings[AuditSettings::class] = new AuditSettings(enabled: false);
 
     return ConfigurationCompiler::build(
         sections: new CompiledSections($settings, $current->schema, []),
@@ -88,6 +92,11 @@ it('compiles enabled attachments with the independent acme provider instead of t
     expect($compiled->plugins->order)->toBe(['acme.files'])
         ->and($compiled->plugins->messageFiles)->toBe(AcmeFileSource::class)
         ->and($compiled->capabilities->forSpace('files')->state('attachments'))->toBe(CapabilityState::Enabled);
+    ConformanceProofControl::verify('tests/Integration/Composition/MessageFilesRequiredTest.php::compiles enabled attachments with the independent acme provider instead of the attachments module', 'message-files-provider/v1', [
+        'order' => $compiled->plugins->order, 'message_files' => $compiled->plugins->messageFiles,
+        'attachments_state' => $compiled->capabilities->forSpace('files')->state('attachments')->value,
+        'outcome' => $compiled->plugins->messageFiles === AcmeFileSource::class ? 'accepted' : 'rejected', 'diagnostic' => '',
+    ]);
 });
 
 it('rejects an enabled non-default space without a provider or a capability declaration', function (): void {

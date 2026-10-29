@@ -27,6 +27,7 @@ use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
 use Chatom\Spaces\Space;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Audit\AuditSinkPlugin;
 use Chatom\Tests\Fixtures\Audit\FaultAuditSink;
 use Illuminate\Database\Query\Builder;
@@ -74,6 +75,13 @@ final class ForumFlagAuditIntentTest extends ForumEventTestCase
         $payload = json_decode($first->payload, true, flags: JSON_THROW_ON_ERROR);
         $event = $this->facts('flag.created')[0];
         $target = $payload['record']['target'];
+        $targetKeys = array_keys($target);
+        sort($targetKeys);
+        $fresh = ['target_keys' => $targetKeys, 'reopened' => $target['reopened'], 'status' => $target['status'],
+            'actor_is_member' => $payload['record']['actor_id'] === (string) $this->member->getChatomId(), 'event_id_matches' => $payload['event_id'] === $event['id'],
+            'tenant' => $payload['tenant'], 'originating_space' => $first->originating_space,
+            'source_id_is_derived' => $first->source_id === AuditId::derive(null, SpaceId::from('forum'), $event['id'], 'chatom.forum.flag-audit')->value,
+            'leaked_private_text' => array_values(array_filter(['secret reason', 'private body', 'moderator_list'], static fn (string $needle): bool => str_contains($first->payload, $needle)))];
         expect(array_keys($target))->toEqualCanonicalizing(['flag_id', 'topic_id', 'message_id', 'status', 'reopened'])
             ->and($target['reopened'])->toBeFalse()->and($target['status'])->toBe('open')
             ->and($payload['record']['actor_id'])->toBe((string) $this->member->getChatomId())
@@ -83,22 +91,32 @@ final class ForumFlagAuditIntentTest extends ForumEventTestCase
             ->and($first->payload)->not->toContain('secret reason', 'private body', 'moderator_list');
         $this->perform('flag.created');
         $this->replay('flag.created');
+        $counts = ['after_fresh_and_replay' => $this->auditRows()->count()];
         expect($this->auditRows()->count())->toBe(1);
         $this->perform('flag.resolved');
+        $counts['after_resolved'] = $this->auditRows()->count();
         expect($this->auditRows()->count())->toBe(2);
         $resolved = json_decode($this->auditRows()->orderByDesc('id')->value('payload'), true, flags: JSON_THROW_ON_ERROR);
+        $resolution = ['actor_is_owner' => $resolved['record']['actor_id'] === (string) $this->owner->getChatomId(), 'status' => $resolved['record']['target']['status']];
         expect($resolved['record']['actor_id'])->toBe((string) $this->owner->getChatomId())
             ->and($resolved['record']['target']['status'])->toBe('resolved');
         $this->perform('flag.created');
+        $counts['after_reopen'] = $this->auditRows()->count();
         expect($this->auditRows()->count())->toBe(3);
         $reopened = json_decode($this->auditRows()->orderByDesc('id')->value('payload'), true, flags: JSON_THROW_ON_ERROR);
+        $reopen = ['reopened' => $reopened['record']['target']['reopened']];
         expect($reopened['record']['target']['reopened'])->toBeTrue();
         $this->perform('flag.created');
+        $counts['after_noop_perform'] = $this->auditRows()->count();
+        $counts['created_facts'] = count($this->facts('flag.created'));
         expect($this->auditRows()->count())->toBe(3)->and($this->facts('flag.created'))->toHaveCount(2);
         $row = $this->rows()->where('event_id', $event['id'])->sole();
         app(OutboxWriter::class)->stage(app(SpaceDefinitions::class)->get(SpaceId::from('forum')), $row->event,
             $row->event_id, json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR), $row->topic);
+        $counts['after_restage'] = $this->auditRows()->count();
         expect($this->auditRows()->count())->toBe(3);
+        ConformanceProofControl::verify('tests/Integration/Outbox/ForumFlagAuditIntentTest.php::test_fresh_refresh_reopen_resolution_and_noops_have_exact_sanitized_audit_identities', 'outbox-forum-flag-audit/v1', ['fresh' => $fresh, 'resolution' => $resolution, 'reopen' => $reopen, 'counts' => $counts,
+            'outcome' => $counts['after_restage'] === 3 ? 'accepted' : 'rejected', 'diagnostic' => ''], $this->dataName() === '' ? null : $this->dataName());
     }
 
     public function test_flag_mutation_event_and_audit_roll_back_together(): void

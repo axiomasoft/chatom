@@ -11,6 +11,7 @@ use Chatom\Plugins\Internal\Compilation\ContributionChecks;
 use Chatom\Plugins\Internal\Compilation\HttpCompiler;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Http\HttpContributionFixture as Fixture;
 use Chatom\Tests\Support\Http\HttpFixtureController;
 use Chatom\Tests\Support\Http\OtherHttpFixture;
@@ -51,6 +52,7 @@ it('rejects typed paths when the manifest has no resource root', function (): vo
 });
 
 it('rejects unsafe typed files', function (string $kind): void {
+    $proofObservations = [];
     $root = Fixture::directory();
     $file = Fixture::file('');
     $path = match ($kind) {
@@ -64,15 +66,27 @@ it('rejects unsafe typed files', function (string $kind): void {
     if ($kind === 'symlink') {
         symlink(dirname(__DIR__, 3).'/packages/core/routes/api.php', $path);
     }
-    expect(fn () => Fixture::compile(new RouteContribution('acme.http.api', $path)))
+    expect(ConformanceProofControl::observeException(fn () => Fixture::compile(new RouteContribution('acme.http.api', $path)), $proofObservations, 'attempt-1'))
         ->toThrow(InvalidPluginGraphException::class, 'HTTP_INVALID_PATH');
+    $exception = $proofObservations['attempt-1'];
+    $line = explode("\n", $exception['message'])[1] ?? $exception['message'];
+    preg_match('/\\bHTTP_[A-Z_]+\\b/', $line, $code);
+    $separator = strpos($line, $path.': ');
+    $reason = $separator === false ? $line : substr($line, $separator + strlen($path.': '));
+    ConformanceProofControl::verify('tests/Integration/Composition/HttpContributionNegativeTest.php::rejects unsafe typed files', 'http-path-observations/v1', [
+        'exception_class' => $exception['class'], 'code' => $code[0] ?? null,
+        'rejected_path_matches' => $separator !== false, 'reason' => $reason,
+        'outcome' => $exception === null ? 'accepted' : 'rejected', 'diagnostic' => ($code[0] ?? '')."\n".$reason,
+    ], $this->dataName());
 })->with(['missing', 'relative', 'traversal', 'outside', 'symlink']);
 
 it('rejects route collisions including overlapping methods and host domains', function (string $code): void {
+    $proofObservations = [];
     $original = app(Router::class)->getRoutes();
     $before = $original->count();
-    expect(fn () => Fixture::load($code))->toThrow(LogicException::class, 'HTTP_ROUTE_COLLISION');
+    expect(ConformanceProofControl::observeException(fn () => Fixture::load($code), $proofObservations, 'attempt-1'))->toThrow(LogicException::class, 'HTTP_ROUTE_COLLISION');
     expect(app(Router::class)->getRoutes())->toBe($original)->and($original->count())->toBe($before);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Composition/HttpContributionNegativeTest.php::rejects route collisions including overlapping methods and host domains', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with([
     'core shadow' => 'Illuminate\\Support\\Facades\\Route::post("channels/{channel}/messages", [\\'.HttpFixtureController::class.'::class, "index"]);',
     'final chained name' => 'Illuminate\\Support\\Facades\\Route::get("fixture-one", [\\'.HttpFixtureController::class.'::class, "index"])->name("fixture.same"); Illuminate\\Support\\Facades\\Route::post("fixture-two", [\\'.HttpFixtureController::class.'::class, "index"])->name("fixture.same");',
@@ -82,10 +96,12 @@ it('rejects route collisions including overlapping methods and host domains', fu
 ]);
 
 it('rejects closure route actions and restores collection after a thrown declaration', function (string $code, string $diagnostic): void {
+    $proofObservations = [];
     $original = app(Router::class)->getRoutes();
     $before = $original->count();
-    expect(fn () => Fixture::load($code))->toThrow(LogicException::class, $diagnostic);
+    expect(ConformanceProofControl::observeException(fn () => Fixture::load($code), $proofObservations, 'attempt-1'))->toThrow(LogicException::class, $diagnostic);
     expect(app(Router::class)->getRoutes())->toBe($original)->and($original->count())->toBe($before);
+    ConformanceProofControl::verifyExceptions('tests/Integration/Composition/HttpContributionNegativeTest.php::rejects closure route actions and restores collection after a thrown declaration', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 })->with([
     ['Illuminate\\Support\\Facades\\Route::get("fixture-closure", fn () => "unsafe");', 'HTTP_CLOSURE_ACTION'],
     ['Illuminate\\Support\\Facades\\Route::get("fixture-partial", [\\'.HttpFixtureController::class.'::class, "index"]); throw new LogicException("fixture failure");', 'fixture failure'],
@@ -104,8 +120,10 @@ it('rejects priority that puts actor lookup before the host tenant initializer',
 });
 
 it('rejects Laravel controller attribute exclusions of a resolved mandatory alias', function (): void {
-    expect(fn () => Fixture::load('Illuminate\\Support\\Facades\\Route::get("fixture-controller-exclusion", [\\Chatom\\Tests\\Support\\Http\\ExcludedContextController::class, "index"]);'))
+    $proofObservations = [];
+    expect(ConformanceProofControl::observeException(fn () => Fixture::load('Illuminate\\Support\\Facades\\Route::get("fixture-controller-exclusion", [\\Chatom\\Tests\\Support\\Http\\ExcludedContextController::class, "index"]);'), $proofObservations, 'attempt-1'))
         ->toThrow(LogicException::class, 'HTTP_CONTEXT_MIDDLEWARE');
+    ConformanceProofControl::verifyExceptions('tests/Integration/Composition/HttpContributionNegativeTest.php::rejects Laravel controller attribute exclusions of a resolved mandatory alias', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('rejects global middleware mutation inside a contribution file', function (): void {

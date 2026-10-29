@@ -347,7 +347,12 @@
             "internal_rename": {
                 "Chatom\\Telemetry\\Internal\\Enums\\MetricErrorCode": "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryError"
             }
-        }
+        },
+        "P6.2-D4": [
+            "Chatom\\Messages\\Internal\\Reads\\MessageVisibility",
+            "Chatom\\Messages\\Internal\\Reads\\ViewerProjection",
+            "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostReadAdapters"
+        ]
     },
     "types": [
         {
@@ -14432,6 +14437,36 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "P5"
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Reads\\MessageVisibility",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\MessageVisibility",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/MessageVisibility.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P6"
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Reads\\ViewerProjection",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\ViewerProjection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/ViewerProjection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P6"
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostReadAdapters",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostReadAdapters",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostReadAdapters.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P6"
         }
     ]
 }

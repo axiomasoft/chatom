@@ -12,6 +12,7 @@ use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Messages\Internal\Compatibility\LegacyHostPurgeAdapter;
+use Chatom\Messages\Internal\Compatibility\LegacyHostReadAdapters;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Contracts\OutboxConsumer;
@@ -93,7 +94,7 @@ final readonly class PluginContributions
                 $snapshots ??= array_map(static fn (Message $message) => SnapshotMapper::message($message->getAttributes()), $messages);
                 $hydrated = $contributor->hydrate($space->spaceId(), $snapshots);
             } elseif ($contributor instanceof MessageContributor) {
-                $hydrated = $contributor->hydrate($space, $messages);
+                $hydrated = LegacyHostReadAdapters::hydrate($contributor, $space, $messages);
             }
             foreach ($hydrated as $id => $owned) {
                 if (! isset($ids[$id])) {
