@@ -101,6 +101,20 @@ function conformanceProofExecute(string $root, string $proof, string $directory,
         $environment['PHP_IMAGE_RUN'] = 'PHP84';
     }
     $junitPath = $directory.'/'.($database === 'sqlite' ? 'junit.xml' : $database.'-junit.xml');
+    $discoveryCommand = [...$command, '--list-tests-xml='.$directory.'/inventory.xml'];
+    $discovery = proc_open($discoveryCommand, [0 => ['pipe', 'r'], 1 => ['file', $root.'/'.$directory.'/discovery.log', 'w'], 2 => ['file', $root.'/'.$directory.'/discovery.stderr.log', 'w']], $discoveryPipes, $root, $environment);
+
+    if (! is_resource($discovery)) {
+        throw new RuntimeException('Could not start native test discovery.');
+    }
+    fclose($discoveryPipes[0]);
+    $discoveryExit = proc_close($discovery);
+
+    if ($discoveryExit !== 0 || ! is_file($root.'/'.$directory.'/inventory.xml')) {
+        return [null, ['proof_ref' => $proof, 'reason' => 'NATIVE_DISCOVERY_FAILED', 'exit_code' => $discoveryExit,
+            'command' => implode(' ', array_map('escapeshellarg', $discoveryCommand)), 'runner_output' => conformanceProofArtifact($root, $directory.'/discovery.log'), 'runner_stderr' => conformanceProofArtifact($root, $directory.'/discovery.stderr.log')]];
+    }
+    $inventory = conformanceProofArtifact($root, $directory.'/inventory.xml');
     $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['file', $root.'/'.$directory.'/runner.log', 'w'],
         2 => ['file', $root.'/'.$directory.'/runner.stderr.log', 'w']], $pipes, $root, $environment);
 
@@ -122,7 +136,7 @@ function conformanceProofExecute(string $root, string $proof, string $directory,
         return [null, [...$failure, 'reason' => 'RUNNER_PROOF_ABSENT']];
     }
     $junit = conformanceProofArtifact($root, $junitPath);
-    $cases = conformanceJUnitCases($root, [$junit]);
+    $cases = conformanceJUnitCases($root, [$junit], [], [$inventory]);
     $output = conformanceProofArtifact($root, $directory.'/detector.json');
     $report = conformanceReadJson($root.'/'.$output['path']);
     $actual = $report['cases'][0] ?? [];
@@ -144,7 +158,7 @@ function conformanceProofExecute(string $root, string $proof, string $directory,
         'skips' => [], 'environment' => $report['environment'], 'proof_ref' => $proof,
         'test_sha256' => hash_file('sha256', $root.'/'.conformanceRef($proof)[0]),
         'fixture' => ['path' => CONFORMANCE_PROOF_CONTROLS, 'sha256' => hash_file('sha256', $root.'/'.CONFORMANCE_PROOF_CONTROLS)],
-        'detector_version' => $actual['detector_version'] ?? null, 'reports' => [$junit], 'output' => $output,
+        'detector_version' => $actual['detector_version'] ?? null, 'reports' => [$junit], 'test_inventory' => $inventory, 'output' => $output,
         'observations' => [['contains' => $proof, 'passed' => str_contains((string) conformanceArtifact($root, $output), $proof)]],
         'diagnostic' => $actual['diagnostic'] ?? null,
         'invalid_rejected' => ($actual['kind'] ?? null) === 'negative' && ($actual['outcome'] ?? null) === 'rejected'];

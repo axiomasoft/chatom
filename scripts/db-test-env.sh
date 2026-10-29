@@ -167,7 +167,7 @@ _db_php() {
         -u "$(id -u):$(id -g)" -e APP_ENV=testing -e COMPOSER_HOME=/tmp/composer \
         -e DB_CONNECTION -e DB_HOST -e DB_PORT -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
         -e CI -e CHATOM_GOLDEN_UPDATE -e CHATOM_RELOCATION_CAPTURE -e CHATOM_TEST_DB_PER_PROCESS \
-        -e AUTH_MODEL -e CHATOM_PROOF_REPORT -e CHATOM_PROOF_OBSERVATIONS \
+        -e AUTH_MODEL -e CHATOM_PROOF_REPORT -e CHATOM_PROOF_OBSERVATIONS -e BENCH_EXPLAIN_CATALOG \
         --entrypoint bash "$image" -c 'php "$1" || exit; shift; exec "$@"' \
         bash "/app/$DB_PREFLIGHT_REL" "$@") || return
     DB_OWN_IDS+=("$own")

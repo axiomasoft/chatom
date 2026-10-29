@@ -6,7 +6,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ARTIFACTS="${ROOT}/var/npm-pack"
-RECEIPTS="${ROOT}/tests/Consumers/TypeScript/receipts"
+RECEIPTS="${CONSUMER_TS_RECEIPTS_ROOT:-${ROOT}/tests/Consumers/TypeScript/receipts}"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 SCENARIO="${ROOT}/examples/typescript-chat/scenarios.mjs"
 SUBPATH_FIXTURES="${ROOT}/tests/Consumers/TypeScript/fixtures/packed"

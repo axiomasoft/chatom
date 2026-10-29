@@ -1,0 +1,132 @@
+{
+    "schema": "chatom-historical-phase-acceptances/v1",
+    "scope": "Immutable already accepted P1-P5 code-review history only; no approval of the current source or P6.4.",
+    "phases": {
+        "P1.5": {
+            "reviewed_sha": "59c0b352f5e5b434a40b3a443d86fac76c339093",
+            "accepted_sha": "51b0a91285aab22975d8172abee5bedced09533f",
+            "record_sha256": "c3d1f537cbc11e15f811bce9801f994d5c4081eaca9c2779f607419d5a4d8435",
+            "raw_verdict": "changes_requested",
+            "reviewer": {
+                "provider": "claude-code",
+                "model": "claude-sonnet-5-5",
+                "effort": "high",
+                "session": "4da3326a-6ece-4810-9846-8335fdbd6f6d"
+            },
+            "round": 1,
+            "correction_cycles": 2,
+            "assets": {
+                "raw_model_review": "7434fdb418ddb9449eddc056ef78368ffe5a170a0a383d386b86f3d8675bffca",
+                "dispositions": "33bbb43017a09188475099bb1df6dac6a99829c579c35b2557a1d4c6e3e3f0af",
+                "recorded_check_1": "d9cd4863fcc59401a1c4bae6bf26469be5b18e5a57494695c04b0dfc63346449",
+                "recorded_check_2": "102424d09eccc5e07baa038fb6261ac8b7bf53cd84a8db08e894e59017c82d3b",
+                "owner_authorization": "4a0e5238d66a977aff697447b4b2db9f61007d35eeecb9a0f6761454f381bc96",
+                "native_acceptance": "d6fe58a726e33484741010e6b643c38f8fd47f97bf6d56a78703071b260c2c71"
+            },
+            "findings_sha256": "9c8d2cd91bcffad886881f387d1a33df8360e39d4ef25639cd81988344dcace4"
+        },
+        "P2.6": {
+            "reviewed_sha": "a3a60440c6dcd88ad98b31cfb0c42ef738608180",
+            "accepted_sha": "04153813133d1892b09137cc0c47978fae429079",
+            "record_sha256": "c3280d47399fd5da5667b5b1a26fbdfe0503d584591fca5fd1834e801fad0671",
+            "raw_verdict": "changes_requested",
+            "reviewer": {
+                "provider": "claude-code",
+                "model": "claude-sonnet-5-5",
+                "effort": "high",
+                "session": "e86b761d-87c9-4053-a2b7-c0613788878e"
+            },
+            "round": 1,
+            "correction_cycles": 1,
+            "assets": {
+                "raw_model_review": "99de6ec8886816c63116c59d03320bfe2c43be334a89b72d0f27d4c20e1a41d2",
+                "dispositions": "3a1e261bc7950792f875d596d613e7966f1231937295673b55101f22ff3dde83",
+                "recorded_check_3": "0f27827e98bcdd9e202006ac73d006203ff142e1797da73d1df7959dc54ab38a",
+                "recorded_check_5": "03f204bc1785dd624508314ab97cc8476590be2c3724d419b3cdc8dcf27b71c2",
+                "recorded_check_6": "bde101801e59d83c19cf7778a90a086f68c2541cbcf2366aa83f0456722f7619",
+                "recorded_check_7": "c60668d7151df1dae03bf2b443803af14611881e233505f01349e5e7f82e18ee",
+                "recorded_check_8": "64fe50dcc104a3369785ae7c9bd7a6f6d52c4ca24247d7dc9422410b7738a855",
+                "recorded_check_9": "7eac024e0d4ff0810a7f0032069b2ee818eed1dc267f292dff8b6fa6ad9c1cf3",
+                "recorded_check_10": "bbb2b8a8166cea56c3017fe1d82b3868aecc999d0d9435ad3b126856964ed921"
+            },
+            "findings_sha256": "33b95574c375919b79e7971fb35a598763f4b80608eb5a37b8cde18aa7bb3262"
+        },
+        "P3.10": {
+            "reviewed_sha": "2bbc6bac0c8afbe6e35364b49c970362a9dbcb6a",
+            "accepted_sha": "ad14cc1ad9ca037c4099361c1f2f750d2f8a6a68",
+            "record_sha256": "27c7851b7417c971c5675a3882e5f380ee2414ff2a9cd8f2d2840e3a509e38fb",
+            "raw_verdict": "changes_requested",
+            "reviewer": {
+                "provider": "claude-code",
+                "model": "claude-sonnet-5-5",
+                "effort": "high",
+                "session": "3f321c29-737e-4f6e-b181-396332cada1f"
+            },
+            "round": 1,
+            "correction_cycles": 1,
+            "assets": {
+                "raw_model_review": "fa03d9165df0f0a106ed0b8020fe1a9e3e769f13d73e3b81a8a9135dda45c033",
+                "recorded_check_0": "2f9d7a9cca7a70a5b14256598065fe3346360a728e8039b1d75e508f7a9bc790",
+                "recorded_check_5": "bb6f8e5fbb1b97ecdd63af6863b6f4af213906baf402d4be6ad2afca232e4034",
+                "recorded_check_6": "8b65978320846530d6da0aab7c62d296ca73671276c1daabc5cac33b45d423af",
+                "recorded_check_7": "ab31a960b0ce077ddbd5ea4772eb317d4800fb942cebc069c62ce17d9a25f396"
+            },
+            "findings_sha256": "5143d14d0f5d9221b3fb6022f41ef6a63b9acf227c84f448899d1a640b96d41d"
+        },
+        "P4.5": {
+            "reviewed_sha": "9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55",
+            "accepted_sha": "0b7720439a9e3af302210fc67b9b776657978b4a",
+            "record_sha256": "6ab8ef976967deb7c1611fdf666e683517234f14573ce0c0fe2df909b62bb3ea",
+            "raw_verdict": "changes_requested",
+            "reviewer": {
+                "provider": "claude-code",
+                "model": "claude-sonnet-5-5",
+                "effort": "high",
+                "session": "55d99b5b-954d-455e-94c6-848ba65c18e0"
+            },
+            "round": 1,
+            "correction_cycles": 1,
+            "assets": {
+                "raw_model_review": "0a13b01f8031410c016aadfe93efc7d783d5d9815dc5940d91db3de9cfb1b337",
+                "dispositions": "1147fda491c65f7285574cf0cfb8154e42e63192ae73de352c26674ced38fafe",
+                "recorded_check_2": "d47d62d1238330583bebcb4f40e5e517e35fcbf0e36411aacdc8097078a2931b",
+                "recorded_check_3": "8f90e69a840f753c66aed52b05ee04f3ccb3fd60be1e5136c5dddb35fd65ba0c",
+                "recorded_check_4": "89bf9297682c1ef84e7821fcad3c8b01c0d5c1a958554eeaa9ecda8ef0b1437d",
+                "recorded_check_5": "1444d70154713fadd5683a26ebbb29b34375ce63033583092fe4cd9e598d364a"
+            },
+            "findings_sha256": "3e81f757a77bb276d4f91f22f5c33d6727e1b365ddad57e574a5872c6b75e88b"
+        },
+        "P5.5": {
+            "reviewed_sha": "2d71f1d30cfe2275c448b34b322768f6286e635a",
+            "accepted_sha": "8cf36ee6a6c73829e7d85437eef441e98469e3a5",
+            "record_sha256": "84f059eab4c50e8a347c40cf1165a3a16935d35ffbaa3b7550dd9863d4deb775",
+            "raw_verdict": "changes_requested",
+            "reviewer": {
+                "provider": "claude-code",
+                "model": "claude-sonnet-5-5",
+                "effort": "high",
+                "session": "49746991-6e43-45f3-9cd8-431cf78e0a07"
+            },
+            "round": 1,
+            "correction_cycles": 1,
+            "assets": {
+                "raw_model_review": "4c90d375b82315fc84978ca33870fd42f14ae247cde98d30b2c28aee23e46913",
+                "dispositions": "7f33fc985649bdc9b4e33e46adaf15105a12854d97cb574b9f6770b6a99357af",
+                "recorded_check_1": "796c43775fe4f3fc65600df9c3a647077b19b0529b54cd95996537a0b94c9c79",
+                "recorded_check_2": "c715b230bf17abe86ca105ba06135ba16e7c5ef57b6e2176ae98f6c98b542a66",
+                "acceptance_check_packed-V2-repair": "7f5c59be8ed95e00b0b2f74361c0a518ff5674d2bac81770c41963a261d92b32",
+                "acceptance_check_packed-V3": "08cf6c6faa22b5819b063e8e15b4c99aad8d01fc884037d8fb16e567974ab486",
+                "acceptance_check_packed-V4": "0c9db4aeb86915fe587465b5e46d4f67e399ebe63bc754fce306c945b137b23d",
+                "acceptance_check_packed-V5": "5f0e0d1d23ad18e44cd4b274114552a57f72d2279ae5f65d52c3f43d013b3bd9",
+                "acceptance_check_packed-V6": "7d031fbcbc96fbc73496780524dc9bf92522aed5f56b56aacdaff9f3cc306000",
+                "acceptance_check_phase-V3": "62ab3b0df12db85453076311a0cb5a86a1ed9542234f0b1f840f04516234d8d7",
+                "acceptance_check_phase-V4": "b71c0c41b40d78de2917e7123c22914187fb3ab9623e99a37e0713f00303a8c2",
+                "acceptance_check_outbox-mysql-subnet": "ae08e79886f6e319464d3acc3d4c9a37be1d16e2c45d0bef85e77392a741c2be",
+                "acceptance_check_operator-mysql-repair": "c585fffb2ed2445d2a4ce817a10f1e48fd99cace66361a613f75bb53d7e73d35",
+                "acceptance_check_operator-pgsql-repair": "4ec47f907dc3410bdd27109c45102cefa113210479f3ae9a6ce078450dcddb6c",
+                "accepted_source_binding": "a9cabbed3dd5064706092e3abc8b616546efa6c25a5ab2828ad719453f821dfa"
+            },
+            "findings_sha256": "63c05664075462dbc19faf1f458d08d78e6ae10ec41eda9f5b06f16bdbf991f9"
+        }
+    }
+}

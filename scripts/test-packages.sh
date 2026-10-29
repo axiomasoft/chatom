@@ -43,7 +43,14 @@ for dir in "$ROOT"/packages/*/; do
         composer install --no-interaction --no-progress -q
         if [ -d tests ]; then
             if [ -z "${CHATOM_TEST_SUITE:-}" ]; then
-                composer test
+                if [ -n "${CHATOM_PACKAGE_REPORT_DIR:-}" ]; then
+                    report_dir="$CHATOM_PACKAGE_REPORT_DIR/$package"
+                    mkdir -p "$report_dir"
+                    composer test -- --list-tests-xml="$report_dir/inventory.xml"
+                    composer test -- --colors=never --log-junit="$report_dir/junit.xml"
+                else
+                    composer test
+                fi
             elif php -r '
                 $path = is_file("phpunit.xml") ? "phpunit.xml" : "phpunit.xml.dist";
                 if (!is_file($path)) {

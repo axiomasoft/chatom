@@ -592,10 +592,10 @@ test('production proof inventory accounts for every canonical binding without tu
     }
     $controls = conformanceReadJson($root.'/'.CONFORMANCE_PROOF_CONTROLS)['cases'];
     $ready = count(array_filter($expected, static fn (array $binding): bool => isset($controls[$binding[2]])));
-    expect($exit)->toBe(0)->and($result['receipts'])->toBe([])->and($result['required_bindings'])->toBe(527)
+    expect($exit)->toBe(0)->and($result['receipts'])->toBe([])->and($result['required_bindings'])->toBe(count($expected))
         ->and(array_map(static fn (array $binding): array => [$binding['invariant'], $binding['kind'], $binding['proof_ref']], $result['unproven']))->toBe($expected)
         ->and(array_count_values(array_column($result['unproven'], 'reason'))['CONTROL_READY_NOT_RUN'])->toBe($ready)
-        ->and(array_column($result['unproven'], 'reason'))->toContain('NON_RUNNER_REFERENCE', 'EXPLICIT_SELECTOR_REQUIRED', 'CONTROL_MISSING');
+        ->and(array_values(array_unique(array_column($result['unproven'], 'reason'))))->toBe(['CONTROL_READY_NOT_RUN']);
 });
 
 test('production proof collection rejects forged absent stale and wrongly selected evidence', function (string $mutation, string $diagnostic): void {
@@ -774,4 +774,120 @@ test('runtime applicability never converts a required skip or an unexecuted serv
     expect(conformanceRuntimeSkipScope($directory, 'pgsql'))->toBe([])
         ->and(conformanceJUnitCases($directory, [$raw], conformanceRuntimeSkipScope($directory, 'pgsql')))->toBeNull();
     ConformanceProofControl::verify('tests/Arch/ConformanceCorrectionEvidenceTest.php::runtime applicability never converts a required skip or an unexecuted server case into a pass', 'runtime-applicability/v1', ['missing_counterpart' => array_column($without, 0), 'real_counterpart' => $with, 'outcome' => 'rejected', 'diagnostic' => 'APPLICABLE_CASE_NOT_PROVEN']);
+});
+
+test('whole-suite receipts permit execution options while preserving every scope selector', function (): void {
+    expect(conformanceNormalizeCheckCommand('/usr/bin/php8.4 -d memory_limit=1G vendor/bin/pest --parallel --processes=4 --colors=never --log-junit=artifacts/architecture/run.xml'))->toBe('php vendor/bin/pest')
+        ->and(conformanceNormalizeCheckCommand('php vendor/bin/phpstan analyse --memory-limit=1G --error-format=json --no-progress'))->toBe('php vendor/bin/phpstan analyse --error-format=json --no-progress');
+    foreach (['--filter=one', '--group=unit', '--testsuite=Unit', '--configuration=other.xml', 'tests/Unit/OneTest.php'] as $selector) {
+        expect(conformanceNormalizeCheckCommand('php vendor/bin/pest --parallel '.$selector))->toBe('php vendor/bin/pest '.$selector);
+    }
+    expect(conformanceNormalizeCheckCommand('php -d auto_prepend_file=other.php vendor/bin/pest'))->toBe('php -d auto_prepend_file=other.php vendor/bin/pest');
+});
+
+test('native PHPUnit TestDox labels require discovery bindings for their actual file method and datasets', function (): void {
+    $directory = conformanceTestCollectorWorkspace();
+    $proof = 'tests/Arch/NativePhpunitProofTest.php::test_rejects_an_unpublished_reference';
+    $source = <<<'SOURCE'
+<?php
+require_once __DIR__.'/../../scripts/architecture-conformance.php';
+require_once __DIR__.'/Support/ConformanceProofControl.php';
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+final class NativePhpunitProofTest extends TestCase
+{
+    public static function invalidReferences(): array
+    {
+        return ['first' => ['ImaginaryOne'], 'second' => ['ImaginaryTwo']];
+    }
+    #[DataProvider('invalidReferences')]
+    public function test_rejects_an_unpublished_reference(string $class): void
+    {
+        $findings = conformanceDocumentationBoundary('`Chatom\\Events\\'.$class.'`', 'guide.md', []);
+        self::assertSame(['DOC_UNCLASSIFIED_TYPE guide.md:1 Chatom\\Events\\'.$class], $findings);
+        ConformanceProofControl::verify('tests/Arch/NativePhpunitProofTest.php::test_rejects_an_unpublished_reference', 'native-phpunit/v1', ['findings' => $findings, 'outcome' => 'rejected', 'diagnostic' => 'DOC_UNCLASSIFIED_TYPE'], $this->dataName());
+    }
+}
+SOURCE;
+    file_put_contents($directory.'/tests/Arch/NativePhpunitProofTest.php', $source);
+    $controls = conformanceReadJson($directory.'/'.CONFORMANCE_PROOF_CONTROLS);
+    $assertions = [];
+    foreach (['first' => 'ImaginaryOne', 'second' => 'ImaginaryTwo'] as $dataset => $class) {
+        $assertions[$dataset] = ['findings' => ['DOC_UNCLASSIFIED_TYPE guide.md:1 Chatom\\Events\\'.$class], 'outcome' => 'rejected', 'diagnostic' => 'DOC_UNCLASSIFIED_TYPE'];
+    }
+    $controls['cases'][$proof] = ['kind' => 'negative', 'detector_version' => 'native-phpunit/v1', 'input' => ['datasets' => ['first', 'second']], 'outcome' => 'rejected', 'diagnostic' => 'DOC_UNCLASSIFIED_TYPE', 'assertions' => $assertions];
+    file_put_contents($directory.'/'.CONFORMANCE_PROOF_CONTROLS, json_encode($controls, JSON_THROW_ON_ERROR));
+    $registry = conformanceReadJson($directory.'/'.CONFORMANCE_REGISTRY);
+    foreach ($registry['invariants'] as &$row) {
+        if ($row['id'] === 'T02') {
+            $row['proof']['negative'] = [$proof];
+        }
+    }
+    unset($row);
+    $registry = conformanceTestSeal($registry);
+    file_put_contents($directory.'/'.CONFORMANCE_REGISTRY, json_encode($registry, JSON_THROW_ON_ERROR));
+    conformanceTestCommit($directory);
+    [$exit, $result] = conformanceProofCollection($directory, $registry, [$proof], 'artifacts/architecture/native-phpunit');
+    expect($exit)->toBe(0, json_encode($result['failures']))->and($result['receipts'])->toHaveCount(1);
+    $receipt = $result['receipts'][0];
+    $run = json_decode(conformanceArtifact($directory, $receipt['raw']), true, flags: JSON_THROW_ON_ERROR);
+    expect(conformanceJUnitCases($directory, $run['reports']))->toBeNull();
+    $cases = conformanceJUnitCases($directory, $run['reports'], [], [$run['test_inventory']]);
+    expect($cases)->toHaveCount(2)
+        ->and(array_unique(array_column($cases, 'file')))->toBe(['tests/Arch/NativePhpunitProofTest.php'])
+        ->and(array_column($cases, 'runner_id'))->toEqualCanonicalizing(['NativePhpunitProofTest::test_rejects_an_unpublished_reference#first', 'NativePhpunitProofTest::test_rejects_an_unpublished_reference#second'])
+        ->and(conformanceProofFindings($receipt, array_column($registry['invariants'], null, 'id')['T02'], $directory))->toBe([]);
+});
+
+test('accepted native phase history preserves original verdicts sources and owner exceptions', function (): void {
+    $root = conformanceTestWorkspace();
+    $source = trim((string) shell_exec('git -C '.escapeshellarg($root).' rev-parse HEAD'));
+    $identity = ['provider' => 'claude-code', 'model' => 'claude-sonnet-5-5', 'effort' => 'high', 'session' => 'historical-review'];
+    $raw = ['$schema' => 'urn:swissknifeman:task:plan:phase-review:v1', 'gate' => 'P1.5', 'reviewer' => $identity,
+        'reviewed_sha' => $source, 'accepted_sha' => $source, 'round' => 1, 'correction_cycles' => 2,
+        'verdict' => 'changes_requested', 'open' => ['major' => 0, 'blocker' => 0], 'acceptance' => ['status' => 'corrected_after'],
+        'findings' => [['severity' => 'Major', 'status' => 'corrected_after']]];
+    $assets = [
+        'raw_model_review' => conformanceTestArtifact($root, 'original-review.txt', 'changes requested: the original finding'),
+        'owner_authorization' => conformanceTestArtifact($root, 'original-owner.txt', 'One additional historical correction, no new model review.'),
+        'native_acceptance' => conformanceTestArtifact($root, 'original-acceptance.json', json_encode([
+            'accepted_sha' => $source, 'reviewed_sha' => $source, 'review_count' => 1, 'phase_correction_packages' => 2,
+            'phase_correction_max' => 2, 'checks' => ['V1' => 0, 'V2' => 0],
+        ], JSON_THROW_ON_ERROR)),
+    ];
+    $phase = ['source_sha' => $source, 'accepted_sha' => $source, 'acceptance' => 'corrected_after',
+        'raw' => conformanceTestArtifact($root, 'original-record.json', json_encode($raw, JSON_THROW_ON_ERROR)), 'assets' => $assets];
+    $expected = ['reviewed_sha' => $source, 'accepted_sha' => $source, 'record_sha256' => $phase['raw']['sha256'],
+        'raw_verdict' => 'changes_requested', 'reviewer' => $identity, 'correction_cycles' => 2,
+        'assets' => array_map(static fn (array $asset): string => $asset['sha256'], $assets)];
+
+    if (! is_dir($root.'/tests/Fixtures/Architecture')) {
+        mkdir($root.'/tests/Fixtures/Architecture', 0777, true);
+    }
+    file_put_contents($root.'/tests/Fixtures/Architecture/historical-phase-reviews.json', json_encode(['phases' => ['P1.5' => $expected]], JSON_THROW_ON_ERROR));
+    expect(conformanceHistoricalPhaseFindings($phase, $raw, $root, 'P1.5', $source))->toBe([]);
+    $wrong = $phase;
+    $wrong['source_sha'] = str_repeat('a', 40);
+    expect(conformanceHistoricalPhaseFindings($wrong, $raw, $root, 'P1.5', $source))->not->toBe([]);
+    $wrong = $phase;
+    unset($wrong['assets']['owner_authorization']);
+    expect(conformanceHistoricalPhaseFindings($wrong, $raw, $root, 'P1.5', $source))->not->toBe([]);
+    $raw['verdict'] = 'approved';
+    expect(conformanceHistoricalPhaseFindings($phase, $raw, $root, 'P1.5', $source))->not->toBe([])
+        ->and(conformanceHistoricalPhaseFindings($phase, $raw, $root, 'P6.4', $source))->not->toBe([]);
+});
+
+test('native completed lifecycle provenance rejects unfinished records and substituted identity', function (): void {
+    $directory = conformanceTestWorkspace();
+    $identity = ['provider' => 'codex', 'model' => 'gpt-6.1-sol', 'effort' => 'xhigh', 'session' => 'retained-native-session'];
+    $record = ['$schema' => 'urn:swissknifeman:task:plan:item:v1', 'id' => 'P1.1', 'status' => 'done', 'result' => ['started_at' => '2026-10-25T10:00:00Z', 'finished_at' => '2026-10-25T10:10:00Z', 'executor' => $identity]];
+    $session = [...$identity, 'items' => ['P1.1'], 'native' => conformanceTestArtifact($directory, 'completed-native.json', json_encode($record, JSON_THROW_ON_ERROR))];
+    expect(conformanceNativeSession($directory, $session))->toBeTrue();
+    $session['effort'] = 'high';
+    expect(conformanceNativeSession($directory, $session))->toBeFalse();
+    $session['effort'] = 'xhigh';
+    $record['status'] = 'in_progress';
+    $session['native'] = conformanceTestArtifact($directory, 'unfinished-native.json', json_encode($record, JSON_THROW_ON_ERROR));
+    expect(conformanceNativeSession($directory, $session))->toBeFalse();
 });
