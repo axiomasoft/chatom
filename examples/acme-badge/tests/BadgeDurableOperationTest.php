@@ -186,7 +186,7 @@ class BadgeDurableOperationTest extends PackageTestCase
             return Http::response([], 200);
         });
         // Model the durable crash boundary: lease committed, transport effect succeeded, no settlement written.
-        (clone $query)->update(['status' => 'leased', 'lease_token' => 'lost-worker', 'attempts' => 1, 'leased_until' => '2000-01-01 00:00:00']);
+        (clone $query)->update(['status' => 'leased', 'lease_token' => '00000000-0000-4000-8000-000000000001', 'attempts' => 1, 'leased_until' => '2000-01-01 00:00:00']);
         $result = $this->app->make(BadgeNotificationHandler::class)->deliver($record);
         self::assertSame(DeliveryOutcome::Succeeded, $result->outcome);
         self::assertSame('leased', (clone $query)->value('status'));

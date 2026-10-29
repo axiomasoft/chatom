@@ -37,7 +37,7 @@ final readonly class BadgeController
         abort_if($this->authorizer->memberOf($message->channel, $actor, $definition->spaceId()) === null, 403);
 
         return new JsonResponse(['data' => $this->database->connection($definition->connectionName())
-            ->table($definition->table('badge_award_projection'))->where('message_id', $id)->orderBy('instance_id')->get()->all()]);
+            ->table($definition->table('badge_awards'))->where('message_id', $id)->orderBy('instance_id')->get()->all()]);
     }
 
     public function award(Request $request, string $id): JsonResponse

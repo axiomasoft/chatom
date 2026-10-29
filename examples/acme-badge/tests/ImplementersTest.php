@@ -144,6 +144,32 @@ final class ImplementersTest extends PackageTestCase
             ->assertOk()->assertJsonPath('data.'.BadgeContributor::FIELD, ['Gold'])->assertJsonPath('data.attachments.0.name', 'Gold');
     }
 
+    public function test_badge_get_preserves_the_original_response_including_awarded_at(): void
+    {
+        $this->travelTo(now()->setDate(2026, 10, 29)->setTime(12, 34, 56));
+
+        foreach (['default', AcmeSpace::ID] as $spaceId) {
+            $space = SpaceId::from($spaceId);
+            $channel = $this->channel($space);
+            $this->sendBadge($channel, 'Other', $space);
+            $message = $this->app->make(Messages::class)->send(new SendMessage(
+                channel: $channel,
+                sender: ActorRef::of('badge_user', self::OWNER),
+                content: MessageDocument::fromArray(['type' => 'doc', 'content' => [
+                    ...$this->badgeDocument('Silver', 'badge-z')->toArray()['content'],
+                    ...$this->badgeDocument('Gold', 'badge-a')->toArray()['content'],
+                ]]),
+                space: $space,
+            ))->message->id->value;
+
+            $this->withHeaders(['X-Badge-Actor' => self::OWNER, 'X-Acme-Space' => $spaceId === 'default' ? '' : $spaceId])
+                ->getJson('/api/v1/chatom/badges/'.$message)->assertOk()->assertExactJson(['data' => [
+                    ['message_id' => $message, 'instance_id' => 'badge-a', 'title' => 'Gold', 'awarded_at' => '2026-10-29 12:34:56'],
+                    ['message_id' => $message, 'instance_id' => 'badge-z', 'title' => 'Silver', 'awarded_at' => '2026-10-29 12:34:56'],
+                ]]);
+        }
+    }
+
     public function test_core_probe_dispatches_the_declared_kind_to_the_example_probe(): void
     {
         $probe = $this->app->make(MediaProbe::class);
