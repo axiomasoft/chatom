@@ -24,6 +24,11 @@ afterAll(function (): void {
 
 function conformanceTestRemove(string $directory): void
 {
+    if (is_link($directory)) {
+        unlink($directory);
+
+        return;
+    }
     foreach (glob($directory.'/{,.}*', GLOB_BRACE | GLOB_NOSORT) ?: [] as $entry) {
         if (in_array(basename($entry), ['.', '..'], true)) {
             continue;
@@ -335,6 +340,37 @@ function conformanceTestQualified(): string
     $bundle = conformanceTestReceipts($directory);
     conformanceTestWriteBundle($directory, $bundle);
     conformanceTestWriteReview($directory, conformanceTestReview($directory, $bundle));
+
+    return $directory;
+}
+
+/** A committed miniature checkout using the production collector, detector and real installed Pest runner. */
+function conformanceTestCollectorWorkspace(): string
+{
+    $directory = conformanceTestWorkspace();
+    $root = dirname(__DIR__, 3);
+    foreach (['scripts/architecture-conformance.php', 'scripts/collect-conformance-proofs.php', 'scripts/with-clean-testbench.php',
+        'tests/Arch/DocumentationBoundaryTest.php', 'tests/Arch/Support/ConformanceProofControl.php',
+        'tests/Arch/fixtures/conformance-proof-controls.json'] as $path) {
+        if (! is_dir(dirname($directory.'/'.$path))) {
+            mkdir(dirname($directory.'/'.$path), 0700, true);
+        }
+        copy($root.'/'.$path, $directory.'/'.$path);
+    }
+    symlink($root.'/vendor', $directory.'/vendor');
+    file_put_contents($directory.'/.gitignore', "/artifacts/\n/var/\n/vendor/\n/.phpunit.result.cache\n");
+    file_put_contents($directory.'/tests/Pest.php', "<?php\n");
+    file_put_contents($directory.'/phpunit.xml', '<phpunit bootstrap="vendor/autoload.php" failOnEmptyTestSuite="true" failOnRisky="true" beStrictAboutOutputDuringTests="true"><testsuites><testsuite name="Arch"><directory>tests/Arch</directory></testsuite></testsuites></phpunit>');
+    $registry = conformanceTestRegistryOf($directory);
+    $controls = conformanceReadJson($directory.'/tests/Arch/fixtures/conformance-proof-controls.json')['cases'];
+    foreach ($registry['invariants'] as &$row) {
+        if ($row['id'] === 'T01' || $row['id'] === 'A18') {
+            $row['proof'] = ['positive' => [array_keys($controls)[0]], 'negative' => [array_keys($controls)[1]]];
+        }
+    }
+    unset($row);
+    file_put_contents($directory.'/tests/Fixtures/Architecture/invariants.json', json_encode(conformanceTestSeal($registry), JSON_THROW_ON_ERROR));
+    conformanceTestCommit($directory);
 
     return $directory;
 }

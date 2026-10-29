@@ -370,7 +370,8 @@ function conformanceCaseMatches(array $case, string $ref): bool
         $name = substr($name, 3);
     }
 
-    return $parsed[1] === null || $name === $parsed[1] || str_starts_with($name, $parsed[1].' with ');
+    return $parsed[1] === null || $name === $parsed[1]
+        || preg_match('/^'.preg_quote($parsed[1], '/').' with data set (?:"[^"\r\n]+"|#[0-9]+)$/D', $name) === 1;
 }
 
 /** Mandatory jobs are whole commands, not invariant proof selectors. */
@@ -506,6 +507,13 @@ function conformanceCollectProofs(array $registry, string $root, array $inputs):
 
         if (! is_array($run) || ($input['bindings'] ?? []) === []) {
             conformanceAdd($errors, 'RAW_PROOF_INVALID', 'collector', 'an immutable raw run and explicit bindings are required.');
+
+            continue;
+        }
+
+        if (($run['source_sha'] ?? null) !== conformanceHead($root) || conformanceSourceDirty($root)
+            || (isset($run['source_files']) && $run['source_files'] !== conformanceSourceFiles($root))) {
+            conformanceAdd($errors, 'SOURCE_DRIFT', 'collector', 'observations must belong to the clean current source, without reattribution.');
 
             continue;
         }

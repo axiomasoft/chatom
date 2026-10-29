@@ -2,20 +2,13 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ConformanceProofControl;
+
 require_once dirname(__DIR__, 2).'/scripts/architecture-conformance.php';
+require_once __DIR__.'/Support/ConformanceProofControl.php';
 
 test('documentation boundary accepts classified API SPI and package owned examples', function (): void {
-    $types = ['Chatom\\Operations\\Contracts\\Operations' => true, 'Chatom\\Outbox\\DeliveryWriter' => true];
-    $document = <<<'MD'
-```php
-use Chatom\Operations\Contracts\Operations;
-final class AwardController { public function __construct(private Operations $operations) {} }
-$writer = resolve(\Chatom\Outbox\DeliveryWriter::class);
-```
-[writer](../../packages/core/src/Outbox/DeliveryWriter.php)
-`Acme\ChatomBadge\Operations\AwardBadgeCommand`
-MD;
-    expect(conformanceDocumentationBoundary($document, 'docs/advanced/example.md', $types))->toBe([]);
+    ConformanceProofControl::documentation('documentation boundary accepts classified API SPI and package owned examples');
 });
 
 test('documentation boundary accepts multiline classified API SPI grouped imports', function (): void {
@@ -54,8 +47,7 @@ test('documentation boundary rejects core and sibling Internal FQCN imports and 
 ]);
 
 test('documentation boundary rejects an unpublished class instead of blessing a plausible name', function (): void {
-    expect(implode("\n", conformanceDocumentationBoundary('`Chatom\\Events\\ImaginaryWriter::class`', 'guide.md', [])))
-        ->toContain('DOC_UNCLASSIFIED_TYPE', 'Chatom\\Events\\ImaginaryWriter');
+    ConformanceProofControl::documentation('documentation boundary rejects an unpublished class instead of blessing a plausible name');
 });
 
 test('documentation boundary is bounded to code references and source links', function (): void {

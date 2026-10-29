@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/../Fixtures/Architecture/ConformanceWorkspace.php';
+require_once dirname(__DIR__, 2).'/scripts/collect-conformance-proofs.php';
 
 function correctionTestReview(string $directory, array $bundle): array
 {
@@ -422,4 +423,188 @@ test('native Pest JUnit descriptions map to discovery IDs including datasets', f
     $cases = conformanceJUnitCases($directory, [conformanceTestArtifact($directory, 'native-junit.xml', $junit)]);
     expect($cases)->toHaveCount(1)->and($cases[0]['runner_id'])->toBe("P\\Tests\\Unit\\ExampleTest::__pest_evaluable_rejects_a_fixture#('invalid')")
         ->and(conformanceCaseMatches($cases[0], 'tests/Unit/ExampleTest.php::rejects a fixture'))->toBeTrue();
+});
+
+test('proof selectors reject invented suffixes and unrelated datasets', function (): void {
+    $case = ['file' => 'tests/Arch/ExampleTest.php', 'name' => 'canonical with invented result'];
+    expect(conformanceCaseMatches($case, 'tests/Arch/ExampleTest.php::canonical'))->toBeFalse();
+    $case['name'] = 'it canonical with data set "invalid"';
+    expect(conformanceCaseMatches($case, 'tests/Arch/ExampleTest.php::canonical'))->toBeTrue()
+        ->and(conformanceCaseMatches($case, 'tests/Arch/ExampleTest.php::invalid'))->toBeFalse()
+        ->and(conformanceCaseMatches($case, 'tests/Arch/OtherTest.php::canonical'))->toBeFalse();
+});
+
+/** Execute actual test cases once; mutation tests only replace their evidence in the throwaway evidence directory. */
+function conformanceCollectorObserved(): array
+{
+    static $observed;
+
+    if ($observed !== null) {
+        return $observed;
+    }
+    $directory = conformanceTestCollectorWorkspace();
+    $proofs = array_keys(conformanceReadJson($directory.'/'.CONFORMANCE_PROOF_CONTROLS)['cases']);
+    [$exit, $output] = conformanceProofCollectorRun(['--root='.$directory, '--collect', '--proof='.$proofs[0], '--proof='.$proofs[1],
+        '--output=artifacts/architecture/real-controls']);
+
+    if ($exit !== 0) {
+        throw new RuntimeException($output);
+    }
+
+    return $observed = [$directory, conformanceReadJson($directory.'/'.CONFORMANCE_REGISTRY), json_decode($output, true, flags: JSON_THROW_ON_ERROR)];
+}
+
+test('production proof collector executes valid invalid controls and binds actual JUnit counts without approvals', function (): void {
+    [$directory, $registry, $result] = conformanceCollectorObserved();
+    expect($result['receipts'])->toHaveCount(4)->and($result['inputs'])->toHaveCount(2)
+        ->and($result['required_bindings'])->toBe(276)->and($result['unproven'])->toHaveCount(272)
+        ->and($result['complete'])->toBeFalse()->and($result['failures'])->toBe([])
+        ->and(array_intersect(['checks', 'phase_reviews', 'implementation_sessions', 'executor'], array_keys($result)))->toBe([]);
+    foreach ($result['receipts'] as $receipt) {
+        $run = json_decode(conformanceArtifact($directory, $receipt['raw']), true, flags: JSON_THROW_ON_ERROR);
+        $junit = conformanceJUnitCases($directory, $run['reports']);
+        expect($receipt['source_sha'])->toBe(conformanceHead($directory))
+            ->and($receipt['assertions'])->toBe($junit[0]['assertions'])->toBe(3)
+            ->and($receipt['environment']['database'])->toBe('sqlite')
+            ->and($receipt['environment']['database_name'])->toBe(':memory:')
+            ->and($receipt['skips'])->toBe([])
+            ->and(conformanceArtifact($directory, $run['runner_output']))->toContain('PASS')
+            ->and(conformanceProofFindings($receipt, array_column($registry['invariants'], null, 'id')[$receipt['invariant']], $directory))->toBe([]);
+    }
+    expect(conformanceReadJson($directory.'/artifacts/architecture/real-controls/collection.json'))->toBe($result);
+});
+
+test('production proof inventory accounts for every canonical binding without turning references into receipts', function (): void {
+    $registry = conformanceTestRealRegistry();
+    $root = dirname(__DIR__, 2);
+    [$exit, $result] = conformanceProofCollection($root, $registry);
+    $expected = [];
+    foreach ($registry['invariants'] as $row) {
+        foreach ($row['proof'] as $kind => $proofs) {
+            foreach ($proofs as $proof) {
+                $expected[] = [$row['id'], $kind, $proof];
+            }
+        }
+    }
+    expect($exit)->toBe(0)->and($result['receipts'])->toBe([])->and($result['required_bindings'])->toBe(522)
+        ->and(array_map(static fn (array $binding): array => [$binding['invariant'], $binding['kind'], $binding['proof_ref']], $result['unproven']))->toBe($expected)
+        ->and(array_count_values(array_column($result['unproven'], 'reason'))['CONTROL_READY_NOT_RUN'])->toBe(2)
+        ->and(array_column($result['unproven'], 'reason'))->toContain('NON_RUNNER_REFERENCE', 'EXPLICIT_SELECTOR_REQUIRED', 'CONTROL_MISSING');
+});
+
+test('production proof collection rejects forged absent stale and wrongly selected evidence', function (string $mutation, string $diagnostic): void {
+    [$directory, $registry, $result] = conformanceCollectorObserved();
+    $input = $result['inputs'][1];
+    $run = json_decode(conformanceArtifact($directory, $input['raw']), true, flags: JSON_THROW_ON_ERROR);
+    $report = json_decode(conformanceArtifact($directory, $run['output']), true, flags: JSON_THROW_ON_ERROR);
+    switch ($mutation) {
+        case 'missing raw': $input['raw']['path'] .= '.absent';
+
+            break;
+        case 'stale source': $run['source_sha'] = CONFORMANCE_TEST_OTHER_SHA;
+
+            break;
+        case 'stale fixture': $run['fixture']['sha256'] = str_repeat('a', 64);
+
+            break;
+        case 'missing output': $run['output']['path'] .= '.absent';
+
+            break;
+        case 'missing JUnit': $run['reports'][0]['path'] .= '.absent';
+
+            break;
+        case 'forged count': $run['assertions'] = 99;
+
+            break;
+        case 'invented diagnostic': $run['diagnostic'] = 'INVENTED_REJECTION';
+
+            break;
+        case 'forged assertion':
+            $report['cases'][0]['assertions']['findings'] = ['actual' => [], 'passed' => true];
+            $run['output'] = conformanceTestArtifact($directory, 'forged-detector.json', json_encode($report, JSON_THROW_ON_ERROR));
+
+            break;
+        case 'wrong selector':
+            $xml = str_replace('name="documentation boundary rejects an unpublished class instead of blessing a plausible name"',
+                'name="documentation boundary rejects an unpublished class instead of blessing a plausible name with forged suffix"', conformanceArtifact($directory, $run['reports'][0]));
+            $run['reports'] = [conformanceTestArtifact($directory, 'wrong-selector.xml', $xml)];
+
+            break;
+        case 'skipped case':
+            $xml = new DOMDocument;
+            $xml->loadXML(conformanceArtifact($directory, $run['reports'][0]));
+            $xml->getElementsByTagName('testcase')->item(0)->appendChild($xml->createElement('skipped'));
+            $run['reports'] = [conformanceTestArtifact($directory, 'skipped-case.xml', $xml->saveXML())];
+
+            break;
+        default: throw new LogicException($mutation);
+    }
+
+    if ($mutation !== 'missing raw') {
+        $input['raw'] = conformanceTestArtifact($directory, 'mutated-'.str_replace(' ', '-', $mutation).'.json', json_encode($run, JSON_THROW_ON_ERROR));
+    }
+    [$receipts, $errors] = conformanceCollectProofs($registry, $directory, [$input]);
+    expect($receipts)->toBe([])->and(array_column($errors, 0))->toContain($diagnostic);
+})->with([
+    ['missing raw', 'RAW_PROOF_INVALID'], ['stale source', 'SOURCE_DRIFT'], ['stale fixture', 'PROOF_BINDING_INVALID'],
+    ['missing output', 'RAW_ASSERTION_MISSING'], ['missing JUnit', 'CASE_NOT_PROVEN'], ['forged count', 'CASE_NOT_PROVEN'],
+    ['invented diagnostic', 'NEGATIVE_NOT_PROVEN'], ['forged assertion', 'RAW_ASSERTION_MISSING'],
+    ['wrong selector', 'CASE_NOT_PROVEN'], ['skipped case', 'CASE_NOT_PROVEN'],
+]);
+
+test('production proof collector refuses dirty sources and unknown or missing selections without creating evidence', function (): void {
+    $directory = conformanceTestCollectorWorkspace();
+    $registry = conformanceReadJson($directory.'/'.CONFORMANCE_REGISTRY);
+    [$exit, $result] = conformanceProofCollection($directory, $registry, [], 'artifacts/architecture/no-selection');
+    expect($exit)->toBe(2)->and($result['failures'][0]['reason'])->toBe('EXPLICIT_PROOF_SELECTION_REQUIRED');
+    [$exit, $result] = conformanceProofCollection($directory, $registry, ['tests/Arch/UnknownTest.php::absent'], 'artifacts/architecture/unknown');
+    expect($exit)->toBe(1)->and($result['receipts'])->toBe([])->and($result['failures'][0]['reason'])->toBe('UNKNOWN_PROOF_REFERENCE');
+    file_put_contents($directory.'/source.txt', 'not frozen');
+    [$exit, $result] = conformanceProofCollection($directory, $registry, ['anything'], 'artifacts/architecture/dirty');
+    expect($exit)->toBe(1)->and($result['receipts'])->toBe([])->and($result['failures'][0]['reason'])->toBe('SOURCE_DRIFT')
+        ->and($result['source_sha'])->toBeNull()->and($result['source_dirty'])->toBeTrue()
+        ->and(file_exists($directory.'/artifacts/architecture/dirty'))->toBeFalse();
+});
+
+test('production proof runner cannot green an absent selector or a missing detector report', function (string $mutation): void {
+    $directory = conformanceTestCollectorWorkspace();
+    $registry = conformanceReadJson($directory.'/'.CONFORMANCE_REGISTRY);
+    $proof = array_keys(conformanceReadJson($directory.'/'.CONFORMANCE_PROOF_CONTROLS)['cases'])[0];
+
+    if ($mutation === 'absent selector') {
+        $path = $directory.'/tests/Arch/DocumentationBoundaryTest.php';
+        $source = file_get_contents($path);
+        file_put_contents($path, str_replace("test('documentation boundary accepts classified API SPI and package owned examples'",
+            "test('a different test case'", $source));
+    } else {
+        $path = $directory.'/tests/Arch/Support/ConformanceProofControl.php';
+        $source = file_get_contents($path);
+        file_put_contents($path, str_replace("        \$destination = getenv('CHATOM_PROOF_REPORT');", '        return;', $source));
+    }
+    conformanceTestCommit($directory);
+    [$exit, $result] = conformanceProofCollection($directory, $registry, [$proof], 'artifacts/architecture/absent');
+    expect($exit)->toBe(1)->and($result['receipts'])->toBe([])->and($result['unproven'])->toHaveCount(276)
+        ->and($result['failures'][0]['reason'])->toBe($mutation === 'absent selector' ? 'RUNNER_FAILED' : 'RUNNER_PROOF_ABSENT');
+})->with(['absent selector', 'absent detector']);
+
+test('production proof evidence cannot overwrite a run or escape its evidence directory through a symlink', function (): void {
+    [$directory, $registry, $result] = conformanceCollectorObserved();
+    $proof = $result['receipts'][0]['proof_ref'];
+    $digest = hash_file('sha256', $directory.'/artifacts/architecture/real-controls/collection.json');
+    expect(fn () => conformanceProofCollection($directory, $registry, [$proof], 'artifacts/architecture/real-controls'))->toThrow(RuntimeException::class)
+        ->and(hash_file('sha256', $directory.'/artifacts/architecture/real-controls/collection.json'))->toBe($digest);
+    symlink($directory.'/tests', $directory.'/artifacts/architecture/escape');
+    expect(fn () => conformanceProofCollection($directory, $registry, [$proof], 'artifacts/architecture/escape/forbidden'))->toThrow(RuntimeException::class)
+        ->and(file_exists($directory.'/tests/forbidden'))->toBeFalse();
+    unlink($directory.'/artifacts/architecture/escape');
+});
+
+test('production proof fixture cleanup unlinks shared dependencies without traversing them', function (): void {
+    $directory = conformanceTestWorkspace();
+    mkdir($directory.'/retained');
+    file_put_contents($directory.'/retained/source.txt', 'retained dependency');
+    symlink($directory.'/retained', $directory.'/dependency');
+    conformanceTestRemove($directory.'/dependency');
+    expect(is_link($directory.'/dependency'))->toBeFalse()
+        ->and(file_get_contents($directory.'/retained/source.txt'))->toBe('retained dependency');
 });

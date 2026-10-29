@@ -1,0 +1,37 @@
+{
+    "schema": "chatom-proof-controls/v1",
+    "cases": {
+        "tests/Arch/DocumentationBoundaryTest.php::documentation boundary accepts classified API SPI and package owned examples": {
+            "kind": "positive",
+            "detector_version": "documentation-boundary/v1",
+            "input": {
+                "document": "```php\nuse Chatom\\Operations\\Contracts\\Operations;\nfinal class AwardController { public function __construct(private Operations $operations) {} }\n$writer = resolve(\\Chatom\\Outbox\\DeliveryWriter::class);\n```\n[writer](../../packages/core/src/Outbox/DeliveryWriter.php)\n`Acme\\ChatomBadge\\Operations\\AwardBadgeCommand`",
+                "path": "docs/advanced/example.md",
+                "public_types": ["Chatom\\Operations\\Contracts\\Operations", "Chatom\\Outbox\\DeliveryWriter"]
+            },
+            "outcome": "accepted",
+            "diagnostic": "",
+            "assertions": {
+                "findings": [],
+                "outcome": "accepted",
+                "diagnostic": ""
+            }
+        },
+        "tests/Arch/DocumentationBoundaryTest.php::documentation boundary rejects an unpublished class instead of blessing a plausible name": {
+            "kind": "negative",
+            "detector_version": "documentation-boundary/v1",
+            "input": {
+                "document": "`Chatom\\Events\\ImaginaryWriter::class`",
+                "path": "guide.md",
+                "public_types": []
+            },
+            "outcome": "rejected",
+            "diagnostic": "DOC_UNCLASSIFIED_TYPE",
+            "assertions": {
+                "findings": ["DOC_UNCLASSIFIED_TYPE guide.md:1 Chatom\\Events\\ImaginaryWriter"],
+                "outcome": "rejected",
+                "diagnostic": "DOC_UNCLASSIFIED_TYPE"
+            }
+        }
+    }
+}
