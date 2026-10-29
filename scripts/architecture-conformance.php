@@ -28,6 +28,34 @@ const CONFORMANCE_RECEIPTS = 'artifacts/architecture/receipts.json';
 const CONFORMANCE_REVIEW = 'artifacts/architecture/final-review.json';
 const CONFORMANCE_DISPOSITIONS = ['preserve_adapted', 'complete_and_prove', 'answered'];
 const CONFORMANCE_STATUSES = ['planned', 'verified'];
+// Frozen after the owner-boundary migration: no package-graph allowance remains. Updating the current snapshot
+// cannot increase this ceiling. A changed ceiling is an explicit contract change to this gate.
+const CONFORMANCE_PACKAGE_GRAPH_BASELINE = [];
+const CONFORMANCE_QUALIFICATION_CHECKS = ['php-suite', 'package-suites', 'phpstan', 'contracts-docs', 'composer-consumers', 'npm-consumers', 'mysql-semantics', 'pgsql-semantics', 'support-minimum', 'support-current'];
+const CONFORMANCE_PHASE_GATES = ['P1.5', 'P2.6', 'P3.10', 'P4.5', 'P5.5'];
+
+/** Compare identities and occurrence ceilings with a frozen baseline, independently of today's scanner snapshot. */
+function conformanceRatchetFindings(array $baseline, array $current): array
+{
+    $errors = [];
+    $counts = [];
+    foreach ($baseline as $entry) {
+        $key = conformanceHash(array_intersect_key($entry, array_flip(['source_file', 'source_class', 'target_fqcn', 'kind', 'owner'])));
+        $counts[$key] = $entry['occurrences'] ?? 1;
+    }
+    $seen = [];
+    foreach ($current as $entry) {
+        $key = conformanceHash(array_intersect_key($entry, array_flip(['source_file', 'source_class', 'target_fqcn', 'kind', 'owner'])));
+        $count = $entry['occurrences'] ?? 1;
+
+        if (! is_int($count) || $count < 1 || isset($seen[$key]) || ! isset($counts[$key]) || $count > $counts[$key]) {
+            conformanceAdd($errors, 'RATCHET_WIDENED', (string) ($entry['source_file'] ?? '?'), 'new identity, duplicate or occurrence ceiling exceeds the frozen baseline.');
+        }
+        $seen[$key] = true;
+    }
+
+    return $errors;
+}
 
 /** @return list<string> */
 function conformanceFixedIds(): array
@@ -85,6 +113,420 @@ function conformanceBundleDigest(array $bundle): string
     unset($bundle['digest']);
 
     return conformanceHash($bundle);
+}
+
+/** Content-addressed evidence is confined to the evidence directory, never a plan or the bundle itself. */
+function conformanceArtifact(string $root, mixed $artifact): ?string
+{
+    if (! is_array($artifact) || ! is_string($artifact['path'] ?? null)
+        || ! str_starts_with($artifact['path'], 'artifacts/architecture/') || conformanceRef($artifact['path']) === null
+        || ! is_string($artifact['sha256'] ?? null)) {
+        return null;
+    }
+    $path = realpath($root.'/'.$artifact['path']);
+    $base = realpath($root.'/artifacts/architecture');
+
+    if ($path === false || $base === false || ! str_starts_with($path, $base.'/') || ! is_file($path)
+        || hash_file('sha256', $path) !== $artifact['sha256']) {
+        return null;
+    }
+
+    return (string) file_get_contents($path);
+}
+
+/** The source inventory excludes only generated evidence, local outputs and planning material. */
+function conformanceSourceFiles(string $root): array
+{
+    $files = [];
+    $head = conformanceHead($root);
+    $paths = $head !== null
+        ? explode("\0", (string) shell_exec('git -C '.escapeshellarg($root).' ls-files -z --cached --others --exclude-standard'))
+        : array_map(static fn (SplFileInfo $file): string => substr($file->getPathname(), strlen($root) + 1), iterator_to_array(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS))));
+    foreach ($paths as $path) {
+        if ($path === '' || preg_match('~^(?:plans/|var/|artifacts/architecture/|\.git/)~', $path) === 1) {
+            continue;
+        }
+
+        if (is_file($root.'/'.$path)) {
+            $files[$path] = hash_file('sha256', $root.'/'.$path);
+        }
+    }
+    ksort($files);
+
+    return $files;
+}
+
+/** Evidence may be created after freeze; a dirty product tree never represents its HEAD SHA. */
+function conformanceSourceDirty(string $root): bool
+{
+    if (conformanceHead($root) === null) {
+        return true;
+    }
+    $prefix = 'git -C '.escapeshellarg($root).' ';
+    $paths = (string) shell_exec($prefix.'diff --name-only -z HEAD')."\0".(string) shell_exec($prefix.'ls-files -z --others --exclude-standard');
+    foreach (explode("\0", $paths) as $path) {
+        if ($path !== '' && preg_match('~^(?:plans/|var/|artifacts/architecture/)~', $path) !== 1) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/** Native Codex JSONL or a Claude Code init record; a free-form identity assertion is not provenance. */
+function conformanceNativeSession(string $root, array $session): bool
+{
+    $raw = conformanceArtifact($root, $session['native'] ?? null);
+
+    if ($raw === null) {
+        return false;
+    }
+    $identity = [];
+    foreach (explode("\n", trim($raw)) as $line) {
+        $record = json_decode($line, true);
+
+        if (! is_array($record)) {
+            return false;
+        }
+        $payload = (array) ($record['payload'] ?? []);
+
+        if (($record['type'] ?? null) === 'session_meta') {
+            $identity['session'] = $payload['id'] ?? $payload['session_id'] ?? null;
+            $identity['provider'] = ($payload['model_provider'] ?? null) === 'openai' ? 'codex' : ($payload['model_provider'] ?? null);
+        } elseif (($record['type'] ?? null) === 'turn_context') {
+            $identity['model'] = $payload['model'] ?? null;
+            $identity['effort'] = $payload['effort'] ?? null;
+        } elseif (($record['type'] ?? null) === 'system' && ($record['subtype'] ?? null) === 'init') {
+            $identity = ['provider' => 'claude-code', 'model' => $record['model'] ?? null, 'effort' => $record['effort'] ?? null, 'session' => $record['session_id'] ?? null];
+        }
+    }
+    foreach (['provider', 'model', 'effort', 'session'] as $key) {
+        if (! is_string($session[$key] ?? null) || $session[$key] === '' || $session[$key] !== ($identity[$key] ?? null)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/** Raw runner observations bind actual output, the selected test and fixture, and concrete assertions. */
+function conformanceProofFindings(array $receipt, array $row, string $root): array
+{
+    $errors = [];
+    $subject = ($receipt['invariant'] ?? '?').'/'.($receipt['kind'] ?? '?');
+    $raw = conformanceArtifact($root, $receipt['raw'] ?? null);
+    $run = $raw === null ? null : json_decode($raw, true);
+
+    if (! is_array($run)) {
+        return [['RAW_PROOF_INVALID', $subject, 'missing, stale or malformed raw runner observation.']];
+    }
+    foreach (['source_sha', 'command', 'exit_code', 'assertions', 'skips', 'environment'] as $key) {
+        if (! array_key_exists($key, $receipt) || ($run[$key] ?? null) !== $receipt[$key]) {
+            conformanceAdd($errors, 'RAW_PROOF_MISMATCH', $subject, 'raw observation differs: '.$key);
+        }
+    }
+    $output = conformanceArtifact($root, $run['output'] ?? null);
+    $proof = $receipt['proof_ref'] ?? null;
+    $parsed = conformanceRef($proof);
+    $fixture = $run['fixture'] ?? null;
+    $testBytes = $parsed === null ? null : conformanceSourceBytes($root, $parsed[0], $receipt['source_sha'] ?? null);
+    $fixtureBytes = is_array($fixture) && conformanceRef($fixture['path'] ?? null) !== null
+        ? conformanceSourceBytes($root, $fixture['path'], $receipt['source_sha'] ?? null) : null;
+
+    if (! in_array($proof, (array) ($row['proof'][$receipt['kind'] ?? ''] ?? []), true)
+        || ($run['proof_ref'] ?? null) !== $proof || $parsed === null
+        || $testBytes === null || ($run['test_sha256'] ?? null) !== hash('sha256', $testBytes)
+        || ! is_array($fixture) || conformanceRef($fixture['path'] ?? null) === null
+        || $fixtureBytes === null || ($fixture['sha256'] ?? null) !== hash('sha256', $fixtureBytes)
+        || ! is_string($run['detector_version'] ?? null) || $run['detector_version'] === '') {
+        conformanceAdd($errors, 'PROOF_BINDING_INVALID', $subject, 'test selector, fixture hash or detector version is unbound.');
+    }
+    $assertions = $run['observations'] ?? [];
+
+    if ($output === null || ! is_array($assertions) || $assertions === []) {
+        conformanceAdd($errors, 'RAW_ASSERTION_MISSING', $subject, 'no concrete raw output and assertions.');
+    } else {
+        foreach ($assertions as $assertion) {
+            if (! is_array($assertion) || ! is_string($assertion['contains'] ?? null) || trim($assertion['contains']) === ''
+                || ($assertion['passed'] ?? null) !== true || ! str_contains($output, $assertion['contains'])) {
+                conformanceAdd($errors, 'RAW_ASSERTION_MISSING', $subject, 'a claimed assertion is absent from raw output.');
+            }
+        }
+    }
+
+    if (($receipt['kind'] ?? null) === 'negative' && (! is_string($run['diagnostic'] ?? null) || trim($run['diagnostic']) === ''
+        || $output === null || ! str_contains($output, $run['diagnostic']) || ($run['invalid_rejected'] ?? null) !== true
+        || preg_match('~(?:class .*not found|failed opening required)~i', $output) === 1)) {
+        conformanceAdd($errors, 'NEGATIVE_NOT_PROVEN', $subject, 'the invalid control was not rejected for its expected diagnostic.');
+    }
+
+    // The manifest is a source input, frozen before the run. Expectations cannot be invented in a receipt.
+    $control = $fixtureBytes === null ? null : json_decode($fixtureBytes, true);
+    $expectedCase = $control['cases'][$proof ?? ''] ?? null;
+    $report = $output === null ? null : json_decode($output, true);
+    $cases = is_array($report) ? ($report['cases'] ?? []) : [];
+    $matches = array_values(array_filter((array) $cases, static fn (mixed $case): bool => is_array($case) && ($case['proof_ref'] ?? null) === $proof));
+    $actual = count($matches) === 1 ? $matches[0] : [];
+    $expectedAssertions = $expectedCase['assertions'] ?? [];
+    $actualAssertions = $actual['assertions'] ?? [];
+
+    if (($control['schema'] ?? null) !== 'chatom-proof-controls/v1' || ! is_array($expectedCase)
+        || ($report['schema'] ?? null) !== 'chatom-detector-report/v1'
+        || ($actual['fixture_sha256'] ?? null) !== ($fixture['sha256'] ?? false)
+        || ($actual['detector_version'] ?? null) !== ($run['detector_version'] ?? false)
+        || ($expectedCase['detector_version'] ?? null) !== ($run['detector_version'] ?? false)
+        || ($actual['kind'] ?? null) !== ($receipt['kind'] ?? false)
+        || ($actual['outcome'] ?? null) !== ($expectedCase['outcome'] ?? false)
+        || ($actual['diagnostic'] ?? null) !== ($expectedCase['diagnostic'] ?? false)
+        || ($run['diagnostic'] ?? null) !== ($expectedCase['diagnostic'] ?? false)
+        || ($expectedCase['kind'] ?? null) !== ($receipt['kind'] ?? false)
+        || ($expectedAssertions === []) || ! is_array($actualAssertions)
+        || array_keys($expectedAssertions) !== array_keys($actualAssertions)
+        || ($run['assertions'] ?? null) !== count($actualAssertions)) {
+        conformanceAdd($errors, 'CASE_NOT_PROVEN', $subject, 'raw detector result must execute the canonical case, fixture, diagnostic and assertion set.');
+    } else {
+        foreach ($expectedAssertions as $name => $expectedAssertion) {
+            if (($actualAssertions[$name]['actual'] ?? null) !== $expectedAssertion || ($actualAssertions[$name]['passed'] ?? null) !== true) {
+                conformanceAdd($errors, 'RAW_ASSERTION_MISSING', $subject, 'canonical assertion failed or was invented: '.$name);
+            }
+        }
+    }
+
+    if (($receipt['kind'] ?? null) === 'negative' && (($expectedCase['outcome'] ?? null) !== 'rejected'
+        || ($actual['outcome'] ?? null) !== 'rejected' || ($expectedCase['diagnostic'] ?? '') === '')) {
+        conformanceAdd($errors, 'NEGATIVE_NOT_PROVEN', $subject, 'canonical invalid twin rejection is absent.');
+    }
+
+    $junit = conformanceJUnitCases($root, (array) ($run['reports'] ?? []));
+    $matched = array_filter($junit ?? [], static fn (array $case): bool => conformanceCaseMatches($case, (string) $proof));
+
+    if ($matched === [] || array_sum(array_column($matched, 'assertions')) !== ($run['assertions'] ?? null)) {
+        conformanceAdd($errors, 'CASE_NOT_PROVEN', $subject, 'the raw test-runner report must contain the passing canonical case and its actual assertion count.');
+    }
+
+    return $errors;
+}
+
+/** Parse actual PHPUnit/Pest JUnit case outcomes; wrapper totals never stand in for executed cases. */
+function conformanceJUnitCases(string $root, array $reports): ?array
+{
+    $cases = [];
+    foreach ($reports as $artifact) {
+        $bytes = conformanceArtifact($root, $artifact);
+        $xml = new DOMDocument;
+
+        if ($bytes === null || str_contains($bytes, '<!DOCTYPE') || ! @$xml->loadXML($bytes, LIBXML_NONET)) {
+            return null;
+        }
+        foreach ($xml->getElementsByTagName('testcase') as $case) {
+            $file = str_replace('\\', '/', $case->getAttribute('file'));
+            $name = $case->getAttribute('name');
+            $class = $case->getAttribute('class') ?: $case->getAttribute('classname');
+            $runnerId = $class.'::'.$name;
+
+            if (str_contains($file, '::')) {
+                // Pest's JUnit postprocessor replaces native method names and appends the description to file.
+                $file = explode('::', $file, 2)[0];
+                $description = $name;
+                $dataset = '';
+
+                if (preg_match('/^(.*) with data set "(.*)"$/s', $name, $match) === 1) {
+                    $description = $match[1];
+                    $dataset = '#'.$match[2];
+                }
+                $method = '__pest_evaluable_'.str_replace(' ', '_', str_replace('_', '__', $description));
+                $method = (string) preg_replace('/[^a-zA-Z0-9_\x80-\xff]/', '_', $method);
+                $runnerId = 'P\\'.$class.'::'.$method.$dataset;
+            }
+            foreach ([$root.'/', '/app/'] as $prefix) {
+                if (str_starts_with($file, $prefix)) {
+                    $file = substr($file, strlen($prefix));
+                }
+            }
+
+            if (conformanceRef($file) === null || ! ctype_digit($case->getAttribute('assertions'))
+                || $case->getElementsByTagName('failure')->length > 0
+                || $case->getElementsByTagName('error')->length > 0 || $case->getElementsByTagName('skipped')->length > 0) {
+                return null;
+            }
+            $cases[] = ['file' => $file, 'class' => $class, 'name' => $name, 'runner_id' => $runnerId, 'assertions' => (int) $case->getAttribute('assertions')];
+        }
+    }
+
+    return $cases === [] ? null : $cases;
+}
+
+function conformanceCaseMatches(array $case, string $ref): bool
+{
+    $parsed = conformanceRef($ref);
+
+    if ($parsed === null || $case['file'] !== $parsed[0]) {
+        return false;
+    }
+    $name = (string) $case['name'];
+
+    // Pest adds its it prefix and a dataset suffix; it never changes the selected description.
+    if (str_starts_with($name, 'it ')) {
+        $name = substr($name, 3);
+    }
+
+    return $parsed[1] === null || $name === $parsed[1] || str_starts_with($name, $parsed[1].' with ');
+}
+
+/** Mandatory jobs are whole commands, not invariant proof selectors. */
+function conformanceQualificationChecks(): array
+{
+    $definitions = [
+        'php-suite' => ['php vendor/bin/pest', 'junit', 'phpunit.xml', ['database' => 'sqlite']],
+        'package-suites' => ['bash scripts/test-packages.sh', 'junit', 'packages/*/phpunit.xml', ['database' => 'sqlite']],
+        'phpstan' => ['php vendor/bin/phpstan analyse --error-format=json --no-progress', 'phpstan', 'phpstan.neon', ['profile' => 'static']],
+        'contracts-docs' => ['composer docs:check', 'jobs', 'contracts-docs', ['profile' => 'contracts-docs']],
+        'composer-consumers' => ['bash scripts/test-consumer-install.sh', 'jobs', 'packed-composer', ['profile' => 'packed-composer']],
+        'npm-consumers' => ['bash scripts/test-typescript-reference-consumer.sh', 'jobs', 'packed-npm', ['profile' => 'packed-npm']],
+        'mysql-semantics' => ['bash scripts/test-db.sh mysql', 'junit', 'tests/Fixtures/Architecture/projections.json', ['database' => 'mysql']],
+        'pgsql-semantics' => ['bash scripts/test-db.sh pgsql', 'junit', 'tests/Fixtures/Architecture/projections.json', ['database' => 'pgsql']],
+        'support-minimum' => ['bash scripts/test-consumer-install.sh', 'jobs', 'minimum', ['profile' => 'minimum']],
+        'support-current' => ['bash scripts/test-consumer-install.sh', 'jobs', 'current', ['profile' => 'current']],
+    ];
+    $checks = [];
+    foreach ($definitions as $id => [$command, $format, $coverage, $environment]) {
+        $checks[] = compact('id', 'command', 'format', 'coverage', 'environment');
+    }
+
+    return $checks;
+}
+
+/** Enumerate the configured suite's source files, not a receipt author's claimed coverage. */
+function conformanceSuiteFiles(string $root, string $config): array
+{
+    $files = [];
+    foreach (glob($root.'/'.$config) ?: [] as $path) {
+        $xml = new DOMDocument;
+
+        if (! @$xml->load($path, LIBXML_NONET)) {
+            continue;
+        }
+        $xpath = new DOMXPath($xml);
+        foreach ($xpath->query('//testsuite/directory | //testsuite/file') as $node) {
+            $base = dirname($path).'/'.trim($node->textContent);
+            $entries = is_dir($base) ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)) : [new SplFileInfo($base)];
+            foreach ($entries as $file) {
+                if ($file->isFile() && str_ends_with($file->getFilename(), 'Test.php')) {
+                    $files[] = substr($file->getPathname(), strlen($root) + 1);
+                }
+            }
+        }
+    }
+
+    return array_values(array_unique($files));
+}
+
+function conformanceRequiredCheckFindings(array $required, array $check, string $root, ?string $sha): array
+{
+    $id = $required['id'];
+    $raw = conformanceArtifact($root, $check['raw'] ?? null);
+    $run = $raw === null ? null : json_decode($raw, true);
+    $command = (string) ($check['command'] ?? '');
+    $command = (string) preg_replace('~^(?:/[^ ]+/)?php(?:8\.[45])? ~', 'php ', $command);
+    $command = (string) preg_replace('~ --(?:colors=never|log-junit(?:=| +)[A-Za-z0-9_./-]+)~', '', $command);
+    $valid = is_array($run) && $command === $required['command'] && ($check['source_sha'] ?? null) === $sha
+        && ($check['exit_code'] ?? null) === 0 && ($check['outcome'] ?? null) === 'pass' && ($check['skips'] ?? null) === []
+        && array_diff_assoc($required['environment'], (array) ($check['environment'] ?? [])) === [];
+    foreach (['source_sha', 'command', 'exit_code', 'skips', 'environment'] as $key) {
+        $valid = $valid && array_key_exists($key, $check) && ($run[$key] ?? null) === $check[$key];
+    }
+    $output = conformanceArtifact($root, $run['output'] ?? null);
+    $valid = $valid && $output !== null;
+
+    if ($required['format'] === 'junit') {
+        $cases = conformanceJUnitCases($root, (array) ($run['reports'] ?? []));
+        $valid = $valid && $cases !== null && array_sum(array_column($cases ?? [], 'assertions')) === ($run['assertions'] ?? null);
+
+        if (in_array($id, ['php-suite', 'package-suites'], true)) {
+            $inventory = conformanceArtifact($root, $run['test_inventory'] ?? null);
+            $discovery = new DOMDocument;
+            $listed = [];
+
+            if ($inventory !== null && ! str_contains($inventory, '<!DOCTYPE') && @$discovery->loadXML($inventory, LIBXML_NONET)) {
+                foreach ($discovery->getElementsByTagName('testMethod') as $method) {
+                    $listed[] = $method->getAttribute('id');
+                }
+            }
+            $executed = array_column($cases ?? [], 'runner_id');
+            sort($listed);
+            sort($executed);
+            $valid = $valid && $listed !== [] && $listed === $executed && count($listed) === count(array_unique($listed));
+        }
+
+        if (in_array($id, ['mysql-semantics', 'pgsql-semantics'], true)) {
+            $catalogue = conformanceReadJson($root.'/'.$required['coverage']) ?? [];
+            $scenarios = [...(array) ($catalogue['database_matrix'] ?? []), ...(array) ($catalogue['additional_server_scenarios'] ?? [])];
+            $needed = array_filter($scenarios, static fn (array $scenario): bool => ($scenario['engines'][$required['environment']['database']]['requirement'] ?? null) === 'required');
+            $valid = $valid && $needed !== [];
+            foreach ($needed as $scenario) {
+                $valid = $valid && array_filter($cases ?? [], static fn (array $case): bool => conformanceCaseMatches($case, $scenario['proof'])) !== [];
+            }
+        } else {
+            $files = conformanceSuiteFiles($root, $required['coverage']);
+            $valid = $valid && $files !== [] && array_diff($files, array_column($cases ?? [], 'file')) === [];
+        }
+    } elseif ($required['format'] === 'phpstan') {
+        $report = $output === null ? null : json_decode($output, true);
+        $valid = $valid && ($report['totals']['errors'] ?? null) === 0 && ($report['totals']['file_errors'] ?? null) === 0
+            && ($report['files'] ?? null) === [] && ($report['errors'] ?? null) === [];
+    } else {
+        // These jobs have their own native per-profile receipts. Preserve each output, not a focused Pest proxy.
+        $report = $output === null ? null : json_decode($output, true);
+        $valid = $valid && ($report['schema'] ?? null) === 'chatom-check-jobs/v1'
+            && ($report['coverage'] ?? null) === $required['coverage'] && ($report['source_sha'] ?? null) === $sha
+            && ($report['complete'] ?? null) === true && ($report['jobs'] ?? []) !== [];
+        foreach ((array) ($report['jobs'] ?? []) as $job) {
+            $valid = $valid && ($job['exit_code'] ?? null) === 0 && ($job['skips'] ?? null) === []
+                && conformanceArtifact($root, $job['output'] ?? null) !== null;
+        }
+    }
+
+    return $valid ? [] : [['REQUIRED_CHECK', $id, 'required command, full suite/scenario coverage, raw report or environment is missing, skipped, stale or failed.']];
+}
+
+/**
+ * Collect explicit invariant bindings from immutable runner observations; never run commands or rewrite observed SHAs.
+ * A shared observation can bind several IDs that name the same canonical case. Invalid inputs produce no receipt.
+ *
+ * @return array{array, array} receipts and diagnostics
+ */
+function conformanceCollectProofs(array $registry, string $root, array $inputs): array
+{
+    $receipts = [];
+    $errors = [];
+    $rows = array_column((array) ($registry['invariants'] ?? []), null, 'id');
+    foreach ($inputs as $input) {
+        $bytes = conformanceArtifact($root, $input['raw'] ?? null);
+        $run = $bytes === null ? null : json_decode($bytes, true);
+
+        if (! is_array($run) || ($input['bindings'] ?? []) === []) {
+            conformanceAdd($errors, 'RAW_PROOF_INVALID', 'collector', 'an immutable raw run and explicit bindings are required.');
+
+            continue;
+        }
+        foreach ($input['bindings'] as $binding) {
+            $receipt = array_intersect_key($run, array_flip(['source_sha', 'command', 'exit_code', 'assertions', 'skips', 'environment', 'proof_ref']));
+            $receipt += ['raw' => $input['raw'], 'invariant' => $binding['invariant'] ?? '', 'kind' => $binding['kind'] ?? '',
+                'outcome' => ($run['exit_code'] ?? null) === 0 ? 'pass' : 'fail'];
+            $invalid = conformanceProofFindings($receipt, $rows[$receipt['invariant']] ?? [], $root);
+
+            if ($receipt['outcome'] !== 'pass' || ($receipt['assertions'] ?? 0) < 1 || ($receipt['skips'] ?? null) !== []) {
+                conformanceAdd($invalid, 'RECEIPT_FAILED', $receipt['invariant'], 'failed, skipped or assertion-free collection input.');
+            }
+
+            if ($invalid === []) {
+                $receipts[] = $receipt;
+            }
+            $errors = [...$errors, ...$invalid];
+        }
+    }
+
+    return [$receipts, $errors];
 }
 
 /** @return array<string, mixed>|null null when the file is missing or is not a JSON object */
@@ -151,6 +593,12 @@ function conformanceCheckRegistry(array $registry, string $root): array
 
     if (($registry['schema'] ?? null) !== 'chatom-invariants/v1') {
         conformanceAdd($findings, 'REGISTRY_INVALID', 'registry', 'schema must be chatom-invariants/v1.');
+    }
+
+    if (array_diff(CONFORMANCE_QUALIFICATION_CHECKS, array_column((array) ($registry['qualification_checks'] ?? []), 'id')) !== []
+        || ($registry['phase_gates'] ?? null) !== CONFORMANCE_PHASE_GATES
+        || ($registry['qualification_checks'] ?? null) !== conformanceQualificationChecks()) {
+        conformanceAdd($findings, 'REGISTRY_INVALID', 'gates', 'the required qualification environments and five historical phase gates cannot be removed.');
     }
 
     $owners = is_array($registry['owners'] ?? null) ? $registry['owners'] : [];
@@ -243,7 +691,7 @@ function conformanceCheckRow(array $row, array $owners, string $adr, string $roo
     $findings = [];
     $id = (string) $row['id'];
 
-    foreach (['kind', 'title', 'audit_lines', 'contract', 'owner', 'disposition', 'status', 'security', 'sources', 'proof'] as $key) {
+    foreach (['kind', 'title', 'audit_lines', 'contract', 'owner', 'disposition', 'status', 'security', 'sources', 'proof', 'implementation_owners', 'proof_owner', 'phase_gate'] as $key) {
         if (! array_key_exists($key, $row) || $row[$key] === '' || $row[$key] === [] || $row[$key] === null) {
             conformanceAdd($findings, 'ROW_INVALID', $id, "missing field {$key}.");
         }
@@ -272,6 +720,15 @@ function conformanceCheckRow(array $row, array $owners, string $adr, string $roo
     }
 
     $verified = ($row['status'] ?? null) === 'verified';
+
+    if (! is_array($row['implementation_owners'] ?? null) || ($row['implementation_owners'] ?? []) === []
+        || ! in_array($row['proof_owner'] ?? null, (array) ($row['implementation_owners'] ?? []), true)) {
+        conformanceAdd($findings, 'OWNER_UNKNOWN', $id, 'implementation owners and exact proof owner are required.');
+    }
+
+    if ($verified && ($row['remaining_owners'] ?? []) !== []) {
+        conformanceAdd($findings, 'FALSE_COMPLETE', $id, 'verified while an implementation/proof owner is still pending.');
+    }
 
     foreach (['positive', 'negative'] as $side) {
         $refs = (array) ($row['proof'][$side] ?? []);
@@ -352,7 +809,50 @@ function conformanceQualify(array $registry, int $pending, string $root, string 
         return [$findings, null];
     }
 
-    $expected = $sourceSha ?? conformanceHead($root);
+    $head = conformanceHead($root);
+    $expected = $head;
+
+    if (array_diff(array_keys($bundle), ['schema', 'source_sha', 'registry_digest', 'executor', 'environment', 'receipts', 'exceptions', 'digest', 'source_files', 'implementation_sessions', 'checks', 'phase_reviews']) !== []) {
+        conformanceAdd($findings, 'INPUT_SELF_DEPENDENCY', 'receipts', 'only frozen input receipts belong in the bundle; qualification/closure/review outputs are excluded.');
+    }
+
+    if ($head === null || ($sourceSha !== null && $sourceSha !== $head) || conformanceSourceDirty($root)) {
+        conformanceAdd($findings, 'SOURCE_DRIFT', 'source', '--source-sha must match a clean actual checkout HEAD.');
+    }
+
+    if ($sourceSha !== null && $sourceSha !== $head) {
+        conformanceAdd($findings, 'WRONG_SOURCE', 'source', 'the requested source SHA does not identify the actual checkout HEAD.');
+    }
+
+    if (($bundle['source_files'] ?? null) !== conformanceSourceFiles($root)) {
+        conformanceAdd($findings, 'SOURCE_DRIFT', 'source', 'source inventory/content changed since the evidence freeze.');
+    }
+
+    $sessions = $bundle['implementation_sessions'] ?? [];
+    $writers = [];
+    $implemented = [];
+
+    if (! is_array($sessions) || $sessions === []) {
+        conformanceAdd($findings, 'WRITER_PROVENANCE', 'writers', 'native provenance for every historical and correction writer is required.');
+    } else {
+        foreach ($sessions as $session) {
+            if (! is_array($session) || ! conformanceNativeSession($root, $session) || isset($writers[$session['session'] ?? ''])
+                || ! is_array($session['items'] ?? null) || ($session['items'] ?? []) === []) {
+                conformanceAdd($findings, 'WRITER_PROVENANCE', 'writers', 'invalid or duplicate native writer session.');
+            }
+            $writers[$session['session'] ?? ''] = true;
+            $implemented = [...$implemented, ...(array) ($session['items'] ?? [])];
+        }
+    }
+    foreach ((array) ($registry['invariants'] ?? []) as $row) {
+        if (array_diff((array) ($row['implementation_owners'] ?? []), $implemented) !== []) {
+            conformanceAdd($findings, 'WRITER_PROVENANCE', (string) ($row['id'] ?? '?'), 'the writer manifest omits an implementation owner, including historical P1 writers.');
+        }
+    }
+
+    if (! isset($writers[$bundle['executor']['session'] ?? ''])) {
+        conformanceAdd($findings, 'WRITER_PROVENANCE', 'executor', 'qualification executor is absent from implementation_sessions.');
+    }
 
     if (! is_string($bundle['source_sha'] ?? null) || preg_match('~^[0-9a-f]{40}$~', $bundle['source_sha']) !== 1 || $bundle['source_sha'] !== $expected) {
         conformanceAdd($findings, 'WRONG_SOURCE', 'receipts', 'the bundle was produced for '.json_encode($bundle['source_sha'] ?? null).', not for '.json_encode($expected).'.');
@@ -374,6 +874,7 @@ function conformanceQualify(array $registry, int $pending, string $root, string 
 
     $seen = [];
     $fixed = conformanceFixedIds();
+    $rows = array_column((array) ($registry['invariants'] ?? []), null, 'id');
 
     foreach ((array) ($bundle['receipts'] ?? []) as $receipt) {
         $id = is_array($receipt) ? (string) ($receipt['invariant'] ?? '') : '';
@@ -409,14 +910,45 @@ function conformanceQualify(array $registry, int $pending, string $root, string 
             }
         }
 
-        $seen[$subject] = true;
+        $findings = [...$findings, ...conformanceProofFindings($receipt, $rows[$id] ?? [], $root)];
+        $binding = $subject.'/'.($receipt['proof_ref'] ?? '');
+
+        if (isset($seen[$binding])) {
+            conformanceAdd($findings, 'RECEIPT_DUPLICATE', $subject, 'duplicate proof binding.');
+        }
+        $seen[$binding] = true;
     }
 
     foreach ($fixed as $id) {
         foreach (['positive', 'negative'] as $kind) {
-            if (! isset($seen["{$id}/{$kind}"])) {
-                conformanceAdd($findings, 'RECEIPT_MISSING', "{$id}/{$kind}", 'no passing receipt.');
+            foreach ((array) ($rows[$id]['proof'][$kind] ?? []) as $ref) {
+                if (! isset($seen["{$id}/{$kind}/{$ref}"])) {
+                    conformanceAdd($findings, 'RECEIPT_MISSING', "{$id}/{$kind}", 'no passing receipt for '.$ref);
+                }
             }
+        }
+    }
+
+    foreach (conformanceQualificationChecks() as $required) {
+        $check = $bundle['checks'][$required['id']] ?? [];
+        $findings = [...$findings, ...conformanceRequiredCheckFindings($required, $check, $root, $expected)];
+    }
+
+    foreach ((array) ($registry['phase_gates'] ?? []) as $gate) {
+        $phase = $bundle['phase_reviews'][$gate] ?? [];
+        $raw = conformanceArtifact($root, $phase['raw'] ?? null);
+        $record = $raw === null ? null : json_decode($raw, true);
+
+        if (! is_array($record) || ($record['source_sha'] ?? null) !== ($phase['source_sha'] ?? false)
+            || preg_match('/^[a-f0-9]{40}$/', (string) ($phase['source_sha'] ?? '')) !== 1
+            || ($record['review_kind'] ?? null) !== 'code' || ($record['round'] ?? null) !== 1
+            || ! in_array($phase['acceptance'] ?? null, ['approved', 'corrected_after'], true)
+            || (($phase['acceptance'] ?? null) === 'approved' && ($record['verdict'] ?? null) !== 'approved')) {
+            conformanceAdd($findings, 'PHASE_REVIEW_REQUIRED', $gate, 'preserve the real historical phase envelope and source binding.');
+        }
+
+        if (is_array($record)) {
+            $findings = [...$findings, ...conformancePhaseFindings($phase, $record, $root, $gate, $bundle)];
         }
     }
 
@@ -437,7 +969,7 @@ function conformanceQualify(array $registry, int $pending, string $root, string 
  * @param  array<string, mixed>|null  $bundle
  * @return list<array{string, string, string}>
  */
-function conformanceCloseReview(array $registry, ?array $bundle, string $reviewPath): array
+function conformanceCloseReview(array $registry, ?array $bundle, string $reviewPath, ?string $root = null): array
 {
     $findings = [];
     $review = conformanceReadJson($reviewPath);
@@ -448,8 +980,10 @@ function conformanceCloseReview(array $registry, ?array $bundle, string $reviewP
         return $findings;
     }
 
-    if (($review['schema'] ?? null) !== 'chatom-final-review/v1') {
-        conformanceAdd($findings, 'REVIEW_MALFORMED', 'review', 'schema must be chatom-final-review/v1.');
+    $v2 = ($review['schema'] ?? null) === 'chatom-final-review/v2';
+
+    if (! $v2 && ($review['schema'] ?? null) !== 'chatom-final-review/v1') {
+        conformanceAdd($findings, 'REVIEW_MALFORMED', 'review', 'schema must be chatom-final-review/v1 or v2.');
     }
 
     if (($review['review_kind'] ?? null) !== 'code') {
@@ -477,11 +1011,17 @@ function conformanceCloseReview(array $registry, ?array $bundle, string $reviewP
     $executor = is_array($bundle['executor'] ?? null) ? $bundle['executor'] : [];
 
     if ($executor !== [] && (($reviewer['session'] ?? null) === ($executor['session'] ?? false)
-        || (($reviewer['provider'] ?? null) === ($executor['provider'] ?? false) && ($reviewer['model'] ?? null) === ($executor['model'] ?? false)))) {
+        || (! $v2 && ($reviewer['provider'] ?? null) === ($executor['provider'] ?? false) && ($reviewer['model'] ?? null) === ($executor['model'] ?? false)))) {
         conformanceAdd($findings, 'REVIEW_NOT_INDEPENDENT', 'review', 'the reviewer shares a session or a model with the executor.');
     }
 
-    if (($review['verdict'] ?? null) !== 'approved') {
+    foreach ((array) ($bundle['implementation_sessions'] ?? []) as $writer) {
+        if (($writer['session'] ?? null) === ($reviewer['session'] ?? false)) {
+            conformanceAdd($findings, 'REVIEW_NOT_INDEPENDENT', 'review', 'the reviewer is a historical or correction writer.');
+        }
+    }
+
+    if (! $v2 && ($review['verdict'] ?? null) !== 'approved') {
         conformanceAdd($findings, 'REVIEW_NOT_APPROVED', 'review', 'the verdict is not approved.');
     }
 
@@ -495,7 +1035,7 @@ function conformanceCloseReview(array $registry, ?array $bundle, string $reviewP
 
     $covered = array_map('strval', (array) ($review['coverage'] ?? []));
 
-    if (array_diff(conformanceFixedIds(), $covered) !== [] || array_diff($covered, conformanceFixedIds()) !== []) {
+    if (count($covered) !== 138 || array_diff(conformanceFixedIds(), $covered) !== [] || array_diff($covered, conformanceFixedIds()) !== []) {
         conformanceAdd($findings, 'REVIEW_COVERAGE', 'review', 'the review does not cover exactly every invariant.');
     }
 
@@ -517,7 +1057,242 @@ function conformanceCloseReview(array $registry, ?array $bundle, string $reviewP
         }
     }
 
-    return $findings;
+    return $v2 ? [...$findings, ...conformanceReviewV2($registry, $bundle ?? [], $review, $root ?? dirname(__DIR__))] : $findings;
+}
+
+/** One immutable model verdict followed by at most one evidence-based coordinator correction acceptance. */
+function conformanceReviewV2(array $registry, array $bundle, array $review, string $root): array
+{
+    $errors = [];
+    $rawText = conformanceArtifact($root, $review['raw_review'] ?? null);
+    $raw = $rawText === null ? null : json_decode($rawText, true);
+
+    if (! is_array($raw) || ($review['raw_review']['verdict'] ?? null) !== ($raw['verdict'] ?? false)) {
+        return [['REVIEW_RAW_INVALID', 'review', 'immutable raw review hash/verdict is missing or stale.']];
+    }
+    foreach (['review_kind', 'reviewer', 'round', 'reviewed_sha', 'reviewed_bundle_digest', 'coverage', 'dispositions', 'verdict'] as $key) {
+        if (! array_key_exists($key, $review) || ($raw[$key] ?? null) !== $review[$key]) {
+            conformanceAdd($errors, 'REVIEW_RAW_MISMATCH', 'review', 'raw verdict/envelope mismatch: '.$key);
+        }
+    }
+
+    if (($review['round'] ?? null) !== 1 || ! in_array($review['correction_cycles'] ?? null, [0, 1], true)) {
+        conformanceAdd($errors, 'REVIEW_LIMIT', 'review', 'round must be 1 and correction_cycles 0 or 1.');
+    }
+    $reviewer = (array) ($review['reviewer'] ?? []);
+
+    if (($reviewer['provider'] ?? null) !== 'claude-code' || ($reviewer['model'] ?? null) !== 'claude-sonnet-5-5'
+        || ($reviewer['effort'] ?? null) !== 'high' || ! conformanceNativeSession($root, $reviewer)) {
+        conformanceAdd($errors, 'REVIEW_POLICY', 'review', 'final phase reviewer must be a native separate Sonnet/high session.');
+    }
+    $errors = [...$errors, ...conformanceFindingDispositions($raw, $review)];
+    $resolved = array_column((array) ($review['findings'] ?? []), null, 'id');
+
+    if (($review['correction_cycles'] ?? null) === 0) {
+        if (($review['acceptance'] ?? null) !== 'approved' || ($raw['verdict'] ?? null) !== 'approved'
+            || ($review['reviewed_sha'] ?? null) !== ($bundle['source_sha'] ?? false)
+            || ($review['reviewed_bundle_digest'] ?? null) !== ($bundle['digest'] ?? false)
+            || isset($review['correction']) || array_filter($resolved, static fn (array $f): bool => ($f['status'] ?? null) === 'fixed') !== []) {
+            conformanceAdd($errors, 'REVIEW_NOT_APPROVED', 'review', 'direct approval requires the identical reviewed source and bundle, with no correction.');
+        }
+
+        return $errors;
+    }
+
+    return [...$errors, ...conformanceCorrectionFindings($bundle, $review, $resolved, $root, (string) $raw['verdict'])];
+}
+
+/** The same finding and bounded-diff rules apply to historical phase corrections and final corrections. */
+function conformanceFindingDispositions(array $raw, array $review): array
+{
+    $errors = [];
+    $rawFindings = array_column((array) ($raw['findings'] ?? []), null, 'id');
+    $resolved = array_column((array) ($review['findings'] ?? []), null, 'id');
+
+    if (count($rawFindings) !== count((array) ($raw['findings'] ?? [])) || count($resolved) !== count((array) ($review['findings'] ?? []))
+        || array_diff_key($rawFindings, $resolved) !== [] || array_diff_key($resolved, $rawFindings) !== []) {
+        conformanceAdd($errors, 'REVIEW_FINDING_INVALID', 'review', 'each original finding needs exactly one explicit disposition.');
+    }
+    foreach ($resolved as $id => $finding) {
+        $original = $rawFindings[$id] ?? [];
+
+        if (($finding['severity'] ?? null) !== ($original['severity'] ?? false)
+            || ($finding['paths'] ?? null) !== ($original['paths'] ?? false)
+            || ! is_bool($finding['confirmed'] ?? null) || trim((string) ($finding['reason'] ?? '')) === ''
+            || ! in_array($finding['status'] ?? null, ['fixed', 'rejected', 'bounded'], true)
+            || (($finding['confirmed'] ?? false) && in_array(strtolower((string) ($finding['severity'] ?? '')), ['major', 'blocker'], true) && ($finding['status'] ?? null) !== 'fixed')
+            || (($finding['status'] ?? null) === 'rejected' && ($finding['confirmed'] ?? true))) {
+            conformanceAdd($errors, 'REVIEW_OPEN_FINDING', (string) $id, 'finding disposition is unresolved, unbounded or contradicts the raw review.');
+        }
+    }
+
+    return $errors;
+}
+
+function conformanceCorrectionFindings(array $bundle, array $review, array $resolved, string $root, string $verdict): array
+{
+    $errors = [];
+    $packet = (array) ($review['correction'] ?? []);
+    $beforeText = conformanceArtifact($root, $packet['reviewed_bundle'] ?? null);
+    $before = $beforeText === null ? null : json_decode($beforeText, true);
+
+    if (($review['acceptance'] ?? null) !== 'corrected_after' || ! in_array($verdict, ['approved', 'attention', 'rejected'], true)
+        || ! is_array($before) || ($before['digest'] ?? null) !== conformanceBundleDigest($before)
+        || ($before['digest'] ?? null) !== ($review['reviewed_bundle_digest'] ?? false)
+        || ($before['source_sha'] ?? null) !== ($review['reviewed_sha'] ?? false)
+        || ($before['source_sha'] ?? null) === ($bundle['source_sha'] ?? null)
+        || ($before['registry_digest'] ?? null) !== ($bundle['registry_digest'] ?? false)) {
+        conformanceAdd($errors, 'CORRECTION_BINDING', 'correction', 'corrected_after needs the original reviewed bundle and unchanged selected contract.');
+
+        return $errors;
+    }
+    foreach ((array) ($before['implementation_sessions'] ?? []) as $writer) {
+        if (! in_array($writer, (array) ($bundle['implementation_sessions'] ?? []), true)) {
+            conformanceAdd($errors, 'WRITER_PROVENANCE', 'correction', 'historical writers cannot disappear after a correction.');
+        }
+    }
+    $old = (array) ($before['source_files'] ?? []);
+    $new = (array) ($bundle['source_files'] ?? []);
+    $changed = [];
+    foreach (array_unique([...array_keys($old), ...array_keys($new)]) as $path) {
+        if (($old[$path] ?? null) !== ($new[$path] ?? null)) {
+            $changed[$path] = ['before' => $old[$path] ?? null, 'after' => $new[$path] ?? null];
+        }
+    }
+    $paths = (array) ($packet['paths'] ?? []);
+
+    // Inventories alone cannot attest commit identity or conceal an extra source change.
+    $reviewedSha = (string) ($before['source_sha'] ?? '');
+    $acceptedSha = (string) ($bundle['source_sha'] ?? '');
+    $actualPaths = [];
+    $gitExit = 1;
+
+    if (preg_match('/^[a-f0-9]{40}$/', $reviewedSha) === 1 && preg_match('/^[a-f0-9]{40}$/', $acceptedSha) === 1) {
+        exec('git -C '.escapeshellarg($root).' diff --name-only '.escapeshellarg($reviewedSha).' '.escapeshellarg($acceptedSha).' -- 2>/dev/null', $actualPaths, $gitExit);
+    }
+    $actualPaths = array_values(array_filter($actualPaths, static fn (string $path): bool => preg_match('~^(?:plans/|var/|artifacts/architecture/)~', $path) !== 1));
+
+    if ($gitExit !== 0 || array_diff($actualPaths, array_keys($changed)) !== [] || array_diff(array_keys($changed), $actualPaths) !== []) {
+        conformanceAdd($errors, 'CORRECTION_BINDING', 'correction', 'source inventories must describe the real reviewed-to-accepted Git diff.');
+    }
+    foreach ($changed as $path => $fingerprints) {
+        foreach (['before' => $reviewedSha, 'after' => $acceptedSha] as $side => $sha) {
+            $bytes = conformanceSourceBytes($root, $path, $sha);
+
+            if (($bytes === null ? null : hash('sha256', $bytes)) !== $fingerprints[$side]) {
+                conformanceAdd($errors, 'CORRECTION_BINDING', $path, 'content fingerprint differs from the committed reviewed/accepted source.');
+            }
+        }
+    }
+
+    if ($changed === [] || array_diff_key($changed, $paths) !== [] || array_diff_key($paths, $changed) !== []) {
+        conformanceAdd($errors, 'CORRECTION_UNCOVERED_PATH', 'correction', 'the packet must cover the entire actual source diff, with no extra paths.');
+    }
+    $checks = [];
+    foreach ((array) ($bundle['receipts'] ?? []) as $receipt) {
+        $checks[$receipt['invariant'].'/'.$receipt['kind'].'/'.$receipt['proof_ref']] = $receipt;
+    }
+    foreach ($paths as $path => $proof) {
+        $finding = $resolved[$proof['finding'] ?? ''] ?? [];
+
+        if (($changed[$path] ?? null) !== ['before' => $proof['before'] ?? null, 'after' => $proof['after'] ?? null]
+            || ($finding['confirmed'] ?? null) !== true || ($finding['status'] ?? null) !== 'fixed'
+            || ! in_array($path, (array) ($finding['paths'] ?? []), true)
+            || ($proof['checks'] ?? []) === [] || ($proof['invariants'] ?? []) === []) {
+            conformanceAdd($errors, 'CORRECTION_UNCOVERED_PATH', (string) $path, 'path fingerprints, confirmed finding and affected checks/IDs are required.');
+        }
+        foreach ((array) ($proof['invariants'] ?? []) as $id) {
+            foreach (['positive', 'negative'] as $kind) {
+                $matches = array_filter((array) ($proof['checks'] ?? []), static fn (mixed $key): bool => is_string($key)
+                    && isset($checks[$key]) && ($checks[$key]['invariant'] ?? null) === $id && ($checks[$key]['kind'] ?? null) === $kind);
+
+                if ($matches === []) {
+                    conformanceAdd($errors, 'CORRECTION_CHECK_MISSING', (string) $path, 'each affected ID needs fresh positive and negative proof.');
+                }
+            }
+        }
+        foreach ((array) ($proof['checks'] ?? []) as $key) {
+            if (! is_string($key) || ! isset($checks[$key]) || ($checks[$key]['source_sha'] ?? null) !== ($bundle['source_sha'] ?? false)) {
+                conformanceAdd($errors, 'CORRECTION_CHECK_MISSING', (string) $path, 'unknown or old-SHA check.');
+            }
+        }
+        foreach ((array) ($proof['authors'] ?? []) as $author) {
+            if (! in_array($author, array_column((array) ($bundle['implementation_sessions'] ?? []), 'session'), true)) {
+                conformanceAdd($errors, 'WRITER_PROVENANCE', (string) $path, 'correction author has no native provenance.');
+            }
+        }
+
+        if (($proof['authors'] ?? []) === []) {
+            conformanceAdd($errors, 'WRITER_PROVENANCE', (string) $path, 'correction authors are required.');
+        }
+    }
+    $unchanged = array_diff_key($old, $changed);
+
+    if ($unchanged !== array_diff_key($new, $changed) || ($packet['unchanged_dependency_digest'] ?? null) !== conformanceHash($unchanged)) {
+        conformanceAdd($errors, 'CORRECTION_DEPENDENCY', 'correction', 'unchanged dependencies must match the original content inventory.');
+    }
+    foreach ($resolved as $id => $finding) {
+        if (($finding['status'] ?? null) === 'fixed' && ! in_array($id, array_column($paths, 'finding'), true)) {
+            conformanceAdd($errors, 'CORRECTION_UNCOVERED_PATH', (string) $id, 'a fixed finding has no source change.');
+        }
+    }
+
+    return $errors;
+}
+
+function conformancePhaseFindings(array $phase, array $raw, string $root, string $gate, array $currentBundle): array
+{
+    if (($phase['acceptance'] ?? null) === 'approved') {
+        foreach ((array) ($raw['findings'] ?? []) as $finding) {
+            if (($finding['confirmed'] ?? true) && in_array(strtolower((string) ($finding['severity'] ?? '')), ['major', 'blocker'], true)
+                && ($finding['status'] ?? 'open') !== 'fixed') {
+                return [['PHASE_REVIEW_REQUIRED', $gate, 'historical phase still has an unresolved confirmed severe finding.']];
+            }
+        }
+
+        return [];
+    }
+    $bytes = conformanceArtifact($root, $phase['correction_receipt'] ?? null);
+    $receipt = $bytes === null ? null : json_decode($bytes, true);
+    $acceptedBytes = is_array($receipt) ? conformanceArtifact($root, $receipt['accepted_bundle'] ?? null) : null;
+    $accepted = $acceptedBytes === null ? null : json_decode($acceptedBytes, true);
+
+    if (! is_array($receipt) || ! is_array($accepted) || ($receipt['schema'] ?? null) !== 'chatom-phase-correction/v1'
+        || ($receipt['round'] ?? null) !== 1 || ($receipt['correction_cycles'] ?? null) !== 1
+        || ($receipt['raw_review'] ?? null) !== ($phase['raw'] ?? false)
+        || ($receipt['reviewed_sha'] ?? null) !== ($raw['source_sha'] ?? false)
+        || ($receipt['reviewed_bundle_digest'] ?? null) !== ($raw['bundle_digest'] ?? false)
+        || ($accepted['source_sha'] ?? null) !== ($receipt['source_sha'] ?? false)
+        || ($accepted['digest'] ?? null) !== ($receipt['bundle_digest'] ?? false)
+        || ($accepted['digest'] ?? null) !== conformanceBundleDigest($accepted)) {
+        return [['PHASE_REVIEW_REQUIRED', $gate, 'corrected_after requires the immutable raw review and a bound single correction receipt.']];
+    }
+    $errors = conformanceFindingDispositions($raw, $receipt);
+    $errors = [...$errors, ...conformanceCorrectionFindings($accepted, $receipt, array_column((array) ($receipt['findings'] ?? []), null, 'id'), $root, (string) ($raw['verdict'] ?? ''))];
+    $affectedKeys = [];
+    foreach ((array) ($receipt['correction']['paths'] ?? []) as $path) {
+        $affectedKeys = [...$affectedKeys, ...(array) ($path['checks'] ?? [])];
+    }
+    foreach ((array) ($accepted['implementation_sessions'] ?? []) as $writer) {
+        if (! conformanceNativeSession($root, $writer) || ! in_array($writer, (array) ($currentBundle['implementation_sessions'] ?? []), true)) {
+            conformanceAdd($errors, 'WRITER_PROVENANCE', $gate, 'historical correction authors need native provenance in the final writer manifest.');
+        }
+    }
+    foreach ((array) ($accepted['receipts'] ?? []) as $check) {
+        $key = $check['invariant'].'/'.$check['kind'].'/'.$check['proof_ref'];
+
+        if (! in_array($key, $affectedKeys, true)) {
+            continue;
+        }
+
+        if (($check['source_sha'] ?? null) !== ($accepted['source_sha'] ?? false) || ($check['exit_code'] ?? null) !== 0
+            || ($check['outcome'] ?? null) !== 'pass' || ($check['skips'] ?? null) !== []) {
+            conformanceAdd($errors, 'PHASE_REVIEW_REQUIRED', $gate, 'historical affected checks did not pass on the accepted phase source.');
+        }
+        $errors = [...$errors, ...conformanceProofFindings($check, ['proof' => [$check['kind'] => [$check['proof_ref']]]], $root)];
+    }
+
+    return $errors === [] ? [] : [['PHASE_REVIEW_REQUIRED', $gate, 'invalid historical correction chain.'], ...$errors];
 }
 
 /**
@@ -620,9 +1395,38 @@ function conformanceDocumentationFindings(string $root): array
 
 function conformanceHead(string $root): ?string
 {
+    $top = trim((string) @shell_exec('git -C '.escapeshellarg($root).' rev-parse --show-toplevel 2>/dev/null'));
+
+    if (realpath($top) !== realpath($root)) {
+        return null;
+    }
     $head = trim((string) @shell_exec('git -C '.escapeshellarg($root).' rev-parse HEAD 2>/dev/null'));
 
     return preg_match('~^[0-9a-f]{40}$~', $head) === 1 ? $head : null;
+}
+
+/** Historical phase evidence is checked against its original committed files, never today's replacements. */
+function conformanceSourceBytes(string $root, string $path, ?string $sha): ?string
+{
+    if (conformanceRef($path) === null || ! is_string($sha) || preg_match('/^[a-f0-9]{40}$/', $sha) !== 1) {
+        return null;
+    }
+    static $cache = [];
+    $key = $root.'/'.$sha.':'.$path;
+
+    if (! array_key_exists($key, $cache)) {
+        $process = proc_open(['git', '-C', $root, 'show', $sha.':'.$path], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+
+        if (! is_resource($process)) {
+            return null;
+        }
+        fclose($pipes[0]);
+        $bytes = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        $cache[$key] = proc_close($process) === 0 ? $bytes : null;
+    }
+
+    return $cache[$key];
 }
 
 /**
@@ -711,7 +1515,7 @@ function conformanceRun(array $argv): array
         }
 
         if ($level === 'closure') {
-            $findings = [...$findings, ...conformanceCloseReview($registry, $bundle, (string) ($options['review'] ?? $root.'/'.CONFORMANCE_REVIEW))];
+            $findings = [...$findings, ...conformanceCloseReview($registry, $bundle, (string) ($options['review'] ?? $root.'/'.CONFORMANCE_REVIEW), $root)];
         }
     }
 

@@ -65,6 +65,16 @@ Installation registers a feature through its provider; capabilities govern space
 
 Core may declare a generic delivery-eligibility flag without owning a webhook delivery implementation. Ownership and package-boundary gates guard such vocabulary and prevent optional feature code from leaking back into core. A future extension uses a public contract, capability or typed registrar method; it does not introduce a service locator or inspect another package's configuration.
 
+## Conformance and remaining limits
+
+The audit's 56 recommendations, 25 gates and 57 questions are mapped individually in `tests/Fixtures/Architecture/invariants.json`: selected guarantee, current sources, implementation owners, proof owner, phase gate and canonical positive/negative cases. [ADR-0011](/architecture/adr/0011-core-conformance-contract) records every answer and the evidence/closure protocol. A planned row or a missing required receipt prevents qualification; a prepared checker is not a final verdict.
+
+Adaptations are explicit: core includes the measured base chat domain; dependency-free drivers stay; normalization retains Prepare and Validate; HTTP route groups follow real actor-API consumers. Host-only deprecated ORM adapters remain until the existing released-minor/next-major policy permits removal. First-party packages use the bounded public seams, and an arbitrary host listing policy requires its explicit SQL adapter.
+
+Delivery is at least once with stable identity. A local durable intent is atomic with its mutation; remote audit/search/network effects are eventual and may repeat. Presence, typing and UI-refresh hints remain best effort. Populated-space identity moves, a kernel-only distribution, a Forum React adapter, speculative route scopes and a new calendar support SLA are outside the selected guarantees. Performance observations still marked inconclusive and final consumer/server qualification remain limitations until actual receipts close their registry rows.
+
+The package-graph allowance ceiling is frozen at zero after migration. Replacing today's scanner snapshot cannot widen it; an intentional boundary change requires an explicit contract decision. Final closure additionally requires a single independent phase review or its bounded `corrected_after` chain, with the raw verdict preserved and all final required proofs rerun on the accepted source SHA.
+
 ## See also
 
 - [Package structure](/architecture/structure)

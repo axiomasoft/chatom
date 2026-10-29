@@ -1,189 +1,61 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Capabilities\Data\CapabilityDefinition;
+use Chatom\Operations\Pipeline\OperationDefinition;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Outbox\Data\DeliveryDefinition;
+use Chatom\Plugins\PluginRegistrar;
 
-require_once dirname(__DIR__, 2).'/scripts/architecture-conformance.php';
+require_once __DIR__.'/../Fixtures/Architecture/ConformanceWorkspace.php';
 
-/**
- * The architecture conformance registry and its three levels (scripts/architecture-conformance.php). The real registry
- * is checked structurally; every other behaviour is proved on synthetic workspaces, so a green real registry cannot
- * stand in for the negative controls. Fixtures are built here and discarded: nothing executes a tested command.
- */
-const CONFORMANCE_TEST_SHA = '17168c71241ac8c9724748117a4cb78b5f6cd15b';
-const CONFORMANCE_TEST_OTHER_SHA = '0000000000000000000000000000000000000001';
-
-/** @var list<string> */
-$GLOBALS['conformanceWorkspaces'] = [];
-
-afterAll(function (): void {
-    foreach ($GLOBALS['conformanceWorkspaces'] as $directory) {
-        conformanceTestRemove($directory);
+test('positive selected contract keeps the base chat domain and typed availability separate from implementations', function (): void {
+    $root = dirname(__DIR__, 2);
+    $manifest = conformanceReadJson($root.'/packages/core/composer.json');
+    expect($manifest['name'])->toBe('axiomasoft/chatom')
+        ->and(conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, []))->toBe([])
+        ->and($manifest['autoload']['psr-4']['Chatom\\'])->toBe('src/')
+        ->and($manifest['extra']['chatom']['owns']['tables'])->toContain('chatom_reactions', 'chatom_pins', 'chatom_mentions');
+    foreach (['Actors', 'Channels', 'Members', 'Messages', 'Documents', 'ReadState', 'Reactions', 'Pins', 'Mentions'] as $module) {
+        expect(is_dir($root.'/packages/core/src/'.$module))->toBeTrue($module);
     }
+    $registrar = new ReflectionClass(PluginRegistrar::class);
+    foreach (['capability' => CapabilityDefinition::class, 'operation' => OperationDefinition::class,
+        'delivery' => DeliveryDefinition::class, 'stage' => StageDefinition::class] as $method => $type) {
+        expect((string) $registrar->getMethod($method)->getParameters()[0]->getType())->toBe($type);
+    }
+    $directory = conformanceTestWorkspace();
+    conformanceTestWriteBundle($directory, conformanceTestReceipts($directory));
+    [$exit, $report] = conformanceTestRun($directory, ['--check', '--qualification']);
+    expect($exit)->toBe(0, $report)->and(file_exists($directory.'/artifacts/architecture/review.json'))->toBeFalse();
 });
 
-function conformanceTestRemove(string $directory): void
-{
-    foreach (glob($directory.'/{,.}*', GLOB_BRACE | GLOB_NOSORT) ?: [] as $entry) {
-        if (in_array(basename($entry), ['.', '..'], true)) {
-            continue;
-        }
-
-        is_dir($entry) ? conformanceTestRemove($entry) : unlink($entry);
-    }
-
-    rmdir($directory);
-}
-
-/** @return array<string, mixed> */
-function conformanceTestRealRegistry(): array
-{
-    return json_decode((string) file_get_contents(dirname(__DIR__).'/Fixtures/Architecture/invariants.json'), true, flags: JSON_THROW_ON_ERROR);
-}
-
-/** @param array<string, mixed> $registry */
-function conformanceTestSeal(array $registry): array
-{
-    $registry['digest'] = conformanceRegistryDigest($registry);
-
-    return $registry;
-}
-
-/** A registry of the whole fixed identifier set in a throwaway root, every row verified against files that exist there. */
-function conformanceTestWorkspace(string $status = 'verified', int $debt = 0): string
-{
-    $directory = sys_get_temp_dir().'/chatom-conformance-'.bin2hex(random_bytes(6));
-    mkdir($directory.'/inventories', 0700, true);
-    $GLOBALS['conformanceWorkspaces'][] = $directory;
-    file_put_contents($directory.'/source.txt', "source\n");
-    file_put_contents($directory.'/proof.php', "<?php // alpha omega\n");
-    file_put_contents($directory.'/adr.md', implode("\n", array_map(static fn (int $number): string => "- **Q{$number}** answer", range(1, 57)))."\n");
-    file_put_contents($directory.'/inventories/write-seams.json', json_encode(['seams' => array_fill(0, $debt, ['caller' => 'x'])]));
-
-    $rows = [];
-
-    foreach (conformanceFixedIds() as $id) {
-        $row = [
-            'id' => $id, 'kind' => $id[0], 'title' => "Invariant {$id}", 'audit_lines' => '1-2', 'contract' => 'The selected guarantee.',
-            'owner' => 'owner', 'disposition' => $id[0] === 'Q' ? 'answered' : 'complete_and_prove', 'status' => $status,
-            'security' => $id === 'A4', 'sources' => ['source.txt'],
-            'proof' => $status === 'verified'
-                ? ['positive' => ['proof.php::alpha'], 'negative' => ['proof.php::omega']]
-                : ['positive' => ["tests/Future/{$id}Test.php::positive"], 'negative' => ["tests/Future/{$id}Test.php::negative"]],
-        ];
-
-        if ($id === 'A4' || $id === 'A23') {
-            $row['migration_gated'] = true;
-        }
-
-        if ($id[0] === 'Q') {
-            $row['answer_anchor'] = '**'.$id.'**';
-        }
-
-        $rows[] = $row;
-    }
-
-    file_put_contents($directory.'/invariants.json', json_encode(conformanceTestSeal([
-        'schema' => 'chatom-invariants/v1', 'adr' => 'adr.md', 'digest' => '',
-        'owners' => ['owner' => ['description' => 'An owner.', 'source' => 'source.txt']],
-        'migration_contracts' => [['id' => 'owner-state-store', 'inventories' => [['path' => 'inventories/write-seams.json', 'required' => true]]]],
-        'final_review' => ['state' => 'pending'],
-        'invariants' => $rows,
-    ]), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-
-    return $directory;
-}
-
-/** @return array<string, mixed> */
-function conformanceTestRegistryOf(string $directory): array
-{
-    return json_decode((string) file_get_contents($directory.'/invariants.json'), true, flags: JSON_THROW_ON_ERROR);
-}
-
-/** @param array<string, mixed> $registry */
-function conformanceTestWriteRegistry(string $directory, array $registry, bool $seal = true): void
-{
-    file_put_contents($directory.'/invariants.json', json_encode($seal ? conformanceTestSeal($registry) : $registry, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-}
-
-/** @return array<string, mixed> */
-function conformanceTestReceipts(string $directory, string $sha = CONFORMANCE_TEST_SHA): array
-{
-    $registry = conformanceTestRegistryOf($directory);
-    $receipts = [];
-
-    foreach (conformanceFixedIds() as $id) {
-        foreach (['positive', 'negative'] as $kind) {
-            $receipts[] = ['invariant' => $id, 'kind' => $kind, 'command' => "/usr/bin/php8.4 vendor/bin/pest --filter {$id}", 'outcome' => 'pass', 'exit_code' => 0, 'assertions' => 2, 'skips' => [], 'source_sha' => $sha];
-        }
-    }
-
-    return conformanceTestSealBundle([
-        'schema' => 'chatom-conformance-receipts/v1', 'source_sha' => $sha, 'registry_digest' => conformanceRegistryDigest($registry),
-        'executor' => ['provider' => 'claude-code', 'model' => 'claude-sonnet-5-5', 'session' => 'executor-session'],
-        'environment' => ['php' => '8.4.1', 'database' => 'sqlite'], 'receipts' => $receipts, 'exceptions' => [], 'digest' => '',
-    ]);
-}
-
-/** @param array<string, mixed> $bundle */
-function conformanceTestSealBundle(array $bundle): array
-{
-    $bundle['digest'] = conformanceBundleDigest($bundle);
-
-    return $bundle;
-}
-
-/** @param array<string, mixed> $bundle */
-function conformanceTestWriteBundle(string $directory, array $bundle): void
-{
-    file_put_contents($directory.'/receipts.json', json_encode($bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-}
-
-/**
- * @param  array<string, mixed>  $bundle
- * @return array<string, mixed>
- */
-function conformanceTestReview(string $directory, array $bundle): array
-{
-    $registry = conformanceTestRegistryOf($directory);
-
-    return [
-        'schema' => 'chatom-final-review/v1', 'review_kind' => 'code', 'verdict' => 'approved',
-        'source_sha' => $bundle['source_sha'], 'bundle_digest' => $bundle['digest'],
-        'reviewer' => ['provider' => 'codex', 'model' => 'gpt-6.1-sol', 'session' => 'reviewer-session'],
-        'coverage' => conformanceFixedIds(),
-        'dispositions' => array_column($registry['invariants'], 'disposition', 'id'),
-        'findings' => [['id' => 'F1', 'severity' => 'minor', 'status' => 'open', 'confirmed' => true]],
-    ];
-}
-
-/** @param array<string, mixed> $review */
-function conformanceTestWriteReview(string $directory, array $review): void
-{
-    file_put_contents($directory.'/review.json', json_encode($review, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-}
-
-/**
- * @param  list<string>  $arguments
- * @return array{int, string, list<string>} exit code, report and the codes of the failures
- */
-function conformanceTestRun(string $directory, array $arguments, string $sha = CONFORMANCE_TEST_SHA): array
-{
-    [$code, $report] = conformanceRun([...$arguments, '--root='.$directory, '--registry='.$directory.'/invariants.json', '--receipts='.$directory.'/receipts.json', '--review='.$directory.'/review.json', '--source-sha='.$sha]);
-    preg_match_all('~^FAIL ([A-Z_]+) ~m', $report, $codes);
-
-    return [$code, $report, array_values(array_unique($codes[1]))];
-}
-
-/** A fully qualified workspace: every row verified, receipts for every proof, and an independent approving review. */
-function conformanceTestQualified(): string
-{
+test('negative selected contract refuses missing question answers unowned proofs and weakened dispositions', function (): void {
     $directory = conformanceTestWorkspace();
-    $bundle = conformanceTestReceipts($directory);
-    conformanceTestWriteBundle($directory, $bundle);
-    conformanceTestWriteReview($directory, conformanceTestReview($directory, $bundle));
+    $registry = conformanceTestRegistryOf($directory);
+    foreach ($registry['invariants'] as &$row) {
+        if ($row['id'] === 'Q57') {
+            $row['answer_anchor'] = '**Q57 absent answer**';
+        }
 
-    return $directory;
-}
+        if ($row['id'] === 'T55') {
+            $row['remaining_owners'] = ['P6.2'];
+        }
+
+        if ($row['id'] === 'T56') {
+            $row['disposition'] = 'ignored';
+        }
+
+        if ($row['id'] === 'T54') {
+            $row['proof']['negative'] = [];
+        }
+    }
+    unset($row);
+    conformanceTestWriteRegistry($directory, $registry);
+    [$exit, , $codes] = conformanceTestRun($directory, ['--check']);
+    expect($exit)->toBe(1)->and($codes)->toContain('ADR_ANCHOR_MISSING', 'FALSE_COMPLETE', 'DISPOSITION_OPEN', 'PROOF_MISSING')
+        ->and(conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, [['source_file' => 'unapproved.php', 'occurrences' => 1]])[0][0])->toBe('RATCHET_WIDENED');
+});
 
 test('the real registry holds exactly T01-T56, A1-A25 and Q1-Q57', function (): void {
     $registry = conformanceTestRealRegistry();
@@ -421,7 +293,7 @@ test('three levels: full implementation receipts without a review pass qualifica
 
 test('three levels: the same bundle with a valid independent review closes', function (): void {
     $directory = conformanceTestQualified();
-    $before = md5_file($directory.'/receipts.json').md5_file($directory.'/invariants.json').md5_file($directory.'/review.json');
+    $before = md5_file($directory.'/artifacts/architecture/receipts.json').md5_file($directory.'/invariants.json').md5_file($directory.'/artifacts/architecture/review.json');
 
     foreach ([['--check'], ['--check', '--qualification'], ['--check', '--closure']] as $arguments) {
         [$code, $report] = conformanceTestRun($directory, $arguments);
@@ -429,14 +301,14 @@ test('three levels: the same bundle with a valid independent review closes', fun
     }
 
     // The tool writes no result of its own, so no run can become an input of a digest.
-    expect(md5_file($directory.'/receipts.json').md5_file($directory.'/invariants.json').md5_file($directory.'/review.json'))->toBe($before);
+    expect(md5_file($directory.'/artifacts/architecture/receipts.json').md5_file($directory.'/invariants.json').md5_file($directory.'/artifacts/architecture/review.json'))->toBe($before);
 });
 
 test('three levels: a bad receipt fails qualification and closure whatever the reviewer says', function (string $case, string $expected): void {
     $directory = conformanceTestWorkspace();
     $registry = conformanceTestRegistryOf($directory);
     $bundle = conformanceTestReceipts($directory);
-    $sha = CONFORMANCE_TEST_SHA;
+    $sha = conformanceTestSha($directory);
     $receipt = static fn (string $id, string $kind): int => array_keys(array_filter($bundle['receipts'], static fn (array $item): bool => $item['invariant'] === $id && $item['kind'] === $kind))[0];
 
     switch ($case) {

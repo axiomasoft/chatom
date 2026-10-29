@@ -11,6 +11,8 @@ use Chatom\Tests\Arch\Support\ReadBoundary;
 use Chatom\Tests\Arch\Support\WriteOwnership;
 use Illuminate\Database\Eloquent\Model;
 
+require_once dirname(__DIR__, 2).'/scripts/architecture-conformance.php';
+
 /** @return list<array{source_file: string, source_class: string, target_fqcn: string, kind: string, owner: string, reason: string, removal: string, occurrences?: int}> */
 function packageGraphAllowlist(): array
 {
@@ -44,6 +46,7 @@ test('package graph covers every catalogue owner with no violations or allowance
     $graph = packageGraph();
 
     expect(array_keys($graph->edges()))->toBe(OwnersCatalogue::repository()->owners())
+        ->and(conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, packageGraphAllowlist()))->toBe([])
         ->and($graph->violations(packageGraphAllowlist()))->toBe([]);
 });
 
@@ -315,4 +318,20 @@ test('package graph ratchet consumes a fixed number of occurrences per identity'
         $violations = packageGraph([$path => $source])->violations([...packageGraphAllowlist(), array_replace($entry, ['occurrences' => $invalid])]);
         expect(implode("\n", $violations))->toContain('invalid or duplicate allowlist identity');
     }
+});
+
+test('package graph ratchet compares a widened current snapshot with the frozen occurrence baseline', function (): void {
+    $path = 'packages/forum/tests/InjectedInternalImport.php';
+    $target = 'Chatom\\Attachments\\Internal\\Models\\DefaultAttachment';
+    $entry = ['source_file' => $path, 'source_class' => '', 'target_fqcn' => $target, 'kind' => 'import', 'owner' => 'forum',
+        'reason' => 'Synthetic frozen baseline control', 'removal' => 'End of control', 'occurrences' => 2];
+    $source = "<?php\nuse {$target} as A;\nuse {$target} as B;\nuse {$target} as C;\n";
+    $widened = [array_replace($entry, ['occurrences' => 3])];
+
+    // A scanner/current-snapshot comparison alone goes green, despite the extra occurrence.
+    expect(packageGraph([$path => $source])->violations($widened))->toBe([])
+        ->and(conformanceRatchetFindings([$entry], $widened)[0][0])->toBe('RATCHET_WIDENED')
+        ->and(conformanceRatchetFindings([$entry], [$entry]))->toBe([])
+        ->and(conformanceRatchetFindings([$entry], []))->toBe([])
+        ->and(conformanceRatchetFindings(CONFORMANCE_PACKAGE_GRAPH_BASELINE, [$entry])[0][0])->toBe('RATCHET_WIDENED');
 });

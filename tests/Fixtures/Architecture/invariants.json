@@ -1,5 +1,18 @@
 {
     "schema": "chatom-invariants/v1",
+    "phase_gates": ["P1.5", "P2.6", "P3.10", "P4.5", "P5.5"],
+    "qualification_checks": [
+        {"id":"php-suite","command":"php vendor/bin/pest","format":"junit","coverage":"phpunit.xml","environment":{"database":"sqlite"}},
+        {"id":"package-suites","command":"bash scripts/test-packages.sh","format":"junit","coverage":"packages/*/phpunit.xml","environment":{"database":"sqlite"}},
+        {"id":"phpstan","command":"php vendor/bin/phpstan analyse --error-format=json --no-progress","format":"phpstan","coverage":"phpstan.neon","environment":{"profile":"static"}},
+        {"id":"contracts-docs","command":"composer docs:check","format":"jobs","coverage":"contracts-docs","environment":{"profile":"contracts-docs"}},
+        {"id":"composer-consumers","command":"bash scripts/test-consumer-install.sh","format":"jobs","coverage":"packed-composer","environment":{"profile":"packed-composer"}},
+        {"id":"npm-consumers","command":"bash scripts/test-typescript-reference-consumer.sh","format":"jobs","coverage":"packed-npm","environment":{"profile":"packed-npm"}},
+        {"id":"mysql-semantics","command":"bash scripts/test-db.sh mysql","format":"junit","coverage":"tests/Fixtures/Architecture/projections.json","environment":{"database":"mysql"}},
+        {"id":"pgsql-semantics","command":"bash scripts/test-db.sh pgsql","format":"junit","coverage":"tests/Fixtures/Architecture/projections.json","environment":{"database":"pgsql"}},
+        {"id":"support-minimum","command":"bash scripts/test-consumer-install.sh","format":"jobs","coverage":"minimum","environment":{"profile":"minimum"}},
+        {"id":"support-current","command":"bash scripts/test-consumer-install.sh","format":"jobs","coverage":"current","environment":{"profile":"current"}}
+    ],
     "baseline_head": "17168c71241ac8c9724748117a4cb78b5f6cd15b",
     "audit": "audits/2026-10-19-perplexity-primary.md",
     "adr": "docs/architecture/adr/0011-core-conformance-contract.md",
@@ -117,9 +130,13 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "89730f0421b433fe66a773df1ce49abd73f6336675b752cd11bd00ae1c396311",
+    "digest": "20f3bbf920ed1091e8b757672af83ec1cf6673c67f93db2b0d6e03c347fd6ad3",
     "invariants": [
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "T01",
             "kind": "T",
             "title": "Brand, vendor, npm, GitHub, PHP namespace and table identity",
@@ -143,6 +160,9 @@
             }
         },
         {
+            "implementation_owners": ["P1.3", "P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "T02",
             "kind": "T",
             "title": "Small core with independent feature artifacts",
@@ -168,6 +188,10 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P1.2", "P2.3", "P2.5"],
+            "proof_owner": "P2.5",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "T03",
             "kind": "T",
             "title": "Stable dependencies: leaf contracts, no foreign internals",
@@ -191,6 +215,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "T04",
             "kind": "T",
             "title": "Forum is a bounded context",
@@ -214,6 +242,10 @@
             }
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "T05",
             "kind": "T",
             "title": "Core module, distribution module, Composer package levels",
@@ -237,6 +269,10 @@
             }
         },
         {
+            "implementation_owners": ["P1.1", "P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "T06",
             "kind": "T",
             "title": "Classification of Reactions, Pins and Mentions",
@@ -260,6 +296,10 @@
             }
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "T07",
             "kind": "T",
             "title": "Concrete search, broadcast, push and presence drivers",
@@ -289,6 +329,10 @@
             ]
         },
         {
+            "implementation_owners": ["P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T08",
             "kind": "T",
             "title": "Declarative cache-safe plugin registration",
@@ -313,6 +357,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/1, /receipts/2; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T09",
             "kind": "T",
             "title": "Compiler split and typed catalogs behind the registrar",
@@ -336,6 +384,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/4; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T10",
             "kind": "T",
             "title": "Capabilities are availability, contributions are implementation",
@@ -360,6 +412,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/5, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T11",
             "kind": "T",
             "title": "No events as RPC; mechanism matrix",
@@ -383,6 +439,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/7, /receipts/8; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P1.4", "P2.2", "P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T12",
             "kind": "T",
             "title": "All writes through the operation envelope and phases",
@@ -407,6 +467,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/9, /receipts/10, /receipts/11; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P1.4", "P2.2", "P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T13",
             "kind": "T",
             "title": "Exactly one owner and one unconditional Persist",
@@ -433,6 +497,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/9, /receipts/12, /receipts/13, /receipts/14, /receipts/15; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P2.1", "P2.3", "P2.5"],
+            "proof_owner": "P2.5",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "T14",
             "kind": "T",
             "title": "Query ports return immutable DTOs, no ORM across packages",
@@ -494,6 +562,7 @@
             "status_reason": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "remaining_owners": [],
             "id": "T16",
             "kind": "T",
             "title": "Distinct domain, integration and delivery events",
@@ -527,6 +596,7 @@
             "phase_gate": "P3.10"
         },
         {
+            "remaining_owners": [],
             "id": "T17",
             "kind": "T",
             "title": "Container-free EventEnvelope and factory",
@@ -559,6 +629,7 @@
             "phase_gate": "P3.10"
         },
         {
+            "remaining_owners": [],
             "id": "T18",
             "kind": "T",
             "title": "Event schema, version, privacy, time and identifier rules",
@@ -590,6 +661,10 @@
             "phase_gate": "P3.10"
         },
         {
+            "implementation_owners": ["P3.1", "P3.2"],
+            "proof_owner": "P3.2",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "T19",
             "kind": "T",
             "title": "Outbox consume semantics and failure handling",
@@ -614,6 +689,10 @@
             "notes": "Storage and relay have concrete staging, lease-CAS, DB-clock, recovery, retry/dead/redrive, rolling-version, cancellation, tenancy and privacy proofs. Server-wide concurrency qualification remains a later gate. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.1", "P3.2"],
+            "proof_owner": "P3.2",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "T20",
             "kind": "T",
             "title": "Per-destination delivery state, retry, dead letter, redrive",
@@ -674,6 +753,10 @@
             "status_reason": "P3.5 implements same-connection Project search/dirty rollback and required external intent. Focused SQLite and disposable PostgreSQL/MySQL source-sequence proofs are in var/quality/p3-5. Send/vote reranking stays asynchronous; existing moderation/delete privacy rescoring and failed-delete dirty recovery are preserved. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.2", "P3.4", "P3.9", "P3.5", "P3.6", "P3.7", "P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "T22",
             "kind": "T",
             "title": "Configured side effects through durable intent",
@@ -717,6 +800,9 @@
             "notes": "P3.4 broadcast, P3.5 external search, P3.6 audit and P3.7 agents have real producer staging/rollback/retry proofs. P3.7 adds opt-in handler/version capture, lost-wake polling, atomic first-write-wins reply slots, streaming change checkpoints, manual-edit and stale-worker negatives, receipt-pruned replay and compatible v1 deployment proofs. Legacy host handlers stay deprecated best effort. RequiredEffectsContractTest remains the canonical shared proof. P3.9 adds configured push atomic-parent/rollback canonical proofs plus bounded fanout, membership cutoff, activation, strict doctor and current delivery checks. P3.8 adds the checked effect catalogue and binds these selectors. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "T23",
             "kind": "T",
             "title": "Forum extraction moves tests and tooling ownership",
@@ -741,6 +827,10 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "T24",
             "kind": "T",
             "title": "Monorepo layout and test organisation",
@@ -765,6 +855,10 @@
             }
         },
         {
+            "implementation_owners": ["P4.2"],
+            "proof_owner": "P4.2",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T25",
             "kind": "T",
             "title": "Internal core structure",
@@ -790,6 +884,10 @@
             "verification_notes": "P4.2 compares the normalized graph, bindings, routes and error output with the surface captured before the split. The NodeRegistry factory is locked by identity for one definitions snapshot and by a new object after that snapshot is forgotten. Gate P4.5."
         },
         {
+            "implementation_owners": ["P4.2"],
+            "proof_owner": "P4.2",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T26",
             "kind": "T",
             "title": "Internal Forum layering",
@@ -820,6 +918,10 @@
             ]
         },
         {
+            "implementation_owners": ["P4.2"],
+            "proof_owner": "P4.2",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T27",
             "kind": "T",
             "title": "ForumPlugin split into contribution classes",
@@ -844,6 +946,9 @@
             "verification_notes": "P4.2 delegates ForumPlugin::register to the fixed contributions and keeps the public ids. Gate P4.5."
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "T28",
             "kind": "T",
             "title": "Package manifests and minimal dependencies",
@@ -872,6 +977,10 @@
             ]
         },
         {
+            "implementation_owners": ["P1.3", "P2.3"],
+            "proof_owner": "P2.3",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "T29",
             "kind": "T",
             "title": "Forum attachments are optional",
@@ -895,6 +1004,10 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
+            "implementation_owners": ["P2.3"],
+            "proof_owner": "P2.3",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "T30",
             "kind": "T",
             "title": "Ports for optional integration, bridges only when bilateral",
@@ -918,6 +1031,7 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
+            "phase_gate": "P5.5",
             "id": "T31",
             "kind": "T",
             "title": "Space independent of package, plugin and prefix",
@@ -946,6 +1060,7 @@
             "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs WriteOwnershipSpaceMappingTest on SQLite/PostgreSQL/MySQL: named and separate spaces use the selected engine, aliases share only their owner storage, and rolling back one space leaves the other unchanged. V5.json proves the compiler rejects colliding physical table ownership before SQL. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
+            "phase_gate": "P5.5",
             "id": "T32",
             "kind": "T",
             "title": "Own-table writes, one projection writer and rebuilder",
@@ -977,6 +1092,7 @@
             "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. Owners P1.2 and P5.1 are complete. V2.json proves logical-to-physical table ownership on SQLite/PostgreSQL/MySQL. V1.json runs ProjectionRecoveryCoverageTest (4 passed/313 assertions), mapping live schema/contribution projections to their owning writer and rebuilder and rejecting a missing projection, foreign writer, invented field and absent negative control. V2.json also runs the exact corruption/deletion/repeated-rebuild cases in ProjectionRecoveryTest. V5.json proves N13 detects the real foreign core UPDATE missed by import/table/classmap guards. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
+            "phase_gate": "P5.5",
             "id": "T33",
             "kind": "T",
             "title": "Frozen schema identities and append-only evolution",
@@ -1008,6 +1124,7 @@
             "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs WriteOwnershipSpaceMappingTest, StepMigrationTest and FreshMigrationOrderTest on SQLite/PostgreSQL/MySQL: append-upgrade preserves populated rows, existing migration file hashes and journal identities; early and timestamp-colliding dependent steps fail before emission. V5.json runs FrozenIdentitiesTest against extracted current identities and detects foreign DDL injected into the actual Poll schema writer. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
+            "phase_gate": "P5.5",
             "id": "T34",
             "kind": "T",
             "title": "Disable, code removal and drop data are separate",
@@ -1037,6 +1154,10 @@
             "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs WriteOwnershipSpaceMappingTest on SQLite/PostgreSQL/MySQL: disabling Poll removes contributions while preserving rows/journal; removed component up/down calls fail, reinstall keeps populated data/journal, dependency uninstall is refused, and explicit feature uninstall removes only its own table. V5.json separately proves removed migration calls fail before opening any connection. Later OwnershipNegativeControlsTest proof: plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json, 187 passed/1567 assertions on SQLite; recorded candidate.head 90b0532797094e37449e88d66adbed2697c24674, without a dirty digest, for the corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/manifest.json. V7.log SHA-256 2835d795785cf434a7fbbb0b449c04c3fabbc260e2f7cc91f6a7d959a8c30c45. This is deterministic evidence, not another model approval."
         },
         {
+            "implementation_owners": ["P4.2"],
+            "proof_owner": "P4.2",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T35",
             "kind": "T",
             "title": "Cheap registration and boot wiring",
@@ -1061,6 +1182,10 @@
             "verification_notes": "P4.2 proves register-only stays free of definitions, SQL and routes, and that scoped services still reset. Gate P4.5."
         },
         {
+            "implementation_owners": ["P5.3", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "T36",
             "kind": "T",
             "title": "API/SPI taxonomy and optional interfaces",
@@ -1088,6 +1213,10 @@
             "verification_notes": "P5.3 public-surface work retained. P6.1.F-budget and P6.1.F-api-classification prove optional separate SPI versus required Implement methods; P6.1.F-api-manifest has zero ABI delta after generation. Unreleased host-adapter announcement is checked explicitly."
         },
         {
+            "implementation_owners": ["P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "T37",
             "kind": "T",
             "title": "Public-symbol budget",
@@ -1114,6 +1243,9 @@
             }
         },
         {
+            "implementation_owners": ["P1.2", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
             "id": "T38",
             "kind": "T",
             "title": "Architecture gates with negative fixtures",
@@ -1143,6 +1275,10 @@
             "verification_notes": "P6.1.F-registry checks all 138 dispositions and synthetic missing/stale controls. This is structural proof, not a substitute for remaining gate implementation/receipts."
         },
         {
+            "implementation_owners": ["P4.3"],
+            "proof_owner": "P4.3",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "T39",
             "kind": "T",
             "title": "Typed route contributions",
@@ -1180,6 +1316,10 @@
             ]
         },
         {
+            "implementation_owners": ["P4.3", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "T40",
             "kind": "T",
             "title": "HTTP, OpenAPI, request/response, error and auth contracts",
@@ -1207,6 +1347,9 @@
             "verification_notes": "P4.3 implementation/cache/context proofs retained. P6.1.F-http-typed and P6.1.F-http-negative prove default route parity and executable rejected declarations. docs/reference/http-contributions.md and upgrade.md describe compiled-config/restart limits; OpenAPI remains the default enabled profile."
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "T41",
             "kind": "T",
             "title": "Independent npm packages and peers",
@@ -1237,6 +1380,9 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P5.4", "P6.2"],
+            "proof_owner": "P6.2",
+            "phase_gate": "P6.4",
             "id": "T42",
             "kind": "T",
             "title": "Package-local tests and composition-root tests",
@@ -1263,6 +1409,9 @@
             ]
         },
         {
+            "implementation_owners": ["P5.4", "P6.2"],
+            "proof_owner": "P6.2",
+            "phase_gate": "P6.4",
             "id": "T43",
             "kind": "T",
             "title": "Real packed install, add package, caches, schema, uninstall",
@@ -1289,6 +1438,7 @@
             ]
         },
         {
+            "phase_gate": "P6.4",
             "id": "T44",
             "kind": "T",
             "title": "Database matrix and skipped-test accounting",
@@ -1322,6 +1472,7 @@
             "status_reason": "P5.1 supplies executable threat and recovery matrices. P6.2 still owns complete integrated qualification, required engine receipts and skip accounting; keep planned."
         },
         {
+            "phase_gate": "P5.5",
             "id": "T45",
             "kind": "T",
             "title": "Reauthorization under lock",
@@ -1352,6 +1503,7 @@
             "remaining_owners": []
         },
         {
+            "phase_gate": "P6.4",
             "id": "T46",
             "kind": "T",
             "title": "Specific security cases mapped to tests",
@@ -1383,6 +1535,10 @@
             "status_reason": "P5.1 supplies executable threat and recovery matrices. P6.2 still owns complete integrated qualification, required engine receipts and skip accounting; keep planned."
         },
         {
+            "implementation_owners": ["P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "T47",
             "kind": "T",
             "title": "Core installation and runtime budgets",
@@ -1410,6 +1566,9 @@
             }
         },
         {
+            "implementation_owners": ["P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
             "id": "T48",
             "kind": "T",
             "title": "Forum budgets",
@@ -1441,6 +1600,10 @@
             ]
         },
         {
+            "implementation_owners": ["P5.2"],
+            "proof_owner": "P5.2",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "T49",
             "kind": "T",
             "title": "Operation and outbox observability",
@@ -1463,6 +1626,10 @@
             }
         },
         {
+            "implementation_owners": ["P5.2"],
+            "proof_owner": "P5.2",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "T50",
             "kind": "T",
             "title": "Diagnostic and operational commands",
@@ -1487,6 +1654,9 @@
             }
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "T51",
             "kind": "T",
             "title": "Independent SemVer, tags, splits and changelogs",
@@ -1517,6 +1687,10 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P5.3", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "T52",
             "kind": "T",
             "title": "Compatibility across the sixteen surfaces",
@@ -1540,6 +1714,10 @@
             "verification_notes": "P5.3 baseline tools retained. P6.1.F-release-baseline and P6.1.F-support-matrix prove baseline selection, owned compatibility surfaces and negative support cells. The initial source catalogue binds the current candidate; it makes no historical-release claim."
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "T53",
             "kind": "T",
             "title": "Extraction phases and PR sequence",
@@ -1563,6 +1741,12 @@
             }
         },
         {
+            "implementation_owners": ["P1.1", "P6.3"],
+            "proof_owner": "P6.3",
+            "phase_gate": "P6.4",
+            "remaining_owners": ["P6.2"],
+            "final_assurance_owner": "P6.4",
+            "status_reason": "P6.3 controls exist; planned pending real P6.2 proofs. P6.4 final assurance is a separate closure gate, not a qualification prerequisite.",
             "id": "T54",
             "kind": "T",
             "title": "Fifty-seven questions each end in ADR, test or accepted exception",
@@ -1575,16 +1759,15 @@
             "sources": [
                 "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
-            "proof": {
-                "positive": [
-                    "tests/Arch/ArchitectureConformanceTest.php::positive"
-                ],
-                "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::negative"
-                ]
-            }
+            "proof": {"positive": ["tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"], "negative": ["tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"]}
         },
         {
+            "implementation_owners": ["P6.3"],
+            "proof_owner": "P6.3",
+            "phase_gate": "P6.4",
+            "remaining_owners": ["P6.2"],
+            "final_assurance_owner": "P6.4",
+            "status_reason": "P6.3 controls exist; planned pending real P6.2 proofs. P6.4 final assurance is a separate closure gate, not a qualification prerequisite.",
             "id": "T55",
             "kind": "T",
             "title": "Definition of Done 1.0",
@@ -1597,16 +1780,15 @@
             "sources": [
                 "audits/2026-10-19-perplexity-primary.md"
             ],
-            "proof": {
-                "positive": [
-                    "tests/Arch/ArchitectureConformanceTest.php::positive"
-                ],
-                "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::negative"
-                ]
-            }
+            "proof": {"positive": ["tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations", "tests/Arch/ConformanceCorrectionEvidenceTest.php::v2 corrected_after preserves the raw verdict and requalifies every required proof on the accepted source"], "negative": ["tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions", "tests/Arch/ConformanceCorrectionEvidenceTest.php::v2 fails closed on broken correction evidence"]}
         },
         {
+            "implementation_owners": ["P1.1", "P6.3"],
+            "proof_owner": "P6.3",
+            "phase_gate": "P6.4",
+            "remaining_owners": ["P6.2"],
+            "final_assurance_owner": "P6.4",
+            "status_reason": "P6.3 controls exist; planned pending real P6.2 proofs. P6.4 final assurance is a separate closure gate, not a qualification prerequisite.",
             "id": "T56",
             "kind": "T",
             "title": "The ten final architecture rules",
@@ -1619,16 +1801,13 @@
             "sources": [
                 "audits/2026-10-19-perplexity-primary.md"
             ],
-            "proof": {
-                "positive": [
-                    "tests/Arch/ArchitectureConformanceTest.php::positive"
-                ],
-                "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::negative"
-                ]
-            }
+            "proof": {"positive": ["tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"], "negative": ["tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"]}
         },
         {
+            "implementation_owners": ["P1.2"],
+            "proof_owner": "P1.2",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "A1",
             "kind": "A",
             "title": "Core imports no optional package",
@@ -1653,6 +1832,10 @@
             }
         },
         {
+            "implementation_owners": ["P1.2"],
+            "proof_owner": "P1.2",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "A2",
             "kind": "A",
             "title": "A feature imports no core Internal namespace",
@@ -1676,6 +1859,10 @@
             }
         },
         {
+            "implementation_owners": ["P1.2"],
+            "proof_owner": "P1.2",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "A3",
             "kind": "A",
             "title": "No sibling Internal import; declared require only",
@@ -1702,6 +1889,10 @@
             }
         },
         {
+            "implementation_owners": ["P1.2", "P2.5"],
+            "proof_owner": "P2.5",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "A4",
             "kind": "A",
             "title": "No foreign-owned write, whatever the directory is called",
@@ -1728,6 +1919,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "A5",
             "kind": "A",
             "title": "Every public symbol is classified",
@@ -1754,6 +1949,9 @@
             }
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "A6",
             "kind": "A",
             "title": "SPI implementation stays backward compatible",
@@ -1779,6 +1977,10 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "A7",
             "kind": "A",
             "title": "Every contribution has an owner, for every family",
@@ -1803,6 +2005,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/3, /receipts/5, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P1.4", "P2.2"],
+            "proof_owner": "P2.2",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "A8",
             "kind": "A",
             "title": "Exactly one operation owner and one Persist",
@@ -1828,6 +2034,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P1.4"],
+            "proof_owner": "P1.4",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "A9",
             "kind": "A",
             "title": "No foreign Persist",
@@ -1851,6 +2061,10 @@
             }
         },
         {
+            "implementation_owners": ["P1.4"],
+            "proof_owner": "P1.4",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "A10",
             "kind": "A",
             "title": "No external effect inside the domain transaction",
@@ -1878,6 +2092,10 @@
             }
         },
         {
+            "implementation_owners": ["P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "A11",
             "kind": "A",
             "title": "Required work is durable before commit",
@@ -1905,6 +2123,7 @@
             "notes": "P3.8 is the sole implementation and proof owner. The catalogue proves required producers write durable storage and classifies presence, typing, telemetry and host listeners as explicit best effort. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted. F5 remains accepted_bounded: the catalogue is a drift guard without a machine link from each required row to a storage-backed proof; real-consumer rollback and recovery proofs remain separate."
         },
         {
+            "phase_gate": "P5.5",
             "id": "A12",
             "kind": "A",
             "title": "Every projection has a rebuilder",
@@ -1938,6 +2157,7 @@
             "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V1.json runs ProjectionRecoveryCoverageTest (4 passed/313 assertions), checking the live schema/contribution projection catalogue against owning writers/rebuilders and rejecting a missing projection, foreign writer, wrong field and missing recovery control. V2.json runs ProjectionRecoveryTest on SQLite/PostgreSQL/MySQL: exact repeated core rebuilds retain authoritative rows/effects, deleted/corrupted search rows are restored, unchanged-net-score vote corruption is detected, and missing zero-vote Poll options/invented tally keys are repaired. Its ServerRecoveryMatrixTest passes on both server engines with distinct sessions, observed lock contention and exact final vote/accept/repair state, including an older MySQL host snapshot. SQLite single-writer concurrency skips are explicitly not_applicable and are not counted as server proof."
         },
         {
+            "remaining_owners": [],
             "id": "A13",
             "kind": "A",
             "title": "Every event family has a schema",
@@ -1969,6 +2189,7 @@
             "phase_gate": "P3.10"
         },
         {
+            "phase_gate": "P5.5",
             "id": "A14",
             "kind": "A",
             "title": "Schema step IDs are stable",
@@ -1997,6 +2218,9 @@
             "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. V2.json runs StepMigrationTest and FreshMigrationOrderTest on SQLite/PostgreSQL/MySQL: appending to a populated prefix preserves existing migration file hashes, rows and exact journal identities; early and timestamp-colliding dependent steps are rejected by the compiler before migration emission. Those files are unchanged since the P5.1 SHA. The same cases also pass in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/autopilot/optimization-20261027/p5-4-final/V7.json (187 passed/1567 assertions on SQLite; recorded base SHA 90b0532797094e37449e88d66adbed2697c24674, no dirty digest; corrected source committed as 2d71f1d30cfe2275c448b34b322768f6286e635a per manifest.json)."
         },
         {
+            "implementation_owners": ["P4.1", "P4.3", "P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "A15",
             "kind": "A",
             "title": "A disabled package contributes no routes, commands or tables",
@@ -2029,6 +2253,9 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "A16",
             "kind": "A",
             "title": "Core boots alone",
@@ -2053,6 +2280,9 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "A17",
             "kind": "A",
             "title": "Packed tests use no monorepo source",
@@ -2077,6 +2307,10 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "A18",
             "kind": "A",
             "title": "Docs name no sibling internals",
@@ -2107,6 +2341,10 @@
             "detector": "scripts/architecture-conformance.php::conformanceDocumentationBoundary"
         },
         {
+            "implementation_owners": ["P1.2", "P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "A19",
             "kind": "A",
             "title": "Ownership never overlaps",
@@ -2130,6 +2368,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/26, /receipts/27; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "A20",
             "kind": "A",
             "title": "Registration order is deterministic",
@@ -2153,6 +2395,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/28; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "A21",
             "kind": "A",
             "title": "The compiled graph is cache-serializable",
@@ -2177,6 +2423,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/1, /receipts/6; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P4.4"],
+            "proof_owner": "P4.4",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "A22",
             "kind": "A",
             "title": "No container or service in a value object",
@@ -2203,6 +2453,10 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/29, /receipts/30; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "implementation_owners": ["P1.2", "P2.3", "P2.5"],
+            "proof_owner": "P2.5",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "A23",
             "kind": "A",
             "title": "No ORM crossing between packages",
@@ -2227,6 +2481,7 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "phase_gate": "P5.5",
             "id": "A24",
             "kind": "A",
             "title": "No package identity in stored rows unless it is a protocol",
@@ -2260,6 +2515,10 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P1.2", "P5.3", "P6.3"],
+            "proof_owner": "P6.3",
+            "phase_gate": "P6.4",
+            "status_reason": "P6.3 focused frozen-baseline regression passed: a widened current scanner snapshot is rejected, legal/shrinking allowances pass. Final qualification and review remain separate gates.",
             "id": "A25",
             "kind": "A",
             "title": "Ratchets only shrink",
@@ -2267,26 +2526,17 @@
             "contract": "Occurrence ratchets are compared with the frozen baseline, not with the current snapshot alone.",
             "owner": "governance",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
-            "sources": [
-                "tests/Arch/ArchitectureGatesTest.php"
-            ],
-            "proof": {
-                "positive": [
-                    "tests/Arch/PackageGraphTest.php",
-                    "tests/Arch/ArchitectureConformanceTest.php"
-                ],
-                "negative": [
-                    "tests/Arch/PackageGraphTest.php",
-                    "tests/Arch/ArchitectureConformanceTest.php"
-                ]
-            },
-            "remaining_owners": [
-                "P6.3"
-            ]
+            "sources": ["scripts/architecture-conformance.php", "tests/Arch/PackageGraphTest.php"],
+            "proof": {"positive": ["tests/Arch/PackageGraphTest.php::package graph ratchet compares a widened current snapshot with the frozen occurrence baseline", "tests/Arch/ArchitectureConformanceTest.php::positive selected contract keeps the base chat domain and typed availability separate from implementations"], "negative": ["tests/Arch/PackageGraphTest.php::package graph ratchet compares a widened current snapshot with the frozen occurrence baseline", "tests/Arch/ArchitectureConformanceTest.php::negative selected contract refuses missing question answers unowned proofs and weakened dispositions"]},
+            "remaining_owners": []
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "Q1",
             "kind": "Q",
             "title": "Question 1",
@@ -2312,6 +2562,10 @@
             "answer_anchor": "**Q1–Q4**"
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "Q2",
             "kind": "Q",
             "title": "Question 2",
@@ -2337,6 +2591,10 @@
             "answer_anchor": "**Q1–Q4**"
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "Q3",
             "kind": "Q",
             "title": "Question 3",
@@ -2362,6 +2620,10 @@
             "answer_anchor": "**Q1–Q4**"
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "Q4",
             "kind": "Q",
             "title": "Question 4",
@@ -2387,6 +2649,10 @@
             "answer_anchor": "**Q1–Q4**"
         },
         {
+            "implementation_owners": ["P1.1", "P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "Q5",
             "kind": "Q",
             "title": "Question 5",
@@ -2411,6 +2677,10 @@
             "answer_anchor": "**Q5–Q9**"
         },
         {
+            "implementation_owners": ["P1.1", "P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "Q6",
             "kind": "Q",
             "title": "Question 6",
@@ -2435,6 +2705,10 @@
             "answer_anchor": "**Q5–Q9**"
         },
         {
+            "implementation_owners": ["P1.1", "P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "Q7",
             "kind": "Q",
             "title": "Question 7",
@@ -2459,6 +2733,10 @@
             "answer_anchor": "**Q5–Q9**"
         },
         {
+            "implementation_owners": ["P1.1", "P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "Q8",
             "kind": "Q",
             "title": "Question 8",
@@ -2483,6 +2761,10 @@
             "answer_anchor": "**Q5–Q9**"
         },
         {
+            "implementation_owners": ["P1.1", "P5.3"],
+            "proof_owner": "P5.3",
+            "phase_gate": "P5.5",
+            "remaining_owners": [],
             "id": "Q9",
             "kind": "Q",
             "title": "Question 9",
@@ -2507,6 +2789,10 @@
             "answer_anchor": "**Q5–Q9**"
         },
         {
+            "implementation_owners": ["P1.3", "P2.3"],
+            "proof_owner": "P2.3",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q10",
             "kind": "Q",
             "title": "Question 10",
@@ -2531,6 +2817,10 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
+            "implementation_owners": ["P1.3", "P2.3"],
+            "proof_owner": "P2.3",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q11",
             "kind": "Q",
             "title": "Question 11",
@@ -2555,6 +2845,10 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "Q12",
             "kind": "Q",
             "title": "Question 12",
@@ -2579,6 +2873,10 @@
             "answer_anchor": "**Q10–Q14**"
         },
         {
+            "implementation_owners": ["P2.3"],
+            "proof_owner": "P2.3",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q13",
             "kind": "Q",
             "title": "Question 13",
@@ -2603,6 +2901,10 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
+            "implementation_owners": ["P2.3"],
+            "proof_owner": "P2.3",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q14",
             "kind": "Q",
             "title": "Question 14",
@@ -2627,6 +2929,10 @@
             "verification_notes": "P2.3 binds the canonical meaningful positive/negative cases for the selected contract; P1.3 attachment/space composition is retained. No generic read-port smoke substitutes for the attachment provider, dedicated model binding or conflicting-context cases. Gate P2.6."
         },
         {
+            "implementation_owners": ["P1.1"],
+            "proof_owner": "P1.1",
+            "phase_gate": "P1.5",
+            "remaining_owners": [],
             "id": "Q15",
             "kind": "Q",
             "title": "Question 15",
@@ -2731,6 +3037,10 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P3.6"],
+            "proof_owner": "P3.6",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q18",
             "kind": "Q",
             "title": "Question 18",
@@ -2761,6 +3071,10 @@
             "notes": "P3.6 implementation and canonical positive/negative proofs exist; targeted SQLite and PostgreSQL duplicate-isolation receipts are recorded by the executor. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted. No cross-DB atomicity or exactly-once claim."
         },
         {
+            "implementation_owners": ["P1.4", "P2.2"],
+            "proof_owner": "P2.2",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q19",
             "kind": "Q",
             "title": "Question 19",
@@ -2787,6 +3101,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P1.4", "P2.2"],
+            "proof_owner": "P2.2",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q20",
             "kind": "Q",
             "title": "Question 20",
@@ -2813,6 +3131,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P1.4", "P2.2"],
+            "proof_owner": "P2.2",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q21",
             "kind": "Q",
             "title": "Question 21",
@@ -2839,6 +3161,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P2.2"],
+            "proof_owner": "P2.2",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q22",
             "kind": "Q",
             "title": "Question 22",
@@ -2863,6 +3189,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P2.2"],
+            "proof_owner": "P2.2",
+            "phase_gate": "P2.6",
+            "remaining_owners": [],
             "id": "Q23",
             "kind": "Q",
             "title": "Question 23",
@@ -2889,6 +3219,10 @@
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P4.1"],
+            "proof_owner": "P4.1",
+            "phase_gate": "P4.5",
+            "remaining_owners": [],
             "id": "Q24",
             "kind": "Q",
             "title": "Question 24",
@@ -2914,6 +3248,7 @@
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/0, /receipts/4, /receipts/28; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
         },
         {
+            "remaining_owners": [],
             "id": "Q25",
             "kind": "Q",
             "title": "Question 25",
@@ -2946,6 +3281,7 @@
             "phase_gate": "P3.10"
         },
         {
+            "remaining_owners": [],
             "id": "Q26",
             "kind": "Q",
             "title": "Question 26",
@@ -2980,6 +3316,7 @@
             "phase_gate": "P3.10"
         },
         {
+            "remaining_owners": [],
             "id": "Q27",
             "kind": "Q",
             "title": "Question 27",
@@ -3014,6 +3351,7 @@
             "phase_gate": "P3.10"
         },
         {
+            "remaining_owners": [],
             "id": "Q28",
             "kind": "Q",
             "title": "Question 28",
@@ -3053,6 +3391,7 @@
             "phase_gate": "P3.10"
         },
         {
+            "remaining_owners": [],
             "id": "Q29",
             "kind": "Q",
             "title": "Question 29",
@@ -3092,6 +3431,7 @@
             "phase_gate": "P3.10"
         },
         {
+            "remaining_owners": [],
             "id": "Q30",
             "kind": "Q",
             "title": "Question 30",
@@ -3124,6 +3464,10 @@
             "phase_gate": "P3.10"
         },
         {
+            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q31",
             "kind": "Q",
             "title": "Question 31",
@@ -3150,6 +3494,10 @@
             "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q32",
             "kind": "Q",
             "title": "Question 32",
@@ -3176,6 +3524,10 @@
             "notes": "Storage and relay staging proofs include atomic Webhooks coexistence and rollback with no generic shadow delivery. P3.8 confirms these selectors and the effect catalogue. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q33",
             "kind": "Q",
             "title": "Question 33",
@@ -3202,6 +3554,10 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q34",
             "kind": "Q",
             "title": "Question 34",
@@ -3228,6 +3584,10 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q35",
             "kind": "Q",
             "title": "Question 35",
@@ -3254,6 +3614,10 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q36",
             "kind": "Q",
             "title": "Question 36",
@@ -3280,6 +3644,10 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.1", "P3.2", "P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q37",
             "kind": "Q",
             "title": "Question 37",
@@ -3306,6 +3674,10 @@
             "notes": "Storage and relay proofs cover per-destination state, partial fanout rollback, expired leases, bounded retry/dead/redrive, stable identity and at-least-once lost-ack recovery. P3.8 confirms these selectors. Webhooks retains its own ledger and worker. P3.10 correction gate: every cited positive and negative selector passed with assertions; exact per-selector receipts are in var/quality/P3.10-correction/proof-coverage.json (SQLite and disposable PostgreSQL/MySQL for server-only proofs). Full acceptance remains conductor-owned; final qualification is not asserted."
         },
         {
+            "implementation_owners": ["P3.8"],
+            "proof_owner": "P3.8",
+            "phase_gate": "P3.10",
+            "remaining_owners": [],
             "id": "Q38",
             "kind": "Q",
             "title": "Question 38",
@@ -3334,6 +3706,7 @@
             "answer_anchor": "**Q38**"
         },
         {
+            "phase_gate": "P5.5",
             "id": "Q39",
             "kind": "Q",
             "title": "Question 39",
@@ -3364,6 +3737,7 @@
             "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification."
         },
         {
+            "phase_gate": "P5.5",
             "id": "Q40",
             "kind": "Q",
             "title": "Question 40",
@@ -3394,6 +3768,7 @@
             "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification."
         },
         {
+            "phase_gate": "P5.5",
             "id": "Q41",
             "kind": "Q",
             "title": "Question 41",
@@ -3432,6 +3807,7 @@
             }
         },
         {
+            "phase_gate": "P5.5",
             "id": "Q42",
             "kind": "Q",
             "title": "Question 42",
@@ -3470,6 +3846,7 @@
             }
         },
         {
+            "phase_gate": "P5.5",
             "id": "Q43",
             "kind": "Q",
             "title": "Question 43",
@@ -3500,6 +3877,7 @@
             "status_reason": "P5.4 proves the packed initial minimum and the core/forum archive lifecycle. Conductor acceptance of the consumer rows remains the gate; this status records the owned proofs, not a final qualification."
         },
         {
+            "phase_gate": "P5.5",
             "id": "Q44",
             "kind": "Q",
             "title": "Question 44",
@@ -3610,6 +3988,10 @@
             "status_reason": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
         },
         {
+            "implementation_owners": ["P5.3", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "Q47",
             "kind": "Q",
             "title": "Question 47",
@@ -3635,6 +4017,10 @@
             "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
+            "implementation_owners": ["P5.3", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "Q48",
             "kind": "Q",
             "title": "Question 48",
@@ -3660,6 +4046,10 @@
             "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
+            "implementation_owners": ["P5.3", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "Q49",
             "kind": "Q",
             "title": "Question 49",
@@ -3685,6 +4075,10 @@
             "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
+            "implementation_owners": ["P5.3", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "Q50",
             "kind": "Q",
             "title": "Question 50",
@@ -3710,6 +4104,9 @@
             "verification_notes": "P5.3 identities/baselines retained; P6.1.F-frozen-identities and P6.1.F-api-manifest prove actual identities and mutated fixture rejection. No existing IDs or callable ABI removed."
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "Q51",
             "kind": "Q",
             "title": "Question 51",
@@ -3735,6 +4132,9 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "Q52",
             "kind": "Q",
             "title": "Question 52",
@@ -3760,6 +4160,9 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "Q53",
             "kind": "Q",
             "title": "Question 53",
@@ -3785,6 +4188,9 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "Q54",
             "kind": "Q",
             "title": "Question 54",
@@ -3810,6 +4216,9 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P5.4"],
+            "proof_owner": "P5.4",
+            "phase_gate": "P5.5",
             "id": "Q55",
             "kind": "Q",
             "title": "Question 55",
@@ -3835,6 +4244,10 @@
             "remaining_owners": []
         },
         {
+            "implementation_owners": ["P1.1", "P5.4", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "Q56",
             "kind": "Q",
             "title": "Question 56",
@@ -3866,6 +4279,10 @@
             "verification_notes": "P6.1.F-support-matrix retains minimum/current dependency cells and rejects missing cells; no new calendar SLA is announced."
         },
         {
+            "implementation_owners": ["P1.1", "P5.4", "P6.1"],
+            "proof_owner": "P6.1",
+            "phase_gate": "P6.4",
+            "remaining_owners": [],
             "id": "Q57",
             "kind": "Q",
             "title": "Question 57",
