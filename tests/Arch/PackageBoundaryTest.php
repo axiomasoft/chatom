@@ -106,7 +106,7 @@ test('every production manifest requirement has an owned executable or runtime c
     $inventory = json_decode((string) file_get_contents($root.'/tests/Fixtures/Architecture/dependency-necessity.json'), true, flags: JSON_THROW_ON_ERROR);
     expect(ConformanceProofControl::observeFindings(FeatureDependencyOwnership::inventoryProblems($root), $proofObservations, 'attempt-1'))->toBe([])
         ->and(array_keys($inventory['packages']))->toBe(['attachments', 'core', 'forum', 'poll', 'voice-message', 'webhooks'])
-        ->and(array_sum(array_map('count', $inventory['packages'])))->toBe(76);
+        ->and(array_sum(array_map('count', $inventory['packages'])))->toBe(77);
     ConformanceProofControl::verifyFindings('tests/Arch/PackageBoundaryTest.php::every production manifest requirement has an owned executable or runtime contract necessity witness', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
@@ -233,7 +233,7 @@ test('production dynamic and transitive integrations need their declared depende
 test('production dynamic and transitive integrations refuse unavailable declared dependencies', $dependencyRuntimeProof)->with(['filesystem', 'core bus', 'webhook bus', 'webhook queue', 'console attribute', 'curl'])->with(['unavailable']);
 
 $voiceProcessProof = function (string $availability): void {
-    $proof = 'tests/Arch/PackageBoundaryTest.php::'.($availability === 'available' ? 'proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation' : 'refuses missing voice executables while retaining the declared Process dependency');
+    $proof = 'tests/Arch/PackageBoundaryTest.php::'.($availability === 'available' ? 'proves the voice-message Process dependency through dynamic resolution despite its transitive Laravel installation' : 'refuses missing voice-message executables while retaining the declared Process dependency');
     $root = dirname(__DIR__, 2);
     $directory = $root.'/var/quality/dependency-probe-'.bin2hex(random_bytes(6));
     mkdir($directory, 0755, true);
@@ -265,5 +265,5 @@ $voiceProcessProof = function (string $availability): void {
     }
 };
 
-test('proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation', $voiceProcessProof)->with(['available']);
-test('refuses missing voice executables while retaining the declared Process dependency', $voiceProcessProof)->with(['unavailable']);
+test('proves the voice-message Process dependency through dynamic resolution despite its transitive Laravel installation', $voiceProcessProof)->with(['available']);
+test('refuses missing voice-message executables while retaining the declared Process dependency', $voiceProcessProof)->with(['unavailable']);

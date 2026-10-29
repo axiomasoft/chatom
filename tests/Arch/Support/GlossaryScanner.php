@@ -28,10 +28,26 @@ final class GlossaryScanner
     {
         $hits = [];
         $root = rtrim($root, '/');
+        $artifactPaths = null;
+
+        // Git-ignored runner outputs are private evidence, outside shipped code/contracts/docs.
+        // Tracked artifacts and new nonignored artifacts retain the same glossary checks as product files.
+        if (is_dir($root.'/.git') || is_file($root.'/.git')) {
+            $listed = (string) shell_exec('git -C '.escapeshellarg($root).' ls-files -z --cached --others --exclude-standard -- artifacts');
+            $artifactPaths = [];
+            foreach (array_filter(explode("\0", $listed)) as $path) {
+                $artifactPaths[$path] = true;
+                while (($path = dirname($path)) !== '.' && $path !== 'artifacts') {
+                    $artifactPaths[$path] = true;
+                }
+                $artifactPaths['artifacts'] = true;
+            }
+        }
         $directory = new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS);
         $files = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
             $directory,
             static fn (SplFileInfo $file): bool => ! $file->isLink()
+                && ($artifactPaths === null || ! str_starts_with(substr($file->getPathname(), strlen($root) + 1), 'artifacts') || isset($artifactPaths[substr($file->getPathname(), strlen($root) + 1)]))
                 && preg_match(self::SKIP, substr($file->getPathname(), strlen($root) + 1)) !== 1,
         ));
 

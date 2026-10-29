@@ -1,0 +1,18 @@
+{
+  "schema": "chatom-approved-relocation-baseline/v1",
+  "source_sha": "8cf36ee6a6c73829e7d85437eef441e98469e3a5",
+  "acceptance": "P5.5 corrected_after; original phase review preserved",
+  "scope": "DDL/rows/IdempotencyReceipt records after already accepted P1-P5 migrations. Original pre-extraction fixtures, jobs and secrets remain immutable history. This is not qualification evidence for the current SHA.",
+  "files": {
+    "populated.json": "6056ce3c1886ed4dcefd1cd9785b1994b30edfe00f94cfdb9503a291a82593bf",
+    "receipts.json": "533f91aed26a41acbf108729eead2ccf370e7bfd0d372405860132be3d9ad4fc"
+  },
+  "capture_environments": [
+    "sqlite",
+    "pgsql",
+    "mysql"
+  ],
+  "source_changes_during_capture": [
+    "tests/Fixtures/Relocation/populated.json"
+  ]
+}

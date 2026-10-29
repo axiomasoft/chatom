@@ -54,7 +54,8 @@
     },
     "suggest": {
         "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
-        "illuminate/redis": "presence/broadcasting redis drivers"
+        "illuminate/redis": "presence/broadcasting redis drivers",
+        "ext-pcntl": "Required by CLI durable-delivery workers for bounded handler timeouts; ordinary core consumers can run without it."
     },
     "extra": {
         "laravel": {

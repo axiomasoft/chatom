@@ -31,7 +31,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * decides the moderator exception for one reader in one channel, or decided(), for a decision already taken on rows
  * locked by a Reauthorize stage.
  */
-final readonly class MessageVisibility
+final readonly class ReadVisibilityRule
 {
     private function __construct(public bool $includesWithheld) {}
 

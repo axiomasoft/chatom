@@ -8,7 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Data\PinTransitionContext;

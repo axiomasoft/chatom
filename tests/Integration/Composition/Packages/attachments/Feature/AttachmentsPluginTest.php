@@ -12,9 +12,9 @@ use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Enums\NodeStorage;
-use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Plugins;
 use Chatom\Storage\Contracts\StorageDriver;
 use Chatom\Testkit\PipelineTesting;
@@ -45,7 +45,7 @@ it('registers the attachments plugin and compiles every contribution into the gr
         ->and($graph->nodeOwners['chatom.image'])->toBe(AttachmentsPlugin::ID)
         ->and($graph->stageOwners['attachments.validate'])->toBe(AttachmentsPlugin::ID)
         ->and($graph->stageOwners['attachments.persist'])->toBe(AttachmentsPlugin::ID)
-        ->and($graph->routes)->toHaveCount(1)
+        ->and(array_values(array_filter($graph->routeGroups, static fn ($group): bool => $group->owner === AttachmentsPlugin::ID)))->toHaveCount(1)
         ->and($graph->commands)->toHaveCount(1);
 });
 
@@ -71,5 +71,5 @@ it('rejects a missing core anchor when compiling a contribution', function (): v
     PipelineTesting::stage(app(), StageDefinition::make('test.invalid')->for('message.send')->in(Phase::Validate)
         ->after('core.missing')->handledBy(ValidateAttachments::class));
     ChatomConfig::override([]);
-    expect(fn () => app(RuntimeDefinitions::class))->toThrow(InvalidPipelineException::class);
+    expect(fn () => app(RuntimeDefinitions::class))->toThrow(InvalidPluginGraphException::class);
 });

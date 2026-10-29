@@ -1,0 +1,20 @@
+{
+    "chatomorigin": "system",
+    "chatomrevision": 1,
+    "chatomspace": "forum",
+    "data": {
+        "category_id": null,
+        "first_message_id": "<id:1>",
+        "forum_mode": "flat",
+        "slug": "complete-event-catalog",
+        "topic_id": "<id:2>"
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.forum.topic.created:1",
+    "id": "<id:3>",
+    "source": "chatom://laravel/spaces/forum",
+    "specversion": "1.0",
+    "subject": "forum/topics/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.forum.topic.created"
+}

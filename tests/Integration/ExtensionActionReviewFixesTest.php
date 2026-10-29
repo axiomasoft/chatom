@@ -16,13 +16,14 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
 
@@ -56,7 +57,7 @@ use Illuminate\Testing\TestResponse;
  * avoid colliding with the round-trip file's top-level helpers (Pest loads both into
  * one process).
  */
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 beforeEach(function (): void {
     ChatomConfig::set('chatom.drivers.broadcast', 'spy');
@@ -242,6 +243,8 @@ function fixBroadcastSpy(): stdClass
  */
 function fixCallsFor(stdClass $spy, string $event): array
 {
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 100, allOrigins: true);
+
     return array_values(array_filter(
         $spy->channelCalls,
         static fn (array $call): bool => $call['event'] === 'chatom.'.$event,

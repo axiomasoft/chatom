@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\Composition;
 
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Data\MessageContributorDefinition;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 
@@ -18,6 +19,6 @@ final class ReservedKeyContributorPlugin implements Plugin
 
     public function register(PluginRegistrar $registrar): void
     {
-        $registrar->messageContributor(ReservedKeyContributor::class);
+        $registrar->messageContributorDefinition(new MessageContributorDefinition('body', ReservedKeyContributor::class, ['body']));
     }
 }

@@ -390,7 +390,7 @@ function messageVisibilitySelfCalls(ClassMethod $method, NodeFinder $finder): ar
 function messageVisibilityNarrows(ClassMethod $method, NodeFinder $finder): bool
 {
     foreach ($finder->find([$method], static fn (Node $node): bool => $node instanceof Name || $node instanceof MethodCall) as $node) {
-        if ($node instanceof Name && in_array($node->toString(), ['Chatom\\Messages\\MessageVisibility', 'Chatom\\Messages\\Internal\\Reads\\MessageVisibility'], true)) {
+        if ($node instanceof Name && in_array($node->toString(), ['Chatom\\Messages\\MessageVisibility', 'Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule'], true)) {
             return true;
         }
 
@@ -422,7 +422,7 @@ function messageVisibilityReadsStatus(ClassMethod $method, NodeFinder $finder): 
 function messageVisibilityCallsDecided(ClassMethod $method, NodeFinder $finder): bool
 {
     foreach ($finder->findInstanceOf($method->stmts ?? [], StaticCall::class) as $call) {
-        if ($call->class instanceof Name && in_array($call->class->toString(), ['Chatom\\Messages\\MessageVisibility', 'Chatom\\Messages\\Internal\\Reads\\MessageVisibility'], true)
+        if ($call->class instanceof Name && in_array($call->class->toString(), ['Chatom\\Messages\\MessageVisibility', 'Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule'], true)
             && $call->name instanceof Node\Identifier && $call->name->toString() === 'decided') {
             return true;
         }

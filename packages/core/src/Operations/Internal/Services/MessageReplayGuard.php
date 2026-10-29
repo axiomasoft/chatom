@@ -11,7 +11,7 @@ use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;

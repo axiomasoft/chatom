@@ -216,7 +216,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "58f9c743f42a1a5d6458aae9c5377f9570e3eee9c6182d3b5f2fd112993e479c",
+    "digest": "2950c5836da490c32a811116b8a94fe357c3d39e1daebdd46f71728e7c545b9b",
     "invariants": [
         {
             "implementation_owners": [
@@ -1126,18 +1126,18 @@
                 "positive": [
                     "tests/Arch/PackageBoundaryTest.php::proves each feature manifest requires only dependencies its own sources use",
                     "tests/Arch/PackageBoundaryTest.php::every production manifest requirement has an owned executable or runtime contract necessity witness",
-                    "tests/Arch/PackageBoundaryTest.php::proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation",
+                    "tests/Arch/PackageBoundaryTest.php::proves the voice-message Process dependency through dynamic resolution despite its transitive Laravel installation",
                     "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations need their declared dependency at runtime"
                 ],
                 "negative": [
-                    "tests/Arch/PackageBoundaryTest.php::refuses missing voice executables while retaining the declared Process dependency",
+                    "tests/Arch/PackageBoundaryTest.php::refuses missing voice-message executables while retaining the declared Process dependency",
                     "tests/Arch/PackageBoundaryTest.php::dependency necessity inventory rejects incomplete stale unowned and token-only witnesses",
                     "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations refuse unavailable declared dependencies",
                     "tests/Arch/OwnershipNegativeControlsTest.php::rejects an unused forum predis dependency through the shared detector",
                     "tests/Arch/OwnershipNegativeControlsTest.php::rejects a core manifest that requires a module-only dependency"
                 ]
             },
-            "status_reason": "P6.2 inventories all 76 require entries of the six production packages, including core: exact constraints, owned production AST call sites or typed runtime integration contracts, and actual installed symbol/extension ownership. Testkit has an explicit runner-only exclusion. Import/comment tokens, missing/stale dependency or package entries, changed constraints, foreign paths, unavailable symbols and wrong providers fail. Actual positive/negative subprocess controls cover voice Process, lazy attachment filesystem resolution, core/webhook Queueable, webhook queue interaction, command attribute discovery and webhook curl DNS pinning (real no-curl interpreter). No unused production requirement was found or removed. These focused proofs complete T28 implementation; final required receipts must still run on the frozen qualified SHA.",
+            "status_reason": "P6.2 inventories all 77 require entries of the six production packages, including core: exact constraints, owned production AST call sites or typed runtime integration contracts, and actual installed symbol/extension ownership. Testkit has an explicit runner-only exclusion. Import/comment tokens, missing/stale dependency or package entries, changed constraints, foreign paths, unavailable symbols and wrong providers fail. Actual positive/negative subprocess controls cover voice-message Process, lazy attachment filesystem resolution, core/webhook Queueable, webhook queue interaction, command attribute discovery and webhook curl DNS pinning (real no-curl interpreter). No unused production requirement was found or removed. These focused proofs complete T28 implementation; final required receipts must still run on the frozen qualified SHA.",
             "remaining_owners": []
         },
         {

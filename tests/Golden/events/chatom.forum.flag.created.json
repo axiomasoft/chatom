@@ -1,0 +1,20 @@
+{
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "forum",
+    "data": {
+        "flag_id": "<id:2>",
+        "message_id": "<id:3>",
+        "reopened": false,
+        "status": "open",
+        "topic_id": "<id:4>"
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.forum.flag.created:1",
+    "id": "<id:5>",
+    "source": "chatom://laravel/spaces/forum",
+    "specversion": "1.0",
+    "subject": "forum/topics/<id:4>",
+    "time": "<ts>",
+    "type": "chatom.forum.flag.created"
+}

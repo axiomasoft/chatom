@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Composition;
 
-use Chatom\Messages\Contracts\MessageContributor;
-use Chatom\Spaces\Space;
+use Chatom\Messages\Contracts\MessageViewContributor;
+use Chatom\Spaces\Data\SpaceId;
 
 /** A contributor whose key is the core field `body`: the plugin graph must not compile. */
-final class ReservedKeyContributor implements MessageContributor
+final class ReservedKeyContributor implements MessageViewContributor
 {
     public function key(): string
     {
@@ -30,7 +30,7 @@ final class ReservedKeyContributor implements MessageContributor
         return [];
     }
 
-    public function hydrate(Space $space, array $messages): array
+    public function hydrate(SpaceId $space, array $messages): array
     {
         return [];
     }

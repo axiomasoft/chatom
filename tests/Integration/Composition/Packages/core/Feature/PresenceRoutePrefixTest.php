@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Http\Internal\Bootstrap\HttpBootstrap;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 
@@ -20,8 +20,9 @@ it('registers presence and typing under a custom core prefix with actor authenti
     try {
         $router->setRoutes(new RouteCollection);
         // Exercise the real owning registrar after compiling a host's custom configuration.
-        new ReflectionMethod(ChatomServiceProvider::class, 'registerHttpStack')
-            ->invoke(new ChatomServiceProvider(app()));
+        HttpBootstrap::boot(app(), dirname(__DIR__, 6).'/packages/core/routes', static function (string $path): void {
+            require $path;
+        });
         $router->getRoutes()->refreshNameLookups();
 
         foreach (['presence.heartbeat', 'presence.online', 'typing.start', 'typing.stop'] as $name) {

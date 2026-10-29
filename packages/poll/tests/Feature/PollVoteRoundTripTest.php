@@ -15,11 +15,12 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -37,7 +38,7 @@ use Illuminate\Testing\TestResponse;
  * — is asserted. The poll tables ride RefreshDatabase (owned migrations), so no
  * by-hand install/uninstall is needed.
  */
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered per test.
@@ -218,6 +219,8 @@ function registerPollBroadcastSpy(): stdClass
  */
 function pollCallsFor(stdClass $spy, string $event): array
 {
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 100, allOrigins: true);
+
     return array_values(array_filter(
         $spy->channelCalls,
         static fn (array $call): bool => $call['event'] === 'chatom.'.$event,

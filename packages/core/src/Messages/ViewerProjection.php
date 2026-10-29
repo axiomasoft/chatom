@@ -7,7 +7,7 @@ namespace Chatom\Messages;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
-use Chatom\Messages\Internal\Reads\ViewerProjection as OwnerProjection;
+use Chatom\Messages\Internal\Reads\ViewerStateProjector as OwnerProjection;
 use Chatom\Messages\Models\Message;
 use Illuminate\Contracts\Container\Container;
 

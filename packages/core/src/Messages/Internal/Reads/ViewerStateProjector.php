@@ -41,7 +41,7 @@ use Illuminate\Contracts\Container\Container;
  * instance ids of its kind. A 50-message page costs one reaction query plus one
  * query per distinct stateful kind on the page — never one per message or per node.
  */
-final readonly class ViewerProjection
+final readonly class ViewerStateProjector
 {
     public function __construct(
         private Container $container,
@@ -188,7 +188,7 @@ final readonly class ViewerProjection
                 continue;
             }
 
-            if (! MessageVisibility::stream()->shows($message)) {
+            if (! ReadVisibilityRule::stream()->shows($message)) {
                 continue;
             }
 

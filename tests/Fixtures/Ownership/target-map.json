@@ -349,8 +349,8 @@
             }
         },
         "P6.2-D4": [
-            "Chatom\\Messages\\Internal\\Reads\\MessageVisibility",
-            "Chatom\\Messages\\Internal\\Reads\\ViewerProjection",
+            "Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule",
+            "Chatom\\Messages\\Internal\\Reads\\ViewerStateProjector",
             "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostReadAdapters"
         ]
     },
@@ -14439,21 +14439,21 @@
             "phase": "P5"
         },
         {
-            "fqcn": "Chatom\\Messages\\Internal\\Reads\\MessageVisibility",
+            "fqcn": "Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule",
             "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Reads\\MessageVisibility",
+            "target": "Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule",
             "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Reads/MessageVisibility.php",
+            "target_path": "packages/core/src/Messages/Internal/Reads/ReadVisibilityRule.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P6"
         },
         {
-            "fqcn": "Chatom\\Messages\\Internal\\Reads\\ViewerProjection",
+            "fqcn": "Chatom\\Messages\\Internal\\Reads\\ViewerStateProjector",
             "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Reads\\ViewerProjection",
+            "target": "Chatom\\Messages\\Internal\\Reads\\ViewerStateProjector",
             "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Reads/ViewerProjection.php",
+            "target_path": "packages/core/src/Messages/Internal/Reads/ViewerStateProjector.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P6"

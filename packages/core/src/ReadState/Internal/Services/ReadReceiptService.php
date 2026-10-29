@@ -11,7 +11,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;

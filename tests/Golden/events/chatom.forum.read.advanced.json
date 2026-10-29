@@ -1,0 +1,17 @@
+{
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "forum",
+    "data": {
+        "last_seen_post_number": 1,
+        "topic_id": "<id:2>"
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.forum.read.advanced:1",
+    "id": "<id:3>",
+    "source": "chatom://laravel/spaces/forum",
+    "specversion": "1.0",
+    "subject": "forum/topics/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.forum.read.advanced"
+}

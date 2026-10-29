@@ -8,7 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Models\Channel;
-use Chatom\Messages\Internal\Reads\MessageVisibility as OwnerVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as OwnerVisibility;
 use Chatom\Messages\Models\Message;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;

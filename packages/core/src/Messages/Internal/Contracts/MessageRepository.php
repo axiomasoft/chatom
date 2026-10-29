@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
@@ -31,7 +32,7 @@ interface MessageRepository
      *
      * @param  array<string, mixed>  $attributes
      */
-    public function create(array $attributes, ?string $space = null): Message;
+    public function create(array $attributes, ?string $space = null, ?Channel $lockedChannel = null): Message;
 
     /**
      * Look up a message by its key within a space, or null when absent.

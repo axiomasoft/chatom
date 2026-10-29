@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Acme\A\APlugin;
+use Acme\A\ImageProbe;
 use Acme\B\BPlugin;
+use Acme\B\VoiceProbe;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
@@ -56,13 +58,13 @@ it('refuses two probes of one kind registered by the same plugin', function (): 
 });
 
 it('lets a host register a probe for another kind without the voice-message module', function (): void {
-    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Image, RecordingMediaProbe::class));
-    $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, FakeMediaProbe::class));
+    $a = APlugin::define(new PluginManifest('acme.a'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Image, ImageProbe::class));
+    $b = BPlugin::define(new PluginManifest('acme.b'), static fn (PluginRegistrar $registrar) => $registrar->mediaProbe(MediaKind::Voice, VoiceProbe::class));
 
     $graph = (new PluginGraphCompiler)->compile([$a, $b], [], 'fixture');
     $probes = new MediaProbes(app(), $graph->mediaProbes);
 
-    expect($graph->mediaProbes)->toBe(['image' => RecordingMediaProbe::class, 'voice' => FakeMediaProbe::class])
+    expect($graph->mediaProbes)->toBe(['image' => ImageProbe::class, 'voice' => VoiceProbe::class])
         ->and($probes->has(MediaKind::Image))->toBeTrue()
         ->and($probes->has(MediaKind::Document))->toBeFalse()
         ->and($probes->probe(UploadedFile::fake()->image('a.png'), MediaKind::Image)->facts)->toBe(['probed_by' => 'recording'])

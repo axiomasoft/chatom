@@ -2811,7 +2811,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "22a8d5a6ae57556b9f08ce56084d84a5ce62730c7524b07adb5a76b1bc47bc1d"
+            "sha256": "f779d4fb6dceba2e293b9e7d4a465e81d47c90f57af9ca0988d0e205736db86d"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",
@@ -3052,17 +3052,17 @@
             "zone": "security"
         },
         {
-            "path": "packages/core/src/Messages/Internal/Reads/MessageVisibility.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Messages/Internal/Reads/ReadInputs.php",
             "package": "core",
             "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Internal/Reads/ReadStorage.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Reads/ReadVisibilityRule.php",
             "package": "core",
             "zone": "general"
         },
@@ -3112,7 +3112,7 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Messages/Internal/Reads/ViewerProjection.php",
+            "path": "packages/core/src/Messages/Internal/Reads/ViewerStateProjector.php",
             "package": "core",
             "zone": "general"
         },

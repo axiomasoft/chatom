@@ -1,0 +1,19 @@
+{
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "forum",
+    "data": {
+        "level": "watching",
+        "subscription_id": "<id:2>",
+        "target_id": "<id:3>",
+        "target_type": "topic"
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.forum.subscription.changed:1",
+    "id": "<id:4>",
+    "source": "chatom://laravel/spaces/forum",
+    "specversion": "1.0",
+    "subject": "forum/subscriptions/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.forum.subscription.changed"
+}

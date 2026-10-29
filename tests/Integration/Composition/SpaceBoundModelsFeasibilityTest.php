@@ -217,6 +217,7 @@ it('writes a new row to the new tables after the space is relocated', function (
     expect((new AlphaMessage)->getTable())->toBe('alpha_chat_messages');
 
     $moved = boundFixtureSpaces(alphaPrefix: 'alpha_moved', register: false)['alpha'];
+    DB::connection('space_alpha')->table('migrations')->where('migration', 'like', '%_chatom_alpha_%')->delete();
     (new SchemaFixtures)->migrate($moved);
 
     // The same class now resolves the relocated table; the old rows stay where they were.

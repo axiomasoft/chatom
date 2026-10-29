@@ -18,7 +18,7 @@ use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Enums\PositionSource;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use Chatom\Spaces\Contracts\SpaceTransactions;

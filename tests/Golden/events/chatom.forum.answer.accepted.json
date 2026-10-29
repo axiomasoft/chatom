@@ -1,0 +1,17 @@
+{
+    "chatomorigin": "system",
+    "chatomspace": "forum",
+    "data": {
+        "accepted_message_id": "<id:1>",
+        "previous_accepted_message_id": null,
+        "topic_id": "<id:2>"
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.forum.answer.accepted:1",
+    "id": "<id:3>",
+    "source": "chatom://laravel/spaces/forum",
+    "specversion": "1.0",
+    "subject": "forum/topics/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.forum.answer.accepted"
+}

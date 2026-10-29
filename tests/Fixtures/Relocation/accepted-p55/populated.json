@@ -1,0 +1,1691 @@
+{
+    "mysql": {
+        "tables": {
+            "crm.agent_reply_changes": {
+                "table": "crm_chat_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "1cf952266a8799ba5bef595cc977f4f1cc4877f911c289a90488ea570229603e"
+            },
+            "crm.agent_reply_slots": {
+                "table": "crm_chat_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "4430c1f0302eb89792bf57bc2a10305cc7bbfcacc979e0595f0d4584d4af109b"
+            },
+            "crm.attachments": {
+                "table": "crm_chat_attachments",
+                "count": 3,
+                "rows": "8f1189c2c90286954f8b994bcb7f09f73a63dcc93eb3e23875e947bd751128db",
+                "ddl": "5adc431df4387cabf0bbe2f502730e8055e39fef509dd420d181fcc0bb5391a6"
+            },
+            "crm.channels": {
+                "table": "crm_chat_channels",
+                "count": 1,
+                "rows": "7020ba9c09b5eeadf5a14a6dfcc937beada191af73f7f76b8d303bf4afa5ad1e",
+                "ddl": "0c7924ae3b23e282c343847f83ac5afef1d980f579debd856a8a338017f76182"
+            },
+            "crm.members": {
+                "table": "crm_roster",
+                "count": 1,
+                "rows": "cc10c1b91c41a3cc5eefa20d46c0fa7daa05cb3c2e5a12ebb428947a681dc41b",
+                "ddl": "671f9ec3ef8e124823b2b4d42fd733568b0ef9980162eebc2383ed58ab094f11"
+            },
+            "crm.mentions": {
+                "table": "crm_chat_mentions",
+                "count": 1,
+                "rows": "0b2b4f44efcef38d1aff0b5c3ca423c06a66e211416e04ec56bf068e226aa2ef",
+                "ddl": "b124e34dca2de860c10c3f869b4033bc8887035df8413bf58d893884fe6af025"
+            },
+            "crm.messages": {
+                "table": "crm_posts",
+                "count": 4,
+                "rows": "42b88f1133e846e6514b76fd69fcc8102dcdd275875f379d1ec19a9fa949871d",
+                "ddl": "3086ba12e989ce3805d1f0d85e1fd12e4ab80a39507812138ca618211f52c131"
+            },
+            "crm.outbox": {
+                "table": "crm_chat_outbox",
+                "count": 1,
+                "rows": "f5582b5f344576fd53a702447d001a352189bb28c1b4ac171aeb10705a0e4938",
+                "ddl": "6cb816a2130980c586bbb923d3f2e5440811204f655cdd341bbaa60ef0b1bda3"
+            },
+            "crm.outbox_deliveries": {
+                "table": "crm_chat_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "39d30b90ddfe4f64813546729d860f12a21029dad6a36551db225663fb177112"
+            },
+            "crm.pins": {
+                "table": "crm_chat_pins",
+                "count": 1,
+                "rows": "59a36eb10d1c2b1c242fc17280d08a5481dd9a1e48e475e661f1ab2f6435947e",
+                "ddl": "7af77ee179edbdfb9ae18368bc182ac3d014bda3733eb6bd6ac3a5427b62accd"
+            },
+            "crm.poll_votes": {
+                "table": "crm_chat_poll_votes",
+                "count": 1,
+                "rows": "d75c534445772c721a8b3f69f1c61ce8c8a77c4c7627b2ef345caa2c043fff39",
+                "ddl": "5a0fe7895a23b3055f837034231ef50099a94cf8d38c867e047b28b2d549b3db"
+            },
+            "crm.polls": {
+                "table": "crm_chat_polls",
+                "count": 2,
+                "rows": "f017beb90970015c9b70258550b242d20f2593f2c15257b92c0b022d09e10b9d",
+                "ddl": "af274319a91f89eeb447b3ca048756dd174435fe0a250e8f55083982fc4b98c4"
+            },
+            "crm.reactions": {
+                "table": "crm_chat_reactions",
+                "count": 1,
+                "rows": "4e2003d88d7cc620c285104b4a17c6cabe9cb6270339a46a086f66a165392b7f",
+                "ddl": "dc97724fcf2ba34cf2d29ea87fb08feec9a68d518bdba075077bcdd23de479c9"
+            },
+            "crm.receipts": {
+                "table": "crm_chat_receipts",
+                "count": 1,
+                "rows": "380647b8dfc56d7db992ac0451355044a0c6b7ebd67c595b698720be855fb2fa",
+                "ddl": "bc89e54e4d3f5ac5421a0c469eaac9d5215a19cbaae77c1a5f42bd92306fe98e"
+            },
+            "crm.space_state": {
+                "table": "crm_chat_space_state",
+                "count": 1,
+                "rows": "9daf74e35668fa0f22061e933ec35c7b57494ad0d43ca984e71d207537a9f97f",
+                "ddl": "3dd357184ad3fdd3a37397b5f54cfd76b728ad6f41a093494401b0fb46f9b2fe"
+            },
+            "crm.webhook_deliveries": {
+                "table": "crm_chat_webhook_deliveries",
+                "count": 2,
+                "rows": "a81ca35a2c27e3d22bd60f7bf56f530612ac3c5b05f0e6ffdbeac306929df2a2",
+                "ddl": "c2aacfad9ebba42d046a57d62ccb514b916c96929c32430cf565b9951b699dab"
+            },
+            "crm.webhook_endpoints": {
+                "table": "crm_chat_webhook_endpoints",
+                "count": 2,
+                "rows": "1a8fb67e4841782e8c6a1da420ef949279af5d7c4ca44af14950ac161fcbc4a3",
+                "ddl": "d225f93993709dcb684f01aad6cba64772a6361ac87b675a495365348cb87e35"
+            },
+            "default.agent_reply_changes": {
+                "table": "chatom_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "c2b266b5c6cfc5ea670d44bcb35f314a2ab93a4ac4cc09a5d7f1e74e3245a8c0"
+            },
+            "default.agent_reply_slots": {
+                "table": "chatom_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "b144434c9f7a9f8e3dd3fee699eb1551978375dcdfb68b44b944c4b3a840922a"
+            },
+            "default.attachments": {
+                "table": "chatom_attachments",
+                "count": 3,
+                "rows": "39a4c1f509385d076183b1d24883de28058fa4d9fb346297b57dfc34c178a5fa",
+                "ddl": "9689fc30203a3bb1c7a04f25c808bc283cc2cc33722b5af7fe9fac5df407a47e"
+            },
+            "default.audit_records": {
+                "table": "chatom_audit_records",
+                "count": 1,
+                "rows": "bb8a003c51851bbf7f5f10a675293fbaa38e24b050b5b8a904cf6269da4f07f9",
+                "ddl": "b8c58eed761bb499d63bb545c200ef4c1438c66ed560e5ff7df9ea92e2041fc1"
+            },
+            "default.channels": {
+                "table": "chatom_channels",
+                "count": 1,
+                "rows": "7020ba9c09b5eeadf5a14a6dfcc937beada191af73f7f76b8d303bf4afa5ad1e",
+                "ddl": "7df8d941eee81e1f2e622183c398392738c418d927d22ef9b2a094e78d03a763"
+            },
+            "default.members": {
+                "table": "chatom_members",
+                "count": 1,
+                "rows": "cc10c1b91c41a3cc5eefa20d46c0fa7daa05cb3c2e5a12ebb428947a681dc41b",
+                "ddl": "281eef2d0cb6c154c11378322529c7480c2ec3d333e29901be742a43cff685cc"
+            },
+            "default.mentions": {
+                "table": "chatom_mentions",
+                "count": 1,
+                "rows": "0b2b4f44efcef38d1aff0b5c3ca423c06a66e211416e04ec56bf068e226aa2ef",
+                "ddl": "e39a217e3d5e137071a7f266e7b20d4774ebe16e96e24b854f4b7a25f2cfbb88"
+            },
+            "default.messages": {
+                "table": "chatom_messages",
+                "count": 4,
+                "rows": "42b88f1133e846e6514b76fd69fcc8102dcdd275875f379d1ec19a9fa949871d",
+                "ddl": "aa48f25f872fde3391c312d4abe1fdda53bb39676c5ec9fee5acf2a0d1990c73"
+            },
+            "default.outbox": {
+                "table": "chatom_outbox",
+                "count": 1,
+                "rows": "860cef722e2233db525ac9d3db25cdcf2a5555880f9f2f7720d58b2206b0aedd",
+                "ddl": "cc8ee572e9e0a68f7f05cc150f6d8f918f88fc9021f0934e87a85817dba7ee88"
+            },
+            "default.outbox_deliveries": {
+                "table": "chatom_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "735186d4e19f120eed8a27a9afc3e9fd1c6e9d0a14764acc117d67867a89c000"
+            },
+            "default.pins": {
+                "table": "chatom_pins",
+                "count": 1,
+                "rows": "59a36eb10d1c2b1c242fc17280d08a5481dd9a1e48e475e661f1ab2f6435947e",
+                "ddl": "2086e76d89e21ea3038f0830eddb99827b66a1c782c78a6bdb7c5a50b2ebe15b"
+            },
+            "default.poll_votes": {
+                "table": "chatom_poll_votes",
+                "count": 1,
+                "rows": "d75c534445772c721a8b3f69f1c61ce8c8a77c4c7627b2ef345caa2c043fff39",
+                "ddl": "96e4105726d0bbf004a466afbfcfccdc4885173ee081685084d83ceceff44502"
+            },
+            "default.polls": {
+                "table": "chatom_polls",
+                "count": 2,
+                "rows": "f017beb90970015c9b70258550b242d20f2593f2c15257b92c0b022d09e10b9d",
+                "ddl": "77127ce53bd7713b1dbe501d868c04887d35582c42b4f502330b92357842b50c"
+            },
+            "default.reactions": {
+                "table": "chatom_reactions",
+                "count": 1,
+                "rows": "4e2003d88d7cc620c285104b4a17c6cabe9cb6270339a46a086f66a165392b7f",
+                "ddl": "4e440a3e1567492479b02db11801b3c05c234bb8a2d576c9c54eeb4346ec0557"
+            },
+            "default.receipts": {
+                "table": "chatom_receipts",
+                "count": 1,
+                "rows": "380647b8dfc56d7db992ac0451355044a0c6b7ebd67c595b698720be855fb2fa",
+                "ddl": "48040bf84a71d301803a6cfc752d9fb2cbb34e95052373c19eca09c38b1e6e3d"
+            },
+            "default.space_state": {
+                "table": "chatom_space_state",
+                "count": 1,
+                "rows": "48860d1e03658c0311ff196d97c37c229ed2e1bb0324da9bef9d4e9eef148fcc",
+                "ddl": "b8a21d008b19be6b27272ab8507a0e4edd5b03a10ef6c15de86fb0a14af1ed7d"
+            },
+            "default.webhook_deliveries": {
+                "table": "chatom_webhook_deliveries",
+                "count": 2,
+                "rows": "1a2df2fc35896d2cf40b1a2c6b7e016c0abc29aad22acfccf8f704e87574cfd0",
+                "ddl": "aec1b8eeb7acd75be1512a6975dbc11f8a72537bb14d7c61e38aa7d2d94901d3"
+            },
+            "default.webhook_endpoints": {
+                "table": "chatom_webhook_endpoints",
+                "count": 2,
+                "rows": "d5ed1930dbc5c675c93390e932860fb64f2d072f3f184c9c1dc2dfa9f059f9c6",
+                "ddl": "94a5523cc1d3ef35776aefe9dfdc9f98249a85e2118e08779af28dedb8a53080"
+            },
+            "forum.agent_reply_changes": {
+                "table": "chatom_forum_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "eef44844865196c18b16bd85b757aa48d0169e9eef2f091fc24445deecb63663"
+            },
+            "forum.agent_reply_slots": {
+                "table": "chatom_forum_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "1616f8289de3d872ec79bd65758403d8233d6123360d7165d510488901acd726"
+            },
+            "forum.attachments": {
+                "table": "chatom_forum_attachments",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "e2834547d0eeee0f454cefd9f3a124f5480ae94184481d838905bdb620e596c6"
+            },
+            "forum.categories": {
+                "table": "chatom_forum_categories",
+                "count": 1,
+                "rows": "4b7aad1726cdb46540c5e524047b56858874f5633e95434228a1065b6df458fa",
+                "ddl": "3c60fa855857329828a11819d4886b007e31d3ddaab9f853444b4fcce40bf451"
+            },
+            "forum.category_tag_rules": {
+                "table": "chatom_forum_category_tag_rules",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "71bb4ed62c8d11e7f4bff87d9999ab303d70956516581303616570791588d735"
+            },
+            "forum.channels": {
+                "table": "chatom_forum_channels",
+                "count": 1,
+                "rows": "3d2126168ee161069eb527dcf44efe976fc182c86c288fe989f0d11acc19d9c2",
+                "ddl": "e0560b7b8e0eab6c3d22f9d30fac02dad63d0dbc4803a30e3aaade0df00cc32a"
+            },
+            "forum.flags": {
+                "table": "chatom_forum_flags",
+                "count": 1,
+                "rows": "83a2d7fc83fcbebbde58a0da7ecd4a5366fb2ef47514711501f38429487cb950",
+                "ddl": "f3e76a3ce996087e73197fc924a7b840323ccda7385a32299be69ebd9a2be86e"
+            },
+            "forum.member_trust": {
+                "table": "chatom_forum_member_trust",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "65ed8ce6dfd8c985250e4702e90afc2cd2c0580a9cbd031b12cff46de1d1fb66"
+            },
+            "forum.members": {
+                "table": "chatom_forum_members",
+                "count": 1,
+                "rows": "6f444ce4dd0228516ef4b76afcb06d76cdc42314517d6f061e24e5b96e3dae9a",
+                "ddl": "745c875af61ebe8fbb6865ce7b251efecf7bcfc6fc0aa59455177797ce722b00"
+            },
+            "forum.mentions": {
+                "table": "chatom_forum_mentions",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "ce941fad6fce3272a316bea4eee4af73e9abff502043362cb5c5b508476746bc"
+            },
+            "forum.message_vote_stats": {
+                "table": "chatom_forum_message_vote_stats",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "36c65cac68ba013d3d1a4aa14370813a516d4b4b670b907d0d6677afea3cfb13"
+            },
+            "forum.message_votes": {
+                "table": "chatom_forum_message_votes",
+                "count": 1,
+                "rows": "987bc13a05e5f580925fc9313917410473a8ccf0889dfb663a34adc02eed5047",
+                "ddl": "17c5988f49a3ce4583ed4d51bfeaeec87be6f3fdc46ed32c933d6670c4f77937"
+            },
+            "forum.messages": {
+                "table": "chatom_forum_messages",
+                "count": 1,
+                "rows": "4c6a6d806a893fa841bfe6486c0d5dda998a37a307a309f43d64f3dd80dcf6a6",
+                "ddl": "18a7b269e84071b57cc6d1aff37a219524bd5171ced17529bf9b75bc138cfe3f"
+            },
+            "forum.moderation": {
+                "table": "chatom_forum_moderation",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "282cab026b801f313872016423f8dfe6fc96de85e92b82d5b86cc4cdfa30c701"
+            },
+            "forum.outbox": {
+                "table": "chatom_forum_outbox",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "31ea18ec180c62df23666d43e5bc634ef3f44ffbf31794fb8bda9143138f2fe7"
+            },
+            "forum.outbox_deliveries": {
+                "table": "chatom_forum_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "ee52d66917f9aca25f5602db2dbf0516fc052532eca9ab8e6b73cf303cdc2afe"
+            },
+            "forum.pins": {
+                "table": "chatom_forum_pins",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "ea54b7cbb01b2d24b8b63ce6434445b5c3a388185e2ff269c73f23f0a9869b6f"
+            },
+            "forum.poll_votes": {
+                "table": "chatom_forum_poll_votes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "2c80ca0750b9870c2bb1e49071f6f2b067f97d5b7fd3020e721e096c83e6308a"
+            },
+            "forum.polls": {
+                "table": "chatom_forum_polls",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "b3e1b1b7abbd8b36a1d39dfb81f501e92cfc107a9d7a435e269c913ee499ae5a"
+            },
+            "forum.reactions": {
+                "table": "chatom_forum_reactions",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "181c9d4d24a2216e6d8edab4723fd51bce0e970026d5ec236c37746c548989d5"
+            },
+            "forum.receipts": {
+                "table": "chatom_forum_receipts",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "1c5cc4f65b7a8f1c57c8336f6c73e23924a6005b66ede0af70d0996634f76c5f"
+            },
+            "forum.search_document": {
+                "table": "chatom_forum_search_document",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "e64760186ee9aa8832059e04b77d42dde3172648ac5d0bb2f791005aaab1055b"
+            },
+            "forum.search_projection_state": {
+                "table": "chatom_forum_search_projection_state",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "fb699b7579da4a8ef7ed866641a7a71e879c138f999fd2b0073bdb930148dde2"
+            },
+            "forum.space_state": {
+                "table": "chatom_forum_space_state",
+                "count": 1,
+                "rows": "0c77f04e193eb5d1d95afbcec57a0998148e768c7a4fc7f10e27c736045e7512",
+                "ddl": "beafde351fc077f0be568040b3f522089365690e7254334c0c070ed4f5813ccc"
+            },
+            "forum.subscriptions": {
+                "table": "chatom_forum_subscriptions",
+                "count": 1,
+                "rows": "a684b1a74306bd59ca4417bfbce0529fc5f02311e8f73412f8cafcb7b6c3a524",
+                "ddl": "e01c1cdccaa581fd0ceddd5b20389bb3b7c4532eb73645d809546d91d1545cff"
+            },
+            "forum.tag_group_members": {
+                "table": "chatom_forum_tag_group_members",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "24f1659f785fcdb34e4a1cd3ff273c4608f71151ca8084d56e25058b7c4c3139"
+            },
+            "forum.tag_groups": {
+                "table": "chatom_forum_tag_groups",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "2bc77abc4e9059069795c51b26f01f8b4eb22443807d52857003b026f4e56d93"
+            },
+            "forum.tags": {
+                "table": "chatom_forum_tags",
+                "count": 1,
+                "rows": "bfcd2f06efb1a6a2b7c068dd7c78ad9d22e7a9aee480daebae9e662865f736c8",
+                "ddl": "d21c1ff3888137b770c93c303bc5679c2c11a337369ea9f0fafb2e6ecdf4b436"
+            },
+            "forum.topic_tags": {
+                "table": "chatom_forum_topic_tags",
+                "count": 1,
+                "rows": "0b8f248de3facfc2a57eb62bc15491144227ad71e7b8e70873112dd016fb47b7",
+                "ddl": "6990baa44263023c2ca692e185e6d4ec46374275c93ef0e80b75ee3fa0e2f683"
+            },
+            "forum.topic_user_state": {
+                "table": "chatom_forum_topic_user_state",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "38c9e6c0f3d56fdbd51ad4cd34ec71b1ce0726461216d4e9d930376b5edb55ee"
+            },
+            "forum.topics": {
+                "table": "chatom_forum_topics",
+                "count": 1,
+                "rows": "8af47b545950aba1e6208c00d5ba562ef604b818e0edae117a4486b007e0e423",
+                "ddl": "6e1af0377d3c17dfdf3c721358786c9d109ec3777c78d4940c1d713bcd834fd2"
+            },
+            "forum.webhook_deliveries": {
+                "table": "chatom_forum_webhook_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "02b66bd3428b38328286eeeafdaa1f3b0b33100d05684ea6a7f9fd60afd24a37"
+            },
+            "forum.webhook_endpoints": {
+                "table": "chatom_forum_webhook_endpoints",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "8a2661b39a8610f8164a33908690b556fc6e6c91b144065c79f5c22e85afb908"
+            }
+        },
+        "functions": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "journal": [
+            "2026_10_01_000001_chatom_crm_core_create_space_state",
+            "2026_10_01_000001_chatom_default_core_create_space_state",
+            "2026_10_01_000001_chatom_forum_core_create_space_state",
+            "2026_10_01_000002_chatom_crm_core_create_channels",
+            "2026_10_01_000002_chatom_default_core_create_channels",
+            "2026_10_01_000002_chatom_forum_core_create_channels",
+            "2026_10_01_000003_chatom_crm_core_create_members",
+            "2026_10_01_000003_chatom_default_core_create_members",
+            "2026_10_01_000003_chatom_forum_core_create_members",
+            "2026_10_01_000004_chatom_crm_core_create_messages",
+            "2026_10_01_000004_chatom_default_core_create_messages",
+            "2026_10_01_000004_chatom_forum_core_create_messages",
+            "2026_10_01_000005_chatom_crm_core_create_reactions",
+            "2026_10_01_000005_chatom_default_core_create_reactions",
+            "2026_10_01_000005_chatom_forum_core_create_reactions",
+            "2026_10_01_000006_chatom_crm_core_create_pins",
+            "2026_10_01_000006_chatom_default_core_create_pins",
+            "2026_10_01_000006_chatom_forum_core_create_pins",
+            "2026_10_01_000007_chatom_crm_core_create_mentions",
+            "2026_10_01_000007_chatom_default_core_create_mentions",
+            "2026_10_01_000007_chatom_forum_core_create_mentions",
+            "2026_10_01_000008_chatom_crm_core_create_receipts",
+            "2026_10_01_000008_chatom_default_core_create_receipts",
+            "2026_10_01_000008_chatom_forum_core_create_receipts",
+            "2026_10_01_000009_chatom_crm_core_create_outbox",
+            "2026_10_01_000009_chatom_default_core_create_outbox",
+            "2026_10_01_000009_chatom_forum_core_create_outbox",
+            "2026_10_01_000010_chatom_default_audit_create_audit_records",
+            "2026_10_01_000101_chatom_crm_attachments_create_attachments",
+            "2026_10_01_000101_chatom_default_attachments_create_attachments",
+            "2026_10_01_000101_chatom_forum_attachments_create_attachments",
+            "2026_10_01_000201_chatom_crm_webhooks_create_webhook_endpoints",
+            "2026_10_01_000201_chatom_default_webhooks_create_webhook_endpoints",
+            "2026_10_01_000201_chatom_forum_webhooks_create_webhook_endpoints",
+            "2026_10_01_000202_chatom_crm_webhooks_create_webhook_deliveries",
+            "2026_10_01_000202_chatom_default_webhooks_create_webhook_deliveries",
+            "2026_10_01_000202_chatom_forum_webhooks_create_webhook_deliveries",
+            "2026_10_01_000301_chatom_crm_poll_create_polls",
+            "2026_10_01_000301_chatom_default_poll_create_poll_extensions",
+            "2026_10_01_000301_chatom_default_poll_create_polls",
+            "2026_10_01_000301_chatom_forum_poll_create_polls",
+            "2026_10_01_000302_chatom_crm_poll_create_poll_votes",
+            "2026_10_01_000302_chatom_default_poll_create_poll_votes",
+            "2026_10_01_000302_chatom_forum_poll_create_poll_votes",
+            "2026_10_01_000401_chatom_forum_forum_create_categories",
+            "2026_10_01_000402_chatom_forum_forum_create_tags",
+            "2026_10_01_000403_chatom_forum_forum_create_tag_groups",
+            "2026_10_01_000404_chatom_forum_forum_create_tag_group_members",
+            "2026_10_01_000405_chatom_forum_forum_create_topics",
+            "2026_10_01_000406_chatom_forum_forum_create_topic_tags",
+            "2026_10_01_000407_chatom_forum_forum_create_category_tag_rules",
+            "2026_10_01_000408_chatom_forum_forum_create_message_votes",
+            "2026_10_01_000409_chatom_forum_forum_create_message_vote_stats",
+            "2026_10_01_000410_chatom_forum_forum_create_topic_user_state",
+            "2026_10_01_000411_chatom_forum_forum_create_subscriptions",
+            "2026_10_01_000412_chatom_forum_forum_create_flags",
+            "2026_10_01_000413_chatom_forum_forum_create_moderation",
+            "2026_10_01_000414_chatom_forum_forum_create_member_trust",
+            "2026_10_01_000415_chatom_forum_forum_create_search_document",
+            "2026_10_03_000203_chatom_default_webhooks_replace_private_network_flag",
+            "2026_10_07_000001_chatom_default_core_drop_reply_count",
+            "2026_10_24_000001_chatom_crm_core_create_outbox_deliveries",
+            "2026_10_24_000001_chatom_default_core_create_outbox_deliveries",
+            "2026_10_24_000001_chatom_forum_core_create_outbox_deliveries",
+            "2026_10_24_000010_chatom_crm_core_create_agent_reply_slots",
+            "2026_10_24_000010_chatom_default_core_create_agent_reply_slots",
+            "2026_10_24_000010_chatom_forum_core_create_agent_reply_slots",
+            "2026_10_24_000011_chatom_crm_core_create_agent_reply_changes",
+            "2026_10_24_000011_chatom_default_core_create_agent_reply_changes",
+            "2026_10_24_000011_chatom_forum_core_create_agent_reply_changes",
+            "2026_10_24_000020_chatom_crm_core_add_notification_join_position",
+            "2026_10_24_000020_chatom_default_core_add_notification_join_position",
+            "2026_10_24_000020_chatom_forum_core_add_notification_join_position",
+            "2026_10_27_000416_chatom_forum_forum_create_search_projection_state"
+        ],
+        "wrappers": [
+            "2026_10_01_000001_chatom_crm_core_create_space_state.php",
+            "2026_10_01_000002_chatom_crm_core_create_channels.php",
+            "2026_10_01_000003_chatom_crm_core_create_members.php",
+            "2026_10_01_000004_chatom_crm_core_create_messages.php",
+            "2026_10_01_000005_chatom_crm_core_create_reactions.php",
+            "2026_10_01_000006_chatom_crm_core_create_pins.php",
+            "2026_10_01_000007_chatom_crm_core_create_mentions.php",
+            "2026_10_01_000008_chatom_crm_core_create_receipts.php",
+            "2026_10_01_000009_chatom_crm_core_create_outbox.php",
+            "2026_10_01_000101_chatom_crm_attachments_create_attachments.php",
+            "2026_10_01_000201_chatom_crm_webhooks_create_webhook_endpoints.php",
+            "2026_10_01_000202_chatom_crm_webhooks_create_webhook_deliveries.php",
+            "2026_10_01_000301_chatom_crm_poll_create_polls.php",
+            "2026_10_01_000302_chatom_crm_poll_create_poll_votes.php",
+            "2026_10_24_000001_chatom_crm_core_create_outbox_deliveries.php",
+            "2026_10_24_000010_chatom_crm_core_create_agent_reply_slots.php",
+            "2026_10_24_000011_chatom_crm_core_create_agent_reply_changes.php",
+            "2026_10_24_000020_chatom_crm_core_add_notification_join_position.php"
+        ],
+        "locators": {
+            "crm": [
+                {
+                    "id": 1,
+                    "storage_driver": "flysystem",
+                    "storage_key": "chatom/a.png",
+                    "url": "https://cdn.example.test/a.png"
+                },
+                {
+                    "id": 2,
+                    "storage_driver": "flysystem",
+                    "storage_key": "crm/v.ogg",
+                    "url": "/storage/crm/v.ogg"
+                },
+                {
+                    "id": 3,
+                    "storage_driver": "flysystem",
+                    "storage_key": "crm/i.png",
+                    "url": "/storage/crm/i.png"
+                }
+            ],
+            "default": [
+                {
+                    "id": 1,
+                    "storage_driver": "flysystem",
+                    "storage_key": "chatom/a.png",
+                    "url": "https://cdn.example.test/a.png"
+                },
+                {
+                    "id": 2,
+                    "storage_driver": "flysystem",
+                    "storage_key": "default/v.ogg",
+                    "url": "/storage/default/v.ogg"
+                },
+                {
+                    "id": 3,
+                    "storage_driver": "flysystem",
+                    "storage_key": "default/i.png",
+                    "url": "/storage/default/i.png"
+                }
+            ],
+            "forum": []
+        },
+        "fingerprints": {
+            "crm": [
+                "22d9c09500bec966d0660d653ad999beb3faed709c3a101ca0e180af6d52f2cd"
+            ],
+            "default": [
+                "feb4f1f41d33c68d8c4c6d76a7f25e852ff783507014db9232ab3a4b733d1fc7"
+            ],
+            "forum": [
+                "bac552840ee03fb3f895b500b9974a4966a4f83d9fdf3f817c80e61e3686c40f"
+            ]
+        }
+    },
+    "pgsql": {
+        "tables": {
+            "crm.agent_reply_changes": {
+                "table": "crm_chat_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "d52d179864c840b2f43246e5792eb561673256d71a307fa9166bc4d0a182c099"
+            },
+            "crm.agent_reply_slots": {
+                "table": "crm_chat_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "36d4ad4d2dd0162ebe6fdd5e24ae2743ccc25fe0f0e3c41cc28ad821bba6171d"
+            },
+            "crm.attachments": {
+                "table": "crm_chat_attachments",
+                "count": 3,
+                "rows": "8f1189c2c90286954f8b994bcb7f09f73a63dcc93eb3e23875e947bd751128db",
+                "ddl": "c84e4d3689c353f090a406881fa1731dd06475bd7cb238f26783238c49627ff7"
+            },
+            "crm.channels": {
+                "table": "crm_chat_channels",
+                "count": 1,
+                "rows": "7020ba9c09b5eeadf5a14a6dfcc937beada191af73f7f76b8d303bf4afa5ad1e",
+                "ddl": "4e0e222b1311a5a15dfafb5dfbfe9816a2e50d0e96f3e73df7b74bebee8fd007"
+            },
+            "crm.members": {
+                "table": "crm_roster",
+                "count": 1,
+                "rows": "cc10c1b91c41a3cc5eefa20d46c0fa7daa05cb3c2e5a12ebb428947a681dc41b",
+                "ddl": "da6253658ffc82dfaad7e8d5b6f35cd630bc743ee0e2052c78fc37a2577d5ecf"
+            },
+            "crm.mentions": {
+                "table": "crm_chat_mentions",
+                "count": 1,
+                "rows": "0b2b4f44efcef38d1aff0b5c3ca423c06a66e211416e04ec56bf068e226aa2ef",
+                "ddl": "b9876849b2b50b196451b3830a695da7f6aa9173fd7cf8d20470c7e0fcf8ad52"
+            },
+            "crm.messages": {
+                "table": "crm_posts",
+                "count": 4,
+                "rows": "42b88f1133e846e6514b76fd69fcc8102dcdd275875f379d1ec19a9fa949871d",
+                "ddl": "aded5b2685f9f60b62a57d88776136b0d0d2fca18ca2aff0026d04830e4bf299"
+            },
+            "crm.outbox": {
+                "table": "crm_chat_outbox",
+                "count": 1,
+                "rows": "f5582b5f344576fd53a702447d001a352189bb28c1b4ac171aeb10705a0e4938",
+                "ddl": "906d77fd555db4a58e924486e99bd0fe5f35cb4316eae9d29fc0b221dfdb82e7"
+            },
+            "crm.outbox_deliveries": {
+                "table": "crm_chat_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "892d6beb1ed6b819a9974c17138ac464e1a89cecbf60cef5722c3dcf53bcbae2"
+            },
+            "crm.pins": {
+                "table": "crm_chat_pins",
+                "count": 1,
+                "rows": "59a36eb10d1c2b1c242fc17280d08a5481dd9a1e48e475e661f1ab2f6435947e",
+                "ddl": "50e02b9a14fb5ebe3ddeac1f2e75b08574c889051e0d985d120227e1e85785a2"
+            },
+            "crm.poll_votes": {
+                "table": "crm_chat_poll_votes",
+                "count": 1,
+                "rows": "d75c534445772c721a8b3f69f1c61ce8c8a77c4c7627b2ef345caa2c043fff39",
+                "ddl": "127124469b7558f2149fd0234b445f462c78bd3dc6c39c29a01f0c2d2869ac25"
+            },
+            "crm.polls": {
+                "table": "crm_chat_polls",
+                "count": 2,
+                "rows": "f017beb90970015c9b70258550b242d20f2593f2c15257b92c0b022d09e10b9d",
+                "ddl": "7e8eab30e78e35434b5754c93d72abc6f9a888629859fcfe31166b2cbc459976"
+            },
+            "crm.reactions": {
+                "table": "crm_chat_reactions",
+                "count": 1,
+                "rows": "4e2003d88d7cc620c285104b4a17c6cabe9cb6270339a46a086f66a165392b7f",
+                "ddl": "3afaa83fcee7788e0f5f4940044d59d468b3e910f1b719a66b489acb59c108b2"
+            },
+            "crm.receipts": {
+                "table": "crm_chat_receipts",
+                "count": 1,
+                "rows": "e0c1581dc1288c485b85b28572d03e2d4b6332086433d64147dfd1dd26b4e83c",
+                "ddl": "2f60eb2ec2a34f453f1b27c3c41a546b875324f349f3689c62d675ffe9cb47f8"
+            },
+            "crm.space_state": {
+                "table": "crm_chat_space_state",
+                "count": 1,
+                "rows": "9daf74e35668fa0f22061e933ec35c7b57494ad0d43ca984e71d207537a9f97f",
+                "ddl": "9f1f4c76a0ddaac95f9f4525bc3c2767da31e5b335abe43fb7c9ba84ab63fcff"
+            },
+            "crm.webhook_deliveries": {
+                "table": "crm_chat_webhook_deliveries",
+                "count": 2,
+                "rows": "a81ca35a2c27e3d22bd60f7bf56f530612ac3c5b05f0e6ffdbeac306929df2a2",
+                "ddl": "b199276c4a843f35c02ef90d486dcc1f2442f89eb3a0dd2e9afcd1fb9e280baa"
+            },
+            "crm.webhook_endpoints": {
+                "table": "crm_chat_webhook_endpoints",
+                "count": 2,
+                "rows": "1a8fb67e4841782e8c6a1da420ef949279af5d7c4ca44af14950ac161fcbc4a3",
+                "ddl": "5ac1e0356906e2a9ecbca16995d67872293e009b493eba706ced4909cb8269bb"
+            },
+            "default.agent_reply_changes": {
+                "table": "chatom_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "b1311b820a6ebd9e42c791262d75e381482200f1ae36d40b101b1d843b3f24c4"
+            },
+            "default.agent_reply_slots": {
+                "table": "chatom_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "aae71df58be9a66b5d0fd246363286bfec1c3961198ed29c310c8e0f916338cc"
+            },
+            "default.attachments": {
+                "table": "chatom_attachments",
+                "count": 3,
+                "rows": "39a4c1f509385d076183b1d24883de28058fa4d9fb346297b57dfc34c178a5fa",
+                "ddl": "5e14afabe00ba0bfc19be170eaaafb4cc31007295bf9b84dd42f6fa7a136f866"
+            },
+            "default.audit_records": {
+                "table": "chatom_audit_records",
+                "count": 1,
+                "rows": "bb8a003c51851bbf7f5f10a675293fbaa38e24b050b5b8a904cf6269da4f07f9",
+                "ddl": "d015fd30016def06e90e72ce35431264a3ac680d8938a409c8839ad5e9edef4a"
+            },
+            "default.channels": {
+                "table": "chatom_channels",
+                "count": 1,
+                "rows": "7020ba9c09b5eeadf5a14a6dfcc937beada191af73f7f76b8d303bf4afa5ad1e",
+                "ddl": "ba973659a64b66324953c41a94ed77dd02c7b69cc528d4a328a6b6580217c787"
+            },
+            "default.members": {
+                "table": "chatom_members",
+                "count": 1,
+                "rows": "cc10c1b91c41a3cc5eefa20d46c0fa7daa05cb3c2e5a12ebb428947a681dc41b",
+                "ddl": "7c127b5770577906fd14c3bc9e4132f033014ccf9f889137997cd53f9324941b"
+            },
+            "default.mentions": {
+                "table": "chatom_mentions",
+                "count": 1,
+                "rows": "0b2b4f44efcef38d1aff0b5c3ca423c06a66e211416e04ec56bf068e226aa2ef",
+                "ddl": "577592f6784141bb921995ed6a597a721367cbe19c33556b6971550ec6cbf944"
+            },
+            "default.messages": {
+                "table": "chatom_messages",
+                "count": 4,
+                "rows": "42b88f1133e846e6514b76fd69fcc8102dcdd275875f379d1ec19a9fa949871d",
+                "ddl": "94a84720cdf1e420dbbef850c4b057432ce559c21681cbdd3728ef4fbd00af8c"
+            },
+            "default.outbox": {
+                "table": "chatom_outbox",
+                "count": 1,
+                "rows": "860cef722e2233db525ac9d3db25cdcf2a5555880f9f2f7720d58b2206b0aedd",
+                "ddl": "b26d770e23db356bba560456988bdf3963e142401b9287ed56fddf4b6e261682"
+            },
+            "default.outbox_deliveries": {
+                "table": "chatom_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "7235a0af2412565fe487af172b1471d76c878c860e69313ce58356e9298d0b42"
+            },
+            "default.pins": {
+                "table": "chatom_pins",
+                "count": 1,
+                "rows": "59a36eb10d1c2b1c242fc17280d08a5481dd9a1e48e475e661f1ab2f6435947e",
+                "ddl": "ec3fcb43ea78d794522eec284be3953273d4ffd1eba38c4311c77872dceae1eb"
+            },
+            "default.poll_votes": {
+                "table": "chatom_poll_votes",
+                "count": 1,
+                "rows": "d75c534445772c721a8b3f69f1c61ce8c8a77c4c7627b2ef345caa2c043fff39",
+                "ddl": "e325e2e4d7bc732836ee5b4ae8cc7efb938527bf2ebe88af3fa6a1b64c6d7f9d"
+            },
+            "default.polls": {
+                "table": "chatom_polls",
+                "count": 2,
+                "rows": "f017beb90970015c9b70258550b242d20f2593f2c15257b92c0b022d09e10b9d",
+                "ddl": "62ee3fa44c9874fdf27f64f0c98ec5fef7742a2e57f87aa80e9b15e1f1afc99c"
+            },
+            "default.reactions": {
+                "table": "chatom_reactions",
+                "count": 1,
+                "rows": "4e2003d88d7cc620c285104b4a17c6cabe9cb6270339a46a086f66a165392b7f",
+                "ddl": "0bcdbe7eb3107324ac116af288fe1a51bc35ae1ebd838d135f1e8a6a9de41281"
+            },
+            "default.receipts": {
+                "table": "chatom_receipts",
+                "count": 1,
+                "rows": "e0c1581dc1288c485b85b28572d03e2d4b6332086433d64147dfd1dd26b4e83c",
+                "ddl": "69bb7ac7682e92eb9120ea890e49205a50cbd1bfd21f4efb6d8fad877a0775c7"
+            },
+            "default.space_state": {
+                "table": "chatom_space_state",
+                "count": 1,
+                "rows": "48860d1e03658c0311ff196d97c37c229ed2e1bb0324da9bef9d4e9eef148fcc",
+                "ddl": "c92b740c529238ac837c91edef272590a6904a7b2bc0aa557c15cb6da4c73062"
+            },
+            "default.webhook_deliveries": {
+                "table": "chatom_webhook_deliveries",
+                "count": 2,
+                "rows": "1a2df2fc35896d2cf40b1a2c6b7e016c0abc29aad22acfccf8f704e87574cfd0",
+                "ddl": "d92f4021e9af1574334f7b27e9246db6a4f99fb7eac88a7ebd6c7613d674442f"
+            },
+            "default.webhook_endpoints": {
+                "table": "chatom_webhook_endpoints",
+                "count": 2,
+                "rows": "d5ed1930dbc5c675c93390e932860fb64f2d072f3f184c9c1dc2dfa9f059f9c6",
+                "ddl": "a3a4d53879aa081e7b5307a164bd030cfffcc7d8606cd96f3429af4ed28f021d"
+            },
+            "forum.agent_reply_changes": {
+                "table": "chatom_forum_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "4fe03f82d87c19bb1bde0c7d423a353dc2202a47b754d4737deda872b402bb08"
+            },
+            "forum.agent_reply_slots": {
+                "table": "chatom_forum_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "cb4a1f26c692f21344461145c96ceec24fb8e050b354e392d46ba810c0f09f1e"
+            },
+            "forum.attachments": {
+                "table": "chatom_forum_attachments",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "3554eef493c329dd1519214fe01388dd63e34311c825fae37b2fa5f3defcb217"
+            },
+            "forum.categories": {
+                "table": "chatom_forum_categories",
+                "count": 1,
+                "rows": "4b7aad1726cdb46540c5e524047b56858874f5633e95434228a1065b6df458fa",
+                "ddl": "bb8c0d591e822ac71e67fc185f3b3aa4d4377ed75cd820c9ace79fb68f4aa253"
+            },
+            "forum.category_tag_rules": {
+                "table": "chatom_forum_category_tag_rules",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "f9bc39ab0754b3a606ff080f5507fd280a11e892a14201a3d8e65cf76079ac70"
+            },
+            "forum.channels": {
+                "table": "chatom_forum_channels",
+                "count": 1,
+                "rows": "3d2126168ee161069eb527dcf44efe976fc182c86c288fe989f0d11acc19d9c2",
+                "ddl": "baf4ba45cad7a0a471cf5fcced8b062b78458b8fb142a564c0a3637a5f3b31ec"
+            },
+            "forum.flags": {
+                "table": "chatom_forum_flags",
+                "count": 1,
+                "rows": "83a2d7fc83fcbebbde58a0da7ecd4a5366fb2ef47514711501f38429487cb950",
+                "ddl": "7533f12f3d80ce47d9d46e2751547332eb81d3f12b1146f5e612b4e56924d644"
+            },
+            "forum.member_trust": {
+                "table": "chatom_forum_member_trust",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "6a87807af44a1a99e042d06ee11d3aa0f9e07d2f941f37e0185da1e1816ef482"
+            },
+            "forum.members": {
+                "table": "chatom_forum_members",
+                "count": 1,
+                "rows": "6f444ce4dd0228516ef4b76afcb06d76cdc42314517d6f061e24e5b96e3dae9a",
+                "ddl": "73aa04f1aa672bf38e4f0dc84753ab0b5d08d1c9e2bdd267a338f584fa76ddfd"
+            },
+            "forum.mentions": {
+                "table": "chatom_forum_mentions",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "f3a46df2b0d059597a9a22efc7aaa13b5f78eeb696394c19fc06a7eb23acaa92"
+            },
+            "forum.message_vote_stats": {
+                "table": "chatom_forum_message_vote_stats",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "5f62bf60f116755e315b5e69529e336e80aa804eb68a0268c3af6e29a60ea8f3"
+            },
+            "forum.message_votes": {
+                "table": "chatom_forum_message_votes",
+                "count": 1,
+                "rows": "987bc13a05e5f580925fc9313917410473a8ccf0889dfb663a34adc02eed5047",
+                "ddl": "0d0a665bb441523ec018e7b4e250e6c09b9f51f71fb0530ad0527a134057c207"
+            },
+            "forum.messages": {
+                "table": "chatom_forum_messages",
+                "count": 1,
+                "rows": "4c6a6d806a893fa841bfe6486c0d5dda998a37a307a309f43d64f3dd80dcf6a6",
+                "ddl": "390dae5b9dba001cf8929c58aa8607204200374b83770c9289a0174206991d2a"
+            },
+            "forum.moderation": {
+                "table": "chatom_forum_moderation",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "2887778d3ef019c9527cedf24cdbf4f2200a4d646c2d4360cd16fa75c96cf52d"
+            },
+            "forum.outbox": {
+                "table": "chatom_forum_outbox",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "acf79f5f528d4056d36f91609703662ae41afa72a9c633d78001242a050ebfc1"
+            },
+            "forum.outbox_deliveries": {
+                "table": "chatom_forum_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "3ce56a09b76e075213cc4ccaf092d5f119beef1801b314fdb6bd8336070cb8f9"
+            },
+            "forum.pins": {
+                "table": "chatom_forum_pins",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "bc807bb3f146c1ea6a872fa297e34b961611ad4328c5266a21113f9707672ac0"
+            },
+            "forum.poll_votes": {
+                "table": "chatom_forum_poll_votes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "4196a8513a0e6e7696361882c485b554bd7fe1f602e747827ac92781f09bec19"
+            },
+            "forum.polls": {
+                "table": "chatom_forum_polls",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "bad26a205527c2ae3f402caa8d55c5dbbbf5a133514991cfd994de5256ab5e20"
+            },
+            "forum.reactions": {
+                "table": "chatom_forum_reactions",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "2b5778fb0200dc245ee31f9eefc4c1632955b1c011bd242fd2005a3f977b3774"
+            },
+            "forum.receipts": {
+                "table": "chatom_forum_receipts",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "a231e8aac79df58bd8ff35f507157952f2091ea4229262b8a2dcf553c66703ae"
+            },
+            "forum.search_document": {
+                "table": "chatom_forum_search_document",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "08ef8ef9eed8af96aee9623fa152ea8905a2e768b13cea350419f2f07df24a02"
+            },
+            "forum.search_projection_state": {
+                "table": "chatom_forum_search_projection_state",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "78876bdc8c6f4e83491847dbe271d6b813861c1a083bba469f2b8731de31aae9"
+            },
+            "forum.space_state": {
+                "table": "chatom_forum_space_state",
+                "count": 1,
+                "rows": "0c77f04e193eb5d1d95afbcec57a0998148e768c7a4fc7f10e27c736045e7512",
+                "ddl": "f85b7f83f02cbd470eb62b9db653bae7b96ff714095569391eafbf812c0ed12c"
+            },
+            "forum.subscriptions": {
+                "table": "chatom_forum_subscriptions",
+                "count": 1,
+                "rows": "a684b1a74306bd59ca4417bfbce0529fc5f02311e8f73412f8cafcb7b6c3a524",
+                "ddl": "285e57ed28657b3f79c1beaecdd34f919bd8e07cd7483dfd9b40c9c7f32ba65d"
+            },
+            "forum.tag_group_members": {
+                "table": "chatom_forum_tag_group_members",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "09e9cf0c17c08122600b63142b66aba2fecc88f7079161e70faa9e20581dc884"
+            },
+            "forum.tag_groups": {
+                "table": "chatom_forum_tag_groups",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "6220249ee9048feb0abe997642aaf18580f73bc48c1c91b35a24f56ca23e982d"
+            },
+            "forum.tags": {
+                "table": "chatom_forum_tags",
+                "count": 1,
+                "rows": "bfcd2f06efb1a6a2b7c068dd7c78ad9d22e7a9aee480daebae9e662865f736c8",
+                "ddl": "9fe2d30ec5fcd605291d630735b6f367b47a1729b7c62ec5d62ec1a9e1ccfa72"
+            },
+            "forum.topic_tags": {
+                "table": "chatom_forum_topic_tags",
+                "count": 1,
+                "rows": "0b8f248de3facfc2a57eb62bc15491144227ad71e7b8e70873112dd016fb47b7",
+                "ddl": "1f17ca364604a402045824b094d283ae23a8f5d2f4271aba98b09b05cf9360a7"
+            },
+            "forum.topic_user_state": {
+                "table": "chatom_forum_topic_user_state",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "ee9901fe943dac294b2ea1e0809f0357378ede5bea746f77ff554c9eb072854b"
+            },
+            "forum.topics": {
+                "table": "chatom_forum_topics",
+                "count": 1,
+                "rows": "8af47b545950aba1e6208c00d5ba562ef604b818e0edae117a4486b007e0e423",
+                "ddl": "85703b1e515adadcfe86bd48c492f45d49656b79badc52e46dc42ae6f886182e"
+            },
+            "forum.webhook_deliveries": {
+                "table": "chatom_forum_webhook_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "479bc3a25b94a8331b6780029f61e0c8b415ba09374f8b4481073cde51e9e505"
+            },
+            "forum.webhook_endpoints": {
+                "table": "chatom_forum_webhook_endpoints",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "3effb5d526700376e1e8cd1c135f4f5c3f2365847d261e3e6d7863a5429163d2"
+            }
+        },
+        "functions": "56e72aaa76a2b5648ff834d0eff347ff31b2ac9e43caf0c96f8a16116be5ec54",
+        "journal": [
+            "2026_10_01_000001_chatom_crm_core_create_space_state",
+            "2026_10_01_000001_chatom_default_core_create_space_state",
+            "2026_10_01_000001_chatom_forum_core_create_space_state",
+            "2026_10_01_000002_chatom_crm_core_create_channels",
+            "2026_10_01_000002_chatom_default_core_create_channels",
+            "2026_10_01_000002_chatom_forum_core_create_channels",
+            "2026_10_01_000003_chatom_crm_core_create_members",
+            "2026_10_01_000003_chatom_default_core_create_members",
+            "2026_10_01_000003_chatom_forum_core_create_members",
+            "2026_10_01_000004_chatom_crm_core_create_messages",
+            "2026_10_01_000004_chatom_default_core_create_messages",
+            "2026_10_01_000004_chatom_forum_core_create_messages",
+            "2026_10_01_000005_chatom_crm_core_create_reactions",
+            "2026_10_01_000005_chatom_default_core_create_reactions",
+            "2026_10_01_000005_chatom_forum_core_create_reactions",
+            "2026_10_01_000006_chatom_crm_core_create_pins",
+            "2026_10_01_000006_chatom_default_core_create_pins",
+            "2026_10_01_000006_chatom_forum_core_create_pins",
+            "2026_10_01_000007_chatom_crm_core_create_mentions",
+            "2026_10_01_000007_chatom_default_core_create_mentions",
+            "2026_10_01_000007_chatom_forum_core_create_mentions",
+            "2026_10_01_000008_chatom_crm_core_create_receipts",
+            "2026_10_01_000008_chatom_default_core_create_receipts",
+            "2026_10_01_000008_chatom_forum_core_create_receipts",
+            "2026_10_01_000009_chatom_crm_core_create_outbox",
+            "2026_10_01_000009_chatom_default_core_create_outbox",
+            "2026_10_01_000009_chatom_forum_core_create_outbox",
+            "2026_10_01_000010_chatom_default_audit_create_audit_records",
+            "2026_10_01_000101_chatom_crm_attachments_create_attachments",
+            "2026_10_01_000101_chatom_default_attachments_create_attachments",
+            "2026_10_01_000101_chatom_forum_attachments_create_attachments",
+            "2026_10_01_000201_chatom_crm_webhooks_create_webhook_endpoints",
+            "2026_10_01_000201_chatom_default_webhooks_create_webhook_endpoints",
+            "2026_10_01_000201_chatom_forum_webhooks_create_webhook_endpoints",
+            "2026_10_01_000202_chatom_crm_webhooks_create_webhook_deliveries",
+            "2026_10_01_000202_chatom_default_webhooks_create_webhook_deliveries",
+            "2026_10_01_000202_chatom_forum_webhooks_create_webhook_deliveries",
+            "2026_10_01_000301_chatom_crm_poll_create_polls",
+            "2026_10_01_000301_chatom_default_poll_create_poll_extensions",
+            "2026_10_01_000301_chatom_default_poll_create_polls",
+            "2026_10_01_000301_chatom_forum_poll_create_polls",
+            "2026_10_01_000302_chatom_crm_poll_create_poll_votes",
+            "2026_10_01_000302_chatom_default_poll_create_poll_votes",
+            "2026_10_01_000302_chatom_forum_poll_create_poll_votes",
+            "2026_10_01_000401_chatom_forum_forum_create_categories",
+            "2026_10_01_000402_chatom_forum_forum_create_tags",
+            "2026_10_01_000403_chatom_forum_forum_create_tag_groups",
+            "2026_10_01_000404_chatom_forum_forum_create_tag_group_members",
+            "2026_10_01_000405_chatom_forum_forum_create_topics",
+            "2026_10_01_000406_chatom_forum_forum_create_topic_tags",
+            "2026_10_01_000407_chatom_forum_forum_create_category_tag_rules",
+            "2026_10_01_000408_chatom_forum_forum_create_message_votes",
+            "2026_10_01_000409_chatom_forum_forum_create_message_vote_stats",
+            "2026_10_01_000410_chatom_forum_forum_create_topic_user_state",
+            "2026_10_01_000411_chatom_forum_forum_create_subscriptions",
+            "2026_10_01_000412_chatom_forum_forum_create_flags",
+            "2026_10_01_000413_chatom_forum_forum_create_moderation",
+            "2026_10_01_000414_chatom_forum_forum_create_member_trust",
+            "2026_10_01_000415_chatom_forum_forum_create_search_document",
+            "2026_10_03_000203_chatom_default_webhooks_replace_private_network_flag",
+            "2026_10_07_000001_chatom_default_core_drop_reply_count",
+            "2026_10_24_000001_chatom_crm_core_create_outbox_deliveries",
+            "2026_10_24_000001_chatom_default_core_create_outbox_deliveries",
+            "2026_10_24_000001_chatom_forum_core_create_outbox_deliveries",
+            "2026_10_24_000010_chatom_crm_core_create_agent_reply_slots",
+            "2026_10_24_000010_chatom_default_core_create_agent_reply_slots",
+            "2026_10_24_000010_chatom_forum_core_create_agent_reply_slots",
+            "2026_10_24_000011_chatom_crm_core_create_agent_reply_changes",
+            "2026_10_24_000011_chatom_default_core_create_agent_reply_changes",
+            "2026_10_24_000011_chatom_forum_core_create_agent_reply_changes",
+            "2026_10_24_000020_chatom_crm_core_add_notification_join_position",
+            "2026_10_24_000020_chatom_default_core_add_notification_join_position",
+            "2026_10_24_000020_chatom_forum_core_add_notification_join_position",
+            "2026_10_27_000416_chatom_forum_forum_create_search_projection_state"
+        ],
+        "wrappers": [
+            "2026_10_01_000001_chatom_crm_core_create_space_state.php",
+            "2026_10_01_000002_chatom_crm_core_create_channels.php",
+            "2026_10_01_000003_chatom_crm_core_create_members.php",
+            "2026_10_01_000004_chatom_crm_core_create_messages.php",
+            "2026_10_01_000005_chatom_crm_core_create_reactions.php",
+            "2026_10_01_000006_chatom_crm_core_create_pins.php",
+            "2026_10_01_000007_chatom_crm_core_create_mentions.php",
+            "2026_10_01_000008_chatom_crm_core_create_receipts.php",
+            "2026_10_01_000009_chatom_crm_core_create_outbox.php",
+            "2026_10_01_000101_chatom_crm_attachments_create_attachments.php",
+            "2026_10_01_000201_chatom_crm_webhooks_create_webhook_endpoints.php",
+            "2026_10_01_000202_chatom_crm_webhooks_create_webhook_deliveries.php",
+            "2026_10_01_000301_chatom_crm_poll_create_polls.php",
+            "2026_10_01_000302_chatom_crm_poll_create_poll_votes.php",
+            "2026_10_24_000001_chatom_crm_core_create_outbox_deliveries.php",
+            "2026_10_24_000010_chatom_crm_core_create_agent_reply_slots.php",
+            "2026_10_24_000011_chatom_crm_core_create_agent_reply_changes.php",
+            "2026_10_24_000020_chatom_crm_core_add_notification_join_position.php"
+        ],
+        "locators": {
+            "crm": [
+                {
+                    "id": 1,
+                    "storage_driver": "flysystem",
+                    "storage_key": "chatom/a.png",
+                    "url": "https://cdn.example.test/a.png"
+                },
+                {
+                    "id": 2,
+                    "storage_driver": "flysystem",
+                    "storage_key": "crm/v.ogg",
+                    "url": "/storage/crm/v.ogg"
+                },
+                {
+                    "id": 3,
+                    "storage_driver": "flysystem",
+                    "storage_key": "crm/i.png",
+                    "url": "/storage/crm/i.png"
+                }
+            ],
+            "default": [
+                {
+                    "id": 1,
+                    "storage_driver": "flysystem",
+                    "storage_key": "chatom/a.png",
+                    "url": "https://cdn.example.test/a.png"
+                },
+                {
+                    "id": 2,
+                    "storage_driver": "flysystem",
+                    "storage_key": "default/v.ogg",
+                    "url": "/storage/default/v.ogg"
+                },
+                {
+                    "id": 3,
+                    "storage_driver": "flysystem",
+                    "storage_key": "default/i.png",
+                    "url": "/storage/default/i.png"
+                }
+            ],
+            "forum": []
+        },
+        "fingerprints": {
+            "crm": [
+                "22d9c09500bec966d0660d653ad999beb3faed709c3a101ca0e180af6d52f2cd"
+            ],
+            "default": [
+                "feb4f1f41d33c68d8c4c6d76a7f25e852ff783507014db9232ab3a4b733d1fc7"
+            ],
+            "forum": [
+                "bac552840ee03fb3f895b500b9974a4966a4f83d9fdf3f817c80e61e3686c40f"
+            ]
+        }
+    },
+    "sqlite": {
+        "tables": {
+            "crm.agent_reply_changes": {
+                "table": "crm_chat_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "a7379333367b0dd2f683b3be8d28271409df1dc0e67fd689427edd5554809c69"
+            },
+            "crm.agent_reply_slots": {
+                "table": "crm_chat_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "7d1d83ecebdc04e473e3cb75f472ead04cbbce0e5cf5cc3fc43ce12a12dcc6c6"
+            },
+            "crm.attachments": {
+                "table": "crm_chat_attachments",
+                "count": 3,
+                "rows": "269f4c191d299602f54e6bcd5f6d46d934e774db8165f5eb4381bd19ee404750",
+                "ddl": "3e24b54ae6646aa0ffce06cbfe1dca84fc671e45990b253b75698c0554e83977"
+            },
+            "crm.channels": {
+                "table": "crm_chat_channels",
+                "count": 1,
+                "rows": "33e7f0a917615e95a123b183a0b63c64e6aa1490917775dc5f96a09e66007c52",
+                "ddl": "3471b55dcf563329475984dbc71738facd430800cdcdb9c6ca32d7dc3d67aec1"
+            },
+            "crm.members": {
+                "table": "crm_roster",
+                "count": 1,
+                "rows": "cc10c1b91c41a3cc5eefa20d46c0fa7daa05cb3c2e5a12ebb428947a681dc41b",
+                "ddl": "ec410f7f77080a2301c7c4098225d91f10ae3a746a73075be6def227eb79d169"
+            },
+            "crm.mentions": {
+                "table": "crm_chat_mentions",
+                "count": 1,
+                "rows": "0b2b4f44efcef38d1aff0b5c3ca423c06a66e211416e04ec56bf068e226aa2ef",
+                "ddl": "3561c18c0b6bb93279f05a45dc8026c459cbb85e3608ec2a0225353b2678e55b"
+            },
+            "crm.messages": {
+                "table": "crm_posts",
+                "count": 4,
+                "rows": "61e11ac5105c9351f07a435ff876f278676d26be3614a9d89fb2de0695dfb464",
+                "ddl": "727056d680e5ec18e558e69cb0a0d7914e8915d9f1981553b5a07186e1f0e4fd"
+            },
+            "crm.outbox": {
+                "table": "crm_chat_outbox",
+                "count": 1,
+                "rows": "f5582b5f344576fd53a702447d001a352189bb28c1b4ac171aeb10705a0e4938",
+                "ddl": "18804c6b1beea04e07a3ba121442026be9e3ad26aac6f3bab929e74a798c00ff"
+            },
+            "crm.outbox_deliveries": {
+                "table": "crm_chat_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "a604d1e7aa1234917360b933e8bf1e4b8d3bebc2df9ef30243a36104e20fe0a2"
+            },
+            "crm.pins": {
+                "table": "crm_chat_pins",
+                "count": 1,
+                "rows": "59a36eb10d1c2b1c242fc17280d08a5481dd9a1e48e475e661f1ab2f6435947e",
+                "ddl": "28f5540307edf72a947ab280e683d93f3287ae4e7ebdf5f06184bff7854e53f2"
+            },
+            "crm.poll_votes": {
+                "table": "crm_chat_poll_votes",
+                "count": 1,
+                "rows": "d75c534445772c721a8b3f69f1c61ce8c8a77c4c7627b2ef345caa2c043fff39",
+                "ddl": "8a4f2ba32d8d40021961cb72759806d7bb5f66cb175955acfdb45b5a3c2e016b"
+            },
+            "crm.polls": {
+                "table": "crm_chat_polls",
+                "count": 2,
+                "rows": "8be17edbdaedbbe3e6d0d758bce0be0cc3a6fb436b74331353698707eb5a0886",
+                "ddl": "9ddca5d9e3d9a310e5e70414cc7e7674d23f02a63bbcc0ff4cd7a1b397b71ad2"
+            },
+            "crm.reactions": {
+                "table": "crm_chat_reactions",
+                "count": 1,
+                "rows": "4e2003d88d7cc620c285104b4a17c6cabe9cb6270339a46a086f66a165392b7f",
+                "ddl": "383b98416b336976edc5d17e5ef1fb729010727eff070319bc2221d9fbf5e435"
+            },
+            "crm.receipts": {
+                "table": "crm_chat_receipts",
+                "count": 1,
+                "rows": "e0c1581dc1288c485b85b28572d03e2d4b6332086433d64147dfd1dd26b4e83c",
+                "ddl": "57f8a6de14dc9c790da3b0108c5553856d74d7459321409c6f9494b353267c2a"
+            },
+            "crm.space_state": {
+                "table": "crm_chat_space_state",
+                "count": 1,
+                "rows": "9daf74e35668fa0f22061e933ec35c7b57494ad0d43ca984e71d207537a9f97f",
+                "ddl": "024fa955a4faac642e739e1b8255c88279ab1ed21305f6725a0cc740f0a6d3ea"
+            },
+            "crm.webhook_deliveries": {
+                "table": "crm_chat_webhook_deliveries",
+                "count": 2,
+                "rows": "a81ca35a2c27e3d22bd60f7bf56f530612ac3c5b05f0e6ffdbeac306929df2a2",
+                "ddl": "0d0f033acfb0282c04bcd021fdf6e4c3585cda6fa1922ab26a3fee608561d0ad"
+            },
+            "crm.webhook_endpoints": {
+                "table": "crm_chat_webhook_endpoints",
+                "count": 2,
+                "rows": "1a8fb67e4841782e8c6a1da420ef949279af5d7c4ca44af14950ac161fcbc4a3",
+                "ddl": "5994678226a3d0ae67bed5bdf90d72173ea23ebe115264eff58a0b4732f48597"
+            },
+            "default.agent_reply_changes": {
+                "table": "chatom_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "00fc6cc30611b3d04f7a83e6975df8cfb1f6b2cae4ab91b7f18aa5329b0c3770"
+            },
+            "default.agent_reply_slots": {
+                "table": "chatom_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "e540f773e642ee3a5ee0a67221f25025d60b9b27fcbe2a945a94aeea723d1f4d"
+            },
+            "default.attachments": {
+                "table": "chatom_attachments",
+                "count": 3,
+                "rows": "4b6ff02240d0fe02d0457f23075d964bb2e209fedce28bd2fcc8b1dd65becbbf",
+                "ddl": "4775680daf6e66814755373cfbff1cfb4cc9ed8208a47d42826cd1967fc65344"
+            },
+            "default.audit_records": {
+                "table": "chatom_audit_records",
+                "count": 1,
+                "rows": "bb8a003c51851bbf7f5f10a675293fbaa38e24b050b5b8a904cf6269da4f07f9",
+                "ddl": "9f31bcf296e4b1ad5145bdd75a1702b14b0d32d7ab4aeb881177f8b13318c34f"
+            },
+            "default.channels": {
+                "table": "chatom_channels",
+                "count": 1,
+                "rows": "33e7f0a917615e95a123b183a0b63c64e6aa1490917775dc5f96a09e66007c52",
+                "ddl": "d9e928f665ff0e3d5205e6e2afe3c1d74c6ed5b158601af824055f02d174035c"
+            },
+            "default.members": {
+                "table": "chatom_members",
+                "count": 1,
+                "rows": "cc10c1b91c41a3cc5eefa20d46c0fa7daa05cb3c2e5a12ebb428947a681dc41b",
+                "ddl": "acf5f838f73d6f655c88e159b07277e35bdfe7f400419f8d235c5cf2026b8f2b"
+            },
+            "default.mentions": {
+                "table": "chatom_mentions",
+                "count": 1,
+                "rows": "0b2b4f44efcef38d1aff0b5c3ca423c06a66e211416e04ec56bf068e226aa2ef",
+                "ddl": "793ad47dc27b624c5d522ebb303083b34de4a529304d618829361ecdda9d8c79"
+            },
+            "default.messages": {
+                "table": "chatom_messages",
+                "count": 4,
+                "rows": "61e11ac5105c9351f07a435ff876f278676d26be3614a9d89fb2de0695dfb464",
+                "ddl": "5292f79844d2ab2ce5b8f85e0c39815346c17482ea4b7dc835a0d699a1598d9e"
+            },
+            "default.outbox": {
+                "table": "chatom_outbox",
+                "count": 1,
+                "rows": "860cef722e2233db525ac9d3db25cdcf2a5555880f9f2f7720d58b2206b0aedd",
+                "ddl": "679dce790c21d4176f917586c2bb44979e89b5836680d8bfb5292ec205298824"
+            },
+            "default.outbox_deliveries": {
+                "table": "chatom_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "3f710118690aa30179c2583ed5ae758550dc9c928fe976915260d6281508af41"
+            },
+            "default.pins": {
+                "table": "chatom_pins",
+                "count": 1,
+                "rows": "59a36eb10d1c2b1c242fc17280d08a5481dd9a1e48e475e661f1ab2f6435947e",
+                "ddl": "5618c8781513b806f68ae7eede7cd38d4ce5542e8f86484bfac5a91b2da38dee"
+            },
+            "default.poll_votes": {
+                "table": "chatom_poll_votes",
+                "count": 1,
+                "rows": "d75c534445772c721a8b3f69f1c61ce8c8a77c4c7627b2ef345caa2c043fff39",
+                "ddl": "e395b4f88a5f2f5564d1eaf320af707a04909a4a8dde30d58be06a9be33dd08e"
+            },
+            "default.polls": {
+                "table": "chatom_polls",
+                "count": 2,
+                "rows": "8be17edbdaedbbe3e6d0d758bce0be0cc3a6fb436b74331353698707eb5a0886",
+                "ddl": "1cdaa312362d048ed9bfba78860e0681c12e5f0420419f3257812ae018ceb06d"
+            },
+            "default.reactions": {
+                "table": "chatom_reactions",
+                "count": 1,
+                "rows": "4e2003d88d7cc620c285104b4a17c6cabe9cb6270339a46a086f66a165392b7f",
+                "ddl": "72a1d60c7a4c64651c7dd25dbde8b2806bb11e6f6342b9f0f4a27853adb61c1f"
+            },
+            "default.receipts": {
+                "table": "chatom_receipts",
+                "count": 1,
+                "rows": "e0c1581dc1288c485b85b28572d03e2d4b6332086433d64147dfd1dd26b4e83c",
+                "ddl": "ea497e8455bd87141680744f5ab84336a5e77a0fe2f6da1acc9fd7a707424a49"
+            },
+            "default.space_state": {
+                "table": "chatom_space_state",
+                "count": 1,
+                "rows": "48860d1e03658c0311ff196d97c37c229ed2e1bb0324da9bef9d4e9eef148fcc",
+                "ddl": "f92e8a798fa2ce591e515aaef8d9244a08079a9e874e15787dcb1e0998fde63e"
+            },
+            "default.webhook_deliveries": {
+                "table": "chatom_webhook_deliveries",
+                "count": 2,
+                "rows": "1a2df2fc35896d2cf40b1a2c6b7e016c0abc29aad22acfccf8f704e87574cfd0",
+                "ddl": "d87d69b8410c45d02cfd4db3ebf6bb93b9c936671ef09b888cc7e1e9b69e73fe"
+            },
+            "default.webhook_endpoints": {
+                "table": "chatom_webhook_endpoints",
+                "count": 2,
+                "rows": "d5ed1930dbc5c675c93390e932860fb64f2d072f3f184c9c1dc2dfa9f059f9c6",
+                "ddl": "23fac1d09435034f48db3764d0534e7d7f5338dda7d7b25f10dd8206495cb6da"
+            },
+            "forum.agent_reply_changes": {
+                "table": "chatom_forum_agent_reply_changes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "78965e2397ee6182d70bed5ec5629c031b07373f62f35746ccb404ef3fb9656d"
+            },
+            "forum.agent_reply_slots": {
+                "table": "chatom_forum_agent_reply_slots",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "8c595cced2410d98451e54d16d24ed0e61b659b0fb6b09768d3d914f3073f55c"
+            },
+            "forum.attachments": {
+                "table": "chatom_forum_attachments",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "99e5b20e6fc1188715a2cf87206af64ecb7ee3fcc713259ec28a7465cf6cb67e"
+            },
+            "forum.categories": {
+                "table": "chatom_forum_categories",
+                "count": 1,
+                "rows": "4b7aad1726cdb46540c5e524047b56858874f5633e95434228a1065b6df458fa",
+                "ddl": "17a04a95fee1d13f8d855abebb03f0e88c8a17d9f0da5477485451a888abb0c6"
+            },
+            "forum.category_tag_rules": {
+                "table": "chatom_forum_category_tag_rules",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "083f1acec55470d25acdf0a1561c2addea96fbca6717ea11546b8918574a81ed"
+            },
+            "forum.channels": {
+                "table": "chatom_forum_channels",
+                "count": 1,
+                "rows": "3d2126168ee161069eb527dcf44efe976fc182c86c288fe989f0d11acc19d9c2",
+                "ddl": "6a4188a7c60c05b88409e0e649b8fbdb6a055f105ffa6e80b572417139107601"
+            },
+            "forum.flags": {
+                "table": "chatom_forum_flags",
+                "count": 1,
+                "rows": "83a2d7fc83fcbebbde58a0da7ecd4a5366fb2ef47514711501f38429487cb950",
+                "ddl": "2e60ee26a48e2cf89e6e01a0e0ec4d0d2ab87d07f52566676aca44f09b7e40dd"
+            },
+            "forum.member_trust": {
+                "table": "chatom_forum_member_trust",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "e5e025a84aeb7de803b4403fa534033f873da427321d0e70df7dcfc758e7b6ff"
+            },
+            "forum.members": {
+                "table": "chatom_forum_members",
+                "count": 1,
+                "rows": "6f444ce4dd0228516ef4b76afcb06d76cdc42314517d6f061e24e5b96e3dae9a",
+                "ddl": "14074a1b296aad6a558cb1bddb47b61267f6b0ed76061db08efb0fe9633af5ce"
+            },
+            "forum.mentions": {
+                "table": "chatom_forum_mentions",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "b34145e65cf086891971c6a71bdf6777c5876097c53a84e67d349bc20096a691"
+            },
+            "forum.message_vote_stats": {
+                "table": "chatom_forum_message_vote_stats",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "a70500c6726a4891756ec67303d3aecfd3058f7d80e863f99d366c79415a15ee"
+            },
+            "forum.message_votes": {
+                "table": "chatom_forum_message_votes",
+                "count": 1,
+                "rows": "987bc13a05e5f580925fc9313917410473a8ccf0889dfb663a34adc02eed5047",
+                "ddl": "64ce7bd8c8df66be816b1d65f0b83b2686b451d4e81d53b7b6b97c5e07689930"
+            },
+            "forum.messages": {
+                "table": "chatom_forum_messages",
+                "count": 1,
+                "rows": "4c6a6d806a893fa841bfe6486c0d5dda998a37a307a309f43d64f3dd80dcf6a6",
+                "ddl": "6e5b093af8b10f155a58ab22693eb924369798fe681c6c7c0772266d26bb8e38"
+            },
+            "forum.moderation": {
+                "table": "chatom_forum_moderation",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "38545ad918e9676dc8c17af7b4712d54e022451d21fc76f989ecfbbe36788357"
+            },
+            "forum.outbox": {
+                "table": "chatom_forum_outbox",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "8482a2ab48ce3db504bfed56b66bba271ba96f9b625f3cd1abdf48d1dca7abc4"
+            },
+            "forum.outbox_deliveries": {
+                "table": "chatom_forum_outbox_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "c4ae852837d5a336a5a2fad2fbed95e9c391b15b1e5f257ed784dc34c41ae917"
+            },
+            "forum.pins": {
+                "table": "chatom_forum_pins",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "dcd904c1ffe9c7066d55f700e3aba0aa83278dd507b6a8e5169491fb3a136757"
+            },
+            "forum.poll_votes": {
+                "table": "chatom_forum_poll_votes",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "8f4babd8a0d3176d5933c5889b2bfbaf21b5a9dbb3ce4db4151722c8c72e1e9d"
+            },
+            "forum.polls": {
+                "table": "chatom_forum_polls",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "6faf112a56435f5ff4725027473c69d4db630bb80e84e4318d57755e8ec546c8"
+            },
+            "forum.reactions": {
+                "table": "chatom_forum_reactions",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "b626b4698cc85b1dbf553a4369dbf6a8a69242dc91469b72a6f360ee819bfba3"
+            },
+            "forum.receipts": {
+                "table": "chatom_forum_receipts",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "4b49743e059e67ffb98cb55573511728589de9d8231128196c6a3bbb7f5be711"
+            },
+            "forum.search_document": {
+                "table": "chatom_forum_search_document",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "7511c0c15719ec0b8928dc2dfec84558536e81059ac83301798b1dad289cc6b3"
+            },
+            "forum.search_projection_state": {
+                "table": "chatom_forum_search_projection_state",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "9515911be5d7882a7cef48745427e6de787729fce271af9acd0700a63443b0f3"
+            },
+            "forum.space_state": {
+                "table": "chatom_forum_space_state",
+                "count": 1,
+                "rows": "0c77f04e193eb5d1d95afbcec57a0998148e768c7a4fc7f10e27c736045e7512",
+                "ddl": "e4ad4f44de31236a32cc02983d2a7fa6cb2338019988bc85cb34c901a2b55013"
+            },
+            "forum.subscriptions": {
+                "table": "chatom_forum_subscriptions",
+                "count": 1,
+                "rows": "a684b1a74306bd59ca4417bfbce0529fc5f02311e8f73412f8cafcb7b6c3a524",
+                "ddl": "2c6f7b31126ab12de21d6e7f8393d45920378cbb81b720fff03dcfc92fbf2b87"
+            },
+            "forum.tag_group_members": {
+                "table": "chatom_forum_tag_group_members",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "4662f0006d7808a888ad840b9b454c5ac77fe8e946360c2794e2780605dd03c5"
+            },
+            "forum.tag_groups": {
+                "table": "chatom_forum_tag_groups",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "08678c4587bf572022b135c4f4090166e9bec5c3b9c9dd6dc604de3e60a1798b"
+            },
+            "forum.tags": {
+                "table": "chatom_forum_tags",
+                "count": 1,
+                "rows": "bfcd2f06efb1a6a2b7c068dd7c78ad9d22e7a9aee480daebae9e662865f736c8",
+                "ddl": "19a0f6f78c6385593150b7963417814ce65ca579b35e39867e2b4d9523c4c1d3"
+            },
+            "forum.topic_tags": {
+                "table": "chatom_forum_topic_tags",
+                "count": 1,
+                "rows": "0b8f248de3facfc2a57eb62bc15491144227ad71e7b8e70873112dd016fb47b7",
+                "ddl": "d1ebfa62857d047f83c819c06f646f30621bc230cedf1f7959e7da4772e0356a"
+            },
+            "forum.topic_user_state": {
+                "table": "chatom_forum_topic_user_state",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "a7a895f05c3ad02df1d313143474d7a012cd288a7d276ff08a804bbc0a58809a"
+            },
+            "forum.topics": {
+                "table": "chatom_forum_topics",
+                "count": 1,
+                "rows": "8af47b545950aba1e6208c00d5ba562ef604b818e0edae117a4486b007e0e423",
+                "ddl": "b36521f2a92b7132ae3a98d285a74c3b6668a9c80ef29f5dd886d1aae18de8a6"
+            },
+            "forum.webhook_deliveries": {
+                "table": "chatom_forum_webhook_deliveries",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "d75a44f336e4abdcfce80d2d3f03d5aae2fc4f36587e49b5c4d3745eaad3eadb"
+            },
+            "forum.webhook_endpoints": {
+                "table": "chatom_forum_webhook_endpoints",
+                "count": 0,
+                "rows": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "ddl": "f5f22ce67c338341f70cb29f598647820e49ef40d72e90f6d3dc6f524d8cc910"
+            }
+        },
+        "functions": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "journal": [
+            "2026_10_01_000001_chatom_crm_core_create_space_state",
+            "2026_10_01_000001_chatom_default_core_create_space_state",
+            "2026_10_01_000001_chatom_forum_core_create_space_state",
+            "2026_10_01_000002_chatom_crm_core_create_channels",
+            "2026_10_01_000002_chatom_default_core_create_channels",
+            "2026_10_01_000002_chatom_forum_core_create_channels",
+            "2026_10_01_000003_chatom_crm_core_create_members",
+            "2026_10_01_000003_chatom_default_core_create_members",
+            "2026_10_01_000003_chatom_forum_core_create_members",
+            "2026_10_01_000004_chatom_crm_core_create_messages",
+            "2026_10_01_000004_chatom_default_core_create_messages",
+            "2026_10_01_000004_chatom_forum_core_create_messages",
+            "2026_10_01_000005_chatom_crm_core_create_reactions",
+            "2026_10_01_000005_chatom_default_core_create_reactions",
+            "2026_10_01_000005_chatom_forum_core_create_reactions",
+            "2026_10_01_000006_chatom_crm_core_create_pins",
+            "2026_10_01_000006_chatom_default_core_create_pins",
+            "2026_10_01_000006_chatom_forum_core_create_pins",
+            "2026_10_01_000007_chatom_crm_core_create_mentions",
+            "2026_10_01_000007_chatom_default_core_create_mentions",
+            "2026_10_01_000007_chatom_forum_core_create_mentions",
+            "2026_10_01_000008_chatom_crm_core_create_receipts",
+            "2026_10_01_000008_chatom_default_core_create_receipts",
+            "2026_10_01_000008_chatom_forum_core_create_receipts",
+            "2026_10_01_000009_chatom_crm_core_create_outbox",
+            "2026_10_01_000009_chatom_default_core_create_outbox",
+            "2026_10_01_000009_chatom_forum_core_create_outbox",
+            "2026_10_01_000010_chatom_default_audit_create_audit_records",
+            "2026_10_01_000101_chatom_crm_attachments_create_attachments",
+            "2026_10_01_000101_chatom_default_attachments_create_attachments",
+            "2026_10_01_000101_chatom_forum_attachments_create_attachments",
+            "2026_10_01_000201_chatom_crm_webhooks_create_webhook_endpoints",
+            "2026_10_01_000201_chatom_default_webhooks_create_webhook_endpoints",
+            "2026_10_01_000201_chatom_forum_webhooks_create_webhook_endpoints",
+            "2026_10_01_000202_chatom_crm_webhooks_create_webhook_deliveries",
+            "2026_10_01_000202_chatom_default_webhooks_create_webhook_deliveries",
+            "2026_10_01_000202_chatom_forum_webhooks_create_webhook_deliveries",
+            "2026_10_01_000301_chatom_crm_poll_create_polls",
+            "2026_10_01_000301_chatom_default_poll_create_poll_extensions",
+            "2026_10_01_000301_chatom_default_poll_create_polls",
+            "2026_10_01_000301_chatom_forum_poll_create_polls",
+            "2026_10_01_000302_chatom_crm_poll_create_poll_votes",
+            "2026_10_01_000302_chatom_default_poll_create_poll_votes",
+            "2026_10_01_000302_chatom_forum_poll_create_poll_votes",
+            "2026_10_01_000401_chatom_forum_forum_create_categories",
+            "2026_10_01_000402_chatom_forum_forum_create_tags",
+            "2026_10_01_000403_chatom_forum_forum_create_tag_groups",
+            "2026_10_01_000404_chatom_forum_forum_create_tag_group_members",
+            "2026_10_01_000405_chatom_forum_forum_create_topics",
+            "2026_10_01_000406_chatom_forum_forum_create_topic_tags",
+            "2026_10_01_000407_chatom_forum_forum_create_category_tag_rules",
+            "2026_10_01_000408_chatom_forum_forum_create_message_votes",
+            "2026_10_01_000409_chatom_forum_forum_create_message_vote_stats",
+            "2026_10_01_000410_chatom_forum_forum_create_topic_user_state",
+            "2026_10_01_000411_chatom_forum_forum_create_subscriptions",
+            "2026_10_01_000412_chatom_forum_forum_create_flags",
+            "2026_10_01_000413_chatom_forum_forum_create_moderation",
+            "2026_10_01_000414_chatom_forum_forum_create_member_trust",
+            "2026_10_01_000415_chatom_forum_forum_create_search_document",
+            "2026_10_03_000203_chatom_default_webhooks_replace_private_network_flag",
+            "2026_10_07_000001_chatom_default_core_drop_reply_count",
+            "2026_10_24_000001_chatom_crm_core_create_outbox_deliveries",
+            "2026_10_24_000001_chatom_default_core_create_outbox_deliveries",
+            "2026_10_24_000001_chatom_forum_core_create_outbox_deliveries",
+            "2026_10_24_000010_chatom_crm_core_create_agent_reply_slots",
+            "2026_10_24_000010_chatom_default_core_create_agent_reply_slots",
+            "2026_10_24_000010_chatom_forum_core_create_agent_reply_slots",
+            "2026_10_24_000011_chatom_crm_core_create_agent_reply_changes",
+            "2026_10_24_000011_chatom_default_core_create_agent_reply_changes",
+            "2026_10_24_000011_chatom_forum_core_create_agent_reply_changes",
+            "2026_10_24_000020_chatom_crm_core_add_notification_join_position",
+            "2026_10_24_000020_chatom_default_core_add_notification_join_position",
+            "2026_10_24_000020_chatom_forum_core_add_notification_join_position",
+            "2026_10_27_000416_chatom_forum_forum_create_search_projection_state"
+        ],
+        "wrappers": [
+            "2026_10_01_000001_chatom_crm_core_create_space_state.php",
+            "2026_10_01_000002_chatom_crm_core_create_channels.php",
+            "2026_10_01_000003_chatom_crm_core_create_members.php",
+            "2026_10_01_000004_chatom_crm_core_create_messages.php",
+            "2026_10_01_000005_chatom_crm_core_create_reactions.php",
+            "2026_10_01_000006_chatom_crm_core_create_pins.php",
+            "2026_10_01_000007_chatom_crm_core_create_mentions.php",
+            "2026_10_01_000008_chatom_crm_core_create_receipts.php",
+            "2026_10_01_000009_chatom_crm_core_create_outbox.php",
+            "2026_10_01_000101_chatom_crm_attachments_create_attachments.php",
+            "2026_10_01_000201_chatom_crm_webhooks_create_webhook_endpoints.php",
+            "2026_10_01_000202_chatom_crm_webhooks_create_webhook_deliveries.php",
+            "2026_10_01_000301_chatom_crm_poll_create_polls.php",
+            "2026_10_01_000302_chatom_crm_poll_create_poll_votes.php",
+            "2026_10_24_000001_chatom_crm_core_create_outbox_deliveries.php",
+            "2026_10_24_000010_chatom_crm_core_create_agent_reply_slots.php",
+            "2026_10_24_000011_chatom_crm_core_create_agent_reply_changes.php",
+            "2026_10_24_000020_chatom_crm_core_add_notification_join_position.php"
+        ],
+        "locators": {
+            "crm": [
+                {
+                    "id": 1,
+                    "storage_driver": "flysystem",
+                    "storage_key": "chatom/a.png",
+                    "url": "https://cdn.example.test/a.png"
+                },
+                {
+                    "id": 2,
+                    "storage_driver": "flysystem",
+                    "storage_key": "crm/v.ogg",
+                    "url": "/storage/crm/v.ogg"
+                },
+                {
+                    "id": 3,
+                    "storage_driver": "flysystem",
+                    "storage_key": "crm/i.png",
+                    "url": "/storage/crm/i.png"
+                }
+            ],
+            "default": [
+                {
+                    "id": 1,
+                    "storage_driver": "flysystem",
+                    "storage_key": "chatom/a.png",
+                    "url": "https://cdn.example.test/a.png"
+                },
+                {
+                    "id": 2,
+                    "storage_driver": "flysystem",
+                    "storage_key": "default/v.ogg",
+                    "url": "/storage/default/v.ogg"
+                },
+                {
+                    "id": 3,
+                    "storage_driver": "flysystem",
+                    "storage_key": "default/i.png",
+                    "url": "/storage/default/i.png"
+                }
+            ],
+            "forum": []
+        },
+        "fingerprints": {
+            "crm": [
+                "22d9c09500bec966d0660d653ad999beb3faed709c3a101ca0e180af6d52f2cd"
+            ],
+            "default": [
+                "feb4f1f41d33c68d8c4c6d76a7f25e852ff783507014db9232ab3a4b733d1fc7"
+            ],
+            "forum": [
+                "bac552840ee03fb3f895b500b9974a4966a4f83d9fdf3f817c80e61e3686c40f"
+            ]
+        }
+    }
+}

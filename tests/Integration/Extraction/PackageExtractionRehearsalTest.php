@@ -34,8 +34,8 @@ use Illuminate\Support\Str;
 
 /**
  * The package extraction rehearsal. Each case builds the populated installation of the current tree through the real
- * install path and compares it with tests/Fixtures/Relocation, snapshotted once on the tree before the first package
- * moved: rows, DDL, journal, wrapper names, stored file locators and space fingerprints; the queued jobs serialized
+ * install path and compares it with the fixed accepted-P5.5 schema baseline in tests/Fixtures/Relocation/accepted-p55.
+ * The original pre-extraction snapshot, queued jobs and secrets remain archived byte for byte. The checks cover: rows, DDL, journal, wrapper names, stored file locators and space fingerprints; the queued jobs serialized
  * then still run; the webhook secret still decrypts and signs; an idempotent operation writes the same receipt and
  * replays it without a new row; a new send works in the bigint space crm; and a package whose provider is no longer
  * registered, then registered again, over the populated database changes nothing and runs no step twice. The snapshot
@@ -377,3 +377,13 @@ it('keeps the populated installation of the module through the relocation', func
         }]]), ['space' => PopulatedBaseline::CRM], ['X-Chatom-Actor' => '1'])->status())->toBe(200),
     };
 })->with(['attachments', 'webhooks', 'poll', 'voice-message', 'forum', 'core-adapters']);
+
+test('frozen relocation baselines refuse current-source recapture', function (): void {
+    putenv('CHATOM_RELOCATION_CAPTURE=1');
+
+    try {
+        expect(fn () => RelocationInstallation::capturing())->toThrow(RuntimeException::class, 'Frozen relocation baselines are immutable');
+    } finally {
+        putenv('CHATOM_RELOCATION_CAPTURE');
+    }
+});

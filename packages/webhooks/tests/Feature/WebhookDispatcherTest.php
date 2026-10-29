@@ -83,9 +83,10 @@ it('durably stages the supplied event identity and returns only eligible deliver
     }
     $before = $deliveries->map(static fn ($delivery): array => $delivery->getRawOriginal())->all();
 
-    $replay = $dispatcher->dispatch(OutboxEvent::MessageCreated, [
+    expect(fn () => $dispatcher->dispatch(OutboxEvent::MessageCreated, [
         ...$payload, 'channel_id' => 'changed-channel', 'message_id' => 'changed-message',
-    ]);
+    ]))->toThrow(RuntimeException::class, 'OUTBOX_INTENT_CONFLICT');
+    $replay = $dispatcher->dispatch(OutboxEvent::MessageCreated, $payload);
 
     expect($replay->eventId)->toBe($outcome->eventId)
         ->and($replay->status)->toBe('fanned')
@@ -166,7 +167,9 @@ it('keeps the same caller supplied event identity independent in two owned space
             ->and($intent->topic)->toBe($payload['channel_id'])
             ->and(json_decode($intent->payload, true, flags: JSON_THROW_ON_ERROR))->toEqual($payload);
 
-        $replay = $dispatcher->dispatch(OutboxEvent::MessageCreated, [...$payload, 'message_id' => 'replacement'], $space->getId());
+        expect(fn () => $dispatcher->dispatch(OutboxEvent::MessageCreated, [...$payload, 'message_id' => 'replacement'], $space->getId()))
+            ->toThrow(RuntimeException::class, 'OUTBOX_INTENT_CONFLICT');
+        $replay = $dispatcher->dispatch(OutboxEvent::MessageCreated, $payload, $space->getId());
 
         expect($replay->eventId)->toBe($eventId)
             ->and($replay->replayed)->toBeTrue()

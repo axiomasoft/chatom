@@ -109,6 +109,10 @@ it('sends with a statement count independent of the roster size', function (): v
     $smallTrace = budgetSend($small->id, 1, 'plain text');
     $largeTrace = budgetSend($large->id, 1, 'plain text');
 
+    if ($path = getenv('CHATOM_BUDGET_OBSERVATIONS')) {
+        file_put_contents($path, json_encode($largeTrace->queries, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+    }
+
     expect($largeTrace->count())->toBe($smallTrace->count())
         // 11: the pre-transaction sender check reads the channel for its archive flag.
         ->and($largeTrace->count())->toBeLessThanOrEqual(11)

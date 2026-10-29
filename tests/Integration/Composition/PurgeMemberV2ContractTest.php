@@ -32,8 +32,8 @@ it('passes immutable identity to members inside the core purge transaction after
     $message = PortRows::message(PortRows::channel());
     DB::table('p25_purge_rows')->insert(['message_id' => $message->getKey()]);
     app(MessageService::class)->purge($message);
-    expect(array_column(PurgeMemberV2::$calls, 0))->toBe(['veto', 'legacy-veto', 'veto-last', 'purge', 'legacy-purge'])
-        ->and(PurgeMemberV2::$calls[3][3])->toBeGreaterThan(0)
+    expect(array_column(PurgeMemberV2::$calls, 0))->toBe(['legacy-veto', 'veto', 'veto-last', 'legacy-purge', 'purge'])
+        ->and(PurgeMemberV2::$calls[4][3])->toBeGreaterThan(0)
         ->and(DB::table('p25_purge_rows')->count())->toBe(0);
 });
 
@@ -42,7 +42,7 @@ it('keeps message and owner rows when the final member vetoes before cleanup', f
     DB::table('p25_purge_rows')->insert(['message_id' => $message->getKey()]);
     PurgeMemberV2::$veto = true;
     expect(fn () => app(MessageService::class)->purge($message))->toThrow(MessageRejectedException::class);
-    expect(array_column(PurgeMemberV2::$calls, 0))->toBe(['veto', 'legacy-veto', 'veto-last'])
+    expect(array_column(PurgeMemberV2::$calls, 0))->toBe(['legacy-veto', 'veto', 'veto-last'])
         ->and(DB::table('p25_purge_rows')->count())->toBe(1)
         ->and(DB::table('chatom_messages')->where('id', $message->getKey())->exists())->toBeTrue();
 });

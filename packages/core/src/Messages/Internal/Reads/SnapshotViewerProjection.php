@@ -16,7 +16,7 @@ use InvalidArgumentException;
 
 final readonly class SnapshotViewerProjection implements MessageViewerProjection
 {
-    public function __construct(private ReadStorage $storage, private MessageBatchReader $batch, private ActorDirectory $actors, private ViewerProjection $projection) {}
+    public function __construct(private ReadStorage $storage, private MessageBatchReader $batch, private ActorDirectory $actors, private ViewerStateProjector $projection) {}
 
     public function forPage(SpaceId $space, ActorRef $viewer, array $messages, ?ChannelId $singleChannel = null): array
     {

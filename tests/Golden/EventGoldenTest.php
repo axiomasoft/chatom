@@ -53,11 +53,12 @@ it('preserves all registered wire event contracts', function (): void {
     app(TypingService::class)->start($channel, $world->actor('alice'));
     app(TypingService::class)->stop($channel, $world->actor('alice'));
     app(PresenceService::class)->heartbeat($world->actor('alice'));
-    expect(app(EventFamilyRegistry::class)->all())->toHaveCount(22);
+    $forum = array_column($world->forumEventEnvelopes(), null, 'type');
+    expect(app(EventFamilyRegistry::class)->all())->toHaveCount(32);
     foreach (app(EventFamilyRegistry::class)->all() as $family) {
         $key = $family->wireKey;
 
-        $payload = $world->broadcast->events[$family->type()][0] ?? $webhooks[$family->type()] ?? null;
+        $payload = $world->broadcast->events[$family->type()][0] ?? $webhooks[$family->type()] ?? $forum[$family->type()] ?? null;
         expect($payload)->toBeArray($key.' must be captured from a domain action');
         GoldenFiles::assert('events/'.$key.'.json', $payload);
     }

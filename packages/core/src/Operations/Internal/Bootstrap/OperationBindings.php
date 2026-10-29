@@ -7,6 +7,7 @@ namespace Chatom\Operations\Internal\Bootstrap;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Pipeline\CompletedMessage;
@@ -60,7 +61,14 @@ final class OperationBindings
                     if ($message === null) {
                         throw new LogicException('Persisted message is unavailable at completion.');
                     }
-                    $context->put(new CompletedMessage($app->make(MessageViewMapper::class)->map($message, $app->make(SpaceDefinitions::class)->get($context->space()))));
+                    $mapper = $app->make(MessageViewMapper::class);
+                    $command = $context->command();
+
+                    if ($context->operation() === 'message.send' && $command instanceof SendMessageInput
+                        && ($command->contributions['attachments'] ?? []) === []) {
+                        $mapper->markFileless($message);
+                    }
+                    $context->put(new CompletedMessage($mapper->map($message, $app->make(SpaceDefinitions::class)->get($context->space()))));
                 }
             },
         ));

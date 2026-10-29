@@ -311,6 +311,12 @@
                 "path": "packages/forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php",
                 "kind": "new",
                 "symbol": "Symfony\\Component\\HttpKernel\\Exception\\HttpException"
+            },
+            "ext-filter": {
+                "constraint": "*",
+                "path": "packages/forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionReadRepository.php",
+                "kind": "function",
+                "symbol": "filter_var"
             }
         },
         "poll": {

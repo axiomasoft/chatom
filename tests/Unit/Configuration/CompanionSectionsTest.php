@@ -26,7 +26,7 @@ function companionSectionsFixture(array $roots = []): object
 
 it('compiles the companion sections with bounded defaults', function (): void {
     $compiled = companionSectionsFixture();
-    expect($compiled->settings)->toHaveCount(9)
+    expect($compiled->settings)->toHaveCount(10)
         ->and($compiled->get(AttachmentSettings::class)->maxSizeFor(null, 'image'))->toBe(26_214_400)
         ->and($compiled->get(WebhookDeliveryPolicy::class)->backoffFor(99))->toBe(300);
 });

@@ -12,7 +12,6 @@ use Chatom\Forum\Search\Internal\Persistence\ForumSearchReadRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
 use Chatom\Pins\Internal\Contracts\PinRepository;
@@ -234,7 +233,7 @@ it('runs QRY-FORUM-SEARCH as one bounded document query', function (): void {
         authorId: null,
         solved: null,
         sort: ForumSearchSort::Recent,
-        visibility: MessageVisibility::stream(),
+        viewer: ActorRef::of('user', PerformanceDataset::ACTOR),
         channelIds: null,
     );
 

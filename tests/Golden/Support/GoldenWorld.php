@@ -6,15 +6,41 @@ namespace Chatom\Tests\Golden\Support;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Events\EventFamilyRegistry;
+use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
+use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
+use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
+use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
+use Chatom\Forum\Tests\Support\TestActor;
+use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
+use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Outbox\Internal\DeliveryRelay;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Tests\TestCase;
@@ -104,6 +130,40 @@ final class GoldenWorld implements ActorProvider
         }
     }
 
+    /** Real Forum operations supply every companion family, including moderator-only facts which are never broadcast. */
+    public function forumEventEnvelopes(): array
+    {
+        $owner = new TestActor('11111111-1111-4111-8111-111111111111');
+        $member = new TestActor('22222222-2222-4222-8222-222222222222');
+        $topic = app(ForumOperations::class)->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner,
+            new CreateTopicCommand('Complete event catalog', $owner, 'private body never belongs to a fact', clientKey: 'golden-catalog'));
+        ForumMember::query()->where('channel_id', $topic->channel_id)->update(['channel_role' => 'owner']);
+        ForumMember::query()->create(['channel_id' => $topic->channel_id, 'actor_type' => 'user', 'actor_id' => $member->getChatomId(),
+            'channel_role' => 'member', 'joined_at' => now(), 'notifications' => true]);
+        foreach (['answer.accepted', 'vote.changed', 'flag.created', 'flag.resolved', 'subscription.changed', 'subscription.deleted', 'read.advanced', 'post.hidden', 'post.restored'] as $family) {
+            $channel = app(ChannelSnapshotReader::class)->find(SpaceId::from('forum'), ChannelId::from((string) $topic->channel_id));
+            $message = app(MessageSnapshotReader::class)->find(SpaceId::from('forum'), MessageId::from((string) $topic->first_message_id));
+            [$operation, $actor, $command] = match ($family) {
+                'answer.accepted' => [ForumPlugin::ACCEPT_ANSWER, $owner, new AcceptAnswerCommand($topic, $channel, $message->id->value, $owner)],
+                'vote.changed' => [ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1)],
+                'post.hidden' => [ForumPlugin::HIDE_POST, $owner, new HidePostCommand($message, $channel, $owner, $message->revision, 'spam', 'private note')],
+                'post.restored' => [ForumPlugin::RESTORE_POST, $owner, new RestorePostCommand($message, $channel, $owner, $message->revision)],
+                'flag.created' => [ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'private reason')],
+                'flag.resolved' => [ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand(ForumFlag::query()->where('message_id', $message->id->value)->firstOrFail(), $channel, $owner)],
+                'subscription.changed' => [ForumPlugin::SET_SUBSCRIPTION, $member, new SetSubscriptionCommand($member, ForumSubscriptionTarget::Topic, $channel->id->value, ForumSubscriptionLevel::Watching)],
+                'subscription.deleted' => [ForumPlugin::DELETE_SUBSCRIPTION, $member, new DeleteSubscriptionCommand($member, ForumSubscriptionTarget::Topic, $channel->id->value)],
+                'read.advanced' => [ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($channel, $member, postNumber: 1)],
+            };
+            app(ForumOperations::class)->run($operation, $actor, $command);
+        }
+        $space = app(SpaceDefinitions::class)->get(SpaceId::from('forum'));
+
+        return app(SpaceTransactions::class)->connection($space->spaceId())->table($space->table('outbox'))
+            ->where('event', 'like', 'chatom.forum.%')->orderBy('id')->get()->map(
+                static fn ($row): array => json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)['envelope'],
+            )->all();
+    }
+
     public function actor(string $label): Actor
     {
         return $this->resolveById(fakeId($label));
@@ -143,7 +203,15 @@ final class GoldenWorld implements ActorProvider
     {
         $method = app('router')->getRoutes()->getByName($name)->methods()[0];
 
-        return $this->test->json($method, route($name, $parameters), $body, $actor === null ? [] : ['X-Chatom-Actor' => fakeId($actor)]);
+        $response = $this->test->json($method, route($name, $parameters), $body, $actor === null ? [] : ['X-Chatom-Actor' => fakeId($actor)]);
+
+        if (app('db')->connection()->transactionLevel() === 0) {
+            foreach (app(SpaceDefinitions::class)->all() as $space) {
+                app(DeliveryRelay::class)->processSpace($space->spaceId(), 100, allOrigins: true);
+            }
+        }
+
+        return $response;
     }
 
     public function messageRevision(string $id): int

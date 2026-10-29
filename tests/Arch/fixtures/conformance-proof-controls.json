@@ -11801,7 +11801,7 @@
                 }
             }
         },
-        "tests/Arch/PackageBoundaryTest.php::refuses missing voice executables while retaining the declared Process dependency": {
+        "tests/Arch/PackageBoundaryTest.php::refuses missing voice-message executables while retaining the declared Process dependency": {
             "kind": "negative",
             "detector_version": "voice-process-runtime/v1",
             "input": {
@@ -11893,7 +11893,7 @@
                 }
             }
         },
-        "tests/Arch/PackageBoundaryTest.php::proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation": {
+        "tests/Arch/PackageBoundaryTest.php::proves the voice-message Process dependency through dynamic resolution despite its transitive Laravel installation": {
             "kind": "positive",
             "detector_version": "voice-process-runtime/v1",
             "input": {

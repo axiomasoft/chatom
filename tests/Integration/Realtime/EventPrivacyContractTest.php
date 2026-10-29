@@ -73,7 +73,7 @@ it('declares no viewer key of a module in core: the core facts name only core vi
     foreach (app(EventFamilyRegistry::class)->all() as $family) {
         expect($family->viewerFields)->not->toContain('voted');
 
-        if ($family->shared()) {
+        if ($family->shared() && $family->owner === 'core') {
             expect($family->viewerFields)->toContain('unread_count')->toContain('viewer_state');
         }
     }
@@ -99,6 +99,15 @@ it('does not offer a family without a shared audience to webhooks', function ():
     foreach (app(EventFamilyRegistry::class)->all() as $family) {
         $offered = in_array($family->wireKey, array_map(static fn (WebhookEvent $event): string => $event->value, WebhookEvent::cases()), true);
 
-        expect($offered)->toBe($family->shared(), $family->wireKey);
+        if ($family->owner === 'core') {
+            expect($offered)->toBe($family->shared(), $family->wireKey);
+        } else {
+            expect($offered)->toBeFalse($family->wireKey);
+
+            if (! $family->shared()) {
+                expect(fn () => app(WebhookEndpoints::class)->register(new RegisterWebhookEndpoint('https://hooks.test/other', [$family->wireKey])))
+                    ->toThrow(InvalidCommandException::class);
+            }
+        }
     }
 });

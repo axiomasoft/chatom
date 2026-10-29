@@ -100,7 +100,7 @@ final readonly class ReadChannelAccess implements ChannelAccess
             return $policy->view($actor, $row)
                 && ($action === null || $this->authorization->can($context->actor(), $action, $channel->snapshot->id, $context->space()))
                 && ($action !== ChannelAction::UpdateChannel || $policy->update($actor, $row));
-        });
+        }, $row);
 
         if (! $allowed || ($action !== null && $this->seats->isMuted($member))) {
             throw ActionNotAllowedException::forMessage('Current channel policy or grant denies the action.');

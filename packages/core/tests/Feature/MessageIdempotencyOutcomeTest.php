@@ -21,7 +21,9 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Testkit\PipelineTesting;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
@@ -155,7 +157,11 @@ it('does not let two actors share a client key in one channel', function (): voi
 });
 
 it('rolls the message and delivery intent back with the receipt, then accepts a retry', function (): void {
-    PipelineTesting::stage(app(), StageDefinition::make('test.failure')->for('message.send')->in(Phase::Record)->effects(Effects::Db)->after('core.record-outbox')->handledBy(OutcomeFailureStage::class));
+    DB::listen(static function (QueryExecuted $query): void {
+        if (OutcomeFailureStage::$armed && preg_match('/^insert.*chatom_outbox/i', $query->sql) === 1) {
+            throw new RuntimeException('forced-send-failure');
+        }
+    });
     ChatomConfig::override([]);
     OutcomeFailureStage::$armed = true;
 

@@ -7,13 +7,14 @@ namespace Chatom\Messages\Internal\Persistence;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Enums\PositionSource;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
@@ -52,7 +53,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         private ChannelRepository $channels,
     ) {}
 
-    public function create(array $attributes, ?string $space = null): Message
+    public function create(array $attributes, ?string $space = null, ?Channel $lockedChannel = null): Message
     {
         $channelId = Values::string($attributes['channel_id'] ?? '');
 
@@ -60,7 +61,11 @@ final readonly class EloquentMessageRepository implements MessageRepository
             throw ChannelNotFoundException::forMessage('Message create requires channel_id.');
         }
 
-        $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
+        $channel = $lockedChannel ?? $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
+
+        if (Values::string($channel->getKey()) !== $channelId || $channel->getConnectionName() !== $this->spaces->get($space ?? 'default')->connectionName()) {
+            throw new LogicException('A persisted message requires its own locked channel and connection.');
+        }
         $next = Values::integer($channel->getAttribute('next_message_position')) + 1;
 
         $message = $this->query(space: $space);

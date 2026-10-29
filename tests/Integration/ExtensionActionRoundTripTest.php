@@ -19,13 +19,14 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
 
@@ -50,7 +51,7 @@ use Illuminate\Testing\TestResponse;
  * with the spy broadcast driver. Stored `data` is compared with toBeSameJson: MySQL JSON
  * normalises object key order.
  */
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered per test.
@@ -224,6 +225,8 @@ function registerActionBroadcastSpy(): stdClass
  */
 function actionCallsFor(stdClass $spy, string $event): array
 {
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 100, allOrigins: true);
+
     return array_values(array_filter(
         $spy->channelCalls,
         static fn (array $call): bool => $call['event'] === 'chatom.'.$event,

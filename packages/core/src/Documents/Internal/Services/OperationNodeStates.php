@@ -47,7 +47,7 @@ final readonly class OperationNodeStates
         $scope = $this->locks->fromOperation($context, [$channel]);
         $groups = [];
         foreach ($this->nodes->all() as $definition) {
-            if ($definition->stateStore !== null) {
+            if ($definition->stateStore !== null && $authorized->action !== ChannelAction::SendMessage) {
                 $groups[$definition->stateStore] ??= ['slugs' => [], 'retained' => []];
                 $groups[$definition->stateStore]['slugs'][] = $definition->slug;
             }

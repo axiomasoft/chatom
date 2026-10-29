@@ -55,6 +55,11 @@ db_setup() {
     for engine in "${engines[@]}"; do
         _db_wait "$engine" || return
     done
+    if [[ "${DB_FORUM_PROFILE:-0}" == 1 ]]; then
+        [[ -n "${DB_ENGINE_IDS[pgsql]:-}" && "${DB_PARALLEL:-0}" == 0 ]] || { printf 'forum_testing profile requires isolated serial PostgreSQL\n' >&2; return 1; }
+        export CHATOM_TEST_FORUM_CONNECTION=forum_testing CHATOM_TEST_FORUM_DATABASE="${DB_DATABASE%_test}_forum_test"
+        docker exec "${DB_ENGINE_IDS[pgsql]}" psql -q -U "$DB_USERNAME" -d "$DB_DATABASE" -c "CREATE DATABASE \"$CHATOM_TEST_FORUM_DATABASE\"" >/dev/null || return
+    fi
     if [[ -n "${DB_ENGINE_IDS[mysql]:-}" ]]; then
         # Parallel test processes create `<database>_test_<token>` databases next to the owned one.
         docker exec "${DB_ENGINE_IDS[mysql]}" mysql -uroot -pdesign_root -e \
@@ -167,7 +172,7 @@ _db_php() {
         -u "$(id -u):$(id -g)" -e APP_ENV=testing -e COMPOSER_HOME=/tmp/composer \
         -e DB_CONNECTION -e DB_HOST -e DB_PORT -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
         -e CI -e CHATOM_GOLDEN_UPDATE -e CHATOM_RELOCATION_CAPTURE -e CHATOM_TEST_DB_PER_PROCESS \
-        -e AUTH_MODEL -e CHATOM_PROOF_REPORT -e CHATOM_PROOF_OBSERVATIONS -e BENCH_EXPLAIN_CATALOG \
+        -e AUTH_MODEL -e CHATOM_PROOF_REPORT -e CHATOM_PROOF_OBSERVATIONS -e BENCH_EXPLAIN_CATALOG -e CHATOM_TEST_FORUM_CONNECTION -e CHATOM_TEST_FORUM_DATABASE \
         --entrypoint bash "$image" -c 'php "$1" || exit; shift; exec "$@"' \
         bash "/app/$DB_PREFLIGHT_REL" "$@") || return
     DB_OWN_IDS+=("$own")

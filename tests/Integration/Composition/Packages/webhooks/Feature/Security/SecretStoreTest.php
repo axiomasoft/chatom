@@ -46,7 +46,7 @@ it('refuses unknown endpoints for every store operation', function (): void {
         ->and(fn () => $store->rotate(SpaceId::from('default'), WebhookEndpointId::from('missing'), Secret::fromString('whsec_xsHJqchUPx5M2YAGTPFiXuthqQcDskZP/wOfIWglCLM=', 1), new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class);
 });
 
-it('audits only the rotation identity and version and rolls back on audit failure', function (): void {
+it('audits only rotation identity and version and rejects an unsupported sink atomically', function (): void {
     $endpoint = WebhookEndpoint::query()->create([
         'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=',
         'secret_version' => 1, 'revision' => 1,
@@ -69,7 +69,7 @@ it('audits only the rotation identity and version and rolls back on audit failur
             return [];
         }
     });
-    expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc='))->toThrow(RuntimeException::class, 'whsec_saEjaXtGjzrGzZogdFK+xwTdjdHXF57/MVrFvu3+OEo=');
+    expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc='))->toThrow(LogicException::class, 'IDEMPOTENT_AUDIT_SINK_REQUIRED');
     expect(app(WebhookSecretStore::class)->current(SpaceId::from('default'), WebhookEndpointId::from((string) $endpoint->getKey()))->reveal())->toBe('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=')
         ->and($endpoint->refresh()->secret_version)->toBe(2);
 });

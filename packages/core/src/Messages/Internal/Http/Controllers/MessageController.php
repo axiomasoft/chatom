@@ -18,7 +18,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Http\Requests\DeleteMessageRequest;
 use Chatom\Messages\Internal\Http\Requests\EditMessageRequest;
 use Chatom\Messages\Internal\Http\Requests\SendMessageRequest;
-use Chatom\Messages\Internal\Reads\ViewerProjection;
+use Chatom\Messages\Internal\Reads\ViewerStateProjector as ViewerProjection;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;

@@ -18,13 +18,10 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Pipeline\Effects;
-use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
-use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
-use Chatom\Testkit\PipelineTesting;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -168,9 +165,11 @@ function openTopic(string|int $actorId, string $title, string $body = 'first pos
  */
 function appendForumSendPipe(string $pipe): void
 {
-    PipelineTesting::stage(app(), StageDefinition::make('test.forum-failure')->for('message.send')->in(Phase::Record)
-        ->effects(Effects::Db)->after('core.record-outbox')->handledBy($pipe));
-    ChatomConfig::override([]);
+    DB::listen(static function (QueryExecuted $query): void {
+        if (preg_match('/^insert.*chatom_forum_outbox/i', $query->sql) === 1) {
+            throw new RuntimeException('first-post send failed after intent staging');
+        }
+    });
 }
 
 /**

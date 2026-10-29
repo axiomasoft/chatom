@@ -31,7 +31,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
 use Chatom\Messages\Models\Message;

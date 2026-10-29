@@ -6,11 +6,11 @@ use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\PipelineTesting;
 
@@ -47,7 +47,7 @@ afterEach(function (): void {
 it('rejects a test plugin stage for an unknown operation', function (): void {
     PipelineTesting::stage(app(), StageDefinition::make('test.unknown')->for('missing.operation')->in(Phase::Validate)->handledBy(stageClass('x.y')));
     app(DefinitionsLoader::class)->load();
-})->throws(InvalidPipelineException::class, 'unknown operation [missing.operation]');
+})->throws(InvalidPluginGraphException::class, 'unknown operation [missing.operation]');
 
 it('optimizes the graph and resolves the runner and inspection command', function (): void {
     expect(app(OperationRunner::class))->toBeInstanceOf(OperationRunner::class);
@@ -68,9 +68,7 @@ it('round trips a populated graph and hydrates it without compiling unknown live
     $codec = new DefinitionsCodec;
     expect($codec->decode($codec->encode($definitions)))->toEqual($definitions);
 
-    // A stage for an unknown operation passes the plugin graph but fails the real pipeline compiler.
-    // A successful load therefore proves hydration did not invoke PipelineCompiler.
-    PipelineTesting::stage(app(), unknownOperationStage('test.hydrate'));
+    // A valid frozen pipeline graph survives codec/cache hydration; an invalid live contribution is rejected before compilation.
     $loader = app(DefinitionsLoader::class);
     // The loader's own cache identity (config roots, sections, context and schema component inputs); prepare() is private.
     $fingerprint = (new ReflectionMethod($loader, 'prepare'))->invoke($loader)[4];
@@ -82,7 +80,7 @@ it('round trips a populated graph and hydrates it without compiling unknown live
         $this->artisan('chatom:pipelines message.send')->expectsOutput($pipelines->describe()[0])->assertExitCode(0);
 
         PipelineTesting::stage(app(), unknownOperationStage('test.recompile'));
-        expect(fn () => $loader->load())->toThrow(InvalidPipelineException::class);
+        expect(fn () => $loader->load())->toThrow(InvalidPluginGraphException::class);
     } finally {
         // The Testbench teardown rolls the chatom migrations back from the live definitions.
         app()->instance(RuntimeDefinitions::class, $original);
@@ -94,7 +92,7 @@ it('never reads or writes a cache with bound unsafe overrides', function (): voi
     $this->artisan('chatom:optimize')->assertExitCode(0);
     app()->instance(UnsafePipelineOverrides::class, new UnsafePipelineOverrides);
     PipelineTesting::stage(app(), unknownOperationStage('test.unsafe'));
-    expect(fn () => app(DefinitionsLoader::class)->load())->toThrow(InvalidPipelineException::class)
+    expect(fn () => app(DefinitionsLoader::class)->load())->toThrow(InvalidPluginGraphException::class)
         ->and(fn () => app(DefinitionsLoader::class)->optimize())->toThrow(LogicException::class, 'Cannot cache');
 });
 

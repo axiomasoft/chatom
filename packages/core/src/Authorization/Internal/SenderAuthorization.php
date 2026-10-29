@@ -41,6 +41,9 @@ final class SenderAuthorization
      */
     private array $frames = [];
 
+    /** @var list<array<string, Channel>> */
+    private array $channelFrames = [];
+
     /** Collaborators are resolved per call: one instance serves a whole request or job (scoped), while registries may be rebuilt. */
     public function __construct(private readonly Container $app) {}
 
@@ -105,15 +108,30 @@ final class SenderAuthorization
      * @param  Closure(): T  $work
      * @return T
      */
-    public function withLockedSeat(string $space, string $channel, ActorRef $actor, ?ChannelMember $member, Closure $work): mixed
+    public function withLockedSeat(string $space, string $channel, ActorRef $actor, ?ChannelMember $member, Closure $work, ?Channel $lockedChannel = null): mixed
     {
+        $this->channelFrames[] = $lockedChannel === null ? [] : [$space.'|'.$channel => $lockedChannel];
         $this->frames[] = [$space.'|'.$channel.'|'.$actor->type.'|'.$actor->id => $member];
 
         try {
             return $work();
         } finally {
             array_pop($this->frames);
+            array_pop($this->channelFrames);
         }
+    }
+
+    /** Reuse only a channel held by the live decision frame; ordinary reads remain fresh. */
+    public function channelOf(string $channel, ?string $space = null): ?Channel
+    {
+        $key = ($space ?? 'default').'|'.$channel;
+        foreach (array_reverse($this->channelFrames) as $held) {
+            if (isset($held[$key])) {
+                return $held[$key];
+            }
+        }
+
+        return $this->channels()->findIncludingTrashed($channel, $space);
     }
 
     /**

@@ -10,6 +10,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 use ShipMonk\ComposerDependencyAnalyser\Stopwatch;
 
 $config = new Configuration;
+// This host sample is required directly by the read-port contract test.
+$config->ignoreUnknownClasses(['Example\\Forum\\ForumBoard']);
+// Optional root qualification recorder: guarded by function_exists at each fixture-only call.
+$config->ignoreUnknownFunctions(['chatomConformanceProof']);
 $manifest = new ComposerJson(__DIR__.'/composer.json');
 $scan = new Configuration;
 foreach ($manifest->autoloadPaths as $path => $isDev) {

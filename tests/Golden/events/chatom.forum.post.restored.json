@@ -1,0 +1,19 @@
+{
+    "chatomorigin": "system",
+    "chatomrevision": 3,
+    "chatomspace": "forum",
+    "data": {
+        "message_id": "<id:1>",
+        "revision": 3,
+        "status": "sent",
+        "topic_id": "<id:2>"
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.forum.post.restored:1",
+    "id": "<id:3>",
+    "source": "chatom://laravel/spaces/forum",
+    "specversion": "1.0",
+    "subject": "forum/topics/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.forum.post.restored"
+}

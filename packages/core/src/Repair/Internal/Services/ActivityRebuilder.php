@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Repair\Internal\Services;
 
 use Chatom\Messages\Internal\Enums\PositionSource;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;

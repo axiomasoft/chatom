@@ -116,7 +116,11 @@ final class RelocationInstallation
 
     public static function capturing(): bool
     {
-        return getenv(self::CAPTURE_ENV) === '1';
+        if (getenv(self::CAPTURE_ENV) === '1') {
+            throw new RuntimeException('Frozen relocation baselines are immutable; historical capture requires its original isolated source checkout.');
+        }
+
+        return false;
     }
 
     public static function engine(): string
@@ -240,13 +244,23 @@ final class RelocationInstallation
     /** @return array<string, mixed> */
     public static function read(string $file): array
     {
-        $path = self::FIXTURES.'/'.$file;
+        $path = self::FIXTURES.(in_array($file, ['populated.json', 'receipts.json'], true) ? '/accepted-p55' : '').'/'.$file;
 
         if (! is_file($path)) {
             throw new RuntimeException("The relocation snapshot has no [{$file}]: capture it with ".self::CAPTURE_ENV.'=1 on the tree before the first move.');
         }
 
-        $decoded = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+        $bytes = (string) file_get_contents($path);
+
+        if (in_array($file, ['populated.json', 'receipts.json'], true)) {
+            $origin = json_decode((string) file_get_contents(self::FIXTURES.'/accepted-p55/origin.json'), true, flags: JSON_THROW_ON_ERROR);
+
+            if (($origin['source_sha'] ?? null) !== '8cf36ee6a6c73829e7d85437eef441e98469e3a5'
+                || ($origin['files'][$file] ?? null) !== hash('sha256', $bytes)) {
+                throw new RuntimeException('Accepted relocation baseline source or content changed.');
+            }
+        }
+        $decoded = json_decode($bytes, true, flags: JSON_THROW_ON_ERROR);
 
         return is_array($decoded) ? $decoded : [];
     }

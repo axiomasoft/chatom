@@ -1,4 +1,4 @@
-# D37: Outbox diagnosis and bounded telemetry (P5.2)
+# Outbox diagnosis and bounded telemetry
 
 P5.2 implemented operator diagnosis and lifecycle telemetry without recording all additions in the exact ownership and API transition maps. This acceptance correction supplements ADR 0011. It records that existing surface and its ownership; it does not change the phase plan or its reviews.
 

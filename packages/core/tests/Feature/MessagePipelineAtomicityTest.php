@@ -12,12 +12,13 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
-use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Testkit\PipelineTesting;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -27,7 +28,11 @@ beforeEach(function (): void {
 });
 
 it('rolls back the message and delivery intent when a later pipe fails, then accepts the same intent', function (): void {
-    PipelineTesting::stage(app(), StageDefinition::make('test.failure')->for('message.send')->in(Phase::Record)->effects(Effects::Db)->after('core.record-outbox')->handledBy(AtomicityFailureStage::class));
+    DB::listen(static function (QueryExecuted $query): void {
+        if (AtomicityFailureStage::$armed && preg_match('/^insert.*chatom_outbox/i', $query->sql) === 1) {
+            throw new RuntimeException('forced-send-failure');
+        }
+    });
     ChatomConfig::override([]);
     AtomicityFailureStage::$armed = true;
 

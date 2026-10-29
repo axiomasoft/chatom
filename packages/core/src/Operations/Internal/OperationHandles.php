@@ -23,6 +23,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Closure;
+use Illuminate\Contracts\Container\Container;
 use LogicException;
 use WeakMap;
 
@@ -36,7 +37,7 @@ final class OperationHandles
     /** @var WeakMap<object, HandleEntry> */
     private WeakMap $handles;
 
-    public function __construct(private ReadStorage $storage, private TransactionEpochs $epochs, private ChannelRepository $channels, private MessageRepository $messages)
+    public function __construct(private ReadStorage $storage, private TransactionEpochs $epochs, private Container $container)
     {
         $this->handles = new WeakMap;
     }
@@ -100,13 +101,13 @@ final class OperationHandles
                 throw new LogicException('All channel locks must precede message locks.');
             }
         }
-        $row = $this->channels->lockChannelTransition($channel->value, $context->space()->value);
+        $row = $this->container->make(ChannelRepository::class)->lockChannelTransition($channel->value, $context->space()->value);
         $this->storage->transactions->assertSame($context->space(), $row);
 
         if ($row->trashed()) {
             throw ChannelNotFoundException::forMessage('Channel is deleted.');
         }
-        $member = $this->channels->lockActiveMember($channel->value, $context->actor(), $context->space()->value);
+        $member = $this->container->make(ChannelRepository::class)->lockActiveMember($channel->value, $context->actor(), $context->space()->value);
 
         if ($member !== null) {
             $this->storage->transactions->assertSame($context->space(), $member);
@@ -161,7 +162,7 @@ final class OperationHandles
     {
         $this->epochs->assertOperation($context, [Phase::Lock]);
         $entry = $this->channel($context, $channel);
-        $row = $this->messages->lockInChannel($channel->snapshot->id->value, $message->value, $context->space()->value);
+        $row = $this->container->make(MessageRepository::class)->lockInChannel($channel->snapshot->id->value, $message->value, $context->space()->value);
 
         if ($row === null || $row->trashed()) {
             throw MessageNotFoundException::forMessage('Message is unavailable.');

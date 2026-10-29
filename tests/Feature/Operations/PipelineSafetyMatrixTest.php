@@ -11,7 +11,6 @@ use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\ChatManager;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
@@ -19,6 +18,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -26,6 +26,7 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Notifications\Contracts\IdempotentPushDriver;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Operations\Enums\ReceiptCode;
@@ -41,6 +42,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Pins\Internal\Services\PinService;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
@@ -64,7 +66,8 @@ use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -72,7 +75,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Process\Process;
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 beforeEach(function (): void {
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
@@ -200,7 +203,11 @@ it('M5 rolls back Project failures with and without a client key', function (): 
 });
 
 it('M6 discards outbox fanout when Record fails after intent staging', function (): void {
-    matrixContribute('test.refuse', Phase::Record, MatrixRefuseStage::class, Effects::Db, 'core.record-outbox');
+    DB::listen(static function (QueryExecuted $query): void {
+        if (preg_match('/^insert.*chatom_outbox["` ]/i', $query->sql) === 1) {
+            throw new RuntimeException('matrix refusal');
+        }
+    });
     Bus::fake([DeliverWebhook::class]);
     WebhookEndpoint::query()->create([
         'space' => 'default',
@@ -288,6 +295,7 @@ it('M11 calls the network driver only at the test transaction baseline', functio
     $channel = matrixChannel($actor);
 
     $message = app(MessageService::class)->send(matrixSend($channel, $actor));
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 100, allOrigins: true);
     expect($message->exists)->toBeTrue()
         ->and($spy->broadcasts)->toHaveCount(1)
         ->and($spy->broadcasts[0]['level'])->toBe($baseline);
@@ -435,7 +443,7 @@ it('M16 refuses a stage that retargets a locked row nested in a fact after Reaut
     MatrixNestedRetargetStage::$original = $original;
     $before = matrixSnapshot();
 
-    expect($invoke)->toThrow(PipelineViolationException::class, 'in place');
+    expect($invoke)->toThrow($operation === 'node.act' ? Error::class : PipelineViolationException::class, $operation === 'node.act' ? 'readonly' : 'in place');
     expect(MatrixNestedRetargetStage::$retargeted)->not->toBeNull()
         ->and(matrixSnapshot())->toBe($before);
 })->with([
@@ -675,7 +683,6 @@ function matrixTransportSpy(?int $baseline = null): stdClass
     $spy = new stdClass;
     $spy->broadcasts = [];
     $spy->pushes = [];
-    $manager = app(ChatManager::class);
     DriverTesting::register(app(), 'broadcast', 'matrix', static fn (): BroadcastDriver => new class($spy, $baseline) implements BroadcastDriver
     {
         public function __construct(private readonly stdClass $spy, private readonly ?int $baseline) {}
@@ -695,13 +702,21 @@ function matrixTransportSpy(?int $baseline = null): stdClass
 
         public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void {}
     });
-    DriverTesting::register(app(), 'push', 'matrix', static fn (): PushDriver => new class($spy) implements PushDriver
+    DriverTesting::register(app(), 'push', 'matrix', static fn (): PushDriver => new class($spy) implements IdempotentPushDriver
     {
         public function __construct(private readonly stdClass $spy) {}
 
         public function send(ActorRef $recipient, PushNotificationData $notification): void
         {
             $this->spy->pushes[] = [$recipient];
+        }
+
+        public function sendIdempotent(ActorRef $recipient, PushNotificationData $notification, string $idempotencyKey): void
+        {
+            if (! isset($this->spy->seen[$idempotencyKey])) {
+                $this->spy->seen[$idempotencyKey] = true;
+                $this->send($recipient, $notification);
+            }
         }
 
         public function sendBulk(array $recipients, PushNotificationData $notification): void
@@ -742,6 +757,11 @@ final class MatrixNestedRetargetStage implements Stage
     public function handle(OperationContext $context): void
     {
         assert($context instanceof RunningOperation);
+
+        if ($context->operation() === 'node.act') {
+            self::$retargeted = 'immutable locked message snapshot';
+            $context->get(LockedMessage::class)->snapshot->channel = ChannelId::from('0192f3a4-5b6c-7d8e-9f01-23456789abcd');
+        }
 
         foreach ($context->facts() as $class => $fact) {
             if (! $fact instanceof Model && self::retarget(get_object_vars($fact), $class, 0)) {

@@ -34,7 +34,8 @@
         "illuminate/support": "^13.0",
         "illuminate/validation": "^13.0",
         "symfony/http-foundation": "^7.0|^8.1",
-        "symfony/http-kernel": "^7.0|^8.1"
+        "symfony/http-kernel": "^7.0|^8.1",
+        "ext-filter": "*"
     },
     "require-dev": {
         "ext-pdo": "*",
@@ -43,7 +44,8 @@
         "orchestra/testbench": "^11.3",
         "orchestra/testbench-core": "^11.3",
         "pestphp/pest": "^5.0",
-        "shipmonk/composer-dependency-analyser": "^1.8"
+        "shipmonk/composer-dependency-analyser": "^1.8",
+        "phpunit/phpunit": "^13.0"
     },
     "suggest": {
         "axiomasoft/chatom-attachments": "Files in forum posts (any MessageFileSource provider works)."
@@ -96,7 +98,9 @@
                 "routes": [
                     "chatom.forum.*"
                 ],
-                "event-types": ["chatom.forum.*"],
+                "event-types": [
+                    "chatom.forum.*"
+                ],
                 "npm-exports": [
                     "@axiomasoft/chatom-forum",
                     "@axiomasoft/chatom-forum/vue",

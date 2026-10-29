@@ -10,7 +10,7 @@ use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\Services\ExtensionActionFingerprint;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;

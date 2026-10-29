@@ -125,7 +125,7 @@ function attachmentServiceWith(array $spacesByLookupKey): array
     ChatomConfig::set('chatom.drivers.storage', 'capture');
     app()->instance(SpaceRegistry::class, new SpaceRegistry([
         ...app(SpaceRegistry::class)->all(),
-        ...array_map(materializeSpaceFixture(...), $spacesByLookupKey),
+        ...array_map(static fn (Space $space): Space => materializeSpaceFixture($space->tables(['channels' => app(SpaceRegistry::class)->default()->table('channels'), 'attachments' => app(SpaceRegistry::class)->default()->table('attachments')])), $spacesByLookupKey),
     ]));
 
     $driver = capturingStorageDriver();

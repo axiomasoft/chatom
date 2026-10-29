@@ -5,17 +5,20 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Data\AuthorizedChannel;
+use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Internal\Compatibility\LegacyHostMessageFacts;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Reads\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Exceptions\PipelineViolationException;
+use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -43,7 +46,8 @@ final readonly class PersistMessage implements Stage
             throw PipelineViolationException::because($context->operation(), 'core.persist-message', 'lost the thread root of a reply; rebuild the command with SendMessageInput::with()');
         }
 
-        $message = $this->store(data: $data);
+        $channel = resolve(OperationHandles::class)->authorized($context, $context->get(AuthorizedChannel::class))['row'];
+        $message = $this->store(data: $data, channel: $channel);
 
         // Files reach a message only through its send command: one without files has none, so reading it back asks no provider.
         if (($data->contributions['attachments'] ?? []) === []) {
@@ -78,7 +82,7 @@ final readonly class PersistMessage implements Stage
 
     }
 
-    private function store(SendMessageInput $data): Message
+    private function store(SendMessageInput $data, Channel $channel): Message
     {
         return $this->messages->create(
             attributes: [
@@ -97,6 +101,7 @@ final readonly class PersistMessage implements Stage
                 'extra_data' => $data->extraData === [] ? null : $data->extraData,
             ],
             space: $data->space,
+            lockedChannel: $channel,
         );
     }
 }

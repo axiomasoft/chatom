@@ -68,10 +68,22 @@ namespace Acme\A {
     use Chatom\Operations\Pipeline\OperationContext;
     use Chatom\Operations\Pipeline\Stage;
     use Chatom\Spaces\Space;
+    use Chatom\Storage\Contracts\MediaProbe;
     use Chatom\Storage\Contracts\MessageFileSource;
+    use Chatom\Storage\Data\MediaProbeResult;
+    use Chatom\Storage\Enums\MediaKind;
     use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
+    use Illuminate\Http\UploadedFile;
 
     final class APlugin extends FixturePlugin {}
+
+    final class ImageProbe implements MediaProbe
+    {
+        public function probe(UploadedFile $file, MediaKind $kind, MediaProbeResult $current): MediaProbeResult
+        {
+            return $current->with('probed_by', 'recording');
+        }
+    }
 
     final class FileSource implements MessageFileSource
     {
@@ -102,10 +114,23 @@ namespace Acme\B {
     use Chatom\Operations\Pipeline\OperationContext;
     use Chatom\Operations\Pipeline\Stage;
     use Chatom\Spaces\Space;
+    use Chatom\Storage\Contracts\MediaProbe;
     use Chatom\Storage\Contracts\MessageFileSource;
+    use Chatom\Storage\Data\MediaProbeResult;
+    use Chatom\Storage\Enums\MediaKind;
     use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
+    use Chatom\VoiceMessage\Testing\FakeMediaProbe;
+    use Illuminate\Http\UploadedFile;
 
     final class BPlugin extends FixturePlugin {}
+
+    final class VoiceProbe implements MediaProbe
+    {
+        public function probe(UploadedFile $file, MediaKind $kind, MediaProbeResult $current): MediaProbeResult
+        {
+            return (new FakeMediaProbe)->probe($file, $kind, $current);
+        }
+    }
 
     final class FileSource implements MessageFileSource
     {

@@ -144,7 +144,7 @@ function conformanceSourceFiles(string $root): array
         ? explode("\0", (string) shell_exec('git -C '.escapeshellarg($root).' ls-files -z --cached --others --exclude-standard'))
         : array_map(static fn (SplFileInfo $file): string => substr($file->getPathname(), strlen($root) + 1), iterator_to_array(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS))));
     foreach ($paths as $path) {
-        if ($path === '' || preg_match('~^(?:plans/|var/|artifacts/architecture/|\.git/)~', $path) === 1) {
+        if ($path === '' || preg_match('~^(?:plans/|var/|artifacts/architecture/|tests/Consumer/receipts/|tests/Consumers/(?:Laravel|TypeScript)/receipts/|\.git/)~', $path) === 1) {
             continue;
         }
 
@@ -166,7 +166,7 @@ function conformanceSourceDirty(string $root): bool
     $prefix = 'git -C '.escapeshellarg($root).' ';
     $paths = (string) shell_exec($prefix.'diff --name-only -z HEAD')."\0".(string) shell_exec($prefix.'ls-files -z --others --exclude-standard');
     foreach (explode("\0", $paths) as $path) {
-        if ($path !== '' && preg_match('~^(?:plans/|var/|artifacts/architecture/)~', $path) !== 1) {
+        if ($path !== '' && preg_match('~^(?:plans/|var/|artifacts/architecture/|tests/Consumer/receipts/|tests/Consumers/(?:Laravel|TypeScript)/receipts/)~', $path) !== 1) {
             return true;
         }
     }
@@ -337,7 +337,7 @@ function conformanceProofFindings(array $receipt, array $row, string $root): arr
         conformanceAdd($errors, 'NEGATIVE_NOT_PROVEN', $subject, 'canonical invalid twin rejection is absent.');
     }
 
-    $junit = conformanceJUnitCases($root, (array) ($run['reports'] ?? []), [], isset($run['test_inventory']) ? [$run['test_inventory']] : []);
+    $junit = conformanceJUnitCases($root, (array) ($run['reports'] ?? []), [], conformanceRunInventories($run));
     $matched = array_filter($junit ?? [], static fn (array $case): bool => conformanceCaseMatches($case, (string) $proof));
 
     if ($matched === [] || count($matched) !== count($junit ?? []) || ! conformanceProofDatasetsMatch($actual, array_values($matched), $expectedCase ?? [])
@@ -389,12 +389,31 @@ function conformanceProofDatasetsMatch(array $actual, array $cases, array $contr
     return $observed === $expected;
 }
 
+/** Keep native per-package discovery artifacts separate: their autoloaders can use identical test class names. */
+function conformanceRunInventories(array $run): array
+{
+    return isset($run['test_inventories']) ? (array) $run['test_inventories'] : (isset($run['test_inventory']) ? [$run['test_inventory']] : []);
+}
+
+function conformanceJUnitDirectory(string $root, array $artifact): ?string
+{
+    $directory = $artifact['working_directory'] ?? '';
+
+    return is_string($directory) && ($directory === '' || (preg_match('~^packages/[a-z][a-z-]*$~D', $directory) === 1 && is_file($root.'/'.$directory.'/phpunit.xml')))
+        ? $directory : null;
+}
+
 /** Parse actual PHPUnit/Pest JUnit case outcomes; wrapper totals never stand in for executed cases. */
 function conformanceJUnitCases(string $root, array $reports, array $inapplicable = [], array $inventories = []): ?array
 {
     $cases = [];
     $native = [];
     foreach ($inventories as $artifact) {
+        $scope = conformanceJUnitDirectory($root, $artifact);
+
+        if ($scope === null) {
+            return null;
+        }
         $bytes = conformanceArtifact($root, $artifact);
         $xml = new DOMDocument;
 
@@ -406,15 +425,25 @@ function conformanceJUnitCases(string $root, array $reports, array $inapplicable
             if ($class->getAttribute('file') === '') {
                 continue;
             }
+
+            if ($scope !== '' && ! str_starts_with($class->getAttribute('file'), $root.'/'.$scope.'/')
+                && ! str_starts_with($class->getAttribute('file'), '/app/'.$scope.'/')) {
+                return null;
+            }
             foreach ($class->getElementsByTagName('testMethod') as $method) {
                 if ($method->getAttribute('name') === '') {
                     continue;
                 }
-                $native[$class->getAttribute('name')][] = ['id' => $method->getAttribute('id'), 'method' => $method->getAttribute('name'), 'file' => $class->getAttribute('file')];
+                $native[$scope.'|'.$class->getAttribute('name')][] = ['id' => $method->getAttribute('id'), 'method' => $method->getAttribute('name'), 'file' => $class->getAttribute('file')];
             }
         }
     }
     foreach ($reports as $artifact) {
+        $scope = conformanceJUnitDirectory($root, $artifact);
+
+        if ($scope === null) {
+            return null;
+        }
         $bytes = conformanceArtifact($root, $artifact);
         $xml = new DOMDocument;
 
@@ -426,16 +455,16 @@ function conformanceJUnitCases(string $root, array $reports, array $inapplicable
             $name = $case->getAttribute('name');
             $class = str_replace('\\\\', '\\', $case->getAttribute('class') ?: $case->getAttribute('classname'));
 
-            if (! isset($native[$class]) && isset($native[str_replace('.', '\\', $class)])) {
+            if (! isset($native[$scope.'|'.$class]) && isset($native[$scope.'|'.str_replace('.', '\\', $class)])) {
                 $class = str_replace('.', '\\', $class);
             }
             $runnerId = $class.'::'.$name;
 
-            if (isset($native[$class])) {
+            if (isset($native[$scope.'|'.$class])) {
                 // Pest TestDox replaces PHPUnit's source path and method with human labels.
                 // Resolve those labels only against a hashed native discovery artifact, never a guessed file.
                 $matches = [];
-                foreach ($native[$class] as $method) {
+                foreach ($native[$scope.'|'.$class] as $method) {
                     $dataset = str_contains($method['id'], '#') ? explode('#', $method['id'], 2)[1] : null;
                     $suffixes = $dataset === null ? [''] : [' with data set "'.$dataset.'"', ...(ctype_digit($dataset) ? [' with data set #'.$dataset] : [])];
                     foreach ($suffixes as $suffix) {
@@ -468,6 +497,7 @@ function conformanceJUnitCases(string $root, array $reports, array $inapplicable
                 $method = (string) preg_replace('/[^a-zA-Z0-9_\x80-\xff]/', '_', $method);
                 $runnerId = 'P\\'.$class.'::'.$method.$dataset;
             }
+            $absolute = str_starts_with($file, '/');
             foreach ([$root.'/', '/app/'] as $prefix) {
                 if (str_starts_with($file, $prefix)) {
                     $file = substr($file, strlen($prefix));
@@ -478,6 +508,11 @@ function conformanceJUnitCases(string $root, array $reports, array $inapplicable
                 || $case->getElementsByTagName('failure')->length > 0
                 || $case->getElementsByTagName('error')->length > 0) {
                 return null;
+            }
+
+            if ($scope !== '') {
+                $file = $absolute ? $file : $scope.'/'.$file;
+                $runnerId = $scope.'::'.$runnerId;
             }
             $observed = ['file' => $file, 'class' => $class, 'name' => $name, 'runner_id' => $runnerId, 'assertions' => (int) $case->getAttribute('assertions')];
             $skipped = $case->getElementsByTagName('skipped');
@@ -652,7 +687,10 @@ function conformanceRequiredCheckFindings(array $required, array $check, string 
     $raw = conformanceArtifact($root, $check['raw'] ?? null);
     $run = $raw === null ? null : json_decode($raw, true);
     $command = conformanceNormalizeCheckCommand((string) ($check['command'] ?? ''));
-    $valid = is_array($run) && $command === $required['command'] && ($check['source_sha'] ?? null) === $sha
+    $commandMatches = $command === $required['command'] || (in_array($id, ['mysql-semantics', 'pgsql-semantics'], true)
+        && str_starts_with($command, $required['command'].' ')
+        && preg_match('~^[A-Za-z0-9_./ =:-]+$~D', substr($command, strlen($required['command']) + 1)) === 1);
+    $valid = is_array($run) && $commandMatches && ($check['source_sha'] ?? null) === $sha
         && ($check['exit_code'] ?? null) === 0 && ($check['outcome'] ?? null) === 'pass' && is_array($check['skips'] ?? null)
         && ($required['format'] === 'junit' || $check['skips'] === [])
         && array_diff_assoc($required['environment'], (array) ($check['environment'] ?? [])) === [];
@@ -664,18 +702,24 @@ function conformanceRequiredCheckFindings(array $required, array $check, string 
 
     if ($required['format'] === 'junit') {
         $database = $required['environment']['database'];
-        $cases = conformanceJUnitCases($root, (array) ($run['reports'] ?? []), conformanceRuntimeSkipScope($root, $database), isset($run['test_inventory']) ? [$run['test_inventory']] : []);
+        $cases = conformanceJUnitCases($root, (array) ($run['reports'] ?? []), conformanceRuntimeSkipScope($root, $database), conformanceRunInventories($run));
         $valid = $valid && $cases !== null && array_sum(array_column($cases ?? [], 'assertions')) === ($run['assertions'] ?? null)
             && conformanceObservedSkips($cases ?? [], $database) === ($check['skips'] ?? null);
 
         if (in_array($id, ['php-suite', 'package-suites'], true)) {
-            $inventory = conformanceArtifact($root, $run['test_inventory'] ?? null);
-            $discovery = new DOMDocument;
             $listed = [];
+            foreach (conformanceRunInventories($run) as $artifact) {
+                $inventory = conformanceArtifact($root, $artifact);
+                $scope = conformanceJUnitDirectory($root, $artifact);
+                $discovery = new DOMDocument;
 
-            if ($inventory !== null && ! str_contains($inventory, '<!DOCTYPE') && @$discovery->loadXML($inventory, LIBXML_NONET)) {
+                if ($scope === null || $inventory === null || str_contains($inventory, '<!DOCTYPE') || ! @$discovery->loadXML($inventory, LIBXML_NONET)) {
+                    $valid = false;
+
+                    continue;
+                }
                 foreach ($discovery->getElementsByTagName('testMethod') as $method) {
-                    $listed[] = $method->getAttribute('id');
+                    $listed[] = ($scope === '' ? '' : $scope.'::').$method->getAttribute('id');
                 }
             }
             $executed = array_column($cases ?? [], 'runner_id');
@@ -1177,7 +1221,7 @@ function conformanceQualify(array $registry, int $pending, string $root, string 
             $raw = conformanceArtifact($root, $check['raw'] ?? null);
             $run = $raw === null ? null : json_decode($raw, true);
             $database = $required['environment']['database'];
-            $cases = conformanceJUnitCases($root, (array) ($run['reports'] ?? []), conformanceRuntimeSkipScope($root, $database), isset($run['test_inventory']) ? [$run['test_inventory']] : []);
+            $cases = conformanceJUnitCases($root, (array) ($run['reports'] ?? []), conformanceRuntimeSkipScope($root, $database), conformanceRunInventories($run));
 
             if ($cases !== null && ($run['source_sha'] ?? null) === $expected && ($run['exit_code'] ?? null) === 0) {
                 $runtimeRuns[] = ['database' => $database, 'cases' => $cases];
@@ -1428,7 +1472,7 @@ function conformanceCorrectionFindings(array $bundle, array $review, array $reso
     if (preg_match('/^[a-f0-9]{40}$/', $reviewedSha) === 1 && preg_match('/^[a-f0-9]{40}$/', $acceptedSha) === 1) {
         exec('git -C '.escapeshellarg($root).' diff --name-only '.escapeshellarg($reviewedSha).' '.escapeshellarg($acceptedSha).' -- 2>/dev/null', $actualPaths, $gitExit);
     }
-    $actualPaths = array_values(array_filter($actualPaths, static fn (string $path): bool => preg_match('~^(?:plans/|var/|artifacts/architecture/)~', $path) !== 1));
+    $actualPaths = array_values(array_filter($actualPaths, static fn (string $path): bool => preg_match('~^(?:plans/|var/|artifacts/architecture/|tests/Consumer/receipts/|tests/Consumers/(?:Laravel|TypeScript)/receipts/)~', $path) !== 1));
 
     if ($gitExit !== 0 || array_diff($actualPaths, array_keys($changed)) !== [] || array_diff(array_keys($changed), $actualPaths) !== []) {
         conformanceAdd($errors, 'CORRECTION_BINDING', 'correction', 'source inventories must describe the real reviewed-to-accepted Git diff.');

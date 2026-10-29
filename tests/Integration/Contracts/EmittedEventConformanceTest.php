@@ -17,12 +17,12 @@ use Chatom\Tests\Golden\Support\GoldenWorld;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 afterEach(function (): void {
     Carbon::setTestNow();
@@ -104,6 +104,7 @@ it('conforms every actually emitted realtime webhook and outbox fact to its owne
             expect($payload['data'][$roles[$family->wireKey]])->toHaveKeys(['type', 'id']);
         }
     }
+    $captured = [...$captured, ...$world->forumEventEnvelopes()];
     assertEmittedFamilyCoverage(array_column($captured, 'type'));
 
     foreach (app(SpaceDefinitions::class)->all() as $space) {
@@ -111,7 +112,8 @@ it('conforms every actually emitted realtime webhook and outbox fact to its owne
         foreach ($connection->table($space->table('outbox'))->get() as $record) {
             $family = app(EventFamilyRegistry::class)->requireWire($record->event);
             $data = json_decode($record->payload, true, flags: JSON_THROW_ON_ERROR);
-            unset($data['event_id'], $data['__resource_revision'], $data['__channel_position'], $data['__actor'], $data['__time']);
+            $data = $data['envelope']['data'] ?? $data;
+            unset($data['__broadcast'], $data['event_id'], $data['__resource_revision'], $data['__channel_position'], $data['__actor'], $data['__time']);
             ContractSchema::assertFile(EventContractFiles::schema($family), $data);
             ContractSchema::assertNoUndeclared(EventContractFiles::schema($family), $data);
         }

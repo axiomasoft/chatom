@@ -168,3 +168,28 @@ test('custom-prefix agent reply schema names preserve only their exact golden id
         }
     }
 });
+
+test('ignored runner evidence leaves tracked artifacts and product files fully scanned', function (): void {
+    $root = sys_get_temp_dir().'/chatom-evidence-scope-'.bin2hex(random_bytes(6));
+    $files = new Filesystem;
+    $files->ensureDirectoryExists($root.'/artifacts');
+    $files->ensureDirectoryExists($root.'/packages/core/src');
+    file_put_contents($root.'/.gitignore', "/artifacts/private.log\n/artifacts/tracked.log\n");
+    $term = 'Pan'.'elRegistry';
+    foreach (['artifacts/private.log', 'artifacts/tracked.log', 'artifacts/current.md', 'packages/core/src/Current.php'] as $path) {
+        file_put_contents($root.'/'.$path, $term);
+    }
+
+    try {
+        exec('git -C '.escapeshellarg($root).' init -q', $output, $exit);
+        expect($exit)->toBe(0);
+        exec('git -C '.escapeshellarg($root).' add -f artifacts/tracked.log', $output, $exit);
+        expect($exit)->toBe(0);
+        $hits = GlossaryScanner::scan($root, glossaryGateData());
+        expect($hits)->toHaveCount(6)
+            ->and(implode("\n", $hits))->toContain('artifacts/tracked.log', 'artifacts/current.md', 'packages/core/src/Current.php')
+            ->and(implode("\n", $hits))->not->toContain('artifacts/private.log');
+    } finally {
+        $files->deleteDirectory($root);
+    }
+});

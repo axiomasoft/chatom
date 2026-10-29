@@ -41,7 +41,7 @@ it('keeps an explicit host driver over the plugin default', function (): void {
 
 it('names the plugin drivers among the available ones', function (): void {
     expect(fn () => app(ChatManager::class)->pushDriver('missing'))
-        ->toThrow(InvalidArgumentException::class, 'Available: null, recording, echo-push');
+        ->toThrow(InvalidArgumentException::class, 'Available: null, echo-push, recording');
 });
 
 it('refuses two plugins that both claim the default driver of a type', function (): void {

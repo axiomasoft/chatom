@@ -73,7 +73,7 @@ Future comments, Filament integrations, agent-provider packages and search-engin
 
 ## Consequences
 
-The earlier audit D7/D20/D21 delivery/extension interpretations are superseded by the selected contract in ADR-0011 and the [current layering rules](/architecture/layering-rules): configured persistent broadcasts, configured new-message offline push, durable agents, external search and enabled audit require local durable intent before commit. Capability governs availability; typed contributions provide implementations. Process events and AfterCommit callbacks are best effort. The legacy push mode is an explicit migration exception, never a durable qualification. These decisions do not rename public IDs or create a general contribution resolver.
+The earlier audit delivery and extension interpretations are superseded by the selected contract in ADR-0011 and the [current layering rules](/architecture/layering-rules): configured persistent broadcasts, configured new-message offline push, durable agents, external search and enabled audit require local durable intent before commit. Capability governs availability; typed contributions provide implementations. Process events and AfterCommit callbacks are best effort. The legacy push mode is an explicit migration exception, never a durable qualification. These decisions do not rename public IDs or create a general contribution resolver.
 
 Consumers install optional products independently. Package boundaries express dependencies and versions, while modules continue to organize code inside each package. Core must work alone and must not know which optional products exist. Architecture, ownership and package-boundary tests enforce this separation.
 

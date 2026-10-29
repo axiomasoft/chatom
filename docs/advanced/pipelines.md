@@ -128,10 +128,12 @@ message.send  validate  core.validate-final-mentions  Chatom\Messages\Internal\P
 message.send  validate  core.rate-limit  Chatom\Messages\Internal\Pipeline\EnforceRateLimit
 message.send  lock  core.lock-channel  Chatom\Messages\Internal\Pipeline\LockChannel
 message.send  reauthorize  core.reauthorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
+message.send  reauthorize  core.capture-push-policy  Chatom\Notifications\Internal\CapturePushDispatchPolicy
 message.send  persist  core.persist-message  Chatom\Messages\Internal\Pipeline\PersistMessage
 message.send  project  core.persist-mentions  Chatom\Messages\Internal\Pipeline\PersistMentions
 message.send  project  core.attach-nodes  Chatom\Messages\Internal\Pipeline\AttachNodes
 message.send  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+message.send  record  core.record-offline-push  Chatom\Messages\Internal\Pipeline\RecordOfflinePush
 message.send  after_commit  broadcasting.publish-message-created  Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated
 message.send  after_commit  core.notify-offline  Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers
 message.send  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents

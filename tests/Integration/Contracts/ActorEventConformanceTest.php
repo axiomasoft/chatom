@@ -20,6 +20,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Reactions\Contracts\Reactions;
 use Chatom\Reactions\Data\AddReaction;
 use Chatom\Reactions\Data\RemoveReaction;
@@ -71,7 +72,11 @@ final class ActorEventConformanceTest extends TestCase
             $actor = $index === 0 ? $human : $bot;
             self::assertSame((string) $actor, $payload['chatomactor']);
             self::assertSame($index === 0 ? 'human' : 'agent', $payload['chatomorigin']);
-            self::assertSame(get_object_vars($actor), $payload['data']['sender']);
+            $expectedSender = get_object_vars($actor);
+            $actualSender = $payload['data']['sender'];
+            ksort($expectedSender);
+            ksort($actualSender);
+            self::assertSame($expectedSender, $actualSender);
             ContractSchema::assertFile(EventContractFiles::schema('envelope'), $payload);
             ContractSchema::assertFile(EventContractFiles::schema('message.created'), $payload['data']);
             ContractSchema::assertNoUndeclared(EventContractFiles::schema('message.created'), $payload['data']);
@@ -104,6 +109,8 @@ final class ActorEventConformanceTest extends TestCase
             $members->add(new AddMember($channel->id, $actor, actor: $owner));
         }
         $space = $this->app->make(SpaceDefinitions::class)->get($channel->space);
+        $this->app->make(DeliveryRelay::class)->processSpace($space->spaceId(), 100, allOrigins: true);
+        self::assertCount(2, $broadcast->events['chatom.viewer.read']);
         $rows = $this->app->make(SpaceTransactions::class)->connection($space->spaceId())->table($space->table('outbox'))->whereIn('event', $families)->get();
         self::assertCount(13, $rows);
         self::assertCount(13, WebhookDelivery::query()->whereIn('event', $families)->get());
@@ -114,7 +121,7 @@ final class ActorEventConformanceTest extends TestCase
             $delivered = WebhookDelivery::query()->where('event', $family)->pluck('event_id')->all();
             self::assertEqualsCanonicalizing($ids, $delivered);
 
-            if ($family !== 'member.role_changed') {
+            if (! in_array($family, ['member.role_changed', 'message.read'], true)) {
                 self::assertEqualsCanonicalizing($ids, array_column($broadcast->events['chatom.'.$family], 'id'));
             }
             foreach ($ids as $id) {

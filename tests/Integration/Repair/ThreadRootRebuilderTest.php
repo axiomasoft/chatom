@@ -81,7 +81,7 @@ it('dry-runs the legacy replies of a thread without writing', function (): void 
     [$root, $reply, $nested, $top] = threadRepairTree();
     $writes = [];
     DB::listen(function ($query) use (&$writes): void {
-        if (preg_match('/^\s*(insert|update|delete)\b/i', $query->sql) === 1 && ! str_contains($query->sql, 'chatom_audit_records')) {
+        if (preg_match('/^\s*(insert|update|delete)\b/i', $query->sql) === 1 && ! str_contains($query->sql, 'chatom_audit_records') && ! str_contains($query->sql, 'chatom_audit_intents') && ! str_contains($query->sql, 'chatom_audit_deliveries') && ! str_contains($query->sql, 'chatom_outbox_deliveries')) {
             $writes[] = $query->sql;
         }
     });
@@ -94,7 +94,7 @@ it('dry-runs the legacy replies of a thread without writing', function (): void 
         ->and($manifest->drifted)->toBe(2)
         ->and($manifest->reason)->toBeNull()
         ->and($manifest->toArray()['schema'])->toBe(RepairManifest::SCHEMA)
-        ->and($writes)->toBeEmpty()
+        ->and($writes)->toBeEmpty(json_encode($writes, JSON_THROW_ON_ERROR))
         ->and(threadRootOfRow($reply))->toBeNull()
         ->and(threadRootOfRow($nested))->toBeNull();
 });

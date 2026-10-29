@@ -92,7 +92,7 @@ try {
     foreach ($bundle['protocol']['order'] as $index => $side) {
         $input = ['snapshot' => $output.'/'.$side, 'source_sha' => $shas[$side]];
         $command = [PHP_BINARY, '-d', 'opcache.enable_cli=0', $root.'/scripts/with-clean-testbench.php', __DIR__.'/forum-sample.php', base64_encode(json_encode($input, JSON_THROW_ON_ERROR))];
-        $process = new Process($command, $root, ['AUTH_MODEL' => 'Illuminate\\Foundation\\Auth\\User']);
+        $process = new Process($command, $root, ['AUTH_MODEL' => 'Illuminate\Foundation\Auth\User']);
         $process->setTimeout(120);
         $sampleStarted = hrtime(true);
         $exit = $process->run();

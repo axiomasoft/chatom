@@ -10,19 +10,16 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Data\MemberView;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
-use Illuminate\Contracts\Container\Container;
 
 final readonly class MemberAuthorizer implements Authorizer
 {
     public function __construct(
-        private Container $app,
         private SenderAuthorization $authorization,
         private MemberViewMapper $members,
     ) {}
@@ -50,7 +47,7 @@ final readonly class MemberAuthorizer implements Authorizer
             return false;
         }
 
-        $model = $this->channels()->findIncludingTrashed($channel->value, $space?->value);
+        $model = $this->authorization->channelOf($channel->value, $space?->value);
 
         if (! $model instanceof Channel) {
             return false;
@@ -68,10 +65,5 @@ final readonly class MemberAuthorizer implements Authorizer
         if (! $this->can($actor, $action, $channel, $space)) {
             throw ActionNotAllowedException::forMessage('This action is unauthorized.');
         }
-    }
-
-    private function channels(): ChannelRepository
-    {
-        return $this->app->make(ChannelRepository::class);
     }
 }

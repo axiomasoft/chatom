@@ -80,6 +80,10 @@ if (($result->getUsages()['ext-zend-opcache'] ?? []) !== []) {
     );
 }
 
+// Durable CLI workers fail closed in DeliveryTimeout::assertAvailable() before using pcntl.
+// The core install remains supported without this optional worker capability.
+$config->ignoreErrorsOnExtensionAndPath('ext-pcntl', __DIR__.'/src/Outbox/Internal/DeliveryTimeout.php', [ErrorType::SHADOW_DEPENDENCY]);
+
 // A dependency only a module needs is a `suggest` of the engine (ext-curl, ext-fileinfo, symfony/process, …): it may be
 // used by a package that is installed only when the host requires it; the engine's own src/
 // stays strict, so a suggested dependency used by core still fails as a shadow.

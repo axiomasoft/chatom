@@ -27,9 +27,9 @@ beforeEach(function (): void {
 it('rejects a contributor key that is a core field name when the plugin graph compiles', function (): void {
     expect(fn () => (new PluginGraphCompiler)->compile([ReservedKeyContributorPlugin::class], [], 'fixture'))
         ->toThrow(function (InvalidPluginGraphException $exception): void {
-            expect($exception->problems())->toHaveCount(1)
-                ->and($exception->problems()[0])->toContain('PLUGIN_INVALID_CONTRIBUTION acme.reserved-key')
-                ->and($exception->problems()[0])->toContain('key body is a reserved core field');
+            expect($exception->problems())->toHaveCount(2)
+                ->and($exception->problems()[0])->toContain('PLUGIN_DUPLICATE_CONTRIBUTION message contributor key body (core, acme.reserved-key)')
+                ->and($exception->problems()[1])->toContain('PLUGIN_DUPLICATE_CONTRIBUTION message output field body (core, acme.reserved-key)');
         });
 });
 

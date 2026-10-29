@@ -891,3 +891,24 @@ test('native completed lifecycle provenance rejects unfinished records and subst
     $session['native'] = conformanceTestArtifact($directory, 'unfinished-native.json', json_encode($record, JSON_THROW_ON_ERROR));
     expect(conformanceNativeSession($directory, $session))->toBeFalse();
 });
+
+test('own-package native inventories retain directory identity without rewriting their XML', function (): void {
+    $root = conformanceTestWorkspace();
+    $reports = $inventories = [];
+    foreach (['alpha', 'beta'] as $package) {
+        $scope = 'packages/'.$package;
+        mkdir($root.'/'.$scope.'/tests', 0777, true);
+        file_put_contents($root.'/'.$scope.'/phpunit.xml', '<phpunit/>');
+        $file = $root.'/'.$scope.'/tests/BootTest.php';
+        file_put_contents($file, '<?php');
+        $inventory = '<testSuite><testClass name="Tests\\BootTest" file="'.$file.'"><testMethod id="Tests\\BootTest::testBoot" name="testBoot"/></testClass></testSuite>';
+        $junit = '<testsuite><testcase class="Tests\\BootTest" name="Boot" file="Boot (Tests\\BootTest)" assertions="1"/></testsuite>';
+        $inventories[] = [...conformanceTestArtifact($root, $package.'-discovery.xml', $inventory), 'working_directory' => $scope];
+        $reports[] = [...conformanceTestArtifact($root, $package.'-junit.xml', $junit), 'working_directory' => $scope];
+    }
+    $cases = conformanceJUnitCases($root, $reports, [], $inventories);
+    expect(array_column($cases, 'file'))->toBe(['packages/alpha/tests/BootTest.php', 'packages/beta/tests/BootTest.php'])
+        ->and(array_unique(array_column($cases, 'runner_id')))->toHaveCount(2);
+    $inventories[0]['working_directory'] = 'packages/beta';
+    expect(conformanceJUnitCases($root, $reports, [], $inventories))->toBeNull();
+});

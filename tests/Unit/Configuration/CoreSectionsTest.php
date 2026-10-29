@@ -10,7 +10,7 @@ use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Illuminate\Foundation\Auth\User;
 
-it('compiles the twenty core sections with bounded message defaults', function (): void {
+it('compiles the core sections with bounded message defaults', function (): void {
     $sections = array_map(static fn (string $class): object => new $class, ChatomServiceProvider::CONFIG_SECTIONS);
     expect(array_map(class_basename(...), ChatomServiceProvider::CONFIG_SECTIONS))->toBe([
         'UnsafeSection',
@@ -19,6 +19,9 @@ it('compiles the twenty core sections with bounded message defaults', function (
         'StorageSection',
         'IdsSection',
         'DriversSection',
+        'PushSection',
+        'SearchProjectionSection',
+        'AuditSection',
         'PresenceSection',
         'BroadcastingSection',
         'WireSection',
