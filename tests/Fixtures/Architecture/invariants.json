@@ -130,7 +130,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "3181fcc4a2da0bb983ad88a0b2c5f5dacb185777e87ccfc51eff27209f83e306",
+    "digest": "b8d1e13add2783c703b2a4e9121558a4ffd4274d6b66090449412feba990d7a6",
     "invariants": [
         {
             "implementation_owners": ["P1.1"],
@@ -1587,7 +1587,7 @@
             "contract": "Forum boot, routes, graph, query, latency, lag, rerank and backlog budgets are recorded and checked.",
             "owner": "performance-budgets",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "scripts/measure-package-budgets.php",
@@ -1613,10 +1613,8 @@
                     "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::detects disabled SQL member fanout synchronous work and oversized pages"
                 ]
             },
-            "remaining_owners": [
-                "P5.3"
-            ],
-            "status_reason": "Owner Q1 option a binds the existing 5% qualification policy after separate bounded Forum A/A calibration. P6.2 preserves every prior receipt and records one actual seven-pair A/A PASS and one seven-pair A/B PASS on baseline 82af55d5 and observed candidate 1f4e1910, with hashed raw outputs, 19 assertions per subprocess, bounded queries, rerank and durable backlog identities. All four timing ratios pass without threshold adjustment or retries. The detector rejects regression, noise, failed/missing calibration, required skip and changed source/environment/harness. Historical raw replay proves the checker, not final accepted-SHA execution: T48 stays planned until the required frozen-source timing receipt is collected."
+            "remaining_owners": [],
+            "status_reason": "Owner Q1 option a binds the existing 5% qualification policy after separate bounded Forum A/A calibration. P6.2 preserves every prior receipt and records one actual seven-pair A/A PASS and one seven-pair A/B PASS on baseline 82af55d5 and observed candidate 1f4e1910, with hashed raw outputs, 19 assertions per subprocess, bounded queries, rerank and durable backlog identities. All four timing ratios pass without threshold adjustment or retries. The detector rejects regression, noise, failed/missing calibration, required skip and changed source/environment/harness. The historical tests/Fixtures/Budgets/forum-timing-20261029.json and its raw archive remain unchanged and bound to observed candidate 1f4e1910abb6075226817ae7d31433c2ae7a1200, with qualified_source false. T48 is verified for the bounded contract after independently replaying the actual seven-pair qualification in var/quality/p6-2-timing/qualified-0343949/bundle.json (digest 1af61afadfd6e5ee5eccbd6f8f8025a07957b6b0adfac33e4773f309a127a5bb) and timing-result.json on committed candidate 0343949ac81980ec1a07213c093446b5ab615d83 against baseline 82af55d5be9928b2a8f4a4775c161b43b4fb90ad. Its owner-approved A/A calibration in var/quality/p6-2-timing/aa-20261029/bundle.json retains digest b00ae59e030128df70efd53acb5659232a160a2164681c10c5d73972d4840611 and passes in both directions. Raw receipt hashes, zero skips/failures, 19 assertions per subprocess, committed source archives/trees and matching source/environment/harness bindings were checked. Latency, lag, rerank and backlog ratios are respectively 0.9924703132777404, 1.004059271182468, 1.0126141059906244 and 1.0111041367504976; all pass the unchanged 0.05 threshold. This proof covers only local core+forum with the testkit harness, isolated SQLite :memory:, four topics, read limits 1/4 with three reads each, rerank chunk 2 and relay limit 12. Lag includes producer/read/rerank phases, not production worker scheduling. The final accepted-SHA measurement must be rerun after this registry commit freezes the accepted source; the measured candidate SHA and historical raw proof must never be rebound by metadata."
         },
         {
             "implementation_owners": ["P5.2"],
