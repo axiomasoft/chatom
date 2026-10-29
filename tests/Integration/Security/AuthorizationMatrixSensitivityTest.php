@@ -103,6 +103,7 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
     $permissive->shouldReceive('authorize')->andReturnNull();
     $permissive->shouldReceive('memberOf')->andReturn($view);
     app()->instance(Authorizer::class, $permissive);
+    $membershipLockCalls = 0;
 
     if (in_array($row['op'], ['forum.flag-post', 'message.send', 'node.act'], true)) {
         // Mutate the actual membership/mute decision input, retaining real row
@@ -110,8 +111,9 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
         $operation = $row['op'];
         $channels = app(ChannelRepository::class);
         $mutant = Mockery::mock(ChannelRepository::class, $channels);
-        $mutant->shouldReceive('lockActiveMember')->atLeast()->once()->andReturnUsing(
-            static function (string $channelId, ActorRef $userId, ?string $space = null) use ($channels, $operation): ?ChannelMember {
+        $mutant->shouldReceive('lockActiveMember')->andReturnUsing(
+            static function (string $channelId, ActorRef $userId, ?string $space = null) use ($channels, $operation, &$membershipLockCalls): ?ChannelMember {
+                $membershipLockCalls++;
                 $member = $channels->lockActiveMember($channelId, $operation === 'forum.flag-post' ? ActorRef::of('user', MatrixFixture::OWNER) : $userId, $space);
 
                 if ($member !== null && in_array($operation, ['message.send', 'node.act'], true)) {
@@ -187,6 +189,10 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
     // Let an unrelated fixture/phase failure retain its cause and stack trace.
     // Success must perform the transition, rather than merely return a denial code.
     $fixture->php();
+
+    if (in_array($row['op'], ['forum.flag-post', 'message.send', 'node.act'], true)) {
+        expect($membershipLockCalls)->toBeGreaterThan(0);
+    }
     $transitioned = $fixture->snapshot() !== $beforeMutation;
     expect($fixture->snapshot())->not->toBe($beforeMutation, 'Permissive mutant must perform a real unauthorized transition.');
     $proofObservations = [];

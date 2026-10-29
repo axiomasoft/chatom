@@ -62,13 +62,30 @@ test('refuses removed component migration calls before opening a connection', fu
     $proofObservations = [];
     $space = new SchemaSpace('disabled', false, 'unopened', '', IdStrategy::Uuid7, 'kept');
     $schema = new CompiledSchema([], ['disabled' => $space], ['disabled' => []]);
-    $connections = Mockery::mock(ConnectionResolverInterface::class);
-    $connections->shouldNotReceive('connection');
+    $connections = new class implements ConnectionResolverInterface
+    {
+        public int $opened = 0;
+
+        public function connection($name = null)
+        {
+            $this->opened++;
+
+            throw new LogicException('Removed components must fail before connection resolution.');
+        }
+
+        public function getDefaultConnection()
+        {
+            return 'unopened';
+        }
+
+        public function setDefaultConnection($name): void {}
+    };
     $runner = new SchemaStepRunner($schema, $connections);
     foreach (['up', 'down'] as $direction) {
         expect(ConformanceProofControl::observeException(fn () => $runner->{$direction}('disabled', 'poll', '2026_10_01_000201_create_polls'), $proofObservations, 'attempt-1'))
             ->toThrow(SchemaStateException::class, 'Register the package');
     }
+    expect($connections->opened)->toBe(0);
     ConformanceProofControl::verifyExceptions('tests/Arch/OwnershipNegativeControlsTest.php::refuses removed component migration calls before opening a connection', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 

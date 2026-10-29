@@ -198,6 +198,14 @@ $dependencyRuntimeProof = function (string $scenario, string $availability): voi
     try {
         $process = new Process([...$php, $root.'/tests/Fixtures/Architecture/dependency-runtime-probe.php', $scenario, $availability, $directory], $root);
         $process->run();
+        $report = getenv('CHATOM_PROOF_REPORT');
+
+        if (is_string($report) && $report !== '') {
+            file_put_contents(dirname($report).'/native-dependency-'.str_replace(' ', '-', $scenario).'-'.$availability.'.json', json_encode([
+                'command' => $process->getCommandLine(), 'exit_code' => $process->getExitCode(),
+                'stdout' => $process->getOutput(), 'stderr' => $process->getErrorOutput(),
+            ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        }
 
         if ($availability === 'unavailable' && in_array($scenario, ['core bus', 'webhook bus', 'webhook queue'], true)) {
             // PHP cannot catch an exception thrown while composing a trait.

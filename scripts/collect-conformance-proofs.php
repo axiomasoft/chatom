@@ -73,11 +73,11 @@ function conformanceProofRunner(string $proof, string $directory, string $databa
     if ($database !== 'sqlite') {
         $sqlite = conformanceProofRunner($proof, $directory);
 
-        return ['bash', 'scripts/test-db.sh', $database, $parsed[0], $sqlite[4], $sqlite[5]];
+        return ['bash', 'scripts/test-db.sh', $database, $parsed[0], $sqlite[4], $sqlite[5], $sqlite[6]];
     }
 
     return [PHP_BINARY, 'scripts/with-clean-testbench.php', 'vendor/bin/pest', $parsed[0],
-        '--configuration=phpunit.xml', '--filter=/^(?:.*::)?(?:it )?'.preg_quote($parsed[1], '/').'(?:(?: with [^\r\n]+)? with data set (?:"[^\r\n]+"|#[0-9]+))?$/D',
+        '--configuration=phpunit.xml', '--filter', '/^(?:.*::)?(?:it )?'.preg_quote($parsed[1], '/').'(?:(?: with [^\r\n]+)? with data set (?:"[^\r\n]+"|#[0-9]+))?$/D',
         '--colors=never', '--log-junit='.$directory.'/junit.xml'];
 }
 

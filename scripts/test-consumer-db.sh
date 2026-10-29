@@ -211,15 +211,17 @@ consumer_db_row_engine() {
     $matrix = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
     foreach ($matrix["rows"] as $item) {
       if ($item["id"] === $argv[2]) {
-        if (($item["scenario"] ?? "") !== "forum-lifecycle") {
-          fwrite(STDERR, "row is not a forum lifecycle row\n");
+        if (!in_array($item["scenario"] ?? "install", ["install", "forum-lifecycle"], true)
+            || !in_array($item["database"] ?? "", ["pgsql", "mysql"], true)
+            || ($item["expect"] ?? "") !== "green") {
+          fwrite(STDERR, "row is not a supported green server consumer row\n");
           exit(1);
         }
         echo $item["database"];
         exit(0);
       }
     }
-    fwrite(STDERR, "unknown lifecycle row\n");
+    fwrite(STDERR, "unknown server consumer row\n");
     exit(1);
   ' "$ROOT/tests/Consumer/matrix.json" "$row"
 }

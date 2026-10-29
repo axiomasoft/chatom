@@ -28,6 +28,18 @@ function lifecycleCatalogue(): array
     return json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
 }
 
+it('routes installed and lifecycle server matrix rows through the same isolated database wrapper', function (): void {
+    foreach (['cell-php84-l13-pgsql-core' => 'pgsql', 'cell-php84-l13-pgsql-full' => 'pgsql', 'cell-php84-l13-mysql-forum-lifecycle' => 'mysql'] as $row => $engine) {
+        $process = lifecycleProcess('scripts/test-consumer-db.sh', 'consumer_db_row_engine '.$row);
+        expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+            ->and(trim($process->getOutput()))->toBe($engine);
+    }
+    foreach (['cell-php84-l13-sqlite-core', 'unknown-row'] as $row) {
+        $process = lifecycleProcess('scripts/test-consumer-db.sh', 'consumer_db_row_engine '.$row);
+        expect($process->getExitCode())->toBe(1)->and(trim($process->getOutput()))->toBe('');
+    }
+});
+
 function lifecycleCoreObservation(): array
 {
     return [

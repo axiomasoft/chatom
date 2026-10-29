@@ -103,7 +103,8 @@ try {
     if (! $denied || ! str_contains($diagnostic, $failure)) {
         throw $error;
     }
-    $receipt['diagnostic'] = $diagnostic;
+    $receipt['native_diagnostic'] = $diagnostic;
+    $receipt['diagnostic'] = $scenario === 'console attribute' ? $failure : $diagnostic;
     $receipt['assertions'] = 2;
 }
 

@@ -15,6 +15,8 @@ use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\Signals;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Exception\NamespaceNotFoundException;
 
 it('keeps stable operation and delivery fields and bounds metric labels', function (): void {
     $recorder = new RecordingSignalRecorder;
@@ -198,9 +200,18 @@ it('does not register a separate outbox status alias', function (): void {
     $registersCommand = str_contains($provider, 'OutboxCommand::class');
     $statusAlias = str_contains($console, 'chatom:outbox:status');
     $redriveAlias = str_contains($console, 'chatom:outbox:redrive');
+    $application = new Application;
+    $application->addCommand(new OutboxCommand);
+    $rejections = [];
+    foreach (['chatom:outbox:status', 'chatom:outbox:redrive'] as $alias) {
+        expect(ConformanceProofControl::observeException(fn () => $application->find($alias), $rejections, $alias))
+            ->toThrow(NamespaceNotFoundException::class, 'chatom:outbox');
+    }
     ConformanceProofControl::verify('tests/Unit/Telemetry/OperationDeliverySignalsTest.php::does not register a separate outbox status alias', 'outbox-command-family/v1', [
         'provider_registers_outbox_command' => $registersCommand, 'console_declares_status_alias' => $statusAlias, 'console_declares_redrive_alias' => $redriveAlias,
-        'outcome' => $statusAlias || $redriveAlias ? 'accepted' : 'rejected', 'diagnostic' => '',
+        'alias_rejections' => $rejections,
+        'outcome' => $statusAlias || $redriveAlias || in_array(null, $rejections, true) ? 'accepted' : 'rejected',
+        'diagnostic' => implode("\n", array_unique(array_column($rejections, 'message'))),
     ], $this->dataName() === '' ? null : $this->dataName());
 });
 

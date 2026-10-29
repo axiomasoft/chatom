@@ -24,6 +24,7 @@ use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Internal\Services\RepairService;
+use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Composition\PollStateFixture;
@@ -246,7 +247,7 @@ it('rebuilds rank keys and poll tallies repeatedly without altering their author
     recoverExactly(PollProjection::Tally, 'default', (string) $poll->getKey(), fn () => $poll->fresh()->data,
         ['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1, 'closed' => true]);
     expect(PollVote::query()->get()->toArray())->toBe($ballots)->and($message->fresh()->body)->toBe('authoritative post');
-    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds rank keys and poll tallies repeatedly without altering their authoritative choices', 'projection-recovery-twin/v1', ['poll' => $poll->fresh()->data, 'hot_rank_key' => $topic->fresh()->hot_rank_key, 'top_rank_key' => $topic->fresh()->top_rank_key, 'ballots_unchanged' => PollVote::query()->get()->toArray() === $ballots, 'body' => $message->fresh()->body, 'outcome' => 'accepted', 'diagnostic' => '']);
+    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::rebuilds rank keys and poll tallies repeatedly without altering their authoritative choices', 'projection-recovery-twin/v1', ['poll' => CanonicalJson::of($poll->fresh()->data), 'hot_rank_key' => $topic->fresh()->hot_rank_key, 'top_rank_key' => $topic->fresh()->top_rank_key, 'ballots_unchanged' => PollVote::query()->get()->toArray() === $ballots, 'body' => $message->fresh()->body, 'outcome' => 'accepted', 'diagnostic' => '']);
 });
 
 it('restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys', function (): void {
@@ -260,7 +261,7 @@ it('restores deleted zero-vote option tallies from the authoritative document an
         recoverExactly(PollProjection::Tally, 'default', (string) $poll->getKey(), fn () => $poll->fresh()->data, $expected);
     }
     expect(PollVote::query()->get()->toArray())->toBe($ballots);
-    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys', 'poll-projection-recovery/v1', ['restored' => $poll->fresh()->data, 'ballots_unchanged' => PollVote::query()->get()->toArray() === $ballots, 'outcome' => 'rejected', 'diagnostic' => 'invented projection keys removed']);
+    ConformanceProofControl::verify('tests/Integration/Schema/ProjectionRecoveryTest.php::restores deleted zero-vote option tallies from the authoritative document and removes invented projection keys', 'poll-projection-recovery/v1', ['restored' => CanonicalJson::of($poll->fresh()->data), 'ballots_unchanged' => PollVote::query()->get()->toArray() === $ballots, 'outcome' => 'rejected', 'diagnostic' => 'invented projection keys removed']);
 });
 
 it('ignores orphan ballots after a poll option edit and agrees with the next production vote', function (): void {

@@ -446,7 +446,7 @@ test('proof selectors reject invented suffixes and unrelated datasets', function
 
 test('collector selectors include ordinary dataset letters and reject line breaks and unrelated suffixes', function (): void {
     $command = conformanceProofRunner('tests/Arch/ExampleTest.php::canonical', 'artifacts/architecture/example');
-    $filter = substr(array_values(array_filter($command, static fn (string $argument): bool => str_starts_with($argument, '--filter=')))[0], strlen('--filter='));
+    $filter = $command[array_search('--filter', $command, true) + 1];
     foreach (['canonical', 'it canonical', 'Tests\\Arch\\ExampleTest::canonical with data set "runner"', 'it canonical with (\'invalid\') with data set "runner"', 'canonical with data set #0'] as $name) {
         expect(preg_match($filter, $name))->toBe(1, $name);
     }

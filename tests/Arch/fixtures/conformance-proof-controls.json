@@ -5679,7 +5679,7 @@
                 ]
             },
             "outcome": "rejected",
-            "diagnostic": "{\"token-scan\":[],\"inventory\":[\"forum predis/predis missing necessity witness\"]}\n{\"inventory\":[\"forum illuminate/collections stale constraint\"]}\n{\"inventory\":[\"forum stale dependency witness unused/package\"]}\n{\"inventory\":[\"dependency inventory requires the explicit testkit exclusion contract\"]}\n{\"inventory\":[\"forum stale dependency witness illuminate/collections\"]}\n{\"inventory\":[\"removed stale package inventory\"]}\n{\"inventory\":[\"forum illuminate/collections symbol belongs to another dependency\"]}\n{\"inventory\":[\"forum illuminate/collections missing executable or typed contract reference packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php\"]}\n{\"inventory\":[\"poll axiomasoft/chatom missing necessity witness\",\"poll illuminate/database missing necessity witness\",\"poll illuminate/support missing necessity witness\",\"poll illuminate/validation missing necessity witness\",\"poll php missing necessity witness\"]}\n{\"inventory\":[\"forum illuminate/collections missing necessity witness\"]}\n{\"inventory\":[\"forum illuminate/collections witness is not owned production PHP\"]}",
+            "diagnostic": "{\"inventory\":[\"forum illuminate/collections stale constraint\"]}\n{\"inventory\":[\"forum illuminate/collections witness is not owned production PHP\"]}\n{\"inventory\":[\"dependency inventory requires the explicit testkit exclusion contract\"]}\n{\"inventory\":[\"poll axiomasoft/chatom missing necessity witness\",\"poll illuminate/database missing necessity witness\",\"poll illuminate/support missing necessity witness\",\"poll illuminate/validation missing necessity witness\",\"poll php missing necessity witness\"]}\n{\"inventory\":[\"forum illuminate/collections missing necessity witness\"]}\n{\"token-scan\":[],\"inventory\":[\"forum predis/predis missing necessity witness\"]}\n{\"inventory\":[\"forum stale dependency witness illuminate/collections\"]}\n{\"inventory\":[\"removed stale package inventory\"]}\n{\"inventory\":[\"forum stale dependency witness unused/package\"]}\n{\"inventory\":[\"forum illuminate/collections missing executable or typed contract reference packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php\"]}\n{\"inventory\":[\"forum illuminate/collections symbol belongs to another dependency\"]}",
             "assertions": {
                 "('constraint', 'forum illuminate/collections …traint')": {
                     "inventory": [
@@ -6182,7 +6182,7 @@
                 ]
             },
             "outcome": "rejected",
-            "diagnostic": "{\"attempt-1\":[\"PKG-GRAPH-2 owner=testkit packages/testkit/fixtures/ViewerProjectionFixtures.php:1 foreign Internal type Chatom\\\\Spaces\\\\Internal\\\\SpaceRegistry of core\"]}\n{\"attempt-1\":[\"PKG-GRAPH-2 owner=testkit packages/testkit/fixtures/ConfigurationFixtures.php:1 foreign Internal type Chatom\\\\Spaces\\\\Internal\\\\SpaceRegistry of core\"]}",
+            "diagnostic": "{\"attempt-1\":[\"PKG-GRAPH-2 owner=testkit packages/testkit/fixtures/ConfigurationFixtures.php:1 foreign Internal type Chatom\\\\Spaces\\\\Internal\\\\SpaceRegistry of core\"]}\n{\"attempt-1\":[\"PKG-GRAPH-2 owner=testkit packages/testkit/fixtures/ViewerProjectionFixtures.php:1 foreign Internal type Chatom\\\\Spaces\\\\Internal\\\\SpaceRegistry of core\"]}",
             "assertions": {
                 "dataset \"configuration helpers\"": {
                     "attempt-1": [
@@ -6234,7 +6234,7 @@
                 ]
             },
             "outcome": "rejected",
-            "diagnostic": "{\"hits\":[{\"guard\":\"table\",\"file\":\"packages/forum/src/Internal/InjectedForeignTable.php\",\"detail\":\"uses table polls of poll\"},{\"guard\":\"table\",\"file\":\"packages/poll/src/Internal/Schema/Steps/V1/InjectedAlterCore.php\",\"detail\":\"schema step changes table messages of core\"}]}\n{\"hits\":[{\"guard\":\"classmap\",\"file\":\"packages/core/src/Poll/PollPlugin.php\",\"detail\":\"Chatom\\\\Poll\\\\PollPlugin is declared twice: packages/core/src/Poll/PollPlugin.php, packages/poll/src/PollPlugin.php\"},{\"guard\":\"classmap\",\"file\":\"packages/core/src/Poll/PollPlugin.php\",\"detail\":\"declares Chatom\\\\Poll\\\\PollPlugin of owner poll in a file of core\"}]}\n{\"hits\":[{\"guard\":\"config-root\",\"file\":\"packages/forum/src/Internal/InjectedForeignConfig.php\",\"detail\":\"reads config chatom-webhooks.delivery.timeout_seconds of webhooks\"}]}\n{\"hits\":[{\"guard\":\"import\",\"file\":\"packages/poll/src/Internal/InjectedSiblingImport.php\",\"detail\":\"module poll imports sibling forum: Chatom\\\\Forum\\\\ForumPlugin\"}]}\n{\"hits\":[{\"guard\":\"import\",\"file\":\"packages/core/src/Messages/Internal/InjectedModuleImport.php\",\"detail\":\"core imports module attachments: Chatom\\\\Attachments\\\\Models\\\\Attachment\"}]}\n{\"hits\":[{\"guard\":\"string-fqcn\",\"file\":\"packages/core/src/Plugins/Internal/InjectedModuleString.php\",\"detail\":\"names forum class Chatom\\\\Forum\\\\ForumPlugin\"}]}\n{\"hits\":[{\"guard\":\"plugin-id\",\"file\":\"packages/core/src/Plugins/Internal/InjectedCorePluginId.php\",\"detail\":\"names plugin id chatom.webhooks of webhooks\"},{\"guard\":\"plugin-id\",\"file\":\"packages/poll/src/Internal/InjectedPluginId.php\",\"detail\":\"names plugin id chatom.forum of forum\"}]}\n{\"hits\":[{\"guard\":\"route\",\"file\":\"packages/attachments/routes/injected.php\",\"detail\":\"registers route chatom.forum.topics.injected outside the routes of attachments\"}]}\n{\"hits\":[{\"guard\":\"provider\",\"file\":\"packages/poll/src/InjectedServiceProvider.php\",\"detail\":\"declares $active\"},{\"guard\":\"provider\",\"file\":\"packages/poll/src/InjectedServiceProvider.php\",\"detail\":\"declares $bindings\"},{\"guard\":\"provider\",\"file\":\"packages/poll/src/InjectedServiceProvider.php\",\"detail\":\"register() does not start with `Plugins::add($this->app, <Name>Plugin::class)`\"}]}",
+            "diagnostic": "{\"hits\":[{\"guard\":\"import\",\"file\":\"packages/poll/src/Internal/InjectedSiblingImport.php\",\"detail\":\"module poll imports sibling forum: Chatom\\\\Forum\\\\ForumPlugin\"}]}\n{\"hits\":[{\"guard\":\"provider\",\"file\":\"packages/poll/src/InjectedServiceProvider.php\",\"detail\":\"declares $active\"},{\"guard\":\"provider\",\"file\":\"packages/poll/src/InjectedServiceProvider.php\",\"detail\":\"declares $bindings\"},{\"guard\":\"provider\",\"file\":\"packages/poll/src/InjectedServiceProvider.php\",\"detail\":\"register() does not start with `Plugins::add($this->app, <Name>Plugin::class)`\"}]}\n{\"hits\":[{\"guard\":\"import\",\"file\":\"packages/core/src/Messages/Internal/InjectedModuleImport.php\",\"detail\":\"core imports module attachments: Chatom\\\\Attachments\\\\Models\\\\Attachment\"}]}\n{\"hits\":[{\"guard\":\"string-fqcn\",\"file\":\"packages/core/src/Plugins/Internal/InjectedModuleString.php\",\"detail\":\"names forum class Chatom\\\\Forum\\\\ForumPlugin\"}]}\n{\"hits\":[{\"guard\":\"plugin-id\",\"file\":\"packages/core/src/Plugins/Internal/InjectedCorePluginId.php\",\"detail\":\"names plugin id chatom.webhooks of webhooks\"},{\"guard\":\"plugin-id\",\"file\":\"packages/poll/src/Internal/InjectedPluginId.php\",\"detail\":\"names plugin id chatom.forum of forum\"}]}\n{\"hits\":[{\"guard\":\"config-root\",\"file\":\"packages/forum/src/Internal/InjectedForeignConfig.php\",\"detail\":\"reads config chatom-webhooks.delivery.timeout_seconds of webhooks\"}]}\n{\"hits\":[{\"guard\":\"table\",\"file\":\"packages/forum/src/Internal/InjectedForeignTable.php\",\"detail\":\"uses table polls of poll\"},{\"guard\":\"table\",\"file\":\"packages/poll/src/Internal/Schema/Steps/V1/InjectedAlterCore.php\",\"detail\":\"schema step changes table messages of core\"}]}\n{\"hits\":[{\"guard\":\"route\",\"file\":\"packages/attachments/routes/injected.php\",\"detail\":\"registers route chatom.forum.topics.injected outside the routes of attachments\"}]}\n{\"hits\":[{\"guard\":\"classmap\",\"file\":\"packages/core/src/Poll/PollPlugin.php\",\"detail\":\"Chatom\\\\Poll\\\\PollPlugin is declared twice: packages/core/src/Poll/PollPlugin.php, packages/poll/src/PollPlugin.php\"},{\"guard\":\"classmap\",\"file\":\"packages/core/src/Poll/PollPlugin.php\",\"detail\":\"declares Chatom\\\\Poll\\\\PollPlugin of owner poll in a file of core\"}]}",
             "assertions": {
                 "dataset \"N1 module ↔ module import\"": {
                     "hits": [
@@ -6579,7 +6579,7 @@
                 ]
             },
             "outcome": "rejected",
-            "diagnostic": "REVIEW_LIMIT\nREVIEW_WRONG_BUNDLE\nREVIEW_OPEN_FINDING\nCORRECTION_UNCOVERED_PATH\nCORRECTION_DEPENDENCY\nWRITER_PROVENANCE\nREVIEW_RAW_MISMATCH\nCORRECTION_BINDING\nREVIEW_DESIGN_ONLY\nREVIEW_RAW_MISMATCH\nCORRECTION_CHECK_MISSING\nRAW_PROOF_INVALID\nREVIEW_RAW_MISMATCH\nREVIEW_COVERAGE\nREVIEW_RAW_MISMATCH\nSOURCE_DRIFT\nREVIEW_WRONG_SOURCE\nREQUIRED_SKIP\nRAW_PROOF_MISMATCH\nRECEIPT_MISSING\nCORRECTION_CHECK_MISSING\nREVIEW_RAW_MISMATCH\nREVIEW_LIMIT\nCORRECTION_UNCOVERED_PATH\nWRONG_SOURCE\nRAW_PROOF_MISMATCH\nSOURCE_DRIFT\nCORRECTION_BINDING\nCORRECTION_UNCOVERED_PATH\nREVIEW_RAW_INVALID\nREVIEW_NOT_INDEPENDENT\nINPUT_SELF_DEPENDENCY",
+            "diagnostic": "SOURCE_DRIFT\nWRITER_PROVENANCE\nREVIEW_COVERAGE\nREVIEW_RAW_MISMATCH\nREVIEW_DESIGN_ONLY\nREVIEW_RAW_MISMATCH\nRAW_PROOF_INVALID\nCORRECTION_CHECK_MISSING\nRECEIPT_MISSING\nCORRECTION_CHECK_MISSING\nWRONG_SOURCE\nRAW_PROOF_MISMATCH\nREVIEW_RAW_INVALID\nREVIEW_RAW_MISMATCH\nREQUIRED_SKIP\nRAW_PROOF_MISMATCH\nREVIEW_LIMIT\nREVIEW_RAW_MISMATCH\nREVIEW_LIMIT\nINPUT_SELF_DEPENDENCY\nCORRECTION_DEPENDENCY\nSOURCE_DRIFT\nCORRECTION_BINDING\nCORRECTION_UNCOVERED_PATH\nREVIEW_OPEN_FINDING\nCORRECTION_UNCOVERED_PATH\nREVIEW_NOT_INDEPENDENT\nREVIEW_WRONG_BUNDLE\nREVIEW_WRONG_SOURCE\nCORRECTION_UNCOVERED_PATH\nREVIEW_RAW_MISMATCH\nCORRECTION_BINDING",
             "assertions": {
                 "('content drift', 'SOURCE_DRIFT')": {
                     "exit": 1,
@@ -9846,13 +9846,23 @@
                 "owning_test": "tests/Unit/Telemetry/OperationDeliverySignalsTest.php"
             },
             "outcome": "rejected",
-            "diagnostic": "",
+            "diagnostic": "There are no commands defined in the \"chatom:outbox\" namespace.\n\nDid you mean this?\n    chatom",
             "assertions": {
                 "provider_registers_outbox_command": true,
                 "console_declares_status_alias": false,
                 "console_declares_redrive_alias": false,
+                "alias_rejections": {
+                    "chatom:outbox:status": {
+                        "class": "Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException",
+                        "message": "There are no commands defined in the \"chatom:outbox\" namespace.\n\nDid you mean this?\n    chatom"
+                    },
+                    "chatom:outbox:redrive": {
+                        "class": "Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException",
+                        "message": "There are no commands defined in the \"chatom:outbox\" namespace.\n\nDid you mean this?\n    chatom"
+                    }
+                },
                 "outcome": "rejected",
-                "diagnostic": ""
+                "diagnostic": "There are no commands defined in the \"chatom:outbox\" namespace.\n\nDid you mean this?\n    chatom"
             }
         },
         "tests/Integration/Security/AuthorizationMatrixCoverageTest.php::uses current operation authority after resetting a cached HTTP controller and still refuses revoked membership": {
@@ -10005,7 +10015,7 @@
                 ]
             },
             "outcome": "rejected",
-            "diagnostic": "deny:message_rejected\ndeny:action_not_allowed\ndeny:reaction_not_allowed\ndeny:validation_failed",
+            "diagnostic": "deny:action_not_allowed\ndeny:validation_failed\ndeny:message_rejected\ndeny:reaction_not_allowed",
             "assertions": {
                 "dataset \"channel.archive\"": {
                     "operation": "channel.archive",
@@ -10632,8 +10642,8 @@
             "diagnostic": "",
             "assertions": {
                 "query_counts_by_limit": {
-                    "1": 8,
-                    "5": 8
+                    "1": 7,
+                    "5": 7
                 },
                 "lazy_loading_prevented": true,
                 "outcome": "accepted",
@@ -11845,13 +11855,13 @@
                 "source": "tests/Arch/PackageBoundaryTest.php"
             },
             "outcome": "rejected",
-            "diagnostic": "Attribute class \"Symfony\\Component\\Console\\Attribute\\AsCommand\" not found\\nControlled unavailable symfony/console\nControlled unavailable illuminate/bus\nUndefined constant \"Chatom\\Webhooks\\Internal\\Jobs\\CURLOPT_RESOLVE\"\nControlled unavailable illuminate/filesystem\nControlled unavailable illuminate/queue",
+            "diagnostic": "Controlled unavailable symfony/console\nControlled unavailable illuminate/bus\nUndefined constant \"Chatom\\Webhooks\\Internal\\Jobs\\CURLOPT_RESOLVE\"\nControlled unavailable illuminate/filesystem\nControlled unavailable illuminate/queue",
             "assertions": {
                 "('console attribute') / ('unavailable')": {
                     "scenario": "console attribute",
                     "available": false,
                     "result": null,
-                    "diagnostic": "Attribute class \"Symfony\\Component\\Console\\Attribute\\AsCommand\" not found\\nControlled unavailable symfony/console",
+                    "diagnostic": "Controlled unavailable symfony/console",
                     "outcome": "rejected"
                 },
                 "('core bus') / ('unavailable')": {
@@ -11929,12 +11939,12 @@
             "diagnostic": "invented projection keys removed",
             "assertions": {
                 "restored": {
+                    "closed": true,
                     "tallies": {
                         "A": 1,
                         "B": 0
                     },
-                    "totalVotes": 1,
-                    "closed": true
+                    "totalVotes": 1
                 },
                 "ballots_unchanged": true,
                 "outcome": "rejected",
@@ -12612,12 +12622,12 @@
             "diagnostic": "",
             "assertions": {
                 "poll": {
+                    "closed": true,
                     "tallies": {
                         "A": 1,
                         "B": 0
                     },
-                    "totalVotes": 1,
-                    "closed": true
+                    "totalVotes": 1
                 },
                 "hot_rank_key": "100000000012.50000000",
                 "top_rank_key": "100000000003.25000000",
