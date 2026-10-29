@@ -16,11 +16,11 @@ use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\SchemaFixtures;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Facade;
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 final class LifecycleActorProvider implements ActorProvider
 {

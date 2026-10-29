@@ -980,6 +980,19 @@
                 "CHECK constraints exist on PostgreSQL and MySQL only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
+        },
+        {
+            "proof": "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations refuse unavailable declared dependencies",
+            "engines": [
+                "sqlite"
+            ],
+            "datasets": [
+                "('curl') / ('unavailable')"
+            ],
+            "skip_messages": [
+                "This PHP binary links curl statically; extension-absence proof requires the dynamic CLI counterpart."
+            ],
+            "reason": "The stock server-test PHP image links curl into the interpreter; php -n cannot remove it. Only that extension-absence dataset is inapplicable on the server image. It must actually pass with the host dynamic PHP CLI in the SQLite run; qualification rejects an absent passing counterpart. Other dependency probes and server security cases remain required."
         }
     ]
 }

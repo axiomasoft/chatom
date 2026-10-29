@@ -88,7 +88,7 @@ it('REG-CH-007: concurrent rejoin keeps member_count aligned with the active ros
     $root = dirname(__DIR__, 2);
     $primary = DB::connection();
     TestDatabaseGuard::assertSafeForDestructiveWork($primary->getConfig());
-    $database = $primary->getDatabaseName().'_test_regch007_'.bin2hex(random_bytes(4)).'_test';
+    $database = substr($primary->getDatabaseName(), 0, 30).'_regch007_'.bin2hex(random_bytes(6)).'_test';
     $primary->statement('CREATE DATABASE "'.$database.'"');
     $process = new Process(
         [PHP_BINARY, 'vendor/bin/pest', 'tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMembershipTransitionRaceTest.php', '--filter=linearizes concurrent rejoin', '--no-coverage'],

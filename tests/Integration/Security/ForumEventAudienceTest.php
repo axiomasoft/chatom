@@ -142,7 +142,7 @@ final class ForumEventAudienceTest extends ForumEventTestCase
         expect($sent->envelopes[0]['type'])->not->toBe('chatom.forum.post.hidden');
         ConformanceProofControl::verify('tests/Integration/Security/ForumEventAudienceTest.php::test_durable_broadcast_cancels_stale_body_and_emits_a_distinct_metadata_tombstone', 'forum-event-audience/v1', [
             'stale_status' => $old->status, 'wire_type' => $sent->envelopes[0]['type'],
-            'data_fields' => array_keys($sent->envelopes[0]['data']), 'payload_unchanged' => $old->payload === $canonical,
+            'data_fields' => collect(array_keys($sent->envelopes[0]['data']))->sort()->values()->all(), 'payload_unchanged' => $old->payload === $canonical,
             'outcome' => $old->status === 'cancelled' ? 'rejected' : 'accepted', 'diagnostic' => $old->status,
         ]);
     }
@@ -407,7 +407,7 @@ final class ForumEventAudienceTest extends ForumEventTestCase
         $status = $this->rows('outbox_deliveries')->where('source_event_id', $vote['id'])->where('consumer_key', 'acme.audience.channel')->value('status');
         ConformanceProofControl::verify('tests/Integration/Security/ForumEventAudienceTest.php::test_shared_aggregate_delivery_cancels_after_hide_but_tombstone_has_a_distinct_identity', 'forum-event-audience/v1', [
             'withheld_recipients' => $this->recipients('vote.changed'), 'tombstone_recipients' => count($this->recipients('post.hidden')),
-            'tombstone_fields' => array_keys($hide['data']), 'vote_unchanged' => $storedVote === $vote, 'vote_status' => $status,
+            'tombstone_fields' => collect(array_keys($hide['data']))->sort()->values()->all(), 'vote_unchanged' => $storedVote === $vote, 'vote_status' => $status,
             'outcome' => $this->recipients('vote.changed') === [] ? 'rejected' : 'accepted', 'diagnostic' => $status,
         ]);
     }

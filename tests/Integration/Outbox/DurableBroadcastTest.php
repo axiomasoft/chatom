@@ -46,6 +46,7 @@ use Chatom\Realtime\Data\StartTyping;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Composition\PortRows;
@@ -114,8 +115,8 @@ it('records the exact wire snapshot before commit and recovers a lost wake with 
     $snapshot = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
     $staged = ['delivery_status' => durableBroadcastRows()->value('status'), 'sent' => $this->sent, 'event_status' => $connection->table('chatom_outbox')->value('status'),
         'envelope_id_is_message_created_of_result' => $snapshot['envelope']['id'] === 'message.created:'.$result->message->id->value,
-        'envelope_data' => [...$snapshot['envelope']['data'], 'id' => $snapshot['envelope']['data']['id'] === $result->message->id->value ? '<message-id>' : $snapshot['envelope']['data']['id'],
-            'channel_id' => $snapshot['envelope']['data']['channel_id'] === (string) $this->channel->getKey() ? '<channel-id>' : $snapshot['envelope']['data']['channel_id']]];
+        'envelope_data' => CanonicalJson::of([...$snapshot['envelope']['data'], 'id' => $snapshot['envelope']['data']['id'] === $result->message->id->value ? '<message-id>' : $snapshot['envelope']['data']['id'],
+            'channel_id' => $snapshot['envelope']['data']['channel_id'] === (string) $this->channel->getKey() ? '<channel-id>' : $snapshot['envelope']['data']['channel_id']])];
     expect($snapshot['envelope']['id'])->toBe('message.created:'.$result->message->id->value)
         ->and($snapshot['envelope']['data'])->toEqual([
             'id' => $result->message->id->value, 'channel_id' => (string) $this->channel->getKey(),

@@ -778,11 +778,25 @@ test('runtime applicability never converts a required skip or an unexecuted serv
 
 test('whole-suite receipts permit execution options while preserving every scope selector', function (): void {
     expect(conformanceNormalizeCheckCommand('/usr/bin/php8.4 -d memory_limit=1G vendor/bin/pest --parallel --processes=4 --colors=never --log-junit=artifacts/architecture/run.xml'))->toBe('php vendor/bin/pest')
+        ->and(conformanceNormalizeCheckCommand('php vendor/bin/pest --parallel --passthru-php="\'-d\' \'memory_limit=1G\'"'))->toBe('php vendor/bin/pest')
         ->and(conformanceNormalizeCheckCommand('php vendor/bin/phpstan analyse --memory-limit=1G --error-format=json --no-progress'))->toBe('php vendor/bin/phpstan analyse --error-format=json --no-progress');
     foreach (['--filter=one', '--group=unit', '--testsuite=Unit', '--configuration=other.xml', 'tests/Unit/OneTest.php'] as $selector) {
         expect(conformanceNormalizeCheckCommand('php vendor/bin/pest --parallel '.$selector))->toBe('php vendor/bin/pest '.$selector);
     }
-    expect(conformanceNormalizeCheckCommand('php -d auto_prepend_file=other.php vendor/bin/pest'))->toBe('php -d auto_prepend_file=other.php vendor/bin/pest');
+    expect(conformanceNormalizeCheckCommand('php -d auto_prepend_file=other.php vendor/bin/pest'))->toBe('php -d auto_prepend_file=other.php vendor/bin/pest')
+        ->and(conformanceNormalizeCheckCommand('php vendor/bin/pest --passthru-php="\'-d\' \'auto_prepend_file=other.php\'"'))->toBe('php vendor/bin/pest --passthru-php="\'-d\' \'auto_prepend_file=other.php\'"');
+});
+
+test('whole-suite file coverage distinguishes helper classes and executable tests without excluding fixture directories', function (): void {
+    $directory = conformanceTestCollectorWorkspace();
+    file_put_contents($directory.'/phpunit.xml', '<phpunit><testsuites><testsuite name="all"><directory>tests</directory></testsuite></testsuites></phpunit>');
+    file_put_contents($directory.'/tests/Fixtures/HelperTest.php', '<?php final class HelperTest { public function handle(): void {} } // it("not a test", fn () => null);');
+    file_put_contents($directory.'/tests/Fixtures/RealTest.php', '<?php it("is executable", fn () => expect(true)->toBeTrue());');
+    file_put_contents($directory.'/tests/NativeTest.php', '<?php final class NativeTest extends TestCase { public function testSomething(): void {} }');
+    file_put_contents($directory.'/tests/AttributeTest.php', '<?php final class AttributeTest extends TestCase { #[Test] public function something(): void {} }');
+    $files = conformanceSuiteFiles($directory, 'phpunit.xml');
+    sort($files);
+    expect($files)->toBe(['tests/Arch/DocumentationBoundaryTest.php', 'tests/AttributeTest.php', 'tests/Feature/ExampleTest.php', 'tests/Fixtures/RealTest.php', 'tests/NativeTest.php', 'tests/Unit/ExampleTest.php']);
 });
 
 test('native PHPUnit TestDox labels require discovery bindings for their actual file method and datasets', function (): void {

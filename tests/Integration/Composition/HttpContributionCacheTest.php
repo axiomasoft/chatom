@@ -40,7 +40,7 @@ it('keeps cold cached routes middleware and dispatch equivalent under provider p
         $proof['permutation-'.$i] = ['providers' => array_map(static fn (string $provider): string => class_basename($provider), $providers),
             'cold_route_count' => count($cold), 'cold_sha256' => hash('sha256', json_encode($cold, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)),
             'cached_sha256' => hash('sha256', json_encode($cached, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)),
-            'metadata_route_count' => count($metadata['routes']), 'metadata_sha256' => hash('sha256', json_encode($metadata, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)),
+            'metadata_route_count' => count($metadata['routes']), 'metadata_matches_first_provider_order' => $metadata === $surfaces[0][1],
             'dispatch_status' => $dispatch['status'], 'dispatch_body' => $dispatch['body'] ?? null];
     }
     expect($surfaces[1])->toBe($surfaces[0]);

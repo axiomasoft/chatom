@@ -669,7 +669,7 @@ function conformanceSuiteFiles(string $root, string $config): array
             $base = dirname($path).'/'.trim($node->textContent);
             $entries = is_dir($base) ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)) : [new SplFileInfo($base)];
             foreach ($entries as $file) {
-                if ($file->isFile() && str_ends_with($file->getFilename(), 'Test.php')) {
+                if ($file->isFile() && str_ends_with($file->getFilename(), 'Test.php') && conformanceFileDeclaresTests($file->getPathname())) {
                     $files[] = substr($file->getPathname(), strlen($root) + 1);
                 }
             }
@@ -679,12 +679,45 @@ function conformanceSuiteFiles(string $root, string $config): array
     return array_values(array_unique($files));
 }
 
+/** Helper classes can retain a Test.php filename without declaring an executable test. */
+function conformanceFileDeclaresTests(string $path): bool
+{
+    $tokens = array_values(array_filter(token_get_all((string) file_get_contents($path)), static fn (array|string $token): bool => ! is_array($token) || ! in_array($token[0], [T_WHITESPACE, T_COMMENT], true)));
+    foreach ($tokens as $index => $token) {
+        if (! is_array($token)) {
+            continue;
+        }
+        $previous = $tokens[$index - 1] ?? null;
+        $next = $tokens[$index + 1] ?? null;
+
+        if ($token[0] === T_STRING && in_array($token[1], ['it', 'test'], true) && $next === '('
+            && (! is_array($previous) || ! in_array($previous[0], [T_FUNCTION, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON], true))) {
+            return true;
+        }
+
+        if ($token[0] === T_FUNCTION && is_array($next) && $next[0] === T_STRING && str_starts_with($next[1], 'test')) {
+            return true;
+        }
+
+        if ($token[0] === T_ATTRIBUTE && is_array($next) && ($next[1] === 'Test' || str_ends_with($next[1], '\\Test'))) {
+            return true;
+        }
+
+        if ($token[0] === T_DOC_COMMENT && preg_match('~@test(?:\s|\*/)~', $token[1]) === 1) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 /** Normalize execution-only options; suite, filter, group and configuration selectors remain significant. */
 function conformanceNormalizeCheckCommand(string $command): string
 {
     $command = (string) preg_replace('~^(?:/[^ ]+/)?php(?:8\.[45])? ~', 'php ', $command);
     $command = (string) preg_replace('~^php -d memory_limit=(?:-1|[1-9][0-9]*[KMG]?) ~', 'php ', $command);
     $command = (string) preg_replace('~ --(?:colors=never|log-junit(?:=| +)[A-Za-z0-9_./-]+|parallel|processes(?:=| +)[1-9][0-9]*|memory-limit=[1-9][0-9]*[KMG]?)(?= |$)~', '', $command);
+    $command = (string) preg_replace('~ --passthru-php="\'-d\' \'memory_limit=[1-9][0-9]*[KMG]?\'"(?= |$)~', '', $command);
 
     return $command;
 }

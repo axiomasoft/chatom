@@ -67,7 +67,7 @@ function conformanceTestWorkspace(string $status = 'verified', int $debt = 0): s
     file_put_contents($directory.'/phpunit.xml', '<phpunit><testsuites><testsuite name="Unit"><directory>tests/Unit</directory></testsuite><testsuite name="Feature"><directory>tests/Feature</directory></testsuite></testsuites></phpunit>');
     foreach (['tests/Unit', 'tests/Feature', 'packages/core/tests'] as $path) {
         mkdir($directory.'/'.$path, 0700, true);
-        file_put_contents($directory.'/'.$path.'/ExampleTest.php', '<?php // full suite case');
+        file_put_contents($directory.'/'.$path.'/ExampleTest.php', '<?php it("complete suite case", fn () => expect(true)->toBeTrue());');
     }
     file_put_contents($directory.'/packages/core/phpunit.xml', '<phpunit><testsuites><testsuite name="Unit"><directory>tests</directory></testsuite></testsuites></phpunit>');
     mkdir($directory.'/tests/Fixtures/Architecture', 0700, true);

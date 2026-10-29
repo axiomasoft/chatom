@@ -916,10 +916,10 @@
                 "withheld_recipients": [],
                 "tombstone_recipients": 2,
                 "tombstone_fields": [
-                    "topic_id",
                     "message_id",
+                    "revision",
                     "status",
-                    "revision"
+                    "topic_id"
                 ],
                 "vote_unchanged": true,
                 "vote_status": "cancelled",
@@ -1032,9 +1032,9 @@
                     "specversion": "1.0",
                     "space": "forum",
                     "data_fields": [
-                        "topic_id",
                         "accepted_message_id",
-                        "previous_accepted_message_id"
+                        "previous_accepted_message_id",
+                        "topic_id"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1047,10 +1047,10 @@
                     "space": "forum",
                     "data_fields": [
                         "flag_id",
-                        "topic_id",
                         "message_id",
+                        "reopened",
                         "status",
-                        "reopened"
+                        "topic_id"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1063,9 +1063,9 @@
                     "space": "forum",
                     "data_fields": [
                         "flag_id",
-                        "topic_id",
                         "message_id",
-                        "status"
+                        "status",
+                        "topic_id"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1077,10 +1077,10 @@
                     "specversion": "1.0",
                     "space": "forum",
                     "data_fields": [
-                        "topic_id",
                         "message_id",
+                        "revision",
                         "status",
-                        "revision"
+                        "topic_id"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1092,10 +1092,10 @@
                     "specversion": "1.0",
                     "space": "forum",
                     "data_fields": [
-                        "topic_id",
                         "message_id",
+                        "revision",
                         "status",
-                        "revision"
+                        "topic_id"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1107,8 +1107,8 @@
                     "specversion": "1.0",
                     "space": "forum",
                     "data_fields": [
-                        "topic_id",
-                        "last_seen_post_number"
+                        "last_seen_post_number",
+                        "topic_id"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1120,10 +1120,10 @@
                     "specversion": "1.0",
                     "space": "forum",
                     "data_fields": [
+                        "level",
                         "subscription_id",
-                        "target_type",
                         "target_id",
-                        "level"
+                        "target_type"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1136,8 +1136,8 @@
                     "space": "forum",
                     "data_fields": [
                         "subscription_id",
-                        "target_type",
-                        "target_id"
+                        "target_id",
+                        "target_type"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1149,11 +1149,11 @@
                     "specversion": "1.0",
                     "space": "forum",
                     "data_fields": [
-                        "topic_id",
-                        "first_message_id",
-                        "slug",
                         "category_id",
-                        "forum_mode"
+                        "first_message_id",
+                        "forum_mode",
+                        "slug",
+                        "topic_id"
                     ],
                     "replay_fact_count": 1,
                     "outcome": "accepted",
@@ -1165,9 +1165,9 @@
                     "specversion": "1.0",
                     "space": "forum",
                     "data_fields": [
-                        "topic_id",
                         "message_id",
                         "score",
+                        "topic_id",
                         "vote_count"
                     ],
                     "replay_fact_count": 1,
@@ -7875,7 +7875,7 @@
                     "cold_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
                     "cached_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
                     "metadata_route_count": 42,
-                    "metadata_sha256": "261829ca0c9222e808de0283321ee193f0e32e8295928b6eca288ab3f9fd6ece",
+                    "metadata_matches_first_provider_order": true,
                     "dispatch_status": 401,
                     "dispatch_body": "{\"type\":\"urn:chatom:problem:unauthenticated\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"No chatom actor could be resolved for this request.\",\"code\":\"unauthenticated\",\"instance\":\"\\/\"}"
                 },
@@ -7888,7 +7888,7 @@
                     "cold_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
                     "cached_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
                     "metadata_route_count": 42,
-                    "metadata_sha256": "261829ca0c9222e808de0283321ee193f0e32e8295928b6eca288ab3f9fd6ece",
+                    "metadata_matches_first_provider_order": true,
                     "dispatch_status": 401,
                     "dispatch_body": "{\"type\":\"urn:chatom:problem:unauthenticated\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"No chatom actor could be resolved for this request.\",\"code\":\"unauthenticated\",\"instance\":\"\\/\"}"
                 },

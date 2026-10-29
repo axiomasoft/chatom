@@ -193,7 +193,17 @@ $dependencyRuntimeProof = function (string $scenario, string $availability): voi
     mkdir($directory, 0755, true);
     // Curl's negative uses a real interpreter without that extension, rather
     // than a constant redefinition or a mocked transport failure.
-    $php = $scenario === 'curl' ? [PHP_BINARY, '-n', '-d', 'extension=mbstring', '-d', 'extension=ctype', ...($availability === 'available' ? ['-d', 'extension=curl'] : [])] : [PHP_BINARY];
+    $php = [PHP_BINARY, '-d', 'display_errors=stderr'];
+
+    if ($scenario === 'curl' && $availability === 'unavailable') {
+        $bare = new Process([PHP_BINARY, '-n', '-r', 'echo extension_loaded("curl") ? "static" : "dynamic";'], $root);
+        $bare->mustRun();
+
+        if ($bare->getOutput() === 'static') {
+            $this->markTestSkipped('This PHP binary links curl statically; extension-absence proof requires the dynamic CLI counterpart.');
+        }
+        $php = [PHP_BINARY, '-n', '-d', 'display_errors=stderr', '-d', 'extension=mbstring', '-d', 'extension=ctype'];
+    }
 
     try {
         $process = new Process([...$php, $root.'/tests/Fixtures/Architecture/dependency-runtime-probe.php', $scenario, $availability, $directory], $root);
