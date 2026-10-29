@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Core\Tests\TestCase;
 use Chatom\Messages\Internal\Reads\TransactionEventsServiceProvider;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Artisan;
 
@@ -82,4 +83,56 @@ test('core and Forum retain the immutable measured artifact baseline', function 
         expect(packageBudgetObservation($base['profiles'][$profile]['observation'], null)['verdict'])->toBe('INCONCLUSIVE');
     }
     expect($base['profiles']['forum']['deterministic']['route_count'])->toBeGreaterThan($base['profiles']['core-only']['deterministic']['route_count']);
+});
+
+test('Forum paired observations preserve actual source identities and never turn timings into qualified budgets', function (): void {
+    $root = dirname(__DIR__, 2);
+    $directory = $root.'/tests/Fixtures/Budgets/forum-local-pair-20261029';
+    $bundle = json_decode(file_get_contents($directory.'/bundle.json'), true, flags: JSON_THROW_ON_ERROR);
+    $observations = json_decode(file_get_contents($root.'/tests/Fixtures/Budgets/forum-observations.json'), true, flags: JSON_THROW_ON_ERROR);
+    $prior = json_decode(file_get_contents($root.'/'.$observations['prior_receipt']), true, flags: JSON_THROW_ON_ERROR);
+    expect(packageBudgetForumPair($bundle, $directory))->toBe([])
+        ->and($bundle['sources']['base']['source_sha'])->toBe('82af55d5be9928b2a8f4a4775c161b43b4fb90ad')
+        ->and($bundle['sources']['candidate']['source_sha'])->toBe('1f4e1910abb6075226817ae7d31433c2ae7a1200')
+        ->and($observations['paired_bundle_digest'])->toBe($bundle['digest'])
+        ->and($bundle['protocol']['timing_threshold'])->toBeNull();
+    foreach (['latency', 'lag', 'rerank', 'backlog'] as $axis) {
+        expect($observations[$axis]['verdict'])->toBe('OBSERVED')
+            ->and($observations[$axis]['samples']['base'])->toHaveCount(3)
+            ->and($observations[$axis]['samples']['candidate'])->toHaveCount(3)
+            ->and($prior[$axis]['verdict'])->toBe('INCONCLUSIVE')
+            ->and($prior[$axis]['samples'])->toBe([]);
+    }
+});
+
+test('Forum calibrated timing receipt replays real raw A/A and A/B evidence with the approved five percent policy', function (): void {
+    $root = dirname(__DIR__, 2);
+    $record = json_decode(file_get_contents($root.'/tests/Fixtures/Budgets/forum-timing-20261029.json'), true, flags: JSON_THROW_ON_ERROR);
+    $archive = $root.'/'.$record['archive']['path'];
+    expect(hash_file('sha256', $archive))->toBe($record['archive']['sha256'])
+        ->and($record['threshold'])->toBe(0.05)
+        ->and($record['qualified_source'])->toBeFalse();
+    $directory = $root.'/var/quality/forum-timing-replay-'.bin2hex(random_bytes(6));
+    mkdir($directory, 0755, true);
+
+    try {
+        (new PharData($archive))->extractTo($directory);
+        $calibrationPath = $directory.'/'.$record['calibration']['bundle'];
+        foreach (['calibration', 'comparison'] as $kind) {
+            $path = $directory.'/'.$record[$kind]['bundle'];
+            $bundle = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+            $result = packageBudgetForumTiming($bundle, dirname($path), $kind === 'comparison' ? $calibrationPath : null);
+            expect($bundle['digest'])->toBe($record[$kind]['digest'])
+                ->and($result)->toEqual($record[$kind]['result'])
+                ->and($result['exit'])->toBe(0)
+                ->and($bundle['sources']['base']['source_sha'])->toBe($record['base_sha']);
+            foreach ($result['metrics'] as $metric) {
+                expect($metric['status'])->toBe('PASS')
+                    ->and($metric['samples']['base'])->toHaveCount(7)
+                    ->and($metric['samples']['candidate'])->toHaveCount(7);
+            }
+        }
+    } finally {
+        (new Filesystem)->deleteDirectory($directory);
+    }
 });

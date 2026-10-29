@@ -394,6 +394,28 @@ test('P6 qualification proof owners do not depend on the future final assurance 
     expect($exit)->toBe(1)->and($codes)->toBe(['FINAL_REVIEW_REQUIRED']);
 });
 
+test('final phase review is a gate and cannot become an implementation prerequisite', function (string $field): void {
+    $actual = array_column(conformanceTestRealRegistry()['invariants'], null, 'id')['T38'];
+    expect($actual['phase_gate'])->toBe('P6.4')
+        ->and($actual['remaining_owners'])->toBe([])
+        ->and($actual['status'])->toBe('verified');
+    $directory = conformanceTestWorkspace();
+    $registry = conformanceTestRegistryOf($directory);
+    conformanceTestWriteRegistry($directory, $registry);
+    [$exit, $report] = conformanceTestRun($directory, ['--check']);
+    expect($exit)->toBe(0, $report);
+    foreach ($registry['invariants'] as &$row) {
+        if ($row['id'] === 'T38') {
+            $row['status'] = 'planned';
+            $row[$field] = $field === 'proof_owner' ? 'P6.4' : ['P6.4'];
+        }
+    }
+    unset($row);
+    conformanceTestWriteRegistry($directory, $registry);
+    [$exit, , $codes] = conformanceTestRun($directory, ['--check']);
+    expect($exit)->toBe(1)->and($codes)->toContain('PHASE_GATE_AS_OWNER');
+})->with(['implementation_owners', 'proof_owner', 'remaining_owners']);
+
 test('native Pest JUnit descriptions map to discovery IDs including datasets', function (): void {
     $directory = conformanceTestWorkspace();
     $junit = '<testsuite><testcase name="rejects a fixture with data set &quot;(\'invalid\')&quot;" file="tests/Unit/ExampleTest.php::rejects a fixture with data set &quot;(\'invalid\')&quot;" class="Tests\Unit\ExampleTest" classname="Tests.Unit.ExampleTest" assertions="3"/></testsuite>';

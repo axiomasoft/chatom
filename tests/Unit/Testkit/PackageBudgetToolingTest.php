@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Illuminate\Filesystem\Filesystem;
 
 require_once dirname(__DIR__, 3).'/scripts/measure-package-budgets.php';
 
@@ -38,6 +39,7 @@ it('rejects fabricated source archive digests extra bytes and swapped profiles',
     $directory = sys_get_temp_dir().'/chatom-budget-'.bin2hex(random_bytes(6));
     mkdir($directory);
     $path = $directory.'/probe.zip';
+
     try {
         $zip = new ZipArchive;
         $zip->open($path, ZipArchive::CREATE);
@@ -87,6 +89,184 @@ it('keeps boot and memory observational and marks missing noisy or mismatched pa
     expect(packageBudgetObservation($sample, $slow)['verdict'])->toBe('OBSERVED');
 });
 
+it('binds bounded Forum observations to real raw samples and rejects missing stale or unsuccessful proof', function (string $mutation): void {
+    $directory = dirname(__DIR__, 3).'/var/quality/forum-pair-control-'.bin2hex(random_bytes(6));
+    mkdir($directory, 0755, true);
+    $shas = ['base' => str_repeat('a', 40), 'candidate' => str_repeat('b', 40)];
+    $ids = array_map(static fn ($i) => 'event-'.$i, range(1, 12));
+    $sample = ['assertions' => 16, 'reads' => [1 => array_fill(0, 3, ['latency_ms' => 1.2, 'queries' => 8]), 4 => array_fill(0, 3, ['latency_ms' => 1.4, 'queries' => 8])],
+        'rerank' => ['ms' => 2.5, 'before' => 4, 'after' => 0],
+        'delivery' => ['drain_ms' => 5.0, 'creation_to_drain_ms' => 30.0, 'before' => 12, 'after' => 0, 'processed' => 12, 'event_ids' => $ids, 'delivered_ids' => $ids]];
+    $bundle = ['schema' => 'chatom.forum-paired/v1', 'sources' => array_map(static fn ($sha) => ['source_sha' => $sha], $shas), 'receipts' => []];
+
+    try {
+        foreach (['base', 'candidate', 'candidate', 'base', 'base', 'candidate'] as $i => $side) {
+            $raw = ['source_sha' => $shas[$side], 'sample' => $sample];
+
+            if ($mutation === 'query regression' && $side === 'candidate') {
+                $raw['sample']['reads'][4][0]['queries'] = 9;
+            }
+
+            if ($i === 0) {
+                switch ($mutation) {
+                    case 'observed SHA': $raw['source_sha'] = $shas['candidate'];
+
+                        break;
+                    case 'dirty rerank': $raw['sample']['rerank']['after'] = 1;
+
+                        break;
+                    case 'backlog': $raw['sample']['delivery']['after'] = 1;
+
+                        break;
+                    case 'identity': $raw['sample']['delivery']['delivered_ids'][0] = 'another-event';
+
+                        break;
+                    case 'empty assertions': $raw['sample']['assertions'] = 0;
+
+                        break;
+                    case 'missing timing': unset($raw['sample']['delivery']['drain_ms']);
+
+                        break;
+                    case 'missing reads': $raw['sample']['reads'][4] = [];
+
+                        break;
+                }
+            }
+            $path = $i.'.json';
+            $content = json_encode($raw, JSON_THROW_ON_ERROR);
+            file_put_contents($directory.'/'.$path, $content);
+            file_put_contents($directory.'/'.$i.'.stderr', '');
+            $bundle['receipts'][] = ['side' => $side, 'source_sha' => $shas[$side], 'exit' => 0, 'skips' => 0,
+                'output' => ['path' => $path, 'sha256' => hash('sha256', $content)],
+                'stderr' => ['path' => $i.'.stderr', 'sha256' => hash('sha256', '')]];
+        }
+
+        if ($mutation === 'required skip') {
+            $bundle['receipts'][0]['skips'] = 1;
+        } elseif ($mutation === 'runner failure') {
+            $bundle['receipts'][0]['exit'] = 2;
+        } elseif ($mutation === 'missing pair') {
+            array_pop($bundle['receipts']);
+        } elseif ($mutation === 'changed raw') {
+            file_put_contents($directory.'/0.json', '{}');
+        }
+        $bundle['digest'] = hash('sha256', packageBudgetJson($bundle));
+
+        if ($mutation === 'digest') {
+            $bundle['digest'] = str_repeat('0', 64);
+        }
+
+        if ($mutation === 'valid') {
+            expect(packageBudgetForumPair($bundle, $directory))->toBe([]);
+        } else {
+            expect(packageBudgetForumPair($bundle, $directory))->not->toBeEmpty();
+        }
+    } finally {
+        (new Filesystem)->deleteDirectory($directory);
+    }
+})->with(['valid', 'observed SHA', 'dirty rerank', 'backlog', 'identity', 'empty assertions', 'missing timing', 'missing reads', 'required skip', 'runner failure', 'missing pair', 'changed raw', 'digest', 'query regression']);
+
+it('requires calibrated seven-pair Forum timing evidence and rejects regressions without relaxing five percent', function (string $mutation): void {
+    $directory = dirname(__DIR__, 3).'/var/quality/forum-timing-control-'.bin2hex(random_bytes(6));
+    $fixture = static function (string $mode) use ($directory, $mutation): array {
+        $path = $directory.'/'.$mode;
+        mkdir($path, 0755, true);
+        $source = ['source_sha' => str_repeat('a', 40), 'archive_sha256' => str_repeat('c', 64)];
+        $bundle = ['schema' => 'chatom.forum-paired/v2', 'mode' => $mode,
+            'sources' => ['base' => $source, 'candidate' => $source],
+            'environment' => ['php' => PHP_VERSION, 'database' => 'isolated SQLite :memory:'],
+            'harness' => ['probe_sha256' => str_repeat('d', 64)],
+            'protocol' => ['order' => packageBudgetForumOrder(7), 'timing_threshold' => 0.05, 'topics' => 4,
+                'read_limits' => [1, 4], 'reads_per_limit' => 3, 'rerank_chunk' => 2, 'relay_limit' => 12, 'sleep' => 0], 'receipts' => []];
+
+        if ($mode === 'qualification') {
+            $bundle['sources']['candidate']['source_sha'] = str_repeat('b', 40);
+        }
+        $ids = array_map(static fn ($i) => 'event-'.$i, range(1, 12));
+        foreach ($bundle['protocol']['order'] as $i => $side) {
+            $scale = 1.0;
+
+            if ($side === 'candidate' && ($mutation === 'regression' && $mode === 'qualification'
+                || $mutation === 'failed calibration' && $mode === 'calibration')) {
+                $scale = 1.06;
+            }
+
+            if ($mutation === 'reverse calibration' && $side === 'candidate' && $mode === 'calibration') {
+                $scale = 0.94;
+            }
+
+            if ($mutation === 'noise' && $side === 'candidate' && $mode === 'qualification') {
+                $scale = [0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3][intdiv($i, 2)];
+            }
+            $sample = ['assertions' => 19, 'reads' => [1 => array_fill(0, 3, ['latency_ms' => $scale, 'queries' => 8]),
+                4 => array_fill(0, 3, ['latency_ms' => $scale, 'queries' => 8])],
+                'rerank' => ['ms' => 2 * $scale, 'before' => 4, 'after' => 0],
+                'delivery' => ['drain_ms' => 4 * $scale, 'creation_to_drain_ms' => 10 * $scale, 'before' => 12,
+                    'after' => 0, 'processed' => 12, 'event_ids' => $ids, 'delivered_ids' => $ids]];
+            $content = json_encode(['source_sha' => $bundle['sources'][$side]['source_sha'], 'sample' => $sample], JSON_THROW_ON_ERROR);
+            file_put_contents($path.'/'.$i.'.json', $content);
+            file_put_contents($path.'/'.$i.'.stderr', '');
+            $bundle['receipts'][] = ['side' => $side, 'source_sha' => $bundle['sources'][$side]['source_sha'], 'exit' => 0, 'skips' => 0,
+                'output' => ['path' => $i.'.json', 'sha256' => hash('sha256', $content)],
+                'stderr' => ['path' => $i.'.stderr', 'sha256' => hash('sha256', '')]];
+        }
+
+        return $bundle;
+    };
+    $write = static function (array $bundle, string $path): array {
+        $bundle['digest'] = hash('sha256', packageBudgetJson($bundle));
+        file_put_contents($path, json_encode($bundle, JSON_THROW_ON_ERROR));
+
+        return $bundle;
+    };
+
+    try {
+        $calibration = $fixture('calibration');
+        $calibrationPath = $directory.'/calibration/bundle.json';
+        $calibration = $write($calibration, $calibrationPath);
+        $bundle = $fixture('qualification');
+        $bundle['calibration'] = ['sha256' => hash_file('sha256', $calibrationPath), 'digest' => $calibration['digest']];
+        switch ($mutation) {
+            case 'threshold': $bundle['protocol']['timing_threshold'] = 0.20;
+
+                break;
+            case 'short series': array_pop($bundle['receipts']);
+
+                break;
+            case 'environment': $bundle['environment']['database'] = 'another host';
+
+                break;
+            case 'harness': $bundle['harness']['probe_sha256'] = str_repeat('e', 64);
+
+                break;
+            case 'base source': $bundle['sources']['base']['archive_sha256'] = str_repeat('f', 64);
+
+                break;
+            case 'calibration hash': $bundle['calibration']['sha256'] = str_repeat('0', 64);
+
+                break;
+            case 'required skip': $bundle['receipts'][0]['skips'] = 1;
+
+                break;
+        }
+        $bundle = $write($bundle, $directory.'/qualification/bundle.json');
+        $result = packageBudgetForumTiming($bundle, $directory.'/qualification', $mutation === 'missing calibration' ? null : $calibrationPath);
+
+        if ($mutation === 'valid') {
+            expect($result['exit'])->toBe(0)->and(array_column($result['metrics'], 'status'))->toBe(array_fill(0, 4, 'PASS'));
+        } elseif ($mutation === 'regression') {
+            expect($result['exit'])->toBe(1)->and(array_column($result['metrics'], 'status'))->toBe(array_fill(0, 4, 'FAIL'));
+        } elseif ($mutation === 'noise') {
+            expect($result['exit'])->toBe(78)->and($result['status'])->toBe('INCONCLUSIVE');
+        } else {
+            expect($result['exit'])->toBe(1)->and($result['status'])->toBe('NOT_PROVEN')->and($result['errors'])->not->toBeEmpty();
+        }
+    } finally {
+        (new Filesystem)->deleteDirectory($directory);
+    }
+})->with(['valid', 'regression', 'noise', 'threshold', 'short series', 'environment', 'harness', 'base source',
+    'calibration hash', 'required skip', 'missing calibration', 'failed calibration', 'reverse calibration']);
+
 it('rejects substituted npm identities incomplete exports and changed build bytes', function (string $mutation): void {
     $directory = dirname(__DIR__, 3).'/var/budget-npm-'.bin2hex(random_bytes(6));
     mkdir($directory.'/dist/core', 0755, true);
@@ -96,6 +276,7 @@ it('rejects substituted npm identities incomplete exports and changed build byte
     $archive = new PharData($directory.'/candidate.tar');
     $archive['package/package.json'] = json_encode($manifest);
     $archive['package/dist/core/index.js'] = 'export const candidate = true;';
+
     if ($mutation === 'identity') {
         $manifest['name'] = 'unrelated';
         $archive['package/package.json'] = json_encode($manifest);
@@ -110,6 +291,7 @@ it('rejects substituted npm identities incomplete exports and changed build byte
         $archive['package/unrelated.js'] = 'extra';
     }
     $archive->compress(Phar::GZ);
+
     try {
         if ($mutation === 'valid') {
             expect(packageBudgetNpmArtifact($directory.'/candidate.tar.gz', $directory)['files'])->toBe(2);
@@ -118,7 +300,7 @@ it('rejects substituted npm identities incomplete exports and changed build byte
         }
     } finally {
         unset($archive);
-        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($directory);
+        (new Filesystem)->deleteDirectory($directory);
     }
 })->with(['valid', 'identity', 'version', 'missing export', 'stale build', 'extra file']);
 
@@ -137,6 +319,7 @@ it('removes a previously extracted provider when the next archive omits it', fun
     $zip->open($directory.'/second.zip', ZipArchive::CREATE);
     $zip->addFromString('composer.json', '{}');
     $zip->close();
+
     try {
         $zip->open($directory.'/second.zip');
         packageBudgetExtract($zip, $directory.'/installed/core');
@@ -148,6 +331,6 @@ it('removes a previously extracted provider when the next archive omits it', fun
         expect(is_file($directory.'/clean/core/src/ChatomServiceProvider.php'))->toBeFalse()
             ->and(file_get_contents($directory.'/installed/core/composer.json'))->toBe(file_get_contents($directory.'/clean/core/composer.json'));
     } finally {
-        (new Illuminate\Filesystem\Filesystem)->deleteDirectory($directory);
+        (new Filesystem)->deleteDirectory($directory);
     }
 });

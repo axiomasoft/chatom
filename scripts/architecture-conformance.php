@@ -726,6 +726,12 @@ function conformanceCheckRow(array $row, array $owners, string $adr, string $roo
         conformanceAdd($findings, 'OWNER_UNKNOWN', $id, 'implementation owners and exact proof owner are required.');
     }
 
+    if (in_array('P6.4', (array) ($row['implementation_owners'] ?? []), true)
+        || ($row['proof_owner'] ?? null) === 'P6.4'
+        || in_array('P6.4', (array) ($row['remaining_owners'] ?? []), true)) {
+        conformanceAdd($findings, 'PHASE_GATE_AS_OWNER', $id, 'P6.4 is a separate final assurance gate, never an implementation or qualification prerequisite.');
+    }
+
     if ($verified && ($row['remaining_owners'] ?? []) !== []) {
         conformanceAdd($findings, 'FALSE_COMPLETE', $id, 'verified while an implementation/proof owner is still pending.');
     }

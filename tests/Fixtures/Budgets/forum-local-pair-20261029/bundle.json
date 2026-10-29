@@ -1,0 +1,197 @@
+{
+    "schema": "chatom.forum-paired/v1",
+    "sources": {
+        "base": {
+            "source_sha": "82af55d5be9928b2a8f4a4775c161b43b4fb90ad",
+            "archive_sha256": "29a28637e07976fcf0c8ac98ea1befe54574b761f49ac71fed0b7145a217df2a",
+            "trees": {
+                "core": "19e846fe9d54e35ec9ade3d7758eb180ed08e86d",
+                "forum": "060f880eacbd73b466e4d4e30cb9d94259bf5c9e",
+                "testkit": "aa74ab9ba4757733bfbb8a9894935cfd7d6ad1fc"
+            }
+        },
+        "candidate": {
+            "source_sha": "1f4e1910abb6075226817ae7d31433c2ae7a1200",
+            "archive_sha256": "5b7a00177f3c659cbffefa56f3ed272be2bc6346b04429441e8397db1a7d7101",
+            "trees": {
+                "core": "f88e601ef415f5fc119a7378d2c5c67b2361e189",
+                "forum": "060f880eacbd73b466e4d4e30cb9d94259bf5c9e",
+                "testkit": "aa74ab9ba4757733bfbb8a9894935cfd7d6ad1fc"
+            }
+        }
+    },
+    "harness": {
+        "collector_sha256": "8f437c272413209bfe779932d2d080df860179e6e958772c77f1c008709dcc8d",
+        "probe_sha256": "71a8f48953cad3ab7a79a8bbc5748a2cc0976ef91721cda58cfdb6794f042d38"
+    },
+    "environment": {
+        "php": "8.4.27",
+        "host": "72fdf96136bfdf59ebd909b1642a0b53f98908183eabd37dff0408cfef977217",
+        "dependencies": "ef72248716fe0dda907b8b816d7277e2d1bf9c59faf8c56ba8bc46021b2ce2f9",
+        "database": "isolated SQLite :memory:",
+        "cache": "fresh Testbench per sample; one read warm-up",
+        "profile": "core+forum; testkit harness only"
+    },
+    "protocol": {
+        "order": [
+            "base",
+            "candidate",
+            "candidate",
+            "base",
+            "base",
+            "candidate"
+        ],
+        "topics": 4,
+        "read_limits": [
+            1,
+            4
+        ],
+        "reads_per_limit": 3,
+        "rerank_chunk": 2,
+        "relay_limit": 12,
+        "sleep": 0,
+        "timing_threshold": null
+    },
+    "receipts": [
+        {
+            "side": "base",
+            "source_sha": "82af55d5be9928b2a8f4a4775c161b43b4fb90ad",
+            "command": [
+                "/usr/bin/php8.4",
+                "-d",
+                "opcache.enable_cli=0",
+                "/home/vostrikov/projects/packages/chatom/scripts/with-clean-testbench.php",
+                "/home/vostrikov/projects/packages/chatom/bench/bin/forum-sample.php",
+                "eyJzbmFwc2hvdCI6IlwvaG9tZVwvdm9zdHJpa292XC9wcm9qZWN0c1wvcGFja2FnZXNcL2NoYXRvbVwvdmFyXC9xdWFsaXR5XC9wNi0yLXNjb3BlZFwvZm9ydW0tcGFpci1pc29sYXRpb24tZmluYWxcL2Jhc2UiLCJzb3VyY2Vfc2hhIjoiODJhZjU1ZDViZTk5MjhiMmE4ZjRhNDc3NWMxNjFiNDNiNGZiOTBhZCJ9"
+            ],
+            "exit": 0,
+            "skips": 0,
+            "elapsed_seconds": 1.529397027,
+            "output": {
+                "path": "01-base.json",
+                "sha256": "fa467752da86d5e703892936e77be6ce11959a9e4a2fd02645a12fd23ef61a2c"
+            },
+            "stderr": {
+                "path": "01-base.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+        },
+        {
+            "side": "candidate",
+            "source_sha": "1f4e1910abb6075226817ae7d31433c2ae7a1200",
+            "command": [
+                "/usr/bin/php8.4",
+                "-d",
+                "opcache.enable_cli=0",
+                "/home/vostrikov/projects/packages/chatom/scripts/with-clean-testbench.php",
+                "/home/vostrikov/projects/packages/chatom/bench/bin/forum-sample.php",
+                "eyJzbmFwc2hvdCI6IlwvaG9tZVwvdm9zdHJpa292XC9wcm9qZWN0c1wvcGFja2FnZXNcL2NoYXRvbVwvdmFyXC9xdWFsaXR5XC9wNi0yLXNjb3BlZFwvZm9ydW0tcGFpci1pc29sYXRpb24tZmluYWxcL2NhbmRpZGF0ZSIsInNvdXJjZV9zaGEiOiIxZjRlMTkxMGFiYjYwNzUyMjY4MTdhZTdkMzE0MzNjMmFlN2ExMjAwIn0="
+            ],
+            "exit": 0,
+            "skips": 0,
+            "elapsed_seconds": 1.455796576,
+            "output": {
+                "path": "02-candidate.json",
+                "sha256": "a0a7332d5e3752f56ee4fe13ad3ff4ead02e29ab1992fbedc08e7110cfa0392c"
+            },
+            "stderr": {
+                "path": "02-candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+        },
+        {
+            "side": "candidate",
+            "source_sha": "1f4e1910abb6075226817ae7d31433c2ae7a1200",
+            "command": [
+                "/usr/bin/php8.4",
+                "-d",
+                "opcache.enable_cli=0",
+                "/home/vostrikov/projects/packages/chatom/scripts/with-clean-testbench.php",
+                "/home/vostrikov/projects/packages/chatom/bench/bin/forum-sample.php",
+                "eyJzbmFwc2hvdCI6IlwvaG9tZVwvdm9zdHJpa292XC9wcm9qZWN0c1wvcGFja2FnZXNcL2NoYXRvbVwvdmFyXC9xdWFsaXR5XC9wNi0yLXNjb3BlZFwvZm9ydW0tcGFpci1pc29sYXRpb24tZmluYWxcL2NhbmRpZGF0ZSIsInNvdXJjZV9zaGEiOiIxZjRlMTkxMGFiYjYwNzUyMjY4MTdhZTdkMzE0MzNjMmFlN2ExMjAwIn0="
+            ],
+            "exit": 0,
+            "skips": 0,
+            "elapsed_seconds": 1.398120188,
+            "output": {
+                "path": "03-candidate.json",
+                "sha256": "7d8029d5d8639243fb940d68f7c731040b5565be251b98f7855ef856469999dd"
+            },
+            "stderr": {
+                "path": "03-candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+        },
+        {
+            "side": "base",
+            "source_sha": "82af55d5be9928b2a8f4a4775c161b43b4fb90ad",
+            "command": [
+                "/usr/bin/php8.4",
+                "-d",
+                "opcache.enable_cli=0",
+                "/home/vostrikov/projects/packages/chatom/scripts/with-clean-testbench.php",
+                "/home/vostrikov/projects/packages/chatom/bench/bin/forum-sample.php",
+                "eyJzbmFwc2hvdCI6IlwvaG9tZVwvdm9zdHJpa292XC9wcm9qZWN0c1wvcGFja2FnZXNcL2NoYXRvbVwvdmFyXC9xdWFsaXR5XC9wNi0yLXNjb3BlZFwvZm9ydW0tcGFpci1pc29sYXRpb24tZmluYWxcL2Jhc2UiLCJzb3VyY2Vfc2hhIjoiODJhZjU1ZDViZTk5MjhiMmE4ZjRhNDc3NWMxNjFiNDNiNGZiOTBhZCJ9"
+            ],
+            "exit": 0,
+            "skips": 0,
+            "elapsed_seconds": 1.445791999,
+            "output": {
+                "path": "04-base.json",
+                "sha256": "20f7efd59d94e09d2205e54aa94e7606be4e55a5273e048c5167ea2b8e63ae76"
+            },
+            "stderr": {
+                "path": "04-base.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+        },
+        {
+            "side": "base",
+            "source_sha": "82af55d5be9928b2a8f4a4775c161b43b4fb90ad",
+            "command": [
+                "/usr/bin/php8.4",
+                "-d",
+                "opcache.enable_cli=0",
+                "/home/vostrikov/projects/packages/chatom/scripts/with-clean-testbench.php",
+                "/home/vostrikov/projects/packages/chatom/bench/bin/forum-sample.php",
+                "eyJzbmFwc2hvdCI6IlwvaG9tZVwvdm9zdHJpa292XC9wcm9qZWN0c1wvcGFja2FnZXNcL2NoYXRvbVwvdmFyXC9xdWFsaXR5XC9wNi0yLXNjb3BlZFwvZm9ydW0tcGFpci1pc29sYXRpb24tZmluYWxcL2Jhc2UiLCJzb3VyY2Vfc2hhIjoiODJhZjU1ZDViZTk5MjhiMmE4ZjRhNDc3NWMxNjFiNDNiNGZiOTBhZCJ9"
+            ],
+            "exit": 0,
+            "skips": 0,
+            "elapsed_seconds": 1.406119594,
+            "output": {
+                "path": "05-base.json",
+                "sha256": "d18a4b2c345ca2b8b80844434a67e423889a3b4667ae033171f55f6291acab72"
+            },
+            "stderr": {
+                "path": "05-base.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+        },
+        {
+            "side": "candidate",
+            "source_sha": "1f4e1910abb6075226817ae7d31433c2ae7a1200",
+            "command": [
+                "/usr/bin/php8.4",
+                "-d",
+                "opcache.enable_cli=0",
+                "/home/vostrikov/projects/packages/chatom/scripts/with-clean-testbench.php",
+                "/home/vostrikov/projects/packages/chatom/bench/bin/forum-sample.php",
+                "eyJzbmFwc2hvdCI6IlwvaG9tZVwvdm9zdHJpa292XC9wcm9qZWN0c1wvcGFja2FnZXNcL2NoYXRvbVwvdmFyXC9xdWFsaXR5XC9wNi0yLXNjb3BlZFwvZm9ydW0tcGFpci1pc29sYXRpb24tZmluYWxcL2NhbmRpZGF0ZSIsInNvdXJjZV9zaGEiOiIxZjRlMTkxMGFiYjYwNzUyMjY4MTdhZTdkMzE0MzNjMmFlN2ExMjAwIn0="
+            ],
+            "exit": 0,
+            "skips": 0,
+            "elapsed_seconds": 1.40873538,
+            "output": {
+                "path": "06-candidate.json",
+                "sha256": "c2b08f3ea661969a02519e1811e99b847a01b0cb66c3a0fcd577b39ef6747ad5"
+            },
+            "stderr": {
+                "path": "06-candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+        }
+    ],
+    "elapsed_seconds": 8.790256458,
+    "digest": "006bb7e762d85f2d5ace03a6c9979993a7c1d79635c958fd29213e241a1cc330"
+}

@@ -1,0 +1,280 @@
+{
+    "schema": "chatom.forum-timing-record/v1",
+    "approval": "Owner Q1 option a, 2026-10-29: existing qualification 0.05 after separate bounded Forum A/A calibration",
+    "policy": "qualification",
+    "threshold": 0.05,
+    "qualified_source": false,
+    "note": "Historical measured candidate only. Required qualification must run on the frozen accepted SHA; no metadata rebind. Lag includes producer/read/rerank phases, not production worker scheduling.",
+    "base_sha": "82af55d5be9928b2a8f4a4775c161b43b4fb90ad",
+    "observed_candidate_sha": "1f4e1910abb6075226817ae7d31433c2ae7a1200",
+    "archive": {
+        "path": "tests/Fixtures/Budgets/forum-timing-20261029.tar.gz",
+        "sha256": "f7dd926b91fd6af3e3c0af360fbede9cd370f4d1df1a310e0e4b6a4dc414accd"
+    },
+    "calibration": {
+        "bundle": "calibration/bundle.json",
+        "digest": "b00ae59e030128df70efd53acb5659232a160a2164681c10c5d73972d4840611",
+        "result": {
+            "exit": 0,
+            "status": "PASS",
+            "errors": [],
+            "metrics": {
+                "latency": {
+                    "status": "PASS",
+                    "exit": 0,
+                    "ratio": 1.0187882803158357,
+                    "delta_ms": 0.11241700000000066,
+                    "spread": 0.017052381632059577,
+                    "reverse": {
+                        "status": "PASS",
+                        "exit": 0,
+                        "ratio": 0.9815582092188858,
+                        "delta_ms": -0.11241700000000066,
+                        "spread": 0.016591613507237923
+                    },
+                    "samples": {
+                        "base": [
+                            8.645762,
+                            8.768971,
+                            8.781338,
+                            8.695784,
+                            8.77381,
+                            8.692646,
+                            8.658019
+                        ],
+                        "candidate": [
+                            8.808201,
+                            8.772654,
+                            8.722275,
+                            8.710879,
+                            8.986913,
+                            8.926067,
+                            8.972351
+                        ]
+                    }
+                },
+                "lag": {
+                    "status": "PASS",
+                    "exit": 0,
+                    "ratio": 1.0039797377975743,
+                    "delta_ms": 4.05541999999997,
+                    "spread": 0.01501850558603346,
+                    "reverse": {
+                        "status": "PASS",
+                        "exit": 0,
+                        "ratio": 0.9960360377328882,
+                        "delta_ms": -4.05541999999997,
+                        "spread": 0.014680077118592871
+                    },
+                    "samples": {
+                        "base": [
+                            463.728912,
+                            428.519701,
+                            428.319383,
+                            426.278182,
+                            431.52646,
+                            420.306333,
+                            426.090183
+                        ],
+                        "candidate": [
+                            432.374803,
+                            439.918453,
+                            429.490621,
+                            427.614109,
+                            450.098297,
+                            421.979042,
+                            434.185148
+                        ]
+                    }
+                },
+                "rerank": {
+                    "status": "PASS",
+                    "exit": 0,
+                    "ratio": 1.0070427772085875,
+                    "delta_ms": 0.07137800000000105,
+                    "spread": 0.017799982864447284,
+                    "reverse": {
+                        "status": "PASS",
+                        "exit": 0,
+                        "ratio": 0.9930064766184915,
+                        "delta_ms": -0.07137800000000105,
+                        "spread": 0.017247034332207756
+                    },
+                    "samples": {
+                        "base": [
+                            14.563573,
+                            14.246617,
+                            14.556807,
+                            14.352936,
+                            14.296567,
+                            13.911764,
+                            14.019658
+                        ],
+                        "candidate": [
+                            14.666141,
+                            14.224823,
+                            14.496997,
+                            14.142285,
+                            14.810968,
+                            14.351478,
+                            14.367945
+                        ]
+                    }
+                },
+                "backlog": {
+                    "status": "PASS",
+                    "exit": 0,
+                    "ratio": 1.0242522984896076,
+                    "delta_ms": 0.7692529999999991,
+                    "spread": 0.011517401648681869,
+                    "reverse": {
+                        "status": "PASS",
+                        "exit": 0,
+                        "ratio": 0.976321948678689,
+                        "delta_ms": -0.7692529999999991,
+                        "spread": 0.010856363166305116
+                    },
+                    "samples": {
+                        "base": [
+                            37.421599,
+                            37.466548,
+                            37.372695,
+                            37.598401,
+                            37.552248,
+                            36.91535,
+                            37.776873
+                        ],
+                        "candidate": [
+                            37.429542,
+                            38.639663,
+                            37.367045,
+                            37.617276,
+                            38.478197,
+                            38.235801,
+                            38.693049
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "comparison": {
+        "bundle": "comparison/bundle.json",
+        "digest": "9ea7c09e12e72a4e127510f455931a6caac98191a0a6c9722796b9af2f5581c1",
+        "result": {
+            "exit": 0,
+            "status": "PASS",
+            "errors": [],
+            "metrics": {
+                "latency": {
+                    "status": "PASS",
+                    "exit": 0,
+                    "ratio": 0.9984303625980747,
+                    "delta_ms": -0.03978400000000093,
+                    "spread": 0.015367632502021888,
+                    "samples": {
+                        "base": [
+                            8.648547,
+                            8.638733,
+                            8.745832,
+                            8.88832,
+                            8.491596,
+                            8.618551,
+                            8.719581
+                        ],
+                        "candidate": [
+                            8.856219,
+                            8.455793,
+                            8.796902,
+                            8.552251,
+                            8.608763,
+                            8.605023,
+                            8.609608
+                        ]
+                    }
+                },
+                "lag": {
+                    "status": "PASS",
+                    "exit": 0,
+                    "ratio": 1.0001714068755931,
+                    "delta_ms": -0.35600200000004634,
+                    "spread": 0.004663643107920223,
+                    "samples": {
+                        "base": [
+                            430.059752,
+                            422.339725,
+                            424.323702,
+                            430.608646,
+                            429.618611,
+                            423.730675,
+                            428.483824
+                        ],
+                        "candidate": [
+                            428.127822,
+                            417.872341,
+                            424.396434,
+                            421.597643,
+                            429.769465,
+                            428.166217,
+                            429.216468
+                        ]
+                    }
+                },
+                "rerank": {
+                    "status": "PASS",
+                    "exit": 0,
+                    "ratio": 1.004397978416098,
+                    "delta_ms": 0.06255900000000025,
+                    "spread": 0.010441309727695636,
+                    "samples": {
+                        "base": [
+                            14.207757,
+                            14.006062,
+                            14.284303,
+                            14.473427,
+                            13.936728,
+                            14.22449,
+                            14.388228
+                        ],
+                        "candidate": [
+                            14.41859,
+                            13.876037,
+                            14.319185,
+                            13.92709,
+                            14.13577,
+                            14.287049,
+                            14.847347
+                        ]
+                    }
+                },
+                "backlog": {
+                    "status": "PASS",
+                    "exit": 0,
+                    "ratio": 0.9963514130601455,
+                    "delta_ms": -0.2184349999999995,
+                    "spread": 0.0029853054696047376,
+                    "samples": {
+                        "base": [
+                            37.469921,
+                            36.956422,
+                            38.024529,
+                            38.093294,
+                            37.069823,
+                            37.387899,
+                            37.845353
+                        ],
+                        "candidate": [
+                            37.407594,
+                            36.825105,
+                            37.442349,
+                            36.95054,
+                            37.140429,
+                            37.251486,
+                            37.594291
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

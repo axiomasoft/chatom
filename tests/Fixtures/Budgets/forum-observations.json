@@ -1,28 +1,115 @@
 {
     "schema": "chatom.forum-observations/v1",
-    "source_sha": "82af55d5be9928b2a8f4a4775c161b43b4fb90ad",
+    "source_sha": "1f4e1910abb6075226817ae7d31433c2ae7a1200",
     "core_and_forum_boot": "package-artifacts.json and fresh candidate receipt; OBSERVED or INCONCLUSIVE only",
     "binding_query_proof": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows",
     "binding_read_batch_proof": "packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_approved_channel_batch_reads_once_in_caller_order_and_rejects_unbounded_input",
     "binding_rerank_recovery_proof": "tests/Integration/Forum/ForumRerankDurabilityTest.php",
     "latency": {
-        "verdict": "INCONCLUSIVE",
-        "samples": [],
-        "reason": "No matched base/candidate Forum request samples; boot is recorded separately."
+        "verdict": "OBSERVED",
+        "metric": "milliseconds; per-process median of three warmed page-size-4 public Forum feed reads",
+        "samples": {
+            "base": [
+                8.725242,
+                9.300054,
+                8.780155
+            ],
+            "candidate": [
+                8.845783,
+                8.682905,
+                9.046184
+            ]
+        },
+        "medians": {
+            "base": 8.780155,
+            "candidate": 8.845783
+        },
+        "evidence": "tests/Fixtures/Budgets/forum-local-pair-20261029/bundle.json"
     },
     "lag": {
-        "verdict": "INCONCLUSIVE",
-        "samples": [],
-        "reason": "No matched current host/source durable lag samples."
+        "verdict": "OBSERVED",
+        "metric": "monotonic milliseconds from start of four topic creations through reads, rerank and delivery completion; includes producer/read phases, not worker scheduling latency",
+        "samples": {
+            "base": [
+                447.570038,
+                459.217408,
+                442.53296
+            ],
+            "candidate": [
+                456.673332,
+                438.188972,
+                440.572563
+            ]
+        },
+        "medians": {
+            "base": 447.570038,
+            "candidate": 440.572563
+        },
+        "evidence": "tests/Fixtures/Budgets/forum-local-pair-20261029/bundle.json"
     },
     "rerank": {
-        "verdict": "INCONCLUSIVE",
-        "samples": [],
-        "reason": "Durable recovery proof remains binding; no matched rerank timing samples."
+        "verdict": "OBSERVED",
+        "metric": "milliseconds to rerank four actually dirty topics with chunk=2; every process asserts 4 to 0",
+        "samples": {
+            "base": [
+                14.409816,
+                15.123981,
+                14.532227
+            ],
+            "candidate": [
+                18.895726,
+                14.504059,
+                14.663697
+            ]
+        },
+        "medians": {
+            "base": 14.532227,
+            "candidate": 14.663697
+        },
+        "evidence": "tests/Fixtures/Budgets/forum-local-pair-20261029/bundle.json"
     },
     "backlog": {
-        "verdict": "INCONCLUSIVE",
-        "samples": [],
-        "reason": "No matched queue backlog observations; no fabricated throughput or latency ceiling."
+        "verdict": "OBSERVED",
+        "metric": "milliseconds to drain twelve configured broadcast deliveries after both wakeups are lost; every process asserts 12 to 0, identities and replay no-op",
+        "samples": {
+            "base": [
+                38.911441,
+                40.31242,
+                37.562902
+            ],
+            "candidate": [
+                38.259953,
+                39.319098,
+                39.499385
+            ]
+        },
+        "medians": {
+            "base": 38.911441,
+            "candidate": 39.319098
+        },
+        "evidence": "tests/Fixtures/Budgets/forum-local-pair-20261029/bundle.json"
+    },
+    "base_source_sha": "82af55d5be9928b2a8f4a4775c161b43b4fb90ad",
+    "prior_receipt": "tests/Fixtures/Budgets/forum-observations-prior-82af55d5.json",
+    "paired_bundle": "tests/Fixtures/Budgets/forum-local-pair-20261029/bundle.json",
+    "paired_bundle_digest": "006bb7e762d85f2d5ace03a6c9979993a7c1d79635c958fd29213e241a1cc330",
+    "timing_policy": "Local bounded observations only. Existing policy supplies no calibrated performance threshold; these samples do not qualify latency/lag/rerank/backlog timing budgets. Required accepted-SHA runs remain separate; never rebind this historical source SHA.",
+    "query_counts": {
+        "base": {
+            "1": [
+                8
+            ],
+            "4": [
+                8
+            ]
+        },
+        "candidate": {
+            "1": [
+                8
+            ],
+            "4": [
+                8
+            ]
+        }
     }
 }

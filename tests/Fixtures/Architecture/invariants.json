@@ -130,7 +130,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "43dfdcf98085b1b220d026ddaf8452516fd8d3b430fb7bd07154d6bf5bfdd690",
+    "digest": "3181fcc4a2da0bb983ad88a0b2c5f5dacb185777e87ccfc51eff27209f83e306",
     "invariants": [
         {
             "implementation_owners": ["P1.1"],
@@ -956,25 +956,32 @@
             "contract": "Each manifest requires only its real dependencies; optional ones live in the package that needs them.",
             "owner": "package-boundaries",
             "disposition": "preserve_adapted",
-            "status": "planned",
+      "status": "verified",
             "security": false,
             "sources": [
                 "packages/core/composer.json",
-                "tests/Arch/Support/FeatureDependencyOwnership.php"
+                "tests/Arch/Support/FeatureDependencyOwnership.php",
+        "tests/Fixtures/Architecture/dependency-process-probe.php",
+        "tests/Fixtures/Architecture/dependency-necessity.json",
+        "tests/Fixtures/Architecture/dependency-runtime-probe.php"
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/PackageBoundaryTest.php::proves each feature manifest requires only dependencies its own sources use"
+                    "tests/Arch/PackageBoundaryTest.php::proves each feature manifest requires only dependencies its own sources use",
+          "tests/Arch/PackageBoundaryTest.php::every production manifest requirement has an owned executable or runtime contract necessity witness",
+          "tests/Arch/PackageBoundaryTest.php::proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation",
+          "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations need their declared dependency at runtime"
                 ],
                 "negative": [
+                    "tests/Arch/PackageBoundaryTest.php::proves the voice Process dependency through dynamic resolution despite its transitive Laravel installation",
+          "tests/Arch/PackageBoundaryTest.php::dependency necessity inventory rejects incomplete stale unowned and token-only witnesses",
+          "tests/Arch/PackageBoundaryTest.php::production dynamic and transitive integrations need their declared dependency at runtime",
                     "tests/Arch/OwnershipNegativeControlsTest.php::rejects an unused forum predis dependency through the shared detector",
                     "tests/Arch/OwnershipNegativeControlsTest.php::rejects a core manifest that requires a module-only dependency"
                 ]
             },
-            "status_reason": "P5.4 binds one detector to real feature manifests and source-usage evidence. Current manifests and a referenced owning-package dependency pass; an unused Forum predis/predis requirement fails. The row stays planned because token scans do not prove every dynamic or transitive dependency.",
-            "remaining_owners": [
-                "P5.4"
-            ]
+      "status_reason": "P6.2 inventories all 76 require entries of the six production packages, including core: exact constraints, owned production AST call sites or typed runtime integration contracts, and actual installed symbol/extension ownership. Testkit has an explicit runner-only exclusion. Import/comment tokens, missing/stale dependency or package entries, changed constraints, foreign paths, unavailable symbols and wrong providers fail. Actual positive/negative subprocess controls cover voice Process, lazy attachment filesystem resolution, core/webhook Queueable, webhook queue interaction, command attribute discovery and webhook curl DNS pinning (real no-curl interpreter). No unused production requirement was found or removed. These focused proofs complete T28 implementation; final required receipts must still run on the frozen qualified SHA.",
+      "remaining_owners": []
         },
         {
             "implementation_owners": ["P1.3", "P2.3"],
@@ -1253,7 +1260,7 @@
             "contract": "Every gate A1-A25 has a detector, a positive and a negative control, and an evidence owner in this registry.",
             "owner": "governance",
             "disposition": "complete_and_prove",
-            "status": "planned",
+            "status": "verified",
             "security": false,
             "sources": [
                 "scripts/architecture-conformance.php",
@@ -1261,17 +1268,16 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ArchitectureConformanceTest.php::the real registry is cross-checked: every row has an owner, both proofs, a disposition and an ADR answer"
+                    "tests/Arch/ArchitectureConformanceTest.php::the real registry is cross-checked: every row has an owner, both proofs, a disposition and an ADR answer",
+                    "tests/Arch/ConformanceCorrectionEvidenceTest.php::final phase review is a gate and cannot become an implementation prerequisite"
                 ],
                 "negative": [
-                    "tests/Arch/ArchitectureConformanceTest.php::rejects stale and missing proof, sources, owners and dispositions"
+                    "tests/Arch/ArchitectureConformanceTest.php::rejects stale and missing proof, sources, owners and dispositions",
+                    "tests/Arch/ConformanceCorrectionEvidenceTest.php::final phase review is a gate and cannot become an implementation prerequisite"
                 ]
             },
-            "status_reason": "Catalogue controls are executable; complete gate closure still requires the remaining A25 owner P6.3 and independent final P6.4 evidence.",
-            "remaining_owners": [
-                "P6.3",
-                "P6.4"
-            ],
+            "status_reason": "All A1-A25 detector controls are implemented, including the P6.3 frozen-baseline A25 regression. P6.4 is solely the separate phase gate; qualification still requires actual detector receipts on the qualified SHA.",
+            "remaining_owners": [],
             "verification_notes": "P6.1.F-registry checks all 138 dispositions and synthetic missing/stale controls. This is structural proof, not a substitute for remaining gate implementation/receipts."
         },
         {
@@ -1558,11 +1564,14 @@
             "proof": {
                 "positive": [
                     "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
-                    "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::bounds required send work by destinations for N=1 100 10000 with paired observations"
+                    "tests/Arch/CoreBudgetTest.php::Forum paired observations preserve actual source identities and never turn timings into qualified budgets",
+                    "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::bounds required send work by destinations for N=1 100 10000 with paired observations",
+                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::binds bounded Forum observations to real raw samples and rejects missing stale or unsuccessful proof"
                 ],
                 "negative": [
                     "tests/Arch/PublicBudgetTest.php::detects a budget regression against the frozen base without resetting it",
                     "tests/Unit/Testkit/PackageBudgetToolingTest.php::keeps boot and memory observational and marks missing noisy or mismatched pairs inconclusive",
+                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::binds bounded Forum observations to real raw samples and rejects missing stale or unsuccessful proof",
                     "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::detects disabled SQL member fanout synchronous work and oversized pages"
                 ]
             }
@@ -1584,22 +1593,30 @@
                 "scripts/measure-package-budgets.php",
                 "tests/Fixtures/Budgets/package-artifacts.json",
                 "tests/Fixtures/Architecture/effect-budgets.json",
-                "tests/Fixtures/Budgets/forum-observations.json"
+                "tests/Fixtures/Budgets/forum-observations.json",
+                "bench/bin/forum-paired.php",
+                "bench/bin/forum-sample.php",
+                "tests/Fixtures/Budgets/forum-timing-20261029.json",
+                "bench/README.md"
             ],
             "proof": {
                 "positive": [
                     "tests/Arch/CoreBudgetTest.php::core and Forum retain the immutable measured artifact baseline",
+                    "tests/Arch/CoreBudgetTest.php::Forum calibrated timing receipt replays real raw A/A and A/B evidence with the approved five percent policy",
+                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::requires calibrated seven-pair Forum timing evidence and rejects regressions without relaxing five percent",
                     "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::bounds required send work by destinations for N=1 100 10000 with paired observations"
                 ],
                 "negative": [
                     "tests/Arch/PublicBudgetTest.php::detects a budget regression against the frozen base without resetting it",
+                    "tests/Unit/Testkit/PackageBudgetToolingTest.php::requires calibrated seven-pair Forum timing evidence and rejects regressions without relaxing five percent",
                     "tests/Unit/Testkit/PackageBudgetToolingTest.php::keeps boot and memory observational and marks missing noisy or mismatched pairs inconclusive",
                     "tests/Integration/Outbox/RequiredEffectQueryBudgetTest.php::detects disabled SQL member fanout synchronous work and oversized pages"
                 ]
             },
             "remaining_owners": [
-                "P5.3: qualification of matched Forum query/latency/lag/rerank/backlog observations. Audit/candidate deterministic archives and cold bootstrap are measured; missing observations are explicitly INCONCLUSIVE, without invented limits."
-            ]
+                "P5.3"
+            ],
+            "status_reason": "Owner Q1 option a binds the existing 5% qualification policy after separate bounded Forum A/A calibration. P6.2 preserves every prior receipt and records one actual seven-pair A/A PASS and one seven-pair A/B PASS on baseline 82af55d5 and observed candidate 1f4e1910, with hashed raw outputs, 19 assertions per subprocess, bounded queries, rerank and durable backlog identities. All four timing ratios pass without threshold adjustment or retries. The detector rejects regression, noise, failed/missing calibration, required skip and changed source/environment/harness. Historical raw replay proves the checker, not final accepted-SHA execution: T48 stays planned until the required frozen-source timing receipt is collected."
         },
         {
             "implementation_owners": ["P5.2"],

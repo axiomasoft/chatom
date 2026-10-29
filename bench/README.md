@@ -174,6 +174,22 @@ Any source change after freeze invalidates that candidate. Use a controlled host
 MAD are the project's operational policy; they do not establish the absence of regressions for other workloads.
 Committed historical `ci` remains the documentation source; machine-local `ref` results stay under ignored `baselines/local/`.
 
+For the bounded local Forum fixture, the owner-approved 2026-10-29 contract binds the same fixed 5% policy
+to feed latency, creation-to-drain elapsed time, rerank time and durable backlog drain time. First run
+`/usr/bin/php8.4 bench/bin/forum-paired.php <base> <base> var/forum-aa calibration`.
+Only a passing A/A series permits
+`/usr/bin/php8.4 bench/bin/forum-paired.php <base> <frozen-candidate> var/forum-ab qualification var/forum-aa/bundle.json`.
+Each series uses seven predeclared AB/BA pairs in fresh SQLite `:memory:` processes, four topics, three warmed
+reads at page sizes 1 and 4, rerank chunk 2 and twelve deliveries with both wakeups lost. Latency is the median
+of each process's three page-size-4 reads; the other axes are single bounded phase durations per process.
+The shared comparator checks the seven process pairs, including both directions for A/A. A/A must pass all
+four axes without changing the 5% threshold. Raw outputs, actual exits, hashes, source archives, framework lock,
+host and probe identity are retained; qualification requires identical calibration environment and harness.
+`timing-result.json` records the recomputed result; FAIL and INCONCLUSIVE exit nonzero. Preserve unsuccessful
+series and diagnose them; never retry completed measurements to obtain green. These local fixture timings do
+not assert production worker scheduling latency or replace packed-consumer/server qualification. The original
+three-pair observation mode and all historical receipts remain valid as observations.
+
 For SeaweedFS cleanup, capture `D-SWEEP` once on the frozen candidate. Before stopping the stand, run
 `docker compose -f bench/compose.yaml exec -T app php /repo/bench/bin/check-sweep.php /repo/bench/results/sweep/D-SWEEP.json`.
 The checker requires command exit 0, pending 0, healthy cleanup and absence of **every original staging key** in the saved inventory.
