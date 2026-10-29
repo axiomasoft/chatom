@@ -95,17 +95,19 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
             }
         });
         $this->channels->constrain($rows, $space, $viewer, new ChannelReference('requested_message'));
-        $visible = clone $rows;
-        $this->visibility->constrain($visible, $space, $viewer, new MessageReference('requested_message', 'id', 'channel_id'));
-        $visibleIds = array_fill_keys(Values::strings($visible->pluck('requested_message.id')->all()), true);
-        $found = $rows->get(['requested_message.id', 'requested_message.deleted_at'])->keyBy('id');
+        $visible = $this->storage->query($space, 'messages', 'visible_message')->selectRaw('1')
+            ->whereColumn('visible_message.id', 'requested_message.id');
+        $this->visibility->constrain($visible, $space, $viewer, new MessageReference('visible_message', 'id', 'channel_id'));
+        $found = $rows->select(['requested_message.id', 'requested_message.deleted_at'])
+            ->selectSub($visible, 'chatom_is_visible')
+            ->get()->keyBy('id');
         $result = [];
         foreach ($references as $reference) {
             $id = $reference->message->value;
             $row = $found[$id] ?? null;
             $result[$id] = $row === null ? MessageReadVisibility::Missing
                 : ($row->deleted_at !== null ? MessageReadVisibility::Deleted
-                    : (isset($visibleIds[$id]) ? MessageReadVisibility::Visible : MessageReadVisibility::Withheld));
+                    : ((bool) $row->chatom_is_visible ? MessageReadVisibility::Visible : MessageReadVisibility::Withheld));
         }
 
         return $result;

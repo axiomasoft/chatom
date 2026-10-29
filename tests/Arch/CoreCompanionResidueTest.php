@@ -48,6 +48,10 @@ function coreCompanionResidueFileVocabulary(): array
 /** The reserved output field is core wire vocabulary; no other companion references are admitted here. */
 function coreCompanionResidueReservedOutput(string $path, string $line): bool
 {
+    if ($path === 'packages/core/src/Operations/Internal/Bootstrap/OperationBindings.php') {
+        return trim($line) === '&& ($command->contributions[\'attachments\'] ?? []) === []) {';
+    }
+
     return $path === 'packages/core/src/Plugins/Internal/PluginContributions.php' && in_array(trim($line), [
         '/** The file-source slot owns attachments output; its historical input contributor keeps its key. */',
         "public const array RESERVED_MESSAGE_OUTPUT_FIELDS = [...self::RESERVED_MESSAGE_FIELDS, 'attachments'];",
@@ -139,6 +143,12 @@ test('reserved output vocabulary preserves only the exact core field declaration
     expect(coreCompanionResidueReservedOutput($path, $line))->toBeTrue()
         ->and(coreCompanionResidueReservedOutput($path, $line.' // attachments'))->toBeFalse()
         ->and(coreCompanionResidueReservedOutput($path, str_replace("'attachments'", "'attachments', 'webhook'", $line)))->toBeFalse()
+        ->and(coreCompanionResidueReservedOutput($path.'.other', $line))->toBeFalse();
+    $path = 'packages/core/src/Operations/Internal/Bootstrap/OperationBindings.php';
+    $line = '&& ($command->contributions[\'attachments\'] ?? []) === []) {';
+    expect(coreCompanionResidueReservedOutput($path, $line))->toBeTrue()
+        ->and(coreCompanionResidueReservedOutput($path, $line.' // attachments'))->toBeFalse()
+        ->and(coreCompanionResidueReservedOutput($path, str_replace('attachments', 'webhook', $line)))->toBeFalse()
         ->and(coreCompanionResidueReservedOutput($path.'.other', $line))->toBeFalse();
 });
 

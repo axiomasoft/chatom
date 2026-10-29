@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Illuminate\Contracts\Console\Kernel;
 
 // Called by the packed-consumer pipeline, inside that consumer's own PHP/runtime and no-dev autoloader.
 $started = hrtime(true);
@@ -8,7 +9,7 @@ $directory = realpath($argv[1] ?? '') ?: throw new RuntimeException('Missing ins
 require $directory.'/vendor/autoload.php';
 require_once __DIR__.'/measure-package-budgets.php';
 $app = require $directory.'/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app->make(Kernel::class)->bootstrap();
 $bootMilliseconds = (hrtime(true) - $started) / 1e6;
 $bootMemory = memory_get_peak_usage(true);
 $paths = $roots = [];

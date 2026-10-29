@@ -17,6 +17,7 @@ final class DeliveryBudget
                 $errors[] = $family.': disabled destination SQL';
             }
         }
+
         if ($sample['broadcast_rows'] > $sample['destinations'] || $sample['broadcast_commands'] > $registry['families']['broadcast']['bulk_delivery_commands_max']) {
             $errors[] = 'broadcast: destination bound';
         }
@@ -25,12 +26,15 @@ final class DeliveryBudget
                 $errors[] = 'push: '.$axis;
             }
         }
+
         if ($sample['worker_children'] > $registry['push']['fanout_after_claim']['staged_children_max']) {
             $errors[] = 'push: worker page';
         }
+
         if ($sample['synchronous_recipient_calls'] !== 0) {
             $errors[] = 'send: synchronous recipient work';
         }
+
         return $errors;
     }
 
@@ -43,6 +47,7 @@ final class DeliveryBudget
             foreach ($queries as $query) {
                 $webhook = str_contains($query['query'], 'webhook_deliveries');
                 $core = str_contains($query['query'], 'outbox_deliveries');
+
                 if ($family === 'baseline_send') {
                     $sql += (int) ($webhook || $core);
                 } elseif ($family === 'webhooks') {
@@ -54,6 +59,7 @@ final class DeliveryBudget
             }
             $measurements[$family] = ['enabled' => in_array($family, $enabled, true), 'sql' => $sql];
         }
+
         return $measurements;
     }
 }

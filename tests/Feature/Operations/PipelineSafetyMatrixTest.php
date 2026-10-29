@@ -49,6 +49,7 @@ use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -302,6 +303,7 @@ it('M11 calls the network driver only at the test transaction baseline', functio
 });
 
 it('M12 reauthorizes a sender after a concurrent membership removal holds the channel lock', function (): void {
+    $originalSchemaRunner = app(SchemaStepRunner::class);
     $config = TestDatabaseGuard::connectionConfigFromEnvironment();
     TestDatabaseGuard::assertSafeForDestructiveWork($config);
     IsolatedSpaceDatabase::register('matrix_membership_race');
@@ -366,6 +368,8 @@ it('M12 reauthorizes a sender after a concurrent membership removal holds the ch
         }
 
         DB::setDefaultConnection($previousConnection);
+        ChatomConfig::resetFixtures(app());
+        app()->instance(SchemaStepRunner::class, $originalSchemaRunner);
         @unlink($payloadPath);
     }
 })->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);

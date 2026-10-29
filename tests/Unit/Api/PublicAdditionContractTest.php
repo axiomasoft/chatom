@@ -19,7 +19,10 @@ it('preserves legacy agent defaults while carrying explicit durable handler vers
 it('lets a host implement the route profile and declare the stable core dependency', function (): void {
     $host = new class implements RouteDependencyProfile
     {
-        public function requiresEndpointGroups(): bool { return true; }
+        public function requiresEndpointGroups(): bool
+        {
+            return true;
+        }
     };
     $route = new RouteContribution('host.http', __FILE__, requiresEndpointGroups: $host->requiresEndpointGroups() ? [EndpointGroups::CORE_API] : []);
     expect($route->requiresEndpointGroups)->toBe(['chatom.core.api']);

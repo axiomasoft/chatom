@@ -745,6 +745,7 @@ function sdPublicAdditions(array $before, array $after): array
             }
         }
         sort($members);
+
         if (! isset($before['types'][$symbol])) {
             $added[sdPointer('/types', $symbol)] = ['symbol' => $symbol, 'category' => $category, 'members' => $members, 'compatibility' => 'additive'];
         } else {
@@ -764,6 +765,7 @@ function sdPublicAdditions(array $before, array $after): array
             foreach ($values as $value) {
                 $out[is_array($value) ? ($value['name'] ?? json_encode($value)) : $value] = $value;
             }
+
             return $out;
         };
         $old = $index($before['platform'][$family] ?? []);
@@ -773,6 +775,7 @@ function sdPublicAdditions(array $before, array $after): array
         }
     }
     ksort($added);
+
     return $added;
 }
 
@@ -795,6 +798,7 @@ function sdPublicCounts(array $manifest): array
     foreach (['config', 'routes', 'commands', 'providers'] as $family) {
         $counts['wire'] += count($manifest['platform'][$family] ?? []);
     }
+
     return $counts;
 }
 

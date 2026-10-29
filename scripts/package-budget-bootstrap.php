@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Orchestra\Testbench\TestCase;
 
 // A private subprocess of measure-package-budgets.php; product classes must come from the installed archives.
 $input = json_decode(base64_decode($argv[1]), true, flags: JSON_THROW_ON_ERROR);
@@ -24,20 +25,24 @@ spl_autoload_register(static function (string $class) use ($mapping): void {
     foreach ($mapping as $prefix => $directory) {
         if (str_starts_with($class, $prefix)) {
             $path = $directory.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
+
             if (is_file($path)) {
                 require $path;
+
                 return;
             }
         }
     }
+
     throw new RuntimeException('Product autoload escaped installed profile: '.$class);
 }, true, true);
 
-$probe = new class('budget') extends Orchestra\Testbench\TestCase
+$probe = new class('budget') extends TestCase
 {
     protected function getPackageProviders($app): array
     {
         global $input;
+
         return array_merge(...array_map(static fn ($slug) => $input['providers'][$slug], $input['packages']));
     }
 
@@ -60,6 +65,7 @@ $probe = new class('budget') extends Orchestra\Testbench\TestCase
         foreach ($input['packages'] as $slug) {
             $paths[$slug] = $input['installed'].'/'.$slug;
         }
+
         return packageBudgetRuntimeMetrics($app, $roots, $paths);
     }
 };

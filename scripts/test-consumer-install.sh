@@ -125,6 +125,7 @@ build_artifacts() {
     version="$(php -r '$m = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR); echo $m["extra"]["chatom"]["packages"][$argv[2]] ?? throw new RuntimeException("Missing package version");' "$ROOT/composer.json" "$slug")"
     PACKAGE_VERSION="$version" stage_package_archive "$(dirname "$manifest")" "$artifact_basename"
   done
+  stage_package_archive "$ROOT/examples/acme-badge" acme-chatom-badge
   php "${ROOT}/tests/Consumer/archive-check.php" "${ARTIFACTS}/axiomasoft-chatom-${PACKAGE_VERSION}.zip" "$ROOT" | tee "${ARTIFACTS}/archive-check.txt"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
@@ -310,22 +311,6 @@ install_and_smoke() {
   composer config repositories.chatom-artifact artifact "$ARTIFACTS"
   composer config minimum-stability RC
   composer config prefer-stable true
-  if [[ "$profile" == "acme-badge" ]]; then
-    # Copy both owning sources: the disposable app must never consume symlinks.
-    php -r '
-      $path = $argv[1];
-      $root = $argv[2];
-      $version = $argv[3];
-      $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-      $repos = [];
-      foreach (["core" => "axiomasoft/chatom", "../../examples/acme-badge" => "acme/chatom-badge"] as $dir => $name) {
-        $url = $dir === "core" ? $root."/packages/core" : $root."/examples/acme-badge";
-        $repos[] = ["type" => "path", "url" => $url, "options" => ["symlink" => false, "versions" => [$name => $version]]];
-      }
-      $data["repositories"] = [...$repos, ...array_values($data["repositories"] ?? [])];
-      file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
-    ' composer.json "$ROOT" "$PACKAGE_VERSION"
-  fi
   local requirements=() requirement_lines mode composer_flags
   mode="$(row_field "$row_file" resolution_mode)"
   consumer_resolution_mode "$mode"
@@ -338,9 +323,7 @@ install_and_smoke() {
     composer_flags+=(--prefer-lowest --prefer-stable)
   fi
   composer require "${requirements[@]}" "${composer_flags[@]}"
-  if [[ "$profile" != "acme-badge" ]]; then
-    assert_no_workspace_fallback "$app_dir"
-  fi
+  assert_no_workspace_fallback "$app_dir"
   composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
   record_runtime "$app_dir" "$runtime"
   cp "$SMOKE_SRC" ./smoke.php
@@ -622,7 +605,7 @@ main() {
     scenario="$(row_field "$row_file" scenario)"
     database="$(row_field "$row_file" database)"
     row_id="$(row_field "$row_file" id)"
-    if [[ "$scenario" == "forum-lifecycle" && "$database" != "sqlite" && "${CONSUMER_DB_WRAPPER:-}" != "1" ]]; then
+    if [[ "$database" != "sqlite" && "${CONSUMER_DB_WRAPPER:-}" != "1" ]]; then
       bash "$ROOT/scripts/test-consumer-db.sh" "$database" --row "$row_id"
       continue
     fi

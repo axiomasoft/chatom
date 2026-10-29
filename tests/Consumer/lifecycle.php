@@ -20,6 +20,7 @@ use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Forum\ForumPlugin;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageId;
@@ -296,6 +297,7 @@ function lifecycleBoot(): mixed
     }
 
     require $autoload;
+
     // The consumer classmap is not loaded until the line above. Declaring these classes earlier
     // makes PHP look up Actor before Composer can provide it (the V4–V6 fatal).
     if (! class_exists(LifecycleActor::class, false)) {
@@ -564,7 +566,7 @@ try {
     }
 
     $observation = [
-        'forum_class' => class_exists(Chatom\Forum\ForumPlugin::class),
+        'forum_class' => class_exists(ForumPlugin::class),
         'forum_provider' => isset($loaded['Chatom\\Forum\\ForumServiceProvider']),
         'forum_routes' => lifecycleForumRouteNames(),
         'forum_schema' => $forumSchema,

@@ -116,8 +116,9 @@ final class ConformanceProofControl
                 $observations[$name] = null;
                 $rejected = false;
             } catch (Throwable $exception) {
-                $observations[$name] = ['class' => $exception::class, 'message' => $exception->getMessage()];
-                $diagnostics[] = $exception->getMessage();
+                $message = str_replace(dirname(__DIR__, 3).'/', '<root>/', $exception->getMessage());
+                $observations[$name] = ['class' => $exception::class, 'message' => $message];
+                $diagnostics[] = $message;
             }
         }
 

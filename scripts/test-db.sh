@@ -68,6 +68,10 @@ started=$SECONDS
 status=0
 (cd "${TEST_DB_DIR:-.}" && "$runner" "${args[@]}" "$@") 2>&1 | tee "$output" || status=${PIPESTATUS[0]}
 printf 'engine=%s exit=%s seconds=%s\n' "$engine" "$status" "$((SECONDS - started))"
+if [[ "$status" != 0 && -n "${DB_ENGINE_IDS[$engine]:-}" ]]; then
+    docker logs "${DB_ENGINE_IDS[$engine]}" > "$log_dir/$engine-server.log" 2>&1 || true
+    docker inspect --format '{{json .State}}' "${DB_ENGINE_IDS[$engine]}" > "$log_dir/$engine-server-state.json" || true
+fi
 # Slowest test files: what keeps a parallel run from finishing sooner.
 if [[ -s "$junit" ]]; then php "$DB_REPO_ROOT/scripts/slowest-tests.php" "$DB_REPO_ROOT/$junit" 10 || true; fi
 exit "$status"

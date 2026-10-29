@@ -36,10 +36,10 @@ use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\SchemaFixtures;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 afterEach(function (): void {
     IsolatedSpaceDatabase::tearDown();

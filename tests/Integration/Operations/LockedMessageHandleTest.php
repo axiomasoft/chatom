@@ -133,7 +133,11 @@ it('binds channel seat message authority and typed revision updates to one dispa
             expect($queries[0]['query'])->toContain('channels')
                 ->and($queries[1]['query'])->toContain('members')
                 ->and($queries[2]['query'])->toContain('messages');
-            $proof['lock_queries'] = array_map(static fn (array $query): string => $query['query'], array_slice($queries, 0, 3));
+            $locks = array_slice($queries, 0, 3);
+            $proof['lock_enforced'] = DB::connection()->getDriverName() === 'sqlite'
+                || array_all($locks, static fn (array $query): bool => str_ends_with(strtolower($query['query']), ' for update'));
+            expect($proof['lock_enforced'])->toBeTrue();
+            $proof['lock_queries'] = array_map(static fn (array $query): string => str_replace(['"', '`', ' for update'], '', strtolower($query['query'])), $locks);
         },
         'reauthorize' => function ($ctx) use ($access, &$locked, &$authorized): void {
             $authorized = $access->reauthorize($ctx, $locked, ChannelAction::DeleteAnyMessage, ChannelAccessIntent::Write);

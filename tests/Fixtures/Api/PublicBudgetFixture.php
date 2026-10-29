@@ -41,5 +41,6 @@ function publicBudgetFixture(): array
         'compatibility_test' => 'tests/Arch/PublicBudgetTest.php::accepts an optional capability with its concrete implementer',
         'decision_reference' => 'docs/reference/performance.md',
     ];
+
     return [$base, $candidate, $record];
 }

@@ -21,15 +21,18 @@ function consumerLifecycleEvaluate(string $stage, array $observation, array $sta
     switch ($stage) {
         case 'core-only':
             $problems = consumerLifecycleAbsent($observation);
+
             if (($observation['core_message_id'] ?? '') === '' || ($observation['core_body_sha256'] ?? '') === '') {
                 $problems[] = 'core message was not created';
             }
+
             if (($observation['doctor_errors'] ?? 1) !== 0) {
                 $problems[] = 'doctor reports errors';
             }
             $state['core'] = consumerLifecycleCoreSnapshot($observation);
             $state['forum_space'] = 'forum';
             $lines[] = 'lifecycle: forum-source=unautoloadable';
+
             break;
 
         case 'forum-installed':
@@ -49,19 +52,23 @@ function consumerLifecycleEvaluate(string $stage, array $observation, array $sta
             $state['forum_core_channel_rows'] = (int) ($observation['forum_core_channel_rows'] ?? 0);
             $state['registry_installed'] = array_values($observation['registry'] ?? []);
             $state['forum_content'] = is_array($observation['forum_content'] ?? null) ? $observation['forum_content'] : [];
+
             if ($state['forum_core_channel_rows'] < 1) {
                 $problems[] = 'forum space has no core channel row';
             }
+
             break;
 
         case 'cache-parity':
             if (($observation['definitions_digest'] ?? '') !== ($state['enabled_digest'] ?? null)) {
                 $problems[] = 'definitions digest changed under the route cache';
             }
+
             if (($observation['route_contract_sha256'] ?? '') !== ($state['enabled_route_contract_sha256'] ?? null)) {
                 $problems[] = 'route contract changed under the route cache';
             }
             $problems = array_merge($problems, consumerLifecycleCoreDrift($state, $observation));
+
             break;
 
         case 'disabled-retain':
@@ -71,6 +78,7 @@ function consumerLifecycleEvaluate(string $stage, array $observation, array $sta
                 consumerLifecycleRetainedForumContent($state, $observation),
             );
             $lines[] = 'lifecycle: disabled contributions=unregistered data=retained schema-component=unregistered';
+
             break;
 
         case 'code-removed':
@@ -85,10 +93,12 @@ function consumerLifecycleEvaluate(string $stage, array $observation, array $sta
                 consumerLifecycleRetainedForumContent($state, $observation),
                 consumerLifecycleActiveRoutes($observation['active_route_names'] ?? []),
             );
+
             if (! str_contains((string) ($observation['stale_route_cache'] ?? ''), 'chatom.forum')) {
                 $problems[] = 'stale route cache fixture lost the forum routes';
             }
             $lines[] = 'lifecycle: removed-routes=absent retained-schema=unregistered';
+
             break;
 
         case 'reinstalled':
@@ -103,12 +113,15 @@ function consumerLifecycleEvaluate(string $stage, array $observation, array $sta
             sort($saved);
             $sorted = $current;
             sort($sorted);
+
             if ($sorted !== $saved) {
                 $problems[] = 'reinstall changed the schema journal';
             }
+
             if (preg_match('/Migrating:/', (string) ($observation['migrate_output'] ?? '')) === 1) {
                 $problems[] = 'reinstall ran schema steps that were already journaled';
             }
+
             break;
 
         case 'uninstall-component':
@@ -117,13 +130,16 @@ function consumerLifecycleEvaluate(string $stage, array $observation, array $sta
                 consumerLifecycleUninstallPartition($state, $observation),
                 consumerLifecycleRetainedForumSpaceCore($state, $observation),
             );
+
             if (($observation['dependent_uninstall_failed'] ?? false) !== true) {
                 $problems[] = 'uninstall of forum-space core was allowed while forum still depends on it';
             }
+
             if (($observation['dependent_registry_unchanged'] ?? false) !== true) {
                 $problems[] = 'failed dependent uninstall changed the registry';
             }
             $lines[] = 'lifecycle: uninstall forum-owned=removed forum-space-core=kept default-core=kept';
+
             break;
 
         case 'core-after-removal':
@@ -131,9 +147,11 @@ function consumerLifecycleEvaluate(string $stage, array $observation, array $sta
                 consumerLifecycleAbsent($observation),
                 consumerLifecycleCoreDrift($state, $observation),
             );
+
             if (($observation['definitions_digest'] ?? '') !== ($state['core']['definitions_digest'] ?? null)) {
                 $problems[] = 'core public surface changed after forum removal';
             }
+
             break;
 
         case 'fresh-reinstall':
@@ -143,6 +161,7 @@ function consumerLifecycleEvaluate(string $stage, array $observation, array $sta
                 ($observation['forum_owned_tables_present'] ?? false) === true ? [] : ['fresh forum schema did not create forum-owned tables'],
                 ($observation['forum_core_tables_present'] ?? false) === true ? [] : ['fresh install lost forum-space core tables'],
             );
+
             break;
 
         default:
@@ -169,9 +188,11 @@ function consumerLifecycleRuntimeAbsent(array $observation): array
     if (($observation['forum_class'] ?? true) !== false) {
         $problems[] = 'forum class is autoloadable';
     }
+
     if (($observation['forum_provider'] ?? true) !== false) {
         $problems[] = 'forum provider is loaded';
     }
+
     if (($observation['forum_routes'] ?? []) !== []) {
         $problems[] = 'forum routes are present';
     }
@@ -212,12 +233,15 @@ function consumerLifecycleDisabled(array $observation): array
     if (in_array('chatom.forum', $observation['graph'] ?? [], true)) {
         $problems[] = 'disabled forum plugin stayed in the graph';
     }
+
     if (($observation['forum_routes'] ?? []) !== []) {
         $problems[] = 'disabled forum plugin left routes';
     }
+
     if (($observation['topic_present'] ?? false) !== true) {
         $problems[] = 'disabling the plugin dropped forum rows';
     }
+
     // The forum space leaves the compiled graph with the plugin, so status reports
     // the installed tables as unregistered. The rows themselves stay.
     if (($observation['forum_schema_state'] ?? '') !== 'unregistered') {

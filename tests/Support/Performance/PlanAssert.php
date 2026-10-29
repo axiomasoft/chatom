@@ -99,7 +99,10 @@ final class PlanAssert
         DB::statement('SET SESSION explain_json_format_version = 1');
         $json = (string) DB::selectOne('EXPLAIN FORMAT=JSON '.$sql, $bindings)->EXPLAIN;
 
-        Assert::assertTrue(self::mysqlServes($json, $table, $index), "Expected {$index} to be the natural choice for {$kind} access.\nSQL: {$sql}\nPlan: {$json}");
+        $names = [$table];
+        preg_match_all('/\b(?:from|join)\s+`?'.preg_quote($table, '/').'`?\s+as\s+`?([A-Za-z0-9_]+)`?/i', $sql, $aliases);
+        array_push($names, ...$aliases[1]);
+        Assert::assertTrue(array_any($names, static fn (string $name): bool => self::mysqlServes($json, $name, $index)), "Expected {$index} to be the natural choice for {$kind} access.\nSQL: {$sql}\nPlan: {$json}");
     }
 
     public static function mysqlServes(string $json, string $table, string $index): bool

@@ -9,7 +9,6 @@ declare(strict_types=1);
  * published release, so the only stable entry is the candidate source archive itself.
  * A matching source hash paired with a different version is a relabel, not history.
  */
-
 function consumerMatrixRowsMain(array $argv): void
 {
     $command = $argv[1] ?? '';
@@ -108,6 +107,7 @@ function consumerMinimumSelect(array $catalogue, array $constraints, string $sou
         foreach ($constraints as $constraint) {
             if (! consumerConstraintMatches($constraint, $version)) {
                 $matches = false;
+
                 break;
             }
         }

@@ -9,7 +9,6 @@ use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchReadRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
-use Chatom\Messages\MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Internal\OutboxRelay;
 use Chatom\Pins\Internal\Contracts\PinRepository;
@@ -115,7 +114,7 @@ return [
     [
         'row' => 'Forum search within a channel', 'table' => 'search_document', 'index' => 'recent_idx', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',
         'probe' => fn () => app(ForumSearchReadRepository::class)->paginate(
-            query: new ForumSearchQuery(term: 'needle', categoryId: null, tagId: null, authorId: null, solved: null, sort: ForumSearchSort::Recent, visibility: MessageVisibility::stream(), channelIds: [fakeId('perf-forum-ch-0')]),
+            query: new ForumSearchQuery(term: 'needle', categoryId: null, tagId: null, authorId: null, solved: null, sort: ForumSearchSort::Recent, viewer: ActorRef::of('user', PerformanceDataset::ACTOR), channelIds: [fakeId('perf-forum-ch-0')]),
             cursor: null,
             limit: PerformanceDataset::PAGE,
         ),

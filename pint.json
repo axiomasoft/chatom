@@ -1,10 +1,12 @@
 {
     "preset": "laravel",
     "exclude": [
+        "artifacts",
         "var",
         "tests/Arch/__snapshots__",
         "plans",
         "tests/Arch/fixtures",
+        "tests/Fixtures/Quality/old-parity/synthetic",
         "fixtures/config"
     ],
     "rules": {

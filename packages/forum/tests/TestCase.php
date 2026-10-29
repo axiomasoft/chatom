@@ -68,6 +68,9 @@ abstract class TestCase extends PackageTestCase
         $migrator->path($directory);
 
         if ($this->application()->make('db')->connection()->getSchemaBuilder()->hasTable((new ForumTopic)->getTable())) {
+            // A preceding composition suite may retain Forum while adding an application-wide component.
+            (new MigrateProcessor($this, $this->resolvePackageMigrationsOptions(['--path' => $migrator->paths(), '--realpath' => true])))->up();
+
             return;
         }
 

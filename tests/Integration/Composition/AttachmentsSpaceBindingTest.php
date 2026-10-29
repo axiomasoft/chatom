@@ -25,7 +25,7 @@ use Chatom\Tests\Fixtures\Spaces\Bound\AlphaMember;
 use Chatom\Tests\Fixtures\Spaces\Bound\AlphaMessage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\DB;
  * The attachments capability is therefore not offered there: a send with files is refused and no row of the default
  * space changes. A space that binds its own model (chatom:make-space) keeps files, in its own table.
  */
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 const ASB_SENDER = '0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e01';
 

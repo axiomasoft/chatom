@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Testkit\Internal\Services\ConcurrencyScenario;
+use Chatom\Outbox\OutboxWriter;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Chatom\Testkit\SchemaFixtures;
+use Chatom\Tests\Support\Outbox\RelayFixture;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
-
-uses(RefreshDatabase::class);
 
 function delivHarnessConfig(): array
 {
@@ -15,49 +18,62 @@ function delivHarnessConfig(): array
 }
 
 /**
- * Claim that commits `dispatched` before fan-out must remain recoverable after
- * SIGKILL. Correct: the row is still pending or at least one destination exists.
+ * Kill the production writer after it locks a durable intent and before fan-out.
+ * The committed intent must stay open and a retry must create each destination once.
  */
 it('REG-N02: crash after claim and before fan-out leaves recoverable work', function (): void {
-    $scenario = ConcurrencyScenario::open('reg-n02', delivHarnessConfig())
-        ->deadlineMs(8_000);
-    $run = $scenario->runId;
-    $outbox = 'chatom_reg_outbox_'.$run;
-    $deliveries = 'chatom_reg_deliveries_'.$run;
-    $pdo = $scenario->coordinator();
-    $pdo->exec("create table {$outbox} (id integer primary key, status text not null)");
-    $pdo->exec("insert into {$outbox} (id, status) values (1, 'pending')");
-    $pdo->exec("create table {$deliveries} (id integer generated always as identity primary key, outbox_id integer not null)");
+    RelayFixture::boot();
+    $space = (new Space)->id('regn02')->tablePrefix('regn02_'.bin2hex(random_bytes(4)));
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get('regn02');
+    $schema = new SchemaFixtures;
+    $schema->migrate($space);
+    $connection = DB::connection($space->connectionName());
+    $eventId = 'reg-n02:'.bin2hex(random_bytes(8));
+    $marker = tempnam(sys_get_temp_dir(), 'reg-n02-');
+    $child = null;
 
-    $outcomes = $scenario
-        ->actor('A', [
-            ['op' => 'begin'],
-            ['op' => 'exec', 'sql' => "update {$outbox} set status = 'dispatched' where id = 1"],
-            ['op' => 'commit'],
-            ['op' => 'arrive', 'barrier' => 'ready'],
-            ['op' => 'wait_release', 'barrier' => 'ready'],
-            ['op' => 'exec', 'sql' => "insert into {$deliveries} (outbox_id) values (1)"],
-        ])
-        ->actor('B', [
-            ['op' => 'begin'],
-            ['op' => 'arrive', 'barrier' => 'ready'],
-            ['op' => 'wait_release', 'barrier' => 'ready'],
-            ['op' => 'commit'],
-        ])
-        ->crashAtReady('A');
+    try {
+        $writer = app(OutboxWriter::class);
+        $writer->stage($space, 'test.relay.accepted', $eventId, []);
+        $connection->table($space->table('outbox_deliveries'))->delete();
+        $connection->table($space->table('outbox'))->where('event_id', $eventId)->update(['status' => 'open']);
+        // No inherited PDO socket may cross fork: parent and child reconnect independently.
+        foreach (DB::getConnections() as $open) {
+            $open->disconnect();
+        }
+        $child = pcntl_fork();
+        expect($child)->toBeGreaterThanOrEqual(0);
 
-    expect($outcomes['A']->status)->toBe('crashed')
-        ->and($outcomes['A']->backendPid)->not->toBe($outcomes['B']->backendPid)
-        ->and($outcomes['A']->message)->toContain('SIGKILL');
-
-    $status = (string) $pdo->query("select status from {$outbox} where id = 1")->fetchColumn();
-    $count = (int) $pdo->query("select count(*) from {$deliveries}")->fetchColumn();
-
-    if ($status !== 'pending' && $count === 0) {
-        expect("dispatched-without-fanout status={$status} deliveries={$count}")->toBe('recoverable');
+        if ($child === 0) {
+            DB::listen(static function (QueryExecuted $query) use ($space, $marker): void {
+                if (str_contains($query->sql, $space->table('outbox')) && str_contains(strtolower($query->sql), 'for update')) {
+                    file_put_contents($marker, 'locked-before-fanout');
+                    posix_kill(getmypid(), SIGKILL);
+                }
+            });
+            $writer->stage($space, 'test.relay.accepted', $eventId, []);
+            exit(1);
+        }
+        pcntl_waitpid($child, $status);
+        $child = null;
+        expect(pcntl_wifsignaled($status))->toBeTrue()
+            ->and(pcntl_wtermsig($status))->toBe(SIGKILL)
+            ->and(file_get_contents($marker))->toBe('locked-before-fanout')
+            ->and($connection->table($space->table('outbox'))->where('event_id', $eventId)->value('status'))->toBe('open')
+            ->and($connection->table($space->table('outbox_deliveries'))->count())->toBe(0);
+        $writer->stage($space, 'test.relay.accepted', $eventId, []);
+        $writer->stage($space, 'test.relay.accepted', $eventId, []);
+        expect($connection->table($space->table('outbox'))->where('event_id', $eventId)->count())->toBe(1)
+            ->and($connection->table($space->table('outbox'))->where('event_id', $eventId)->value('status'))->toBe('fanned')
+            ->and($connection->table($space->table('outbox_deliveries'))->count())->toBe(3);
+    } finally {
+        if ($child !== null && $child > 0) {
+            posix_kill($child, SIGKILL);
+            pcntl_waitpid($child, $status);
+        }
+        unlink($marker);
+        $schema->rollback($space);
     }
-
-    expect($status === 'pending' || $count > 0)->toBeTrue();
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
     TestDatabaseGuard::PGSQL_ONLY_REASON,
@@ -69,19 +85,29 @@ it('REG-N02: crash after claim and before fan-out leaves recoverable work', func
  */
 it('REG-CH-007: concurrent rejoin keeps member_count aligned with the active roster', function (): void {
     // The product proof lives in the core package suite since the suites were relocated.
-    $root = dirname(__DIR__, 2).'/packages/core';
+    $root = dirname(__DIR__, 2);
+    $primary = DB::connection();
+    TestDatabaseGuard::assertSafeForDestructiveWork($primary->getConfig());
+    $database = $primary->getDatabaseName().'_test_regch007_'.bin2hex(random_bytes(4)).'_test';
+    $primary->statement('CREATE DATABASE "'.$database.'"');
     $process = new Process(
-        [PHP_BINARY, 'vendor/bin/pest', 'tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php', '--filter=linearizes concurrent rejoin', '--no-coverage'],
+        [PHP_BINARY, 'vendor/bin/pest', 'tests/Integration/Composition/Packages/core/Feature/Evidence/PostgresMembershipTransitionRaceTest.php', '--filter=linearizes concurrent rejoin', '--no-coverage'],
         $root,
         array_merge($_ENV, $_SERVER, [
             'APP_ENV' => 'testing',
             'CHATOM_TEST_DESTRUCTIVE_OPT_IN' => '1',
+            'DB_DATABASE' => $database,
+            'CHATOM_TEST_DB_PER_PROCESS' => false,
         ]),
     );
-    $process->setTimeout(120);
-    $process->run();
 
-    expect($process->isSuccessful())->toBeTrue($process->getErrorOutput().$process->getOutput());
+    try {
+        $process->setTimeout(120);
+        $process->run();
+        expect($process->isSuccessful())->toBeTrue($process->getErrorOutput().$process->getOutput());
+    } finally {
+        $primary->statement('DROP DATABASE "'.$database.'" WITH (FORCE)');
+    }
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
     TestDatabaseGuard::PGSQL_ONLY_REASON,

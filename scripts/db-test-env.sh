@@ -130,7 +130,10 @@ _db_wait() {
         case "$engine" in
             pgsql) docker exec "$own" psql -q -U "$DB_USERNAME" -d "$DB_DATABASE" -tc "SELECT 1 FROM pg_database WHERE datname='${DB_DATABASE%_test}_w${n}_test'" | grep -q 1 \
                 || docker exec "$own" psql -q -U "$DB_USERNAME" -d "$DB_DATABASE" -c "CREATE DATABASE \"${DB_DATABASE%_test}_w${n}_test\"" >/dev/null || return ;;
-            mysql) docker exec -e MYSQL_PWD=design_root "$own" mysql -uroot -e "CREATE DATABASE IF NOT EXISTS \`${DB_DATABASE%_test}_w${n}_test\`; GRANT ALL ON \`${DB_DATABASE%_test}_w${n}_test\`.* TO '$DB_USERNAME'@'%'" || return ;;
+            mysql)
+                local worker_database="${DB_DATABASE%_test}_w${n}_test"
+                docker exec -e MYSQL_PWD=design_root "$own" mysql -uroot -e "CREATE DATABASE IF NOT EXISTS \`$worker_database\`; GRANT ALL ON \`$worker_database\`.* TO '$DB_USERNAME'@'%'; GRANT ALL ON \`${worker_database//_/\\_}\\_test\\_%\`.* TO '$DB_USERNAME'@'%'" || return
+                ;;
         esac
     done
 }
@@ -169,7 +172,7 @@ _db_php() {
     _db_image "$image" || return
     # All Docker options precede image. Preflight and suite share one container env.
     own=$(docker create --network "$DB_NETWORK_ID" -v "$DB_REPO_ROOT:/app" -w "/app${PWD#"$DB_REPO_ROOT"}" \
-        -u "$(id -u):$(id -g)" -e APP_ENV=testing -e COMPOSER_HOME=/tmp/composer \
+        -u "$(id -u):$(id -g)" -e APP_ENV=testing -e COMPOSER_HOME=/tmp/composer -e npm_config_cache=/tmp/chatom-npm-cache \
         -e DB_CONNECTION -e DB_HOST -e DB_PORT -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
         -e CI -e CHATOM_GOLDEN_UPDATE -e CHATOM_RELOCATION_CAPTURE -e CHATOM_TEST_DB_PER_PROCESS \
         -e AUTH_MODEL -e CHATOM_PROOF_REPORT -e CHATOM_PROOF_OBSERVATIONS -e BENCH_EXPLAIN_CATALOG -e CHATOM_TEST_FORUM_CONNECTION -e CHATOM_TEST_FORUM_DATABASE \

@@ -69,7 +69,7 @@ it('bounds pointer classification in a page-sized batch and rejects oversized in
     DB::enableQueryLog();
     DB::flushQueryLog();
     $reader->visibilityOf(SpaceId::from('default'), PortRows::viewer(), array_fill(0, 200, $reference));
-    expect(DB::getQueryLog())->toHaveCount(2)
+    expect(DB::getQueryLog())->toHaveCount(1)
         ->and(fn () => $reader->visibilityOf(SpaceId::from('default'), PortRows::viewer(), array_fill(0, 201, $reference)))
         ->toThrow(InvalidArgumentException::class);
 });

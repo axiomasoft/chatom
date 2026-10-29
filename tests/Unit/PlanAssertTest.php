@@ -37,3 +37,26 @@ it('fails a natural MySQL scan after exactly one EXPLAIN of unchanged owner SQL'
         DB::clearResolvedInstance('db');
     }
 });
+
+it('resolves only the requested physical tables SQL alias in a natural MySQL plan', function (string $physical, bool $accepted): void {
+    $sql = 'select 1 from `'.$physical.'` as `chatom_listing_seat` where `actor_id` = ?';
+    $db = Mockery::mock(Connection::class);
+    $db->shouldReceive('select')->once()->with('ANALYZE TABLE `members`')->andReturn([]);
+    $db->shouldReceive('statement')->once()->with('SET SESSION explain_json_format_version = 1')->andReturnTrue();
+    $db->shouldReceive('selectOne')->once()->with('EXPLAIN FORMAT=JSON '.$sql, ['actor'])
+        ->andReturn((object) ['EXPLAIN' => json_encode(['table' => ['table_name' => 'chatom_listing_seat', 'key' => 'actor_idx', 'access_type' => 'ref']])]);
+    DB::swap($db);
+
+    try {
+        $check = fn () => PlanAssert::mysqlChoice($sql, ['actor'], 'members', 'actor_idx', 'filter');
+
+        if ($accepted) {
+            $check();
+        } else {
+            expect($check)->toThrow(ExpectationFailedException::class, 'natural choice');
+        }
+    } finally {
+        Mockery::close();
+        DB::clearResolvedInstance('db');
+    }
+})->with([['members', true], ['unrelated_members', false]]);

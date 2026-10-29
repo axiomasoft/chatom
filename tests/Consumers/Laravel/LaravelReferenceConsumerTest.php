@@ -6,8 +6,10 @@ test('the packed Laravel comments receipt is green and bound to the core consume
     $root = dirname(__DIR__, 3);
     $version = json_decode((string) file_get_contents($root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['chatom']['packages']['core'];
     $archive = 'axiomasoft-chatom-'.$version.'.zip';
-    $receiptFile = $root.'/tests/Consumers/Laravel/receipts/laravel-comments-php84-l13-sqlite.json';
-    $p09File = $root.'/tests/Consumer/receipts/cell-php84-l13-sqlite-core.json';
+    $receiptRoot = getenv('CONSUMER_LARAVEL_RECEIPTS_ROOT') ?: $root.'/tests/Consumers/Laravel/receipts';
+    $coreRoot = getenv('CONSUMER_RECEIPTS_ROOT') ?: $root.'/tests/Consumer/receipts';
+    $receiptFile = $receiptRoot.'/laravel-comments-php84-l13-sqlite.json';
+    $p09File = $coreRoot.'/cell-php84-l13-sqlite-core.json';
 
     expect($receiptFile)->toBeFile();
     expect($p09File)->toBeFile();

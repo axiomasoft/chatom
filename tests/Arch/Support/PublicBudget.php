@@ -13,6 +13,7 @@ final class PublicBudget
     public static function references(string $file, array $record): bool
     {
         $identity = explode('/', $record['manifest_symbol']);
+
         if (($identity[1] ?? '') !== 'types') {
             return true;
         }
@@ -25,18 +26,22 @@ final class PublicBudget
             }
             $code .= is_array($token) ? $token[1] : $token;
         }
+
         // An import alone does not call, implement, construct or inspect a type.
         if (preg_match('/^use\s+'.preg_quote($symbol, '/').'\s+as\s+(\w+)\s*;/m', $code, $alias)) {
             $short = $alias[1];
         }
         $code = preg_replace('/^use\s+[^;]+;/m', '', $code);
+
         if (! preg_match('/(?<![a-zA-Z0-9_])'.preg_quote($short, '/').'(?![a-zA-Z0-9_])/', $code)) {
             return false;
         }
+
         if (! isset($identity[4])) {
             return true;
         }
         $member = preg_quote($identity[4], '/');
+
         // Named constructor arguments, property/enum reads and calls (including data-driven calls).
         return preg_match('/(?:->|::)\s*'.$member.'\b|\b'.$member.'\s*:|[\'\"]'.$member.'[\'\"]/', $code) === 1;
     }
@@ -48,11 +53,13 @@ final class PublicBudget
             return false;
         }
         $source = (string) file_get_contents($support);
+
         if (! self::references($support, $record)) {
             $parts = explode('/', $record['manifest_symbol']);
             $dynamic = isset($parts[4]) && self::references($support, ['manifest_symbol' => '/types/'.$parts[2]])
                 && preg_match('/->\$\w+\(/', $source) === 1
                 && str_contains((string) file_get_contents($file), "'".$parts[4]."'");
+
             if (! $dynamic) {
                 return false;
             }
@@ -64,6 +71,7 @@ final class PublicBudget
                 return true;
             }
         }
+
         return false;
     }
 
@@ -84,12 +92,15 @@ final class PublicBudget
         $seen = [];
         foreach ($records as $record) {
             $key = ($record['package'] ?? '').'|'.($record['manifest_symbol'] ?? '');
+
             if (isset($seen[$key])) {
                 $errors[] = 'duplicate: '.$key;
             }
             $seen[$key] = true;
+
             if (! isset($expected[$key])) {
                 $errors[] = 'stale: '.$key;
+
                 continue;
             }
             $addition = $expected[$key];
@@ -98,21 +109,25 @@ final class PublicBudget
                     $errors[] = 'missing '.$field.': '.$key;
                 }
             }
+
             if (! in_array($addition['category'], ['api', 'spi.call', 'spi.implement', 'wire', 'testing'], true) || ($record['category'] ?? null) !== $addition['category'] || ($record['owning_package'] ?? null) !== $record['package'] || ($record['symbol'] ?? null) !== $addition['symbol'] || ($record['manifest'] ?? null) !== 'packages/'.$record['package'].'/resources/contracts/php-api.json') {
                 $errors[] = 'identity/category mismatch: '.$key;
             }
             $members = $record['members'] ?? [];
             sort($members);
+
             if ($members !== $addition['members']) {
                 $errors[] = 'member list mismatch: '.$key;
             }
             foreach (['caller', 'compatibility_test'] as $field) {
                 [$path, $selector] = array_pad(explode('::', $record[$field] ?? '', 2), 2, null);
                 $file = $root.'/'.$path;
+
                 if ($path === '' || str_contains($path, '..') || ! is_file($file) || ($selector !== null && ! str_contains((string) file_get_contents($file), $selector))) {
                     $errors[] = 'unresolved '.$field.': '.$key;
                 } elseif (! self::references($file, $record)) {
                     $support = $record[$field.'_support'] ?? '';
+
                     if ($support === '' || str_contains($support, '..') || ! self::supportedReference($file, $root.'/'.$support, $record)) {
                         $errors[] = 'unproven '.$field.': '.$key;
                     }
@@ -122,9 +137,11 @@ final class PublicBudget
             $path = $source['path'] ?? '';
             $lines = is_file($root.'/'.$path) ? file($root.'/'.$path) : [];
             $synthetic = str_starts_with($addition['symbol'], 'Chatom\\Tests\\Fixtures\\Api\\') && $path === 'tests/Fixtures/Api/PublicBudgetFixture.php';
+
             if ((! $synthetic && ! str_starts_with($path, 'packages/'.$record['package'].'/')) || ($source['start_line'] ?? 0) < 1 || ($source['end_line'] ?? 0) < ($source['start_line'] ?? 1) || ($source['end_line'] ?? PHP_INT_MAX) > count($lines)) {
                 $errors[] = 'invalid source range: '.$key;
             }
+
             if ($addition['compatibility'] === 'breaking') {
                 $errors[] = 'required Implement method is breaking: '.$key;
             }
@@ -133,6 +150,7 @@ final class PublicBudget
             $errors[] = 'missing record: '.$key;
         }
         sort($errors);
+
         return $errors;
     }
 }
