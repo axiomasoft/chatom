@@ -224,7 +224,8 @@
                 "attachments",
                 "forum",
                 "poll",
-                "webhooks"
+                "webhooks",
+                "testkit"
             ]
         },
         "regression": {
