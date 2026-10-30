@@ -79,7 +79,11 @@ final readonly class OperationNodeStates
                 $definition->reference, is_string($type) && $type !== '' ? $type : null,
                 is_string($id) || is_int($id) ? (string) $id : null, $scope,
             ));
-            $groups[$definition->stateStore] ??= ['slugs' => [$slug], 'retained' => []];
+            $groups[$definition->stateStore] ??= ['slugs' => [], 'retained' => []];
+
+            if (! in_array($slug, $groups[$definition->stateStore]['slugs'], true)) {
+                $groups[$definition->stateStore]['slugs'][] = $slug;
+            }
             $groups[$definition->stateStore]['retained'][] = new NodeStateReference($message->id, $slug, $instance);
         }
         foreach ($groups as $store => $group) {

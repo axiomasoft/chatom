@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\NodeStateKey;
 use Chatom\Documents\Data\NodeStateReadBatch;
 use Chatom\Documents\Data\NodeStateReconciliation;
@@ -11,7 +12,10 @@ use Chatom\Documents\Data\NodeStateWrite;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Contracts\MessageReadLocks;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\EditMessage;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Chatom\Messages\Internal\MessageExtensionResolver;
 use Chatom\Spaces\Data\SpaceId;
@@ -28,6 +32,32 @@ beforeEach(function (): void {
     PortNodeStateStore::$resultMode = 'valid';
 });
 afterEach(fn () => DB::getSchemaBuilder()->dropIfExists('p2_node_states'));
+
+it('sends and edits multiple stateful node slugs sharing one owner store', function (): void {
+    foreach (['fixture.counter', 'fixture.other'] as $slug) {
+        bindExtensionFixture(NodeDefinition::make($slug)->stateStore(PortNodeStateStore::class, 'fixture'));
+    }
+    $channel = PortRows::channel();
+    PortRows::seat($channel);
+    $nodes = [];
+    foreach (['fixture.counter', 'fixture.other', 'fixture.counter'] as $index => $slug) {
+        $nodes[] = ['type' => 'extension', 'attrs' => ['ext' => $slug, 'instanceId' => 'node'.$index, 'version' => 1, 'fallbackText' => 'state', 'data' => ['count' => $index]]];
+    }
+    $messages = app(Messages::class);
+    $sent = $messages->send(new SendMessage(
+        channel: ChannelId::from($channel->getKey()), sender: PortRows::viewer(),
+        content: MessageDocument::fromArray(['type' => 'doc', 'content' => $nodes]),
+    ))->message;
+    $states = static fn () => DB::table('p2_node_states')->where('message', $sent->id->value)->orderBy('instance')->get();
+    expect($states()->pluck('slug')->all())->toBe(['fixture.counter', 'fixture.other', 'fixture.counter']);
+    $messages->edit(new EditMessage(
+        message: $sent->id, actor: PortRows::viewer(),
+        content: MessageDocument::fromArray(['type' => 'doc', 'content' => [$nodes[1]]]), expectedRevision: 1,
+    ));
+    expect($states()->pluck('slug')->all())->toBe(['fixture.other']);
+    $messages->edit(new EditMessage(message: $sent->id, actor: PortRows::viewer(), content: MessageDocument::fromPlainText('cleared'), expectedRevision: 2));
+    expect($states())->toHaveCount(0);
+});
 
 it('reconciles complete empty retained sets with message and slug isolation and rollback', function (): void {
     $channel = PortRows::channel();

@@ -267,6 +267,13 @@ function conformanceProofFindings(array $receipt, array $row, string $root): arr
     $output = conformanceArtifact($root, $run['output'] ?? null);
     $proof = $receipt['proof_ref'] ?? null;
     $report = $output === null ? null : json_decode($output, true);
+
+    if (! is_array($report) || ($report['source_sha'] ?? null) !== ($receipt['source_sha'] ?? null)
+        || ($report['source_sha'] ?? null) !== ($run['source_sha'] ?? null)
+        || ($report['source_dirty'] ?? null) !== false || ! is_array($report['environment'] ?? null)
+        || ($report['environment'] ?? null) !== ($run['environment'] ?? null)) {
+        conformanceAdd($errors, 'DETECTOR_PROVENANCE', $subject, 'detector source, clean state and environment must match the immutable runner observation.');
+    }
     $cases = is_array($report) ? ($report['cases'] ?? []) : [];
     $matches = array_values(array_filter((array) $cases, static fn (mixed $case): bool => is_array($case) && ($case['proof_ref'] ?? null) === $proof));
     $actual = count($matches) === 1 ? $matches[0] : [];

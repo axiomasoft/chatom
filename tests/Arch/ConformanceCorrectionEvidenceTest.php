@@ -610,6 +610,18 @@ test('production proof collection rejects forged absent stale and wrongly select
         case 'stale source': $run['source_sha'] = CONFORMANCE_TEST_OTHER_SHA;
 
             break;
+        case 'detector source': $report['source_sha'] = CONFORMANCE_TEST_OTHER_SHA;
+
+            break;
+        case 'detector dirty': $report['source_dirty'] = true;
+
+            break;
+        case 'detector missing clean flag': unset($report['source_dirty']);
+
+            break;
+        case 'detector environment': $report['environment']['database'] = 'unobserved';
+
+            break;
         case 'stale fixture': $run['fixture']['sha256'] = str_repeat('a', 64);
 
             break;
@@ -646,6 +658,10 @@ test('production proof collection rejects forged absent stale and wrongly select
         default: throw new LogicException($mutation);
     }
 
+    if (str_starts_with($mutation, 'detector ')) {
+        $run['output'] = conformanceTestArtifact($directory, 'contradictory-detector.json', json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+    }
+
     if ($mutation !== 'missing raw') {
         $input['raw'] = conformanceTestArtifact($directory, 'mutated-'.str_replace(' ', '-', $mutation).'.json', json_encode($run, JSON_THROW_ON_ERROR));
     }
@@ -656,6 +672,8 @@ test('production proof collection rejects forged absent stale and wrongly select
     ['missing output', 'RAW_ASSERTION_MISSING'], ['missing JUnit', 'CASE_NOT_PROVEN'], ['forged count', 'CASE_NOT_PROVEN'],
     ['invented diagnostic', 'NEGATIVE_NOT_PROVEN'], ['forged assertion', 'RAW_ASSERTION_MISSING'],
     ['wrong selector', 'CASE_NOT_PROVEN'], ['skipped case', 'CASE_NOT_PROVEN'],
+    ['detector source', 'DETECTOR_PROVENANCE'], ['detector dirty', 'DETECTOR_PROVENANCE'],
+    ['detector missing clean flag', 'DETECTOR_PROVENANCE'], ['detector environment', 'DETECTOR_PROVENANCE'],
 ]);
 
 test('production proof collector refuses dirty sources and unknown or missing selections without creating evidence', function (): void {

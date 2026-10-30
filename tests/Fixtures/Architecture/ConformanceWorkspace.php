@@ -209,11 +209,12 @@ function conformanceTestReceipts(string $directory, ?string $sha = null): array
             $control = conformanceReadJson($directory.'/controls.json')['cases'][$proof];
             $fixture = ['path' => 'controls.json', 'sha256' => hash_file('sha256', $directory.'/controls.json')];
             $actual = array_column(conformanceRatchetFindings([], $control['input']), 0);
-            $output = conformanceTestArtifact($directory, $kind.'-output.txt', json_encode(['schema' => 'chatom-detector-report/v1', 'cases' => [[
-                'proof_ref' => $proof, 'kind' => $kind, 'fixture_sha256' => $fixture['sha256'], 'detector_version' => 'synthetic/v1',
-                'diagnostic' => $actual[0] ?? 'VALID_CONTROL', 'outcome' => $actual === [] ? 'accepted' : 'rejected',
-                'assertions' => ['ratchet_result' => ['actual' => $actual, 'passed' => $actual === $control['assertions']['ratchet_result']], 'case_completed' => ['actual' => true, 'passed' => true]],
-            ]]], JSON_THROW_ON_ERROR));
+            $output = conformanceTestArtifact($directory, $kind.'-output.txt', json_encode(['schema' => 'chatom-detector-report/v1', 'source_sha' => $sha, 'source_dirty' => false,
+                'environment' => ['php' => '8.4.1', 'database' => 'sqlite'], 'cases' => [[
+                    'proof_ref' => $proof, 'kind' => $kind, 'fixture_sha256' => $fixture['sha256'], 'detector_version' => 'synthetic/v1',
+                    'diagnostic' => $actual[0] ?? 'VALID_CONTROL', 'outcome' => $actual === [] ? 'accepted' : 'rejected',
+                    'assertions' => ['ratchet_result' => ['actual' => $actual, 'passed' => $actual === $control['assertions']['ratchet_result']], 'case_completed' => ['actual' => true, 'passed' => true]],
+                ]]], JSON_THROW_ON_ERROR));
             $run = ['source_sha' => $sha, 'command' => "/usr/bin/php8.4 vendor/bin/pest --filter {$id}", 'exit_code' => 0, 'assertions' => 2, 'skips' => [],
                 'environment' => ['php' => '8.4.1', 'database' => 'sqlite'], 'proof_ref' => $proof, 'test_sha256' => hash_file('sha256', $directory.'/proof.php'),
                 'fixture' => $fixture, 'detector_version' => 'synthetic/v1',
