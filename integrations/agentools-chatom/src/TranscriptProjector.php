@@ -90,11 +90,25 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                             if ($reference instanceof SourceReference) {
                                 $refs[$reference->key()] = $reference;
                             }
-                            $candidates[] = [$row->id->value, $instance, $response, $reference];
+                            $candidates[] = [$row->id->value, $instance, $response, $reference, $row->revision, $row->channel->value];
                         }
                     }
                     $grants = $this->sources->visible($space, $viewer, array_values($refs));
-                    foreach ($candidates as [$message, $instance, $response, $reference]) {
+                    // Owner IO may race a local hide/edit/revoke. Never project the pre-call snapshot afterward.
+                    $current = [];
+                    foreach ($this->messages->findMany($space, array_map(MessageId::from(...), $chunk)) as $row) {
+                        $current[$row->id->value] = $row;
+                    }
+                    $currentGrants = $this->sources->visible($space, $viewer, $outer);
+                    foreach ($candidates as [$message, $instance, $response, $reference, $revision, $channel]) {
+                        $row = $current[$message] ?? null;
+                        $outerRef = SourceReference::fromArray(['owner' => 'chatom', 'id' => $message, 'channel_id' => $channel]);
+
+                        if ($row === null || $row->revision !== $revision || $row->channel->value !== $channel
+                            || ! ($currentGrants[$outerRef->key()] ?? false)) {
+                            continue;
+                        }
+
                         if ($reference instanceof SourceReference && ! ($grants[$reference->key()] ?? false)) {
                             $result[$message][$instance] = ['redacted' => true];
 

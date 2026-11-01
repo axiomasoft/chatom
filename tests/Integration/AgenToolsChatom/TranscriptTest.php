@@ -224,6 +224,56 @@ it('rechecks source visibility for each viewer and redacts revoked refs without 
     }
 });
 
+it('does not project a stale transcript when the outer message changes during owner authorization', function (string $change): void {
+    $identity = i2Identity();
+    $ref = SourceReference::fromArray(['owner' => 'files', 'id' => 'owner-file']);
+    i2Grant($ref, i2Assistant());
+    i2Grant($ref, i2Human());
+    $message = app(Messages::class)->send(i2Command($identity, i2Document($identity, [i2Node('agentools.artifact-ref', ['source' => $ref->toArray()])])))->message;
+    $mutate = static function () use ($message, $change): void {
+        match ($change) {
+            'hide' => Message::query()->whereKey($message->id->value)->update(['status' => 'hidden']),
+            'edit' => Message::query()->whereKey($message->id->value)->increment('revision'),
+            'delete' => Message::query()->whereKey($message->id->value)->delete(),
+            'membership' => ChannelMember::query()->where('channel_id', i2Channel()->value)->where('actor_type', 'user')->update(['left_at' => now()]),
+        };
+    };
+    app()->instance(OwnerVisibility::class, new class($this->owners, $mutate) implements OwnerVisibility
+    {
+        public function __construct(private OwnerVisibility $owner, private Closure $mutate) {}
+
+        public function visible(SpaceId $space, ActorRef $viewer, array $sources): array
+        {
+            $grants = $this->owner->visible($space, $viewer, $sources);
+            ($this->mutate)();
+
+            return $grants;
+        }
+    });
+    expect(i2Viewer($message->id->value))->toBe([]);
+})->with(['hide', 'edit', 'delete', 'membership']);
+
+it('rechecks native citation visibility after an external owner round trip', function (): void {
+    $source = app(Messages::class)->send(SendMessage::text(i2Channel(), i2Human(), 'Cited source'))->message;
+    $native = SourceReference::fromArray(['owner' => 'chatom', 'id' => $source->id->value, 'channel_id' => i2Channel()->value]);
+    $file = SourceReference::fromArray(['owner' => 'files', 'id' => 'owner-file']);
+    i2Grant($file, i2Human());
+    app()->instance(OwnerVisibility::class, new class($this->owners, $source->id->value) implements OwnerVisibility
+    {
+        public function __construct(private OwnerVisibility $owner, private string $message) {}
+
+        public function visible(SpaceId $space, ActorRef $viewer, array $sources): array
+        {
+            $grants = $this->owner->visible($space, $viewer, $sources);
+            Message::query()->whereKey($this->message)->update(['status' => 'hidden']);
+
+            return $grants;
+        }
+    });
+    expect(app(SourceAccess::class)->visible(i2Space(), i2Human(), [$native, $file]))
+        ->toBe([$native->key() => false, $file->key() => true]);
+});
+
 it('separately authorizes referenced messages in private channels and hidden children', function (): void {
     $root = app(Messages::class)->send(SendMessage::text(i2Channel(), i2Human(), 'Visible parent'))->message;
     $source = app(Messages::class)->send(new SendMessage(i2Channel(), i2Human(), MessageDocument::fromPlainText('Child transcript'), parent: $root->id))->message;

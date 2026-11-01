@@ -33,11 +33,22 @@ final readonly class SourceAccess
 
                 continue;
             }
-            $channel = ChannelId::from($source->channelId());
+            $chatom[$source->key()] = $source;
+        }
+
+        if ($external !== []) {
+            $grants = $this->owners->visible($space, $viewer, array_values($external));
+            foreach (array_keys($external) as $key) {
+                $result[$key] = ($grants[$key] ?? false) === true;
+            }
+        }
+        // A remote owner call can outlive a native revoke. Check native grants after it returns.
+        foreach ($chatom as $key => $native) {
+            $channel = ChannelId::from($native->channelId());
             $channelGrants[$channel->value] ??= $this->channels->view($space, $channel, $viewer);
 
-            if ($channelGrants[$channel->value]) {
-                $chatom[$source->key()] = $source;
+            if (! $channelGrants[$channel->value]) {
+                unset($chatom[$key]);
             }
         }
         foreach (array_chunk($chatom, 200) as $chunk) {
@@ -54,13 +65,6 @@ final readonly class SourceAccess
                 foreach ($batch as $source) {
                     $result[$source->key()] = ($visibility[$source->id] ?? null) === MessageReadVisibility::Visible;
                 }
-            }
-        }
-
-        if ($external !== []) {
-            $grants = $this->owners->visible($space, $viewer, array_values($external));
-            foreach ($external as $key => $source) {
-                $result[$key] = ($grants[$key] ?? false) === true;
             }
         }
 

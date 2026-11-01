@@ -50,6 +50,17 @@ fail-closed `UnavailableOwners` / `UnavailableBridge` defaults; human messages k
   It must exclude private prompts, CoT, credentials, private tool args, raw retrieval and provider continuations. It
   neither generates nor delivers. `PostgresDeliveryOwner` implements this for the isolated private owner candidate below.
 - `OwnerVisibility`: batch display grants for knowledge, Files, artifacts and Actions. Every omitted grant denies.
+
+Edufy's optional `MessengerTranscriptServiceProvider` now consumes its published
+`files.references.visibility` through the owning `FileReferenceVisibility` port.
+This is a current-account Files viewer binding, with explicit activation and
+deny for unsupported owners/actors/scopes. It does not bind an assistant or supply
+PLAN2 HostBindings/HistorySource/runtime. The viewer projector checks native
+citations after owner IO and rechecks the outer snapshot revision and visibility
+before emitting refs. Its egress qualification uses a stored typed-node fixture;
+the actual Files/community/Identity/School grants are exercised over owner HTTP.
+See the current Chatom integration plan and Edufy profile README for exact proof
+boundaries and the remaining typed owner/composition dependencies.
   No URL or bytes are returned; live Files integration/revocation evidence is still required from its owner.
 
 Chatom source refs use real public `ChannelAccess` and `ViewerMessageReader::visibilityOf`, separately from the outer
