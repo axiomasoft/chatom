@@ -6,6 +6,7 @@ namespace AgenTools\Chatom\Platform;
 
 use AgenTools\Chatom\Bridge\BridgeFailure;
 use AgenTools\Chatom\Contracts\IncomingInbox;
+use AgenTools\Chatom\Contracts\TenantMapping;
 use AgenTools\Chatom\Data\InboxAcceptance;
 use AgenTools\Chatom\Data\IncomingInput;
 use AgenToolsPlatform\Core\Common\CanonicalHasher;
@@ -23,7 +24,7 @@ final readonly class PostgresInbox implements IncomingInbox
 {
     /** @param Closure(IncomingInput): IntakeContext $prepare */
     public function __construct(private IntakeRepository $intake, private CanonicalHasher $hasher,
-        private Closure $prepare) {}
+        private Closure $prepare, private ?TenantMapping $tenants = null) {}
 
     public function accept(IncomingInput $input): InboxAcceptance
     {
@@ -32,7 +33,8 @@ final readonly class PostgresInbox implements IncomingInbox
             $tenant = $binding->execution->identity->tenant;
 
             // No implicit global tenant or assistant/session remapping on replay.
-            if ($input->tenant === null || $input->tenant !== $tenant->value
+            if ($input->tenant === null || ! ($this->tenants?->matches($input->tenant, $binding->execution)
+                ?? $input->tenant === $tenant->value)
                 || $binding->instance->tenant->value !== $tenant->value
                 || $binding->instance->value !== $input->target->assistant
                 || $binding->execution->identity->policyRevision !== $input->target->policyRevision

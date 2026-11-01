@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AgenTools\Chatom\Platform;
 
 use AgenTools\Chatom\Contracts\AssistantDirectory;
+use AgenTools\Chatom\Contracts\TenantMapping;
 use AgenTools\Chatom\Data\AssistantActor;
 use AgenToolsPlatform\Core\Security\ExecutionContext;
 use AgenToolsPlatform\Postgres\Runtime\SessionBinding;
@@ -17,14 +18,16 @@ use Throwable;
 final readonly class PostgresAssistantDirectory implements AssistantDirectory
 {
     /** @param Closure():ExecutionContext $context Current host session, reconstructed for each call. */
-    public function __construct(private SessionRepository $sessions, private TenantContext $scope, private Closure $context) {}
+    public function __construct(private SessionRepository $sessions, private TenantContext $scope, private Closure $context,
+        private ?TenantMapping $tenants = null) {}
 
     public function resolveMany(array $ids): array
     {
         try {
             $context = ($this->context)();
 
-            if ($this->scope->current()?->value !== $context->identity->tenant->value) {
+            if (! ($this->tenants?->matches($this->scope->current()?->value, $context)
+                ?? $this->scope->current()?->value === $context->identity->tenant->value)) {
                 return [];
             }
             $binding = $this->sessions->get($context);

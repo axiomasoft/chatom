@@ -210,6 +210,25 @@ it('persists encrypted response and immutable intent before actual Chatom delive
         ->and(Message::query()->where('sender_type', 'agentools')->count())->toBe(1);
 });
 
+it('rechecks a prepared delivery fence under SQL locks without repeating host IO', function (): void {
+    $this->owner->persist($this->intent, $this->handle, $this->expiry);
+    $context = $this->deliveryContext;
+    $claim = $this->deliveries->claim($context, $this->intent->key());
+    $check = $this->owner->prepareCommit($this->intent, $claim->token());
+    // The fixture's host rejects IO while this actual owner connection is in a transaction.
+    $this->platform->pdo->beginTransaction();
+
+    try {
+        $check();
+        expect($this->platform->pdo->inTransaction())->toBeTrue();
+    } finally {
+        $this->platform->pdo->rollBack();
+    }
+    $this->deliveries->cancel($context, $this->intent->key());
+    expect($check)->toThrow(ContractViolation::class);
+    expect(Message::query()->where('sender_type', 'agentools')->count())->toBe(0);
+});
+
 it('rejects a forged assistant reusing another instance session and turn before persistence', function (): void {
     $input = $this->input->toArray();
     $input['assistant'] = 'another-instance';
@@ -362,7 +381,8 @@ it('commits native source invalidation into real owner admission and worker fenc
     expect(fn () => $claims->checkpoint($binding->execution, $binding->snapshot, $worker,
         RunStatus::Preparing, []))->toThrow(ContractViolation::class);
     expect((new RunRepository($this->platform->environment))->get($binding->execution, $proposal->run)->status)
-        ->toBe(RunStatus::Cancelled);
+        // The current owner retains a claimed Run as cancelling until its possible work is resolved.
+        ->toBe(RunStatus::Cancelling);
     expect($this->platform->count('turns'))->toBe(1);
 });
 

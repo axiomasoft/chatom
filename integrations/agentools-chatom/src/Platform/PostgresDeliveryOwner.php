@@ -9,6 +9,7 @@ use AgenTools\Chatom\Bridge\BridgeKeys;
 use AgenTools\Chatom\Bridge\OutgoingDelivery;
 use AgenTools\Chatom\Contracts\OwnerDeliveryGate;
 use AgenTools\Chatom\Contracts\ResponseAuthority;
+use AgenTools\Chatom\Contracts\TenantMapping;
 use AgenTools\Chatom\Data\DeliveryIntent;
 use AgenTools\Chatom\Data\ResponseIdentity;
 use AgenTools\Chatom\Nodes\Shape;
@@ -40,7 +41,8 @@ final readonly class PostgresDeliveryOwner implements OwnerDeliveryGate, Respons
 {
     /** @param Closure(ResponseIdentity):ExecutionContext $context Current trusted host session mapping. */
     public function __construct(private DeliveryRepository $deliveries, private PayloadRepository $payloads,
-        private FileEncryptedPayloadStore $store, private SessionRepository $sessions, private CanonicalHasher $hasher, private Closure $context) {}
+        private FileEncryptedPayloadStore $store, private SessionRepository $sessions, private CanonicalHasher $hasher, private Closure $context,
+        private ?TenantMapping $tenants = null) {}
 
     public function persist(DeliveryIntent $intent, PayloadHandle $handle, UtcInstant $expiry): void
     {
@@ -85,6 +87,14 @@ final readonly class PostgresDeliveryOwner implements OwnerDeliveryGate, Respons
         }
     }
 
+    /** @return Closure():void SQL-only check for the same destination operation, after real host/source preflight. */
+    public function prepareCommit(DeliveryIntent $intent, string $fence): Closure
+    {
+        $context = ($this->context)($intent->response);
+
+        return $this->deliveries->prepareCommit($context, $this->submission($intent, $context), $fence);
+    }
+
     /** Load the saved encrypted response and retry destination delivery without regeneration. */
     public function deliver(ExecutionContext $context, DeliveryClaim $claim, OutgoingDelivery $destination): void
     {
@@ -110,7 +120,7 @@ final readonly class PostgresDeliveryOwner implements OwnerDeliveryGate, Respons
 
         $this->assertBinding($context, $intent->response);
 
-        if ($intent->tenant !== $tenant->value) {
+        if (! ($this->tenants?->matches($intent->tenant, $context) ?? $intent->tenant === $tenant->value)) {
             throw new BridgeFailure('OWNER_INPUT_BINDING_INVALID');
         }
 

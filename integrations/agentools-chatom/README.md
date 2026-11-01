@@ -84,12 +84,20 @@ AiCore and native channel authority and rechecks the local binding/revision afte
 owner IO. It creates no session, profile, invocation or grant. Its human actor
 does not acquire an agent principal from an assistant instance or Files credential.
 PLAN2's tenant grammar requires the host encoding `school-<uuid>`; existing native
-Chatom/authority keys remain `school:<uuid>`. The literal tenant checks in the
-optional PostgreSQL adapters below still need the owning P10 mapping contract
-before activation. This request adapter alone is not a complete HostBindings,
-HistorySource or generation/result-export composition. See the current Chatom
-integration plan and Edufy profile README for exact installed proofs and pending
-owner operations. The complete real-owner text/lost-ACK journey remains open.
+Chatom/authority keys remain `school:<uuid>`. The optional PostgreSQL adapters now
+accept an explicit trusted `TenantMapping`; their default remains exact literal
+comparison. Edufy's `SchoolTranscriptTenantMapping` accepts only the current
+school's two encodings. It rewrites no source key, envelope, session or response.
+
+The consolidated AgenTools checkout supplies `agentools/platform-chatom`:
+`NativeHistory::{recent,manifest,read}`, code-owned immutable profile pins,
+`TextComposition`, and a checked `TextResponsePublisher` over the native
+`AdvanceRun`/invocation journal. Edufy's explicit `TranscriptTextServiceProvider`
+connects that owner to the existing `agentools.chatom.input` route and real
+Commerce reservations. It requires typed settings and current request authority;
+it supplies no background-job principal or managed profile publication. The
+existing integration plan and Edufy profile README record exact installed proof
+and the remaining knowledge/artifact/Actions, lifecycle and live voice contracts.
 
 `IncomingConsumer` registers `agentools.chatom.input` through `outboxConsumerDefinition` and `DeliveryDefinition`.
 It captures only `message.created` and `message.restored` for current, visible regular messages from non-AgenTools actors.
@@ -105,8 +113,8 @@ moderation and exact revision before passing refs to `IncomingInbox`. It acknowl
 nonempty durable receipt/Turn reference returned after owner commit. Exceptions and invalid acknowledgements retry
 under the stock relay budget. Poison work uses existing dead work diagnostics and audited bounded redrive.
 
-The **external translation contracts** `IncomingInbox::accept` and `OwnerDeliveryGate::assertCurrent` are adapter-owned
-proposals, not confirmed AgenTools API signatures. `BridgeOwnerContractDouble` in the test fixtures models their
+The **translation contracts** `IncomingInbox::accept` and `OwnerDeliveryGate::assertCurrent` belong to this adapter;
+the optional PostgreSQL implementations below translate them to the actual owning APIs. `BridgeOwnerContractDouble` in the test fixtures models their
 acceptance, semantic initial-admission dedup, immutable response persistence, status, cancellation and fencing. Its
 arrays are not durable persistence. Production defaults use empty selection and unavailable owner gates.
 
@@ -114,14 +122,14 @@ arrays are not durable persistence. Production defaults use empty selection and 
 
 `Platform/PostgresInbox` implements `IncomingInbox` using the actual
 `AgenToolsPlatform\Postgres\Inbox\IntakeRepository::accept(TrustedInput, ContextSnapshot)` API from the private
-`agentools/platform-postgres` candidate in the `agentools-plan2` worktree. It translates the committed owner receipt
+`agentools/platform-postgres` candidate in the consolidated `/home/vostrikov/projects/packages/agentools` checkout. It translates the committed owner receipt
 into `InboxAcceptance`. The owner atomically persists inbox, Turn, Run and wake outbox. No additional store or relay is added.
 
 The constructor requires that repository, its `CanonicalHasher` and a trusted host closure
 `Closure(IncomingInput): IntakeContext`. The closure supplies the current `ExecutionContext`, `ContextSnapshot`,
 assistant `InstanceId` and ref-only `InputPayload`. The host must provision the immutable session binding and make
 those refs resolvable under current source authorization; this adapter neither creates a session nor hydrates text.
-The instance ID must equal the captured assistant ID, the concrete owner tenant must equal the captured tenant,
+The instance ID must equal the captured assistant ID, the concrete owner tenant must match the captured tenant through the explicit mapping (or exact literal comparison),
 the execution policy revision must match the captured policy, and `InputPayload::contentHash` must be
 `sha-256:` plus the exact incoming envelope hash. Here that hash binds refs/revision/policy, not message bytes.
 Null Chatom tenant has no implicit platform mapping and is rejected. Snapshot scope/freshness and current host
@@ -150,7 +158,7 @@ The compatible owner source is saved in AgenTools Git branch `integration/chatom
 `/home/vostrikov/projects/packages/agentools`. Baseline snapshot: `e993633ba3f670e15e74e3fa9b82696dcdcc2d0f`; integration commit:
 `6fe2a2506e76b7543e3f7aee3deaa8b812ece4b6`. The former `agentools-chatom-integration` worktree has been removed after verifying preservation.
 It adds migration `0006_delivery_claims.sql`, `DeliveryRepository`, optional `IntakeAdmission` / `SourceAdmission`
-and `FileEncryptedPayloadStore`. It has not been integrated into the active PLAN2 branch. See AgenTools
+and `FileEncryptedPayloadStore`. The current source, including PLAN2 APIs and P10 composition, is consolidated in that checkout. Historical refs above are provenance, not reset targets. See AgenTools
 `CHATOM-INTEGRATION-HANDOFF.md` and `docs/platform/chatom-delivery.md` for Git refs, composition and limits.
 
 Compose all of the following explicitly in the trusted host:
@@ -197,7 +205,15 @@ including response ref, canonical document, input envelope and policy revision. 
 the source channel in its canonical space. Each new response version is a new message with the I2 `supersedes` relation.
 
 `OutgoingDelivery` checks the owner claim and source, then calls real `Messages::send` with that strict client key.
-`AuthorizeDelivery` repeats the fence/source checks inside Chatom Reauthorize. Ordinary core grants, membership and
+`AuthorizeDelivery` repeats the fence/source checks inside Chatom Reauthorize.
+Hosts with remote authorization must preflight before the space transaction and
+use `PostgresDeliveryOwner::prepareCommit` for the same operation's SQL checks.
+The returned closure is not serializable; it rechecks the persisted source,
+export, payload, live claim and fencing token. The host must additionally check
+its native revision, local binding and current request/credential expiry under
+the destination lock. Edufy's scoped `TranscriptResponseAuthority` implements
+this path and performs fresh remote preflight on every new operation.
+Ordinary core grants, membership and
 reference checks still apply. It returns only a content-free `DestinationReceipt` for the owner to persist. The owner
 must persist response/intent before calling, retain delivery state separately from terminal response state, and retry
 the same saved export without generation. No outgoing scheduler, DeliveryPort, relay or journal is added here.
