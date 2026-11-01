@@ -77,6 +77,20 @@ component suite. This is component evidence, not installed consumer or host conf
 
 ## Durable text adapter (I3 component scope)
 
+The Edufy host now offers an explicit, optional
+`Messenger\Infrastructure\Chatom\TranscriptHostAuthorization` request adapter for
+the current PLAN2 `HostAuthorization` port. It consumes actual principal, School,
+AiCore and native channel authority and rechecks the local binding/revision after
+owner IO. It creates no session, profile, invocation or grant. Its human actor
+does not acquire an agent principal from an assistant instance or Files credential.
+PLAN2's tenant grammar requires the host encoding `school-<uuid>`; existing native
+Chatom/authority keys remain `school:<uuid>`. The literal tenant checks in the
+optional PostgreSQL adapters below still need the owning P10 mapping contract
+before activation. This request adapter alone is not a complete HostBindings,
+HistorySource or generation/result-export composition. See the current Chatom
+integration plan and Edufy profile README for exact installed proofs and pending
+owner operations. The complete real-owner text/lost-ACK journey remains open.
+
 `IncomingConsumer` registers `agentools.chatom.input` through `outboxConsumerDefinition` and `DeliveryDefinition`.
 It captures only `message.created` and `message.restored` for current, visible regular messages from non-AgenTools actors.
 `IncomingSelection` is local commit-time routing configuration: it must do no network/queue/other-connection work.
