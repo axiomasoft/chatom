@@ -2676,6 +2676,57 @@
             "decision_reference": "runtime-design#ports; boundary-enforcement#public-budget; docs/upgrade.md#forum-owner-ports-and-pagination",
             "alternative_considered": "Existing core APIs do not represent Forum slugs, ranking/facets or viewer-safe topic/search projections; the old Forum readers are internal ORM services.",
             "compatibility": "additive"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Documents\\Contracts\\ProjectsPublicNode",
+            "members": [
+                "methods/publicAttributes"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Documents/Contracts/ProjectsPublicNode.php",
+                "start_line": 1,
+                "end_line": 22
+            },
+            "category": "spi.implement",
+            "caller": "integrations/agentools-chatom/src/Nodes/ReferenceCodec.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "ReferencePolicy and ProvidesViewerProjection do not redact shared content, resolved nodes or derived fallback body. A reproduced owner-only reference leak requires a pure, optional shared projection capability.",
+            "why_internal_is_insufficient": "The independent AgenTools–Chatom consumer plugin must implement or call this capability without importing core Internal.",
+            "alternative_considered": "A new required method on NodeCodec or MessagePipeData would break existing implementers; a host-only serializer would miss native REST, broadcast and push paths.",
+            "evolution_strategy": "Additive optional interface. Existing Implement contracts and schema migrations remain unchanged.",
+            "compatibility": "additive-via-optional-interface",
+            "compatibility_test": "tests/Integration/Documents/PublicNodeProjectionTest.php",
+            "decision_reference": "docs/concepts/documents-and-nodes.md#owner-only-references"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Contracts\\MessageContentData",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessageContentData",
+            "members": [
+                "methods/clientMessageId",
+                "methods/content",
+                "methods/extraData",
+                "methods/storedContent"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Contracts/MessageContentData.php",
+                "start_line": 1,
+                "end_line": 25
+            },
+            "category": "spi.call",
+            "caller": "integrations/agentools-chatom/src/Stages/ValidateTranscript.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "MessagePipeData exposes send content only. Reproduced client edit and reserved-key forgery require optional read-only original/current content, metadata and send client key at every pipeline entry without an Internal import.",
+            "why_internal_is_insufficient": "The independent AgenTools–Chatom consumer plugin must implement or call this capability without importing core Internal.",
+            "alternative_considered": "A new required method on NodeCodec or MessagePipeData would break existing implementers; a host-only serializer would miss native REST, broadcast and push paths.",
+            "evolution_strategy": "Additive optional interface. Existing Implement contracts and schema migrations remain unchanged.",
+            "compatibility": "additive",
+            "compatibility_test": "tests/Integration/AgenToolsChatom/TranscriptTest.php",
+            "decision_reference": "docs/concepts/documents-and-nodes.md#owner-only-references"
         }
     ]
 }

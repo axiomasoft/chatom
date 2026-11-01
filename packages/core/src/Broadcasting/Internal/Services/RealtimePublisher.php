@@ -84,6 +84,7 @@ final readonly class RealtimePublisher
                 return [];
             }
             $payload['content'] = $message->content->toArray();
+            $payload['body'] = $message->body;
 
             if ($intent['event'] === OutboxEvent::MessageUpdated) {
                 $payload['type'] = $message->type->value;

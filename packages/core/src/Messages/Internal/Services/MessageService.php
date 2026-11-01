@@ -153,8 +153,15 @@ final readonly class MessageService
         $messageId = Values::string($message->getKey());
 
         $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
+            // A concurrent edit must finish before captured payloads are enumerated. Otherwise its new outbox
+            // snapshot can commit between cleanup and forceDelete and retain content after a successful purge.
+            $current = $message->newQuery()->withTrashed()->whereKey($messageId)->lockForUpdate()->first();
+
+            if (! $current instanceof Message) {
+                return;
+            }
             $members = resolve(PluginContributions::class)->purgeSequence();
-            $snapshot = SnapshotMapper::message($message->attributesToArray());
+            $snapshot = SnapshotMapper::message($current->attributesToArray());
 
             // Every member vetoes before any member removes irreversible data (stored blobs).
             foreach ($members as $member) {
@@ -162,6 +169,8 @@ final readonly class MessageService
                     throw new MessageRejectedException(reason: RejectionCode::PurgeBlocked);
                 }
             }
+
+            resolve(CapturedMessageCleanup::class)->purge($space->spaceId(), $snapshot);
 
             foreach ($members as $member) {
                 $member->purge($space->spaceId(), $snapshot);
@@ -172,7 +181,7 @@ final readonly class MessageService
                 resourceId: $messageId,
                 retention: 'resource_purged',
             );
-            $message->forceDelete();
+            $current->forceDelete();
         });
     }
 

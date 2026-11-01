@@ -4,6 +4,14 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Allow compatible Opis JSON Schema 2.x releases from 2.3 onward so consumers can install the AgenTools SDK alongside core. The development lock retains 2.3.0 as the minimum lane; integration validation also exercises 2.6.0. No runtime dependency, schema, or API is added.
+
+- Expose the send client key through the unreleased optional `MessageContentData` Call capability so owner plugins can reserve trusted key namespaces. Recheck broadcast and search delivery claims at the final transport boundary after handler preflight; preserve possible earlier effects after cancellation.
+
+- Authorized message purge locks the current source before erasing captured message events, native invocation/reply proposals and delivery companions, including companions whose parent outbox was pruned. Keep content-free hashes/outcomes/receipts and fence stale work without claiming that a possible destination effect never happened. Existing purge SPI signatures, semantic reply slots and schema steps are unchanged.
+
+- Add optional `ProjectsPublicNode` and read-only `MessageContentData` capabilities for consumer-owned references. Shared message content, resolved nodes, realtime message bodies and push previews use the codec projection; `disclosure: owner` protects unknown/disabled reference nodes without rewriting canonical storage. Existing codec and pipeline Implement signatures and schema steps are unchanged.
+
 - Accept fully qualified plugin-owned operation IDs (for example `acme.badge.award`) alongside existing short owner IDs (`badge.award`); preserve all existing operation IDs and reject foreign owner prefixes.
 
 - Add `chatom:outbox` (`status` and `redrive`) for delivery diagnosis and explicit same-id redrive. Status is read-only. Redrive is a dry-run until `--apply`, and apply requires stable delivery ids. `chatom:doctor` reports compiled handler versions, pending and dead counts, lease expiry and stale scope. `chatom:pipelines --json` prints owner and handler. Operation and delivery telemetry use closed labels; tenant, user and message ids stay in redacted traces. No existing command, Implement signature or schema id changes.

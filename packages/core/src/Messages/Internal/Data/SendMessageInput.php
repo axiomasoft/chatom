@@ -7,6 +7,7 @@ namespace Chatom\Messages\Internal\Data;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Contracts\MessageContentData;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
@@ -20,7 +21,7 @@ use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
  * server-derived plaintext projection — a caller may still pass a plain string
  * (back-compat) and the pipeline wraps it into a single-paragraph document.
  */
-final readonly class SendMessageInput implements MessagePipeData, OperationCommand
+final readonly class SendMessageInput implements MessageContentData, MessagePipeData, OperationCommand
 {
     /**
      * @param  string  $body  plaintext: the caller's plain-string body on input,
@@ -72,6 +73,21 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
     public function content(): ?MessageDocument
     {
         return $this->content;
+    }
+
+    public function storedContent(): ?MessageDocument
+    {
+        return null;
+    }
+
+    public function clientMessageId(): ?string
+    {
+        return $this->clientMessageId;
+    }
+
+    public function extraData(): array
+    {
+        return $this->extraData;
     }
 
     public function type(): MessageType

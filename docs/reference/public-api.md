@@ -2989,6 +2989,14 @@ Methods:
 
 - `projectAction(\Illuminate\Database\Eloquent\Model $instance, \Chatom\Actors\Contracts\Actor $actor): array`
 
+### `Chatom\Documents\Contracts\ProjectsPublicNode` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `publicAttributes(array $attrs): array`
+
 ### `Chatom\Documents\Contracts\ProvidesViewerProjection` <Badge text="since 1.0" />
 
 interface
@@ -4825,6 +4833,17 @@ Properties:
 Methods:
 
 - `__construct(string $channelId, string $memberId, ?\Chatom\Members\Enums\MemberRole $role = null, string $memberType = 'user', ?string $eventId = null)`
+
+### `Chatom\Messages\Contracts\MessageContentData` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `clientMessageId(): ?string`
+- `content(): ?\Chatom\Documents\Data\MessageDocument`
+- `extraData(): ?array`
+- `storedContent(): ?\Chatom\Documents\Data\MessageDocument`
 
 ### `Chatom\Messages\Contracts\MessageListingScope` <Badge text="since 1.0" />
 

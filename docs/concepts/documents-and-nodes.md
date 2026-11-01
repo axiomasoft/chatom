@@ -112,3 +112,22 @@ Each message is rewritten with one update guarded by its revision, so a concurre
 - [Operations and idempotency](/concepts/operations-and-idempotency) — how a send that carries a document passes the pipeline.
 - [Per-viewer projection](/concepts/per-viewer-projection) — how interactive nodes get viewer-specific state.
 - [Writing a plugin](/advanced/plugins)
+
+## Owner-only references
+
+A codec may additionally implement `Chatom\Documents\Contracts\ProjectsPublicNode`. Its pure `publicAttributes()`
+returns the extension attributes safe for every recipient. Shared content, `nodes`, derived body, realtime capture and
+push preview use this projection; trusted snapshots and canonical storage remain lossless. `NodeCodec` and existing
+Implement interfaces have no new required methods. A codec without this capability keeps its existing behavior.
+
+For references that must remain private after plugin disable/removal, persist `attrs.disclosure: "owner"`. Without a
+registered projector, core emits an empty data object and the fixed `[Reference]` fallback, preserving identity/version
+on the public surface. The marker is opt-in; ordinary unknown nodes remain unchanged. An owner projector must also
+redact future and invalid stored versions. Never grant disclosure using client attrs. Per-viewer refs use the existing
+`ProvidesViewerProjection` seam and the source owner's current display authorization, separately from message access.
+
+Pipeline stages can inspect send/edit content, original stored edit content and extra metadata through the optional
+read-only `MessageContentData` capability, including the caller-supplied send receipt key (null for edits).
+This permits a consumer to reserve an owner-only client-key namespace and protect trusted node identities on edits without
+importing core Internal or changing `MessagePipeData` implementers. The candidate consumer example is
+[`integrations/agentools-chatom`](../../integrations/agentools-chatom/README.md); its external owner adapters remain pending.

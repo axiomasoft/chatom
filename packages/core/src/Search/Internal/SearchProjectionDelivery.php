@@ -7,7 +7,9 @@ namespace Chatom\Search\Internal;
 use Chatom\Outbox\Contracts\DeliveryHandler;
 use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
+use Chatom\Outbox\Internal\DeliveryClaim;
 use Chatom\Outbox\Internal\DeliveryJson;
+use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Search\Contracts\SearchProjectionSink;
 use Chatom\Search\Data\SearchProjectionMutation;
@@ -15,6 +17,7 @@ use Chatom\Search\Enums\ProjectionMutationKind;
 use Chatom\Search\Exceptions\ProjectionContentConflict;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
+use Chatom\Spaces\Data\TenantKey;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
@@ -23,7 +26,7 @@ final readonly class SearchProjectionDelivery implements DeliveryHandler
 {
     public function __construct(private PluginContributions $plugins, private Container $container,
         private SearchProjectionPrivacy $privacy, private TenantContext $tenants,
-        private SpaceTransactions $transactions) {}
+        private SpaceTransactions $transactions, private DeliveryClaim $claim, private DeliveryLeases $leases) {}
 
     public function deliver(DeliveryRecord $delivery): DeliveryResult
     {
@@ -33,7 +36,7 @@ final readonly class SearchProjectionDelivery implements DeliveryHandler
         $definition = $this->plugins->graph()->searchProjections[$delivery->destinationKey] ?? null;
         $payload = $delivery->payload;
         $tenant = $this->tenants->current();
-        $fingerprint = hash('sha256', DeliveryJson::encode($tenant === null ? ['kind' => 'central'] : ['kind' => 'tenant', 'id' => $tenant->value]));
+        $fingerprint = hash('sha256', DeliveryJson::encode($tenant instanceof TenantKey ? ['kind' => 'tenant', 'id' => $tenant->value] : ['kind' => 'central']));
 
         if (($delivery->scope['tenant_fingerprint'] ?? null) !== $fingerprint) {
             return DeliveryResult::permanentFailure('SEARCH_PROJECTION_TENANT_MISMATCH');
@@ -60,6 +63,10 @@ final readonly class SearchProjectionDelivery implements DeliveryHandler
         if ($kind === ProjectionMutationKind::Upsert && ! $this->privacy->allows($delivery->space, $message, $channel,
             Values::integer($payload['message_revision'] ?? null), Values::string($payload['channel_policy'] ?? null))) {
             return DeliveryResult::cancelled('SEARCH_PROJECTION_VISIBILITY_NARROWED');
+        }
+
+        if (! $this->leases->beforeSend($this->claim)) {
+            return DeliveryResult::cancelled('SEARCH_PROJECTION_LEASE_OR_CANCELLATION_CHANGED');
         }
 
         try {

@@ -26,6 +26,7 @@ use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Data\EditMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Outbox\Internal\DeliveryClaim;
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryLeases;
@@ -432,7 +433,7 @@ it('orders Forum-owned votes and accepted answers with its own sequence when mes
         static fn (DeliveryClaim $claim): bool => $claim->record->key === 'core.search'));
     expect($claims)->toHaveCount(3);
     foreach ([$claims[2], $claims[0], $claims[1]] as $claim) {
-        app(SearchProjectionDelivery::class)->deliver($claim->record);
+        app()->make(SearchProjectionDelivery::class, ['claim' => $claim])->deliver($claim->record);
     }
     $destination = ['revision' => $this->sink->row($payloads[2]['document_id'])['revision'],
         'accepted' => json_decode($this->sink->row($payloads[2]['document_id'])['document'], true)['accepted']];
@@ -502,4 +503,44 @@ it('repairs from authoritative rows without publishing hidden bodies or creating
     expect($restored['revision'])->toBe(3)->and($restored['document_id'])->toBe($delete['document_id']);
     app(DeliveryRelay::class)->processSpace($space->spaceId(), 10);
     expect($this->sink->row($delete['document_id'])['kind'])->toBe('upsert');
+});
+
+it('fences a search snapshot purged after its final visibility query', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    $topic = ForumPortFixture::topic();
+    $id = (string) $topic->first_message_id;
+    $purged = false;
+    $checks = 0;
+    DB::listen(static function (QueryExecuted $query) use ($id, &$purged, &$checks): void {
+        if (! $purged && str_starts_with(strtolower($query->sql), 'select exists')
+            && str_contains($query->sql, (new ForumMessage)->getTable()) && in_array($id, $query->bindings, true)) {
+            $checks++;
+
+            if ($checks === 2) {
+                $purged = true;
+                app(MessageService::class)->purge(ForumMessage::query()->findOrFail($id));
+            }
+        }
+    });
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('forum'), 100);
+    expect($purged)->toBeTrue()->and($this->sink->keys)->toBe([])
+        ->and(ForumMessage::query()->whereKey($id)->exists())->toBeFalse();
+});
+
+it('purges captured search documents while the local projection cascades and content-free identities survive', function (): void {
+    ChatomConfig::set('chatom.search_projection.destination', 'test.search');
+    app(SpaceTransactions::class)->connection(SpaceId::from('forum'))->getSchemaBuilder()->enableForeignKeyConstraints();
+    $topic = ForumPortFixture::topic();
+    $id = (string) $topic->first_message_id;
+    $rows = searchProjectionRows()->where('payload->message_id', $id);
+    expect($rows->count())->toBeGreaterThan(0)->and($rows->value('payload'))->toContain('first')
+        ->and(ForumSearchDocument::query()->whereKey($id)->exists())->toBeTrue();
+    $hashes = (clone $rows)->pluck('content_hash', 'delivery_id')->all();
+    $deliveryIds = array_keys($hashes);
+    app(MessageService::class)->purge(ForumMessage::query()->findOrFail($id));
+    $closed = searchProjectionRows()->whereIn('delivery_id', $deliveryIds);
+    expect(ForumSearchDocument::query()->whereKey($id)->exists())->toBeFalse()
+        ->and((clone $closed)->pluck('payload')->map(fn ($payload) => json_decode($payload, true, flags: JSON_THROW_ON_ERROR))->all())->toBe(array_fill(0, count($deliveryIds), []))
+        ->and((clone $closed)->where('status', 'cancelled')->count())->toBe(count($deliveryIds))
+        ->and((clone $closed)->pluck('content_hash', 'delivery_id')->all())->toBe($hashes);
 });

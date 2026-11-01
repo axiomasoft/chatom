@@ -10,6 +10,8 @@ use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Documents\Internal\Services\PublicDocumentProjection;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Messages\Data\MessageId;
@@ -32,7 +34,8 @@ final readonly class PushDelivery implements DeliveryHandler
     public function __construct(private DeliveryClaim $claim, private DeliveryLeases $leases, private PushDestination $destination,
         private ChannelRepository $channels, private TenantContext $tenants,
         private MessageSnapshotReader $snapshots, private ViewerMessageReader $messages, private ActorDirectory $actors, private ChannelAccess $access,
-        private PresenceStore $presence, private ScopeResolver $scopes) {}
+        private PresenceStore $presence, private ScopeResolver $scopes,
+        private PublicDocumentProjection $publicDocuments) {}
 
     public function deliver(DeliveryRecord $delivery): DeliveryResult
     {
@@ -97,7 +100,9 @@ final readonly class PushDelivery implements DeliveryHandler
         if (! $this->leases->beforeSend($this->claim)) {
             return DeliveryResult::cancelled('PUSH_LEASE_OR_CANCELLATION_CHANGED');
         }
-        $notification = new PushNotificationData($title, $message->body, [
+        $content = $this->publicDocuments->document($message->content);
+        $body = $content === $message->content ? $message->body : (new PlainTextRenderer)->render($content);
+        $notification = new PushNotificationData($title, $body, [
             'channel_id' => $channel->value, 'message_id' => $id->value, 'event_id' => $delivery->sourceEventId, 'delivery_id' => $delivery->deliveryId->value,
         ]);
 

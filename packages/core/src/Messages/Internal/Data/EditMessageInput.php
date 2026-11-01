@@ -6,6 +6,7 @@ namespace Chatom\Messages\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Contracts\MessageContentData;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 use Chatom\Support\Internal\Values;
@@ -21,7 +22,7 @@ use Chatom\Support\Internal\Values;
  * uses, then updates BOTH `content` and `body` atomically so the canonical doc
  * never desyncs from the derived plaintext.
  */
-final readonly class EditMessageInput implements OperationCommand
+final readonly class EditMessageInput implements MessageContentData, OperationCommand
 {
     /**
      * @param  MessageDocument|null  $content  the canonical document; null on a
@@ -46,6 +47,26 @@ final readonly class EditMessageInput implements OperationCommand
     public function targetSpace(): ?string
     {
         return $this->space;
+    }
+
+    public function content(): ?MessageDocument
+    {
+        return $this->content;
+    }
+
+    public function storedContent(): ?MessageDocument
+    {
+        return $this->stored;
+    }
+
+    public function clientMessageId(): ?string
+    {
+        return null;
+    }
+
+    public function extraData(): ?array
+    {
+        return $this->extraData;
     }
 
     /**

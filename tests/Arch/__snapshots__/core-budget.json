@@ -17,7 +17,7 @@
         "illuminate/validation": "^13.0",
         "laravel/framework": "^13.0",
         "nesbot/carbon": "^3.0",
-        "opis/json-schema": "2.3.0",
+        "opis/json-schema": "^2.3",
         "php": "^8.4",
         "ramsey/uuid": "^4.9",
         "symfony/console": "^7.0|^8.0",

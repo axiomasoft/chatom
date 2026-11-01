@@ -14,6 +14,8 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Documents\Internal\Services\PublicDocumentProjection;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Internal\MessageExtensionResolver;
@@ -38,6 +40,7 @@ final readonly class MessageViewMapper
         private ActorDirectory $actors,
         private Capabilities $capabilities,
         private FilelessMessages $fileless,
+        private PublicDocumentProjection $publicDocuments,
     ) {}
 
     /** A message this run created without files in its command has none, so reading it back asks no provider. */
@@ -67,6 +70,8 @@ final readonly class MessageViewMapper
     private function view(Message $message, array $nodes, array $contributions, ?array $files): MessageView
     {
         $content = $message->content;
+        $canonical = MessageDocument::fromArray(is_array($content) ? $content : ['type' => 'doc', 'content' => []]);
+        $projected = $this->publicDocuments->document($canonical);
         $summary = $this->reactionSummary($message->reaction_summary);
         $sender = ActorRef::of($message->sender_type, $message->sender_id);
 
@@ -76,8 +81,8 @@ final readonly class MessageViewMapper
             sender: $sender,
             type: $message->type,
             status: $message->status,
-            content: MessageDocument::fromArray(is_array($content) ? $content : ['type' => 'doc', 'content' => []]),
-            body: Values::string($message->body),
+            content: $projected,
+            body: $projected === $canonical ? Values::string($message->body) : (new PlainTextRenderer)->render($projected),
             silent: (bool) $message->getAttribute('silent'),
             replyTo: $this->id($message->reply_to_id),
             parent: $this->id($message->parent_id),
@@ -86,7 +91,7 @@ final readonly class MessageViewMapper
             position: Values::integer($message->position),
             revision: Values::integer($message->revision),
             extraData: $this->array($message->getAttribute('extra_data')),
-            nodes: $nodes,
+            nodes: $this->publicDocuments->resolved($nodes, $canonical),
             contributions: $contributions,
             extra: [],
             editedAt: $this->date($message->getAttribute('edited_at')),

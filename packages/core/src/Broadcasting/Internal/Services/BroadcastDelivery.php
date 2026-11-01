@@ -10,6 +10,8 @@ use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Outbox\Contracts\DeliveryHandler;
 use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
+use Chatom\Outbox\Internal\DeliveryClaim;
+use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Support\Internal\Values;
@@ -17,7 +19,8 @@ use Chatom\Support\Internal\Values;
 final readonly class BroadcastDelivery implements DeliveryHandler
 {
     public function __construct(private ChatManager $manager, private SpaceDefinitions $spaces,
-        private DriverSettings $drivers, private BroadcastPrivacy $privacy, private PayloadBudget $budget) {}
+        private DriverSettings $drivers, private BroadcastPrivacy $privacy, private PayloadBudget $budget,
+        private DeliveryClaim $claim, private DeliveryLeases $leases) {}
 
     public function deliver(DeliveryRecord $delivery): DeliveryResult
     {
@@ -40,6 +43,10 @@ final readonly class BroadcastDelivery implements DeliveryHandler
         $this->budget->report($envelope);
         $type = Values::string($envelope['type'] ?? null);
         $recipient = $payload['recipient'] ?? null;
+
+        if (! $this->leases->beforeSend($this->claim)) {
+            return DeliveryResult::cancelled('BROADCAST_LEASE_OR_CANCELLATION_CHANGED');
+        }
 
         if ($recipient === null) {
             // Private channel transports own current recipient authorization, as before.

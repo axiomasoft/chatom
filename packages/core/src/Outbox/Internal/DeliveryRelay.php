@@ -87,14 +87,14 @@ final readonly class DeliveryRelay
 
         try {
             // Construction can perform host work: verify lease and cancellation again afterwards.
-            $handler = $this->container->make($claim->definition->handler, in_array($claim->record->key, ['core.agent', 'core.push', 'core.push.fanout'], true) ? ['claim' => $claim] : []);
+            $handler = $this->container->make($claim->definition->handler, in_array($claim->record->key, ['core.agent', 'core.push', 'core.push.fanout', 'core.broadcast', 'core.search'], true) ? ['claim' => $claim] : []);
 
             if (! $handler instanceof DeliveryHandler || (! $fanout && ! $this->leases->beforeSend($claim))) {
                 $this->observe($claim, $this->latency($started), null);
 
                 return false;
             }
-            $result = DeliveryTimeout::run($claim->definition->timeoutSeconds, fn () => $handler->deliver($claim->record));
+            $result = DeliveryTimeout::run($claim->definition->timeoutSeconds, fn (): DeliveryResult => $handler->deliver($claim->record));
         } catch (Throwable) {
             $this->tenants->verify($claim->tenant);
             // Never persist exception messages, private bodies, credentials or stack arguments.

@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AgenTools\Chatom;
+
+use AgenTools\Chatom\Bridge\IncomingConsumer;
+use AgenTools\Chatom\Bridge\IncomingDelivery;
+use AgenTools\Chatom\Lifecycle\InvalidationDelivery;
+use AgenTools\Chatom\Lifecycle\LifecyclePurge;
+use AgenTools\Chatom\Lifecycle\SourceLifecycle;
+use AgenTools\Chatom\Nodes\ActionCodec;
+use AgenTools\Chatom\Nodes\ArtifactCodec;
+use AgenTools\Chatom\Nodes\CitationCodec;
+use AgenTools\Chatom\Nodes\ReferenceV1ToV2;
+use AgenTools\Chatom\Nodes\ResponseCodec;
+use AgenTools\Chatom\Schema\LifecycleSchema;
+use AgenTools\Chatom\Stages\AuthorizeDelivery;
+use AgenTools\Chatom\Stages\ValidateTranscript;
+use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Documents\NodeDefinition;
+use Chatom\Operations\Pipeline\CoreStages;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Outbox\Data\DeliveryDefinition;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
+use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Data\PurgeMemberDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
+use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\PluginRegistrar;
+
+final class TranscriptPlugin implements Plugin
+{
+    public const array CODECS = ['agentools.ai-citation' => CitationCodec::class, 'agentools.artifact-ref' => ArtifactCodec::class,
+        'agentools.action-ref' => ActionCodec::class, 'agentools.response' => ResponseCodec::class];
+
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: 'agentools.chatom', resourceRoot: dirname(__DIR__).'/resources');
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        $registrar->schemaDefinition(new SchemaDefinition('agentools_chatom', LifecycleSchema::class));
+        $registrar->purgeMemberDefinition(new PurgeMemberDefinition('agentools.chatom.lifecycle', LifecyclePurge::class));
+        $registrar->delivery(new DeliveryDefinition(SourceLifecycle::DELIVERY, InvalidationDelivery::class, 1, [1]));
+        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(IncomingConsumer::KEY, IncomingConsumer::class));
+        $registrar->delivery(new DeliveryDefinition(IncomingConsumer::KEY, IncomingDelivery::class, 1, [1]));
+        $registrar->stage(StageDefinition::make('agentools.authorize-delivery')->for('message.send')->in(Phase::Reauthorize)
+            ->after('agentools.reauthorize-transcript')->handledBy(AuthorizeDelivery::class));
+        foreach (self::CODECS as $slug => $codec) {
+            $node = NodeDefinition::make($slug)->codec($codec)->reference(ReferencePolicy::Reference)->interactive(TranscriptProjector::class);
+
+            if ($slug !== 'agentools.response') {
+                $node = $node->version(2)->upgraders(ReferenceV1ToV2::class);
+            }
+            $registrar->node($node);
+        }
+        $registrar->stage(StageDefinition::make('agentools.validate-transcript')->for('message.send')->in(Phase::Validate)
+            ->after(CoreStages::VALIDATE_CONTENT)->handledBy(ValidateTranscript::class));
+        $registrar->stage(StageDefinition::make('agentools.reauthorize-transcript')->for('message.send')->in(Phase::Reauthorize)
+            ->after(CoreStages::REAUTHORIZE_SENDER)->handledBy(ValidateTranscript::class));
+        $registrar->stage(StageDefinition::make('agentools.validate-edit')->for('message.edit')->in(Phase::Validate)
+            ->after(CoreStages::VALIDATE_EDIT)->handledBy(ValidateTranscript::class));
+        $registrar->stage(StageDefinition::make('agentools.reauthorize-edit')->for('message.edit')->in(Phase::Reauthorize)
+            ->handledBy(ValidateTranscript::class));
+    }
+}

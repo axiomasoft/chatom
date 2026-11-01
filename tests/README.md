@@ -19,6 +19,7 @@ and the checks in `tests/Arch/ZonesMapTest.php`. Do not copy it into shell or YA
 | `unit` | | `tests/Unit` (Configuration, Documents, Errors, Operations, Plugins, Schema, Spaces, Support) |
 | `feature` | | `tests/Feature` |
 | `integration` | | `tests/Integration` (top-level files, Http, Contracts, Pipelines, Repair, Realtime, Configuration, Forum) |
+| `agentools-chatom` | `integrations/agentools-chatom` | `tests/Integration/AgenToolsChatom` |
 | `composition-packages` | | `tests/Integration/Composition/Packages` (package-specific bootstraps, cross-package assertions) |
 | `schema` | | `tests/Integration/Schema` |
 | `relocation` | | `tests/Integration/Extraction` |
@@ -43,6 +44,14 @@ an import. A zone is chosen by file ownership and imports only. The map is a fas
 or a release is the full run on every engine (`scripts/t all`, no path).
 
 ## Which run when
+
+The optional `PlatformIntakeTest` and `OwnerDeliveryTest` in the AgenTools–Chatom zone need the compatible private
+PLAN2 PostgreSQL candidate and a disposable PostgreSQL database; without it they report a skip. The installed lane
+uses a fresh Composer mirror, that consumer's own `vendor/bin/pest`, explicit `TEST_DB_DIR` and a bootstrap that checks
+runtime Reflection paths. The owner restart worker inherits that bootstrap. Older component subprocess fixtures
+still use the workspace vendor and are not exact consumer subprocess proofs. Host authority/snapshot/policy remain
+fixtures. See the adapter README and `tasks/2026-10-31-chatom-ai-transcript-I5.3-continuation.md`; installed owner
+checks do not establish the Edufy MessengerPort or live voice gates.
 
 Pick the smallest row that covers the change. Times are wall clock on the shared dev box (12 workers); "not measured" means the full server run was not timed.
 

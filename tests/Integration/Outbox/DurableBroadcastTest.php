@@ -22,6 +22,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Data\EditMessage;
+use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Data\SendMessageResult;
@@ -39,6 +40,7 @@ use Chatom\Reactions\Data\AddReaction;
 use Chatom\Reactions\Data\RemoveReaction;
 use Chatom\ReadState\Contracts\ReadState;
 use Chatom\ReadState\Data\MarkRead;
+use Chatom\ReadState\Data\UnreadCount;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Contracts\Realtime;
 use Chatom\Realtime\Data\Heartbeat;
@@ -264,7 +266,7 @@ it('retries a lost send acknowledgement with identical client dedup bytes', func
     durableBroadcastSend();
     $space = SpaceId::from('default');
     $claim = app(DeliveryLeases::class)->claim($space)[0];
-    app(BroadcastDelivery::class)->deliver($claim->record);
+    app()->make(BroadcastDelivery::class, ['claim' => $claim])->deliver($claim->record);
     $connection = app(SpaceTransactions::class)->connection($space);
     durableBroadcastRows()->update(['leased_until' => DeliveryClock::offset($connection, -1)]);
     app(DeliveryRelay::class)->processSpace($space, 10);
@@ -281,10 +283,16 @@ it('retries a transport failure without losing the committed mutation or exposin
         ->and(durableBroadcastRows()->value('last_error_code'))->toBe('DELIVERY_HANDLER_EXCEPTION')
         ->and(durableBroadcastRows()->value('last_error_summary'))->toBeNull()
         ->and(app('db')->table('chatom_messages')->where('id', $message->id->value)->exists())->toBeTrue();
+    // Realtime failure must not prevent canonical history or read-state progress.
+    $page = app(Messages::class)->history(new MessageHistory($message->channel));
+    expect($page->items[0]->id)->toEqual($message->id);
+    app(ReadState::class)->markRead(new MarkRead($message->channel, ActorRef::of('user', 'writer'), $message->id));
+    expect(app(ReadState::class)->unreadCount(new UnreadCount($message->channel, ActorRef::of('user', 'writer'))))->toBe(0);
     durableBroadcastRows()->update(['available_at' => DeliveryClock::now(app(SpaceTransactions::class)->connection(SpaceId::from('default')))]);
     app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 1);
     expect(durableBroadcastRows()->value('status'))->toBe('succeeded')
-        ->and($this->sent)->toHaveCount(2)->and($this->sent[1])->toBe($this->sent[0]);
+        ->and(array_filter($this->sent, fn ($sent) => $sent === $this->sent[0]))->toHaveCount(2)
+        ->and(app(ReadState::class)->unreadCount(new UnreadCount($message->channel, ActorRef::of('user', 'writer'))))->toBe(0);
 });
 
 it('rechecks feature availability before sending a captured reaction', function (): void {

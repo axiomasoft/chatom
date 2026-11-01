@@ -13,6 +13,20 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- Add optional AgenTools PLAN2 PostgreSQL intake, assistant mapping, immutable encrypted response/delivery and source-fencing adapters. Verify installed PHP 8.5 / Laravel 13.35 / Opis 2.6 with real owner stores, native Chatom delivery, lease/CAS, restart and lost-ACK replay. The owner candidate is saved on AgenTools Git branch `integration/chatom-durable-delivery`; host authority, derived cleanup, retention policy and MessengerPort/live voice qualification remain explicit gates.
+
+- Allow core runtime Opis 2.3 and later compatible 2.x releases so the private AgenTools SDK's ^2.6 constraint can coexist. Keep the root development lock at 2.3.0 and verify contracts against 2.6.0; no new runtime package or frozen artifact baseline.
+
+- Harden the candidate AI transcript adapter after independent I1–I5 review: reserve host STT receipt keys, preserve channel-pair ACL grants in mixed batches, and attach cleanup retries to content-free native facts. Recheck broadcast/search leases before transport and serialize webhook purge against every claimable retry state.
+
+- Add candidate AgenTools–Chatom stabilized final transcript writer and content-free delivery evidence boundary;
+  keep generated/displayed/played portions separate, with explicit external owner attestation and consumption gates.
+
+
+- Add candidate AgenTools–Chatom source closure watermarks, ref-only dependency invalidation and durable cleanup receipts through the existing relay. Authorized purge erases captured native proposals and companion payloads, serializes with concurrent edits, and retains content-free dedup/effect evidence. Webhooks honors native message identity in purge vetoes and erases settled payloads. External owner APIs, retention policy and host qualification remain open.
+
+- Add the candidate AgenTools–Chatom consumer in `integrations/agentools-chatom`, with closed citation/artifact/action refs, trusted response identity and owner-authorized viewer projections. Core supplies two additive optional capabilities for shared redaction and edit guards. The text adapter uses one ref-only incoming contribution through the existing relay and strict outgoing message receipts, with current source/fence checks and uncertain delivery recovery. Component evidence uses explicit external owner contract doubles; real AgenTools stores/APIs and host activation remain pending.
+
 - Complete the external acme-badge typed award lifecycle with receipt replay/conflict, immutable facts, registered integration events, common durable delivery and projection repair. Publish executable documentation-boundary controls, immutable-seam/delivery/HTTP limits and formal unreleased host-adapter deprecation migration notes. Existing PHP ABI and shipped identities are retained.
 
 - **core:** Public value paths are checked as container-free. `AuditRecord::forActor` and `AgentTrigger::withInvocation` stay deprecated host adapters. First-party agent dispatch binds invocations through `AgentInvocationFactory`, and `AgentTrigger` accepts an optional precomputed key. `AuditId::generate()` is a deprecated host-only UUID mint; first-party callers use `AuditIdFactory`. Nested mixed payloads are copied before storage. See [upgrade notes](docs/upgrade.md#pure-value-factories).

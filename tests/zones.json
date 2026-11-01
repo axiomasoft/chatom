@@ -332,6 +332,19 @@
                 "forum",
                 "testkit"
             ]
+        },
+        "agentools-chatom": {
+            "src": [
+                "integrations/agentools-chatom"
+            ],
+            "tests": [
+                "tests/Integration/AgenToolsChatom"
+            ],
+            "uses": [
+                "core",
+                "testkit",
+                "forum"
+            ]
         }
     },
     "database": [

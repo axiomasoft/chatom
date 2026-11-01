@@ -12,33 +12,25 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Illuminate\Database\Query\Builder;
 
 /** Contribution registered through the plugin registrar. */
 final class WebhookPurgeGuard implements MessagePurgeMemberV2
 {
     public function blocksPurge(SpaceId $space, MessageId $message): bool
     {
-        $space = resolve(SpaceDefinitions::class)->get($space);
-        $messageId = $message->value;
-        $table = $space->table('webhook_deliveries');
-        $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $query = $this->rows($space, $message);
 
-        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+        if (! $query instanceof Builder) {
             return false;
         }
 
-        $payloads = $connection->table($table)
-            ->whereIn('status', ['pending', 'leased'])
-            ->pluck('payload');
-
-        foreach ($payloads as $payload) {
-            $decoded = is_string($payload) ? json_decode($payload, true) : $payload;
-
-            if (! is_array($decoded)) {
-                continue;
-            }
-
-            if (($decoded['message_id'] ?? null) === $messageId) {
+        // Hold matching terminal rows too: an operator cannot redrive one between veto and erasure.
+        if (resolve(SpaceTransactions::class)->connection($space)->transactionLevel() > 0) {
+            $query->lockForUpdate();
+        }
+        foreach ($query->get(['status']) as $row) {
+            if (in_array($row->status, ['pending', 'leased', 'retryable', 'failed'], true)) {
                 return true;
             }
         }
@@ -51,5 +43,35 @@ final class WebhookPurgeGuard implements MessagePurgeMemberV2
         if ($this->blocksPurge($space, $message->id)) {
             throw new MessageRejectedException(reason: RejectionCode::AttachmentPurgeBlocked);
         }
+        $query = $this->rows($space, $message->id);
+
+        if (! $query instanceof Builder) {
+            return;
+        }
+        $connection = $query->getConnection();
+        $table = resolve(SpaceDefinitions::class)->get($space)->table('webhook_deliveries');
+        $query->orderBy('id')->lockForUpdate()->chunkById(100, function ($rows) use ($connection, $table): void {
+            foreach ($rows as $row) {
+                $possible = $row->attempts > 0 || in_array($row->status, ['delivered', 'dead'], true);
+                $connection->table($table)->where('id', $row->id)->update([
+                    'payload' => '[]', 'last_error' => null, 'lease_token' => null, 'lease_expires_at' => null,
+                    'status' => $row->status === 'delivered' ? 'delivered' : 'suppressed',
+                    'failure_class' => $possible ? 'resource_purged_after_dispatch_possible' : 'resource_purged',
+                ]);
+            }
+        });
+    }
+
+    private function rows(SpaceId $space, MessageId $message): ?Builder
+    {
+        $connection = resolve(SpaceTransactions::class)->connection($space);
+        $table = resolve(SpaceDefinitions::class)->get($space)->table('webhook_deliveries');
+
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return null;
+        }
+
+        return $connection->table($table)->where(fn (Builder $query) => $query->where('payload->message_id', $message->value)
+            ->orWhere(fn (Builder $query) => $query->where('event', 'like', 'message.%')->where('payload->id', $message->value)));
     }
 }

@@ -1893,6 +1893,15 @@
                 "projectAction": "projectAction(\\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Actor $actor): array"
             }
         },
+        "Chatom\\Documents\\Contracts\\ProjectsPublicNode": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "publicAttributes": "publicAttributes(array $attrs): array"
+            }
+        },
         "Chatom\\Documents\\Contracts\\ProvidesViewerProjection": {
             "kind": "interface",
             "layer": "spi",
@@ -3407,6 +3416,18 @@
                 "on": "static on(mixed $connection = null): \\Illuminate\\Database\\Eloquent\\Builder",
                 "query": "static query(): \\Illuminate\\Database\\Eloquent\\Builder",
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Messages\\Contracts\\MessageContentData": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "clientMessageId": "clientMessageId(): ?string",
+                "content": "content(): ?\\Chatom\\Documents\\Data\\MessageDocument",
+                "extraData": "extraData(): ?array",
+                "storedContent": "storedContent(): ?\\Chatom\\Documents\\Data\\MessageDocument"
             }
         },
         "Chatom\\Messages\\Contracts\\MessageContributor": {

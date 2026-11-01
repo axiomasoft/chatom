@@ -2,6 +2,10 @@
 
 ## [1.0.0] - Unreleased
 
+- Veto purge for claimable `retryable` and `failed` work as well as pending/leased work. Lock only matching message deliveries during the veto and erase stages, keeping unrelated deliveries independent and preventing redrive between veto and cleanup.
+
+- Match native message event `id` as well as legacy `message_id` in purge vetoes. Erase settled payloads and free-form diagnostics through the existing purge member; retain delivered evidence and suppress dead retries without changing endpoint or delivery identities.
+
 - Migrate compiler registrations to explicit identities. Webhook worker diagnostics use their own `chatom.webhooks.worker` slice; core `DOC-WORKER` stays separate. Section identity `chatom-webhooks.storage` still reads the existing `chatom-webhooks` config root.
 
 - Endpoint lifecycle changes, secret rotation and operator DLQ redrive now record `AuditIntents` in their owning local transaction. Audit IDs/time survive transaction retries, payloads exclude endpoint credentials, and remote sink failures do not undo committed mutations. The existing default-ledger DLQ CLI and webhook delivery identities remain unchanged.
