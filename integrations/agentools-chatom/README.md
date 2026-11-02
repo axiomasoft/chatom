@@ -176,7 +176,9 @@ Compose all of the following explicitly in the trusted host:
   and hash; no regeneration occurs. `DeliveryRepository::pending/claim` supplies durable scan/lease/epoch/CAS,
   and `deliver` performs real `OutgoingDelivery` then stores the native owner receipt. Claim commits unknown before
   any possible destination effect. The host scheduler owns invocation; this adapter adds no scheduling loop.
-- `PostgresSourceInvalidator(deliveries, trusted-cleanup-context callback)` handles **only** the `source` dependency.
+- `PostgresSourceInvalidator(deliveries, trusted-cleanup-context callback, tenants: null)` handles **only** the `source` dependency.
+  The optional trusted `TenantMapping` uses the same exact native/platform school boundary as intake and delivery;
+  its default is literal comparison and it does not rewrite source identities.
   Its receipt follows durable owner closure, invalidation key/hash dedup and cancellation/fencing of bound Runs and
   delivery claims. Other dependency types return unavailable and remain pending. Cleanup authority must work after
   source deletion; an opaque ID does not supply it.

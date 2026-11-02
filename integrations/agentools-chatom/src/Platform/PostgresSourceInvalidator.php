@@ -7,6 +7,7 @@ namespace AgenTools\Chatom\Platform;
 use AgenTools\Chatom\Bridge\BridgeFailure;
 use AgenTools\Chatom\Bridge\BridgeKeys;
 use AgenTools\Chatom\Contracts\SourceInvalidator;
+use AgenTools\Chatom\Contracts\TenantMapping;
 use AgenTools\Chatom\Data\InvalidationReceipt;
 use AgenTools\Chatom\Data\SourceInvalidation;
 use AgenToolsPlatform\Core\Common\IntegrityConflict;
@@ -21,7 +22,8 @@ use Throwable;
 final readonly class PostgresSourceInvalidator implements SourceInvalidator
 {
     /** @param Closure(SourceInvalidation):ExecutionContext $context Trusted cleanup authority, including after purge. */
-    public function __construct(private DeliveryRepository $deliveries, private Closure $context) {}
+    public function __construct(private DeliveryRepository $deliveries, private Closure $context,
+        private ?TenantMapping $tenants = null) {}
 
     public function invalidate(SourceInvalidation $invalidation): InvalidationReceipt
     {
@@ -32,7 +34,8 @@ final readonly class PostgresSourceInvalidator implements SourceInvalidator
         try {
             $context = ($this->context)($invalidation);
 
-            if ($context->identity->tenant->value !== $invalidation->tenant) {
+            if (! ($this->tenants?->matches($invalidation->tenant, $context)
+                ?? $context->identity->tenant->value === $invalidation->tenant)) {
                 throw new BridgeFailure('OWNER_INPUT_BINDING_INVALID');
             }
             $source = new Ref($context->identity->tenant, 'chatom:source:'.BridgeKeys::hash([
