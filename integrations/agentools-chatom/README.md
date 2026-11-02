@@ -61,7 +61,18 @@ before emitting refs. Its egress qualification uses a stored typed-node fixture;
 the actual Files/community/Identity/School grants are exercised over owner HTTP.
 See the current Chatom integration plan and Edufy profile README for exact proof
 boundaries and the remaining typed owner/composition dependencies.
-  No URL or bytes are returned; live Files integration/revocation evidence is still required from its owner.
+No URL or bytes are returned. The installed Edufy proof uses actual Files owner
+HTTP and synthetic persisted objects; it does not qualify model-generated file
+references or a live remote storage provider.
+
+The optional native P10 publisher now produces an owning input citation before
+its durable DeliveryIntent/hash/send. V3 stores the exact Chatom `source_revision`;
+send and viewer projection check that revision alongside the current grant. The
+authorized overlay includes the pin for owner hydration. Edit/hide/delete denies
+or redacts the reference. V1/v2 read compatibility preserves unpinned semantics:
+an upgrader never invents an original revision. Ordinary text remains available
+without this explicit export option. See `agentools/platform-chatom` and the Edufy
+profile for the real intake/response/send/source ACK restart qualification.
 
 Chatom source refs use real public `ChannelAccess` and `ViewerMessageReader::visibilityOf`, separately from the outer
 message's grant. File refs never use attachment uploads or `MessageFileSource`; the Files owner remains authoritative.
