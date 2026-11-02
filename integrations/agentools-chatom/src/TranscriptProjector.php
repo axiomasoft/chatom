@@ -102,6 +102,7 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                         }
                     }
                     $grants = $this->sources->visible($space, $viewer, array_values($refs));
+                    $externalVersions = $this->sources->externalRevisions($space, $viewer, array_values($refs));
                     // Owner IO may race a local hide/edit/revoke. Never project the pre-call snapshot afterward.
                     $current = [];
                     foreach ($this->messages->findMany($space, array_map(MessageId::from(...), $chunk)) as $row) {
@@ -110,7 +111,7 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                     $currentGrants = $this->sources->visible($space, $viewer, $outer);
                     $pinned = [];
                     foreach ($candidates as [, , , $reference, , , $sourceRevision]) {
-                        if ($sourceRevision !== null && $reference instanceof SourceReference) {
+                        if ($sourceRevision !== null && $reference instanceof SourceReference && $reference->owner === 'chatom') {
                             $pinned[$reference->id] = MessageId::from($reference->id);
                         }
                     }
@@ -133,9 +134,11 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                         $sourceRow = $reference instanceof SourceReference ? ($sourceRows[$reference->id] ?? null) : null;
 
                         if ($reference instanceof SourceReference && (! ($grants[$reference->key()] ?? false)
-                            || $sourceRevision !== null && ($sourceRow === null || $sourceRow->revision !== $sourceRevision
-                                || $sourceRow->channel->value !== $reference->channel || $sourceRow->type !== MessageType::Regular
-                                || $sourceRow->status->isHiddenFromStream()))) {
+                            || $sourceRevision !== null && ($reference->owner !== 'chatom'
+                                ? ($externalVersions[$reference->key()] ?? null) !== $sourceRevision
+                                : ($sourceRow === null || $sourceRow->revision !== $sourceRevision
+                                    || $sourceRow->channel->value !== $reference->channel || $sourceRow->type !== MessageType::Regular
+                                    || $sourceRow->status->isHiddenFromStream())))) {
                             $result[$message][$instance] = ['redacted' => true];
 
                             continue;

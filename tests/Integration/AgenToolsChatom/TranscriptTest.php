@@ -230,7 +230,7 @@ it('pins owning input citations to an exact current revision at send and display
     $input = $messages->send(new SendMessage(i2Channel(), i2Human(), MessageDocument::fromPlainText('Original input'), i2Space()))->message;
     $source = SourceReference::fromArray(['owner' => 'chatom', 'id' => $input->id->value, 'channel_id' => i2Channel()->value]);
     expect(fn () => TranscriptNodes::citation($source, 0, 'ref'))->toThrow(NodePayloadException::class);
-    $foreign = SourceReference::fromArray(['owner' => 'knowledge', 'id' => 'document']);
+    $foreign = SourceReference::fromArray(['owner' => 'files', 'id' => 'document']);
     expect(fn () => TranscriptNodes::citation($foreign, 1, 'ref'))->toThrow(NodePayloadException::class);
     $identity = i2Identity();
     $document = i2Document($identity, [TranscriptNodes::citation($source, $input->revision, 'ref')]);
@@ -243,6 +243,24 @@ it('pins owning input citations to an exact current revision at send and display
     $before = Message::query()->count();
     expect(fn () => $messages->send(i2Command($identity, $document, 'stale-citation')))->toThrow(MessageRejectedException::class)
         ->and(Message::query()->count())->toBe($before);
+});
+
+it('requires current owning knowledge revision and grant for a pinned external citation', function (): void {
+    $source = SourceReference::fromArray(['owner' => 'knowledge', 'id' => 'published-section']);
+    i2Grant($source, i2Assistant());
+    i2Grant($source, i2Human());
+    $this->owners->currentRevisions[$source->key()] = 7;
+    $identity = i2Identity();
+    $stale = i2Document($identity, [TranscriptNodes::citation($source, 6, 'ref')]);
+    expect(fn () => app(Messages::class)->send(i2Command($identity, $stale, 'wrong-owner-revision')))->toThrow(MessageRejectedException::class);
+    $document = i2Document($identity, [TranscriptNodes::citation($source, 7, 'ref')]);
+    $reply = app(Messages::class)->send(i2Command($identity, $document))->message;
+    expect(i2Viewer($reply->id->value)[$reply->id->value]['ref'])->toBe(['source' => $source->toArray(), 'source_revision' => 7]);
+    $this->owners->currentRevisions[$source->key()] = 8;
+    expect(i2Viewer($reply->id->value)[$reply->id->value]['ref'])->toBe(['redacted' => true]);
+    $this->owners->currentRevisions[$source->key()] = 7;
+    i2Grant($source, i2Human(), false);
+    expect(i2Viewer($reply->id->value)[$reply->id->value]['ref'])->toBe(['redacted' => true]);
 });
 
 it('does not project a stale transcript when the outer message changes during owner authorization', function (string $change): void {

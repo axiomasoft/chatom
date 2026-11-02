@@ -13,14 +13,14 @@ The route uses the existing Chatom relay. Semantic reply slots are not the stric
 
 | Concept | Node slug | Current data |
 | --- | --- | --- |
-| `ai_citation` | `agentools.ai-citation` v3 | `{source: {owner: chatom, id, channel_id}, source_revision: positive int}`; legacy unpinned Chatom/knowledge refs remain readable |
+| `ai_citation` | `agentools.ai-citation` v3 | `{source: {owner: chatom, id, channel_id}, source_revision: positive int}` or `{source: {owner: knowledge, id}, source_revision: positive int}`; legacy unpinned refs remain readable |
 | `artifact_ref` | `agentools.artifact-ref` v2 | `{source: {owner: files\|artifacts, id}}` |
 | `action_ref` | `agentools.action-ref` v2 | `{source: {owner: actions, id}}` |
 | Response identity | `agentools.response` v1 | `assistant_ref`, `session_ref`, `turn_ref`, positive `response_version`, terminal `state`, nullable `supersedes` Chatom ref |
 
 Slugs use hyphens because Chatom's existing `vendor.kind` grammar does not accept underscores. The conceptual names
 remain those in I1. Reference v1 is the exact `{ref: <owner ref>}` shape; its pure upgrader renames `ref` to `source`.
-Current writes use v2. Unexpected fields at every level, private metadata, snapshots, bytes and URLs are rejected.
+Current references use v2 and citations use v3. Unexpected fields at every level, private metadata, snapshots, bytes and URLs are rejected.
 Reference fields are opaque identifiers, never credentials. Terminal states are `final`, `interrupted`, `failed`,
 `cancelled`; none is a delivery state.
 
@@ -37,6 +37,15 @@ are reserved and rejected. Other Chatom metadata is not interpreted as execution
 New response versions create new visible messages; `supersedes` must reference a visible, same-channel earlier response
 of the same actor, assistant, session and turn, with a smaller response version. Ordinary edits cannot add, remove or
 modify owned nodes. Durable source edits/redaction/invalidation are I4 work, not implemented by this edit restriction.
+
+Pinned knowledge refs also require `RevisionedOwnerVisibility`: the current owning
+revision must match at send and display alongside its current viewer grant.
+External IDs are never interpreted as native message IDs. A host that performs
+remote preflight before Chatom's SQL transaction can implement
+`ReferenceResponseAuthority` for that exact already-attested response, document,
+source and revision. The preflight must cover the destination's whole current
+audience. It supplies no general assistant grant and cannot survive another
+operation. Hosts without either contract fail closed for unsupported pins.
 
 ## Consumer wiring and unavailable APIs
 

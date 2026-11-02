@@ -22,7 +22,7 @@ final class CitationCodec extends ReferenceCodec
         $payload = parent::decode(['source' => $data['source']])->toArray();
         $source = Shape::record($payload['source']);
 
-        if (($source['owner'] ?? null) !== 'chatom'
+        if (! in_array($source['owner'] ?? null, ['chatom', 'knowledge'], true)
             || ! is_int($data['source_revision']) || $data['source_revision'] < 1) {
             throw new NodePayloadException('invalid_source_revision');
         }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\AgenToolsChatom;
 
 use AgenTools\Chatom\Contracts\AssistantDirectory;
-use AgenTools\Chatom\Contracts\OwnerVisibility;
 use AgenTools\Chatom\Contracts\ResponseAuthority;
+use AgenTools\Chatom\Contracts\RevisionedOwnerVisibility;
 use AgenTools\Chatom\Data\AssistantActor;
 use AgenTools\Chatom\Data\ResponseIdentity;
 use Chatom\Actors\Contracts\Actor;
@@ -27,7 +27,7 @@ foreach (ClassLoader::getRegisteredLoaders() as $loader) {
 }
 
 /** EXTERNAL CONTRACT DOUBLE: no AgenTools persistence/API, Files or host identity service is exercised here. */
-final class OwnerContractsDouble implements AssistantDirectory, OwnerVisibility, ResponseAuthority
+final class OwnerContractsDouble implements AssistantDirectory, ResponseAuthority, RevisionedOwnerVisibility
 {
     public const string ASSISTANT = '00000000-0000-4000-8000-000000000002';
 
@@ -42,6 +42,19 @@ final class OwnerContractsDouble implements AssistantDirectory, OwnerVisibility,
     public bool $revokeAfterVisibility = false;
 
     public int $visibilityCalls = 0;
+
+    public array $currentRevisions = [];
+
+    public function revisions(SpaceId $space, ActorRef $viewer, array $sources): array
+    {
+        $result = [];
+        foreach ($sources as $source) {
+            $result[$source->key()] = ($this->grants[$space->value][(string) $viewer][$source->key()] ?? false)
+                ? ($this->currentRevisions[$source->key()] ?? null) : null;
+        }
+
+        return $result;
+    }
 
     public function resolveMany(array $ids): array
     {

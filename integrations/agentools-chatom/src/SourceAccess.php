@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AgenTools\Chatom;
 
 use AgenTools\Chatom\Contracts\OwnerVisibility;
+use AgenTools\Chatom\Contracts\RevisionedOwnerVisibility;
 use AgenTools\Chatom\Data\SourceReference;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\ChannelAccess;
@@ -18,6 +19,19 @@ use Chatom\Spaces\Data\SpaceId;
 final readonly class SourceAccess
 {
     public function __construct(private ChannelAccess $channels, private ViewerMessageReader $messages, private OwnerVisibility $owners) {}
+
+    /** Current external revisions are obtained through the owning display policy, never native row IDs.
+     * @param list<SourceReference> $sources
+     * @return array<string,?int> */
+    public function externalRevisions(SpaceId $space, ActorRef $viewer, array $sources): array
+    {
+        if (! $this->owners instanceof RevisionedOwnerVisibility) {
+            return [];
+        }
+
+        return $this->owners->revisions($space, $viewer, array_values(array_filter($sources,
+            static fn (SourceReference $source): bool => $source->owner !== 'chatom')));
+    }
 
     /**
      * @param list<SourceReference> $sources

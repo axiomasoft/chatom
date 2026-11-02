@@ -6,6 +6,7 @@ namespace AgenTools\Chatom\Stages;
 
 use AgenTools\Chatom\AssistantProvider;
 use AgenTools\Chatom\Bridge\BridgeScope;
+use AgenTools\Chatom\Contracts\ReferenceResponseAuthority;
 use AgenTools\Chatom\Contracts\ResponseAuthority;
 use AgenTools\Chatom\Data\ResponseBinding;
 use AgenTools\Chatom\Data\ResponseIdentity;
@@ -103,6 +104,9 @@ final readonly class ValidateTranscript implements Stage
                 $references[] = $reference;
 
                 if (isset($data['source_revision'])) {
+                    if (! is_int($data['source_revision']) || $data['source_revision'] < 1) {
+                        throw new NodePayloadException('source_revision_unavailable');
+                    }
                     $pins[] = [$reference, $data['source_revision']];
                 }
             }
@@ -141,13 +145,37 @@ final readonly class ValidateTranscript implements Stage
                 throw new NodePayloadException('invalid_supersedes');
             }
         }
-        foreach ($this->sources->visible($context->space(), $context->actor(), $references) as $visible) {
-            if (! $visible) {
+        $revisions = [];
+        foreach ($pins as [$reference, $revision]) {
+            $revisions[$reference->key()] = $revision;
+        }
+        $direct = [];
+        foreach ($references as $reference) {
+            if ($reference->owner !== 'chatom' && $this->authority instanceof ReferenceResponseAuthority) {
+                if (! $this->authority->permitsReference($context->space(), ChannelId::from($command->channelId()),
+                    $context->actor(), $responses[0], $command->content(), $reference, $revisions[$reference->key()] ?? null)) {
+                    throw new NodePayloadException('source_unavailable');
+                }
+            } else {
+                $direct[] = $reference;
+            }
+        }
+        $grants = $this->sources->visible($context->space(), $context->actor(), $direct);
+        $external = $this->sources->externalRevisions($context->space(), $context->actor(), $direct);
+        foreach ($direct as $reference) {
+            if (! ($grants[$reference->key()] ?? false)) {
                 throw new NodePayloadException('source_unavailable');
             }
         }
         // A citation pin is an integrity condition, never an alternative source grant.
         foreach ($pins as [$reference, $revision]) {
+            if ($reference->owner !== 'chatom') {
+                if (! $this->authority instanceof ReferenceResponseAuthority && ($external[$reference->key()] ?? null) !== $revision) {
+                    throw new NodePayloadException('source_revision_unavailable');
+                }
+
+                continue;
+            }
             $source = $this->messages->find($context->space(), MessageId::from($reference->id));
 
             if (! $source instanceof MessageSnapshot || $source->channel->value !== $reference->channel || $source->revision !== $revision
