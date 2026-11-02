@@ -6,12 +6,21 @@ namespace AgenTools\Chatom;
 
 use AgenTools\Chatom\Data\ResponseIdentity;
 use AgenTools\Chatom\Data\SourceReference;
+use AgenTools\Chatom\Nodes\CitationCodec;
 use AgenTools\Chatom\Nodes\ResponseCodec;
 use Chatom\Documents\Exceptions\NodePayloadException;
 
 /** Canonical node constructors, not a send/delivery API. */
 final class TranscriptNodes
 {
+    /** @return array<string, mixed> */
+    public static function citation(SourceReference $source, int $revision, string $instance): array
+    {
+        $data = (new CitationCodec)->decode(['source' => $source->toArray(), 'source_revision' => $revision])->toArray();
+
+        return self::node('agentools.ai-citation', $instance, 3, CitationCodec::FALLBACK, $data);
+    }
+
     /**
      * @return array<string, mixed> */
     public static function reference(string $slug, SourceReference $source, string $instance): array
@@ -23,7 +32,7 @@ final class TranscriptNodes
         }
         $data = (new $codec)->decode(['source' => $source->toArray()])->toArray();
 
-        return self::node($slug, $instance, 2, $codec::FALLBACK, $data);
+        return self::node($slug, $instance, $slug === 'agentools.ai-citation' ? 3 : 2, $codec::FALLBACK, $data);
     }
 
     /**

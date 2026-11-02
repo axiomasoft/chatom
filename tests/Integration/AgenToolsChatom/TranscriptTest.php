@@ -101,9 +101,10 @@ function i2Identity(int $version = 1, ?string $previous = null, string $state = 
         'turn_ref' => 'turn-private', 'response_version' => $version, 'state' => $state,
         'supersedes' => $previous === null ? null : ['owner' => 'chatom', 'id' => $previous, 'channel_id' => i2Channel()->value]]);
 }
-function i2Node(string $slug, array $data, string $instance = 'ref', int $version = 2): array
+function i2Node(string $slug, array $data, string $instance = 'ref', ?int $version = null): array
 {
     $codec = TranscriptPlugin::CODECS[$slug];
+    $version ??= $slug === 'agentools.ai-citation' ? 3 : 2;
 
     return ['type' => 'extension', 'attrs' => ['ext' => $slug, 'instanceId' => $instance, 'version' => $version,
         'fallbackText' => $codec::FALLBACK, 'data' => $data, 'disclosure' => 'owner']];
@@ -222,6 +223,26 @@ it('rechecks source visibility for each viewer and redacts revoked refs without 
     foreach ([$shown, $history] as $response) {
         expect($response->getContent())->not->toContain('private-source', 'session-private', 'turn-private');
     }
+});
+
+it('pins owning input citations to an exact current revision at send and display', function (): void {
+    $messages = app(Messages::class);
+    $input = $messages->send(new SendMessage(i2Channel(), i2Human(), MessageDocument::fromPlainText('Original input'), i2Space()))->message;
+    $source = SourceReference::fromArray(['owner' => 'chatom', 'id' => $input->id->value, 'channel_id' => i2Channel()->value]);
+    expect(fn () => TranscriptNodes::citation($source, 0, 'ref'))->toThrow(NodePayloadException::class);
+    $foreign = SourceReference::fromArray(['owner' => 'knowledge', 'id' => 'document']);
+    expect(fn () => TranscriptNodes::citation($foreign, 1, 'ref'))->toThrow(NodePayloadException::class);
+    $identity = i2Identity();
+    $document = i2Document($identity, [TranscriptNodes::citation($source, $input->revision, 'ref')]);
+    $reply = $messages->send(i2Command($identity, $document))->message;
+    expect(i2Viewer($reply->id->value)[$reply->id->value]['ref'])->toBe(['source' => $source->toArray(), 'source_revision' => $input->revision]);
+
+    $messages->edit(new EditMessage($input->id, i2Human(), MessageDocument::fromPlainText('Changed input'),
+        expectedRevision: $input->revision, space: i2Space()));
+    expect(i2Viewer($reply->id->value)[$reply->id->value]['ref'])->toBe(['redacted' => true]);
+    $before = Message::query()->count();
+    expect(fn () => $messages->send(i2Command($identity, $document, 'stale-citation')))->toThrow(MessageRejectedException::class)
+        ->and(Message::query()->count())->toBe($before);
 });
 
 it('does not project a stale transcript when the outer message changes during owner authorization', function (string $change): void {
@@ -343,7 +364,7 @@ it('upgrades stored ref versions and preserves unknown nodes losslessly through 
     $snapshot = app(MessageSnapshotReader::class)->find(i2Space(), $human->id);
     expect($snapshot->content->toArray())->toBeSameJson($stored->toArray());
     $view = app(Messages::class)->find(new FindMessage($human->id));
-    expect($view->nodes[1]->version)->toBe(2)->and($view->nodes[0]->data)->toBe(['preserve' => ['nested' => true]]);
+    expect($view->nodes[1]->version)->toBe(3)->and($view->nodes[0]->data)->toBe(['preserve' => ['nested' => true]]);
 });
 
 it('keeps unknown content during human edits while rejecting edits of an existing AI response', function (): void {
@@ -510,7 +531,7 @@ it('uses the real node upgrade command and preserves the adjacent unknown node',
     $this->artisan('chatom:nodes:upgrade', ['--node' => 'agentools.ai-citation', '--space' => ['default']])->assertExitCode(0);
     $snapshot = app(MessageSnapshotReader::class)->find(i2Space(), $human->id);
     expect($snapshot->content->content[0])->toBe($unknown)
-        ->and($snapshot->content->content[1]['attrs']['version'])->toBe(2)
+        ->and($snapshot->content->content[1]['attrs']['version'])->toBe(3)
         ->and($snapshot->content->content[1]['attrs']['data'])->toBe(['source' => $source]);
 });
 

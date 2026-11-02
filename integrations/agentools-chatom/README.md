@@ -13,7 +13,7 @@ The route uses the existing Chatom relay. Semantic reply slots are not the stric
 
 | Concept | Node slug | Current data |
 | --- | --- | --- |
-| `ai_citation` | `agentools.ai-citation` v2 | `{source: {owner: chatom, id, channel_id}}` or `{source: {owner: knowledge, id}}` |
+| `ai_citation` | `agentools.ai-citation` v3 | `{source: {owner: chatom, id, channel_id}, source_revision: positive int}`; legacy unpinned Chatom/knowledge refs remain readable |
 | `artifact_ref` | `agentools.artifact-ref` v2 | `{source: {owner: files\|artifacts, id}}` |
 | `action_ref` | `agentools.action-ref` v2 | `{source: {owner: actions, id}}` |
 | Response identity | `agentools.response` v1 | `assistant_ref`, `session_ref`, `turn_ref`, positive `response_version`, terminal `state`, nullable `supersedes` Chatom ref |

@@ -12,6 +12,7 @@ use AgenTools\Chatom\Lifecycle\SourceLifecycle;
 use AgenTools\Chatom\Nodes\ActionCodec;
 use AgenTools\Chatom\Nodes\ArtifactCodec;
 use AgenTools\Chatom\Nodes\CitationCodec;
+use AgenTools\Chatom\Nodes\CitationV2ToV3;
 use AgenTools\Chatom\Nodes\ReferenceV1ToV2;
 use AgenTools\Chatom\Nodes\ResponseCodec;
 use AgenTools\Chatom\Schema\LifecycleSchema;
@@ -52,7 +53,9 @@ final class TranscriptPlugin implements Plugin
         foreach (self::CODECS as $slug => $codec) {
             $node = NodeDefinition::make($slug)->codec($codec)->reference(ReferencePolicy::Reference)->interactive(TranscriptProjector::class);
 
-            if ($slug !== 'agentools.response') {
+            if ($slug === 'agentools.ai-citation') {
+                $node = $node->version(3)->upgraders(ReferenceV1ToV2::class, CitationV2ToV3::class);
+            } elseif ($slug !== 'agentools.response') {
                 $node = $node->version(2)->upgraders(ReferenceV1ToV2::class);
             }
             $registrar->node($node);

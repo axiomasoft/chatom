@@ -19,6 +19,7 @@ use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
+use Chatom\Messages\Enums\MessageType;
 use Chatom\Spaces\Data\SpaceId;
 
 /** Uses the existing batched viewer projection seam. References never execute an action. */
@@ -69,7 +70,13 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                             }
                             $codecClass = TranscriptPlugin::CODECS[$slug] ?? null;
 
-                            if ($codecClass === null || ! in_array($attrs['version'] ?? null, $slug === 'agentools.response' ? [1] : [1, 2], true)) {
+                            $versions = match ($slug) {
+                                'agentools.response' => [1],
+                                'agentools.ai-citation' => [1, 2, 3],
+                                default => [1, 2],
+                            };
+
+                            if ($codecClass === null || ! in_array($attrs['version'] ?? null, $versions, true)) {
                                 continue;
                             }
 
@@ -90,7 +97,8 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                             if ($reference instanceof SourceReference) {
                                 $refs[$reference->key()] = $reference;
                             }
-                            $candidates[] = [$row->id->value, $instance, $response, $reference, $row->revision, $row->channel->value];
+                            $candidates[] = [$row->id->value, $instance, $response, $reference, $row->revision, $row->channel->value,
+                                $data['source_revision'] ?? null];
                         }
                     }
                     $grants = $this->sources->visible($space, $viewer, array_values($refs));
@@ -100,7 +108,20 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                         $current[$row->id->value] = $row;
                     }
                     $currentGrants = $this->sources->visible($space, $viewer, $outer);
-                    foreach ($candidates as [$message, $instance, $response, $reference, $revision, $channel]) {
+                    $pinned = [];
+                    foreach ($candidates as [, , , $reference, , , $sourceRevision]) {
+                        if ($sourceRevision !== null && $reference instanceof SourceReference) {
+                            $pinned[$reference->id] = MessageId::from($reference->id);
+                        }
+                    }
+                    $sourceRows = [];
+                    foreach (array_chunk(array_values($pinned), 200) as $batch) {
+                        foreach ($this->messages->findMany($space, $batch) as $sourceRow) {
+                            $sourceRows[$sourceRow->id->value] = $sourceRow;
+                        }
+                    }
+                    // Raw source rows only attest an already authorized exact version after the last owner IO.
+                    foreach ($candidates as [$message, $instance, $response, $reference, $revision, $channel, $sourceRevision]) {
                         $row = $current[$message] ?? null;
                         $outerRef = SourceReference::fromArray(['owner' => 'chatom', 'id' => $message, 'channel_id' => $channel]);
 
@@ -109,14 +130,19 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                             continue;
                         }
 
-                        if ($reference instanceof SourceReference && ! ($grants[$reference->key()] ?? false)) {
+                        $sourceRow = $reference instanceof SourceReference ? ($sourceRows[$reference->id] ?? null) : null;
+
+                        if ($reference instanceof SourceReference && (! ($grants[$reference->key()] ?? false)
+                            || $sourceRevision !== null && ($sourceRow === null || $sourceRow->revision !== $sourceRevision
+                                || $sourceRow->channel->value !== $reference->channel || $sourceRow->type !== MessageType::Regular
+                                || $sourceRow->status->isHiddenFromStream()))) {
                             $result[$message][$instance] = ['redacted' => true];
 
                             continue;
                         }
                         $result[$message][$instance] = $response instanceof ResponseIdentity
                             ? ['response_version' => $response->version, 'state' => $response->state, 'supersedes' => $response->supersedes?->toArray()]
-                            : ['source' => $reference?->toArray()];
+                            : ['source' => $reference?->toArray(), ...($sourceRevision === null ? [] : ['source_revision' => $sourceRevision])];
                     }
                 }
             }

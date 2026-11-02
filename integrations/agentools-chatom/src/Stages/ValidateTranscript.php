@@ -22,6 +22,7 @@ use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
+use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -80,7 +81,7 @@ final readonly class ValidateTranscript implements Stage
             }
             $this->scope->assert($final->tenant, $final->space, $final->space);
         }
-        $responses = $references = [];
+        $responses = $references = $pins = [];
         foreach ($command->content()?->extensionNodes() ?? [] as $attrs) {
             $codecClass = TranscriptPlugin::CODECS[is_string($attrs['ext'] ?? null) ? $attrs['ext'] : ''] ?? null;
 
@@ -98,7 +99,12 @@ final readonly class ValidateTranscript implements Stage
             if ($attrs['ext'] === 'agentools.response') {
                 $responses[] = ResponseIdentity::fromArray($data);
             } else {
-                $references[] = SourceReference::fromArray(Shape::record($data['source']));
+                $reference = SourceReference::fromArray(Shape::record($data['source']));
+                $references[] = $reference;
+
+                if (isset($data['source_revision'])) {
+                    $pins[] = [$reference, $data['source_revision']];
+                }
             }
         }
         $bindings = $command->contributions()[ResponseBinding::KEY] ?? [];
@@ -138,6 +144,15 @@ final readonly class ValidateTranscript implements Stage
         foreach ($this->sources->visible($context->space(), $context->actor(), $references) as $visible) {
             if (! $visible) {
                 throw new NodePayloadException('source_unavailable');
+            }
+        }
+        // A citation pin is an integrity condition, never an alternative source grant.
+        foreach ($pins as [$reference, $revision]) {
+            $source = $this->messages->find($context->space(), MessageId::from($reference->id));
+
+            if (! $source instanceof MessageSnapshot || $source->channel->value !== $reference->channel || $source->revision !== $revision
+                || $source->type !== MessageType::Regular || $source->status->isHiddenFromStream()) {
+                throw new NodePayloadException('source_revision_unavailable');
             }
         }
     }
