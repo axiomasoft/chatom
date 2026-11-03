@@ -20,7 +20,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MATRIX="${ROOT}/tests/Consumer/matrix.json"
 PROJECTS="${ROOT}/tests/Consumer/projects"
-ARTIFACTS="${ROOT}/var/consumer-artifacts"
+ARTIFACTS=''
 RECEIPTS="${CONSUMER_RECEIPTS_ROOT:-${ROOT}/tests/Consumer/receipts}"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 SMOKE_SRC="${ROOT}/tests/Consumer/smoke.php"
@@ -28,6 +28,8 @@ MINIMAL_IMAGE="chatom-consumer-php84-minimal"
 PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["packages"]["core"];' "${ROOT}/composer.json")"
 # shellcheck source=scripts/consumer-archive.sh
 source "${ROOT}/scripts/consumer-archive.sh"
+# shellcheck source=scripts/consumer-workspace.sh
+source "${ROOT}/scripts/consumer-workspace.sh"
 # Dependencies only a module needs; the receipt records who requires each one in the installed consumer.
 OPTIONAL_DEPENDENCIES=(ext-curl ext-fileinfo ext-redis symfony/process predis/predis)
 IMAGES_BUILT=()
@@ -381,10 +383,13 @@ run_in_minimal_image() {
   composer_bin="$(readlink -f "$(command -v composer)")"
   cp "$row_file" "$row_copy"
   build_minimal_image
-  mkdir -p "${WORK_ROOT}/home"
+  local minimal_home
+  minimal_home="$(mktemp -d "${WORK_ROOT}/minimal-home.XXXXXX")"
+  consumer_work_track "$minimal_home"
   docker_cmd run --rm --name "chatom-consumer-$(basename "$app_dir" | tr -c 'a-zA-Z0-9_.-' '-')" \
     --user "$(id -u):$(id -g)" \
-    -e HOME="${WORK_ROOT}/home" -e COMPOSER_HOME="${WORK_ROOT}/home/.composer" -e CONSUMER_WORK_ROOT="$WORK_ROOT" \
+    -e HOME="$minimal_home" -e COMPOSER_HOME="$minimal_home/.composer" -e CONSUMER_WORK_ROOT="$WORK_ROOT" \
+    -e CONSUMER_ARTIFACTS_ROOT="$ARTIFACTS" \
     -v "${ROOT}:${ROOT}:ro" -v "${WORK_ROOT}:${WORK_ROOT}" -v "${composer_bin}:/usr/local/bin/composer:ro" \
     -w "$WORK_ROOT" "$MINIMAL_IMAGE" \
     bash "${ROOT}/scripts/test-consumer-install.sh" --inside "$row_copy" "$app_dir"
@@ -561,6 +566,7 @@ run_row() {
   local app_dir
   app_dir="$(mktemp -d "${WORK_ROOT}/${row_id}.XXXXXX")"
   guard_disposable_target "$app_dir"
+  consumer_work_track "$app_dir"
   log "row ${row_id}: php=${php} laravel=${laravel} db=${database} profile=${profile} runtime=${runtime} scenario=${scenario} mode=${mode} packages=[$(profile_packages "$profile")]"
 
   if [[ "$runtime" == "minimal" ]]; then
@@ -573,18 +579,23 @@ run_row() {
   stop_postgres
 
   write_receipt "$row_file" "$app_dir" "green"
+  consumer_work_cleanup "$app_dir"
 }
 
 cleanup() {
+  local status=$?
   stop_postgres
   if [[ "${CONSUMER_KEEP_IMAGE:-}" != "1" && ${#IMAGES_BUILT[@]} -gt 0 ]]; then
     docker_cmd rmi -f "${IMAGES_BUILT[@]}" >/dev/null 2>&1 || true
   fi
+  consumer_work_cleanup || status=1
+  return "$status"
 }
 
 main() {
   if [[ "${1:-}" == "--inside" ]]; then
     # Inside the minimal image: the artifacts are already built and the host writes the receipt.
+    ARTIFACTS="${CONSUMER_ARTIFACTS_ROOT:?missing owning artifact directory}"
     install_and_smoke "$2" "$3"
     return 0
   fi
@@ -594,8 +605,11 @@ main() {
   require_cmd git
   guard_original_checkout
   trap cleanup EXIT
-  build_artifacts
   mkdir -p "$RECEIPTS" "$WORK_ROOT"
+  WORK_ROOT="$(cd "$WORK_ROOT" && pwd -P)"
+  ARTIFACTS="$(mktemp -d "${WORK_ROOT}/php-artifacts.XXXXXX")"
+  consumer_work_track "$ARTIFACTS"
+  build_artifacts
 
   mkdir -p "$WORK_ROOT"
   [[ -f "$WORK_ROOT/.consumer-sentinel" ]] || : > "$WORK_ROOT/.consumer-sentinel"

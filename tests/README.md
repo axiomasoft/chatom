@@ -55,6 +55,10 @@ checks do not establish the Edufy MessengerPort or live speech gates.
 
 Pick the smallest row that covers the change. Times are wall clock on the shared dev box (12 workers); "not measured" means the full server run was not timed.
 
+Packed consumer runners keep compact receipts and JSON observations, then remove their owned temporary applications,
+installed dependencies and per-run package archives on successful or failed exit. They do not retain full installed
+trees as evidence. To build archives intended for delivery, use `scripts/release/build-archives.sh <dir>` explicitly.
+
 | Situation | Command | Time |
 | --- | --- | --- |
 | Every step of a task (refactor, docs, one package) | `scripts/t --changed --db=auto` (server engine only when a database-layer file changed) | 0.5–2 min |

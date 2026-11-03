@@ -5,9 +5,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ARTIFACTS="${ROOT}/var/npm-pack"
+ARTIFACTS=''
 RECEIPTS="${CONSUMER_TS_RECEIPTS_ROOT:-${ROOT}/tests/Consumers/TypeScript/receipts}"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
+# shellcheck source=scripts/consumer-workspace.sh
+source "${ROOT}/scripts/consumer-workspace.sh"
 SCENARIO="${ROOT}/examples/typescript-chat/scenarios.mjs"
 SUBPATH_FIXTURES="${ROOT}/tests/Consumers/TypeScript/fixtures/packed"
 PACKAGE_NAMES=(chatom chatom-attachments chatom-poll chatom-voice-message chatom-forum)
@@ -72,6 +74,7 @@ run_subpath_consumers() {
 }
 
 main() {
+  trap consumer_work_on_exit EXIT
   require_cmd npm
   require_cmd pnpm
   require_cmd node
@@ -79,6 +82,9 @@ main() {
   [[ -f "$SCENARIO" ]] || die "missing ${SCENARIO}"
 
   mkdir -p "$WORK_ROOT" "$RECEIPTS"
+  WORK_ROOT="$(cd "$WORK_ROOT" && pwd -P)"
+  ARTIFACTS="$(mktemp -d "${WORK_ROOT}/npm-artifacts.XXXXXX")"
+  consumer_work_track "$ARTIFACTS"
   pack_workspace
 
   local name tgz
@@ -106,6 +112,7 @@ main() {
 
   local app_dir
   app_dir="$(mktemp -d "${WORK_ROOT}/typescript-chat.XXXXXX")"
+  consumer_work_track "$app_dir"
   log "disposable consumer ${app_dir}"
 
   (
@@ -128,6 +135,7 @@ main() {
 
   local subpaths_dir
   subpaths_dir="$(mktemp -d "${WORK_ROOT}/typescript-subpaths.XXXXXX")"
+  consumer_work_track "$subpaths_dir"
   log "subpath consumers ${subpaths_dir}"
   run_subpath_consumers "$subpaths_dir"
 

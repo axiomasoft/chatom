@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ARTIFACTS="${ROOT}/var/consumer-artifacts"
+ARTIFACTS=''
 RECEIPTS="${CONSUMER_LARAVEL_RECEIPTS_ROOT:-${ROOT}/tests/Consumers/Laravel/receipts}"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 EXAMPLE_APP="${ROOT}/examples/laravel-comments/app"
@@ -12,6 +12,8 @@ P09_RECEIPT="${CONSUMER_RECEIPTS_ROOT:-${ROOT}/tests/Consumer/receipts}/cell-php
 PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["packages"]["core"];' "${ROOT}/composer.json")"
 # shellcheck source=scripts/consumer-archive.sh
 source "${ROOT}/scripts/consumer-archive.sh"
+# shellcheck source=scripts/consumer-workspace.sh
+source "${ROOT}/scripts/consumer-workspace.sh"
 CORE_ZIP="axiomasoft-chatom-${PACKAGE_VERSION}.zip"
 
 log() { printf '[laravel-consumer] %s\n' "$*"; }
@@ -42,6 +44,7 @@ guard_disposable_target() {
 }
 
 main() {
+  trap consumer_work_on_exit EXIT
   require_cmd composer
   require_cmd php
   require_cmd rsync
@@ -57,11 +60,15 @@ main() {
   [[ -f "$RUNNER_SRC" ]] || die "missing scenario runner ${RUNNER_SRC}"
 
   mkdir -p "$WORK_ROOT"
+  WORK_ROOT="$(cd "$WORK_ROOT" && pwd -P)"
+  ARTIFACTS="$(mktemp -d "${WORK_ROOT}/laravel-artifacts.XXXXXX")"
+  consumer_work_track "$ARTIFACTS"
   stage_engine_zip
   [[ -f "${ARTIFACTS}/${CORE_ZIP}" ]] || die "failed to stage ${ARTIFACTS}/${CORE_ZIP}"
   local app_dir
   app_dir="$(mktemp -d "${WORK_ROOT}/laravel-comments.XXXXXX")"
   guard_disposable_target "$app_dir"
+  consumer_work_track "$app_dir"
   log "create-project laravel/laravel:^13 in ${app_dir}"
 
   composer create-project "laravel/laravel:^13.0" "$app_dir" --prefer-dist --no-interaction
