@@ -265,7 +265,8 @@ it('bounds poison invalidation work and redrives the same refs after source purg
             throw new RuntimeException('POISON-PRIVATE-SENTINEL');
         }
     };
-    $poison = i4Invalidations()->where('payload', 'like', '%"dependency":"summary"%')->first();
+    $poison = i4Invalidations()->where('payload->dependency', 'summary')->first();
+    expect($poison)->not->toBeNull();
     for ($i = 0; $i < 12; $i++) {
         i4Invalidations()->where('status', 'pending')->update(['available_at' => '2000-01-01 00:00:00']);
         i4Relay();

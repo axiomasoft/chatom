@@ -541,9 +541,9 @@ it('preserves caller JSON extra data through the send and edit content capabilit
     $bodyOnly = $messages->edit(new EditMessage($edited->id, $actor, MessageDocument::fromPlainText('body only'), $edited->revision));
 
     expect(ObserveContentDataStage::$extraData)->toBe([$sentData, $editedData, null])
-        ->and($edited->extraData)->toBe($editedData)
-        ->and($bodyOnly->extraData)->toBe($editedData)
-        ->and(Message::query()->findOrFail($sent->id->value)->extra_data->getArrayCopy())->toBe($editedData);
+        ->and($edited->extraData)->toBeSameJson($editedData)
+        ->and($bodyOnly->extraData)->toBeSameJson($editedData)
+        ->and(Message::query()->findOrFail($sent->id->value)->extra_data->getArrayCopy())->toBeSameJson($editedData);
 });
 
 // ---------------------------------------------------------------------------

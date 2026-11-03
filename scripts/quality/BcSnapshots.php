@@ -153,21 +153,42 @@ final class BcSnapshots
     /** @return array<string, string> declaration => relative owning file */
     public static function declarations(string $directory): array
     {
+        $directory = realpath($directory) ?: throw new RuntimeException('Missing owning source directory '.$directory);
         $parser = (new ParserFactory)->createForHostVersion();
         $symbols = [];
+        $files = [];
 
-        if (! is_dir($directory.'/src')) {
-            return [];
-        }
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory.'/src', FilesystemIterator::SKIP_DOTS)) as $file) {
-            if (! $file->isFile() || $file->getExtension() !== 'php') {
-                continue;
+        if (is_dir($directory.'/src')) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory.'/src', FilesystemIterator::SKIP_DOTS)) as $file) {
+                if ($file->isFile() && $file->getExtension() === 'php') {
+                    $files[] = $file->getPathname();
+                }
             }
+        }
+        $manifest = is_file($directory.'/composer.json') ? self::json($directory.'/composer.json') : [];
+        foreach ($manifest['autoload']['files'] ?? [] as $relative) {
+            if (! is_string($relative) || $relative === '' || preg_match('#^(?:[a-zA-Z]:[\\\\/]|[\\\\/])#', $relative)) {
+                throw new RuntimeException('Invalid owning autoload file path');
+            }
+            $files[] = $directory.'/'.$relative;
+        }
+        $paths = [];
+        foreach ($files as $file) {
+            $path = realpath($file);
 
+            if ($path === false || ! is_file($path) || ! str_starts_with($path, $directory.'/')
+                || str_starts_with($path, $directory.'/.bc-deps/') || str_starts_with($path, $directory.'/vendor/')) {
+                throw new RuntimeException('Missing or foreign owning autoload file '.$file);
+            }
+            // A declared autoload file may already have been found beneath src.
+            $paths[$path] = true;
+        }
+        ksort($paths);
+        foreach (array_keys($paths) as $file) {
             try {
-                $ast = new NodeTraverser(new NameResolver)->traverse($parser->parse(file_get_contents($file->getPathname())) ?? []);
+                $ast = new NodeTraverser(new NameResolver)->traverse($parser->parse(file_get_contents($file)) ?? []);
             } catch (Throwable $error) {
-                throw new RuntimeException('Cannot parse owning source '.$file->getPathname().': '.$error->getMessage(), $error->getCode(), previous: $error);
+                throw new RuntimeException('Cannot parse owning source '.$file.': '.$error->getMessage(), $error->getCode(), previous: $error);
             }
             foreach ((new NodeFinder)->find($ast, static fn ($node): bool => $node instanceof ClassLike || $node instanceof Function_) as $node) {
                 if ($node->namespacedName !== null) {
@@ -176,7 +197,7 @@ final class BcSnapshots
                     if (isset($symbols[$name])) {
                         throw new RuntimeException('Duplicate owning declaration '.$name);
                     }
-                    $symbols[$name] = substr($file->getPathname(), strlen($directory) + 1);
+                    $symbols[$name] = substr($file, strlen($directory) + 1);
                 }
             }
         }

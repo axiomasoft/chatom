@@ -393,7 +393,7 @@ it('keeps unknown content during human edits while rejecting edits of an existin
     Message::query()->whereKey($human->id->value)->update(['content' => (new MessageDocument(1, [$unknown]))->toArray()]);
     $edit = new MessageDocument(1, [...MessageDocument::fromPlainText('Edited human')->content, $unknown]);
     $edited = $messages->edit(new EditMessage($human->id, i2Human(), $edit, 1));
-    expect($edited->content->content[1])->toBe($unknown);
+    expect($edited->content->content[1])->toBeSameJson($unknown);
     $ai = $messages->send(i2Command(i2Identity(), i2Document(i2Identity())))->message;
     expect(fn () => $messages->edit(new EditMessage($ai->id, i2Assistant(), MessageDocument::fromPlainText('Overwrite'), 1)))
         ->toThrow(MessageRejectedException::class, 'response_requires_new_message');
@@ -548,9 +548,9 @@ it('uses the real node upgrade command and preserves the adjacent unknown node',
     Message::query()->whereKey($human->id->value)->update(['content' => $stored->toArray()]);
     $this->artisan('chatom:nodes:upgrade', ['--node' => 'agentools.ai-citation', '--space' => ['default']])->assertExitCode(0);
     $snapshot = app(MessageSnapshotReader::class)->find(i2Space(), $human->id);
-    expect($snapshot->content->content[0])->toBe($unknown)
+    expect($snapshot->content->content[0])->toBeSameJson($unknown)
         ->and($snapshot->content->content[1]['attrs']['version'])->toBe(3)
-        ->and($snapshot->content->content[1]['attrs']['data'])->toBe(['source' => $source]);
+        ->and($snapshot->content->content[1]['attrs']['data'])->toBeSameJson(['source' => $source]);
 });
 
 it('keeps chatom source channel grants distinct when a batch repeats a message id', function (): void {

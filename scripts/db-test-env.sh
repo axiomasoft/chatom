@@ -83,9 +83,14 @@ _db_start() {
     fi
     case "$engine" in
         pgsql)
-            local pg_tmpfs=() pg_args=()
+            local pg_tmpfs=() pg_args=() pg_image_tag="${PG_IMAGE%%@*}" pg_tmpfs_path=/var/lib/postgresql/data
             if [[ "$DB_TMPFS" == 1 ]]; then
-                pg_tmpfs=(--tmpfs /var/lib/postgresql/data:rw,mode=1777)
+                pg_image_tag="${pg_image_tag##*:}"
+                # PostgreSQL 18+ uses PGDATA beneath a versioned directory in this parent mount.
+                if [[ "$pg_image_tag" =~ ^([0-9]+)([.-]|$) ]] && ((10#${BASH_REMATCH[1]} >= 18)); then
+                    pg_tmpfs_path=/var/lib/postgresql
+                fi
+                pg_tmpfs=(--tmpfs "$pg_tmpfs_path:rw,mode=1777")
             fi
             if [[ "$DB_FAST" == 1 ]]; then
                 pg_args=(-c fsync=off -c synchronous_commit=off -c full_page_writes=off)
@@ -115,16 +120,23 @@ _db_start() {
     DB_ENGINE_IDS[$engine]="$own"
 }
 
+_db_startup_failure() {
+    printf 'Database startup failed: engine=%s container=%s state=%s\n' "$1" "$2" "$3" >&2
+    # Setup failures precede the suite's server-log capture; print before the owning EXIT cleanup removes it.
+    docker logs "$2" >&2 || true
+    return 1
+}
+
 _db_wait() {
     local engine="$1" own="${DB_ENGINE_IDS[$1]:-}" state i n
     [[ -n "$own" ]] || return 1
     for ((i=0;i<120;i++)); do
-        state=$(docker inspect --format '{{.State.Health.Status}}' "$own") || return
-        [[ "$state" != unhealthy ]] || return 1
+        state=$(docker inspect --format '{{.State.Health.Status}}' "$own") || { _db_startup_failure "$engine" "$own" inspect-failed; return 1; }
+        [[ "$state" != unhealthy ]] || { _db_startup_failure "$engine" "$own" "$state"; return 1; }
         [[ "$state" != healthy ]] || break
         sleep 1
     done
-    [[ "$state" == healthy ]] || return 1
+    [[ "$state" == healthy ]] || { _db_startup_failure "$engine" "$own" "$state"; return 1; }
     # Databases for parallel workers: TEST_TOKEN 1..N selects `<database>_<token>`.
     for ((n=1;n<=${DB_PARALLEL:-0};n++)); do
         case "$engine" in

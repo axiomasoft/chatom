@@ -52,18 +52,18 @@ if ($denied && $scenario !== 'curl') {
 $receipt = ['scenario' => $scenario, 'available' => ! $denied, 'expected' => $expected,
     'expected_failure' => $failure, 'assertions' => 0, 'dependency' => $dependency, 'caller' => $caller];
 
+// Trait composition errors became catchable in PHP 8.5. Keep these production
+// dependency probes outside the receipt catch so refusal is a native process
+// failure on every supported interpreter, rather than a successful JSON receipt.
+if (in_array($scenario, ['core bus', 'webhook bus', 'webhook queue'], true)) {
+    $job = (new ReflectionClass($caller))->newInstanceWithoutConstructor();
+    $traitResult = $scenario === 'webhook queue' ? $job->attempts() : $job->onQueue('proof')->queue;
+}
+
 try {
     $result = match ($scenario) {
         'filesystem' => (new FlysystemStorageDriver(new AttachmentSettings('proof', [], [], false)))->locator('chatom/proof.txt'),
-        'core bus', 'webhook bus', 'webhook queue' => (static function () use ($caller, $scenario): mixed {
-            $job = (new ReflectionClass($caller))->newInstanceWithoutConstructor();
-
-            if ($scenario === 'webhook queue') {
-                return $job->attempts();
-            }
-
-            return $job->onQueue('proof')->queue;
-        })(),
+        'core bus', 'webhook bus', 'webhook queue' => $traitResult,
         'console attribute' => (new ReflectionClass($caller))->getAttributes($symbol)[0]->newInstance()->name,
         'curl' => (static function () use ($caller, $app): array {
             if (extension_loaded('curl') !== ($GLOBALS['availability'] === 'available')) {

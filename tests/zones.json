@@ -416,6 +416,7 @@
         ".gitattributes",
         ".gitignore",
         ".gitleaks.toml",
+        ".gitleaksignore",
         ".size-limit.json"
     ]
 }

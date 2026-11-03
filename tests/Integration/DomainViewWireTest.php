@@ -139,8 +139,8 @@ it('round-trips typed channel settings and extra data through detached update sn
     $nested['enabled'] = false;
     $created = $api->channels()->create($create);
 
-    expect($created->settings)->toBe($create->settings)
-        ->and($created->extraData)->toBe($create->extraData)
+    expect($created->settings)->toBeSameJson($create->settings)
+        ->and($created->extraData)->toBeSameJson($create->extraData)
         ->and($created->settings['nested']['enabled'])->toBeTrue();
 
     $changed = ['enabled' => false, 'items' => [null, 2, 'updated']];
@@ -150,11 +150,11 @@ it('round-trips typed channel settings and extra data through detached update sn
     $updated = $api->channels()->update($update);
     $wire = ChannelResource::make($updated)->response()->getData(true)['data'];
 
-    expect($updated->settings)->toBe($update->settings)
-        ->and($updated->extraData)->toBe($update->extraData)
+    expect($updated->settings)->toBeSameJson($update->settings)
+        ->and($updated->extraData)->toBeSameJson($update->extraData)
         ->and($updated->settings['nested']['enabled'])->toBeFalse()
-        ->and($wire['settings'])->toBe($update->settings)
-        ->and($wire['extra_data'])->toBe($update->extraData)
+        ->and($wire['settings'])->toBeSameJson($update->settings)
+        ->and($wire['extra_data'])->toBeSameJson($update->extraData)
         ->and($created->extraData['label'])->toBe('initial');
 });
 

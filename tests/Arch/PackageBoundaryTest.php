@@ -218,8 +218,8 @@ $dependencyRuntimeProof = function (string $scenario, string $availability): voi
         }
 
         if ($availability === 'unavailable' && in_array($scenario, ['core bus', 'webhook bus', 'webhook queue'], true)) {
-            // PHP cannot catch an exception thrown while composing a trait.
-            // The subprocess must fail at the exact controlled production edge.
+            // The probe deliberately leaves trait composition outside its receipt
+            // catch. Both supported PHP versions must fail at the production edge.
             $dependency = $scenario === 'webhook queue' ? 'illuminate/queue' : 'illuminate/bus';
             $owner = $scenario === 'core bus' ? 'core/src/Authorization/Internal/Jobs/ReauthorizeScopedWork.php' : 'webhooks/src/Internal/Jobs/DeliverWebhook.php';
             expect($process->getExitCode())->toBe(255)

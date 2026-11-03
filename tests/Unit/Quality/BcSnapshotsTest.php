@@ -85,6 +85,68 @@ it('preserves autoload files and includes a testkit with no public surface marke
         ->and($report['autoload']['files'])->toBe(['src/functions.php']);
 });
 
+it('includes exact declared fixture exports outside src in the owning inventory', function (): void {
+    bcFixture($this->scratch);
+    $package = $this->scratch.'/packages/testkit';
+    $composer = BcSnapshots::json($package.'/composer.json');
+    $composer['autoload']['files'] = ['src/functions.php', 'src/global.php', 'fixtures/ConfigurationFixtures.php', 'fixtures/ViewerProjectionFixtures.php'];
+    BcSnapshots::writeJson($package.'/composer.json', $composer);
+    mkdir($package.'/fixtures');
+    file_put_contents($package.'/src/functions.php', '<?php namespace FixtureTestkit; function support(): void {}');
+    file_put_contents($package.'/src/global.php', '<?php if (! function_exists("globalSupport")) { function globalSupport(): void {} }');
+    file_put_contents($package.'/fixtures/ConfigurationFixtures.php', '<?php function configureFixture(): void {}');
+    file_put_contents($package.'/fixtures/ViewerProjectionFixtures.php', '<?php namespace FixtureTestkit; function viewerFixture(): void {}');
+    file_put_contents($package.'/fixtures/Undeclared.php', '<?php function notAnExport(): void {}');
+    $revision = BcSnapshots::commit($this->scratch, 'declared fixture exports');
+    $report = new BcSnapshots($this->scratch)->snapshot('testkit', $revision, $this->scratch.'/snapshot', false);
+
+    expect($report['functions'])->toBe(['FixtureTestkit\\support', 'FixtureTestkit\\viewerFixture', 'configureFixture', 'globalSupport'])
+        ->and($report['declarations']['configureFixture'])->toBe('fixtures/ConfigurationFixtures.php')
+        ->and($report['declarations']['FixtureTestkit\\viewerFixture'])->toBe('fixtures/ViewerProjectionFixtures.php')
+        ->and($report['declarations'])->not->toHaveKey('notAnExport')
+        ->and($report['autoload']['files'])->toBe($composer['autoload']['files']);
+});
+
+it('keeps public manifest completeness strict for classes in declared autoload files', function (): void {
+    bcFixture($this->scratch);
+    $package = $this->scratch.'/packages/core';
+    $composer = BcSnapshots::json($package.'/composer.json');
+    $composer['autoload']['files'] = ['fixtures/PublicFixture.php'];
+    BcSnapshots::writeJson($package.'/composer.json', $composer);
+    mkdir($package.'/fixtures');
+    file_put_contents($package.'/fixtures/PublicFixture.php', '<?php namespace FixtureCore; class PublicFixture {}');
+    $revision = BcSnapshots::commit($this->scratch, 'unlisted public fixture class');
+
+    expect(fn (): array => new BcSnapshots($this->scratch)->snapshot('core', $revision, $this->scratch.'/snapshot', false))
+        ->toThrow(RuntimeException::class, 'Owning public exports missing from public manifest');
+});
+
+it('rejects duplicate declarations in separate declared autoload files', function (): void {
+    bcFixture($this->scratch);
+    $package = $this->scratch.'/packages/testkit';
+    $composer = BcSnapshots::json($package.'/composer.json');
+    $composer['autoload']['files'] = ['fixtures/one.php', 'fixtures/two.php'];
+    BcSnapshots::writeJson($package.'/composer.json', $composer);
+    mkdir($package.'/fixtures');
+    foreach (['one', 'two'] as $name) {
+        file_put_contents($package.'/fixtures/'.$name.'.php', '<?php function duplicateFixture(): void {}');
+    }
+
+    expect(fn (): array => BcSnapshots::declarations($package))->toThrow(RuntimeException::class, 'Duplicate owning declaration');
+});
+
+it('refuses missing or foreign declared autoload files before treating them as owning exports', function (string $path): void {
+    bcFixture($this->scratch);
+    $package = $this->scratch.'/packages/testkit';
+    mkdir($package.'/.bc-deps/core/src', 0700, true);
+    copy($this->scratch.'/packages/core/src/Foo.php', $package.'/.bc-deps/core/src/Foo.php');
+    $composer = BcSnapshots::json($package.'/composer.json');
+    $composer['autoload']['files'] = [$path];
+    BcSnapshots::writeJson($package.'/composer.json', $composer);
+
+    expect(fn (): array => BcSnapshots::declarations($package))->toThrow(RuntimeException::class, 'owning autoload file');
+})->with(['fixtures/missing.php', '../core/src/Foo.php', '.bc-deps/core/src/Foo.php']);
+
 it('refuses dirty source and dependencies but keeps unrelated test work untouched', function (): void {
     bcFixture($this->scratch);
     $snapshots = new BcSnapshots($this->scratch);
