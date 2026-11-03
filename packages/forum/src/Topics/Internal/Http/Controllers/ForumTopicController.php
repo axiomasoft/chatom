@@ -202,7 +202,7 @@ final class ForumTopicController extends HttpController
             throw ValidationException::withMessages(['slug' => [$error->getMessage()]]);
         }
 
-        if ($topic === null) {
+        if (! $topic instanceof ForumTopic) {
             throw ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}].");
         }
         $channel = $this->forumChannel($request, (string) $topic->channel_id, ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));

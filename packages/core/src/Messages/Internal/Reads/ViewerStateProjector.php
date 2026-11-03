@@ -346,7 +346,7 @@ final readonly class ViewerStateProjector
                     continue;
                 }
 
-                if (! (new NodeVersioning($this->container->make(NodeRegistry::class)))->standing($attrs)->known()) {
+                if (! new NodeVersioning($this->container->make(NodeRegistry::class))->standing($attrs)->known()) {
                     continue;
                 }
 

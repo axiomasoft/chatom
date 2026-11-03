@@ -13,7 +13,9 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageReadLockScope;
 use Chatom\Messages\Data\TransitionMessageStatus;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageTransitionException;
@@ -42,6 +44,12 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 
 uses(DatabaseMigrations::class);
+
+it('refuses deserializing operation authority handles', function (string $class): void {
+    $payload = 'O:'.strlen($class).':"'.$class.'":0:{}';
+
+    expect(fn () => unserialize($payload))->toThrow(LogicException::class);
+})->with([LockedChannel::class, AuthorizedChannel::class, LockedMessage::class, MessageReadLockScope::class]);
 
 it('keeps receipt frames local to their scope and unwinds them after failure', function (): void {
     HandleOperation::run(['reauthorize' => function ($context): void {

@@ -129,5 +129,5 @@ redact future and invalid stored versions. Never grant disclosure using client a
 Pipeline stages can inspect send/edit content, original stored edit content and extra metadata through the optional
 read-only `MessageContentData` capability, including the caller-supplied send receipt key (null for edits).
 This permits a consumer to reserve an owner-only client-key namespace and protect trusted node identities on edits without
-importing core Internal or changing `MessagePipeData` implementers. The candidate consumer example is
-[`integrations/agentools-chatom`](../../integrations/agentools-chatom/README.md); its external owner adapters remain pending.
+importing core Internal or changing `MessagePipeData` implementers. The optional consumer integration is
+[`integrations/agentools-chatom`](https://github.com/axiomasoft/chatom/blob/main/integrations/agentools-chatom/README.md), which documents its qualification boundaries.

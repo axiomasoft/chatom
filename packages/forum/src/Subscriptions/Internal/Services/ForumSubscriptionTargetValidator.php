@@ -61,8 +61,8 @@ final readonly class ForumSubscriptionTargetValidator
     ): void {
         match ($targetType) {
             ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, space: $space, context: $context),
-            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->row($this->categories->findById($targetId), $context !== null && $this->guard->locked($context)) instanceof ForumCategory),
-            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->row($this->tags->findById($targetId), $context !== null && $this->guard->locked($context)) instanceof ForumTag),
+            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->row($this->categories->findById($targetId), $context instanceof OperationContext && $this->guard->locked($context)) instanceof ForumCategory),
+            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->row($this->tags->findById($targetId), $context instanceof OperationContext && $this->guard->locked($context)) instanceof ForumTag),
         };
     }
 
@@ -91,7 +91,7 @@ final readonly class ForumSubscriptionTargetValidator
 
         $this->assertExists(exists: $topic instanceof ForumTopic);
 
-        $locked = $context !== null && $this->guard->locked($context);
+        $locked = $context instanceof OperationContext && $this->guard->locked($context);
         $channel = $locked ? $context->get(LockedChannel::class)->snapshot
             : $this->channels->find(SpaceId::from($space ?? throw new TypeError('A topic subscription requires a space.')), ChannelId::from($channelId));
 

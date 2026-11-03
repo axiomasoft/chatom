@@ -100,7 +100,7 @@ final readonly class RelayDoctor
                 'Restore the captured tenant, originating space and compatibility contract, then redrive the same delivery id. Do not substitute a destination.');
         }
 
-        $age = ! is_string($oldest) ? 0 : max(0, DeliveryClock::read($connection)->getTimestamp() - (new DateTimeImmutable($oldest, new DateTimeZone('UTC')))->getTimestamp());
+        $age = ! is_string($oldest) ? 0 : max(0, DeliveryClock::read($connection)->getTimestamp() - new DateTimeImmutable($oldest, new DateTimeZone('UTC'))->getTimestamp());
         resolve(Signals::class)->outboxAge($age, $due);
 
         return [$findings, ['polling_qualified' => $qualified, 'heartbeat' => $heartbeat,
@@ -114,7 +114,7 @@ final readonly class RelayDoctor
         $fingerprint = RelayTenant::fingerprint($this->tenants->current());
         $stale = 0;
 
-        foreach ((clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->orderBy('created_at')->limit(500)
+        foreach ((clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->oldest()->limit(500)
             ->get(['scope', 'originating_space', 'consumer_key', 'handler_version', 'destination_key', 'payload']) as $row) {
             if (DeliveryRows::scopeStale($row, $fingerprint)) {
                 $stale++;

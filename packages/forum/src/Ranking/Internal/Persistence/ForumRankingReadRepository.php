@@ -15,6 +15,7 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\MessageStreamAggregates;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageReadLockScope;
 use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Data\OwnedMessageMetric;
@@ -113,7 +114,7 @@ final readonly class ForumRankingReadRepository
         if ($ids === []) {
             return [];
         }
-        $consistency = $scope === null ? MessageReadConsistency::Snapshot : MessageReadConsistency::CurrentLocked;
+        $consistency = $scope instanceof MessageReadLockScope ? MessageReadConsistency::CurrentLocked : MessageReadConsistency::Snapshot;
         $stats = new ForumMessageVoteStat;
         $scores = $this->messages->sumOwnedMetric($stats->newQuery()->getQuery(), $this->space(), $ids,
             new OwnedMessageMetric($stats->getTable(), 'message_id', 'score'), $consistency, $scope);
@@ -135,8 +136,8 @@ final readonly class ForumRankingReadRepository
             return [];
         }
 
-        return array_map(static fn ($id): string => $id->value, $this->messages->visibleIds($this->space(), $references,
-            $scope === null ? MessageReadConsistency::Snapshot : MessageReadConsistency::CurrentLocked, $scope));
+        return array_map(static fn (MessageId $id): string => $id->value, $this->messages->visibleIds($this->space(), $references,
+            $scope instanceof MessageReadLockScope ? MessageReadConsistency::CurrentLocked : MessageReadConsistency::Snapshot, $scope));
     }
 
     private function space(): SpaceId

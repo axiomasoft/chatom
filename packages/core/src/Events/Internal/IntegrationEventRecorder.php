@@ -8,6 +8,7 @@ use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\Contracts\IntegrationEvents;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventRecipientPolicy;
+use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Events\EventId;
 use Chatom\Events\IntegrationEvent;
@@ -56,7 +57,7 @@ final class IntegrationEventRecorder implements IntegrationEvents
         $family = $this->families->findFamily($event->familyKey);
         $schema = $this->plugins->graph()->eventSchemas[$event->familyKey] ?? null;
 
-        if ($family === null || $family->owner !== $context->recordOwner() || $schema === null || $family->recipientPolicy === null) {
+        if (! $family instanceof EventFamily || $family->owner !== $context->recordOwner() || $schema === null || ! $family->recipientPolicy instanceof EventRecipientPolicy) {
             throw new InvalidArgumentException('INTEGRATION_EVENT_OWNER_OR_FAMILY_INVALID');
         }
 

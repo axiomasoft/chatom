@@ -224,7 +224,7 @@ final readonly class DeliveryCompiler
                 foreach ($subscription->families as $key) {
                     $family = $families->findFamily($key);
 
-                    if ($family === null || $family->wireType === null || $family->recipientPolicy !== $subscription->recipientPolicy) {
+                    if (! $family instanceof EventFamily || $family->wireType === null || $family->recipientPolicy !== $subscription->recipientPolicy) {
                         $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventSubscription requires exact family and recipient policy";
                     }
                 }

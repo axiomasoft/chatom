@@ -95,7 +95,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
                 'id' => $row->id, 'action' => $row->action, 'actor_type' => $row->actor_type, 'actor_id' => $row->actor_id,
                 'target' => is_string($row->target) ? json_decode($row->target, true, flags: JSON_THROW_ON_ERROR) : (array) $row->target,
                 'outcome' => $row->outcome, 'correlation_id' => $row->correlation_id,
-                'occurred_at' => (new DateTimeImmutable(Values::string($row->occurred_at), new DateTimeZone('UTC')))->format('c'),
+                'occurred_at' => new DateTimeImmutable(Values::string($row->occurred_at), new DateTimeZone('UTC'))->format('c'),
             ]);
 
             if (! hash_equals(AuditContent::hash($stored), $contentHash)) {

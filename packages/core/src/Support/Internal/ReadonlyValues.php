@@ -26,7 +26,7 @@ final class ReadonlyValues
             $stored[$key] = [];
 
             foreach ($items as $item) {
-                if (! is_object($item) || ! (new ReflectionClass($item))->isReadOnly()) {
+                if (! is_object($item) || ! new ReflectionClass($item)->isReadOnly()) {
                     throw new InvalidArgumentException('CONTRIBUTION_MUTABLE');
                 }
 

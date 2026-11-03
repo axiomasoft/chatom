@@ -17,6 +17,7 @@ use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Members\Data\MemberView;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
@@ -24,6 +25,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use DateTimeImmutable;
 
 /** Forum validates its own identities; core decides access on its own current rows. */
 final readonly class ForumActorGuard
@@ -76,7 +78,7 @@ final readonly class ForumActorGuard
         $this->assertInSpace($context, $flag, $channel);
         $id = ForumFlag::query()->whereKey($flag->getKey())->value('message_id');
         $post = $this->messages->find($context->space(), MessageId::from(StoredValue::string($id)));
-        $this->assertAllowed($post !== null);
+        $this->assertAllowed($post instanceof MessageSnapshot);
         assert($post instanceof MessageSnapshot);
         $this->assertInChannel($context, $post, 'channel_id', $channel);
 
@@ -90,14 +92,14 @@ final readonly class ForumActorGuard
 
     public function assertOpen(ChannelSnapshot $channel, bool $write): void
     {
-        if ($write && $channel->archivedAt !== null) {
+        if ($write && $channel->archivedAt instanceof DateTimeImmutable) {
             throw ChannelArchivedException::forMessage("Chatom channel [{$channel->id->value}] is archived.", ['channel_id' => $channel->id->value]);
         }
     }
 
     public function allows(ChannelSnapshot $channel, Actor $actor, ?GrantableAction $action, bool $write, ?OperationContext $context = null): bool
     {
-        if ($context !== null && $this->locked($context)) {
+        if ($context instanceof OperationContext && $this->locked($context)) {
             $locked = $context->get(LockedChannel::class);
             $this->assertAllowed($locked->snapshot->id->value === $channel->id->value);
             $context->put($this->access->reauthorize($context, $locked, $action,
@@ -108,9 +110,9 @@ final readonly class ForumActorGuard
         $this->assertOpen($channel, $write);
         $ref = $this->actors->refOf($actor);
 
-        return $action === null
-            ? $this->access->view($channel->space, $channel->id, $ref) && $this->authorization->memberOf($channel->id, $ref, $channel->space) !== null
-            : $this->access->decide($channel->space, $channel->id, $ref, $action)->allowed;
+        return $action instanceof GrantableAction
+            ? $this->access->decide($channel->space, $channel->id, $ref, $action)->allowed
+            : $this->access->view($channel->space, $channel->id, $ref) && $this->authorization->memberOf($channel->id, $ref, $channel->space) instanceof MemberView;
     }
 
     private function storageSpace(string $id): string

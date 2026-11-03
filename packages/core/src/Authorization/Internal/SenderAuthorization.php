@@ -110,7 +110,7 @@ final class SenderAuthorization
      */
     public function withLockedSeat(string $space, string $channel, ActorRef $actor, ?ChannelMember $member, Closure $work, ?Channel $lockedChannel = null): mixed
     {
-        $this->channelFrames[] = $lockedChannel === null ? [] : [$space.'|'.$channel => $lockedChannel];
+        $this->channelFrames[] = $lockedChannel instanceof Channel ? [$space.'|'.$channel => $lockedChannel] : [];
         $this->frames[] = [$space.'|'.$channel.'|'.$actor->type.'|'.$actor->id => $member];
 
         try {

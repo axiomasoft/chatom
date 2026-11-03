@@ -261,6 +261,16 @@ final class DeliverWebhook implements ShouldQueue
         ];
 
         while (true) {
+            // DNS, host secret stores and redirects may outlive the endpoint grant used to prepare this request.
+            $currentEndpoint = $endpoint->newQuery()->find($endpoint->getKey());
+            $denial = $currentEndpoint instanceof WebhookEndpoint
+                ? $gate->denial(delivery: $delivery, endpoint: $currentEndpoint)
+                : 'endpoint_revoked';
+
+            if ($denial !== null) {
+                return EgressDecision::deny($denial);
+            }
+
             $response = $this->post(
                 body: $body,
                 headers: $headers,

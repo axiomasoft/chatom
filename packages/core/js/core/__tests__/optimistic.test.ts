@@ -10,7 +10,7 @@ import {
   sendOptimistic,
 } from "../optimistic.js";
 import { makeFetch } from "./helpers.js";
-import type { Message } from "../types.js";
+import type { Message, SendMessageInput } from "../types.js";
 
 const BASE = "https://app.test/api/v1/chatom";
 
@@ -175,8 +175,70 @@ describe("optimistic retry and timer boundaries", () => {
     const third = retryOptimistic(client, store, "c", "explicit", { senderId: "42" });
     await expect(third?.result).resolves.toBeUndefined();
     expect(store.messages("c")[0]?._local?.status).toBe("pending");
-    expect(fake.last().body).toEqual({ client_message_id: "explicit", type: "system" });
+    expect(fake.last().body).toEqual(fake.calls[0]?.body);
+    expect(fake.last().url).toBe(fake.calls[0]?.url);
     expect(retryOptimistic(client, store, "c", "absent", { senderId: "42" })).toBeUndefined();
+  });
+
+  it("retries the complete immutable rich input after a lost response", async () => {
+    const fake = makeFetch([{ status: 503 }, { status: 201, json: { data: serverMessage({ id: "committed", client_message_id: "rich" }) } }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch, space: "team" });
+    const store = new ChatomStore();
+    const input: SendMessageInput = {
+      content: { schemaVersion: 1, type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "original" }] }] },
+      silent: true, reply_to_id: "reply", parent_id: "parent", extra_data: { nested: { value: "original" } },
+      mentions: ["mentioned"], attachments: [{ type: "document", url: "staged-attachment", size_bytes: 5, meta: { original: true } }],
+    };
+    const original = structuredClone(input);
+    const first = sendOptimistic(client, store, "c", input, { senderId: "42", generateId: () => "rich" });
+    // The caller may keep editing the draft before the first asynchronous transport starts.
+    if (input.content) input.content.content.length = 0;
+    input.extra_data = { changed: true };
+    await expect(first.result).rejects.toThrow();
+    const retry = retryOptimistic(client, store, "c", "rich", { senderId: "42" });
+    await expect(retry?.result).resolves.toMatchObject({ id: "committed" });
+    expect(fake.calls.map((call) => call.body)).toEqual([
+      { ...original, client_message_id: "rich" }, { ...original, client_message_id: "rich" },
+    ]);
+    expect(fake.calls.map((call) => call.url)).toEqual([`${BASE}/channels/c/messages?space=team`, `${BASE}/channels/c/messages?space=team`]);
+    expect(store.messages("c").map((message) => message.id)).toEqual(["committed"]);
+  });
+
+  it("leaves older or damaged local rows untouched when their original request is unavailable", () => {
+    const fake = makeFetch([]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = new ChatomStore();
+    for (const body of [undefined, "not-json", "null", JSON.stringify({ client_message_id: "another-key" })]) {
+      store.insertOptimistic({ ...serverMessage({ id: "older", client_message_id: "older" }),
+        _local: { status: "failed", clientMessageId: "older", ...(body !== undefined ? { request: { body } } : {}) },
+      });
+      const before = store.snapshot();
+      expect(retryOptimistic(client, store, "c", "older", { senderId: "42" })).toBeUndefined();
+      expect(store.snapshot()).toBe(before);
+    }
+    expect(fake.calls).toEqual([]);
+  });
+
+  it("does not move an existing client key into another query space", async () => {
+    const fake = makeFetch([{ status: 503 }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = new ChatomStore();
+    await expect(sendOptimistic(client, store, "c", { body: "original" }, { senderId: "42", generateId: () => "key" }).result).rejects.toThrow();
+    expect(retryOptimistic(client, store, "c", "key", { senderId: "42", space: "different" })).toBeUndefined();
+    const other = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch, space: "different" });
+    expect(retryOptimistic(other, store, "c", "key", { senderId: "42" })).toBeUndefined();
+    expect(fake.calls).toHaveLength(1);
+    expect(store.messages("c")[0]?._local?.status).toBe("failed");
+  });
+
+  it("returns a failed handle rather than throwing synchronously for a non-JSON draft", async () => {
+    const fake = makeFetch([]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = new ChatomStore();
+    const handle = sendOptimistic(client, store, "c", { extra_data: { unsupported: 1n } }, { senderId: "42", generateId: () => "invalid" });
+    await expect(handle.result).rejects.toThrow();
+    expect(store.messages("c")[0]?._local?.status).toBe("failed");
+    expect(fake.calls).toEqual([]);
   });
 
   it("retains a pending message for a later broadcast when the POST body is empty", async () => {

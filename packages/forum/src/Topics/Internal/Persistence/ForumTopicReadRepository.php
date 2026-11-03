@@ -109,7 +109,7 @@ final readonly class ForumTopicReadRepository
     ): CursorPaginator {
         $query = ForumTopic::query()->with('tags');
 
-        if ($viewer === null) {
+        if (! $viewer instanceof ActorRef) {
             $query->whereRaw('1 = 0');
         } else {
             $this->visibility->constrain($query->getQuery(), SpaceId::from($this->settings->space), $viewer, new ChannelReference($query->getModel()->getTable()));

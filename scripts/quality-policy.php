@@ -69,7 +69,11 @@ function qualityReadConfig(string $file, string $root, array $roots, array $stac
         throw new RuntimeException('POLICY_INCLUDE '.$file.': missing config');
     }
     $stack[] = $identity;
-    $config = Neon::decode(file_get_contents($file));
+    // PHPStan supports executable configuration maps as well as NEON. Isolate their local variables,
+    // then validate the returned includes and parameters through the same strict policy below.
+    $config = str_ends_with($file, '.php')
+        ? (static fn (string $configuration): mixed => require $configuration)($file)
+        : Neon::decode(file_get_contents($file));
 
     if (! is_array($config)) {
         throw new RuntimeException('POLICY_CONFIG '.$file.': expected NEON mapping');

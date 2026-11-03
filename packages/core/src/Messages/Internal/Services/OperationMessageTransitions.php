@@ -18,6 +18,7 @@ use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
+use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
@@ -47,7 +48,7 @@ final readonly class OperationMessageTransitions implements MessageTransitionsV2
         }
         $row = $this->messages->lockCurrent($entry['row']);
 
-        if ($row === null || $row->trashed() || (string) $row->channel_id !== $channel->snapshot->id->value) {
+        if (! $row instanceof Message || $row->trashed() || (string) $row->channel_id !== $channel->snapshot->id->value) {
             throw MessageTransitionException::fromOutcome('invalid_intent', 'Message is unavailable.');
         }
         $before = SnapshotMapper::message($row->attributesToArray());
@@ -62,7 +63,7 @@ final readonly class OperationMessageTransitions implements MessageTransitionsV2
         }
         $result = $this->messages->transitionMessageUpdate(new MessageTransitionContext($authority['row'], $row, $context->space()->value), ['status' => $target->value], $command->expectedRevision);
 
-        if ($result->message === null) {
+        if (! $result->message instanceof Message) {
             throw MessageTransitionException::fromOutcome($result->code->value, 'Message transition was rejected.');
         }
         $after = SnapshotMapper::message($result->message->attributesToArray());

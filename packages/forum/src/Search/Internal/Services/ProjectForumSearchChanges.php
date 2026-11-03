@@ -8,6 +8,7 @@ use Chatom\Forum\Internal\Events\ForumEventFacts;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Search\SearchProjectionSource;
@@ -29,7 +30,7 @@ final readonly class ProjectForumSearchChanges implements Stage
                 if (is_string($previous) && $previous !== $message->id->value) {
                     $old = $this->source->find($context->space(), MessageId::from($previous));
 
-                    if ($old !== null) {
+                    if ($old instanceof MessageSnapshot) {
                         $this->projector->project($old);
                     }
                 }

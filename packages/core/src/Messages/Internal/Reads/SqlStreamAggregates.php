@@ -16,6 +16,7 @@ use Chatom\Messages\Data\OwnedMessageMetric;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
@@ -38,7 +39,7 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
         ReadInputs::bounded($channels, ChannelId::class);
 
         if ($consistency === MessageReadConsistency::CurrentLocked) {
-            if ($locks === null) {
+            if (! $locks instanceof MessageReadLockScope) {
                 throw new LogicException('CurrentLocked requires an active covering read scope.');
             }
             // Validate even empty requests, rather than letting stale authority appear usable.
@@ -196,16 +197,9 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
         foreach ($this->plugins->graph()->schemaOwners as $class => $owner) {
             $ownerComponents[Values::makeAs($this->app, $class, SchemaComponent::class, ['sections' => $sections])->id()] = $owner;
         }
-        $declared = false;
-        foreach ($this->schema->tableOwners() as $logical => $component) {
-            if ($schemaSpace !== null && $schemaSpace->table($logical) === $match[1]
-                && isset($ownerComponents[$component])
-                && $this->schema->applies($compiledSpace->getId(), $component)) {
-                $declared = true;
-
-                break;
-            }
-        }
+        $declared = array_any($this->schema->tableOwners(), fn (string $component, $logical): bool => $schemaSpace instanceof SchemaSpace && $schemaSpace->table($logical) === $match[1]
+            && isset($ownerComponents[$component])
+            && $this->schema->applies($compiledSpace->getId(), $component));
 
         if (! $declared) {
             throw new InvalidArgumentException('Owned metric source is not a compiled foreign owner table in this space.');

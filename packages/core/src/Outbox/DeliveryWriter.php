@@ -38,7 +38,7 @@ final readonly class DeliveryWriter
      */
     public function stage(SpaceId $space, DeliverySource $source, string $consumerKey, string $destinationKey, array $payload): DeliveryId
     {
-        $row = (new DeliveryRows($this->transactions, $this->spaces, $this->contributions, $this->tenants))->prepare($space, $source, $consumerKey, $destinationKey, $payload);
+        $row = new DeliveryRows($this->transactions, $this->spaces, $this->contributions, $this->tenants)->prepare($space, $source, $consumerKey, $destinationKey, $payload);
         $table = $this->transactions->connection($space)->table(DeliveryStorage::table($this->spaces, $space));
 
         if ($table->insertOrIgnore($row) === 1) {

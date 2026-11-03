@@ -32,6 +32,6 @@ final readonly class ViewerProjection
      */
     public function forPage(iterable $messages, Actor $viewer, ?string $space = null, ?string $channelId = null): array
     {
-        return (new OwnerProjection($this->container))->forPage($messages, $viewer, $space, $channelId);
+        return new OwnerProjection($this->container)->forPage($messages, $viewer, $space, $channelId);
     }
 }

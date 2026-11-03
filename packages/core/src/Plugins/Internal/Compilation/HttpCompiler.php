@@ -32,7 +32,7 @@ final readonly class HttpCompiler
 
                 $group = $this->typedGroup($group, $owner.' '.$location);
 
-                if ($group === null) {
+                if (! $group instanceof RouteContribution) {
                     continue;
                 }
 

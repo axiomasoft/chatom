@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\CreateChannel;
+use Chatom\Channels\Data\UpdateChannel;
 use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
@@ -126,6 +127,35 @@ it('preserves persisted array-object extra data in events and wire snapshots', f
             ->and(DB::getQueryLog())->toBe([]);
         DB::disableQueryLog();
     }
+});
+
+it('round-trips typed channel settings and extra data through detached update snapshots', function (): void {
+    $api = app(Chatom::class);
+    $actor = ActorRef::of('user', '00000000-0000-7000-8000-000000000001');
+    $nested = ['enabled' => true, 'items' => [1, null, 'initial']];
+    $settings = ['private' => false, 'nested' => &$nested];
+    $extra = ['label' => 'initial', 'nested' => &$nested];
+    $create = new CreateChannel(type: 'messaging', createdBy: $actor, settings: $settings, extraData: $extra);
+    $nested['enabled'] = false;
+    $created = $api->channels()->create($create);
+
+    expect($created->settings)->toBe($create->settings)
+        ->and($created->extraData)->toBe($create->extraData)
+        ->and($created->settings['nested']['enabled'])->toBeTrue();
+
+    $changed = ['enabled' => false, 'items' => [null, 2, 'updated']];
+    $update = new UpdateChannel(channel: $created->id, actor: $actor, expectedRevision: $created->revision,
+        settings: ['private' => false, 'nested' => &$changed], extraData: ['label' => 'updated', 'nested' => &$changed]);
+    $changed['enabled'] = true;
+    $updated = $api->channels()->update($update);
+    $wire = ChannelResource::make($updated)->response()->getData(true)['data'];
+
+    expect($updated->settings)->toBe($update->settings)
+        ->and($updated->extraData)->toBe($update->extraData)
+        ->and($updated->settings['nested']['enabled'])->toBeFalse()
+        ->and($wire['settings'])->toBe($update->settings)
+        ->and($wire['extra_data'])->toBe($update->extraData)
+        ->and($created->extraData['label'])->toBe('initial');
 });
 
 it('keeps pin and mention row identities and omits unloaded nested messages', function (): void {

@@ -27,7 +27,7 @@ final class FirstPartyOwners
         if ($plugin === null || ! class_exists($plugin)) {
             return false;
         }
-        $directory = dirname((string) (new ReflectionClass($plugin))->getFileName());
+        $directory = dirname((string) new ReflectionClass($plugin)->getFileName());
         while ($directory !== dirname($directory)) {
             $manifest = $directory.'/composer.json';
 

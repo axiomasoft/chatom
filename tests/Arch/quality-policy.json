@@ -90,19 +90,19 @@
     },
     "Chatom\\Channels\\Data\\CreateChannel::__construct#param:extraData": {
       "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
-      "test": "tests/Integration/ErrorContractTest.php"
+      "test": "tests/Integration/DomainViewWireTest.php"
     },
     "Chatom\\Channels\\Data\\CreateChannel::__construct#param:settings": {
       "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
-      "test": "tests/Integration/ErrorContractTest.php"
+      "test": "tests/Integration/DomainViewWireTest.php"
     },
     "Chatom\\Channels\\Data\\UpdateChannel::__construct#param:extraData": {
       "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
-      "test": "packages/core/tests/Unit/ChannelTypesTest.php"
+      "test": "tests/Integration/DomainViewWireTest.php"
     },
     "Chatom\\Channels\\Data\\UpdateChannel::__construct#param:settings": {
       "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
-      "test": "packages/core/tests/Unit/ChannelTypesTest.php"
+      "test": "tests/Integration/DomainViewWireTest.php"
     },
     "Chatom\\Configuration\\Contracts\\ConfigReader::subtree#param:default": {
       "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
@@ -519,6 +519,294 @@
     "Chatom\\Schema\\Testing\\SchemaTesting::table#param:configuration": {
       "reason": "Approved bounded testing port retains the database connection configuration passed through the production schema compiler; driver-specific options remain extensible.",
       "test": "tests/Unit/Testkit/MigratedSchemaTest.php"
+    },
+    "Chatom\\Attachments\\Data\\AttachmentData::$meta": {
+      "reason": "Attachment metadata retains driver-owned JSON facts after input validation; the public value does not narrow custom probe enrichment.",
+      "test": "tests/Feature/Api/ApplicationApiTest.php"
+    },
+    "Chatom\\Authorization\\Data\\AuthorizedChannel::__unserialize#param:data": {
+      "reason": "The PHP serialization engine supplies an arbitrary property map. This authority handle rejects every deserialization attempt; the map grants no domain value or authority.",
+      "test": "tests/Integration/Operations/LockedMessageHandleTest.php"
+    },
+    "Chatom\\Authorization\\Data\\LockedChannel::__unserialize#param:data": {
+      "reason": "The PHP serialization engine supplies an arbitrary property map. This authority handle rejects every deserialization attempt; the map grants no domain value or authority.",
+      "test": "tests/Integration/Operations/LockedMessageHandleTest.php"
+    },
+    "Chatom\\Messages\\Data\\LockedMessage::__unserialize#param:data": {
+      "reason": "The PHP serialization engine supplies an arbitrary property map. This authority handle rejects every deserialization attempt; the map grants no domain value or authority.",
+      "test": "tests/Integration/Operations/LockedMessageHandleTest.php"
+    },
+    "Chatom\\Messages\\Data\\MessageReadLockScope::__unserialize#param:data": {
+      "reason": "The PHP serialization engine supplies an arbitrary property map. This authority handle rejects every deserialization attempt; the map grants no domain value or authority.",
+      "test": "tests/Integration/Operations/LockedMessageHandleTest.php"
+    },
+    "Chatom\\Channels\\Data\\ChannelView::$extraData": {
+      "reason": "Channel settings and extra data are consumer-owned JSON maps, copied on construction and preserved through typed create/update and detached wire snapshots.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Channels\\Data\\ChannelView::$settings": {
+      "reason": "Channel settings and extra data are consumer-owned JSON maps, copied on construction and preserved through typed create/update and detached wire snapshots.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Channels\\Data\\CreateChannel::$extraData": {
+      "reason": "Channel settings and extra data are consumer-owned JSON maps, copied on construction and preserved through typed create/update and detached wire snapshots.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Channels\\Data\\CreateChannel::$settings": {
+      "reason": "Channel settings and extra data are consumer-owned JSON maps, copied on construction and preserved through typed create/update and detached wire snapshots.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Channels\\Data\\UpdateChannel::$extraData": {
+      "reason": "Channel settings and extra data are consumer-owned JSON maps, copied on construction and preserved through typed create/update and detached wire snapshots.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Channels\\Data\\UpdateChannel::$settings": {
+      "reason": "Channel settings and extra data are consumer-owned JSON maps, copied on construction and preserved through typed create/update and detached wire snapshots.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Diagnostics\\Data\\DoctorReport::$slices": {
+      "reason": "Installed health checks own the nested JSON slice vocabulary; the diagnostic value copies slices without keeping mutable references.",
+      "test": "tests/Arch/ValueObjectPurityTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\ProjectsPublicNode::publicAttributes#param:attrs": {
+      "reason": "The owning codec receives lossless stored JSON attributes, including unknown fields and future versions, to decide its safe shared projection.",
+      "test": "tests/Integration/Documents/PublicNodeProjectionTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\ProjectsPublicNode::publicAttributes#return": {
+      "reason": "The return shape fixes public node identity and fallback fields while the owning codec controls the safe nested JSON data; private canonical attributes stay out of shared wire data.",
+      "test": "tests/Integration/Documents/PublicNodeProjectionTest.php"
+    },
+    "Chatom\\Documents\\Data\\ExtensionActionResult::$responseState": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the current action response; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\ExtensionActionResult::__construct#param:responseState": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the current action response; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\ExtensionActionResult::$sharedData": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the shared aggregate projection; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\ExtensionActionResult::__construct#param:sharedData": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the shared aggregate projection; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\ExtensionActionResult::$viewerState": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the nullable actor-only overlay; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\ExtensionActionResult::__construct#param:viewerState": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the nullable actor-only overlay; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionProjection::$responseState": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the current action response; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionProjection::__construct#param:responseState": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the current action response; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionProjection::$sharedData": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the shared aggregate projection; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionProjection::__construct#param:sharedData": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the shared aggregate projection; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionProjection::$viewerState": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the nullable actor-only overlay; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionProjection::__construct#param:viewerState": {
+      "reason": "The authorized node owner defines the JSON vocabulary for the nullable actor-only overlay; this value copies it without interpreting fields or merging shared and viewer data.",
+      "test": "tests/Integration/Documents/NodeActionContextContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\MessageDocument::$content": {
+      "reason": "Document nodes retain owner-defined nested JSON attributes losslessly; immutable copying rejects reachable mutable objects before snapshots are shared.",
+      "test": "tests/Integration/Composition/SnapshotPortsContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionContext::$value": {
+      "reason": "An authorized action carries the exact decoded JSON scalar, list, object or null to its owning handler; ImmutableJson copies nested arrays and rejects non-JSON values.",
+      "test": "tests/Integration/Composition/NodeStateStoreContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionContext::__construct#param:value": {
+      "reason": "An authorized action carries the exact decoded JSON scalar, list, object or null to its owning handler; ImmutableJson copies nested arrays and rejects non-JSON values.",
+      "test": "tests/Integration/Composition/NodeStateStoreContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionResult::$data": {
+      "reason": "The declared action result value copies owner-defined JSON data and nullable viewer state without retaining references; this is DTO value-boundary proof, not a successful producer/API journey.",
+      "test": "tests/Arch/ValueObjectPurityTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionResult::$viewerState": {
+      "reason": "The declared action result value copies owner-defined JSON data and nullable viewer state without retaining references; this is DTO value-boundary proof, not a successful producer/API journey.",
+      "test": "tests/Arch/ValueObjectPurityTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeStateSnapshot::$data": {
+      "reason": "The state-store owner defines its versioned JSON vocabulary; the read snapshot detaches nested data and rejects non-JSON numeric or string values.",
+      "test": "tests/Integration/Composition/NodeStateStoreContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeStateSnapshot::__construct#param:data": {
+      "reason": "The state-store owner defines its versioned JSON vocabulary; the read snapshot detaches nested data and rejects non-JSON numeric or string values.",
+      "test": "tests/Integration/Composition/NodeStateStoreContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeStateWrite::$data": {
+      "reason": "The node owner supplies versioned JSON state for the existing locked lifecycle; storage preserves accumulated data according to its source policy.",
+      "test": "tests/Integration/Composition/NodeStateStoreContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeStateWrite::__construct#param:data": {
+      "reason": "The node owner supplies versioned JSON state for the existing locked lifecycle; storage preserves accumulated data according to its source policy.",
+      "test": "tests/Integration/Composition/NodeStateStoreContractTest.php"
+    },
+    "Chatom\\Documents\\Data\\ResolvedExtension::$data": {
+      "reason": "Resolved extension data retains the owning node vocabulary while combining its canonical snapshot with current child state; core does not impose one extension schema.",
+      "test": "tests/Integration/StatefulExtensionStorageTest.php"
+    },
+    "Chatom\\Documents\\Events\\ExtensionUpdated::$data": {
+      "reason": "The event carries the owning node shared JSON state and a distinct nullable viewer overlay; viewer fanout preserves the owner projection without putting it on shared broadcasts.",
+      "test": "tests/Integration/BroadcastViewerExtensionStateTest.php"
+    },
+    "Chatom\\Documents\\Events\\ExtensionUpdated::$viewerState": {
+      "reason": "The event carries the owning node shared JSON state and a distinct nullable viewer overlay; viewer fanout preserves the owner projection without putting it on shared broadcasts.",
+      "test": "tests/Integration/BroadcastViewerExtensionStateTest.php"
+    },
+    "Chatom\\Documents\\Pipeline\\NodeMutation::$data": {
+      "reason": "The projection fact preserves node-owned JSON shared state and the separately scoped viewer overlay through the native action pipeline.",
+      "test": "tests/Integration/BroadcastViewerExtensionStateTest.php"
+    },
+    "Chatom\\Documents\\Pipeline\\NodeMutation::$viewerState": {
+      "reason": "The projection fact preserves node-owned JSON shared state and the separately scoped viewer overlay through the native action pipeline.",
+      "test": "tests/Integration/BroadcastViewerExtensionStateTest.php"
+    },
+    "Chatom\\Events\\EventDelivery::$envelope": {
+      "reason": "The registered family defines its envelope data schema; the delivery copies the same validated JSON envelope and stable occurrence identity to the subscription handler.",
+      "test": "tests/Integration/Outbox/IntegrationEventRecorderContractTest.php"
+    },
+    "Chatom\\Events\\EventDelivery::__construct#param:envelope": {
+      "reason": "The registered family defines its envelope data schema; the delivery copies the same validated JSON envelope and stable occurrence identity to the subscription handler.",
+      "test": "tests/Integration/Outbox/IntegrationEventRecorderContractTest.php"
+    },
+    "Chatom\\Events\\EventEnvelope::$data": {
+      "reason": "Each registered event family owns its JSON data vocabulary; the envelope preserves that data in the explicit wire form after family privacy rules.",
+      "test": "tests/Unit/Events/EventEnvelopeFactoryTest.php"
+    },
+    "Chatom\\Events\\IntegrationEvent::$data": {
+      "reason": "An event producer supplies family-owned JSON data which the native recorder validates against the registered family schema before durable delivery.",
+      "test": "tests/Integration/Outbox/IntegrationEventRecorderContractTest.php"
+    },
+    "Chatom\\Events\\IntegrationEvent::__construct#param:data": {
+      "reason": "An event producer supplies family-owned JSON data which the native recorder validates against the registered family schema before durable delivery.",
+      "test": "tests/Integration/Outbox/IntegrationEventRecorderContractTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\MessageContentData::extraData#return": {
+      "reason": "The optional send/edit content capability exposes caller-owned JSON extra data unchanged to owner validation; null on edit means leave stored extra data untouched.",
+      "test": "tests/Integration/MessagePipelineTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\MessageViewContributor::hydrate#return": {
+      "reason": "Contributors return per-message JSON maps using their owned field vocabulary; immutable snapshot hydration rejects reserved core names and collisions.",
+      "test": "tests/Integration/Composition/SnapshotPortsContractTest.php"
+    },
+    "Chatom\\Messages\\Data\\EditMessage::$extraData": {
+      "reason": "Message edits preserve caller-owned JSON extra data; the pipeline retains its structure when producing the final immutable projection.",
+      "test": "tests/Integration/MessagePipelineTest.php"
+    },
+    "Chatom\\Messages\\Data\\MessageView::$contributions": {
+      "reason": "The message snapshot holds JSON fields owned by independently registered contributors; core validates ownership and collisions without restricting each owner schema.",
+      "test": "tests/Integration/Composition/SnapshotPortsContractTest.php"
+    },
+    "Chatom\\Messages\\Data\\MessageView::$extra": {
+      "reason": "The declared snapshot constructor accepts a detached JSON map for space extras and the resource preserves it. This is constructor/wire value-boundary proof, not a nonempty native producer claim.",
+      "test": "tests/Arch/ValueObjectPurityTest.php"
+    },
+    "Chatom\\Messages\\Data\\MessageView::$extraData": {
+      "reason": "The immutable message view retains persisted caller JSON extra data, including nested arrays and nulls, for event and wire snapshots without further reads.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Data\\SendMessage::$extraData": {
+      "reason": "The send command preserves caller-owned nested JSON extra data through persistence and immutable event/wire snapshots.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Data\\ViewerMessageState::$data": {
+      "reason": "Viewer projection owners define sparse JSON overlays keyed by their capabilities; the typed value preserves each viewer overlay independently of shared canonical node data.",
+      "test": "tests/Integration/Documents/OwnedNodeStateReadReplayTest.php"
+    },
+    "Chatom\\Messages\\Data\\ViewerMessageState::__construct#param:data": {
+      "reason": "Viewer projection owners define sparse JSON overlays keyed by their capabilities; the typed value preserves each viewer overlay independently of shared canonical node data.",
+      "test": "tests/Integration/Documents/OwnedNodeStateReadReplayTest.php"
+    },
+    "Chatom\\Notifications\\Data\\PushNotificationData::$data": {
+      "reason": "Push drivers receive the caller-defined JSON custom-data map without interpreting its application keys; defaults remain an empty map.",
+      "test": "tests/Integration/Composition/Packages/attachments/Unit/DataTest.php"
+    },
+    "Chatom\\Operations\\Data\\ReceiptRequest::$intent": {
+      "reason": "Receipt intent is extensible canonical JSON used to bind the caller request; immutable copying preserves scalar/list/map values without retaining references.",
+      "test": "tests/Arch/ValueObjectPurityTest.php"
+    },
+    "Chatom\\Outbox\\Data\\DeliveryRecord::$payload": {
+      "reason": "The delivery value copies the versioned handler-owned JSON payload; lease recovery and retry retain it independently of mutable attempt/lease state.",
+      "test": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php"
+    },
+    "Chatom\\Outbox\\Data\\DeliveryRecord::__construct#param:payload": {
+      "reason": "The delivery value copies the versioned handler-owned JSON payload; lease recovery and retry retain it independently of mutable attempt/lease state.",
+      "test": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php"
+    },
+    "Chatom\\Outbox\\Data\\DeliveryRecord::$scope": {
+      "reason": "The delivery value copies the captured originating-space and tenant JSON scope; lease recovery and retry retain it independently of mutable attempt/lease state.",
+      "test": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php"
+    },
+    "Chatom\\Outbox\\Data\\DeliveryRecord::__construct#param:scope": {
+      "reason": "The delivery value copies the captured originating-space and tenant JSON scope; lease recovery and retry retain it independently of mutable attempt/lease state.",
+      "test": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php"
+    },
+    "Chatom\\Outbox\\Data\\DeliveryRecord::$progress": {
+      "reason": "The delivery value copies the nullable internal core.push.fanout JSON checkpoint; lease recovery and retry retain it independently of mutable attempt/lease state.",
+      "test": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php"
+    },
+    "Chatom\\Outbox\\Data\\DeliveryRecord::__construct#param:progress": {
+      "reason": "The delivery value copies the nullable internal core.push.fanout JSON checkpoint; lease recovery and retry retain it independently of mutable attempt/lease state.",
+      "test": "tests/Integration/Outbox/DeliveryLeaseRecoveryTest.php"
+    },
+    "Chatom\\Outbox\\Data\\OutboxRecord::$payload": {
+      "reason": "Native outbox consumers receive the immutable owning-event JSON payload, including validated integration provenance; replay preserves the payload and rejects substituted scope.",
+      "test": "tests/Integration/Outbox/ForumFlagAuditIntentTest.php"
+    },
+    "Chatom\\Outbox\\DeliveryWriter::stage#param:payload": {
+      "reason": "The registered versioned delivery handler owns its JSON intent schema; native staging validates JSON, audience/version metadata and same-identity content without constructing a transport.",
+      "test": "tests/Integration/Outbox/DeliveryLedgerContractTest.php"
+    },
+    "Chatom\\Repair\\Data\\RepairManifest::$extra": {
+      "reason": "Repair owners add JSON manifest details such as bounded scan watermarks and cursors; the manifest preserves these fields for continuation without changing typed repair outcomes.",
+      "test": "tests/Integration/Repair/RepairScanTest.php"
+    },
+    "Chatom\\Search\\Data\\SearchProjectionMutation::$document": {
+      "reason": "The search adapter defines an explicit privacy-minimal JSON projection; version/content comparisons preserve its schema and deletion requires an empty document.",
+      "test": "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php"
+    },
+    "Chatom\\Search\\Data\\SearchProjectionMutation::__construct#param:document": {
+      "reason": "The search adapter defines an explicit privacy-minimal JSON projection; version/content comparisons preserve its schema and deletion requires an empty document.",
+      "test": "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php"
+    },
+    "Chatom\\Search\\SearchProjectionWriter::stage#param:payload": {
+      "reason": "The selected search owner supplies its explicit JSON projection and watermark; native delivery preserves the exact mutation across retries while visibility revocation stages a tombstone.",
+      "test": "tests/Integration/Outbox/DurableSearchProjectionTest.php"
+    },
+    "Chatom\\Storage\\Data\\FileReference::$meta": {
+      "reason": "A file reference retains provider-owned JSON metadata, such as media dimensions, in its established wire form without interpreting custom facts.",
+      "test": "tests/Integration/Composition/MessageFilesSlotTest.php"
+    },
+    "Chatom\\Storage\\Data\\MediaProbeResult::$facts": {
+      "reason": "Media probes own extensible server-authoritative JSON facts, including structured waveform values; the result preserves supplied facts when a probe has no enrichment for that media kind.",
+      "test": "packages/voice-message/tests/Unit/FfprobeMediaProbeTest.php"
+    },
+    "Chatom\\Telemetry\\Signals::deliveryState#param:protected": {
+      "reason": "Protected telemetry context accepts heterogeneous observer values only at the redaction boundary; approved identifiers survive bounded trace filtering while secrets and arbitrary payload fields are removed.",
+      "test": "tests/Unit/Telemetry/OperationDeliverySignalsTest.php"
+    },
+    "Chatom\\Telemetry\\Signals::operation#param:protected": {
+      "reason": "Protected telemetry context accepts heterogeneous observer values only at the redaction boundary; approved identifiers survive bounded trace filtering while secrets and arbitrary payload fields are removed.",
+      "test": "tests/Unit/Telemetry/OperationDeliverySignalsTest.php"
     }
   },
   "nonfinal": {

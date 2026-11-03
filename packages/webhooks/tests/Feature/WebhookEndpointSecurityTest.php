@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
@@ -139,6 +140,73 @@ it('suppresses a destination that rebinds between resolutions', function (): voi
     expect($delivery->refresh()->status)->toBe('suppressed')
         ->and($delivery->failure_class)->toBe('rebinding_denied');
     Http::assertNothingSent();
+});
+
+it('suppresses an endpoint disabled during DNS resolution before sending its payload', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
+    securityDns([]);
+    $endpoint = securityEndpoint();
+    $delivery = securityDelivery($endpoint);
+    app()->instance(DnsResolver::class, new class($endpoint) implements DnsResolver
+    {
+        public function __construct(private WebhookEndpoint $endpoint) {}
+
+        public function resolve(string $host): array
+        {
+            app(EndpointAudience::class)->disable($this->endpoint);
+
+            return ['93.184.216.34'];
+        }
+    });
+
+    securityDeliver($delivery);
+
+    expect($delivery->refresh()->status)->toBe('suppressed')
+        ->and($delivery->failure_class)->toBe('endpoint_disabled');
+    Http::assertNothingSent();
+});
+
+it('suppresses an endpoint revoked while the secret store prepares its signature', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
+    securityDns([]);
+    $endpoint = securityEndpoint();
+    $delivery = securityDelivery($endpoint);
+    $secrets = app(WebhookSecretStore::class);
+    $store = $this->mock(WebhookSecretStore::class);
+    $store->shouldReceive('current')->once()->andReturnUsing($secrets->current(...));
+    $store->shouldReceive('previous')->once()->andReturnUsing(function () use ($endpoint): null {
+        app(EndpointAudience::class)->revoke($endpoint);
+
+        return null;
+    });
+    app()->instance(WebhookSecretStore::class, $store);
+
+    securityDeliver($delivery);
+
+    expect($delivery->refresh()->status)->toBe('suppressed')
+        ->and($delivery->failure_class)->toBe('endpoint_revoked');
+    Http::assertNothingSent();
+});
+
+it('suppresses a revised endpoint before following a same-origin redirect', function (): void {
+    ChatomConfig::set('chatom-webhooks.max_redirects', 1);
+    securityDns([]);
+    $endpoint = securityEndpoint();
+    $delivery = securityDelivery($endpoint);
+    Http::fake([
+        'https://hooks.test/receive' => static function () use ($endpoint) {
+            $endpoint->forceFill(['revision' => 2])->save();
+
+            return Http::response('', 307, ['Location' => '/next']);
+        },
+        'https://hooks.test/next' => Http::response('', 200),
+    ]);
+
+    securityDeliver($delivery);
+
+    expect($delivery->refresh()->status)->toBe('suppressed')
+        ->and($delivery->failure_class)->toBe('destination_revised');
+    Http::assertSentCount(1);
 });
 
 it('suppresses a cross-origin redirect before any request to the new origin', function (): void {

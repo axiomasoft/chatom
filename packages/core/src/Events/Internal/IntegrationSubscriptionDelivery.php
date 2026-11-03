@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventRecipientPolicy;
 use Chatom\Events\EventDelivery;
+use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Events\EventId;
 use Chatom\Outbox\Contracts\DeliveryHandler;
@@ -34,7 +35,7 @@ final readonly class IntegrationSubscriptionDelivery implements DeliveryHandler
         $channel = $metadata['channel_id'] ?? null;
         $eventId = $envelope['id'] ?? null;
 
-        if ($subscription === null || $family === null || ! in_array($family->family, $subscription->families, true)
+        if ($subscription === null || ! $family instanceof EventFamily || ! in_array($family->family, $subscription->families, true)
             || ($channel !== null && ! is_string($channel)) || ! is_string($eventId)
             || $subscription->recipientPolicy !== $family->recipientPolicy
             || ($metadata['policy'] ?? null) !== $subscription->recipientPolicy->value

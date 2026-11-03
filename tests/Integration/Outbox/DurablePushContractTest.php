@@ -115,6 +115,48 @@ it('rechecks current seat preference visibility and online state before sending'
     ['hidden', 'PUSH_MESSAGE_NOT_VISIBLE'], ['deleted', 'PUSH_MESSAGE_NOT_VISIBLE'], ['online', 'PUSH_RECIPIENT_ONLINE'],
 ]);
 
+it('rechecks recipient and message authority after a presence lookup', function (string $condition, string $reason): void {
+    $sent = F::send();
+    F::drain(1);
+    $this->mock(PresenceStore::class)->shouldReceive('exists')->once()->andReturnUsing(function () use ($condition, $sent): bool {
+        match ($condition) {
+            'left' => F::db()->table('chatom_members')->where('actor_id', 'recipient-0')->update(['left_at' => now()]),
+            'preference' => F::db()->table('chatom_members')->where('actor_id', 'recipient-0')->update(['notifications' => false]),
+            'hidden' => Message::query()->whereKey($sent->message->id->value)->update(['status' => 'hidden']),
+            'deleted' => Message::query()->whereKey($sent->message->id->value)->delete(),
+        };
+
+        return false;
+    });
+
+    F::drain();
+
+    expect(F::$sent)->toBe([])
+        ->and(F::rows('core.push')->value('status'))->toBe('cancelled')
+        ->and(F::rows('core.push')->value('last_error_code'))->toBe($reason);
+})->with([
+    ['left', 'PUSH_MEMBERSHIP_OR_PREFERENCE_CHANGED'],
+    ['preference', 'PUSH_MEMBERSHIP_OR_PREFERENCE_CHANGED'],
+    ['hidden', 'PUSH_MESSAGE_NOT_VISIBLE'],
+    ['deleted', 'PUSH_MESSAGE_NOT_VISIBLE'],
+]);
+
+it('rechecks notification preferences after the host channel view grant', function (): void {
+    F::send();
+    F::drain(1);
+    $this->mock(ChannelAccess::class)->shouldReceive('view')->andReturnUsing(function (): bool {
+        F::db()->table('chatom_members')->where('actor_id', 'recipient-0')->update(['notifications' => false]);
+
+        return true;
+    });
+
+    F::drain();
+
+    expect(F::$sent)->toBe([])
+        ->and(F::rows('core.push')->value('status'))->toBe('cancelled')
+        ->and(F::rows('core.push')->value('last_error_code'))->toBe('PUSH_MEMBERSHIP_OR_PREFERENCE_CHANGED');
+});
+
 it('retains stable keys through lost provider acknowledgement with honest legacy duplicates', function (bool $idempotent): void {
     F::$idempotent = $idempotent;
     F::send();

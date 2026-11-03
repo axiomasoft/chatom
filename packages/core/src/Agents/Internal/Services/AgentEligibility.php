@@ -10,9 +10,11 @@ use Chatom\Actors\Exceptions\ActorNotFoundException;
 use Chatom\Agents\Contracts\Agent;
 use Chatom\Agents\Data\AgentInvocation;
 use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Members\Data\MemberView;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Messages\Data\MessageReferenceId;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\TenantContext;
@@ -56,12 +58,12 @@ final readonly class AgentEligibility
             return 'AGENT_HANDLER_IDENTITY_CHANGED';
         }
 
-        if ($this->authorization->memberOf($invocation->channel, $invocation->agent, $invocation->space) === null) {
+        if (! $this->authorization->memberOf($invocation->channel, $invocation->agent, $invocation->space) instanceof MemberView) {
             return 'AGENT_MEMBERSHIP_REVOKED';
         }
         $message = $this->snapshots->find($invocation->space, $invocation->message->id);
 
-        if ($message === null || $message->channel->value !== $invocation->channel->value || $message->status->isHiddenFromStream()) {
+        if (! $message instanceof MessageSnapshot || $message->channel->value !== $invocation->channel->value || $message->status->isHiddenFromStream()) {
             return 'AGENT_TRIGGER_NOT_VISIBLE';
         }
         $visibility = $this->messages->visibilityOf($invocation->space, $invocation->agent,

@@ -57,7 +57,7 @@ final readonly class OperationRunner
 
         $work = fn (): RunningOperation => $this->runOperation($pipeline, $operation);
 
-        return $this->handles === null ? $work() : $this->handles->dispatch($work);
+        return $this->handles?->dispatch($work) ?? $work();
     }
 
     private function runOperation(CompiledPipeline $pipeline, RunningOperation $operation): RunningOperation
@@ -87,7 +87,7 @@ final readonly class OperationRunner
 
                         if ($operation->changed()) {
                             $this->runPhase($pipeline, Phase::Project, $operation);
-                            ($this->complete ?? static fn () => null)($operation);
+                            ($this->complete ?? static fn (): null => null)($operation);
                             $this->runPhase($pipeline, Phase::Record, $operation);
 
                             if ($operation->has(OutboxIntents::class)
@@ -107,7 +107,7 @@ final readonly class OperationRunner
                     return ($this->receipts ?? throw new LogicException('No receipt gate is installed.'))->execute($policy, $operation, $work);
                 };
 
-                return $this->handles === null ? $execute() : $this->handles->run($operation, $execute);
+                return $this->handles?->run($operation, $execute) ?? $execute();
             },
         );
 
@@ -147,7 +147,7 @@ final readonly class OperationRunner
     private function afterCommit(CompiledPipeline $pipeline, RunningOperation $operation): void
     {
         $work = fn () => $this->afterCommitStages($pipeline, $operation);
-        $this->handles === null ? $work() : $this->handles->dispatch($work);
+        $this->handles instanceof OperationHandles ? $this->handles->dispatch($work) : $work();
     }
 
     private function afterCommitStages(CompiledPipeline $pipeline, RunningOperation $operation): void

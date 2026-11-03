@@ -45,7 +45,7 @@ final readonly class ForumVoteReadRepository
                 $down += (int) ($vote === ForumMessageVote::DOWN);
                 $at = $this->parseTimestamp($row->updated_at);
 
-                if ($at !== null && ($lastVoteAt === null || $at->greaterThan($lastVoteAt))) {
+                if ($at instanceof Carbon && (! $lastVoteAt instanceof Carbon || $at->greaterThan($lastVoteAt))) {
                     $lastVoteAt = $at;
                 }
             }

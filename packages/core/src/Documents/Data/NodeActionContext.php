@@ -14,8 +14,10 @@ use InvalidArgumentException;
 #[Api(since: '1.0')]
 final readonly class NodeActionContext
 {
+    /** @var scalar|array<array-key, mixed>|null */
     public mixed $value;
 
+    /** @param scalar|array<array-key, mixed>|null $value */
     public function __construct(
         public NodeStateKey $key, public ActorRef $actor, public MessageSnapshot $message,
         public NodeStateSnapshot $state, public string $actionId, mixed $value, public MessageReadLockScope $locks,

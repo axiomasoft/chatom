@@ -22,7 +22,7 @@ final readonly class SnapshotViewerProjection implements MessageViewerProjection
     {
         ReadInputs::bounded($messages, MessageSnapshot::class);
         foreach ($messages as $message) {
-            if ($singleChannel !== null && $message->channel->value !== $singleChannel->value) {
+            if ($singleChannel instanceof ChannelId && $message->channel->value !== $singleChannel->value) {
                 throw new InvalidArgumentException('singleChannel must match every page snapshot.');
             }
         }

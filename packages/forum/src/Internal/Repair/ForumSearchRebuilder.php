@@ -6,6 +6,7 @@ namespace Chatom\Forum\Internal\Repair;
 
 use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
@@ -20,6 +21,7 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Search\Data\SearchProjectionDefinition;
 use Chatom\Search\SearchProjectionSource;
 use Chatom\Search\SearchProjectionWriter;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -77,10 +79,10 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         foreach ($ids as $messageId) {
             $message = $this->snapshots->find(SpaceId::from($space->getId()), MessageId::from($messageId));
             $doc = ForumSearchDocument::query()->whereKey($messageId)->first();
-            $topic = $message === null ? null : ForumTopic::query()->whereKey($message->channel->value)->first();
+            $topic = $message instanceof MessageSnapshot ? ForumTopic::query()->whereKey($message->channel->value)->first() : null;
 
             if (! $message instanceof MessageSnapshot || ! $topic instanceof ForumTopic
-                || $this->channels->find($space->spaceId(), ChannelId::from($message->channel->value)) === null) {
+                || ! $this->channels->find($space->spaceId(), ChannelId::from($message->channel->value)) instanceof ChannelSnapshot) {
                 if ($doc instanceof ForumSearchDocument || $this->visibilityDrifted($space, $messageId, null)) {
                     $drifted++;
                 }
@@ -114,14 +116,14 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
     {
         $definition = $this->writer->definition();
 
-        if ($definition === null) {
+        if (! $definition instanceof SearchProjectionDefinition) {
             return false;
         }
         $state = $this->transactions->connection($space->spaceId())->table($space->table('search_projection_state'))
             ->where('message_id', $id)->where('destination_id', $definition->destinationId)->first();
 
         return $state !== null && $state->kind === 'upsert'
-            && ($message === null || $message->status->isHiddenFromStream()
+            && (! $message instanceof MessageSnapshot || $message->status->isHiddenFromStream()
                 || $this->writer->channelPolicy($space->spaceId(), $message->channel->value) === null);
     }
 

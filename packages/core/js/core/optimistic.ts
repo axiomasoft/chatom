@@ -77,17 +77,30 @@ export function sendOptimistic(
     senderId: options.senderId,
     input,
   });
-  store.insertOptimistic(placeholder);
-
   const body: SendMessageInput = {
     ...input,
     client_message_id: clientMessageId,
   };
+  let json: string;
+  try {
+    // Keep the same JSON values even if the caller edits its draft during auth/transport IO.
+    json = JSON.stringify(body);
+  } catch (error) {
+    store.insertOptimistic(placeholder);
+    store.markMessageFailed(channelId, localId);
+    return { clientMessageId, localId, result: Promise.reject(error instanceof Error ? error : new Error("Unable to serialize outgoing message.", { cause: error })) };
+  }
+  const space = client.context.space(options.space);
+  placeholder._local = {
+    status: "pending", clientMessageId,
+    request: { body: json, ...(space !== undefined ? { space } : {}) },
+  };
+  store.insertOptimistic(placeholder);
   const sendOptions =
-    options.space !== undefined ? { space: options.space } : {};
+    space !== undefined ? { space } : {};
 
   const result = client.messages
-    .send(channelId, body, sendOptions)
+    .send(channelId, JSON.parse(json) as SendMessageInput, sendOptions)
     .then((server) => {
       // 201 → settle. reconcileMessage drops the placeholder (its id == localId,
       // server.id differs) and inserts the server row; if the broadcast already
@@ -113,6 +126,8 @@ export function sendOptimistic(
  * Retry a failed optimistic message: flip it back to pending and re-send. The
  * original `client_message_id` is reused so the core's idempotency collapses any
  * duplicate that the first attempt may have actually persisted.
+ * Returns `undefined` for an older local row without its exact request, or a different
+ * query space. Missing fields are never reconstructed from the displayed message.
  */
 export function retryOptimistic(
   client: ChatomClient,
@@ -129,19 +144,29 @@ export function retryOptimistic(
   }
 
   const clientMessageId = existing._local?.clientMessageId ?? localId;
+  const request = existing._local?.request;
+  // Older placeholders do not record omitted fields. Guessing from the display row changes the key's payload.
+  if (request === undefined || (options.space !== undefined && options.space !== request.space)
+    || (request.space === undefined && client.context.space(undefined) !== undefined)) {
+    return undefined;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(request.body);
+  } catch {
+    return undefined;
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)
+    || !("client_message_id" in parsed) || parsed.client_message_id !== clientMessageId) return undefined;
+  const body = parsed as SendMessageInput;
   // Re-insert as pending (same id/order).
   store.insertOptimistic({
     ...existing,
-    _local: { status: "pending", clientMessageId },
+    _local: { status: "pending", clientMessageId, request },
   });
 
-  const body: SendMessageInput = {
-    client_message_id: clientMessageId,
-    ...(existing.body !== null ? { body: existing.body } : {}),
-    type: existing.type,
-  };
   const sendOptions =
-    options.space !== undefined ? { space: options.space } : {};
+    request.space !== undefined ? { space: request.space } : {};
 
   const result = client.messages
     .send(channelId, body, sendOptions)

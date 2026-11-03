@@ -67,9 +67,7 @@ final readonly class IdentityCompiler
 
                     continue;
                 }
-                usort($declarations, static function (mixed $a, mixed $b): int {
-                    return strcmp(self::sortKey($a), self::sortKey($b));
-                });
+                usort($declarations, static fn (mixed $a, mixed $b): int => strcmp(self::sortKey($a), self::sortKey($b)));
             }
             unset($declarations);
             ksort($node['declarations'], SORT_STRING);

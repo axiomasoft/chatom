@@ -23,7 +23,7 @@ final readonly class ForumModerationAuthorization
 
     public function canModerate(ChannelSnapshot $channel, Actor $actor, ?OperationContext $context = null): bool
     {
-        $write = $context !== null && in_array($context->operation(), [ForumPlugin::HIDE_POST, ForumPlugin::RESTORE_POST], true);
+        $write = $context instanceof OperationContext && in_array($context->operation(), [ForumPlugin::HIDE_POST, ForumPlugin::RESTORE_POST], true);
 
         return $this->guard->allows($channel, $actor, ChannelAction::DeleteAnyMessage, $write, $context);
     }

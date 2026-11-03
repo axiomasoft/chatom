@@ -55,7 +55,7 @@ final class GraphValidator
                     || ! is_string($claim['owner'] ?? null) || ! in_array($claim['owner'], $graph->order, true)
                     || ! is_string($claim['handler'] ?? null) || ! class_exists($claim['handler'])
                     || ! is_a($claim['handler'], ContributionCatalogue::TYPES[$slot], true)
-                    || ! (new ReflectionClass($claim['handler']))->isInstantiable()
+                    || ! new ReflectionClass($claim['handler'])->isInstantiable()
                     || ! in_array($claim['handler'], $graph->{match ($slot) {
                         'config' => 'sections', 'schema' => 'schemaComponents', default => $slot,
                     }}, true)
@@ -152,7 +152,7 @@ final class GraphValidator
                 throw new LogicException('PLUGIN_CACHE_GRAPH_INVALID: installed HTTP declarations');
             }
         }
-        $contributions = (new HttpCompiler($checks))->compile($enabled, $graph->installedHttp === [] ? null : $graph->installedHttp);
+        $contributions = new HttpCompiler($checks)->compile($enabled, $graph->installedHttp === [] ? null : $graph->installedHttp);
         foreach ([new ConfigSchemaCompiler($checks), new OperationsStagesCompiler($checks), new ChannelsCompiler($checks), new CapabilitiesDriversCompiler($checks), new DiagnosticsCompiler($checks), new DeliveryCompiler($checks), new ContentCompiler($checks)] as $compiler) {
             $contributions = [...$contributions, ...$compiler->compile($enabled)];
         }

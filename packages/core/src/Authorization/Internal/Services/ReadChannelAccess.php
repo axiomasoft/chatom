@@ -20,6 +20,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
 use Chatom\Operations\Internal\OperationHandles;
@@ -55,14 +56,14 @@ final readonly class ReadChannelAccess implements ChannelAccess
             $row = $this->channels->find($channel->value, $space->value);
         }
 
-        return $row !== null && ! $row->trashed() && $this->policies->forChannel($row)->view($this->actors->resolve($actor), $row);
+        return $row instanceof Channel && ! $row->trashed() && $this->policies->forChannel($row)->view($this->actors->resolve($actor), $row);
     }
 
     public function decide(SpaceId $space, ChannelId $channel, ActorRef $actor, GrantableAction $action): AccessDecision
     {
         $row = $this->channels->find($channel->value, $space->value);
 
-        if ($row === null || ! $this->policies->forChannel($row)->view($this->actors->resolve($actor), $row)) {
+        if (! $row instanceof Channel || ! $this->policies->forChannel($row)->view($this->actors->resolve($actor), $row)) {
             return new AccessDecision(false, 'channel_not_found');
         }
         $allowed = $this->authorization->can($actor, $action, $channel, $space);
@@ -98,16 +99,16 @@ final readonly class ReadChannelAccess implements ChannelAccess
             $policy = $this->policies->forChannel($row);
 
             return $policy->view($actor, $row)
-                && ($action === null || $this->authorization->can($context->actor(), $action, $channel->snapshot->id, $context->space()))
+                && (! $action instanceof GrantableAction || $this->authorization->can($context->actor(), $action, $channel->snapshot->id, $context->space()))
                 && ($action !== ChannelAction::UpdateChannel || $policy->update($actor, $row));
         }, $row);
 
-        if (! $allowed || ($action !== null && $this->seats->isMuted($member))) {
+        if (! $allowed || ($action instanceof GrantableAction && $this->seats->isMuted($member))) {
             throw ActionNotAllowedException::forMessage('Current channel policy or grant denies the action.');
         }
         $snapshot = $channel->snapshot;
         $view = $this->members->map($member);
-        $authorized = (Closure::bind(static fn () => new AuthorizedChannel($snapshot, $view, $action, $intent), null, AuthorizedChannel::class))();
+        $authorized = (Closure::bind(static fn (): AuthorizedChannel => new AuthorizedChannel($snapshot, $view, $action, $intent), null, AuthorizedChannel::class))();
         $this->handles->authorize($context, $channel, $authorized);
 
         return $authorized;

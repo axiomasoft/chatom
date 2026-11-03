@@ -115,6 +115,30 @@ test('strict policy rejects weakened or incomplete configurations', function (st
     ['missing', 'POLICY_INCLUDE'], ['disabled', 'POLICY_RULES'], ['replacement', 'POLICY_RULES'],
 ]);
 
+test('strict policy validates PHP configuration includes without changing its scope', function (string $mutation, ?string $code): void {
+    $process = runQualityFixture(static function (string $root) use ($mutation): void {
+        $config = match ($mutation) {
+            'valid' => ['services' => [['class' => stdClass::class]]],
+            'ignore' => ['parameters' => ['ignoreErrors' => ['#.*#']]],
+            'nested' => ['includes' => ['hidden.neon']],
+            'cycle' => ['includes' => ['extension.neon.php']],
+            'invalid' => 'not a configuration map',
+        };
+        file_put_contents($root.'/config/extension.neon.php', '<?php $root = "/unrelated"; return '.var_export($config, true).';');
+        file_put_contents($root.'/config/hidden.neon', "parameters:\n    ignoreErrors: ['#.*#']\n");
+        file_put_contents($root.'/phpstan.neon', "    - config/extension.neon.php\n", FILE_APPEND);
+    }, final: true);
+
+    expect($process->getExitCode())->toBe($code === null ? 0 : 1);
+
+    if ($code !== null) {
+        expect($process->getErrorOutput())->toContain($code);
+    }
+})->with([
+    ['valid', null], ['ignore', 'POLICY_IGNORE'], ['nested', 'POLICY_IGNORE'],
+    ['cycle', 'POLICY_INCLUDE'], ['invalid', 'POLICY_CONFIG'],
+]);
+
 test('inline suppression detection reads PHP comments and preserves literal strings', function (bool $comment): void {
     $process = runQualityFixture(static function (string $root) use ($comment): void {
         file_put_contents($root.'/packages/testkit/src/Probe.php', $comment

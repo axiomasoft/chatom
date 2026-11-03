@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Data\NodeStateKey;
 use Chatom\Documents\Data\NodeStateReadBatch;
@@ -99,7 +101,7 @@ final readonly class CounterStateStore implements NodeStateStore
 
         if ($current) {
             $locks = $batch->locks ?? throw new LogicException('Current owner state reads require a lock scope.');
-            $channels = array_map(static fn ($channel) => $channel->id, $this->locks->channelSnapshots($locks));
+            $channels = array_map(static fn (ChannelSnapshot $channel): ChannelId => $channel->id, $this->locks->channelSnapshots($locks));
             $this->locks->assertValid($locks, $batch->space, $channels);
         }
         $first = $batch->references[0];
@@ -117,7 +119,7 @@ final readonly class CounterStateStore implements NodeStateStore
             $query->sharedLock();
         }
 
-        return array_map(static fn (CounterExtension $row) => new NodeStateSnapshot(
+        return array_map(static fn (CounterExtension $row): NodeStateSnapshot => new NodeStateSnapshot(
             new NodeStateReference(MessageId::from($row->message_id), $row->node_slug, $row->instance_id), $row->version, $row->data ?? [],
         ), array_values($query->get()->all()));
     }

@@ -338,14 +338,7 @@ final readonly class MessageExtensionResolver
      */
     private function loadRowsFor(string $modelClass, array $messageIds, array $idToKey, ?string $space): array
     {
-        $definition = null;
-        foreach ($this->nodes->all() as $candidate) {
-            if ($candidate->stateModel === $modelClass) {
-                $definition = $candidate;
-
-                break;
-            }
-        }
+        $definition = array_find($this->nodes->all(), fn ($candidate): bool => $candidate->stateModel === $modelClass);
 
         if ($definition === null) {
             throw new LogicException('LEGACY_HOST_NODE_REQUIRED: no compiled legacy descriptor.');

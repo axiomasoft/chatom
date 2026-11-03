@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Persistence;
 
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Data\NodeStateKey;
 use Chatom\Documents\Data\NodeStateReadBatch;
 use Chatom\Documents\Data\NodeStateReconciliation;
+use Chatom\Documents\Data\NodeStateReference;
 use Chatom\Documents\Data\NodeStateSnapshot;
 use Chatom\Documents\Data\NodeStateWrite;
 use Chatom\Documents\Enums\ReferencePolicy;
@@ -78,7 +81,7 @@ final readonly class PollStateStore implements NodeStateStore
         $query = $model->newQuery()->where('message_id', $reconciliation->message->value);
 
         if ($reconciliation->retained !== []) {
-            $query->whereNotIn('instance_id', array_map(static fn ($ref): string => $ref->instanceId, $reconciliation->retained));
+            $query->whereNotIn('instance_id', array_map(static fn (NodeStateReference $ref): string => $ref->instanceId, $reconciliation->retained));
         }
         // One complete retained set; an empty document deletes every Poll row of this message only.
         $query->delete();
@@ -98,7 +101,7 @@ final readonly class PollStateStore implements NodeStateStore
 
         if ($current) {
             $locks = $batch->locks ?? throw new LogicException('Current owner state reads require a lock scope.');
-            $channels = array_map(static fn ($channel) => $channel->id, $this->locks->channelSnapshots($locks));
+            $channels = array_map(static fn (ChannelSnapshot $channel): ChannelId => $channel->id, $this->locks->channelSnapshots($locks));
             $this->locks->assertValid($locks, $batch->space, $channels);
         }
         $references = [];

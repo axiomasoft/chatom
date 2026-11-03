@@ -45,7 +45,7 @@ final readonly class OutboxStatus
         if (! $this->ready($space)) {
             return [];
         }
-        $query = $this->leases->rows($space)->orderBy('created_at')->orderBy('id')->limit($limit);
+        $query = $this->leases->rows($space)->oldest()->orderBy('id')->limit($limit);
 
         if ($consumer !== null) {
             $query->where('consumer_key', $consumer);

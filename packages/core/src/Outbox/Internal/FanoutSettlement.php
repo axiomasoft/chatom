@@ -8,6 +8,7 @@ use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Outbox\Enums\DeliveryOutcome;
 use Chatom\Support\Internal\Values;
+use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Grammar;
@@ -73,7 +74,7 @@ final readonly class FanoutSettlement implements Expression
 
     private function later(string $value, Grammar $grammar): string
     {
-        if ($this->result->availableAt === null) {
+        if (! $this->result->availableAt instanceof DateTimeImmutable) {
             return $value;
         }
         $requested = $grammar->escape($this->result->availableAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'));

@@ -15,6 +15,7 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\MessageStreamAggregates;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageReadLockScope;
 use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -49,7 +50,7 @@ final readonly class RecordForumEvents implements Stage
                     }
                     $scope = $context->has(LockedChannel::class) ? $this->locks->fromOperation($context, [$context->get(LockedChannel::class)]) : null;
                     $visible = $this->stream->visibleIds($context->space(), [new MessageReferenceId(ChannelId::from(StoredValue::string($topic)), MessageId::from(StoredValue::string($data[$field])))],
-                        $scope === null ? MessageReadConsistency::Snapshot : MessageReadConsistency::CurrentLocked, $scope);
+                        $scope instanceof MessageReadLockScope ? MessageReadConsistency::CurrentLocked : MessageReadConsistency::Snapshot, $scope);
 
                     if ($visible === []) {
                         if (str_contains($field, 'accepted_message_id')) {

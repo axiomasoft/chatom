@@ -27,7 +27,7 @@ final readonly class LegacyHostExtensionAdapter
 {
     public function __construct(private LegacyHostNodeStateAdapter $states) {}
 
-    public function handler(NodeDefinition $definition): object
+    public function handler(NodeDefinition $definition): ExtensionHandler
     {
         $handler = resolve($definition->handler ?? throw new LogicException('Missing legacy host handler.'));
 

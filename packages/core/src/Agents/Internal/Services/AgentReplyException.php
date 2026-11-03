@@ -11,6 +11,6 @@ final class AgentReplyException extends RuntimeException
 {
     public function __construct(public readonly string $reason)
     {
-        parent::__construct($reason);
+        parent::__construct($this->reason);
     }
 }

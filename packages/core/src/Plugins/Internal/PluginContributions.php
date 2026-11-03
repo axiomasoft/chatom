@@ -11,6 +11,7 @@ use Chatom\Events\Internal\IntegrationEventFanout;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Contracts\MessageViewContributor;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Internal\Compatibility\LegacyHostPurgeAdapter;
 use Chatom\Messages\Internal\Compatibility\LegacyHostReadAdapters;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
@@ -91,7 +92,7 @@ final readonly class PluginContributions
             $keys[$key] = true;
 
             if ($contributor instanceof MessageViewContributor) {
-                $snapshots ??= array_map(static fn (Message $message) => SnapshotMapper::message($message->getAttributes()), $messages);
+                $snapshots ??= array_map(static fn (Message $message): MessageSnapshot => SnapshotMapper::message($message->getAttributes()), $messages);
                 $hydrated = $contributor->hydrate($space->spaceId(), $snapshots);
             } elseif ($contributor instanceof MessageContributor) {
                 $hydrated = LegacyHostReadAdapters::hydrate($contributor, $space, $messages);

@@ -113,20 +113,18 @@ final class PluginGraphCompiler
             throw InvalidPluginGraphException::fromProblems($this->problems);
         }
 
-        $graph = new CompiledPluginGraph(
+        return new CompiledPluginGraph(
             ...$contributions,
-            registrations: $registrations,
-            identities: $identities,
             key: $key,
             order: $order,
             resourceRoots: $resourceRoots,
             databases: $databases,
             disabled: $disabled,
-            pluginClasses: array_map(static fn (array $node) => $node['class'], $enabled),
+            pluginClasses: array_map(static fn (array $node): string => $node['class'], $enabled),
+            identities: $identities,
+            registrations: $registrations,
             installedHttp: array_map(static fn (array $node): array => ['class' => $node['class'], 'manifest' => $node['manifest'], 'declarations' => ['routeGroups' => $node['declarations']['routeGroups'] ?? []]], $nodes),
         );
-
-        return $graph;
     }
 
     /**

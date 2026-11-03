@@ -13,7 +13,11 @@ Release notes live with each package:
 
 ## [Unreleased]
 
-- Add optional AgenTools PLAN2 PostgreSQL intake, assistant mapping, immutable encrypted response/delivery and source-fencing adapters. Verify installed PHP 8.5 / Laravel 13.35 / Opis 2.6 with real owner stores, native Chatom delivery, lease/CAS, restart and lost-ACK replay. The owner candidate is saved on AgenTools Git branch `integration/chatom-durable-delivery`; host authority, derived cleanup, retention policy and MessengerPort/live voice qualification remain explicit gates.
+- Recheck webhook endpoint authority after DNS/signing IO and before redirect requests. Prepare push dependencies before current membership/message checks. Fence stale JavaScript recovery/history responses and preserve complete optimistic requests across retries, including rich content and delivery options.
+
+- Bring internal PHP 8.4 implementation code into the adopted Rector/Pint rules while preserving existing public contracts and agent refusal diagnostics.
+
+- Add optional AgenTools PLAN2 PostgreSQL intake, assistant mapping, immutable encrypted response/delivery and source-fencing adapters. Verify installed PHP 8.5 / Laravel 13.35 / Opis 2.6 with real owner stores, native Chatom delivery, lease/CAS, restart and lost-ACK replay. The owner integration is committed in the canonical AgenTools `main`; the current transcript handoff records qualified host/cleanup behavior and the remaining Actions, full lifecycle/resource and live voice gates.
 
 - Allow core runtime Opis 2.3 and later compatible 2.x releases so the private AgenTools SDK's ^2.6 constraint can coexist. Keep the root development lock at 2.3.0 and verify contracts against 2.6.0; no new runtime package or frozen artifact baseline.
 

@@ -47,7 +47,7 @@ final readonly class ForumSearchReads implements ForumSearch
             $query->solved, ForumSearchSort::from($query->sort->value), $query->viewer);
         $scope = $this->context->scope($query->space, $query->viewer, 'forum-search', [
             'term' => $resolved->term, 'category' => $resolved->categoryId, 'tag' => $resolved->tagId,
-            'author' => $resolved->authorId === null ? null : (string) $resolved->authorId,
+            'author' => $resolved->authorId instanceof ActorRef ? (string) $resolved->authorId : null,
             'solved' => $resolved->solved, 'sort' => $resolved->sort->value,
         ]);
         $cursor = $this->context->cursor($query->cursor, $scope, $query->space, $query->viewer, 'forum-search', 'results');

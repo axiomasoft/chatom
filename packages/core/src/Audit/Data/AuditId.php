@@ -38,7 +38,7 @@ final readonly class AuditId implements Stringable
     public static function derive(?TenantKey $tenant, SpaceId $space, string $sourceId, string $consumerKey): self
     {
         $name = '';
-        foreach ([$tenant === null ? 'central' : 'tenant:'.$tenant->value, $space->value, $sourceId, $consumerKey] as $part) {
+        foreach ([$tenant instanceof TenantKey ? 'tenant:'.$tenant->value : 'central', $space->value, $sourceId, $consumerKey] as $part) {
             $name .= strlen($part).':'.$part;
         }
 

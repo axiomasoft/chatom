@@ -12,6 +12,7 @@ use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Data\MessageView;
+use Chatom\Search\Data\SearchProjectionDefinition;
 use Chatom\Search\SearchProjectionWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -51,7 +52,7 @@ final readonly class ForumSearchProjector
                 $message->sender, $message->body, $message->createdAt);
         }
 
-        if ($this->writer->definition() === null) {
+        if (! $this->writer->definition() instanceof SearchProjectionDefinition) {
             return;
         }
         $policy = $this->writer->channelPolicy($space, $message->channel->value);
@@ -69,7 +70,7 @@ final readonly class ForumSearchProjector
     {
         $definition = $this->writer->definition();
 
-        if ($definition === null) {
+        if (! $definition instanceof SearchProjectionDefinition) {
             return;
         }
         $space = SpaceId::from($this->forum->space);
@@ -93,7 +94,7 @@ final readonly class ForumSearchProjector
         $this->store->delete($messageId);
         $definition = $this->writer->definition();
 
-        if ($definition === null) {
+        if (! $definition instanceof SearchProjectionDefinition) {
             return;
         }
         $space = SpaceId::from($this->forum->space);

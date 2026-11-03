@@ -30,7 +30,7 @@ final readonly class NodeStateReadBatch
         }
         $this->references = array_values($unique);
 
-        if ($consistency === MessageReadConsistency::CurrentLocked && $locks === null) {
+        if ($consistency === MessageReadConsistency::CurrentLocked && ! $locks instanceof MessageReadLockScope) {
             throw new InvalidArgumentException('CurrentLocked requires a live lock scope.');
         }
     }

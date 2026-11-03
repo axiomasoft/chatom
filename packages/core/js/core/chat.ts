@@ -99,6 +99,16 @@ export interface ChannelsFacade {
   signal(): ReadableSignal<Channel[]>;
 }
 
+// Read tokens are private to this module so channel handles can share lifecycle fencing without new public API.
+const readVersions = new WeakMap<ChatomChat, Map<ChannelId, object>>();
+function currentRead(chat: ChatomChat, channelId: ChannelId): () => boolean {
+  const channels = readVersions.get(chat) ?? new Map<ChannelId, object>();
+  readVersions.set(chat, channels);
+  const version = channels.get(channelId) ?? {};
+  channels.set(channelId, version);
+  return () => readVersions.get(chat) === channels && channels.get(channelId) === version;
+}
+
 /**
  * The headless reactive chat facade. One instance per logged-in actor; holds the
  * store, owns realtime subscriptions and reconnect reconciliation.
@@ -173,6 +183,7 @@ export class ChatomChat {
 
   /** Tear down all subscriptions and close the transport. */
   disconnect(): void {
+    readVersions.delete(this);
     for (const unsub of this.channelSubs.values()) {
       unsub();
     }
@@ -260,8 +271,8 @@ export class ChatomChat {
   releaseChannelSubscription(channelId: ChannelId): void {
     const unsub = this.channelSubs.get(channelId);
     if (unsub) {
-      unsub();
       this.channelSubs.delete(channelId);
+      unsub();
     }
   }
 
@@ -295,6 +306,7 @@ export class ChatomChat {
   recoverChannel(channelId: ChannelId): Promise<void> {
     const current = this.recoveryRequests.get(channelId);
     if (current) return current;
+    const isCurrent = currentRead(this, channelId);
     const buffer: { event: string; payload: unknown }[] = [];
     this.recoveryBuffers.set(channelId, buffer);
     let completed = false;
@@ -306,15 +318,21 @@ export class ChatomChat {
           ? { checkpoint: required(this.checkpoints.get(channelId)) }
           : {}),
       });
+      if (!isCurrent()) return;
       this.checkpoints.set(channelId, snapshot.checkpoint);
-      this.store.replaceRecoverySnapshot(channelId, snapshot);
-      this.recoveryBuffers.delete(channelId);
-      if (snapshot.disposition === "clear") {
+      const clear = snapshot.disposition === "clear" || snapshot.channel === null;
+      if (clear) {
+        readVersions.get(this)?.delete(channelId);
+        this.recoveryRequests.delete(channelId);
+        this.recoveryBuffers.delete(channelId);
         this.releaseChannelSubscription(channelId);
-        return;
       }
+      this.store.replaceRecoverySnapshot(channelId, snapshot);
+      if (clear || !isCurrent()) return;
+      this.recoveryBuffers.delete(channelId);
       let needsRefresh = false;
       for (const notice of buffer) {
+        if (!isCurrent()) return;
         if (unorderedDurableNotice(notice.event, notice.payload)) {
           needsRefresh = true;
           continue;
@@ -327,9 +345,11 @@ export class ChatomChat {
     this.recoveryRequests.set(channelId, request);
     void request
       .finally(() => {
+        if (this.recoveryRequests.get(channelId) !== request) return;
         this.recoveryBuffers.delete(channelId);
         this.recoveryRequests.delete(channelId);
         if (
+          isCurrent() &&
           completed &&
           this.store.recovery(channelId) === "gap" &&
           this.channelSubs.has(channelId)
@@ -396,27 +416,30 @@ export class ChannelHandle {
     messages: ReadableSignal<readonly StoredMessage[]>;
     unsubscribe: Unsubscribe;
   }> {
+    const isCurrent = currentRead(this.chat, this.id);
     this.chat.ensureChannelSubscription(this.id);
     try {
       await this.chat.recoverChannel(this.id);
     } catch (error) {
-      this.chat.releaseChannelSubscription(this.id);
+      if (isCurrent()) this.chat.releaseChannelSubscription(this.id);
       throw error;
     }
     return {
       messages: this.messages,
-      unsubscribe: () => { this.chat.releaseChannelSubscription(this.id); },
+      unsubscribe: () => { if (isCurrent()) this.chat.releaseChannelSubscription(this.id); },
     };
   }
 
   /** Load the first (newest) history page and set the cursor. */
   async loadFirstPage(): Promise<void> {
+    const isCurrent = currentRead(this.chat, this.id);
     const page = await this.chat.client.messages.list(this.id, {
       limit: this.chat.effectivePageSize,
       ...(this.chat.effectiveSpace !== undefined
         ? { space: this.chat.effectiveSpace }
         : {}),
     });
+    if (!isCurrent()) return;
     this.chat.store.upsertMessages(this.id, page.data);
     this.chat.store.setCursor(this.id, {
       nextCursor: page.meta.next_cursor ?? null,
@@ -434,6 +457,7 @@ export class ChannelHandle {
     if (current.loaded && !current.hasMore) {
       return false;
     }
+    const isCurrent = currentRead(this.chat, this.id);
     const page = await this.chat.client.messages.list(this.id, {
       limit: this.chat.effectivePageSize,
       ...(current.nextCursor !== null ? { cursor: current.nextCursor } : {}),
@@ -441,6 +465,7 @@ export class ChannelHandle {
         ? { space: this.chat.effectiveSpace }
         : {}),
     });
+    if (!isCurrent()) return false;
     this.chat.store.upsertMessages(this.id, page.data);
     this.chat.store.setCursor(this.id, {
       nextCursor: page.meta.next_cursor ?? null,

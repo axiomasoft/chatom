@@ -7,6 +7,7 @@ require dirname(__DIR__, 2).'/vendor/autoload.php';
 require_once dirname(__DIR__, 2).'/scripts/measure-package-budgets.php';
 
 use Chatom\Bench\Results\PairedPolicy;
+use Illuminate\Foundation\Auth\User;
 use Symfony\Component\Process\Process;
 
 $root = dirname(__DIR__, 2);
@@ -63,7 +64,7 @@ try {
         mkdir($snapshot);
         $archive = $run(['git', 'archive', '--format=tar', $sha, 'packages/core', 'packages/forum', 'packages/testkit']);
         file_put_contents($snapshot.'/source.tar', $archive);
-        (new PharData($snapshot.'/source.tar'))->extractTo($snapshot);
+        new PharData($snapshot.'/source.tar')->extractTo($snapshot);
         $sources[$side] = ['source_sha' => $sha, 'archive_sha256' => hash('sha256', $archive)];
         foreach (['core', 'forum', 'testkit'] as $slug) {
             $sources[$side]['trees'][$slug] = trim($run(['git', 'rev-parse', $sha.':packages/'.$slug]));
@@ -92,7 +93,7 @@ try {
     foreach ($bundle['protocol']['order'] as $index => $side) {
         $input = ['snapshot' => $output.'/'.$side, 'source_sha' => $shas[$side]];
         $command = [PHP_BINARY, '-d', 'opcache.enable_cli=0', $root.'/scripts/with-clean-testbench.php', __DIR__.'/forum-sample.php', base64_encode(json_encode($input, JSON_THROW_ON_ERROR))];
-        $process = new Process($command, $root, ['AUTH_MODEL' => 'Illuminate\Foundation\Auth\User']);
+        $process = new Process($command, $root, ['AUTH_MODEL' => User::class]);
         $process->setTimeout(120);
         $sampleStarted = hrtime(true);
         $exit = $process->run();

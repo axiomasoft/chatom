@@ -16,7 +16,6 @@ use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Operations\Contracts\Stage;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Plugins\Contracts\Plugin;
@@ -109,7 +108,7 @@ final readonly class ForumBudgetActors implements ActorProvider
         return array_fill_keys($ids, new ForumBudgetActor);
     }
 
-    public function fromRequest(Request $request): ?Actor
+    public function fromRequest(Request $request): Actor
     {
         return new ForumBudgetActor;
     }
@@ -166,16 +165,14 @@ $probe = new class('forum-budget') extends PackageTestCase
             $this->assertSame('sqlite', $connection->getDriverName());
             $this->assertSame(':memory:', $connection->getDatabaseName());
             $driver = new ForumBudgetBroadcast;
-            DriverTesting::register($this->app, 'broadcast', 'forum-budget', static fn () => $driver);
+            DriverTesting::register($this->app, 'broadcast', 'forum-budget', static fn (): ForumBudgetBroadcast => $driver);
             ChatomConfig::set('chatom.drivers.broadcast', 'forum-budget');
-            $this->app->bind(PublishMessageCreated::class,
-                static function (): Stage {
-                    throw new RuntimeException('Controlled lost accelerator');
-                });
-            $this->app->bind(PublishMutation::class,
-                static function (): Stage {
-                    throw new RuntimeException('Controlled lost accelerator');
-                });
+            $this->app->bind(static function (): PublishMessageCreated {
+                throw new RuntimeException('Controlled lost accelerator');
+            });
+            $this->app->bind(static function (): PublishMutation {
+                throw new RuntimeException('Controlled lost accelerator');
+            });
             $space = SpaceId::from('forum');
             $actor = new ForumBudgetActor;
             $viewer = ActorRef::of('user', $actor->getChatomId());

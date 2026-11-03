@@ -69,6 +69,8 @@ export interface StoredMessage extends Omit<
     status: OutgoingStatus;
     /** The `client_message_id` used to dedup against the broadcast/201. */
     clientMessageId: string;
+    /** Exact JSON input and query space of a retryable send, absent on older local rows. */
+    request?: { body: string; space?: string };
   };
 }
 
@@ -329,6 +331,7 @@ export class ChatomStore {
         members: omit(s.members, channelId),
         typing: omit(s.typing, channelId),
         presence: omit(s.presence, channelId),
+        unreadCounts: omit(s.unreadCounts ?? {}, channelId),
         cursors: omit(s.cursors, channelId),
         pins: omit(s.pins ?? {}, channelId),
         viewerReadPositions: omit(s.viewerReadPositions ?? {}, channelId),

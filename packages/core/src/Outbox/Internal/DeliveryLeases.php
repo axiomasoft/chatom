@@ -16,6 +16,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Support\Internal\Values;
+use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -59,7 +60,7 @@ final readonly class DeliveryLeases
             if ($allOrigins) {
                 $query->orderByRaw('CASE WHEN originating_space = ? THEN 0 ELSE 1 END', [$origins[0] ?? $space->value]);
             }
-            $query->orderBy('available_at')->orderBy('id')->limit($limit);
+            $query->oldest('available_at')->orderBy('id')->limit($limit);
             self::lock($query, $connection);
             $claims = [];
             foreach ($query->get() as $row) {
@@ -295,7 +296,7 @@ final readonly class DeliveryLeases
         $delay = min(3600, 2 ** min(12, max(1, $attempts))) + random_int(0, 5);
         $available = DeliveryClock::read($connection)->modify('+'.$delay.' seconds');
 
-        if ($result?->availableAt !== null && $result->availableAt > $available) {
+        if ($result?->availableAt instanceof DateTimeImmutable && $result->availableAt > $available) {
             $available = $result->availableAt;
         }
 

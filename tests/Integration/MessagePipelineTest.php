@@ -7,6 +7,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -14,6 +15,10 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessageContentData;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\EditMessage;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\RejectionCode;
@@ -514,6 +519,33 @@ it('publishes the edit projection only after Project contributions finish', func
         ->and(ObserveEditStage::$extraData)->toBe(['projected' => true]);
 });
 
+it('preserves caller JSON extra data through the send and edit content capability', function (): void {
+    PipelineTesting::stage(app(), StageDefinition::make('test.observe-content-data')
+        ->for('message.send', 'message.edit')->in(Phase::Validate)->effects(Effects::None)->handledBy(ObserveContentDataStage::class));
+    ChatomConfig::override([]);
+    ObserveContentDataStage::$extraData = [];
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+    $sentData = ['owner' => ['items' => [null, true, 'a', 2]]];
+    $editedData = ['owner' => ['selected' => false, 'optional' => null, 'version' => 2]];
+
+    $messages = resolve(Messages::class);
+    $actor = ActorRef::of('user', (string) $sender->getChatomId());
+    $sent = $messages->send(new SendMessage(
+        channel: ChannelId::from((string) $channel->getKey()), sender: $actor,
+        content: MessageDocument::fromPlainText('original'), extraData: $sentData,
+    ))->message;
+    expect($sent->extraData)->toBe($sentData);
+    $edited = $messages->edit(new EditMessage($sent->id, $actor, MessageDocument::fromPlainText('edited'),
+        $sent->revision, extraData: $editedData));
+    $bodyOnly = $messages->edit(new EditMessage($edited->id, $actor, MessageDocument::fromPlainText('body only'), $edited->revision));
+
+    expect(ObserveContentDataStage::$extraData)->toBe([$sentData, $editedData, null])
+        ->and($edited->extraData)->toBe($editedData)
+        ->and($bodyOnly->extraData)->toBe($editedData)
+        ->and(Message::query()->findOrFail($sent->id->value)->extra_data->getArrayCopy())->toBe($editedData);
+});
+
 // ---------------------------------------------------------------------------
 // delete — soft delete
 // ---------------------------------------------------------------------------
@@ -627,5 +659,20 @@ final class ObserveEditStage implements Stage
     public function handle(OperationContext $context): void
     {
         self::$extraData = $context->get(MessageMutation::class)->message->extraData;
+    }
+}
+
+final class ObserveContentDataStage implements Stage
+{
+    public static array $extraData = [];
+
+    public function handle(OperationContext $context): void
+    {
+        $command = $context->command();
+
+        if (! $command instanceof MessageContentData) {
+            throw new LogicException('Message content capability is required by this pipeline scenario.');
+        }
+        self::$extraData[] = $command->extraData();
     }
 }

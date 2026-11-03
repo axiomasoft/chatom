@@ -6,6 +6,7 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Events\EventFamily;
 use Chatom\Messages\Contracts\MessageStreamAggregates;
 use Chatom\Messages\Data\MessageId;
@@ -38,7 +39,7 @@ final readonly class SharedIntegrationPayload
         $channel = $metadata['channel_id'] ?? null;
         $data = $this->object($envelope['data'] ?? null);
 
-        if (! is_string($channel) || $this->channels->find($space, ChannelId::from($channel)) === null) {
+        if (! is_string($channel) || ! $this->channels->find($space, ChannelId::from($channel)) instanceof ChannelSnapshot) {
             throw new LogicException('INTEGRATION_EVENT_VISIBILITY_NARROWED');
         }
         $references = [];

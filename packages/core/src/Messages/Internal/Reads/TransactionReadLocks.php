@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Reads;
 
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Data\MessageReadLockScope;
@@ -77,7 +78,7 @@ final readonly class TransactionReadLocks implements MessageReadLocks
             throw new LogicException('Read lock validation requires nonempty channel coverage.');
         }
         $authority = $this->authority($scope, $space);
-        $covered = array_map(static fn ($snapshot): string => $snapshot->id->value, $authority['snapshots']);
+        $covered = array_map(static fn (ChannelSnapshot $snapshot): string => $snapshot->id->value, $authority['snapshots']);
 
         if (array_diff($ids, $covered) !== []) {
             throw new LogicException('Read lock scope does not cover the requested channels.');

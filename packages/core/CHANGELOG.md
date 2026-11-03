@@ -4,6 +4,12 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Prepare presence, sender-directory and push-driver dependencies before reading current recipient membership, preferences and message visibility. Keep the final delivery lease/cancellation fence immediately before provider dispatch.
+
+- Fence delayed JavaScript recovery/history responses across disconnect, reconnect and authoritative channel clearing. Preserve the complete original optimistic send input and space when retrying the same client message key.
+
+- Older persisted optimistic rows without an exact request remain visible but return `undefined` from `retryOptimistic`. Applications can offer an explicit new send; reconstructing a retry from display fields would change the payload associated with the existing client key.
+
 - Allow compatible Opis JSON Schema 2.x releases from 2.3 onward so consumers can install the AgenTools SDK alongside core. The development lock retains 2.3.0 as the minimum lane; integration validation also exercises 2.6.0. No runtime dependency, schema, or API is added.
 
 - Expose the send client key through the unreleased optional `MessageContentData` Call capability so owner plugins can reserve trusted key namespaces. Recheck broadcast and search delivery claims at the final transport boundary after handler preflight; preserve possible earlier effects after cancellation.

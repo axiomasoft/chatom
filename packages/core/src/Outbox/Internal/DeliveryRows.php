@@ -14,6 +14,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Data\TenantKey;
 use Chatom\Support\Internal\Values;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -141,7 +142,7 @@ final readonly class DeliveryRows
         }
         $encoded = DeliveryJson::encode($payload);
         $tenant = $this->tenants->current();
-        $tenantFingerprint = hash('sha256', DeliveryJson::encode($tenant === null ? ['kind' => 'central'] : ['kind' => 'tenant', 'id' => $tenant->value]));
+        $tenantFingerprint = hash('sha256', DeliveryJson::encode($tenant instanceof TenantKey ? ['kind' => 'tenant', 'id' => $tenant->value] : ['kind' => 'central']));
         $scope = DeliveryJson::encode([
             'tenant_fingerprint' => $tenantFingerprint,
             'originating_space' => $space->value,

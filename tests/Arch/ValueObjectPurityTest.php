@@ -18,6 +18,7 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Documents\Data\ActOnNode;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Data\NodeActionResult;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Events\EventDelivery;
 use Chatom\Events\EventEnvelope;
@@ -27,7 +28,9 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Operations\Data\ReceiptRequest;
+use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
@@ -171,6 +174,39 @@ it('copies typed diagnostic slices and operation intent without retaining nested
         ->and(fn () => new DoctorReport(true, [], ['DOC-CONFIG' => ['child' => new ArrayObject]], 'default', 'now'))->toThrow(InvalidArgumentException::class)
         ->and(fn () => new ReceiptRequest('target', 'key', ['child' => new ArrayObject]))->toThrow(InvalidArgumentException::class)
         ->and(fn () => new ActOnNode(MessageId::from('m-1'), 'node', 'act', ['child' => new ArrayObject], ActorRef::of('user', '1')))->toThrow(InvalidArgumentException::class);
+});
+
+it('detaches declared message extra JSON values before resource serialization', function (): void {
+    $count = 1;
+    $extra = ['custom' => ['count' => &$count, 'selected' => false, 'optional' => null, 'items' => ['a', 2]]];
+    $view = new MessageView(...[...get_object_vars(purityTrigger()->message), 'extra' => $extra]);
+    $count = 2;
+    $expected = ['custom' => ['count' => 1, 'selected' => false, 'optional' => null, 'items' => ['a', 2]]];
+    $wire = new MessageResource($view)->toArray(Request::create('/'));
+
+    expect($view->extra)->toBe($expected)
+        ->and($wire['extra'])->toBe($expected)
+        ->and(fn (): MessageView => new MessageView(...[...get_object_vars($view), 'extra' => ['mutable' => new ArrayObject]]))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('copies declared node action result JSON values without retaining references', function (): void {
+    $count = 1;
+    $data = ['nested' => ['count' => &$count, 'items' => [null, true, 'a']]];
+    $result = new NodeActionResult('node', 1, $data, $data, ReceiptCode::Created);
+    $count = 2;
+    $expected = ['nested' => ['count' => 1, 'items' => [null, true, 'a']]];
+    $serialized = json_decode(json_encode($result, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($result->data)->toBe($expected)
+        ->and($result->viewerState)->toBe($expected)
+        ->and($serialized['data'])->toBe($expected)
+        ->and($serialized['viewerState'])->toBe($expected)
+        ->and(new NodeActionResult('node', 1, [], null, ReceiptCode::Unchanged)->viewerState)->toBeNull()
+        ->and(fn (): NodeActionResult => new NodeActionResult('node', 1, ['mutable' => new ArrayObject], null, ReceiptCode::Created))
+        ->toThrow(InvalidArgumentException::class)
+        ->and(fn (): NodeActionResult => new NodeActionResult('node', 1, [], ['mutable' => new ArrayObject], ReceiptCode::Created))
+        ->toThrow(InvalidArgumentException::class);
 });
 
 it('keeps readonly group validation at the runtime boundary', function (): void {

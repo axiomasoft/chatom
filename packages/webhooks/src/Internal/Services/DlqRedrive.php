@@ -231,14 +231,14 @@ final class DlqRedrive
                 'count' => (string) count($identities),
             ],
             outcome: $outcome->value,
-            correlationId: $correlation,
             occurredAt: $occurredAt ?? new DateTimeImmutable,
+            correlationId: $correlation,
         );
 
         if ($this->transactions->connection($intent->space)->transactionLevel() > 0) {
             $this->audits->record($intent);
         } else {
-            $this->transactions->run($intent->space, fn () => $this->audits->record($intent));
+            $this->transactions->run($intent->space, fn (): AuditId => $this->audits->record($intent));
         }
         $this->signals->corr($correlation, 'redrive.'.$outcome->value);
     }

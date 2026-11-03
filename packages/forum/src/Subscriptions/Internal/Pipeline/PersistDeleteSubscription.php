@@ -10,6 +10,7 @@ use Chatom\Forum\Internal\Events\ForumFact;
 use Chatom\Forum\Internal\Pipeline\Facts\SubscriptionDeleted;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionStoreRepository;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -40,7 +41,7 @@ final readonly class PersistDeleteSubscription implements Stage
 
         $context->put(new SubscriptionDeleted($deleted));
 
-        if ($deleted && $subscription !== null) {
+        if ($deleted && $subscription instanceof ForumSubscription) {
             $context->put(new ForumEventFacts([new ForumFact(
                 'subscription.deleted', 'forum/subscriptions/'.StoredValue::string($subscription->getKey()), [
                     'subscription_id' => StoredValue::string($subscription->getKey()), 'target_type' => $command->targetType->value,

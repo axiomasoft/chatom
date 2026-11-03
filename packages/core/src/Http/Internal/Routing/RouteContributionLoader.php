@@ -47,7 +47,7 @@ final class RouteContributionLoader
                     'middleware' => [...$settings->middleware, 'chatom.user', ...$group->middleware],
                 ];
 
-                if ($group->id === EndpointGroups::CORE_API && $loadCore !== null) {
+                if ($group->id === EndpointGroups::CORE_API && $loadCore instanceof Closure) {
                     $loadCore($group->file);
                 } else {
                     $router->group($attributes, $group->file);
@@ -99,7 +99,7 @@ final class RouteContributionLoader
         // Laravel exposes no read-only instance/alias catalogue. Compare registration identity, not mutable
         // internals of resolved services; this remains a trusted declaration gate, not a container sandbox.
         foreach (['instances', 'aliases'] as $property) {
-            $policy[$property] = (new ReflectionProperty(Container::class, $property))->getValue($container);
+            $policy[$property] = new ReflectionProperty(Container::class, $property)->getValue($container);
         }
 
         return $policy;
@@ -153,12 +153,7 @@ final class RouteContributionLoader
         if (count($left) !== count($right)) {
             return false;
         }
-        foreach ($left as $i => $part) {
-            if ($part !== $right[$i] && ! str_contains($part, '{') && ! str_contains($right[$i], '{')) {
-                return false;
-            }
-        }
 
-        return true;
+        return array_all($left, fn ($part, $i): bool => ! ($part !== $right[$i] && ! str_contains($part, '{') && ! str_contains($right[$i], '{')));
     }
 }

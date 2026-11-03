@@ -30,7 +30,7 @@ final readonly class LockedMessageAccess implements MessageAccess
 
         if (! $shown && $requirement === MessageVisibilityRequirement::Viewer) {
             $shown = $this->seats->withLockedSeat($context->space()->value, $channel->snapshot->id->value, $context->actor(), $entry['member'],
-                fn () => $this->authorization->can($context->actor(), ChannelAction::DeleteAnyMessage, $channel->snapshot->id, $context->space()));
+                fn (): bool => $this->authorization->can($context->actor(), ChannelAction::DeleteAnyMessage, $channel->snapshot->id, $context->space()));
         }
 
         if (! $shown) {

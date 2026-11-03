@@ -5,6 +5,17 @@ description: Upgrading to chatom 1.0 from 0.5, and the upgrade policy within 1.x
 
 # Upgrading
 
+## Optimistic client retries
+
+Optimistic retries retain the complete original input and query space, including rich content, replies,
+silent delivery and extra data. An earlier request may already have committed, so retrying its client key
+must preserve the same input.
+
+Locally persisted optimistic rows created without exact request metadata remain available for display,
+but `retryOptimistic` returns `undefined` for them. Offer an explicit new send with a new client key
+instead of rebuilding the old request from its displayed message. A delayed recovery or history response
+also stops updating the store after disconnect or an authoritative channel clear.
+
 ## Typed HTTP contributions
 
 The executable API route contract lives in `TypedHttpContributionTest` and `HttpContributionNegativeTest`:
@@ -494,7 +505,7 @@ handlers must use the stable per-recipient idempotency key because delivery is a
 Rows use the existing outbox_deliveries table and relay scheduler described below.
 
 Forum's ten new types are listed in the
-[package catalogue](../packages/forum/resources/contracts/events/README.md).
+[package catalogue](https://github.com/axiomasoft/chatom/blob/main/packages/forum/resources/contracts/events/README.md).
 For these families the full chatom.forum.* string is also the outbox/subscription key.
 Version 1 has no .v1 suffix; a breaking v2 has .v2 and version 2 in its dataschema.
 Existing core names keep their legacy prefix behavior. Shared facts omit actor, content,

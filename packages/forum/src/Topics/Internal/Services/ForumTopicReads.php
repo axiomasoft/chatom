@@ -42,7 +42,7 @@ final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReade
         $topic = $this->visibleTopic($query);
         $topic?->loadMissing('tags');
 
-        return $topic === null ? null : ($this->views([$topic], $query->space, $query->viewer)[0] ?? null);
+        return $topic instanceof ForumTopic ? $this->views([$topic], $query->space, $query->viewer)[0] ?? null : (null);
     }
 
     public function paginate(ForumFeedQuery $query): Page
@@ -59,7 +59,7 @@ final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReade
         $this->context->validate($query->space);
         $topic = $this->topics->findBySlug($query->slug);
 
-        if ($topic === null || ! $this->access->view($query->space, ChannelId::from((string) $topic->channel_id), $query->viewer)) {
+        if (! $topic instanceof ForumTopic || ! $this->access->view($query->space, ChannelId::from((string) $topic->channel_id), $query->viewer)) {
             return null;
         }
 

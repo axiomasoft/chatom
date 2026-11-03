@@ -109,8 +109,7 @@ final readonly class OutboxWriter implements OutboundEventSink
             if (isset($record->payload['__integration'])
                 && ! (resolve(EventFamilyRegistry::class)->findWire($record->event)?->shared() ?? false)
                 && ! $consumer instanceof IntegrationEventFanout
-                && ! ($consumer instanceof RestrictedOutboxConsumer
-                    && in_array($record->event, $consumer->families(), true))) {
+                && (! $consumer instanceof RestrictedOutboxConsumer || ! in_array($record->event, $consumer->families(), true))) {
                 continue;
             }
 

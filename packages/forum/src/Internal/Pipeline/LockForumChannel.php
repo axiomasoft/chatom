@@ -27,7 +27,7 @@ final readonly class LockForumChannel implements Stage
             default => null,
         };
 
-        if ($id !== null) {
+        if ($id instanceof ChannelId) {
             try {
                 $context->put($this->channels->lock($context, $id));
             } catch (ChannelNotFoundException $error) {

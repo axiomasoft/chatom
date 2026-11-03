@@ -7,6 +7,8 @@ namespace Chatom\Forum\Topics\Internal\Services;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -39,12 +41,12 @@ final readonly class ForumReadContext
 
     public function category(?string $slug, string $noMatch): ?string
     {
-        return $slug === null ? null : (($category = $this->categories->findBySlug($slug)) === null ? $noMatch : (string) $category->id);
+        return $slug === null ? null : (($category = $this->categories->findBySlug($slug)) instanceof ForumCategory ? (string) $category->id : $noMatch);
     }
 
     public function tag(?string $slug, string $noMatch): ?string
     {
-        return $slug === null ? null : (($tag = $this->tags->findBySlug($slug)) === null ? $noMatch : (string) $tag->id);
+        return $slug === null ? null : (($tag = $this->tags->findBySlug($slug)) instanceof ForumTag ? (string) $tag->id : $noMatch);
     }
 
     /** @param array<string, scalar|null> $criteria */

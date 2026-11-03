@@ -7,6 +7,7 @@ namespace Chatom\Documents\Internal\Compatibility;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\NodeDefinition;
+use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -35,7 +36,7 @@ final readonly class LegacyHostNodeStateAdapter
         if ($registered !== $definition || $owner === null || ! isset($graph->pluginClasses[$owner])
             || FirstPartyOwners::contains($owner, $graph->pluginClasses[$owner])
             || ! $definition->usesChildState() || $definition->stateStore !== null || $definition->stateModel === null
-            || $schemaSpace === null || ! $this->schema->applies($schemaSpace->id, $definition->schemaComponent ?? '')) {
+            || ! $schemaSpace instanceof SchemaSpace || ! $this->schema->applies($schemaSpace->id, $definition->schemaComponent ?? '')) {
             throw new LogicException($diagnostic.': a compiled external-host legacy descriptor is required.');
         }
         $componentClass = null;

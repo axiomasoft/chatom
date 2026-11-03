@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use Symfony\Component\Process\Process;
 
-it('allows exact host adapters and refuses legacy interfaces in ordinary first-party code', function (): void {
+it('allows exact host adapters and refuses legacy interfaces in ordinary first-party code', function (bool $publicProfile): void {
     $root = dirname(__DIR__, 2);
     $process = new Process([
         PHP_BINARY, 'vendor/bin/phpstan', 'analyse', '--no-progress', '--error-format=json', '--memory-limit=1G',
+        ...($publicProfile ? ['--configuration=phpstan.public.neon.php'] : []),
+        'packages/core/src/Documents/NodeDefinition.php',
         'packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php',
         'packages/core/src/Agents/Internal/Services/MessageAgentReply.php',
         'packages/core/src/Audit/Internal/DatabaseAuditRecorder.php',
@@ -30,4 +32,4 @@ it('allows exact host adapters and refuses legacy interfaces in ordinary first-p
             $root.'/tests/Arch/fixtures/deprecations/ForbiddenLegacyAgent.php',
         ])
         ->and($report['files'][$root.'/tests/Arch/fixtures/deprecations/ForbiddenLegacyCall.php']['messages'][0]['identifier'])->toBe('parameter.deprecatedInterface');
-});
+})->with(['whole source profile' => [false], 'public profile' => [true]]);

@@ -10,6 +10,7 @@ use Chatom\Actors\Enums\ActorKind;
 use Chatom\Agents\Contracts\Agent;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
+use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Agents\Data\AgentInvocation;
 use Chatom\Agents\Data\AgentMessageSnapshot;
 use Chatom\Agents\Internal\Services\AgentEligibility;
@@ -37,7 +38,7 @@ final readonly class CaptureAgentInvocations
 
     public function record(OperationContext $context): void
     {
-        $definitions = array_filter($this->plugins->graph()->agents, static fn ($definition): bool => $definition->durable);
+        $definitions = array_filter($this->plugins->graph()->agents, static fn (AgentDefinition $definition): bool => $definition->durable);
 
         if ($definitions === [] || $context->operation() !== 'message.send' || ! $context->has(CompletedMessage::class) || ! $context->has(OutboxIntents::class)) {
             return;
@@ -56,7 +57,7 @@ final readonly class CaptureAgentInvocations
             }
         }
 
-        if ($source === null) {
+        if (! $source instanceof DeliverySource) {
             return;
         }
         $depth = $context->origin() === ActorKind::Agent ? ($message->extraData['chatom.agent.depth'] ?? 0) : 0;

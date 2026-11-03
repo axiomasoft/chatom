@@ -8,6 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
+use Chatom\Events\Enums\EventRecipientPolicy;
 
 /**
  * One event family, one wire key, one schema. Schema version is not an entity revision. Privacy belongs to the
@@ -29,7 +30,7 @@ final readonly class EventFamily
         public string $owner = 'core',
         public array $viewerFields = [],
         public ?string $wireType = null,
-        public ?Enums\EventRecipientPolicy $recipientPolicy = null,
+        public ?EventRecipientPolicy $recipientPolicy = null,
         public bool $metadataTombstone = false,
     ) {}
 
@@ -65,7 +66,7 @@ final readonly class EventFamily
             'dataschema' => $this->dataschema(),
             'revision_scope' => $this->revisionScope,
             'recovery' => $this->recovery,
-            ...($this->recipientPolicy === null ? [] : ['recipient_policy' => $this->recipientPolicy->value]),
+            ...($this->recipientPolicy instanceof EventRecipientPolicy ? ['recipient_policy' => $this->recipientPolicy->value] : []),
             ...($this->metadataTombstone ? ['metadata_tombstone' => true] : []),
         ];
     }

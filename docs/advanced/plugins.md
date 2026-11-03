@@ -42,7 +42,7 @@ Five rules hold for every plugin:
 
 ## Walkthrough: the acme-badge plugin
 
-The unpublished [external package](../../examples/acme-badge/README.md) depends only on core and the public testkit. Its manifest ID remains `acme.badge`. The inline node and original process family keep their IDs; the new operation/family/route are additive.
+The unpublished [external package](https://github.com/axiomasoft/chatom/blob/main/examples/acme-badge/README.md) depends only on core and the public testkit. Its manifest ID remains `acme.badge`. The inline node and original process family keep their IDs; the new operation/family/route are additive.
 
 ### Run the isolated contracts
 

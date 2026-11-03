@@ -43,7 +43,7 @@ final class LegacyAgentHandler implements AgentHandler
 
     public function handle(AgentTrigger $trigger, AgentReply $reply): void
     {
-        if ($this->inner !== null) {
+        if ($this->inner instanceof AgentHandler) {
             $this->keys[] = $trigger->invocationKey();
             $this->inner->handle($trigger, $reply);
 

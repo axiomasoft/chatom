@@ -113,7 +113,7 @@ final class OperationHandles
             $this->storage->transactions->assertSame($context->space(), $member);
         }
         $snapshot = SnapshotMapper::channel($context->space(), $row->attributesToArray());
-        $handle = (Closure::bind(static fn () => new LockedChannel($snapshot, $context->operationId(), $context->space()), null, LockedChannel::class))();
+        $handle = (Closure::bind(static fn (): LockedChannel => new LockedChannel($snapshot, $context->operationId(), $context->space()), null, LockedChannel::class))();
         $scope = $this->epochs->issue($this->storage->transactions->connection($context->space()), $context->space(), [$snapshot]);
         $this->handles[$handle] = ['context' => $context, 'scope' => $scope, 'row' => $row, 'member' => $member];
 
@@ -151,7 +151,7 @@ final class OperationHandles
             throw new LogicException('Expected a channel handle.');
         }
 
-        if ($message !== null && ($this->message($context, $message)['locked']) !== ($entry['locked'] ?? throw new LogicException('Authorization has no channel lock.'))) {
+        if ($message instanceof LockedMessage && ($this->message($context, $message)['locked']) !== ($entry['locked'] ?? throw new LogicException('Authorization has no channel lock.'))) {
             throw new LogicException('Message and authorization belong to different channel locks.');
         }
 
@@ -169,7 +169,7 @@ final class OperationHandles
         }
         $this->storage->transactions->assertSame($context->space(), $row);
         $snapshot = SnapshotMapper::message($row->attributesToArray());
-        $handle = (Closure::bind(static fn () => new LockedMessage($snapshot), null, LockedMessage::class))();
+        $handle = (Closure::bind(static fn (): LockedMessage => new LockedMessage($snapshot), null, LockedMessage::class))();
         // The message may be acquired in a deeper savepoint than its channel.
         $scope = $this->epochs->issue($this->storage->transactions->connection($context->space()), $context->space(), [$channel->snapshot]);
         $this->handles[$handle] = [...$entry, 'scope' => $scope, 'row' => $row, 'locked' => $channel];

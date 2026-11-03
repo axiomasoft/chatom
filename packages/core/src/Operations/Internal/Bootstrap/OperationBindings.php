@@ -51,7 +51,6 @@ final class OperationBindings
             reasons: $app->make(RejectionReasons::class),
             currentReads: self::currentReads($app),
             handles: $app->make(OperationHandles::class),
-            tenants: $app->make(TenantContext::class),
             complete: static function (OperationContext $context) use ($app): void {
                 if ($context->has(PersistedMessage::class)) {
                     $message = $app->make(MessageRepository::class)->findWithTrashed(
@@ -71,6 +70,7 @@ final class OperationBindings
                     $context->put(new CompletedMessage($mapper->map($message, $app->make(SpaceDefinitions::class)->get($context->space()))));
                 }
             },
+            tenants: $app->make(TenantContext::class),
         ));
     }
 
