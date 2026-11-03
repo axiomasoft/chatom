@@ -2329,6 +2329,28 @@
             "surface": null,
             "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
             "target_sha256": "8962dcec385f662859274378d332a15150ce965f25007dd46f95ee5fca906370"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "AI-transcript",
+            "surface": null,
+            "basis": "Approved AI transcript contract: docs/architecture/durable-delivery-conformance.md; additive owner projection/content facts and separate technical cleanup authority; existing Implement interfaces unchanged.",
+            "target_sha256": "5553c2f4e47149d5de0f5c25763f8c4d79cc9deb2525e933099be1ef2176ae56"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageContentData",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "AI-transcript",
+            "surface": null,
+            "basis": "Approved AI transcript contract: docs/architecture/durable-delivery-conformance.md; additive owner projection/content facts and separate technical cleanup authority; existing Implement interfaces unchanged.",
+            "target_sha256": "286508f695739b360acc6b580b16c892699e5cdc05b55ddfe82c4f8a85db3698"
         }
     ],
     "members": [

@@ -1,5 +1,22 @@
 # Durable delivery conformance amendment (P3.10)
 
+## Approved AI transcript contract amendment (2026-11-03)
+
+The approved transcript integration added four core types before this release
+qualification. `ProjectsPublicNode` is an optional Implement SPI for the existing student-safe
+projection; `PublicDocumentProjection` implements the owner projection.
+`MessageContentData` is a call SPI exposing the existing send/edit content facts;
+`CapturedMessageCleanup` implements the separately authorized technical cleanup.
+They preserve the original Implement interfaces, current grants, pinned revisions
+and the distinction between technical copies and canonical artifacts.
+
+The ownership and API transition maps record this bounded additive amendment as
+`AI-transcript`. Both SPIs are pinned to their exact candidate surfaces;
+the other two types remain internal. Original baseline/inventory digests and
+historical phase records remain unchanged. This classification does not accept
+A/L/V/I5.3 or change native planner state. Implementation authority and remaining
+owner inputs are recorded in the existing transcript handoff and result contract.
+
 This supplements ADR 0011 with the implemented P3.1–P3.9 surface. It records ownership of additions already present in the source, rather than accepting new baseline debt. The baseline manifests, schema DDL, wire identities, source digests, relocation ceiling and existing Implement signatures remain pinned. The type inventory below comes from package ownership manifests and source declarations. The API transition map names each public addition separately and pins only the EventFamily and PluginRegistrar candidates changed by these contributions.
 
 | Implementation owner | Scope and compatibility | Owning proofs |

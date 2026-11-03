@@ -12,6 +12,11 @@ Accepted, 2026-10-24. Completes [ADR-0006](/architecture/adr/0006-package-bounda
 
 ## Context
 
+The original audit is a historical input available in Git before its removal in
+`47fa12e3`. Current T55/T56 sources are this adopted contract, including the
+conformance levels and selected boundary rules below. The registry retains the
+historical audit name and line references without requiring its deleted workspace copy.
+
 The 2026-10-19 architecture audit lists 56 recommendation families (T01-T56), 25 architecture gates (A1-A25) and 57 questions (Q1-Q57). The extraction that followed moved the feature packages out of core and checked a narrower definition of done than the audit's. Several recommendations were adapted, some were not carried into any executable scope, and no document tied every obligation to code and a test. This record fixes the contract the registry `tests/Fixtures/Architecture/invariants.json` checks: every obligation has a selected contract, a current source, an implementation owner, an exact positive and negative proof, and a disposition. The audit is a direction, not a literal specification: its class and directory names are examples.
 
 ## Decision

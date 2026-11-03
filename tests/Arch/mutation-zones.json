@@ -1614,6 +1614,13 @@
             "sha256": "5cd8d4f909164e29661ebd0ef8e99df9e7b17155ec07b5b8adf3e29f10fb0e1f"
         },
         {
+            "path": "packages/core/src/Documents/Contracts/ProjectsPublicNode.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "9734637249f43d37b039dfc284b590cd698fbfc670b981f85a5201fbff2a3f57"
+        },
+        {
             "path": "packages/core/src/Documents/Contracts/ProvidesViewerProjection.php",
             "package": "core",
             "zone": "general",
@@ -1915,6 +1922,11 @@
             "path": "packages/core/src/Documents/Internal/Services/PlainTextRenderer.php",
             "package": "core",
             "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Documents/Internal/Services/PublicDocumentProjection.php",
+            "package": "core",
+            "zone": "security"
         },
         {
             "path": "packages/core/src/Documents/NodeDefinition.php",
@@ -2495,6 +2507,13 @@
             "path": "packages/core/src/Mentions/Models/Mention.php",
             "package": "core",
             "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Contracts/MessageContentData.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "55d97465a05f23fd5bf41a9676170ba90f23af89211c630051c8961c11af22c3"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessageContributor.php",
@@ -3115,6 +3134,11 @@
             "path": "packages/core/src/Messages/Internal/Reads/ViewerStateProjector.php",
             "package": "core",
             "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Services/CapturedMessageCleanup.php",
+            "package": "core",
+            "zone": "security"
         },
         {
             "path": "packages/core/src/Messages/Internal/Services/MessageService.php",
@@ -7300,7 +7324,9 @@
     ],
     "security_files": {
         "packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php": "Runs the authorization stage before idempotent receipt reuse.",
+        "packages/core/src/Documents/Internal/Services/PublicDocumentProjection.php": "Redacts owner-only node attributes and fallback content before shared message egress, including when a plugin is disabled.",
         "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel.",
+        "packages/core/src/Messages/Internal/Services/CapturedMessageCleanup.php": "Purges captured message content from delivery and agent-reply copies within the current tenant scope while retaining identity tombstones.",
         "packages/core/src/Messages/MessageVisibility.php": "The one message visibility rule every reader-facing read narrows through (D18).",
         "packages/core/src/Operations/Internal/ReceiptChannelReads.php": "Receipt current-read isolation binds the active operation, actor and space and clears on every exit.",
         "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php": "Rechecks membership and visibility on replay.",

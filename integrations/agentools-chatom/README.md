@@ -117,7 +117,7 @@ connects that owner to the existing `agentools.chatom.input` route and real
 Commerce reservations. It requires typed settings and current request authority;
 it supplies no background-job principal or managed profile publication. The
 existing integration plan and Edufy profile README record exact installed proof
-and the remaining knowledge/artifact/Actions, lifecycle and live voice contracts.
+and the remaining knowledge/artifact/Actions, lifecycle and live speech contracts.
 
 `IncomingConsumer` registers `agentools.chatom.input` through `outboxConsumerDefinition` and `DeliveryDefinition`.
 It captures only `message.created` and `message.restored` for current, visible regular messages from non-AgenTools actors.
@@ -170,11 +170,11 @@ that optional dependency report a skip. The dedicated PHP 8.5 lane exercises rea
 transactions, concurrent duplicate intake on independent backends, owner crash before ACK, rollback and ref/hash
 conflict. Host identity/snapshot/ref resolution remain declared fixtures. The acceptance report in
 `tasks/2026-10-31-chatom-ai-transcript-I5.3.md` records the source hashes, exact commands and these limits.
-The additional installed lane is described below. Neither lane closes installed Edufy, MessengerPort or live voice gates.
+The additional installed lane is described below. Neither lane closes installed Edufy, MessengerPort or live speech gates.
 
 ### Optional real delivery, source fencing and encrypted storage
 
-The compatible owner source is saved in AgenTools Git branch `integration/chatom-durable-delivery`, checked out at
+The compatible owner source is merged into AgenTools Git branch `main`, checked out at
 `/home/vostrikov/projects/packages/agentools`. Baseline snapshot: `e993633ba3f670e15e74e3fa9b82696dcdcc2d0f`; integration commit:
 `6fe2a2506e76b7543e3f7aee3deaa8b812ece4b6`. The former `agentools-chatom-integration` worktree has been removed after verifying preservation.
 It adds migration `0006_delivery_claims.sql`, `DeliveryRepository`, optional `IntakeAdmission` / `SourceAdmission`
@@ -320,7 +320,7 @@ component fixtures: expiry discards the external double's temporary payload, pre
 installed consumer migrations and remote cleanup are still external gates. I5 and PLAN6/P6.4 are not qualified by I4.
 
 
-## I5 voice translation boundary (candidate, owner APIs pending)
+## I5 speech translation boundary (candidate, owner APIs pending)
 
 `Voice/FinalTranscriptWriter` accepts a trusted host-stabilized utterance and uses the existing
 `Messages::send` strict receipt and single ref-only incoming relay. Interim updates have no persistence API.
@@ -338,7 +338,7 @@ bound to the exact delivery key AND intent hash, media identity and evidence rev
 and played are separate sets. Missing portions remain unknown; sequence/maximum audio offset never fills a prefix.
 `server-estimate` and `unknown` cannot contain confirmed played IDs. `owner-confirmed` requires explicit owner
 attestation; this label is not proof supplied by Loqum's current client telemetry. Even played is not a pedagogical
-completion decision. Interruption does not erase already confirmed display/voice facts.
+completion decision. Interruption does not erase already confirmed display/speech facts.
 
 `EvidenceForwarder` checks the delivery fence, owner attestation and current source ACL/revision/lifecycle,
 then calls the proposed `EvidenceConsumer` boundary with refs only. There are no default owner bindings:
@@ -372,5 +372,5 @@ The opt-in host package/schema profile lives in Edufy at
 and do not change the ordinary host lock/vendor/providers. Schema success does not
 qualify its unavailable MessengerPort or R1–R12. Current principal/session/source
 mapping, Files/knowledge/Actions display ACL, seven derived cleanup owners,
-production numeric retention/key/backup policy and live voice remain open.
+production numeric retention/key/backup policy and live speech remain open.
 See `tasks/2026-10-31-chatom-ai-transcript-I5.3-execution.md` for fresh receipts and limits.

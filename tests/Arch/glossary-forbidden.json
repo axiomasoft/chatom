@@ -1073,6 +1073,36 @@
             "path": "tests/Integration/Composition/MediaProbeSlotTest.php",
             "contains": "expect($graph->mediaProbes)->toBe(['image' => ImageProbe::class, 'voice' => VoiceProbe::class])",
             "term": "voice"
+        },
+        {
+            "rule": "G04",
+            "path": "integrations/agentools-chatom/src/Data/DeliveryAttempt.php",
+            "contains": "final readonly class DeliveryAttempt",
+            "term": "DeliveryAttempt"
+        },
+        {
+            "rule": "G04",
+            "path": "integrations/agentools-chatom/src/Data/DeliveryIntent.php",
+            "contains": "                DeliveryAttempt::KEY => [new DeliveryAttempt($this, $fence)]]);",
+            "term": "DeliveryAttempt"
+        },
+        {
+            "rule": "G04",
+            "path": "integrations/agentools-chatom/src/Stages/AuthorizeDelivery.php",
+            "contains": "        $attempts = $command->contributions()[DeliveryAttempt::KEY] ?? [];",
+            "term": "DeliveryAttempt"
+        },
+        {
+            "rule": "G04",
+            "path": "integrations/agentools-chatom/src/Stages/AuthorizeDelivery.php",
+            "contains": "        if (count($attempts) !== 1 || ! $attempt instanceof DeliveryAttempt",
+            "term": "DeliveryAttempt"
+        },
+        {
+            "rule": "G04",
+            "path": "integrations/agentools-chatom/src/Stages/AuthorizeDelivery.php",
+            "contains": "use AgenTools\\Chatom\\Data\\DeliveryAttempt;",
+            "term": "DeliveryAttempt"
         }
     ],
     "schema": "chatom-glossary-gate/v1",
@@ -1560,7 +1590,7 @@
         {
             "id": "V07",
             "regex": [
-                "/Chatom\\\\Voice\\\\/"
+                "/(?<![A-Za-z0-9_\\\\])(?:\\\\)?Chatom\\\\Voice\\\\/"
             ],
             "use": "Chatom\\VoiceMessage\\"
         },

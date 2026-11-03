@@ -222,7 +222,7 @@
                 "symbol": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException"
             },
             "opis/json-schema": {
-                "constraint": "2.3.0",
+                "constraint": "^2.3",
                 "path": "packages/core/src/Events/Internal/EventSchema.php",
                 "kind": "new",
                 "symbol": "Opis\\JsonSchema\\Validator"

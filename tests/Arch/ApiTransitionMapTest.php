@@ -278,7 +278,7 @@ it('describes the baseline it diffs against', function (): void {
         ->and(array_map(basename(...), $files))->toBe($baselineFiles);
 
     foreach ($map['types'] as $row) {
-        expect($row['phase'])->toBeIn(['P1', 'P2', 'P3', 'P4'])
+        expect($row['phase'])->toBeIn(['P1', 'P2', 'P3', 'P4', 'AI-transcript'])
             ->and($row['basis'])->not->toBe('');
     }
 
@@ -316,6 +316,32 @@ it('negative control: an unmapped member, a lost row and a wrong marker each fai
         'extra surface Chatom\Messages\Data\SearchQuery: differs from the pinned candidate (regenerate only with an upgrade-map row)',
         'unfulfilled new ∅ -> Chatom\Storage\Data\FileReference: type missing',
     ]);
+});
+
+it('requires both approved transcript SPIs and their exact candidate surfaces', function (): void {
+    $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
+    $head = apiTransitionLoad(glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []);
+    $map = apiTransitionMap();
+    $rows = array_values(array_filter($map['types'], static fn (array $row): bool => $row['phase'] === 'AI-transcript'));
+
+    expect(array_column($rows, 'target'))->toBe([
+        'Chatom\\Documents\\Contracts\\ProjectsPublicNode',
+        'Chatom\\Messages\\Contracts\\MessageContentData',
+    ]);
+
+    foreach ($rows as $row) {
+        expect($row['target_marker'])->toBe($row['target'] === 'Chatom\\Documents\\Contracts\\ProjectsPublicNode' ? 'SpiI' : 'SpiC')
+            ->and($row['basis'])->toContain('docs/architecture/durable-delivery-conformance.md');
+        $unmapped = $map;
+        $unmapped['types'] = array_values(array_filter($map['types'], static fn (array $candidate): bool => $candidate['target'] !== $row['target']));
+        expect(apiTransitionViolations($unmapped, $baseline, $head))->toBe(['extra added '.$row['target']]);
+
+        $changed = $head;
+        $changed['types'][$row['target']]['methods']['unapproved'] = 'unapproved(): void';
+        expect(apiTransitionViolations($map, $baseline, $changed))->toBe([
+            'extra surface '.$row['target'].': differs from the pinned candidate (regenerate only with an upgrade-map row)',
+        ]);
+    }
 });
 
 it('requires an explicit amendment and an exact candidate surface for P4 additions', function (): void {

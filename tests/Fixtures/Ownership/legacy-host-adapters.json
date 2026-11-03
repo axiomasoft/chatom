@@ -12,9 +12,9 @@
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
             "structural_digest": "b43853dc14268cd39b8297f981ebb35a606e405f",
-            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "guard_method_ast_digest": "5b8252449a7c7adba738b8423d90602063e55747",
             "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
-            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required. Reviewed PHP 8.4 Rector change: nullable SchemaSpace null-check becomes an equivalent instanceof check; CompiledSchema::space returns ?SchemaSpace. All seven method structural digests, exact operations, owner/descriptor/component/table/connection/entity checks and guard-before-SQL ordering are unchanged."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::find",
@@ -26,9 +26,9 @@
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
             "structural_digest": "b6ef79e77aa5529bfbc57db35b66dd7f838d7248",
-            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "guard_method_ast_digest": "5b8252449a7c7adba738b8423d90602063e55747",
             "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
-            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required. Reviewed PHP 8.4 Rector change: nullable SchemaSpace null-check becomes an equivalent instanceof check; CompiledSchema::space returns ?SchemaSpace. All seven method structural digests, exact operations, owner/descriptor/component/table/connection/entity checks and guard-before-SQL ordering are unchanged."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::persist",
@@ -42,9 +42,9 @@
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
             "structural_digest": "9eec7532b06480436618c508109ccfaa4df42c4d",
-            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "guard_method_ast_digest": "5b8252449a7c7adba738b8423d90602063e55747",
             "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
-            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required. Reviewed PHP 8.4 Rector change: nullable SchemaSpace null-check becomes an equivalent instanceof check; CompiledSchema::space returns ?SchemaSpace. All seven method structural digests, exact operations, owner/descriptor/component/table/connection/entity checks and guard-before-SQL ordering are unchanged."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::reconcile",
@@ -56,9 +56,9 @@
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
             "structural_digest": "c7863593cacb7738a7deb0fe0b41db78c9da7a9a",
-            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "guard_method_ast_digest": "5b8252449a7c7adba738b8423d90602063e55747",
             "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
-            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required. Reviewed PHP 8.4 Rector change: nullable SchemaSpace null-check becomes an equivalent instanceof check; CompiledSchema::space returns ?SchemaSpace. All seven method structural digests, exact operations, owner/descriptor/component/table/connection/entity checks and guard-before-SQL ordering are unchanged."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter::inspectStored",
@@ -70,9 +70,9 @@
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
             "structural_digest": "38281f98c0285d329e94cb06c51c26444271b345",
-            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "guard_method_ast_digest": "5b8252449a7c7adba738b8423d90602063e55747",
             "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
-            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required. Reviewed PHP 8.4 Rector change: nullable SchemaSpace null-check becomes an equivalent instanceof check; CompiledSchema::space returns ?SchemaSpace. All seven method structural digests, exact operations, owner/descriptor/component/table/connection/entity checks and guard-before-SQL ordering are unchanged."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter::handle",
@@ -84,9 +84,9 @@
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
             "structural_digest": "4b3f3c94d44969647c10feeda4c92d304aff6a56",
-            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "guard_method_ast_digest": "5b8252449a7c7adba738b8423d90602063e55747",
             "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php",
-            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required. Reviewed PHP 8.4 Rector change: nullable SchemaSpace null-check becomes an equivalent instanceof check; CompiledSchema::space returns ?SchemaSpace. All seven method structural digests, exact operations, owner/descriptor/component/table/connection/entity checks and guard-before-SQL ordering are unchanged."
         },
         {
             "method": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter::replayProjection",
@@ -98,9 +98,9 @@
             "host_owner": "compiled-external-owner",
             "test": "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php",
             "structural_digest": "60ca6e2b143b6a14b8fd70ba13f76ced414fc84f",
-            "guard_method_ast_digest": "c1402f335aff6ba73acfd894138f0bb65e68ddc7",
+            "guard_method_ast_digest": "5b8252449a7c7adba738b8423d90602063e55747",
             "file": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php",
-            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required."
+            "reconciliation_note": "P2.6 F2: typed scalar/map validation and equivalent owner-scoped query predicates; compiled external-owner, component, connection, table and entity guards retained. Exact methods and operation families unchanged; negative controls and LegacyHostNodeCompatibilityTest required. Reviewed PHP 8.4 Rector change: nullable SchemaSpace null-check becomes an equivalent instanceof check; CompiledSchema::space returns ?SchemaSpace. All seven method structural digests, exact operations, owner/descriptor/component/table/connection/entity checks and guard-before-SQL ordering are unchanged."
         }
     ]
 }

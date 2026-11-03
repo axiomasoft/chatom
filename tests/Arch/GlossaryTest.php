@@ -193,3 +193,46 @@ test('ignored runner evidence leaves tracked artifacts and product files fully s
         $files->deleteDirectory($root);
     }
 });
+
+test('retired root namespaces do not match a distinct owner namespace suffix', function (): void {
+    $root = sys_get_temp_dir().'/chatom-namespace-glossary-'.bin2hex(random_bytes(6));
+    mkdir($root, 0700);
+    $file = $root.'/Current.php';
+    $legacy = 'Chatom\\'.'Voice\\Example';
+
+    try {
+        file_put_contents($file, 'use AgenTools\\'.$legacy.';');
+        expect(GlossaryScanner::scan($root, glossaryGateData()))->toBe([]);
+        file_put_contents($file, 'use '.$legacy.';');
+        expect(GlossaryScanner::scan($root, glossaryGateData()))->toHaveCount(1);
+        file_put_contents($file, 'use \\'.$legacy.';');
+        expect(GlossaryScanner::scan($root, glossaryGateData()))->toHaveCount(1);
+    } finally {
+        new Filesystem()->deleteDirectory($root);
+    }
+});
+
+test('AgenTools delivery values preserve only their exact owner source spellings', function (): void {
+    $data = glossaryGateData();
+    $entries = array_values(array_filter($data['preserve'], static fn (array $entry): bool => $entry['rule'] === 'G04'
+        && str_starts_with($entry['path'], 'integrations/agentools-chatom/src/')));
+    expect($entries)->toHaveCount(5);
+
+    foreach ($entries as $entry) {
+        $root = sys_get_temp_dir().'/chatom-owner-glossary-'.bin2hex(random_bytes(6));
+        $file = $root.'/'.$entry['path'];
+        mkdir(dirname($file), 0700, true);
+
+        try {
+            file_put_contents($file, $entry['contains']);
+            expect(GlossaryScanner::scan($root, $data))->toBe([]);
+            file_put_contents($file, $entry['contains'].' '.$entry['term']);
+            expect(GlossaryScanner::scan($root, $data))->toHaveCount(1);
+            file_put_contents($file, $entry['contains']);
+            rename($file, $file.'.unreviewed');
+            expect(GlossaryScanner::scan($root, $data))->not->toBeEmpty();
+        } finally {
+            new Filesystem()->deleteDirectory($root);
+        }
+    }
+});

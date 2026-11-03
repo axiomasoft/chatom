@@ -51,7 +51,7 @@ uses a fresh Composer mirror, that consumer's own `vendor/bin/pest`, explicit `T
 runtime Reflection paths. The owner restart worker inherits that bootstrap. Older component subprocess fixtures
 still use the workspace vendor and are not exact consumer subprocess proofs. Host authority/snapshot/policy remain
 fixtures. See the adapter README and `tasks/2026-10-31-chatom-ai-transcript-I5.3-continuation.md`; installed owner
-checks do not establish the Edufy MessengerPort or live voice gates.
+checks do not establish the Edufy MessengerPort or live speech gates.
 
 Pick the smallest row that covers the change. Times are wall clock on the shared dev box (12 workers); "not measured" means the full server run was not timed.
 

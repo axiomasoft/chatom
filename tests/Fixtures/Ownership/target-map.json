@@ -352,7 +352,16 @@
             "Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule",
             "Chatom\\Messages\\Internal\\Reads\\ViewerStateProjector",
             "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostReadAdapters"
-        ]
+        ],
+        "AI-transcript": {
+            "basis": "Approved AI transcript contract: docs/architecture/durable-delivery-conformance.md; additive owner projection/content facts and separate technical cleanup authority; existing Implement interfaces unchanged.",
+            "types": [
+                "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
+                "Chatom\\Messages\\Contracts\\MessageContentData",
+                "Chatom\\Documents\\Internal\\Services\\PublicDocumentProjection",
+                "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup"
+            ]
+        }
     },
     "types": [
         {
@@ -14467,6 +14476,46 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "P6"
+        },
+        {
+            "fqcn": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
+            "owner": "core",
+            "target": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Contracts/ProjectsPublicNode.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Contracts\\MessageContentData",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageContentData",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageContentData.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Documents\\Internal\\Services\\PublicDocumentProjection",
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Services\\PublicDocumentProjection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Services/PublicDocumentProjection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Services/CapturedMessageCleanup.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
         }
     ]
 }

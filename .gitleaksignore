@@ -1,0 +1,10 @@
+# Exact historical test fixtures, independently inspected on 2026-11-03.
+# Four operator fixture lease tokens and one telemetry redaction canary.
+8d2990bf4adc33921c280861a55b92b54e71b79b:tests/Integration/Outbox/OutboxOperatorContractTest.php:generic-api-key:216
+8d2990bf4adc33921c280861a55b92b54e71b79b:tests/Integration/Outbox/OutboxOperatorContractTest.php:generic-api-key:221
+8d2990bf4adc33921c280861a55b92b54e71b79b:tests/Integration/Outbox/OutboxOperatorContractTest.php:generic-api-key:251
+8d2990bf4adc33921c280861a55b92b54e71b79b:tests/Integration/Outbox/OutboxOperatorContractTest.php:generic-api-key:273
+28592a7c112f17a6fc077401be1937c6c0a69223:tests/Unit/Telemetry/OperationDeliverySignalsTest.php:generic-api-key:74
+# Invented webhook signing fixture (mocked HTTP), and an encoded tiny test marker.
+9198f62a6a3ac3cba3438a97d3e21e0fcc8c6f6c:tests/Integration/Security/ForumWebhookPrivacyTest.php:generic-api-key:56
+e19c9cd3295517f24d0d60bedad9cc1f7ac513d5:tests/Integration/Composition/WebhookLedgerCoexistenceTest.php:generic-api-key:18

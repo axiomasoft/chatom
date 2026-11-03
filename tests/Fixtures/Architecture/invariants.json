@@ -216,7 +216,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "1a6334ae9b4c50ab68c7ef5ea1f4f9202f129224b9ffe64844002ae7bc85f791",
+    "digest": "af5f9da9e7a9f267a40d838b754028873d76d4d0fe485f646ad22530f11e59b7",
     "invariants": [
         {
             "implementation_owners": [
@@ -2002,7 +2002,7 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "audits/2026-10-19-perplexity-primary.md"
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [
@@ -2035,7 +2035,7 @@
             "status": "verified",
             "security": false,
             "sources": [
-                "audits/2026-10-19-perplexity-primary.md"
+                "docs/architecture/adr/0011-core-conformance-contract.md"
             ],
             "proof": {
                 "positive": [

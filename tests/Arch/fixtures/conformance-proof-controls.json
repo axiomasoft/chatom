@@ -648,16 +648,16 @@
                 "valid_1": [],
                 "valid_2": [],
                 "invalid_0": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:55 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:58 non-protocol stored source_type"
                 ],
                 "invalid_1": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:55 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:58 non-protocol stored source_type"
                 ],
                 "invalid_2": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:55 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:58 non-protocol stored source_type"
                 ],
                 "invalid_3": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:55 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:58 non-protocol stored source_type"
                 ],
                 "outcome": "accepted",
                 "diagnostic": ""
