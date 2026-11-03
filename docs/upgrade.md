@@ -924,6 +924,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Diagnostics\Data\HealthCheckDefinition` |
 | `Chatom\Documents\Contracts\ExtensionHandlerV2` |
 | `Chatom\Documents\Contracts\NodeStateStore` |
+| `Chatom\Documents\Contracts\ProjectsPublicNode` |
 | `Chatom\Documents\Data\ExtensionActionResult` |
 | `Chatom\Documents\Data\NodeActionContext` |
 | `Chatom\Documents\Data\NodeActionProjection` |
@@ -959,6 +960,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Http\Enums\EndpointGroup` |
 | `Chatom\Http\RouteContribution` |
 | `Chatom\Http\RouteDependencyProfile` |
+| `Chatom\Messages\Contracts\MessageContentData` |
 | `Chatom\Messages\Contracts\MessageListingScope` |
 | `Chatom\Messages\Contracts\MessagePurgeMemberV2` |
 | `Chatom\Messages\Contracts\MessageReadLocks` |
