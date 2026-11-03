@@ -46,7 +46,13 @@ final class ResultFile
         if (! is_object($schema)) {
             throw new RuntimeException('Invalid result schema.');
         }
-        $outcome = (new Validator)->validate($data, $schema);
+        $previous = error_reporting(error_reporting() & ~E_DEPRECATED);
+
+        try {
+            $outcome = (new Validator)->validate($data, $schema);
+        } finally {
+            error_reporting($previous);
+        }
 
         if ($outcome->isValid()) {
             return [];

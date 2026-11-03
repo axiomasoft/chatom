@@ -44,6 +44,7 @@ guard_disposable_target() {
 }
 
 main() {
+  trap 'exit 143' INT TERM
   trap consumer_work_on_exit EXIT
   require_cmd composer
   require_cmd php

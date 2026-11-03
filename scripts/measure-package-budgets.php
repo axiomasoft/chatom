@@ -387,8 +387,7 @@ function packageBudgetNpmArtifact(string $path, string $package): array
     return $artifact;
 }
 
-/** Replace the complete extraction tree: deleted archive files must never survive a capture. */
-function packageBudgetExtract(ZipArchive $zip, string $target): void
+function packageBudgetRemoveTree(string $target): void
 {
     if (is_link($target)) {
         unlink($target);
@@ -402,6 +401,12 @@ function packageBudgetExtract(ZipArchive $zip, string $target): void
         }
         rmdir($target);
     }
+}
+
+/** Replace the complete extraction tree: deleted archive files must never survive a capture. */
+function packageBudgetExtract(ZipArchive $zip, string $target): void
+{
+    packageBudgetRemoveTree($target);
 
     if (! mkdir($target, 0755, true) || ! $zip->extractTo($target)) {
         throw new RuntimeException('Cannot extract archive to '.$target);
@@ -552,31 +557,36 @@ function packageBudgetCapture(string $directory, string $root): array
     $artifacts[basename($npm[0])] = packageBudgetNpmArtifact($npm[0], $root.'/packages/core');
     $dependencyHash = hash_file('sha256', $root.'/composer.lock');
     $profiles = [];
-    // Interleave the two fixed profiles; every sample is a new PHP process.
-    for ($repeat = 0; $repeat < 3; $repeat++) {
-        foreach (['core-only' => ['core'], 'forum' => ['core', 'forum']] as $profile => $packages) {
-            $input = ['root' => $root, 'installed' => $installed, 'prefixes' => $prefixes, 'providers' => $providers, 'packages' => $packages, 'profile' => $profile];
-            $process = proc_open([PHP_BINARY, '-d', 'opcache.enable_cli=0', __DIR__.'/package-budget-bootstrap.php', base64_encode(json_encode($input, JSON_THROW_ON_ERROR))], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
-            $out = stream_get_contents($pipes[1]);
-            $error = stream_get_contents($pipes[2]);
-            fclose($pipes[1]);
-            fclose($pipes[2]);
 
-            if (proc_close($process) !== 0) {
-                throw new RuntimeException('Artifact bootstrap failed: '.$out.$error);
-            }
-            $sample = json_decode($out, true, flags: JSON_THROW_ON_ERROR);
+    try {
+        // Interleave the two fixed profiles; every sample is a new PHP process.
+        for ($repeat = 0; $repeat < 3; $repeat++) {
+            foreach (['core-only' => ['core'], 'forum' => ['core', 'forum']] as $profile => $packages) {
+                $input = ['root' => $root, 'installed' => $installed, 'prefixes' => $prefixes, 'providers' => $providers, 'packages' => $packages, 'profile' => $profile];
+                $process = proc_open([PHP_BINARY, '-d', 'opcache.enable_cli=0', __DIR__.'/package-budget-bootstrap.php', base64_encode(json_encode($input, JSON_THROW_ON_ERROR))], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+                $out = stream_get_contents($pipes[1]);
+                $error = stream_get_contents($pipes[2]);
+                fclose($pipes[1]);
+                fclose($pipes[2]);
 
-            if (isset($profiles[$profile]) && $profiles[$profile]['deterministic'] !== $sample['deterministic']) {
-                throw new RuntimeException('Nonrepeatable deterministic profile '.$profile);
+                if (proc_close($process) !== 0) {
+                    throw new RuntimeException('Artifact bootstrap failed: '.$out.$error);
+                }
+                $sample = json_decode($out, true, flags: JSON_THROW_ON_ERROR);
+
+                if (isset($profiles[$profile]) && $profiles[$profile]['deterministic'] !== $sample['deterministic']) {
+                    throw new RuntimeException('Nonrepeatable deterministic profile '.$profile);
+                }
+                $profiles[$profile]['profile'] = $profile;
+                $profiles[$profile]['packages'] = $packages;
+                $profiles[$profile]['deterministic'] = $sample['deterministic'];
+                $profiles[$profile]['observation'] ??= ['host' => hash('sha256', php_uname()), 'php' => PHP_VERSION, 'dependencies' => $dependencyHash, 'cache' => 'cold-no-opcache', 'profile' => $profile, 'repeats' => 3];
+                $profiles[$profile]['observation']['boot_ms'][] = $sample['boot_ms'];
+                $profiles[$profile]['observation']['memory_bytes'][] = $sample['memory_bytes'];
             }
-            $profiles[$profile]['profile'] = $profile;
-            $profiles[$profile]['packages'] = $packages;
-            $profiles[$profile]['deterministic'] = $sample['deterministic'];
-            $profiles[$profile]['observation'] ??= ['host' => hash('sha256', php_uname()), 'php' => PHP_VERSION, 'dependencies' => $dependencyHash, 'cache' => 'cold-no-opcache', 'profile' => $profile, 'repeats' => 3];
-            $profiles[$profile]['observation']['boot_ms'][] = $sample['boot_ms'];
-            $profiles[$profile]['observation']['memory_bytes'][] = $sample['memory_bytes'];
         }
+    } finally {
+        packageBudgetRemoveTree($installed);
     }
     foreach ($profiles as $profile => &$data) {
         foreach ($artifacts as $name => $artifact) {

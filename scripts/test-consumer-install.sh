@@ -16,6 +16,7 @@
 # Rows with "runtime": "minimal" run inside the chatom-consumer-php84-minimal image (tests/Consumer/docker/minimal):
 # no ext-curl, no ext-redis. Docker is called through `sg docker -c`; images and containers are disposable.
 set -euo pipefail
+export COMPOSER_ROOT_VERSION="${COMPOSER_ROOT_VERSION:-1.0.0}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MATRIX="${ROOT}/tests/Consumer/matrix.json"
@@ -375,24 +376,28 @@ build_minimal_image() {
 
 # The row inside the minimal image: the repository is mounted read-only at its own path (artifacts, smoke and
 # profiles keep their paths), the work root read-write, the host composer phar read-only.
+MINIMAL_CONTAINER=""
 run_in_minimal_image() {
   local row_file="$1"
   local app_dir="$2"
-  local row_copy="${WORK_ROOT}/$(basename "$row_file")"
   local composer_bin
   composer_bin="$(readlink -f "$(command -v composer)")"
-  cp "$row_file" "$row_copy"
   build_minimal_image
   local minimal_home
   minimal_home="$(mktemp -d "${WORK_ROOT}/minimal-home.XXXXXX")"
   consumer_work_track "$minimal_home"
-  docker_cmd run --rm --name "chatom-consumer-$(basename "$app_dir" | tr -c 'a-zA-Z0-9_.-' '-')" \
+  local row_copy="${minimal_home}/$(basename "$row_file")"
+  cp "$row_file" "$row_copy"
+  MINIMAL_CONTAINER="chatom-consumer-$(basename "$app_dir" | tr -c 'a-zA-Z0-9_.-' '-')"
+  docker_cmd run --rm --name "$MINIMAL_CONTAINER" \
     --user "$(id -u):$(id -g)" \
     -e HOME="$minimal_home" -e COMPOSER_HOME="$minimal_home/.composer" -e CONSUMER_WORK_ROOT="$WORK_ROOT" \
     -e CONSUMER_ARTIFACTS_ROOT="$ARTIFACTS" \
     -v "${ROOT}:${ROOT}:ro" -v "${WORK_ROOT}:${WORK_ROOT}" -v "${composer_bin}:/usr/local/bin/composer:ro" \
     -w "$WORK_ROOT" "$MINIMAL_IMAGE" \
     bash "${ROOT}/scripts/test-consumer-install.sh" --inside "$row_copy" "$app_dir"
+  MINIMAL_CONTAINER=""
+  consumer_work_cleanup "$minimal_home"
 }
 
 # A disposable PostgreSQL for a pgsql row when the caller did not provide one (CONSUMER_PGSQL_DOCKER=1).
@@ -584,11 +589,18 @@ run_row() {
 
 cleanup() {
   local status=$?
+  if [[ -n "${MINIMAL_CONTAINER:-}" ]]; then
+    docker_cmd rm -f "$MINIMAL_CONTAINER" >/dev/null 2>&1 || true
+    MINIMAL_CONTAINER=""
+  fi
   stop_postgres
   if [[ "${CONSUMER_KEEP_IMAGE:-}" != "1" && ${#IMAGES_BUILT[@]} -gt 0 ]]; then
     docker_cmd rmi -f "${IMAGES_BUILT[@]}" >/dev/null 2>&1 || true
   fi
   consumer_work_cleanup || status=1
+  if [[ "${CONSUMER_DB_WRAPPER:-}" != "1" ]]; then
+    rm -rf -- "${WORK_ROOT}/docker-config" "${TMPDIR:-/tmp}/chatom-consumer-rows" 2>/dev/null || true
+  fi
   return "$status"
 }
 
@@ -604,12 +616,17 @@ main() {
   require_cmd rsync
   require_cmd git
   guard_original_checkout
+  trap 'exit 143' INT TERM
   trap cleanup EXIT
   mkdir -p "$RECEIPTS" "$WORK_ROOT"
   WORK_ROOT="$(cd "$WORK_ROOT" && pwd -P)"
-  ARTIFACTS="$(mktemp -d "${WORK_ROOT}/php-artifacts.XXXXXX")"
-  consumer_work_track "$ARTIFACTS"
-  build_artifacts
+  if [[ -n "${CONSUMER_ARTIFACTS_ROOT:-}" && -d "${CONSUMER_ARTIFACTS_ROOT}" ]]; then
+    ARTIFACTS="$CONSUMER_ARTIFACTS_ROOT"
+  else
+    ARTIFACTS="$(mktemp -d "${WORK_ROOT}/php-artifacts.XXXXXX")"
+    consumer_work_track "$ARTIFACTS"
+    build_artifacts
+  fi
 
   mkdir -p "$WORK_ROOT"
   [[ -f "$WORK_ROOT/.consumer-sentinel" ]] || : > "$WORK_ROOT/.consumer-sentinel"
@@ -620,7 +637,7 @@ main() {
     database="$(row_field "$row_file" database)"
     row_id="$(row_field "$row_file" id)"
     if [[ "$database" != "sqlite" && "${CONSUMER_DB_WRAPPER:-}" != "1" ]]; then
-      bash "$ROOT/scripts/test-consumer-db.sh" "$database" --row "$row_id"
+      CONSUMER_ARTIFACTS_ROOT="$ARTIFACTS" bash "$ROOT/scripts/test-consumer-db.sh" "$database" --row "$row_id"
       continue
     fi
     run_row "$row_file"

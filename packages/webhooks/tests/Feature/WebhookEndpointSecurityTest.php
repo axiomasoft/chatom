@@ -147,6 +147,10 @@ it('suppresses an endpoint disabled during DNS resolution before sending its pay
     securityDns([]);
     $endpoint = securityEndpoint();
     $delivery = securityDelivery($endpoint);
+    $store = $this->mock(WebhookSecretStore::class);
+    $store->shouldNotReceive('current');
+    $store->shouldNotReceive('previous');
+    app()->instance(WebhookSecretStore::class, $store);
     app()->instance(DnsResolver::class, new class($endpoint) implements DnsResolver
     {
         public function __construct(private WebhookEndpoint $endpoint) {}
@@ -192,7 +196,7 @@ it('suppresses a revised endpoint before following a same-origin redirect', func
     ChatomConfig::set('chatom-webhooks.max_redirects', 1);
     securityDns([]);
     $endpoint = securityEndpoint();
-    $delivery = securityDelivery($endpoint);
+    $delivery = securityDelivery($endpoint, ['destination_revision' => null]);
     Http::fake([
         'https://hooks.test/receive' => static function () use ($endpoint) {
             $endpoint->forceFill(['revision' => 2])->save();
@@ -207,6 +211,27 @@ it('suppresses a revised endpoint before following a same-origin redirect', func
     expect($delivery->refresh()->status)->toBe('suppressed')
         ->and($delivery->failure_class)->toBe('destination_revised');
     Http::assertSentCount(1);
+});
+
+it('does not re-enable an endpoint that was disabled or revoked while a terminal attempt was in flight', function (): void {
+    ChatomConfig::set('chatom-webhooks.max_attempts', 1);
+    ChatomConfig::set('chatom-webhooks.disable_after_failures', 5);
+    securityDns([]);
+    $endpoint = securityEndpoint(['failure_count' => 0]);
+    $delivery = securityDelivery($endpoint);
+    Http::fake([
+        'https://hooks.test/receive' => static function () use ($endpoint) {
+            app(EndpointAudience::class)->disable($endpoint);
+
+            return Http::response('fail', 500);
+        },
+    ]);
+
+    securityDeliver($delivery);
+
+    expect($delivery->refresh()->status)->toBe('dead')
+        ->and($endpoint->refresh()->is_active)->toBeFalse()
+        ->and($endpoint->failure_count)->toBe(1);
 });
 
 it('suppresses a cross-origin redirect before any request to the new origin', function (): void {

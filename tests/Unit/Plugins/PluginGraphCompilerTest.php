@@ -34,6 +34,7 @@ use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
 use Chatom\Testkit\ContractSchema;
 use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 use Chatom\Tests\Unit\Plugins\Support\NeedsArguments;
+use Composer\InstalledVersions;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 
@@ -279,6 +280,18 @@ it('changes the graph cache key when a plugin class file changes', function (): 
 
     try {
         $before = DefinitionsCache::graphKey([$class], []);
+        $raw = InstalledVersions::getAllRawData();
+        $reloaded = $raw;
+        $reloaded[0]['root']['reference'] = 'deadbeef'.bin2hex(random_bytes(8));
+        $reloaded[0]['versions'][$reloaded[0]['root']['name']]['reference'] = $reloaded[0]['root']['reference'];
+
+        try {
+            InstalledVersions::reload($reloaded[0]);
+            expect(DefinitionsCache::graphKey([$class], []))->toBe($before);
+        } finally {
+            InstalledVersions::reload($raw[0]);
+        }
+
         file_put_contents($file, '<?php namespace Acme\\Key; final class '.substr($class, 9).' { /* edited */ }');
 
         expect(DefinitionsCache::graphKey([$class], []))->not->toBe($before)

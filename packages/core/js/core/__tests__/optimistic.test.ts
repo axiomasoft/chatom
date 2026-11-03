@@ -193,7 +193,11 @@ describe("optimistic retry and timer boundaries", () => {
     const first = sendOptimistic(client, store, "c", input, { senderId: "42", generateId: () => "rich" });
     // The caller may keep editing the draft before the first asynchronous transport starts.
     if (input.content) input.content.content.length = 0;
+    ((input.extra_data as Record<string, unknown>).nested as { value: string }).value = "mutated";
     input.extra_data = { changed: true };
+    expect(store.messages("c")[0]?.extra_data).toEqual({ nested: { value: "original" } });
+    // Retrying while still pending is a no-op.
+    expect(retryOptimistic(client, store, "c", "rich", { senderId: "42" })).toBeUndefined();
     await expect(first.result).rejects.toThrow();
     const retry = retryOptimistic(client, store, "c", "rich", { senderId: "42" });
     await expect(retry?.result).resolves.toMatchObject({ id: "committed" });
@@ -220,14 +224,16 @@ describe("optimistic retry and timer boundaries", () => {
   });
 
   it("does not move an existing client key into another query space", async () => {
-    const fake = makeFetch([{ status: 503 }]);
+    const fake = makeFetch([{ status: 503 }, { status: 503 }]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = new ChatomStore();
     await expect(sendOptimistic(client, store, "c", { body: "original" }, { senderId: "42", generateId: () => "key" }).result).rejects.toThrow();
     expect(retryOptimistic(client, store, "c", "key", { senderId: "42", space: "different" })).toBeUndefined();
     const other = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch, space: "different" });
     expect(retryOptimistic(other, store, "c", "key", { senderId: "42" })).toBeUndefined();
-    expect(fake.calls).toHaveLength(1);
+    await expect(sendOptimistic(client, store, "c", { body: "spaced" }, { senderId: "42", generateId: () => "spaced-key", space: "team" }).result).rejects.toThrow();
+    expect(retryOptimistic(other, store, "c", "spaced-key", { senderId: "42" })).toBeUndefined();
+    expect(fake.calls).toHaveLength(2);
     expect(store.messages("c")[0]?._local?.status).toBe("failed");
   });
 

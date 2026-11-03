@@ -783,6 +783,51 @@ describe("ChannelHandle actions and lifecycle", () => {
     expect(fake.last().body).toEqual({ revision: 1 });
     expect(chat.channels.signal().get()).toEqual([]);
   });
+
+  it("fences history reads across replacement recovery and ignores stale watch unsubscribes", async () => {
+    let resolveHistory: ((res: Response) => void) | undefined;
+    const transport = new FakeTransport();
+    const client = new ChatomClient({
+      baseUrl: BASE,
+      fetch: (url) => {
+        if (url.includes("/recovery")) {
+          return Promise.resolve(
+            new Response(JSON.stringify(recovery([serverMessage({ id: "recovered", position: 5 })])), {
+              status: 200,
+              headers: { "content-type": "application/json" },
+            }),
+          );
+        }
+        return new Promise<Response>((resolve) => {
+          resolveHistory = resolve;
+        });
+      },
+    });
+    const chat = createChatomChat({ client, transport });
+    const ch = chat.channel("c");
+    const firstWatch = await ch.watch();
+    firstWatch.unsubscribe();
+    expect(transport.hasSubscription(ch.presenceChannel())).toBe(false);
+
+    const secondWatch = await ch.watch();
+    // Stale unsubscribe from the first watch must not tear down the second watch.
+    firstWatch.unsubscribe();
+    expect(transport.hasSubscription(ch.presenceChannel())).toBe(true);
+
+    const pendingPage = ch.loadFirstPage();
+    await chat.recoverChannel("c");
+    resolveHistory?.(
+      new Response(JSON.stringify(page([serverMessage({ id: "stale-page", position: 1 })], "stale-cursor")), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    await pendingPage;
+
+    expect(ch.messages.get().map((m) => m.id)).toEqual(["recovered"]);
+    expect(ch.cursor.get().nextCursor).toBeNull();
+    secondWatch.unsubscribe();
+  });
 });
 
 /** Narrow an expected value and fail at the owning boundary if absent. */

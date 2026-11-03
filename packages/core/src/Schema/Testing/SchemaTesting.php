@@ -214,7 +214,7 @@ final class SchemaTesting
                 // from an explicit identity. PostgreSQL/MySQL must pass the full doctor.
                 // SQLite still checks columns, keys, indexes, foreign keys and rollback.
                 if ($runner->connection($space)->getDriverName() === 'sqlite') {
-                    $findings = array_values(array_filter($findings, static fn (SchemaFinding $finding): bool => ! in_array($finding->kind, ['column-definition-unverified', 'index-definition-unverified', 'foreign-key-definition-unverified', 'column-auto-increment'], true)));
+                    $findings = array_values(array_filter($findings, static fn (SchemaFinding $finding): bool => ! in_array($finding->kind, ['column-definition-unverified', 'index-definition-unverified', 'foreign-key-definition-unverified', 'object-definition-unverified', 'column-auto-increment'], true)));
                 }
                 $assertFindings($findings, $space);
             }

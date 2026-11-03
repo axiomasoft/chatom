@@ -92,6 +92,7 @@ it('mounts the PostgreSQL 18 and newer data parent while keeping server knobs in
     'PG18 fast defaults' => ['postgres:18', '1', null, ['--tmpfs', '/var/lib/postgresql:rw,mode=1777'], ['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']],
     'PG18 minor alpine with durability' => ['postgres:18.6-alpine', '0', '1', ['--tmpfs', '/var/lib/postgresql:rw,mode=1777'], []],
     'PG19 registry and digest' => ['registry.example:5000/library/postgres:19@sha256:0123456789abcdef', '0', '1', ['--tmpfs', '/var/lib/postgresql:rw,mode=1777'], []],
+    'untagged registry port is not mistaken for PG18+' => ['registry.example:5000/library/postgres@sha256:0123456789abcdef', '0', '1', ['--tmpfs', '/var/lib/postgresql/data:rw,mode=1777'], []],
     'PG18 disk' => ['postgres:18', '1', '0', [], ['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']],
 ]);
 

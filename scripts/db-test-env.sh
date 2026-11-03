@@ -21,11 +21,11 @@ DB_KEEP=${DB_KEEP:-0}
 
 db_cleanup() {
     local own
-    for own in "${DB_OWN_IDS[@]}"; do docker rm -fv "$own" >/dev/null || return; done
+    for own in "${DB_OWN_IDS[@]}"; do docker rm -fv "$own" >/dev/null 2>&1 || true; done
     DB_OWN_IDS=()
     DB_ENGINES_STARTED=()
     DB_ENGINE_IDS=()
-    if [[ -n "$DB_NETWORK_ID" && "$DB_KEEP" != 1 ]]; then docker network rm "$DB_NETWORK_ID" >/dev/null || return; fi
+    if [[ -n "$DB_NETWORK_ID" && "$DB_KEEP" != 1 ]]; then docker network rm "$DB_NETWORK_ID" >/dev/null 2>&1 || true; fi
     DB_NETWORK_ID=''
 }
 
@@ -85,7 +85,12 @@ _db_start() {
         pgsql)
             local pg_tmpfs=() pg_args=() pg_image_tag="${PG_IMAGE%%@*}" pg_tmpfs_path=/var/lib/postgresql/data
             if [[ "$DB_TMPFS" == 1 ]]; then
-                pg_image_tag="${pg_image_tag##*:}"
+                pg_image_tag="${pg_image_tag##*/}"
+                if [[ "$pg_image_tag" == *:* ]]; then
+                    pg_image_tag="${pg_image_tag##*:}"
+                else
+                    pg_image_tag=""
+                fi
                 # PostgreSQL 18+ uses PGDATA beneath a versioned directory in this parent mount.
                 if [[ "$pg_image_tag" =~ ^([0-9]+)([.-]|$) ]] && ((10#${BASH_REMATCH[1]} >= 18)); then
                     pg_tmpfs_path=/var/lib/postgresql
@@ -131,8 +136,8 @@ _db_wait() {
     local engine="$1" own="${DB_ENGINE_IDS[$1]:-}" state i n
     [[ -n "$own" ]] || return 1
     for ((i=0;i<120;i++)); do
-        state=$(docker inspect --format '{{.State.Health.Status}}' "$own") || { _db_startup_failure "$engine" "$own" inspect-failed; return 1; }
-        [[ "$state" != unhealthy ]] || { _db_startup_failure "$engine" "$own" "$state"; return 1; }
+        state=$(docker inspect --format '{{if or (eq .State.Status "exited") (eq .State.Status "dead")}}{{.State.Status}}{{else}}{{.State.Health.Status}}{{end}}' "$own") || { _db_startup_failure "$engine" "$own" inspect-failed; return 1; }
+        [[ "$state" != unhealthy && "$state" != exited && "$state" != dead ]] || { _db_startup_failure "$engine" "$own" "$state"; return 1; }
         [[ "$state" != healthy ]] || break
         sleep 1
     done

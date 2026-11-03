@@ -101,12 +101,24 @@ export interface ChannelsFacade {
 
 // Read tokens are private to this module so channel handles can share lifecycle fencing without new public API.
 const readVersions = new WeakMap<ChatomChat, Map<ChannelId, object>>();
+const historyVersions = new WeakMap<ChatomChat, Map<ChannelId, object>>();
 function currentRead(chat: ChatomChat, channelId: ChannelId): () => boolean {
   const channels = readVersions.get(chat) ?? new Map<ChannelId, object>();
   readVersions.set(chat, channels);
   const version = channels.get(channelId) ?? {};
   channels.set(channelId, version);
   return () => readVersions.get(chat) === channels && channels.get(channelId) === version;
+}
+function currentHistoryRead(chat: ChatomChat, channelId: ChannelId): () => boolean {
+  const isCurrentWatch = currentRead(chat, channelId);
+  const channels = historyVersions.get(chat) ?? new Map<ChannelId, object>();
+  historyVersions.set(chat, channels);
+  const version = channels.get(channelId) ?? {};
+  channels.set(channelId, version);
+  return () =>
+    isCurrentWatch() &&
+    historyVersions.get(chat) === channels &&
+    channels.get(channelId) === version;
 }
 
 /**
@@ -184,6 +196,7 @@ export class ChatomChat {
   /** Tear down all subscriptions and close the transport. */
   disconnect(): void {
     readVersions.delete(this);
+    historyVersions.delete(this);
     for (const unsub of this.channelSubs.values()) {
       unsub();
     }
@@ -272,6 +285,8 @@ export class ChatomChat {
     const unsub = this.channelSubs.get(channelId);
     if (unsub) {
       this.channelSubs.delete(channelId);
+      readVersions.get(this)?.delete(channelId);
+      historyVersions.get(this)?.delete(channelId);
       unsub();
     }
   }
@@ -320,8 +335,10 @@ export class ChatomChat {
       });
       if (!isCurrent()) return;
       this.checkpoints.set(channelId, snapshot.checkpoint);
+      historyVersions.get(this)?.delete(channelId);
       const clear = snapshot.disposition === "clear" || snapshot.channel === null;
       if (clear) {
+        this.hydrator.cancelChannel(channelId);
         readVersions.get(this)?.delete(channelId);
         this.recoveryRequests.delete(channelId);
         this.recoveryBuffers.delete(channelId);
@@ -432,7 +449,7 @@ export class ChannelHandle {
 
   /** Load the first (newest) history page and set the cursor. */
   async loadFirstPage(): Promise<void> {
-    const isCurrent = currentRead(this.chat, this.id);
+    const isCurrent = currentHistoryRead(this.chat, this.id);
     const page = await this.chat.client.messages.list(this.id, {
       limit: this.chat.effectivePageSize,
       ...(this.chat.effectiveSpace !== undefined
@@ -457,7 +474,7 @@ export class ChannelHandle {
     if (current.loaded && !current.hasMore) {
       return false;
     }
-    const isCurrent = currentRead(this.chat, this.id);
+    const isCurrent = currentHistoryRead(this.chat, this.id);
     const page = await this.chat.client.messages.list(this.id, {
       limit: this.chat.effectivePageSize,
       ...(current.nextCursor !== null ? { cursor: current.nextCursor } : {}),

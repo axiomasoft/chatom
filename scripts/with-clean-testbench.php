@@ -33,13 +33,14 @@ $prepend = $base.'/environment.php';
 file_put_contents($prepend, '<?php $_ENV["APP_BASE_PATH"] = $_ENV["TESTBENCH_APP_BASE_PATH"] = '.var_export($base, true).';');
 $process = new Process([PHP_BINARY, '-d', 'auto_prepend_file='.$prepend, ...array_slice($argv, 1)], env: ['TESTBENCH_APP_BASE_PATH' => $base]);
 $process->setTimeout(null);
-$process->run(static function (string $type, string $buffer): void {
-    fwrite($type === Process::ERR ? STDERR : STDOUT, $buffer);
-});
-$status = $process->getExitCode() ?? 2;
 
-// The successful runner owns this skeleton; raw logs and detector receipts live outside it.
-if ($status === 0) {
+try {
+    $process->run(static function (string $type, string $buffer): void {
+        fwrite($type === Process::ERR ? STDERR : STDOUT, $buffer);
+    });
+    $status = $process->getExitCode() ?? 2;
+} finally {
+    // The runner owns this disposable skeleton; raw logs and detector receipts live outside it.
     $files->deleteDirectory($base);
 }
 exit($status);

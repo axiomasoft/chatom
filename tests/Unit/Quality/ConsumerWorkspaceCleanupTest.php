@@ -87,3 +87,15 @@ consumer_work_cleanup');
         ->and(is_dir($this->workspace.'/work/other'))->toBeTrue()
         ->and(is_dir($this->workspace.'/work/moved'))->toBeTrue();
 });
+
+it('redirects observations out of tracked repository tests receipts by default', function (): void {
+    $this->files->ensureDirectoryExists($this->workspace.'/repository/tests/Consumer/receipts');
+    $process = consumerCleanupProcess($this->workspace, 'RECEIPTS="$ROOT/tests/Consumer/receipts"
+consumer_work_track "$WORK_ROOT/app"
+trap consumer_work_on_exit EXIT
+printf "{}" > "$WORK_ROOT/app/report.json"');
+
+    expect($process->getExitCode())->toBe(0)
+        ->and(is_dir($this->workspace.'/repository/tests/Consumer/receipts/work-observations'))->toBeFalse()
+        ->and(file_get_contents($this->workspace.'/repository/var/consumer-observations/app/report.json'))->toBe('{}');
+});

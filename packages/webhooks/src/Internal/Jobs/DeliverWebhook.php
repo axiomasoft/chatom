@@ -158,10 +158,10 @@ final class DeliverWebhook implements ShouldQueue
             $recorded = $attempts->ackSuccess(delivery: $delivery, token: $token);
 
             if ($recorded) {
-                $endpoint->forceFill([
+                $endpoint->newQuery()->whereKey($endpoint->getKey())->update([
                     'last_triggered_at' => now(),
                     'failure_count' => 0,
-                ])->save();
+                ]);
             }
 
             return;
@@ -240,6 +240,13 @@ final class DeliverWebhook implements ShouldQueue
         $redirects = 0;
         $limit = resolve(WebhookDeliveryPolicy::class)->maxRedirects;
         $gate = resolve(DeliveryGate::class);
+        $currentEndpoint = $endpoint->newQuery()->find($endpoint->getKey());
+        $denial = $this->currentDenial($delivery, $endpoint, $currentEndpoint, $gate);
+
+        if ($denial !== null) {
+            return EgressDecision::deny($denial);
+        }
+
         $at = now()->toDateTimeImmutable();
         $endpointId = StoredValue::string($endpoint->getKey());
         $endpointRef = WebhookEndpointId::from($endpointId);
@@ -263,9 +270,7 @@ final class DeliverWebhook implements ShouldQueue
         while (true) {
             // DNS, host secret stores and redirects may outlive the endpoint grant used to prepare this request.
             $currentEndpoint = $endpoint->newQuery()->find($endpoint->getKey());
-            $denial = $currentEndpoint instanceof WebhookEndpoint
-                ? $gate->denial(delivery: $delivery, endpoint: $currentEndpoint)
-                : 'endpoint_revoked';
+            $denial = $this->currentDenial($delivery, $endpoint, $currentEndpoint, $gate);
 
             if ($denial !== null) {
                 return EgressDecision::deny($denial);
@@ -309,7 +314,14 @@ final class DeliverWebhook implements ShouldQueue
                 return EgressDecision::deny('redirect_denied');
             }
 
-            $hop = $gate->egress(endpoint: $endpoint, url: $next);
+            $currentEndpoint = $endpoint->newQuery()->find($endpoint->getKey());
+            $denial = $this->currentDenial($delivery, $endpoint, $currentEndpoint, $gate);
+
+            if ($denial !== null || ! $currentEndpoint instanceof WebhookEndpoint) {
+                return EgressDecision::deny($denial ?? 'endpoint_revoked');
+            }
+
+            $hop = $gate->egress(endpoint: $currentEndpoint, url: $next);
 
             if (! $hop->allowed || $hop->url === null) {
                 return EgressDecision::deny($hop->reason ?? 'redirect_denied');
@@ -454,6 +466,31 @@ final class DeliverWebhook implements ShouldQueue
         return str_starts_with($path, '/') && ! str_starts_with($result, '/') ? '/'.$result : $result;
     }
 
+    private function currentDenial(
+        WebhookDelivery $delivery,
+        WebhookEndpoint $snapshotEndpoint,
+        mixed $currentEndpoint,
+        DeliveryGate $gate,
+    ): ?string {
+        if (! $currentEndpoint instanceof WebhookEndpoint) {
+            return 'endpoint_revoked';
+        }
+
+        $denial = $gate->denial(delivery: $delivery, endpoint: $currentEndpoint);
+
+        if ($denial !== null) {
+            return $denial;
+        }
+
+        if (($currentEndpoint->revision ?? 1) !== ($snapshotEndpoint->revision ?? 1)
+            || $currentEndpoint->url !== $snapshotEndpoint->url
+            || $currentEndpoint->egress_profile !== $snapshotEndpoint->egress_profile) {
+            return 'destination_revised';
+        }
+
+        return null;
+    }
+
     private function penalizeIfDead(WebhookDelivery $delivery, WebhookEndpoint $endpoint): void
     {
         $delivery->refresh();
@@ -465,11 +502,19 @@ final class DeliverWebhook implements ShouldQueue
 
     private function penalizeEndpoint(WebhookEndpoint $endpoint): void
     {
-        $failures = $endpoint->failure_count + 1;
+        $current = $endpoint->newQuery()->find($endpoint->getKey());
 
-        $endpoint->forceFill([
+        if (! $current instanceof WebhookEndpoint) {
+            return;
+        }
+
+        $failures = $current->failure_count + 1;
+
+        $current->forceFill([
             'failure_count' => $failures,
-            'is_active' => $failures < resolve(WebhookDeliveryPolicy::class)->disableAfterFailures,
+            'is_active' => $current->is_active
+                && $current->revoked_at === null
+                && $failures < resolve(WebhookDeliveryPolicy::class)->disableAfterFailures,
         ])->save();
     }
 

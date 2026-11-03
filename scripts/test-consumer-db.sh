@@ -198,6 +198,9 @@ consumer_db_cleanup() {
   if [[ -n "$sentinel" && -e "$sentinel" ]]; then
     rm -f "$sentinel"
   fi
+  if [[ -z "${CONSUMER_DB_DOCKER_CONFIG:-}" ]]; then
+    rm -rf -- "${TMPDIR:-/tmp}/chatom-consumer-docker-config" 2>/dev/null || true
+  fi
 }
 
 consumer_db_arm_trap() {

@@ -103,7 +103,7 @@ final class SchemaDump
         $rows = match ($connection->getDriverName()) {
             'pgsql' => [
                 ...$connection->select('select i.relname as name, pg_get_indexdef(i.oid) as definition from pg_index x join pg_class i on i.oid = x.indexrelid join pg_class t on t.oid = x.indrelid join pg_namespace n on n.oid = t.relnamespace where t.relname = ? and n.nspname = current_schema() order by i.relname', [$table]),
-                ...$connection->select('select c.conname as name, pg_get_constraintdef(c.oid) as definition, c.convalidated as validated, c.conislocal as is_local, c.coninhcount as inherited from pg_constraint c join pg_class t on t.oid = c.conrelid join pg_namespace n on n.oid = t.relnamespace where t.relname = ? and n.nspname = current_schema() order by c.conname', [$table]),
+                ...$connection->select("select c.conname as name, pg_get_constraintdef(c.oid) as definition, c.convalidated as validated, c.conislocal as is_local, c.coninhcount as inherited from pg_constraint c join pg_class t on t.oid = c.conrelid join pg_namespace n on n.oid = t.relnamespace where t.relname = ? and n.nspname = current_schema() and c.contype <> 'n' order by c.conname", [$table]),
                 ...$connection->select('select g.tgname as name, pg_get_triggerdef(g.oid) as definition, g.tgenabled as enabled from pg_trigger g join pg_class t on t.oid = g.tgrelid join pg_namespace n on n.oid = t.relnamespace where not g.tgisinternal and t.relname = ? and n.nspname = current_schema() order by g.tgname', [$table]),
             ],
             'mysql' => [

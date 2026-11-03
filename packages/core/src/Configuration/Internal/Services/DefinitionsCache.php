@@ -168,14 +168,18 @@ final readonly class DefinitionsCache
         ]));
     }
 
-    /** @return array<string, string> every installed Composer package => version@reference */
+    /** @return array<string, string> every installed non-root Composer package => version@reference */
     private static function installedPackages(): array
     {
         if (! class_exists(InstalledVersions::class)) {
             return [];
         }
+        $root = InstalledVersions::getRootPackage()['name'];
         $versions = [];
         foreach (InstalledVersions::getInstalledPackages() as $package) {
+            if ($package === $root) {
+                continue;
+            }
             $versions[$package] = (InstalledVersions::getVersion($package) ?? '').'@'.(InstalledVersions::getReference($package) ?? '');
         }
         ksort($versions);

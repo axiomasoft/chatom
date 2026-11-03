@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 /** Paired PR (0/1/78), same-host nightly (+25%), and repro (±15%); malformed evidence exits 2. */
+ini_set('display_errors', 'stderr');
+
 require __DIR__.'/../../vendor/autoload.php';
 
 use Chatom\Bench\Direct\ProfileCatalog;

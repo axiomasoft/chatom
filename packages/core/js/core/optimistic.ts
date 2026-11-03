@@ -70,13 +70,6 @@ export function sendOptimistic(
   const clientMessageId = input.client_message_id ?? generate();
   const localId = clientMessageId;
 
-  const placeholder = buildPlaceholder({
-    localId,
-    clientMessageId,
-    channelId,
-    senderId: options.senderId,
-    input,
-  });
   const body: SendMessageInput = {
     ...input,
     client_message_id: clientMessageId,
@@ -86,10 +79,26 @@ export function sendOptimistic(
     // Keep the same JSON values even if the caller edits its draft during auth/transport IO.
     json = JSON.stringify(body);
   } catch (error) {
-    store.insertOptimistic(placeholder);
+    const { extra_data: _ignored, ...safeInput } = input;
+    const failedPlaceholder = buildPlaceholder({
+      localId,
+      clientMessageId,
+      channelId,
+      senderId: options.senderId,
+      input: safeInput,
+    });
+    store.insertOptimistic(failedPlaceholder);
     store.markMessageFailed(channelId, localId);
     return { clientMessageId, localId, result: Promise.reject(error instanceof Error ? error : new Error("Unable to serialize outgoing message.", { cause: error })) };
   }
+  const detached = JSON.parse(json) as SendMessageInput;
+  const placeholder = buildPlaceholder({
+    localId,
+    clientMessageId,
+    channelId,
+    senderId: options.senderId,
+    input: detached,
+  });
   const space = client.context.space(options.space);
   placeholder._local = {
     status: "pending", clientMessageId,
@@ -100,7 +109,7 @@ export function sendOptimistic(
     space !== undefined ? { space } : {};
 
   const result = client.messages
-    .send(channelId, JSON.parse(json) as SendMessageInput, sendOptions)
+    .send(channelId, detached, sendOptions)
     .then((server) => {
       // 201 → settle. reconcileMessage drops the placeholder (its id == localId,
       // server.id differs) and inserts the server row; if the broadcast already
@@ -138,16 +147,20 @@ export function retryOptimistic(
 ): OptimisticSend | undefined {
   const existing = store
     .messages(channelId)
-    .find((m) => m.id === localId && m._local !== undefined);
+    .find((m) => m.id === localId && m._local?.status === "failed");
   if (!existing) {
     return undefined;
   }
 
   const clientMessageId = existing._local?.clientMessageId ?? localId;
   const request = existing._local?.request;
+  const clientSpace = client.context.space(undefined);
   // Older placeholders do not record omitted fields. Guessing from the display row changes the key's payload.
-  if (request === undefined || (options.space !== undefined && options.space !== request.space)
-    || (request.space === undefined && client.context.space(undefined) !== undefined)) {
+  if (
+    request === undefined ||
+    (options.space !== undefined && options.space !== request.space) ||
+    (clientSpace !== undefined && clientSpace !== request.space)
+  ) {
     return undefined;
   }
   let parsed: unknown;

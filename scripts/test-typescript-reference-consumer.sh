@@ -74,6 +74,7 @@ run_subpath_consumers() {
 }
 
 main() {
+  trap 'exit 143' INT TERM
   trap consumer_work_on_exit EXIT
   require_cmd npm
   require_cmd pnpm

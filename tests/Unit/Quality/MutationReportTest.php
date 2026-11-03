@@ -4,10 +4,22 @@ declare(strict_types=1);
 
 use ChatomTooling\Quality\MutationCoverage;
 use ChatomTooling\Quality\MutationReport;
+use Illuminate\Filesystem\Filesystem;
 
 require_once dirname(__DIR__, 3).'/scripts/quality/MutationPlan.php';
 require_once dirname(__DIR__, 3).'/scripts/quality/MutationReport.php';
 require_once dirname(__DIR__, 3).'/scripts/quality/MutationCoverage.php';
+
+/** @var list<string> */
+$mutationReportDirs = [];
+
+afterEach(function () use (&$mutationReportDirs): void {
+    $files = new Filesystem;
+    foreach ($mutationReportDirs as $directory) {
+        $files->deleteDirectory($directory);
+    }
+    $mutationReportDirs = [];
+});
 
 function mutationReportFixture(int $total = 100, int $killed = 74, int $uncovered = 20): array
 {
@@ -16,7 +28,9 @@ function mutationReportFixture(int $total = 100, int $killed = 74, int $uncovere
 
 function mutationStoredReport(array $report, string $fingerprint = 'current', int $exit = 0): string
 {
+    global $mutationReportDirs;
     $directory = dirname(__DIR__, 3).'/var/mutation-report-test-'.bin2hex(random_bytes(5));
+    $mutationReportDirs[] = $directory;
     mkdir($directory, 0777, true);
     $file = $directory.'/infection.json';
     file_put_contents($file, json_encode($report, JSON_THROW_ON_ERROR));
@@ -77,23 +91,26 @@ it('refuses zero mutants malformed totals score drift and denominator exclusions
     expect(fn () => MutationReport::scores(['stats' => []]))->toThrow(RuntimeException::class, 'Malformed');
 });
 
-it('refuses wildcard and stale equivalent ledger entries', function (): void {
+it('refuses wildcard and stale equivalent ledger entries', function () use (&$mutationReportDirs): void {
     $directory = dirname(__DIR__, 3).'/var/mutation-ledger-test-'.bin2hex(random_bytes(5));
+    $mutationReportDirs[] = $directory;
     mkdir($directory.'/tests/Arch', 0777, true);
     $entry = ['path' => '*', 'line' => 1, 'mutator' => 'ignore-all', 'reason' => 'equivalent', 'test' => 'a.php', 'sha256' => 'old'];
     file_put_contents($directory.'/tests/Arch/mutation-equivalents.json', json_encode(['entries' => [$entry]]));
     expect(fn () => MutationReport::ledger($directory))->toThrow(RuntimeException::class, 'Wildcard');
 });
 
-it('refuses missing coverage reports even with an otherwise current identity', function (): void {
+it('refuses missing coverage reports even with an otherwise current identity', function () use (&$mutationReportDirs): void {
     $directory = dirname(__DIR__, 3).'/var/mutation-coverage-test-'.bin2hex(random_bytes(5));
+    $mutationReportDirs[] = $directory;
     mkdir($directory, 0777, true);
     file_put_contents($directory.'/identity.json', '{"fingerprint":"current","initialSuiteExit":0}');
     expect(fn () => (new MutationCoverage(dirname(__DIR__, 3)))->verify($directory, 'current'))->toThrow(RuntimeException::class, 'coverage');
 });
 
-it('binds nested coverage XML as well as the index and JUnit', function (): void {
+it('binds nested coverage XML as well as the index and JUnit', function () use (&$mutationReportDirs): void {
     $directory = dirname(__DIR__, 3).'/var/mutation-nested-test-'.bin2hex(random_bytes(5));
+    $mutationReportDirs[] = $directory;
     mkdir($directory.'/coverage-xml/Internal', 0777, true);
     $files = ['coverage-xml/Internal/Guard.php.xml', 'coverage-xml/index.xml', 'junit.xml'];
     $hashes = [];

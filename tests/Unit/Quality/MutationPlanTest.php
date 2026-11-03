@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChatomTooling\Quality\MutationCoverage;
 use ChatomTooling\Quality\MutationPlan;
 use ChatomTooling\Quality\MutationRunner;
+use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 
@@ -74,51 +75,66 @@ it('allows declarations only when they have no callable bodies', function (): vo
 
 it('binds fingerprints to test source framework config and selected files', function (): void {
     $root = dirname(__DIR__, 3).'/var/mutation-plan-test-'.bin2hex(random_bytes(5));
-    mkdir($root.'/packages/sample/src', 0777, true);
-    mkdir($root.'/tests', 0777, true);
-    file_put_contents($root.'/packages/sample/composer.json', json_encode(['name' => 'sample/pkg', 'extra' => ['chatom' => ['owns' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]], JSON_THROW_ON_ERROR));
-    file_put_contents($root.'/packages/sample/src/Foo.php', '<?php class Foo {}');
-    file_put_contents($root.'/tests/A.php', '<?php // one');
-    $plan = new MutationPlan($root);
-    $first = $plan->fingerprint('sample', ['a']);
-    file_put_contents($root.'/tests/A.php', '<?php // two');
-    $second = $plan->fingerprint('sample', ['a']);
-    file_put_contents($root.'/phpunit.xml', '<phpunit/>');
-    expect($second)->not->toBe($first)
-        ->and($plan->fingerprint('sample', ['a']))->not->toBe($second)
-        ->and($plan->fingerprint('sample', ['b']))->not->toBe($plan->fingerprint('sample', ['a']));
-    $before = $plan->fingerprint('sample');
-    file_put_contents($root.'/tests/input.json', '{"case":1}');
-    expect($plan->fingerprint('sample'))->not->toBe($before);
+
+    try {
+        mkdir($root.'/packages/sample/src', 0777, true);
+        mkdir($root.'/tests', 0777, true);
+        file_put_contents($root.'/packages/sample/composer.json', json_encode(['name' => 'sample/pkg', 'extra' => ['chatom' => ['owns' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]], JSON_THROW_ON_ERROR));
+        file_put_contents($root.'/packages/sample/src/Foo.php', '<?php class Foo {}');
+        file_put_contents($root.'/tests/A.php', '<?php // one');
+        $plan = new MutationPlan($root);
+        $first = $plan->fingerprint('sample', ['a']);
+        file_put_contents($root.'/tests/A.php', '<?php // two');
+        $second = $plan->fingerprint('sample', ['a']);
+        file_put_contents($root.'/phpunit.xml', '<phpunit/>');
+        expect($second)->not->toBe($first)
+            ->and($plan->fingerprint('sample', ['a']))->not->toBe($second)
+            ->and($plan->fingerprint('sample', ['b']))->not->toBe($plan->fingerprint('sample', ['a']));
+        $before = $plan->fingerprint('sample');
+        file_put_contents($root.'/tests/input.json', '{"case":1}');
+        expect($plan->fingerprint('sample'))->not->toBe($before);
+    } finally {
+        (new Filesystem)->deleteDirectory($root);
+    }
 });
 
 it('includes root integration tests reached through dynamic helpers', function (): void {
     $root = dirname(__DIR__, 3).'/var/mutation-suite-test-'.bin2hex(random_bytes(5));
-    mkdir($root.'/packages/sample/src', 0777, true);
-    mkdir($root.'/tests/Integration', 0777, true);
-    file_put_contents($root.'/packages/sample/composer.json', json_encode(['name' => 'sample/pkg', 'autoload' => ['psr-4' => ['Sample\\' => 'src/']], 'extra' => ['chatom' => ['owns' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]], JSON_THROW_ON_ERROR));
-    $test = $root.'/tests/Integration/IndirectTest.php';
-    file_put_contents($test, '<?php it("checks a container-resolved driver", function (): void { expect(true)->toBeTrue(); });');
-    $suites = (new MutationCoverage($root))->suites('sample');
-    expect($suites[0]['tests'])->toContain($test);
+
+    try {
+        mkdir($root.'/packages/sample/src', 0777, true);
+        mkdir($root.'/tests/Integration', 0777, true);
+        file_put_contents($root.'/packages/sample/composer.json', json_encode(['name' => 'sample/pkg', 'autoload' => ['psr-4' => ['Sample\\' => 'src/']], 'extra' => ['chatom' => ['owns' => ['namespaces' => ['Sample\\'], 'paths' => ['packages/sample/src']]]]], JSON_THROW_ON_ERROR));
+        $test = $root.'/tests/Integration/IndirectTest.php';
+        file_put_contents($test, '<?php it("checks a container-resolved driver", function (): void { expect(true)->toBeTrue(); });');
+        $suites = (new MutationCoverage($root))->suites('sample');
+        expect($suites[0]['tests'])->toContain($test);
+    } finally {
+        (new Filesystem)->deleteDirectory($root);
+    }
 });
 
 it('uses the merge base and produces an explicit empty docs-only PR plan', function (): void {
     $directory = dirname(__DIR__, 3).'/var/mutation-git-test-'.bin2hex(random_bytes(5));
-    mkdir($directory, 0777, true);
-    $git = static function (array $args) use ($directory): string {
-        $process = new Process(['git', ...$args], $directory);
-        $process->mustRun();
 
-        return trim($process->getOutput());
-    };
-    $git(['init', '-q']);
-    file_put_contents($directory.'/readme.md', 'first');
-    $git(['add', 'readme.md']);
-    $git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'base']);
-    $base = $git(['rev-parse', 'HEAD']);
-    file_put_contents($directory.'/readme.md', 'second');
-    $git(['add', 'readme.md']);
-    $git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'docs']);
-    expect((new MutationPlan($directory))->changedPaths($base))->toBe(['readme.md']);
+    try {
+        mkdir($directory, 0777, true);
+        $git = static function (array $args) use ($directory): string {
+            $process = new Process(['git', ...$args], $directory);
+            $process->mustRun();
+
+            return trim($process->getOutput());
+        };
+        $git(['init', '-q']);
+        file_put_contents($directory.'/readme.md', 'first');
+        $git(['add', 'readme.md']);
+        $git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'base']);
+        $base = $git(['rev-parse', 'HEAD']);
+        file_put_contents($directory.'/readme.md', 'second');
+        $git(['add', 'readme.md']);
+        $git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'docs']);
+        expect((new MutationPlan($directory))->changedPaths($base))->toBe(['readme.md']);
+    } finally {
+        (new Filesystem)->deleteDirectory($directory);
+    }
 });

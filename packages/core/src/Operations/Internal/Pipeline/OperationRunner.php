@@ -57,7 +57,7 @@ final readonly class OperationRunner
 
         $work = fn (): RunningOperation => $this->runOperation($pipeline, $operation);
 
-        return $this->handles?->dispatch($work) ?? $work();
+        return $this->handles instanceof OperationHandles ? $this->handles->dispatch($work) : $work();
     }
 
     private function runOperation(CompiledPipeline $pipeline, RunningOperation $operation): RunningOperation
@@ -107,7 +107,7 @@ final readonly class OperationRunner
                     return ($this->receipts ?? throw new LogicException('No receipt gate is installed.'))->execute($policy, $operation, $work);
                 };
 
-                return $this->handles?->run($operation, $execute) ?? $execute();
+                return $this->handles instanceof OperationHandles ? $this->handles->run($operation, $execute) : $execute();
             },
         );
 

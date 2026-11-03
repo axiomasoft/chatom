@@ -307,7 +307,8 @@ it('rejects substituted npm identities incomplete exports and changed build byte
     } elseif ($mutation === 'extra file') {
         $archive['package/unrelated.js'] = 'extra';
     }
-    $archive->compress(Phar::GZ);
+    unset($archive);
+    file_put_contents($directory.'/candidate.tar.gz', gzencode((string) file_get_contents($directory.'/candidate.tar')));
 
     try {
         if ($mutation === 'valid') {

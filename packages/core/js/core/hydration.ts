@@ -42,6 +42,17 @@ export class MessageHydrator {
     };
   }
 
+  /** Cancel any in-flight message hydrations for a cleared channel. */
+  cancelChannel(channelId: ChannelId): void {
+    const prefix = `${channelId}\0`;
+    for (const [key, entry] of this.pending.entries()) {
+      if (key.startsWith(prefix)) {
+        entry.cancelled = true;
+        this.pending.delete(key);
+      }
+    }
+  }
+
   /** Resolves once the message reached at least `revision` (or the attempt was abandoned). */
   hydrate(channelId: ChannelId, messageId: MessageId, revision?: number): Promise<void> {
     const key = `${channelId}\0${messageId}`;
@@ -73,6 +84,8 @@ export class MessageHydrator {
           this.store.removeMessage(channelId, messageId);
           return;
         }
+        const current = this.store.snapshot().messages[channelId]?.[messageId];
+        if (before !== undefined && current === undefined) return;
         this.store.requireRecovery(channelId);
         return;
       }

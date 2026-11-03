@@ -101,16 +101,16 @@ final readonly class PushDelivery implements DeliveryHandler
             return DeliveryResult::cancelled('PUSH_MESSAGE_NOT_VISIBLE');
         }
 
+        // Channel policy and projection readers can perform host IO after the initial seat check.
+        if (! $this->currentSeat($delivery, $actor, $position)) {
+            return DeliveryResult::cancelled('PUSH_MEMBERSHIP_OR_PREFERENCE_CHANGED');
+        }
+
         $content = $this->publicDocuments->document($message->content);
         $body = $content === $message->content ? $message->body : (new PlainTextRenderer)->render($content);
         $notification = new PushNotificationData($title, $body, [
             'channel_id' => $channel->value, 'message_id' => $id->value, 'event_id' => $delivery->sourceEventId, 'delivery_id' => $delivery->deliveryId->value,
         ]);
-
-        // Channel policy and projection readers can perform host IO after the initial seat check.
-        if (! $this->currentSeat($delivery, $actor, $position)) {
-            return DeliveryResult::cancelled('PUSH_MEMBERSHIP_OR_PREFERENCE_CHANGED');
-        }
 
         if (! $this->leases->beforeSend($this->claim)) {
             return DeliveryResult::cancelled('PUSH_LEASE_OR_CANCELLATION_CHANGED');
