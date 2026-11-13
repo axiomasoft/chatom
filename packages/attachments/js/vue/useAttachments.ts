@@ -19,6 +19,7 @@ import {
   readonly,
   ref,
   toValue,
+  watch,
   type MaybeRefOrGetter,
   type Ref,
 } from "vue";
@@ -72,13 +73,18 @@ export function useAttachments(
   async function upload(file: File): Promise<void> {
     uploading.value = true;
     error.value = null;
+    const channel = toValue(channelId);
     const previewUrl = URL.createObjectURL(file);
     try {
       const attachment = await files.upload(
-        toValue(channelId),
+        channel,
         file,
         { filename: file.name },
       );
+      if (toValue(channelId) !== channel) {
+        URL.revokeObjectURL(previewUrl);
+        return;
+      }
       const input: MessageAttachmentInput = {
         type: attachment.type,
         url: attachment.url,
@@ -116,6 +122,12 @@ export function useAttachments(
     }
     staged.value = [];
   }
+
+  watch(() => toValue(channelId), (next, previous) => {
+    if (previous !== undefined && next !== previous) {
+      clear();
+    }
+  });
 
   return {
     staged: readonly(staged) as Readonly<Ref<readonly StagedAttachment[]>>,
