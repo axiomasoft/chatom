@@ -52,6 +52,6 @@ final readonly class LaravelEchoBroadcastDriver implements BroadcastDriver
         Broadcast::presence(channel: $this->names->presence($space, $channelId))
             ->as($event)
             ->with($payload)
-            ->send();
+            ->sendNow();
     }
 }
