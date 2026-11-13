@@ -32,6 +32,7 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\MetricOperation;
 use Chatom\Telemetry\Enums\MetricOutcome;
@@ -157,7 +158,10 @@ final readonly class MessageService
         $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
             // A concurrent edit must finish before captured payloads are enumerated. Otherwise its new outbox
             // snapshot can commit between cleanup and forceDelete and retain content after a successful purge.
-            $current = $message->newQuery()->withTrashed()->whereKey($messageId)->lockForUpdate()->first();
+            $current = $message->newQuery()->withTrashed()
+                ->where($message->getKeyName(), KeyShape::bind($space->idStrategyKey(), $messageId))
+                ->lockForUpdate()
+                ->first();
 
             if (! $current instanceof Message) {
                 return;
