@@ -134,6 +134,12 @@ These came out of the next read of areas the first pass did not edit. Each one c
 
 `DeleteScope` says `self` hides the message only for the actor and `everyone` removes it for the channel. `EloquentMessageRepository::transitionMessageDelete` ignores the scope. It always nulls `body` and `content`, sets `deleted_at`, and bumps `revision`. The scope is only copied onto the outbox payload and `MessageDeleted`. A member who holds `DeleteOwnMessage` can pass `scope=everyone` and the row is removed for every member either way, because both scopes take the same write. A per-actor hide would be a new stored row and would change what other members see. Not done.
 
+## Presence seed and Redis publish prefix
+
+Opening a channel does not read who is already online. The client mirrors `presence.changed`, and the server emits that only on a transition, so a room that is already online stays empty until the next heartbeat. Seeding from `GET /channels/{id}/online` adds a request to the open path. Not done.
+
+`RedisBroadcastDriver` publishes through phpredis, which applies `OPT_PREFIX`. Laravel's broadcaster publishes with Lua so the prefix is not applied. A gateway subscribed to the unprefixed Echo name misses the frame; a gateway whose prefix matches `REDIS_PREFIX` receives it. Dropping the prefix moves the channel. Not done.
+
 ## Forum search page and taxonomy cycles
 
 `ForumSearchReadRepository::projectCurrent` blanks a hit that fails the second visibility check and leaves the row on the page. `cursorPaginate` and the relevance cap have already taken their limit, so dropping those rows does not pull the next match forward. A visible hit just outside a cap filled by blanked rows never appears. Removing the rows changes the page. Not done.
