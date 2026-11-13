@@ -126,9 +126,12 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             /** @var array<string, array<string, array<string, mixed>>> $result */
             $result = [];
             foreach ($groups as $pairs) {
-                $merged = array_replace_recursive($result, $this->projectForViewer($viewerId, $pairs));
-                /** @var array<string, array<string, array<string, mixed>>> $merged */
-                $result = $merged;
+                foreach ($this->projectForViewer($viewerId, $pairs) as $messageId => $instances) {
+                    // Same message id in two spaces must stay two ballots. The flat key keeps the first space intact.
+                    if (! array_key_exists($messageId, $result)) {
+                        $result[$messageId] = $instances;
+                    }
+                }
             }
 
             return $result;
