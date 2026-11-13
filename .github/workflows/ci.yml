@@ -202,8 +202,11 @@ jobs:
       - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
         run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
 
-      - name: Run tests (Pest, SQLite in-memory)
-        run: php -d memory_limit=1G vendor/bin/pest --colors=always
+      # Four workers match the 4 vCPUs of the hosted runner. Local `composer test` uses 8, which
+      # oversubscribes this runner. Each worker has its own in-memory database, and the suite already
+      # copies the Testbench skeleton per process so the workers do not share vendor/.
+      - name: Run tests (Pest, SQLite in-memory, 4 workers)
+        run: php -d memory_limit=1G vendor/bin/pest --colors=always --parallel --processes=4 --passthru-php="'-d' 'memory_limit=1G'"
 
   coverage:
     if: ${{ !inputs.quality_only }}
