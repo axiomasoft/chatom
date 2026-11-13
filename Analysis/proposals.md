@@ -134,6 +134,19 @@ These came out of the next read of areas the first pass did not edit. Each one c
 
 `DeleteScope` says `self` hides the message only for the actor and `everyone` removes it for the channel. `EloquentMessageRepository::transitionMessageDelete` ignores the scope. It always nulls `body` and `content`, sets `deleted_at`, and bumps `revision`. The scope is only copied onto the outbox payload and `MessageDeleted`. A member who holds `DeleteOwnMessage` can pass `scope=everyone` and the row is removed for every member either way, because both scopes take the same write. A per-actor hide would be a new stored row and would change what other members see. Not done.
 
+## Third pass, left unchanged
+
+These were confirmed in the latest read. Each one changes a stored locator, a doctor result, a successful edit, or a page that already returns 200.
+
+- A bigint attachment object key ends in the row id (`AttachmentService` builds `$prefix.'/'.$token` from `getKey()`). On a public disk that name is enumerable. A random segment would change the stored URL of a new upload. Uuid and ulid keys stay unguessable. Not done.
+- `displayName()` stores the client filename with no cap. The column is `VARCHAR(255)`. MySQL and PostgreSQL abort a longer name. SQLite stores it and returns 201. Rejecting it changes that SQLite upload.
+- `attachments` on send has no `max`. A cap turns a large send that succeeds today into 422.
+- A body-only message edit still replaces a document that has a mention, link, or extension. Sending the edited `content` would change what a successful edit stores.
+- Recovery still writes `nodes: []` and `viewer_state: null`. Restoring extension state on that path adds work to a successful snapshot and changes what the row renders.
+- `useReactions` still starts from an empty local set. Seeding it from the snapshot changes the first click on an emoji the server already stored.
+- PostgreSQL booleans read as `"f"` under emulated prepares are `(bool) "f"`, which is true. Accepting only `t` and `1` changes a pooled doctor's clean result. Not done.
+- Forum unread still subtracts a frozen visible ordinal from the live visible count. Hiding a post at or before the watermark drops later posts out of the unread number. Counting after a stored message id changes that number.
+
 ## Unread total includes a deleted channel
 
 `EloquentChannelRepository::totalUnreadForUser` sums every membership with `left_at` null. It does not join `channels` and does not skip `deleted_at`. Messages in a soft-deleted channel still add to the badge. The per-channel `unreadCount` is only called with a channel `find()` already returned, so that path does not see the tombstone. Excluding deleted channels from the total changes a number the client already displays. Not done.
