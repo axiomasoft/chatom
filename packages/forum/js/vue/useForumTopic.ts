@@ -152,19 +152,27 @@ export function createForumTopic(
         "[@axiomasoft/chatom-forum/vue] Cannot reply before the topic has loaded.",
       );
     }
+    const generation = epoch;
+    const slug = currentSlug.value;
     const payload: ForumReplyInput =
       typeof input === "string" ? { body: input } : input;
     loading.value = true;
     error.value = null;
     try {
       const post = await client.reply(channelId, payload);
-      posts.value = [...posts.value, post];
+      if (generation === epoch && currentSlug.value === slug) {
+        posts.value = [...posts.value, post];
+      }
       return post;
     } catch (err: unknown) {
-      error.value = err;
+      if (generation === epoch) {
+        error.value = err;
+      }
       throw err;
     } finally {
-      loading.value = false;
+      if (generation === epoch) {
+        loading.value = false;
+      }
     }
   }
 
