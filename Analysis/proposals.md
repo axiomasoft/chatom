@@ -33,6 +33,14 @@ The SQLite matrix is still PHP 8.4 and 8.5. Dropping 8.4 would remove one full S
 - The PostgreSQL job runs `ConcurrencyHarnessTest` again after the root suite. The step is marked repeatability. Removing it weakens that check.
 - `docs.yml` runs the language and PHP gates that `composer docs:check` also runs. A docs-only dispatch does not run the CI lint job, so those steps are the gate for that workflow.
 
+## Copied storage coercions
+
+Five packages each have `Internal\Support\StoredValue` (`attachments`, `forum`, `poll`, `testkit`, `webhooks`). `string()`, and where present `integer()` and `map()`, are the same logic and the same exception text. They are not aliases of `Chatom\Support\Internal\Values`: that class adds the PHP type to the message, and `record()` casts keys to strings while `map()` rejects a non-string key. Features cannot import core `\Internal\`.
+
+Collapsing them means a new public core type, an `#[Api]` entry, and a manifest update. That widens the supported surface. It was not done in this branch. A later change can add the type, switch the five classes to delegate without changing exception text, and leave `forum`'s `key()` where it is (`TypeError`, not `UnexpectedValueException`).
+
+`ImmutableJson` in core documents and in attachments is a different shape: attachments validates object keys and rejects a list, core copies a JSON value. Same filename, not the same function. The two `RedisDriverFactory` classes and the two `WebhookStorage` classes are also different types that share a name.
+
 ## Hot paths
 
 A read-only pass did not find a production N+1 where the neighboring code already batches the same read. History, search, pins, mentions, and viewer state already batch. Per-row reads that remain are lock order or repair. No production PHP was changed.
