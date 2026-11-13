@@ -15,7 +15,7 @@ use Illuminate\Redis\Connections\Connection;
  * the in-memory ArrayPresenceStore (single process) and the index-juggling
  * CachePresenceStore cannot share state. Each presence key is a Redis string
  * holding its touched-at unix timestamp, with the TTL delegated to Redis via
- * `SET ... EX`, so an entry self-expires without explicit cleanup — exactly the
+ * `SETEX`, so an entry self-expires without explicit cleanup — exactly the
  * ephemeral semantics presence/typing need.
  *
  * The connection is resolved lazily, per command, through the injected Redis
@@ -45,11 +45,13 @@ final readonly class RedisPresenceStore implements PresenceStore
 
     public function touch(string $key, int $ttlSeconds): void
     {
-        $this->connection()->command('set', [
+        // SETEX, not SET key value EX ttl. phpredis 6 exposes Redis::set() with
+        // three parameters, so the four-argument form throws ArgumentCountError
+        // before the key is written. Predis accepts both; SETEX is the same call.
+        $this->connection()->command('setex', [
             $this->namespaced(key: $key),
-            (string) CarbonImmutable::now()->getTimestamp(),
-            'EX',
             $ttlSeconds,
+            (string) CarbonImmutable::now()->getTimestamp(),
         ]);
     }
 
@@ -79,10 +81,11 @@ final readonly class RedisPresenceStore implements PresenceStore
 
     public function lastTouchedAt(string $key): ?CarbonInterface
     {
-        /** @var string|null $value */
+        // phpredis returns false for a missing key. Predis returns null. A non-string
+        // is absent: (int) false is 0 and would otherwise surface as 1970-01-01.
         $value = $this->connection()->command('get', [$this->namespaced(key: $key)]);
 
-        if ($value === null || $value === '') {
+        if (! is_string($value) || $value === '') {
             return null;
         }
 
