@@ -73,6 +73,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $message = $this->query(space: $space);
         $message->fill([
             ...$attributes,
+            'channel_id' => $this->bindKey($space, $channelId),
             'position' => $next,
             'position_source' => PositionSource::Commit,
             'revision' => 1,
@@ -85,7 +86,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $channel->forceFill([
             'next_message_position' => $next,
             ...(MessageVisibility::stream()->shows($message) ? [
-                'last_message_id' => Values::string($message->getKey()),
+                'last_message_id' => $this->bindKey($space, Values::string($message->getKey())),
                 'last_message_at' => $message->getAttribute('created_at') ?? now(),
             ] : []),
         ])->save();

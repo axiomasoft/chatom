@@ -92,8 +92,8 @@ final readonly class EloquentPinRepository implements PinRepository
 
         $pin = $this->query(space: $context->space);
         $pin->fill([
-            'channel_id' => Values::string($context->channel->getKey()),
-            'message_id' => Values::string($context->message->getKey()),
+            'channel_id' => $this->bindKey($context->space, Values::string($context->channel->getKey())),
+            'message_id' => $this->bindKey($context->space, Values::string($context->message->getKey())),
             'pinned_by_type' => $context->pinnedBy->type, 'pinned_by_id' => $context->pinnedBy->id,
             'pinned_at' => now(),
         ]);
@@ -106,8 +106,8 @@ final readonly class EloquentPinRepository implements PinRepository
             }
 
             $existing = $this->query(space: $context->space)->newQuery()
-                ->where('channel_id', Values::string($context->channel->getKey()))
-                ->where('message_id', Values::string($context->message->getKey()))
+                ->where('channel_id', $this->bindKey($context->space, Values::string($context->channel->getKey())))
+                ->where('message_id', $this->bindKey($context->space, Values::string($context->message->getKey())))
                 ->first();
 
             return PinTransitionResult::unchanged($existing);
