@@ -28,11 +28,17 @@ final class SchemaSpaces
         $problems = [];
 
         foreach ($spaces as $space) {
-            if ($space->aliasOfId() !== null) {
+            $id = $space->getId();
+
+            if (IdStrategy::tryFrom($space->idStrategyKey()) === null) {
+                $problems[] = "space [{$id}]: id strategy [{$space->idStrategyKey()}] is not one of uuid7, ulid, bigint";
+
                 continue;
             }
 
-            $id = $space->getId();
+            if ($space->aliasOfId() !== null) {
+                continue;
+            }
             $isDefault = $id === 'default';
             $prefix = $space->tablePrefixValue() ?? ($isDefault ? self::DEFAULT_PREFIX : null);
 
@@ -42,13 +48,7 @@ final class SchemaSpaces
                 continue;
             }
 
-            $strategy = IdStrategy::tryFrom($space->idStrategyKey());
-
-            if ($strategy === null) {
-                $problems[] = "space [{$id}]: id strategy [{$space->idStrategyKey()}] is not one of uuid7, ulid, bigint";
-
-                continue;
-            }
+            $strategy = IdStrategy::from($space->idStrategyKey());
 
             $connection = $space->connectionName();
             $result[] = new SchemaSpace(
