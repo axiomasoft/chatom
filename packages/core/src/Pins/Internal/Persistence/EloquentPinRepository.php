@@ -167,9 +167,10 @@ final readonly class EloquentPinRepository implements PinRepository
             return $columns === ['channel_id', 'message_id'];
         }
 
-        $message = strtolower($exception->getMessage());
+        $message = strtolower($exception->getPrevious()?->getMessage() ?? $exception->getMessage());
 
-        return str_contains($message, 'channel_id') && str_contains($message, 'message_id');
+        return str_contains($message, 'channel_message_unique')
+            || (str_contains($message, 'channel_id') && str_contains($message, 'message_id'));
     }
 
     /** A fresh model of the space's bound pin class. */

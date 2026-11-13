@@ -211,11 +211,13 @@ final readonly class EloquentReactionRepository implements ReactionRepository
             return $columns === ['actor_id', 'actor_type', 'emoji', 'message_id'];
         }
 
-        $message = strtolower($exception->getMessage());
+        $message = strtolower($exception->getPrevious()?->getMessage() ?? $exception->getMessage());
 
-        return str_contains($message, 'message_id')
-            && str_contains($message, 'actor_id')
-            && str_contains($message, 'emoji');
+        return str_contains($message, 'message_actor_emoji_unique')
+            || (str_contains($message, 'message_id')
+                && str_contains($message, 'actor_type')
+                && str_contains($message, 'actor_id')
+                && str_contains($message, 'emoji'));
     }
 
     /** A fresh model of the space's bound reaction class. */
