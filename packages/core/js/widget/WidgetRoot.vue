@@ -69,6 +69,28 @@ provideExtensions(modules.freeze());
 /** The live chat facade; replaced wholesale when connection config changes. */
 const chat = shallowRef<ChatomChat | null>(null);
 
+const objectIds = new WeakMap<object, number>();
+let nextObjectId = 1;
+
+function objectIdentity(value: object | null | undefined): number | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  const known = objectIds.get(value);
+  if (known !== undefined) {
+    return known;
+  }
+  objectIds.set(value, nextObjectId);
+  return nextObjectId++;
+}
+
+function headerKey(headers: WidgetConfig["headers"]): string {
+  if (headers === undefined) {
+    return "";
+  }
+  return JSON.stringify(Object.keys(headers).sort().map((key) => [key, headers[key]]));
+}
+
 /** A connection-identity key: rebuild only when one of these actually changes. */
 const connectionKey = computed(() =>
   JSON.stringify({
@@ -78,12 +100,11 @@ const connectionKey = computed(() =>
     actorHeader: props.config.actorHeader ?? null,
     space: props.config.space ?? null,
     tenant: props.config.tenant ?? null,
-    // Identity of injected objects/functions (referential), so swapping a mock
-    // fetch/transport/echo also triggers a rebuild.
-    hasFetch: typeof props.config.fetch === "function",
-    hasTransport: props.config.transport !== undefined,
-    hasEcho: props.config.echo !== undefined,
-    hasAuth: props.config.auth !== undefined,
+    headers: headerKey(props.config.headers),
+    fetch: objectIdentity(props.config.fetch),
+    transport: objectIdentity(props.config.transport),
+    echo: objectIdentity(props.config.echo),
+    auth: objectIdentity(props.config.auth),
   }),
 );
 
