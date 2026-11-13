@@ -168,6 +168,18 @@ final class Space
         return $this;
     }
 
+    /** Fill entity classes this builder did not set from the space it aliases. */
+    public function inheritUnsetModels(self $target): self
+    {
+        $this->assertMutable();
+
+        foreach ($target->modelMap as $key => $class) {
+            $this->modelMap[$key] ??= $class;
+        }
+
+        return $this;
+    }
+
     /**
      * Override the authorization policy for this space's channels and/or messages
      * (custom logic on top of the channel-type grants). Keys are entity keys

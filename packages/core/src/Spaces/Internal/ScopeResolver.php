@@ -89,6 +89,21 @@ final readonly class ScopeResolver
     }
 
     /**
+     * A space id is one cache segment. An id that contains `:` is encoded so it cannot
+     * alias the next segment. An id without `:` is unchanged.
+     */
+    private function spaceSegment(string $spaceId): string
+    {
+        $space = $this->requireSpace($spaceId);
+
+        if (! str_contains($space, ':')) {
+            return $space;
+        }
+
+        return '~'.rtrim(strtr(base64_encode($space), '+/', '-_'), '=');
+    }
+
+    /**
      * The current tenant as a key segment, `central` outside any tenant (asked anew on every call). Keys join their
      * parts with `:`, so a tenant that is itself `central` or holds a `:` is written `~` + base64url like any other
      * unsafe key, which no plain segment starts with: two tenants (or a tenant and the central context) never share a key.
@@ -119,7 +134,7 @@ final readonly class ScopeResolver
             $namespace,
             $this->tenantSegment(),
             $this->digest(),
-            $this->requireSpace($spaceId),
+            $this->spaceSegment($spaceId),
             ...$parts,
         ]);
     }

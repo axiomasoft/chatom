@@ -23,6 +23,7 @@ use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Http\Internal\Routing\HttpRoutePolicy;
 use Chatom\Notifications\Enums\PushDeliveryMode;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
@@ -43,6 +44,7 @@ use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Schema\Internal\Services\SchemaSpaces;
 use Chatom\Search\Internal\SearchProjectionSettings;
 use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -271,6 +273,12 @@ final class ConfigurationCompiler
                 throw InvalidConfigurationException::forMessage("Space provider [{$class}] did not set an id.");
             }
 
+            try {
+                SpaceId::from($id);
+            } catch (InvalidCommandException $exception) {
+                throw InvalidConfigurationException::forMessage("Space provider [{$class}] set an id that is not a space id: {$exception->getMessage()}");
+            }
+
             if (array_key_exists($id, $builders)) {
                 throw InvalidConfigurationException::forMessage("Duplicate space id [{$id}].");
             }
@@ -303,6 +311,10 @@ final class ConfigurationCompiler
 
             // An alias owns no tables of its own: it names the storage of its target, so it takes the target's prefix.
             $aliasOf = $builder->aliasOfId();
+
+            if ($aliasOf !== null && isset($builders[$aliasOf])) {
+                $builder->inheritUnsetModels($builders[$aliasOf]);
+            }
 
             if ($aliasOf !== null && $builder->tablePrefixValue() === null && ! $builder->hasOwnTables() && isset($builders[$aliasOf])) {
                 $inherited = $builders[$aliasOf]->tablePrefixValue() ?? ($aliasOf === 'default' ? 'chatom' : null);
