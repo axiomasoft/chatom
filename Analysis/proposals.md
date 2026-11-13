@@ -16,10 +16,6 @@ On 2026-11-13 the newest PostgreSQL stable was 18.7. PostgreSQL 19 was release c
 
 `bench/compose.yaml` and `bench/versions.lock.json` still pin `postgres:17`. Actions bench jobs use `postgres:18` because the support gate rejects a service image outside the matrix. The paired smoke compares two revisions on the same job image, so both sides move together. The published numbers under `bench/baselines/` and `docs/reference/performance.md` were captured on PostgreSQL 17.11. Replacing the compose digest, or rewriting that generated paragraph to say 18, would present a different machine as the old capture.
 
-## The server root suite still runs Unit and most of Arch
-
-A file count, not a Pest run: root `Unit` is 83 `*Test.php` files and none bind `TestCase`. `Consumers` is 11 files, 8 of them pure. Cutting the server Pest command down to Integration, Feature, and Modules would drop `Performance` (Postgres contention and the MySQL index-choice tests) and two Arch files that read the live connection (`tests/Arch/SchemaJsonColumnsTest.php`, `tests/Arch/ProjectionRecoveryCoverageTest.php`). Golden on MySQL would also disappear. That cut was not made. A later command can skip Unit and the Arch files that do not touch the job connection, and must keep Performance, Golden, Integration, Feature, and Modules.
-
 ## Forum and voice-message tests still run twice on each engine
 
 Root `phpunit.xml` `Modules` includes `packages/forum/tests` and `packages/voice-message/tests`. The new package jobs run those directories again through each package's own Pest binary and bootstrap. Deleting them from `Modules` would shorten the root server suite. It would also stop running them under the root `TestCase`. That needs a case-by-case check before either copy is removed.
@@ -31,12 +27,6 @@ Root `phpunit.xml` `Modules` includes `packages/forum/tests` and `packages/voice
 ## PHP 8.4 is still a required cell
 
 The SQLite matrix is still PHP 8.4 and 8.5. Dropping 8.4 would remove one full SQLite cell. The support line is `^8.4`, and recent fixes were about PHP 8.5 failures that 8.4 did not show. Cutting 8.4 is a support change, not a runner tweak.
-
-## The JS job runs the client suite twice
-
-`pnpm quality:js` builds, lints, typechecks, runs `lint:packages`, then coverage. The next step, `scripts/check-clients.sh`, installs again and repeats build, lint, typecheck, `pnpm test`, and `lint:packages`, then does the checks `quality:js` does not do (`generate:wire --check`, AsyncAPI, `check-js-pack`, `size`). This happens on Node 22 and on Node 24.
-
-Do not delete `pnpm test` from `check-clients.sh` as it stands. The script is the client gate for more than that one job, and `quality:coverage` is not the same command as `pnpm test`. A later change can split the script into the part the quality script already ran and the tail that is unique, and keep the coverage artifact upload.
 
 ## Intentional repeats that stay
 

@@ -526,7 +526,8 @@ jobs:
       - name: Run tests (Pest, Postgres)
         run: |
           mkdir -p var/ci
-          CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --colors=always --parallel --processes=4 --log-junit=var/ci/postgres-junit.xml
+          mapfile -t suite < <(php scripts/ci-server-suite.php)
+          CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --colors=always --parallel --processes=4 --log-junit=var/ci/postgres-junit.xml "${suite[@]}"
 
       - name: Keep the run evidence
         if: ${{ always() }}
@@ -736,7 +737,11 @@ jobs:
         env:
           MYSQL_TEST_ROOT_PASSWORD: secret
         run: bash scripts/ci-db-workers.sh mysql 4
-      - run: mkdir -p var && (CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --parallel --processes=4 --log-junit=var/mysql-junit.xml || true)
+      - name: Run the server suite
+        run: |
+          mkdir -p var
+          mapfile -t suite < <(php scripts/ci-server-suite.php)
+          CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --parallel --processes=4 --log-junit=var/mysql-junit.xml "${suite[@]}" || true
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
       - name: Keep the run evidence
         if: ${{ always() }}
@@ -925,7 +930,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm quality:js
-      - run: bash scripts/check-clients.sh
+      - run: bash scripts/check-clients.sh --after-quality
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
