@@ -92,7 +92,7 @@ export function MessageItem({
       className={className}
       data-testid="message"
       data-message-id={message.id}
-      data-actor-kind={isAgent ? "agent" : message.sender_kind ?? message.sender.type}
+      data-actor-kind={isAgent ? "agent" : "human"}
     >
       <div className="chatom-message__avatar-slot">
         {!grouped && (

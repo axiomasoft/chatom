@@ -120,9 +120,10 @@ const rows = computed<Row[]>(() => {
     }
     prevDay = day;
 
-    const own = me !== undefined && message.sender.id === me;
-    const grouped = message.sender.id === prevSender;
-    prevSender = message.sender.id;
+    const senderKey = `${message.sender.type}:${message.sender.id}`;
+    const own = me !== undefined && message.sender.type === "user" && message.sender.id === me;
+    const grouped = senderKey === prevSender;
+    prevSender = senderKey;
 
     out.push({ kind: "message", message, own, grouped });
   }

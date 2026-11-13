@@ -46,6 +46,7 @@ const { isOwn, remove, pin, unpin } = useMessageActions(
   channelId,
   messageId,
   () => props.message.sender.id,
+  () => props.message.sender.type,
 );
 const { toggle } = useReactions(channelId, messageId);
 

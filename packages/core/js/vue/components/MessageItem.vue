@@ -110,6 +110,7 @@ const { edit } = useMessageActions(
   () => props.message.channel_id,
   () => props.message.id,
   () => props.message.sender.id,
+  () => props.message.sender.type,
 );
 
 const editing = ref(false);
@@ -179,7 +180,7 @@ watch(
     }"
     data-testid="message"
     :data-message-id="message.id"
-    :data-actor-kind="isAgent ? 'agent' : message.sender_kind ?? message.sender.type"
+    :data-actor-kind="isAgent ? 'agent' : 'human'"
   >
     <div class="chatom-message__avatar-slot">
       <slot

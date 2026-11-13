@@ -109,7 +109,7 @@ watch(newestId, (messageId, previous) => {
     return;
   }
   const message = messages.value?.[messageId];
-  if (!message || message.sender.id === chat.effectiveUserId) {
+  if (!message || (message.sender.type === "user" && message.sender.id === chat.effectiveUserId)) {
     return;
   }
   const who = props.nameFor?.(message.sender.id) ?? message.sender.id;
