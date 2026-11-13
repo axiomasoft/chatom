@@ -12,12 +12,35 @@ use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 
-/** Every journal transaction locks its current delivery token before touching outcomes. */
+/** Channel and trigger locks come before the delivery lease, matching edit and purge. */
 final readonly class AgentReplyGuard
 {
     public function __construct(private DeliveryClaim $claim, private AgentInvocation $invocation,
         private SpaceTransactions $transactions, private SpaceDefinitions $spaces,
         private AgentEligibility $eligibility, private RelayTenant $tenants) {}
+
+    /**
+     * Take the channel row, then the trigger message, before the delivery lease.
+     * Edit and purge lock that pair first. Locking the lease first deadlocks and the driver abort becomes DELIVERY_HANDLER_EXCEPTION.
+     */
+    public function lockAhead(): void
+    {
+        $connection = $this->transactions->connection($this->invocation->space);
+        $connection->table(DeliveryStorage::table($this->spaces, $this->invocation->space, 'channels'))
+            ->where('id', $this->invocation->channel->value)->lockForUpdate()->first(['id']);
+        $connection->table(DeliveryStorage::table($this->spaces, $this->invocation->space, 'messages'))
+            ->where('id', $this->invocation->message->id->value)->where('channel_id', $this->invocation->channel->value)
+            ->lockForUpdate()->first(['id']);
+    }
+
+    /** The reply row, after the channel lock is already held and the slot id is known. */
+    public function lockReply(string $messageId): void
+    {
+        $this->transactions->connection($this->invocation->space)
+            ->table(DeliveryStorage::table($this->spaces, $this->invocation->space, 'messages'))
+            ->where('id', $messageId)->where('channel_id', $this->invocation->channel->value)
+            ->lockForUpdate()->first(['id']);
+    }
 
     public function fence(): void
     {
