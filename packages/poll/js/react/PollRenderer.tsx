@@ -44,9 +44,10 @@ export function PollRenderer({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const inFlight = useRef(false);
+  const closed = data.closed === true;
   const id = instanceId ?? node.attrs.instanceId;
   async function vote(optionId: string): Promise<void> {
-    if (inFlight.current || !channelId || !messageId || !id) return;
+    if (inFlight.current || closed || !channelId || !messageId || !id) return;
     inFlight.current = true;
     setPending(true);
     setError(false);
@@ -87,6 +88,11 @@ export function PollRenderer({
       aria-label={question || "Poll"}
     >
       {question && <p className="chatom-poll__question">{question}</p>}
+      {closed && (
+        <p className="chatom-poll__closed" data-testid="poll-closed">
+          Closed
+        </p>
+      )}
       <ul className="chatom-poll__options">
         {options.map((option) => (
           <li
@@ -98,7 +104,7 @@ export function PollRenderer({
               className="chatom-poll__control"
               role={data.allowMultiselect === true ? "checkbox" : "radio"}
               aria-checked={voted.includes(option.id)}
-              disabled={pending || !channelId || !messageId || !id}
+              disabled={pending || closed || !channelId || !messageId || !id}
               onClick={() => void vote(option.id)}
             >
               <span className="chatom-poll__label">{option.label}</span>

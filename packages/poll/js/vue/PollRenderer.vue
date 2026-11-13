@@ -12,11 +12,11 @@
  *       `{ question: string, options: [{ id, label }], allowMultiselect: boolean }`
  *   - AGGREGATE STATE (live) comes from the resolved `nodes[]` companion via
  *     `useExtensionState(instanceId)` and the `extension.updated` broadcast:
- *       `{ tallies: { <optionId>: number }, totalVotes: number }`  (NO per-viewer
- *     `voted` on the broadcast/read — that is a documented backend limitation).
+ *       `{ tallies: { <optionId>: number }, totalVotes: number, closed?: true }`
+ *     (NO per-viewer `voted` on the broadcast/read).
  *   - VOTE goes through `useExtensionAction(instanceId).act('vote', payload)`:
  *       single-select → `act('vote', optionId)`, multiselect → `act('vote', [ids])`.
- *     The REST response is `{ instanceId, tallies, totalVotes, voted }` and
+ *     A closed poll does not send a vote. The REST response is `{ instanceId, tallies, totalVotes, closed, voted }` and
  *     `act()` resolves with that `data`; `voted` is the ACTOR's OWN vote, known
  *     only AFTER they vote this session — we hold it in local `votedIds` for the
  *     session (the fresh read carries no `voted`).
@@ -136,6 +136,9 @@ function tallyOf(optionId: string): number {
   return tallies.value[optionId] ?? 0;
 }
 
+/** Action `close` stores this on the aggregate. Absence means the poll is still open. */
+const closed = computed<boolean>(() => aggregate.value.closed === true);
+
 /** The bar fill percentage (0–100) for an option, guarding a zero total. */
 function percentOf(optionId: string): number {
   const total = totalVotes.value;
@@ -213,7 +216,7 @@ function optimisticTallies(
 }
 
 async function vote(optionId: string): Promise<void> {
-  if (pending.value || instanceId.value === "") {
+  if (pending.value || closed.value || instanceId.value === "") {
     return;
   }
   const previous = votedIds.value;
@@ -266,6 +269,13 @@ const totalLabel = computed<string>(() => {
     >
       {{ question }}
     </p>
+    <p
+      v-if="closed"
+      class="chatom-poll__closed"
+      data-testid="poll-closed"
+    >
+      Closed
+    </p>
 
     <ul
       class="chatom-poll__options"
@@ -286,7 +296,7 @@ const totalLabel = computed<string>(() => {
           :aria-label="ariaLabelFor(option)"
           :data-testid="`poll-option-${option.id}`"
           :data-option-id="option.id"
-          :disabled="pending"
+          :disabled="pending || closed"
           @click="vote(option.id)"
         >
           <span

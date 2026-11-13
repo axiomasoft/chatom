@@ -417,6 +417,22 @@ describe("PollRenderer (chatom.poll) — graceful degradation", () => {
     expect(wrapper.find('[data-testid="poll-option-ok"]').exists()).toBe(true);
   });
 
+  it("does not send a vote when the aggregate is closed", async () => {
+    const config = pollConfig([{ id: "pizza", label: "Pizza" }]);
+    const recorded = makeFetch([]);
+    const { chat } = makeChat(recorded.fetch, { userId: "u-me" });
+    seed(chat, { tallies: { pizza: 1 }, totalVotes: 1, closed: true });
+    const wrapper = mountPoll(chat, pollDoc(config));
+
+    expect(wrapper.find('[data-testid="poll-closed"]').text()).toBe("Closed");
+    const option = wrapper.find('[data-testid="poll-option-pizza"]');
+    expect(option.attributes("disabled")).toBe("");
+    await option.trigger("click");
+    await flushAll();
+
+    expect(recorded.calls.filter((call) => call.method === "POST")).toEqual([]);
+  });
+
   it("tolerates a non-object tallies aggregate (treats it as empty)", () => {
     const config = pollConfig([{ id: "x", label: "X" }]);
     const { chat } = makeChat(makeFetch([]).fetch, { userId: "u-me" });
