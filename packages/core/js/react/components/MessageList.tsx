@@ -16,7 +16,7 @@
  */
 
 import {
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   type ReactNode,
@@ -150,14 +150,25 @@ export function MessageList({
 
   const isEmpty = messages.length === 0 && !loading;
 
-  // Auto-scroll to the bottom when the message count changes.
+  // Stay on the newest row only when it changes and the reader is already there.
+  // Older pages are prepended, so keep the row that was on screen.
   const scroller = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
+  const scrollAnchor = useRef<{ newest?: string; height: number; top: number } | null>(null);
+  const newestId = messages[0]?.id;
+  useLayoutEffect(() => {
     const el = scroller.current;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
+    if (!el) {
+      return;
     }
-  }, [messages.length]);
+    const previous = scrollAnchor.current;
+    const nearBottom = previous === null || previous.height - previous.top - el.clientHeight < 80;
+    if (previous === null || (newestId !== previous.newest && nearBottom)) {
+      el.scrollTop = el.scrollHeight;
+    } else if (newestId === previous.newest) {
+      el.scrollTop = previous.top + el.scrollHeight - previous.height;
+    }
+    scrollAnchor.current = { newest: newestId, height: el.scrollHeight, top: el.scrollTop };
+  }, [messages.length, newestId]);
 
   const retry = (localId: string): void => onRetry?.(localId);
 

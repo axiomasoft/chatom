@@ -135,12 +135,24 @@ const isEmpty = computed(() => messages.value.length === 0 && !loading.value);
 const scroller = ref<HTMLElement | null>(null);
 
 watch(
-  () => messages.value.length,
-  async () => {
-    await nextTick();
+  () => [messages.value.length, messages.value[0]?.id] as const,
+  async ([, newest], previous) => {
     const el = scroller.value;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
+    const beforeHeight = el?.scrollHeight ?? 0;
+    const beforeTop = el?.scrollTop ?? 0;
+    const nearBottom = el === null || beforeHeight - beforeTop - el.clientHeight < 80;
+    await nextTick();
+    const node = scroller.value;
+    if (node === null) {
+      return;
+    }
+    const newestChanged = previous === undefined || newest !== previous[1];
+    if (newestChanged && nearBottom) {
+      node.scrollTop = node.scrollHeight;
+      return;
+    }
+    if (!newestChanged) {
+      node.scrollTop = beforeTop + node.scrollHeight - beforeHeight;
     }
   },
 );
