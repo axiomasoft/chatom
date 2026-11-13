@@ -13,7 +13,11 @@ final class DatabaseEffects
     /** @return array<string, list<array<string, mixed>>> */
     public static function snapshot(Connection $connection): array
     {
-        $schema = $connection->getDriverName() === 'mysql' ? $connection->getDatabaseName() : null;
+        $schema = match ($connection->getDriverName()) {
+            'mysql' => $connection->getDatabaseName(),
+            'pgsql' => self::postgresSchema($connection),
+            default => null,
+        };
         $tables = $connection->getSchemaBuilder()->getTableListing($schema, schemaQualified: false);
         sort($tables);
         $result = [];
@@ -25,5 +29,19 @@ final class DatabaseEffects
         }
 
         return $result;
+    }
+
+    /** The schema this connection writes. A comma-separated search_path uses its first entry. */
+    private static function postgresSchema(Connection $connection): string
+    {
+        $path = $connection->getConfig('search_path') ?? 'public';
+
+        if (is_array($path)) {
+            $path = $path[0] ?? 'public';
+        }
+
+        $first = trim(explode(',', (string) $path)[0], " \t\"'");
+
+        return $first !== '' ? $first : 'public';
     }
 }

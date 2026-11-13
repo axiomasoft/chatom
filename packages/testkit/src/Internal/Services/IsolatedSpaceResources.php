@@ -98,6 +98,7 @@ final class IsolatedSpaceResources
     {
         $schema = 'chatom_'.$name.'_'.bin2hex(random_bytes(4));
         $config = TestDatabaseGuard::connectionConfigFromEnvironment();
+        TestDatabaseGuard::assertSafeForDestructiveWork($config);
         $config['search_path'] = $schema;
 
         config()->set("database.connections.{$name}", $config);
