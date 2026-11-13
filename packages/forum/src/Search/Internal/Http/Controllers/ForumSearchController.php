@@ -60,12 +60,14 @@ final class ForumSearchController extends HttpController
             throw ValidationException::withMessages(['cursor' => ['The cursor must be a string.']]);
         }
 
+        $author = $request->authorId();
+
         try {
             ['results' => $results, 'scope' => $scope] = $this->search->results(new ForumSearchQuery(
                 space: SpaceId::from($this->space($request)),
                 viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
                 term: $request->term(), categorySlug: $request->categorySlug(), tagSlug: $request->tagSlug(),
-                author: $request->authorId() === null ? null : ActorRef::of('user', $request->authorId()),
+                author: $author === null ? null : (str_contains($author, ':') ? ActorRef::parse($author) : ActorRef::of(ActorRef::USER, $author)),
                 solved: $request->solved(), sort: ForumSearchOrder::from($request->sort()->value),
                 cursor: $cursor, limit: min(100, resolve(PaginationLimits::class)->clamp($this->paginationLimit($request) ?? 20)),
             ));
