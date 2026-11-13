@@ -56,7 +56,8 @@ final readonly class LegacyHostExtensionAdapter
         }
         $response = $node->handler->handle($input->actionId, $input->value, $instance, $input->actor);
         $changed = $instance->wasChanged();
-        $current = $this->states->find($node->definition, SpaceId::from($input->space), $input->messageId, $input->instanceId, current: true);
+        $current = $this->states->find($node->definition, SpaceId::from($input->space), $input->messageId, $input->instanceId, current: true)
+            ?? throw ExtensionInstanceNotFoundException::forMessage('Extension instance has no current stored row.');
         $data = $current->getAttribute('data');
         $actor = resolve(ActorDirectory::class)->refOf($input->actor);
         $viewer = $node->handler instanceof ProvidesViewerProjection
