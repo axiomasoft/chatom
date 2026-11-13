@@ -129,3 +129,11 @@ These came out of the next read of areas the first pass did not edit. Each one c
 - Attachment send accepts an unknown `type` and a numeric-string `size_bytes`, then `MediaKind::from` or `is_int` throws. Turning those into validation failures changes HTTP 500 to 422.
 - The upload form `max` uses only the default size. A higher per-type or space cap is rejected with 422 before the service, which would have returned 201 or 413. Raising the form ceiling changes that status.
 - `WebhookFanout` SQLSTATE `23000`, attachment token spelling, and `PollTallyRebuilder` are already in the correctness notes above. The write-ownership scanner still does not see `from`/`join` table names or `Connection::query()`. Closing those holes does not flag today's package code, and it was not changed in this pass.
+
+## Delete for self still removes the row
+
+`DeleteScope` says `self` hides the message only for the actor and `everyone` removes it for the channel. `EloquentMessageRepository::transitionMessageDelete` ignores the scope. It always nulls `body` and `content`, sets `deleted_at`, and bumps `revision`. The scope is only copied onto the outbox payload and `MessageDeleted`. A member who holds `DeleteOwnMessage` can pass `scope=everyone` and the row is removed for every member either way, because both scopes take the same write. A per-actor hide would be a new stored row and would change what other members see. Not done.
+
+## Unread total includes a deleted channel
+
+`EloquentChannelRepository::totalUnreadForUser` sums every membership with `left_at` null. It does not join `channels` and does not skip `deleted_at`. Messages in a soft-deleted channel still add to the badge. The per-channel `unreadCount` is only called with a channel `find()` already returned, so that path does not see the tombstone. Excluding deleted channels from the total changes a number the client already displays. Not done.
