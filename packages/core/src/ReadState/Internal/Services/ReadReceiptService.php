@@ -128,7 +128,8 @@ final readonly class ReadReceiptService
 
         $channelId = Values::string($message->channel_id);
         $space = $message->chatomSpaceId();
-        $messagePosition = Values::integer($message->position);
+        $rawPosition = $message->getAttribute('position');
+        $messagePosition = $rawPosition === null ? null : Values::integer($rawPosition);
         $senderId = ActorRef::of($message->sender_type, $message->sender_id);
 
         return $this->channels->activeMembers(channelId: $channelId, space: $space)
@@ -136,7 +137,7 @@ final readonly class ReadReceiptService
             ->filter(function (ChannelMember $member) use ($messagePosition): bool {
                 $position = $this->cursorPosition($member);
 
-                return $position !== null && $position >= $messagePosition;
+                return $messagePosition !== null && $position !== null && $position >= $messagePosition;
             })
             ->values();
     }
