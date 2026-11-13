@@ -86,6 +86,10 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         }
         [$createdAt, $id] = $position;
 
+        if (! is_string($id) || ! $builder->getModel()->acceptsChatomKey($id)) {
+            return;
+        }
+
         $builder->where(static function (Builder $where) use ($key, $createdAt, $id): void {
             $where->where('created_at', '<', $createdAt)
                 ->orWhere(static function (Builder $tie) use ($key, $createdAt, $id): void {
