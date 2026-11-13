@@ -80,6 +80,9 @@ final readonly class MessageReplayGuard
 
         // A send always answers `sent`: a frame never carries the withholding status it would leak.
         $copy->setAttribute('status', MessageStatus::Sent);
+        // replicate() drops the timestamps. Without them the mapped view falls back to the Unix epoch.
+        $copy->setAttribute('created_at', $message->getAttribute('created_at'));
+        $copy->setAttribute('updated_at', $message->getAttribute('updated_at'));
 
         $copy->exists = true;
         $copy->syncOriginal();

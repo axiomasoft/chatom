@@ -523,7 +523,9 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
             $index = $matches[1];
         }
 
-        if (preg_match("#for key ['`]([^'`]+)['`]#i", $message, $matches) === 1) {
+        // MySQL names the index here. PostgreSQL already captured its constraint above;
+        // a value in DETAIL can also contain "for key", and must not replace that name.
+        if ($index === null && preg_match("#for key ['`]([^'`]+)['`]#i", $message, $matches) === 1) {
             $parts = explode('.', $matches[1]);
             $index = $parts[count($parts) - 1];
         }

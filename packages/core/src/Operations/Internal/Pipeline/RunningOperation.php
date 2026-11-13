@@ -327,15 +327,25 @@ final class RunningOperation implements OperationContext
         // Everything save() and delete() address the row by: the table, the key column and the original key next to
         // the current one. A model moved to another table or key column with equal key values is another row.
         if ($value instanceof Model) {
-            return 'model:'.$value::class.'@'.($value->getConnectionName() ?? '').'/'.$value->getTable().'#'.$value->getKeyName()
-                .'='.Values::string($value->getKey()).'/'.Values::string($value->getRawOriginal($value->getKeyName()));
+            return 'model:'.$this->framed($value::class)
+                .'@'.$this->framed((string) ($value->getConnectionName() ?? ''))
+                .'/'.$this->framed($value->getTable())
+                .'#'.$this->framed($value->getKeyName())
+                .'='.$this->framed(Values::string($value->getKey()))
+                .'/'.$this->framed(Values::string($value->getRawOriginal($value->getKeyName())));
         }
 
         if ($value instanceof Collection) {
-            return 'list:'.implode(',', $value->map(fn (mixed $item): string => (string) $this->identityValue($item))->all());
+            return 'list:'.implode(',', $value->map(fn (mixed $item): string => $this->framed((string) $this->identityValue($item)))->all());
         }
 
         return is_string($value) || is_int($value) || $value === null ? $value : get_debug_type($value);
+    }
+
+    /** Length-prefix a component so a delimiter inside a value cannot alias another pair. */
+    private function framed(string $value): string
+    {
+        return strlen($value).':'.$value;
     }
 
     private function ref(Actor|ActorRef $actor): ActorRef
