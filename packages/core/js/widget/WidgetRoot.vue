@@ -205,6 +205,7 @@ function onToggle(open: boolean): void {
   <div class="chatom-widget-host">
     <ChatomWidget
       v-if="chat"
+      :key="connectionKey"
       :chat="chat"
       :variant="variant"
       :corner="corner"
