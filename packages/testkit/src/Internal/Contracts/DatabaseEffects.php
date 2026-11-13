@@ -22,10 +22,18 @@ final class DatabaseEffects
         sort($tables);
         $result = [];
 
-        foreach ($tables as $table) {
-            $rows = $connection->table($table)->get()->map(static fn (object $row): array => StoredValue::map(get_object_vars($row)))->values()->all();
+        $prefix = $connection->getTablePrefix();
+
+        foreach ($tables as $physical) {
+            // getTableListing returns the physical name. table() applies the connection prefix again.
+            $queryName = $physical;
+
+            if ($prefix !== '' && str_starts_with($queryName, $prefix)) {
+                $queryName = substr($queryName, strlen($prefix));
+            }
+            $rows = $connection->table($queryName)->get()->map(static fn (object $row): array => StoredValue::map(get_object_vars($row)))->values()->all();
             usort($rows, static fn (array $left, array $right): int => strcmp(json_encode($left, JSON_THROW_ON_ERROR), json_encode($right, JSON_THROW_ON_ERROR)));
-            $result[$table] = $rows;
+            $result[$physical] = $rows;
         }
 
         return $result;

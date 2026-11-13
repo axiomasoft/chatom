@@ -152,7 +152,6 @@ final class PostgresBarrier
              where pid = :pid
                and datname = current_database()
                and application_name like :prefix
-               and application_name <> :coordinator
                and pid <> pg_backend_pid()',
         );
         foreach (array_unique(array_filter($backendPids, static fn (int $pid): bool => $pid > 0)) as $pid) {
@@ -160,7 +159,6 @@ final class PostgresBarrier
                 $statement->execute([
                     'pid' => $pid,
                     'prefix' => 'chatom-harness-'.$this->runId.'-%',
-                    'coordinator' => 'chatom-harness-'.$this->runId.'-coordinator',
                 ]);
                 $statement->fetch();
             } catch (PDOException) {
@@ -185,12 +183,10 @@ final class PostgresBarrier
             'select pid, application_name, state from pg_stat_activity
              where datname = current_database()
                and application_name like :prefix
-               and application_name <> :coordinator
                and pid <> pg_backend_pid()',
         );
         $statement->execute([
             'prefix' => 'chatom-harness-'.$this->runId.'-%',
-            'coordinator' => 'chatom-harness-'.$this->runId.'-coordinator',
         ]);
 
         return array_values(array_map(StoredValue::map(...), $statement->fetchAll(PDO::FETCH_ASSOC)));

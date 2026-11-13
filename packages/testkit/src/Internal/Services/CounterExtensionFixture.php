@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
+use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Diagnostics\Data\HealthCheckDefinition;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\NodeDefinition;
@@ -48,8 +49,9 @@ final class CounterExtensionFixture
 
     public static function uninstall(): void
     {
-        $connection = self::space()->connectionName();
-        self::ddl($connection, static fn () => Schema::connection($connection)->dropIfExists((new CounterExtension)->getTable()));
+        $space = self::space();
+        $connection = $space->connectionName();
+        self::ddl($connection, static fn () => Schema::connection($connection)->dropIfExists(self::physicalTable($space)));
     }
 
     /**
@@ -66,7 +68,8 @@ final class CounterExtensionFixture
     public static function migrate(?Space $space = null, ?string $tableName = null): void
     {
         $space ??= self::space();
-        self::ddl($space->connectionName(), static fn () => Schema::connection($space->connectionName())->create($tableName ?? (new CounterExtension)->getTable(), static function (Blueprint $table) use ($space): void {
+        $name = $tableName ?? self::physicalTable($space);
+        self::ddl($space->connectionName(), static fn () => Schema::connection($space->connectionName())->create($name, static function (Blueprint $table) use ($space): void {
             $strategy = IdStrategy::from($space->idStrategyKey());
             match ($strategy) {
                 IdStrategy::Bigint => $table->bigIncrements('id'),
@@ -133,5 +136,15 @@ final class CounterExtensionFixture
     private static function space(): Space
     {
         return resolve(SpaceDefinitions::class)->default();
+    }
+
+    /** The child table the space model queries. The default space still uses the fixture's unprefixed name. */
+    private static function physicalTable(Space $space): string
+    {
+        try {
+            return $space->table('test_counter_extensions');
+        } catch (FrozenDefinitionException) {
+            return (new CounterExtension)->getTable();
+        }
     }
 }
