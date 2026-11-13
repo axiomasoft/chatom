@@ -6,7 +6,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 /** @return list<string> */
-function dbTestEnvironmentArguments(string $engine, ?string $fast, ?string $tmpfs, string $postgresImage = 'postgres:17'): array
+function dbTestEnvironmentArguments(string $engine, ?string $fast, ?string $tmpfs, string $postgresImage = 'postgres:18'): array
 {
     $directory = sys_get_temp_dir().'/chatom-db-test-env-'.getmypid().'-'.bin2hex(random_bytes(8));
     $filesystem = new Filesystem;
@@ -38,7 +38,7 @@ BASH,
             'DB_TMPFS' => $tmpfs ?? false,
             'DB_KEEP' => '0',
             'PG_IMAGE' => $postgresImage,
-            'MYSQL_IMAGE' => 'mysql:8.4',
+            'MYSQL_IMAGE' => 'mysql:9.7',
         ]);
         $process->run();
 
@@ -55,19 +55,19 @@ it('selects PostgreSQL tmpfs independently of server durability and preserves le
         'run', '-d', '--network', 'unit-network', '--network-alias', 'postgres', ...$mount,
         '-e', 'POSTGRES_DB=chatom_unit_test', '-e', 'POSTGRES_USER=chatom', '-e', 'POSTGRES_PASSWORD=unit password',
         '--health-cmd=pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
-        '--health-interval=1s', '--health-timeout=3s', '--health-retries=90', 'postgres:17', ...$serverArguments,
+        '--health-interval=1s', '--health-timeout=3s', '--health-retries=90', 'postgres:18', ...$serverArguments,
     ]);
 })->with([
     'unset knobs' => [null, null, [], []],
     'legacy DB_FAST=0' => ['0', null, [], []],
     'legacy DB_FAST=1' => [
         '1', null,
-        ['--tmpfs', '/var/lib/postgresql/data:rw,mode=1777'],
+        ['--tmpfs', '/var/lib/postgresql:rw,mode=1777'],
         ['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off'],
     ],
     'tmpfs with server durability defaults' => [
         '0', '1',
-        ['--tmpfs', '/var/lib/postgresql/data:rw,mode=1777'], [],
+        ['--tmpfs', '/var/lib/postgresql:rw,mode=1777'], [],
     ],
     'disk with fast server arguments' => [
         '1', '0', [],
@@ -76,7 +76,7 @@ it('selects PostgreSQL tmpfs independently of server durability and preserves le
     'disk with server durability defaults' => ['0', '0', [], []],
     'explicit tmpfs with fast server arguments' => [
         '1', '1',
-        ['--tmpfs', '/var/lib/postgresql/data:rw,mode=1777'],
+        ['--tmpfs', '/var/lib/postgresql:rw,mode=1777'],
         ['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off'],
     ],
 ]);
@@ -127,7 +127,7 @@ it('selects MySQL tmpfs independently of server durability and preserves legacy 
         'run', '-d', '--network', 'unit-network', '--network-alias', 'mysql', ...$mount,
         '-e', 'MYSQL_DATABASE=chatom_unit_test', '-e', 'MYSQL_USER=chatom', '-e', 'MYSQL_PASSWORD=unit password',
         '-e', 'MYSQL_ROOT_PASSWORD=design_root', '--health-cmd=mysqladmin ping -h 127.0.0.1 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --silent',
-        '--health-interval=1s', '--health-timeout=3s', '--health-retries=90', 'mysql:8.4', '--log-bin-trust-function-creators=1', ...$serverArguments,
+        '--health-interval=1s', '--health-timeout=3s', '--health-retries=90', 'mysql:9.7', '--log-bin-trust-function-creators=1', ...$serverArguments,
     ]);
 })->with([
     'unset knobs' => [null, null, [], []],

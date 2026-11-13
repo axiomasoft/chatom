@@ -14,7 +14,7 @@ Install chatom into an existing Laravel application with Composer, then run a si
 | --- | --- |
 | PHP | 8.4 or 8.5 (`^8.4`) |
 | Laravel | 13 (`illuminate/*` `^13.0`) |
-| Database | PostgreSQL 17/18 primary; MySQL 8.4/9.7 supported; SQLite 3.45+ dev-only; MariaDB unsupported |
+| Database | PostgreSQL 18 primary; MySQL 9.7 supported; SQLite 3.45+ dev-only; MariaDB unsupported |
 
 On MySQL, installing the forum schema requires `CREATE TRIGGER` permission. Its self-parent guards use insert/update triggers to preserve `ON DELETE SET NULL`. With binary logging enabled, the database administrator must also permit trigger creation under the server's binary-log policy (for example, `log_bin_trust_function_creators`). The disposable CI database enables this setting for tests.
 

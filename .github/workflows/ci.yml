@@ -440,13 +440,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        postgres: ['17', '18']
+        postgres: ['18']
         # The data directory lives on tmpfs: the database is disposable, and on disk the fsyncs of schema builds and
         # commits decide the run time (emulated 4-vCPU runner, root suite, 4 workers: 712 s on disk, 323 s here).
         # PostgreSQL 18 moved the data directory (PGDATA) under /var/lib/postgresql/18.
         include:
-          - postgres: '17'
-            pgdata: /var/lib/postgresql/data
           - postgres: '18'
             pgdata: /var/lib/postgresql
     services:
@@ -685,7 +683,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mysql: ['8.4', '9.7']
+        mysql: ['9.7']
     services:
       mysql:
         image: mysql:${{ matrix.mysql }}

@@ -127,7 +127,7 @@ The poll package adds `message_instance_unique` on `polls` and `instance_option_
 
 ## Supported databases
 
-PostgreSQL 17 and MySQL 8.4 are the supported servers; SQLite runs the same steps for development and tests but cannot attest varchar lengths, so `chatom:schema:doctor` reports those columns as `unverified` there. CHECK constraints are not created on SQLite.
+PostgreSQL 18 is the primary server and MySQL 9.7 is supported. SQLite runs the same steps for development and tests but cannot attest varchar lengths, so `chatom:schema:doctor` reports those columns as `unverified` there. CHECK constraints are not created on SQLite.
 
 ## Generated schema
 

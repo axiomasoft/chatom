@@ -16,6 +16,8 @@ lock in step.
 | Service | Image | Limits | Role |
 |:--|:--|:--|:--|
 | `pg` | `postgres:17` | 4 CPU / 8 GiB | `pg_stat_statements`, `track_io_timing`, 300 connections |
+
+GitHub Actions bench jobs use PostgreSQL 18, the version in the support matrix. The `postgres:17` row above is the pinned compose image of the published capture and stays until that capture is replaced.
 | `valkey` | `valkey/valkey:8.1.10` | 1 CPU / 1 GiB | queue, cache, presence (`noeviction`) |
 | `s3` | SeaweedFS | 1 CPU / 1 GiB | S3-compatible attachment storage |
 | `app` | `serversideup/php` fpm-nginx (+ the repo) | 4 CPU / 4 GiB | opcache, static fpm 32 children, port `127.0.0.1:8088` |

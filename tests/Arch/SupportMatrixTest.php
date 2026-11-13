@@ -14,8 +14,8 @@ it('preserves the declared platform requirements and their CI coverage', functio
         ->and($matrix['laravel'])->toBe(['13'])
         ->and($matrix['node'])->toBe(['22', '24'])
         ->and($matrix['databases'])->toBe([
-            'pgsql' => ['versions' => ['17', '18'], 'tier' => 'primary'],
-            'mysql' => ['versions' => ['8.4', '9.7'], 'tier' => 'supported'],
+            'pgsql' => ['versions' => ['18'], 'tier' => 'primary'],
+            'mysql' => ['versions' => ['9.7'], 'tier' => 'supported'],
             'sqlite' => ['min' => '3.45', 'tier' => 'dev-only'],
             'mariadb' => ['tier' => 'unsupported'],
         ]);

@@ -27,8 +27,8 @@ Every chatom package of one application is installed at the same version. These 
 
 | Database | Versions | Tier |
 | --- | --- | --- |
-| pgsql | `17`, `18` | primary |
-| mysql | `8.4`, `9.7` | supported |
+| pgsql | `18` | primary |
+| mysql | `9.7` | supported |
 | sqlite | from `3.45` | dev-only |
 | mariadb | — | unsupported |
 

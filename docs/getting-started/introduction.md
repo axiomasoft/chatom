@@ -62,6 +62,6 @@ The core is `axiomasoft/chatom`. Feature packages depend on the core and never o
 
 ## Requirements
 
-PHP 8.4 or 8.5, Laravel 13, PostgreSQL 17 or 18 (recommended), MySQL 8.4 or 9.7, or SQLite for
+PHP 8.4 or 8.5, Laravel 13, PostgreSQL 18 (recommended), MySQL 9.7, or SQLite for
 development. Node 22 or 24 for the TypeScript packages. The full matrix is on
 [Compatibility](/reference/compatibility).

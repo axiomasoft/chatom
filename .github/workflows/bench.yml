@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 45
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_USER: bench
           POSTGRES_PASSWORD: bench
@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 180
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_USER: bench
           POSTGRES_PASSWORD: bench
@@ -138,7 +138,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_USER: bench
           POSTGRES_PASSWORD: bench
