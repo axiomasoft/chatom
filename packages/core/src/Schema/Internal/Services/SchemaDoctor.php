@@ -164,10 +164,14 @@ final readonly class SchemaDoctor
 
         $connection = $this->runner->connection($space);
         $row = $space->stateRow();
-        $connection->table($space->table('space_state'))->where('space', $space->id)->update([
+        $updated = $connection->table($space->table('space_state'))->where('space', $space->id)->update([
             ...$row,
             'updated_at' => gmdate('Y-m-d H:i:s'),
         ]);
+
+        if ($updated === 0) {
+            throw SchemaStateException::repairRefused("Space [{$spaceId}] has no space_state row to accept.");
+        }
     }
 
     /**

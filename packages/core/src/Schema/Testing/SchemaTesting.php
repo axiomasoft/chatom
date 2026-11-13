@@ -53,7 +53,7 @@ final class SchemaTesting
             }
             $tables = $runner->createdBy($target, $step, $connection);
 
-            if ($tables !== [] && $connection->getSchemaBuilder()->hasTable($tables[0])) {
+            if ($tables !== [] && $connection->getSchemaBuilder()->hasTable(substr($tables[0], strlen($connection->getTablePrefix())))) {
                 $journal->log($step->migration, $batch);
 
                 continue;
