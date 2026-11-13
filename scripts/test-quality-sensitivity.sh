@@ -66,11 +66,8 @@ php scripts/bc-check.php --mode=self-test > "$ARTIFACT/p12-bc.log" 2>&1 || { cat
 log "GATE-QUALITY strict/public traits/history/MSI/missing reports/Knip/public any/BC controls green"
 if [[ "${1:-}" == --p12-only ]]; then exit 0; fi
 
-# GATE-OWNERSHIP — strict negative fixtures, with no baseline mode
-copy="$TMP/ownership"
-mkdir -p "$copy"
-vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'negative control' > "$copy/fixtures.log" 2>&1
-log "GATE-OWNERSHIP rejects foreign npm/namespace, overlapping tables, orphan commands and unresolved facts"
+# GATE-OWNERSHIP — OwnershipGateTest, including its negative controls, already runs in the lint job.
+log "GATE-OWNERSHIP negative controls run in the lint job"
 [[ ! -e "$ROOT/tests/Arch/ownership-baseline.json" ]] || fail "GATE-OWNERSHIP baseline must be absent"
 
 # GATE-RESIDUE — mutate disposable sources and invoke the live gate
@@ -153,18 +150,14 @@ grep -Fq 'R2 Chatom\Support\SensitivityProbe unclassified' "$copy/out.txt" || fa
 cp "$copy/out.txt" "$ARTIFACT/api-negative.log"
 log "GATE-API red on unclassified probe"
 
-# GATE-FIXTURE — parity negative control in manifest self-test
-if vendor/bin/pest "$ROOT/tests/Integration/ContractFixtureParityTest.php" --filter "negative control" >/dev/null; then
-  log "GATE-FIXTURE negative control passes"
-else
-  fail "GATE-FIXTURE negative control missing"
-fi
+# GATE-FIXTURE — ContractFixtureParityTest, including its negative control, already runs in the lint job.
+log "GATE-FIXTURE negative control runs in the lint job"
 
 # GATE-GOLDEN — REST/events/schema comparison and expected-only rename maps
 bash "$ROOT/scripts/golden-sensitivity.sh"
 
-# GATE-SUPPORT-MATRIX — PHP floor, live CI database image and MariaDB claims
-php "$ROOT/scripts/support-matrix-gate.php" negative
+# GATE-SUPPORT-MATRIX — the negative command already runs in the lint job.
+log "GATE-SUPPORT-MATRIX negative command runs in the lint job"
 
 # GATE-DB-KNOWN-RED — catalog deletion, nonexistent entries and empty JUnit
 php "$ROOT/scripts/db-known-red-sensitivity.php"
@@ -203,12 +196,8 @@ vendor/bin/pest "$ROOT/tests/Unit/Testkit/TestDatabaseGuardTest.php" "$ROOT/test
   || { cat "$ARTIFACT/db-guard.log"; fail "GATE-DB-GUARD controls"; }
 log "GATE-DB-GUARD unit receipts green"
 
-# GATE-DOCS — current-claim gate detects broken link / stale symbol / bad command / target-as-current
-if php "$ROOT/scripts/docs-claim-gate.php" negative >/dev/null; then
-  log "GATE-DOCS negative controls redden on purpose"
-else
-  fail "GATE-DOCS negative controls did not fail closed"
-fi
+# GATE-DOCS — docs:check in the lint job already runs docs-claim-gate.php negative.
+log "GATE-DOCS negative controls run in the lint job"
 
 log "artifact=$ARTIFACT receipt written to plans finding gate-sensitivity.md"
 printf 'last_run=%s\ncommit=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(git -C "$ROOT" rev-parse HEAD)" > "$ARTIFACT/last-run.env"
