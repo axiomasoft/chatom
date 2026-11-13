@@ -100,7 +100,9 @@ final readonly class EloquentMessageRepository implements MessageRepository
             return null;
         }
 
-        return $this->query(space: $space)->newQuery()->find($id);
+        $model = $this->query(space: $space);
+
+        return $model->newQuery()->where($model->getKeyName(), $this->bindKey($space, $id))->first();
     }
 
     public function findWithTrashed(string $id, ?string $space = null): ?Message
@@ -109,7 +111,9 @@ final readonly class EloquentMessageRepository implements MessageRepository
             return null;
         }
 
-        return $this->query(space: $space)->newQuery()->withTrashed()->find($id);
+        $model = $this->query(space: $space);
+
+        return $model->newQuery()->withTrashed()->where($model->getKeyName(), $this->bindKey($space, $id))->first();
     }
 
     public function threadRootOf(Message $reply, ?string $space = null): ?string
@@ -171,7 +175,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         // The unique key still holds a soft-deleted client id. Slow-mode retry must see that row.
         return $this->query(space: $space)->newQuery()
             ->withTrashed()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->where('client_message_id', $clientMessageId)
             ->when($senderId instanceof ActorRef, function (Builder $query) use ($senderId): void {
                 if ($senderId instanceof ActorRef) {
@@ -196,7 +200,10 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
     public function lockCurrent(Message $message, bool $shared = false): ?Message
     {
-        $query = $message->newQuery()->withTrashed()->whereKey($message->getKey());
+        $query = $message->newQuery()->withTrashed()->where(
+            $message->getKeyName(),
+            $this->bindKey($message->chatomSpaceId(), Values::string($message->getKey())),
+        );
 
         return ($shared ? $query->sharedLock() : $query->lockForUpdate())->first();
     }
@@ -268,7 +275,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         ]);
 
         $updated = $message->newQuery()
-            ->whereKey(Values::string($message->getKey()))
+            ->where($message->getKeyName(), $this->bindKey($context->space, Values::string($message->getKey())))
             ->where('revision', $expectedRevision)
             ->update($message->getAttributes());
 
@@ -303,7 +310,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $shown = MessageVisibility::stream()->shows($message);
 
         $updated = $message->newQuery()
-            ->whereKey(Values::string($message->getKey()))
+            ->where($message->getKeyName(), $this->bindKey($context->space, Values::string($message->getKey())))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->update([
@@ -318,7 +325,10 @@ final readonly class EloquentMessageRepository implements MessageRepository
             return MessageMutationResult::rejected(MessageTransitionCode::StaleRevision);
         }
 
-        $deleted = $message->newQuery()->withTrashed()->find(Values::string($message->getKey())) ?? $message;
+        $deleted = $message->newQuery()->withTrashed()->where(
+            $message->getKeyName(),
+            $this->bindKey($context->space, Values::string($message->getKey())),
+        )->first() ?? $message;
 
         // A deleted message that was shown is no longer the channel's latest.
         if ($shown) {
@@ -335,14 +345,14 @@ final readonly class EloquentMessageRepository implements MessageRepository
      */
     private function refreshActivity(MessageTransitionContext $context, Message $changed): void
     {
-        $query = $changed->newQuery()->where('channel_id', Values::string($changed->channel_id));
+        $query = $changed->newQuery()->where('channel_id', $this->bindKey($context->space, Values::string($changed->channel_id)));
         $query->getQuery()->where('position_source', PositionSource::Commit->value);
         MessageVisibility::stream()->constrain($query);
         $latest = $query->orderByDesc('position')->orderByDesc($changed->getKeyName())->first();
         $channel = $context->channel;
 
-        $channel->newQuery()->whereKey($channel->getKey())->update([
-            'last_message_id' => $latest instanceof Message ? Values::string($latest->getKey()) : null,
+        $channel->newQuery()->where($channel->getKeyName(), $this->bindKey($context->space, Values::string($channel->getKey())))->update([
+            'last_message_id' => $latest instanceof Message ? $this->bindKey($context->space, Values::string($latest->getKey())) : null,
             'last_message_at' => $latest instanceof Message ? $latest->getAttribute('created_at') : $channel->getAttribute('created_at'),
         ]);
         $channel->forceFill([
@@ -357,7 +367,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
         $model = $this->query(space: $space);
 
-        $query = $model->newQuery()->where('channel_id', $channelId);
+        $query = $model->newQuery()->where('channel_id', $this->bindKey($space, $channelId));
         MessageVisibility::stream()->constrain($query);
         $query->orderByDesc('position')->orderByDesc($model->getKeyName());
 
@@ -398,7 +408,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
     {
         $model = $this->query(space: $space);
 
-        $query = $model->newQuery()->where('channel_id', $channelId);
+        $query = $model->newQuery()->where('channel_id', $this->bindKey($space, $channelId));
         MessageVisibility::stream()->constrain($query);
 
         return $query->orderByDesc('position')->orderByDesc($model->getKeyName())->first();
@@ -413,7 +423,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $model = $this->query(space: $space);
 
         $query = $model->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->where(fn ($query) => $query->where('sender_type', '!=', $readerId->type)->orWhere('sender_id', '!=', $readerId->id))
             ->where('silent', false);
         MessageVisibility::stream()->constrain($query);

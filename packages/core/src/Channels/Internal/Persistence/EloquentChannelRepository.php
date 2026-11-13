@@ -123,7 +123,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $updated = $channel->newQuery()
-            ->whereKey(Values::string($channel->getKey()))
+            ->where($channel->getKeyName(), $this->bindKey($channel->chatomSpaceId(), Values::string($channel->getKey())))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->toBase()->update([
@@ -150,7 +150,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $updated = $channel->newQuery()
-            ->whereKey(Values::string($channel->getKey()))
+            ->where($channel->getKeyName(), $this->bindKey($channel->chatomSpaceId(), Values::string($channel->getKey())))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->update([
@@ -163,7 +163,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return ChannelTransitionResult::rejected(ChannelTransitionCode::StaleRevision);
         }
 
-        return ChannelTransitionResult::created($channel->newQuery()->withTrashed()->find(Values::string($channel->getKey())) ?? $channel);
+        return ChannelTransitionResult::created($channel->newQuery()->withTrashed()->where(
+            $channel->getKeyName(),
+            $this->bindKey($channel->chatomSpaceId(), Values::string($channel->getKey())),
+        )->first() ?? $channel);
     }
 
     public function find(string $id, ?string $space = null): ?Channel
@@ -172,7 +175,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return null;
         }
 
-        return $this->channel(space: $space)->newQuery()->find($id);
+        $model = $this->channel(space: $space);
+
+        return $model->newQuery()->where($model->getKeyName(), $this->bindKey($space, $id))->first();
     }
 
     public function findIncludingTrashed(string $id, ?string $space = null): ?Channel
@@ -181,7 +186,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return null;
         }
 
-        return $this->channel(space: $space)->newQuery()->withTrashed()->find($id);
+        $model = $this->channel(space: $space);
+
+        return $model->newQuery()->withTrashed()->where($model->getKeyName(), $this->bindKey($space, $id))->first();
     }
 
     public function paginateForUser(
@@ -359,7 +366,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $updated = $this->member(space: $space)->newQuery()
-            ->whereKey(Values::string($member->getKey()))
+            ->where($member->getKeyName(), $this->bindKey($space, Values::string($member->getKey())))
             ->whereNull('left_at')
             ->where(function ($query) use ($targetPosition): void {
                 $query->whereNull('last_read_position')
