@@ -238,6 +238,16 @@ final readonly class AttachmentService
         $segment = $id === 'default' || $id === ''
             ? 'default'
             : ($slug !== '' && $slug !== '0' ? $slug : bin2hex($id));
+
+        if ($segment !== 'default') {
+            foreach ($this->spaces->all() as $other) {
+                if ($other->getId() !== $id && Str::slug($other->getId()) === $segment) {
+                    $segment = bin2hex($id);
+
+                    break;
+                }
+            }
+        }
         $channelId = $channel->value;
         foreach ([$segment, $channelId] as $key) {
             if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
