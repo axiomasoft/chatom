@@ -231,8 +231,13 @@ final readonly class AttachmentService
      */
     private function pathFor(ChannelId $channel, Space $space): string
     {
-        $slug = Str::slug($space->getId());
-        $segment = $slug !== '' && $slug !== '0' ? $slug : 'default';
+        $id = $space->getId();
+        $slug = Str::slug($id);
+        // Only the real default space, and an empty id, use the default segment.
+        // A slug of '' or '0' (for example '!!!' or '0') must not share that prefix.
+        $segment = $id === 'default' || $id === ''
+            ? 'default'
+            : ($slug !== '' && $slug !== '0' ? $slug : bin2hex($id));
         $channelId = $channel->value;
         foreach ([$segment, $channelId] as $key) {
             if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
