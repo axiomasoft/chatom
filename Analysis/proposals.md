@@ -33,6 +33,12 @@ The SQLite matrix is still PHP 8.4 and 8.5. Dropping 8.4 would remove one full S
 - The PostgreSQL job runs `ConcurrencyHarnessTest` again after the root suite. The step is marked repeatability. Removing it weakens that check.
 - `docs.yml` runs the language and PHP gates that `composer docs:check` also runs. A docs-only dispatch does not run the CI lint job, so those steps are the gate for that workflow.
 
+## Webhooks reads the core outbox by table name
+
+`packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php` loads `outbox` through `$space->table('outbox')` and takes `min('available_at')`. The public outbox port, `OutboxWriter`, stages and consumes rows. It has no age query. `DeliveryStorage` and `RelayDoctor` are `Chatom\Outbox\Internal`, which webhooks cannot import. `outbox_age_seconds` is the documented `DOC-BACKLOG` field. A new public port changes the SPI. Dropping the query changes the doctor payload and `SIG-OUTBOX-AGE`. Not changed.
+
+`WriteOwnership::bindMethod()` does not follow a callee return type unless the call is `$this->method()`. `SpaceTransactions::connection()` therefore leaves `->table($outbox)->min(...)` invisible to the read and write gates. Tightening that scanner also has to keep own-table reads, including names passed as strings (`ForumTaxonomyGraph::assertParent()`). `ArchitectureGateScanner::OWNED_TABLES` is a shorter list than `tests/Fixtures/Schema/logical-ownership.json`. Those missing names are not written from `packages/core/src` today. Updating the scanner is a gate change, not a behavior fix, and was not done beside the doctor query.
+
 ## Copied storage coercions
 
 Five packages each have `Internal\Support\StoredValue` (`attachments`, `forum`, `poll`, `testkit`, `webhooks`). `string()`, and where present `integer()` and `map()`, are the same logic and the same exception text. They are not aliases of `Chatom\Support\Internal\Values`: that class adds the PHP type to the message, and `record()` casts keys to strings while `map()` rejects a non-string key. Features cannot import core `\Internal\`.
