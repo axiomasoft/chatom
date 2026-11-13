@@ -54,7 +54,8 @@ interface MessageRepository
 
     /**
      * The message for a channel and client key, optionally limited to one sender.
-     * A null sender keeps the previous channel-wide lookup.
+     * A null sender keeps the previous channel-wide lookup. A soft-deleted row still
+     * occupies the client key, so it is included.
      */
     public function findByClientMessageId(
         string $channelId,

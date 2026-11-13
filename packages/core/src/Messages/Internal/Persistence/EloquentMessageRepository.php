@@ -166,7 +166,9 @@ final readonly class EloquentMessageRepository implements MessageRepository
         ?string $space = null,
         ?ActorRef $senderId = null,
     ): ?Message {
+        // The unique key still holds a soft-deleted client id. Slow-mode retry must see that row.
         return $this->query(space: $space)->newQuery()
+            ->withTrashed()
             ->where('channel_id', $channelId)
             ->where('client_message_id', $clientMessageId)
             ->when($senderId instanceof ActorRef, function (Builder $query) use ($senderId): void {
