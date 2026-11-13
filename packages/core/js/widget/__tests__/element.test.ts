@@ -299,7 +299,7 @@ describe("Echo transport configuration", () => {
     chat?.transport.subscribe("chatom.channel.c", () => undefined);
     expect(echo.private).toHaveBeenCalledWith("chatom.channel.c");
     el.remove(); await flush(); await nextTick();
-    expect(echo.leaveChannel).toHaveBeenCalledWith("chatom.channel.c");
+    expect(echo.leaveChannel).toHaveBeenCalledWith("private-chatom.channel.c");
     expect(echo.disconnect).toHaveBeenCalledOnce();
     expect(chat?.transport.state()).toBe("closed");
   });

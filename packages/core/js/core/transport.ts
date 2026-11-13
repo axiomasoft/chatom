@@ -291,11 +291,15 @@ export interface EchoConnectorLike {
 /**
  * The minimal `laravel-echo` instance shape this adapter needs. A real
  * `Echo` from `laravel-echo` is structurally assignable to this — we only ever
- * call `private()`, `leaveChannel()` and `disconnect()`, and optionally read the
- * Pusher/Reverb connector to observe socket state.
+ * call `private()`, `join()` when the connector has it, `leaveChannel()` and
+ * `disconnect()`, and optionally read the Pusher/Reverb connector to observe
+ * socket state. `leaveChannel` takes the name Echo stored: `private-` / `presence-`
+ * plus the logical name. The bare name is not a key in the connector.
  */
 export interface EchoLike {
   private(channel: string): EchoChannelLike;
+  /** Presence channel for the same logical name. Absent on a private-only double. */
+  join?(channel: string): EchoChannelLike;
   leaveChannel(channel: string): void;
   disconnect?(): void;
   connector?: {
@@ -328,17 +332,27 @@ export interface LaravelEchoTransportOptions {
  * Adapter that binds a consumer-provided `laravel-echo` instance to the
  * {@link ChatomTransport} contract.
  *
- * It subscribes to the *private* `chatom.channel.{id}` channel and registers a
- * listener per event with the leading-dot form Echo expects for raw broadcast
- * names (`.message.created`), normalising back to the bare name before handing
- * the payload to the reactive layer. The Echo instance is never created here —
- * the consumer wires up Reverb/Pusher/Ably and channel authorization itself.
+ * It subscribes to the *private* `chatom.channel.{id}` channel and, when the Echo
+ * instance can `join`, to the presence channel of the same logical name. Typing
+ * and online presence are published only on that presence channel. Listeners use
+ * the leading-dot form Echo expects for raw broadcast names (`.message.created`)
+ * and normalise back to the bare name before handing the payload to the reactive
+ * layer. The Echo instance is never created here — the consumer wires up
+ * Reverb/Pusher/Ably and channel authorization itself.
  */
+const PRESENCE_EVENTS = [
+  "chatom.typing.started",
+  "chatom.typing.stopped",
+  "chatom.presence.changed",
+] as const;
+
 export class LaravelEchoTransport implements ChatomTransport {
   private readonly machine = new ConnectionStateMachine();
   private readonly events: readonly string[] | undefined;
   /** Active subscriptions keyed by channel name → set of fan-out handlers. */
   private readonly channels = new Map<string, Set<TransportEventHandler>>();
+  /** Logical names whose presence channel was joined. */
+  private readonly presence = new Set<string>();
 
   constructor(
     private readonly echo: EchoLike,
@@ -371,6 +385,9 @@ export class LaravelEchoTransport implements ChatomTransport {
         echoChannel.listen(`.${event}`, (payload: unknown) => { forward(event, payload); });
       }
     }
+    if (this.joinPresence(channel, forward)) {
+      this.presence.add(channel);
+    }
 
     return () => { this.removeHandler(channel, onEvent); };
   }
@@ -384,9 +401,10 @@ export class LaravelEchoTransport implements ChatomTransport {
 
   disconnect(): void {
     for (const channel of this.channels.keys()) {
-      this.echo.leaveChannel(channel);
+      this.leaveEcho(channel);
     }
     this.channels.clear();
+    this.presence.clear();
     this.echo.disconnect?.();
     this.machine.set("closed");
   }
@@ -411,7 +429,37 @@ export class LaravelEchoTransport implements ChatomTransport {
     handlers.delete(onEvent);
     if (handlers.size === 0) {
       this.channels.delete(channel);
-      this.echo.leaveChannel(channel);
+      this.leaveEcho(channel);
+    }
+  }
+
+  /**
+   * Typing and presence are not on the private channel. Join fails closed: a
+   * presence-auth error leaves the private subscription in place.
+   */
+  private joinPresence(channel: string, forward: TransportEventHandler): boolean {
+    const events = (this.events ?? PRESENCE_EVENTS).filter((event) =>
+      (PRESENCE_EVENTS as readonly string[]).includes(event),
+    );
+    if (events.length === 0 || typeof this.echo.join !== "function") {
+      return false;
+    }
+    try {
+      const presence = this.echo.join(channel);
+      for (const event of events) {
+        presence.listen(`.${event}`, (payload: unknown) => { forward(event, payload); });
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Echo keys sockets as `private-${name}` and `presence-${name}`, not the bare name. */
+  private leaveEcho(channel: string): void {
+    this.echo.leaveChannel(`private-${channel}`);
+    if (this.presence.delete(channel)) {
+      this.echo.leaveChannel(`presence-${channel}`);
     }
   }
 
