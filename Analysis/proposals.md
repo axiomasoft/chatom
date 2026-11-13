@@ -71,3 +71,31 @@ Poll `close` is any interactor who already has `ChannelAction::InteractWithExten
 `FlysystemStorageDriver::temporaryUrl()` returns `disk->url($path)` when the disk cannot sign. The class comment states that fallback, and `AttachmentsSignedUrlCheck` only warns. Refusing those URLs would break locators on disks without temporary URLs. The object key is `chatom/{space}/{channel}/{opaque id}`, not the client filename. Not done here.
 
 The ambient-proxy hole in `DeliverWebhook` is a separate commit. It does not change a method signature. Delivery was already specified as a direct connection to the pinned address, and there is no proxy key in `config/chatom-webhooks.php`.
+
+## Second pass, left unchanged
+
+These came out of the next read of areas the first pass did not edit. Each one changes a result, a page, a grant, or a doctor/telemetry label, so it is not in the branch.
+
+- The JS client loads `GET /channels` once and keeps `page.data` (`packages/core/js/core/chat.ts`). The response carries `meta.next_cursor`. Walking that cursor changes which channels land in the store.
+- Vue `VoiceMessageRenderer` passes any attachment URL to `new Audio`. React allows only `https?`. Matching them changes which URLs the Vue player will load.
+- `MessageActions.vue` starts unpinned and always sends pin first, ignoring pins already on the store. Reading the store first changes the first click.
+- `BroadcastingPlugin` wakes send, edit, delete, reactions, node actions, member add/remove, and read. Pins, channel update/archive/delete, and role changes stay pending until `chatom:relay`. Waking them at commit changes when those events arrive. `AllPipelinesGraphTest` currently asserts those stages are absent.
+- `direct` is not a registered channel type. A DM can be opened and listed, and grant checks throw `InvalidChannelTypeException`. Registering a `direct` definition gives those members real grants.
+- `mute(null)` is documented as indefinite and does not store a mute. Null is also how unmute clears `muted_until`. A separate stored value would change today's result.
+- Rejoining a left member sets the role and does not bump `revision`, so a `changeRole` read from before the leave can still apply. Bumping the revision makes that write `stale_revision`.
+- A hide `reason_code` of 65–100 characters and a flag `reason` of 256–2000 characters pass validation and do not fit the MySQL and PostgreSQL columns. SQLite stores them. V1 column widths are frozen.
+- `PollData` boolean rules accept `"0"`, and `(bool) "0"` is true, so that poll toggles as multiselect. Treating only `true`, `1`, and `"1"` as multiselect changes a stored `"0"`.
+- `ReadChannelAccess::decide()` uses `find()` and does not treat a trashed channel the way `view()` does. A receipt replay can allow what `view()` denies. Matching them changes that replay from allowed to `channel_not_found` or `action_not_allowed`.
+- Search `index()` never sends `cursor` and drops `nextCursor`. Threading it changes which rows a later request returns.
+- Forum ranking subtracts one from the visible message count even when the opening post is hidden or deleted. Subtracting only when that root is in the aggregate moves hot/top order.
+- An empty delivery-handler map makes `parkUnsupported()` select every aged pending row and mark it dead. Returning early would leave those rows pending.
+- The outbox relay runs one transaction for the whole claimed page. A consumer exception rolls the page back. A savepoint per event would commit the siblings.
+- `ColumnShape` treats PostgreSQL timestamp precision null and 6 as the same type. Dropping that would change a doctor refusal on a host that sets `defaultTimePrecision` to 6. Shipped columns use precision 0.
+- `dependsOn` skips a non-array return. Flagging it would fail `SchemaTesting`, which returns `$this->definition['depends_on']`.
+- The SQLite branch of `TestDatabaseGuard` does not set `foreign_key_constraints`. Turning it on matches the server lanes and would fail a SQLite fixture that inserts an orphan. That needs one SQLite run first.
+- A missing `ffprobe` is a doctor warning, and a missing binary rejects every voice upload. `ffmpeg` is the best-effort warning. Raising `ffprobe` to an error changes the doctor payload.
+- A container duration that is not a finite number in `0..PHP_INT_MAX` is stored as a fabricated `duration_ms` (`(int) INF` is 0). Rejecting it changes which uploads succeed. The waveform path also `unpack`s the whole PCM buffer; a long decode can exhaust memory after duration already succeeded. Both stay here until a voice suite run covers them.
+- `DeliverWebhook::body()` sits outside the failure fence. A projection error leaves the row leased, and retry claims it again. Suppressing it needs a new `SuppressionReason`, and that enum is copied into `tests/Fixtures/Plugins/compiled-graph.json` as telemetry labels.
+- Attachment send accepts an unknown `type` and a numeric-string `size_bytes`, then `MediaKind::from` or `is_int` throws. Turning those into validation failures changes HTTP 500 to 422.
+- The upload form `max` uses only the default size. A higher per-type or space cap is rejected with 422 before the service, which would have returned 201 or 413. Raising the form ceiling changes that status.
+- `WebhookFanout` SQLSTATE `23000`, attachment token spelling, and `PollTallyRebuilder` are already in the correctness notes above. The write-ownership scanner still does not see `from`/`join` table names or `Connection::query()`. Closing those holes does not flag today's package code, and it was not changed in this pass.
