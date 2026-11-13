@@ -633,6 +633,17 @@ export class ChatomStore {
       };
       ids.push(row.id);
     }
+    const previousMessages = this.snapshot().messages[channelId] ?? {};
+    const pendingIds: MessageId[] = [];
+    for (const [id, message] of Object.entries(previousMessages)) {
+      if (byId[id] !== undefined) {
+        continue;
+      }
+      if (message._local?.status === "pending" || message._local?.status === "failed") {
+        byId[id] = message;
+        pendingIds.push(id);
+      }
+    }
     const members: Record<UserId, ChannelMember> = {};
     for (const member of snapshot.members) {
       members[actorKey(member.member)] = member;
@@ -644,7 +655,7 @@ export class ChatomStore {
         ? state.channelIds
         : [...state.channelIds, channelId],
       messages: { ...state.messages, [channelId]: byId },
-      messageIds: { ...state.messageIds, [channelId]: ids },
+      messageIds: { ...state.messageIds, [channelId]: [...pendingIds, ...ids] },
       members: { ...state.members, [channelId]: members },
       pins: {
         ...state.pins,
