@@ -13,6 +13,9 @@ use Chatom\Schema\Internal\Services\SchemaCompiler;
 it('identifies a physical database independent of the connection name', function (): void {
     $connections = [
         'app' => [['driver' => 'sqlite', 'database' => ':memory:'], 'sqlite::memory:@app'],
+        'private_memory' => [['driver' => 'sqlite', 'database' => 'file:private?mode=memory'], 'sqlite::memory:@private_memory'],
+        'shared_a' => [['driver' => 'sqlite', 'database' => 'file:shared?mode=memory&cache=shared'], 'sqlite::memory:'.hash('sha256', 'file:shared?mode=memory&cache=shared')],
+        'shared_b' => [['driver' => 'sqlite', 'database' => 'file:shared?mode=memory&cache=shared'], 'sqlite::memory:'.hash('sha256', 'file:shared?mode=memory&cache=shared')],
         'eu' => [['driver' => 'pgsql', 'host' => 'DB.EU', 'port' => 5432, 'database' => 'chat', 'search_path' => 'tenant_eu,public', 'prefix' => 'x_'], 'pgsql://db.eu:5432/chat?schema=tenant_eu'],
         'eu_alias' => [['driver' => 'pgsql', 'host' => 'db.eu', 'database' => 'chat', 'search_path' => ['tenant_eu']], 'pgsql://db.eu:5432/chat?schema=tenant_eu'],
         'my' => [['driver' => 'mysql', 'write' => ['host' => ['w1', 'w2']], 'database' => 'chat'], 'mysql://w1:3306/chat'],

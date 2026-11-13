@@ -34,8 +34,13 @@ final class ConnectionIdentity
 
     private static function sqlite(string $name, string $database): string
     {
+        if (str_contains($database, 'mode=memory') && str_contains($database, 'cache=shared')) {
+            // cache=shared is one database for every connection that uses this URI.
+            return 'sqlite::memory:'.hash('sha256', $database);
+        }
+
         if ($database === '' || $database === ':memory:' || str_contains($database, 'mode=memory')) {
-            // Every connection opens its own in-memory database.
+            // A private in-memory database is not visible to another connection name.
             return "sqlite::memory:@{$name}";
         }
 
