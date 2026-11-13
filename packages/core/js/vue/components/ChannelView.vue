@@ -39,7 +39,7 @@ const props = defineProps<{
 
 const { channel, members } = useChannel(() => props.channelId);
 const { retry } = useSendMessage(() => props.channelId);
-const { start: startTyping } = useTyping(() => props.channelId);
+const { start: startTyping, stop: stopTyping } = useTyping(() => props.channelId);
 
 // Registry-resolved sub-components: a consumer can swap the composer,
 // the typing indicator or the avatar globally without touching this container.
@@ -65,6 +65,10 @@ function onRetry(localId: string): void {
 
 function onTyping(): void {
   void startTyping();
+}
+
+function onTypingStop(): void {
+  void stopTyping();
 }
 </script>
 
@@ -135,6 +139,7 @@ function onTyping(): void {
         :is="InputComponent"
         :channel-id="channelId"
         @typing="onTyping"
+        @typing-stop="onTypingStop"
       />
     </slot>
   </div>

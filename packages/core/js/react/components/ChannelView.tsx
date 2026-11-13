@@ -47,7 +47,7 @@ export function ChannelView({
 }: ChannelViewProps): ReactNode {
   const { channel, members } = useChannel(channelId);
   const { retry } = useSendMessage(channelId);
-  const { start: startTyping } = useTyping(channelId);
+  const { start: startTyping, stop: stopTyping } = useTyping(channelId);
 
   const registry = useComponents();
   const InputComponent = useMemo(() => resolveComponent(registry, "MessageInput", DefaultMessageInput), [registry]);
@@ -62,6 +62,9 @@ export function ChannelView({
   };
   const onTyping = (): void => {
     void startTyping();
+  };
+  const onTypingStop = (): void => {
+    void stopTyping();
   };
 
   return (
@@ -94,7 +97,7 @@ export function ChannelView({
 
       { }
 
-      <InputComponent channelId={channelId} onTyping={onTyping} />
+      <InputComponent channelId={channelId} onTyping={onTyping} onTypingStop={onTypingStop} />
     </div>
   );
 }

@@ -13,7 +13,7 @@
  * attachment can be sent with an empty body (the core allows body-or-attachment).
  * Without the module the composer is text-only.
  */
-import { computed, defineComponent, h, ref } from "vue";
+import { computed, defineComponent, h, onBeforeUnmount, ref } from "vue";
 import type { MessageAttachmentInput, SendMessageInput } from "@axiomasoft/chatom";
 import { useSendMessage } from "../composables/useSendMessage.js";
 import { COMPOSER_FILES_SLOT, useExtensions } from "../content/nodes.js";
@@ -27,8 +27,10 @@ const props = defineProps<{
   disableAttachments?: boolean;
 }>();
 
-const emit = defineEmits</** Fired when the user begins typing a non-empty draft. */
-(event: "typing" | "sent") => void>();
+const emit = defineEmits<{
+  /** Fired when the user begins typing, and again before the server typing ttl. */
+  (event: "typing" | "typing-stop" | "sent"): void;
+}>();
 
 const { send, sending, error } = useSendMessage(() => props.channelId);
 
@@ -58,6 +60,8 @@ function onFilesChange(state: { attachments: MessageAttachmentInput[]; uploading
 
 const draft = ref("");
 let typingSignalled = false;
+let typingRefresh: ReturnType<typeof setTimeout> | undefined;
+const TYPING_REFRESH_MS = 4000;
 
 const canSend = computed(
   () =>
@@ -66,15 +70,44 @@ const canSend = computed(
     (draft.value.trim().length > 0 || files.value.length > 0),
 );
 
-function onInput(): void {
-  if (!typingSignalled && draft.value.trim().length > 0) {
-    typingSignalled = true;
+function refreshTyping(): void {
+  if (typingRefresh !== undefined) {
+    clearTimeout(typingRefresh);
+  }
+  typingRefresh = setTimeout(() => {
+    if (draft.value.trim().length === 0) {
+      return;
+    }
     emit("typing");
-  }
-  if (draft.value.trim().length === 0) {
-    typingSignalled = false;
-  }
+    refreshTyping();
+  }, TYPING_REFRESH_MS);
 }
+
+function stopTypingSignal(): void {
+  if (typingRefresh !== undefined) {
+    clearTimeout(typingRefresh);
+    typingRefresh = undefined;
+  }
+  if (!typingSignalled) {
+    return;
+  }
+  typingSignalled = false;
+  emit("typing-stop");
+}
+
+function onInput(): void {
+  if (draft.value.trim().length > 0) {
+    if (!typingSignalled) {
+      typingSignalled = true;
+      emit("typing");
+    }
+    refreshTyping();
+    return;
+  }
+  stopTypingSignal();
+}
+
+onBeforeUnmount(stopTypingSignal);
 
 async function submit(): Promise<void> {
   const body = draft.value.trim();
@@ -89,7 +122,7 @@ async function submit(): Promise<void> {
   };
 
   draft.value = "";
-  typingSignalled = false;
+  stopTypingSignal();
   filesRow?.clear();
   try {
     await send(payload);

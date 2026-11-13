@@ -10,7 +10,7 @@
  * attachment affordance from the Vue composer is deferred (see README).
  */
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSendMessage } from "../hooks/useSendMessage.js";
 
 /** Props for {@link MessageInput}. */
@@ -19,8 +19,10 @@ export interface MessageInputProps {
   channelId: string;
   /** Placeholder for the textarea. */
   placeholder?: string | undefined;
-  /** Called when the user begins typing a non-empty draft. */
+  /** Called when the user begins typing a non-empty draft, and again before the server ttl. */
   onTyping?: (() => void) | undefined;
+  /** Called when the draft is cleared or the send starts. */
+  onTypingStop?: (() => void) | undefined;
   /** Called after a message is successfully sent. */
   onSent?: (() => void) | undefined;
 }
@@ -29,25 +31,57 @@ export function MessageInput({
   channelId,
   placeholder,
   onTyping,
+  onTypingStop,
   onSent,
 }: MessageInputProps): ReactNode {
   const { send, sending, error } = useSendMessage(channelId);
   const [draft, setDraft] = useState("");
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
   const typingSignalled = useRef(false);
+  const typingRefresh = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const canSend = !sending && draft.trim().length > 0;
 
+  function refreshTyping(): void {
+    if (typingRefresh.current !== undefined) {
+      clearTimeout(typingRefresh.current);
+    }
+    typingRefresh.current = setTimeout(() => {
+      if (draftRef.current.trim().length === 0) {
+        return;
+      }
+      onTyping?.();
+      refreshTyping();
+    }, 4000);
+  }
+
+  function stopTypingSignal(): void {
+    if (typingRefresh.current !== undefined) {
+      clearTimeout(typingRefresh.current);
+      typingRefresh.current = undefined;
+    }
+    if (!typingSignalled.current) {
+      return;
+    }
+    typingSignalled.current = false;
+    onTypingStop?.();
+  }
+
   function onInput(value: string): void {
     setDraft(value);
-    const nonEmpty = value.trim().length > 0;
-    if (!typingSignalled.current && nonEmpty) {
-      typingSignalled.current = true;
-      onTyping?.();
+    if (value.trim().length > 0) {
+      if (!typingSignalled.current) {
+        typingSignalled.current = true;
+        onTyping?.();
+      }
+      refreshTyping();
+      return;
     }
-    if (!nonEmpty) {
-      typingSignalled.current = false;
-    }
+    stopTypingSignal();
   }
+
+  useEffect(() => stopTypingSignal, []);
 
   async function submit(): Promise<void> {
     const body = draft.trim();
@@ -55,7 +89,7 @@ export function MessageInput({
       return;
     }
     setDraft("");
-    typingSignalled.current = false;
+    stopTypingSignal();
     try {
       await send(body);
       onSent?.();
