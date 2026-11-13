@@ -72,6 +72,14 @@ Poll `close` is any interactor who already has `ChannelAction::InteractWithExten
 
 The ambient-proxy hole in `DeliverWebhook` is a separate commit. It does not change a method signature. Delivery was already specified as a direct connection to the pinned address, and there is no proxy key in `config/chatom-webhooks.php`.
 
+## Client display names are still keyed by a bare actor id
+
+Message lists now treat the acting session as `user:` plus `effectiveUserId`, so an agent that reuses that id is not marked own and is not grouped with the user. `nameFor` and `avatarFor` are still called with `sender.id` alone (`MessageList.tsx`). Changing that argument would change the callback hosts already implement. `onMessageDeleted` checks `scope` and then ignores it (`realtime.ts`). `DeleteScope::SelfOnly` is delivered on `chatom.user.{type}:{id}`, which this client does not join, so a successful own-message delete can leave the row on screen until the next load.
+
+## Delivery state must not reuse the row status as an outcome label
+
+`DeliveryRelay` passes the delivery-row status (`succeeded`, `pending`, `leased`) into `Signals::deliveryState` as `status`. `MetricOutcome` has no `succeeded` case, and `LabelGuard::fromDeliveryStatus` would rewrite that word to `rejected` if it were copied onto `outcome`. The `SIG-DELIVERY` set stays `status=succeeded` with `lease=none|active|expired`. Do not add `MetricOutcome::Succeeded`, and do not move the row status onto `outcome`. The dead-letter count stays `dead`.
+
 ## Second pass, left unchanged
 
 These came out of the next read of areas the first pass did not edit. Each one changes a result, a page, a grant, or a doctor/telemetry label, so it is not in the branch.
