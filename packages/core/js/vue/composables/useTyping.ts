@@ -5,10 +5,9 @@
  * to the core, which fans the event back out. Thin over `ChannelHandle`.
  */
 
-import { computed, toValue, type MaybeRefOrGetter, type Ref } from "vue";
+import { computed, readonly, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 import type { ChannelId, UserId } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
-import { useSignal } from "../reactivity.js";
 
 /** What {@link useTyping} returns. */
 export interface UseTyping {
@@ -23,13 +22,20 @@ export interface UseTyping {
 export function useTyping(channelId: MaybeRefOrGetter<ChannelId>): UseTyping {
   const chat = useChatom();
   const id = computed(() => toValue(channelId));
+  const typingUserIds = shallowRef<readonly UserId[]>([]);
 
-  // `selectTyping` is granular and memoized; re-deriving on id change is fine
-  // because the composable is typically used with a stable channel id.
-  const typingUserIds = useSignal(chat.store.selectTyping(id.value));
+  // The selector is per channel. A reactive id has to resubscribe; reading
+  // `id.value` once would keep the first channel's names on screen.
+  watch(id, (next, _previous, onCleanup) => {
+    const signal = chat.store.selectTyping(next);
+    typingUserIds.value = signal.get();
+    onCleanup(signal.subscribe((value) => {
+      typingUserIds.value = value;
+    }));
+  }, { immediate: true });
 
   return {
-    typingUserIds,
+    typingUserIds: readonly(typingUserIds),
     start: () => chat.channel(id.value).startTyping(),
     stop: () => chat.channel(id.value).stopTyping(),
   };

@@ -56,8 +56,13 @@ export function useMessages(channelId: MaybeRefOrGetter<ChannelId>): UseMessages
 
   let releaseWatch: Unsubscribe | null = null;
   let unsubscribeSignals: Unsubscribe | null = null;
+  /** Bumped when the channel binding is torn down, so a late watch cannot stick. */
+  let watchEpoch = 0;
+  /** Bumped per `loadMore`, so an older page cannot clear the newer request's loading flag. */
+  let loadEpoch = 0;
 
   function teardown(): void {
+    watchEpoch += 1;
     unsubscribeSignals?.();
     unsubscribeSignals = null;
     releaseWatch?.();
@@ -67,6 +72,7 @@ export function useMessages(channelId: MaybeRefOrGetter<ChannelId>): UseMessages
   /** (Re)bind the store signals + kick off the first-page load for `id.value`. */
   function bind(currentId: ChannelId): void {
     teardown();
+    const generation = watchEpoch;
 
     const handle = chat.channel(currentId);
     const messagesSignal = handle.messages;
@@ -91,26 +97,44 @@ export function useMessages(channelId: MaybeRefOrGetter<ChannelId>): UseMessages
     handle
       .watch()
       .then(({ unsubscribe }) => {
+        if (generation !== watchEpoch) {
+          unsubscribe();
+          return;
+        }
         releaseWatch = unsubscribe;
       })
       .catch((err: unknown) => {
+        if (generation !== watchEpoch) {
+          return;
+        }
         error.value = err;
       })
       .finally(() => {
+        if (generation !== watchEpoch) {
+          return;
+        }
         loading.value = false;
       });
   }
 
   async function loadMore(): Promise<boolean> {
+    const watched = watchEpoch;
+    const generation = ++loadEpoch;
     loading.value = true;
     error.value = null;
     try {
-      return await chat.channel(id.value).loadMore();
+      const more = await chat.channel(id.value).loadMore();
+      return watched === watchEpoch && generation === loadEpoch ? more : false;
     } catch (err: unknown) {
+      if (watched !== watchEpoch || generation !== loadEpoch) {
+        return false;
+      }
       error.value = err;
       return false;
     } finally {
-      loading.value = false;
+      if (watched === watchEpoch && generation === loadEpoch) {
+        loading.value = false;
+      }
     }
   }
 

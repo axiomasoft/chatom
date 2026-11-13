@@ -84,21 +84,32 @@ export function createForumTopic(
   const hasMore = ref(false);
   const loading = ref(false);
   const error = ref<unknown>(null);
+  /** Bumped at each topic fetch so a slower slug or page cannot overwrite the one on screen. */
+  let epoch = 0;
 
   async function reload(): Promise<void> {
+    const generation = ++epoch;
     loading.value = true;
     error.value = null;
     try {
       const view = await client.getTopic(currentSlug.value);
+      if (generation !== epoch) {
+        return;
+      }
       const { posts: page, ...rest } = view;
       topic.value = rest;
       posts.value = page.data;
       cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
     } catch (err: unknown) {
+      if (generation !== epoch) {
+        return;
+      }
       error.value = err;
     } finally {
-      loading.value = false;
+      if (generation === epoch) {
+        loading.value = false;
+      }
     }
   }
 
@@ -106,21 +117,31 @@ export function createForumTopic(
     if (cursor.value === null || loading.value) {
       return false;
     }
+    const generation = ++epoch;
+    const slug = currentSlug.value;
     loading.value = true;
     error.value = null;
     try {
-      const view = await client.getTopic(currentSlug.value, {
+      const view = await client.getTopic(slug, {
         cursor: cursor.value,
       });
+      if (generation !== epoch) {
+        return false;
+      }
       posts.value = [...posts.value, ...view.posts.data];
       cursor.value = view.posts.meta.next_cursor ?? null;
       hasMore.value = view.posts.meta.next_cursor != null;
       return view.posts.data.length > 0;
     } catch (err: unknown) {
+      if (generation !== epoch) {
+        return false;
+      }
       error.value = err;
       return false;
     } finally {
-      loading.value = false;
+      if (generation === epoch) {
+        loading.value = false;
+      }
     }
   }
 
