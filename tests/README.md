@@ -132,7 +132,7 @@ not run on a part of the seeds.
 
 | Run | What | Why |
 | --- | --- | --- |
-| Pull request | SQLite on PHP 8.4/8.5 x Laravel 13, 4 workers; PostgreSQL 18 and MySQL 9.7 with the full root suite (4 parallel workers, data on tmpfs, one database per worker) and every package suite; quality, consumer and security jobs | the evidence before a merge |
+| Pull request | SQLite on PHP 8.4/8.5 x Laravel 13, 4 workers; PostgreSQL 18 and MySQL 9.7 root suites (4 workers, data on tmpfs, one database per worker) beside one job per package on each engine; quality, consumer and security jobs | the evidence before a merge |
 | `ci-gate` | one job that needs every other job of the workflow and checks how each ended | one status to require; a job that silently stops running cannot turn it green |
 | Weekly schedule, `v*` tag | the same workflow with `CHATOM_FULL_SEEDS=1`; a red schedule opens or updates one issue | depth that adds no wait to a pull request; the release is proven on the exact tagged commit |
 | Local | `scripts/t --changed`, `scripts/t all` | feedback, and the evidence for a plan |

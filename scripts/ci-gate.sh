@@ -31,7 +31,7 @@ fi
 # Jobs that exist only on pull requests.
 pull_request_only=(commits)
 # Jobs the workflow skips when the manual run is quality-only.
-product=(test coverage consumer-install consumer-install-postgres laravel-reference-consumer typescript-reference-consumer test-postgres gate-sensitivity packages test-mysql security bc)
+product=(test coverage consumer-install consumer-install-postgres laravel-reference-consumer typescript-reference-consumer test-postgres packages-postgres packages-mysql gate-sensitivity packages test-mysql security bc)
 
 contains() {
     local needle="$1" item
