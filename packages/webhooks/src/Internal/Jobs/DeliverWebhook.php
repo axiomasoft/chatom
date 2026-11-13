@@ -344,19 +344,25 @@ final class DeliverWebhook implements ShouldQueue
         int $port,
         string $pin,
     ): Response {
-        return Http::timeout(resolve(WebhookDeliveryPolicy::class)->timeout)
-            ->withOptions([
-                'allow_redirects' => false,
-                // An omitted proxy option falls through to HTTPS_PROXY. The proxy resolves the
-                // hostname itself, so CURLOPT_RESOLVE would no longer be the connection.
-                'proxy' => '',
-                'curl' => [
-                    CURLOPT_RESOLVE => [
-                        (str_contains($host, ':') ? '['.$host.']' : $host).':'.$port.':'
-                            .(str_contains($pin, ':') ? '['.$pin.']' : $pin),
-                    ],
+        $options = [
+            'allow_redirects' => false,
+            // An omitted proxy option falls through to HTTPS_PROXY. The proxy resolves the
+            // hostname itself, so CURLOPT_RESOLVE would no longer be the connection.
+            'proxy' => '',
+        ];
+
+        // A literal address is already the URL curl will open. CURLOPT_RESOLVE cannot
+        // express [ipv6]:port:[ipv6], and curl 8 rejects that entry before the POST.
+        if (filter_var($host, FILTER_VALIDATE_IP) === false) {
+            $options['curl'] = [
+                CURLOPT_RESOLVE => [
+                    $host.':'.$port.':'.(str_contains($pin, ':') ? '['.$pin.']' : $pin),
                 ],
-            ])
+            ];
+        }
+
+        return Http::timeout(resolve(WebhookDeliveryPolicy::class)->timeout)
+            ->withOptions($options)
             ->withHeaders($headers)
             ->withBody($body, 'application/cloudevents+json; charset=utf-8')
             ->post($url);
