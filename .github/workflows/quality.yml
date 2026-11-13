@@ -46,10 +46,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+      # --p12-only already runs MutationPlanTest and MutationReportTest, and fails the job if they fail.
       - name: Prove PHP, JS and mutation policy refusal controls
         run: bash scripts/test-quality-sensitivity.sh --p12-only
-      - name: Verify planner and score refusal controls
-        run: php vendor/bin/pest tests/Unit/Quality/MutationPlanTest.php tests/Unit/Quality/MutationReportTest.php
       - run: php scripts/mutation.php --config-check --package=all
       - name: Prove real killed, escaped, uncovered and failed-suite behavior
         run: php scripts/mutation.php --self-test

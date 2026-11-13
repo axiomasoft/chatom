@@ -123,10 +123,9 @@ jobs:
       - name: Docs current (language, platform floor, generators, package docs sync, claim gate)
         run: composer docs:check
 
+      # check-clients.sh already runs `pnpm lint:packages` before its pack and size checks.
       - name: Shared contract fixtures and client surface (TypeScript)
-        run: |
-          bash scripts/check-clients.sh
-          pnpm lint:packages
+        run: bash scripts/check-clients.sh
 
   commits:
     if: ${{ github.event_name == 'pull_request' }}
