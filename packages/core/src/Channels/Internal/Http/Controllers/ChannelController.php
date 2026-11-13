@@ -164,6 +164,7 @@ final class ChannelController extends Controller
                 caller: $this->actor($request),
                 channel: $model,
                 target: $target,
+                role: $request->role(),
             ),
             exception: ActionNotAllowedException::class,
         );
