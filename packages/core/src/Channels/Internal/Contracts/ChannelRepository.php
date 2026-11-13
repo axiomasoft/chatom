@@ -216,6 +216,14 @@ interface ChannelRepository
     public function activeMembers(string $channelId, ?string $space = null): Collection;
 
     /**
+     * Active seats whose watermark is at or past $position, excluding one actor.
+     * A null watermark is not a read. The sender of the message is the excluded actor.
+     *
+     * @return Collection<int, ChannelMember>
+     */
+    public function membersReadThrough(string $channelId, int $position, ActorRef $except, ?string $space = null): Collection;
+
+    /**
      * Every active membership held by an actor across channels (left_at is null).
      * Total-unread uses totalUnreadForUser; this remains a bounded lookup for
      * callers that already have a small actor roster.

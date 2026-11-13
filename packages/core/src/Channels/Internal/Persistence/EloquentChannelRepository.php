@@ -308,8 +308,19 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function activeMembers(string $channelId, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->whereNull('left_at')
+            ->get();
+    }
+
+    public function membersReadThrough(string $channelId, int $position, ActorRef $except, ?string $space = null): Collection
+    {
+        return $this->member(space: $space)->newQuery()
+            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->whereNull('left_at')
+            ->whereNotNull('last_read_position')
+            ->where('last_read_position', '>=', $position)
+            ->where(fn (Builder $query) => $query->where('actor_type', '!=', $except->type)->orWhere('actor_id', '!=', $except->id))
             ->get();
     }
 

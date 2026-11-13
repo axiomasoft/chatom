@@ -132,14 +132,16 @@ final readonly class ReadReceiptService
         $messagePosition = $rawPosition === null ? null : Values::integer($rawPosition);
         $senderId = ActorRef::of($message->sender_type, $message->sender_id);
 
-        return $this->channels->activeMembers(channelId: $channelId, space: $space)
-            ->reject(fn (ChannelMember $member): bool => ActorRef::of($member->actor_type, $member->actor_id)->equals($senderId))
-            ->filter(function (ChannelMember $member) use ($messagePosition): bool {
-                $position = $this->cursorPosition($member);
+        if ($messagePosition === null) {
+            return new Collection([]);
+        }
 
-                return $messagePosition !== null && $position !== null && $position >= $messagePosition;
-            })
-            ->values();
+        return $this->channels->membersReadThrough(
+            channelId: $channelId,
+            position: $messagePosition,
+            except: $senderId,
+            space: $space,
+        )->values();
     }
 
     private function cursorPosition(ChannelMember $member): ?int
