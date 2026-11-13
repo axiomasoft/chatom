@@ -61,7 +61,8 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
                 ->min('available_at');
 
             if (is_string($oldest) && $oldest !== '') {
-                $age = $now->diffInSeconds($oldest);
+                // Carbon 3 returns a signed difference (oldest - now). Age is how long the row has waited.
+                $age = max(0, -$now->diffInSeconds($oldest));
             }
         }
 
