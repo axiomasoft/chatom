@@ -17,6 +17,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\KeyShape;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -39,11 +40,12 @@ final readonly class EloquentMentionRepository implements MentionRepository
     public function storeForMessage(string $messageId, array $userIds, ?string $space = null): void
     {
         $model = $this->query(space: $space);
+        $messageKey = KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $messageId);
 
         foreach (array_unique($userIds) as $userId) {
             $model->newQuery()->firstOrCreate(
                 attributes: [
-                    'message_id' => $messageId,
+                    'message_id' => $messageKey,
                     'actor_type' => $userId->type, 'actor_id' => $userId->id,
                 ],
                 values: [
@@ -104,7 +106,13 @@ final readonly class EloquentMentionRepository implements MentionRepository
             new ChannelReference($message->getTable()),
         );
 
-        if ($channelIds !== null) {
+        if (is_array($channelIds)) {
+            $strategy = $resolved->idStrategyKey();
+            $visible->whereIn('channel_id', array_map(
+                static fn (string $id): string|int => KeyShape::bind($strategy, $id),
+                $channelIds,
+            ));
+        } elseif ($channelIds !== null) {
             $visible->whereIn('channel_id', $channelIds);
         }
 
