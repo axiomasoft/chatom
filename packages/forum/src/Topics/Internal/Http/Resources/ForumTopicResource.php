@@ -98,7 +98,7 @@ final class ForumTopicResource extends JsonResource
             'view_count' => $this->view_count,
             'pinned_at' => $this->pinned_at?->toIso8601String(),
             'closed_at' => $this->closed_at?->toIso8601String(),
-            'category_id' => $this->category_id,
+            'category_id' => $this->category_id === null ? null : (string) $this->category_id,
             'hot_score' => $this->hot_score,
             'top_score' => $this->top_score,
             'hot_rank_key' => $topic->hot_rank_key,
