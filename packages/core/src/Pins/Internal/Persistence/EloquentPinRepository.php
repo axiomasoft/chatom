@@ -16,7 +16,9 @@ use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -157,7 +159,7 @@ final readonly class EloquentPinRepository implements PinRepository
 
     private function isPinIdentity(UniqueConstraintViolationException $exception): bool
     {
-        $columns = $this->uniqueViolationColumns($exception);
+        $columns = SqliteUniqueColumns::from($exception);
 
         if ($columns !== []) {
             sort($columns);
@@ -170,64 +172,27 @@ final readonly class EloquentPinRepository implements PinRepository
         return str_contains($message, 'channel_id') && str_contains($message, 'message_id');
     }
 
-    /**
-     * @return list<string>
-     */
-    private function uniqueViolationColumns(UniqueConstraintViolationException $exception): array
-    {
-        $message = $exception->getPrevious()?->getMessage() ?? $exception->getMessage();
-
-        if (preg_match('#UNIQUE constraint failed: (.+?)(?:\s+\(Connection:|$)#is', $message, $matches) !== 1) {
-            return [];
-        }
-
-        return array_map(
-            static function (string $column): string {
-                $parts = explode('.', trim($column));
-
-                return trim($parts[count($parts) - 1]);
-            },
-            explode(',', $matches[1]),
-        );
-    }
-
-    /**
-     * A fresh model instance of the space's bound pin class. Resolving the class
-     * through the space registry (not a hardcoded::class) is what makes every
-     * operation honour the per-space table/model map.
-     */
+    /** A fresh model of the space's bound pin class. */
     private function query(?string $space): Pin
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Pin> $class */
-        $class = $resolved->model('pin');
-        $pin = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $pin);
+        $pin = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'pin');
+        assert($pin instanceof Pin);
 
         return $pin;
     }
 
     private function member(?string $space): ChannelMember
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<ChannelMember> $class */
-        $class = $resolved->model('member');
-        $member = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $member);
+        $member = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'member');
+        assert($member instanceof ChannelMember);
 
         return $member;
     }
 
     private function message(?string $space): Message
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Message> $class */
-        $class = $resolved->model('message');
-        $message = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
+        $message = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'message');
+        assert($message instanceof Message);
 
         return $message;
     }

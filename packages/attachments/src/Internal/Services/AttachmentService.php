@@ -8,8 +8,8 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
-use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+use Chatom\Attachments\Internal\Support\AttachmentAllowance;
 use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\Authorizer;
@@ -98,8 +98,7 @@ final readonly class AttachmentService
         $type = $this->typeFromMime(mime: $serverMime);
         $sizeBytes = (int) $file->getSize();
 
-        $this->assertTypeAllowed(type: $type, space: $resolved);
-        $this->assertWithinSizeLimit(type: $type, sizeBytes: $sizeBytes, space: $resolved);
+        AttachmentAllowance::assert($this->settings, $type->value, $sizeBytes, $resolved);
 
         $driverName = $resolved->driverOverride('storage') ?? $this->drivers->storage;
         $driver = $this->manager->storageDriver($driverName);
@@ -230,37 +229,6 @@ final readonly class AttachmentService
      * Reject a type outside the space's allow-list (empty list = allow all). Same
      * code (attachment_type_not_allowed) the send pipe raises.
      */
-    private function assertTypeAllowed(MediaKind $type, Space $space): void
-    {
-        /** @var array<int, string> $allowed */
-        $allowed = $this->settings->allowedTypesFor($space->settingValue('attachments.allowed_types'), $space->getId());
-
-        if ($allowed !== [] && ! in_array($type->value, $allowed, strict: true)) {
-            throw new MessageRejectedException(reason: RejectionCode::AttachmentTypeNotAllowed);
-        }
-    }
-
-    /**
-     * Reject an oversized upload against the per-type ceiling (explicit unsafe flag lifts the bound).
-     * Same exception the send pipe raises, carrying both limits for the 413 body.
-     */
-    private function assertWithinSizeLimit(MediaKind $type, int $sizeBytes, Space $space): void
-    {
-        $maxBytes = $this->maxBytes(type: $type->value, space: $space);
-
-        if ($maxBytes !== null && $sizeBytes > $maxBytes) {
-            throw new AttachmentTooLargeException(maxBytes: $maxBytes, actualBytes: $sizeBytes);
-        }
-    }
-
-    /**
-     * The per-type byte ceiling, falling back to the global default. Only the explicit unsafe flag removes the bound (mirrors ValidateAttachments).
-     */
-    private function maxBytes(string $type, Space $space): ?int
-    {
-        return $this->settings->maxSizeFor($space->settingValue('attachments.max_size'), $type, $space->getId());
-    }
-
     /**
      * The storage directory prefix for an upload: namespaced per space and channel
      * so binaries stay separable. The caller appends the opaque staging row ID.

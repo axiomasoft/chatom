@@ -20,6 +20,7 @@ use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -454,12 +455,8 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
     private function query(?string $space): Message
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Message> $class */
-        $class = $resolved->model('message');
-        $message = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
+        $message = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'message');
+        assert($message instanceof Message);
 
         return $message;
     }

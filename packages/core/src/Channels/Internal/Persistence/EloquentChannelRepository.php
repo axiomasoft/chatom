@@ -23,6 +23,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use DateTimeInterface;
@@ -676,36 +677,24 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     private function channel(?string $space): Channel
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Channel> $class */
-        $class = $resolved->model('channel');
-        $channel = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $channel);
+        $channel = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'channel');
+        assert($channel instanceof Channel);
 
         return $channel;
     }
 
     private function member(?string $space): ChannelMember
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<ChannelMember> $class */
-        $class = $resolved->model('member');
-        $member = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $member);
+        $member = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'member');
+        assert($member instanceof ChannelMember);
 
         return $member;
     }
 
     private function message(?string $space): Message
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Message> $class */
-        $class = $resolved->model('message');
-        $message = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
+        $message = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'message');
+        assert($message instanceof Message);
 
         return $message;
     }

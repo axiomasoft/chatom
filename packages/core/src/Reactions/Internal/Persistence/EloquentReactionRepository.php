@@ -14,7 +14,9 @@ use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
@@ -201,7 +203,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
 
     private function isReactionIdentity(UniqueConstraintViolationException $exception): bool
     {
-        $columns = $this->uniqueViolationColumns($exception);
+        $columns = SqliteUniqueColumns::from($exception);
 
         if ($columns !== []) {
             sort($columns);
@@ -216,64 +218,27 @@ final readonly class EloquentReactionRepository implements ReactionRepository
             && str_contains($message, 'emoji');
     }
 
-    /**
-     * @return list<string>
-     */
-    private function uniqueViolationColumns(UniqueConstraintViolationException $exception): array
-    {
-        $message = $exception->getPrevious()?->getMessage() ?? $exception->getMessage();
-
-        if (preg_match('#UNIQUE constraint failed: (.+?)(?:\s+\(Connection:|$)#is', $message, $matches) !== 1) {
-            return [];
-        }
-
-        return array_map(
-            static function (string $column): string {
-                $parts = explode('.', trim($column));
-
-                return trim($parts[count($parts) - 1]);
-            },
-            explode(',', $matches[1]),
-        );
-    }
-
-    /**
-     * A fresh model instance of the space's bound reaction class. Resolving the
-     * class through the space registry (not a hardcoded::class) is what makes
-     * every operation honour the per-space table/model map.
-     */
+    /** A fresh model of the space's bound reaction class. */
     private function query(?string $space): Reaction
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Reaction> $class */
-        $class = $resolved->model('reaction');
-        $reaction = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $reaction);
+        $reaction = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'reaction');
+        assert($reaction instanceof Reaction);
 
         return $reaction;
     }
 
     private function member(?string $space): ChannelMember
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<ChannelMember> $class */
-        $class = $resolved->model('member');
-        $member = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $member);
+        $member = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'member');
+        assert($member instanceof ChannelMember);
 
         return $member;
     }
 
     private function message(?string $space): Message
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Message> $class */
-        $class = $resolved->model('message');
-        $message = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
+        $message = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'message');
+        assert($message instanceof Message);
 
         return $message;
     }

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Models\Internal;
 
-use BackedEnum;
-use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
+use Chatom\Poll\Internal\Models\BindsSchemaSpace;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Data\SchemaSpace;
@@ -18,7 +17,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use UnitEnum;
 
 /**
  * The poll INSTANCE child row (`chatom_polls`), keyed by the document
@@ -50,78 +48,18 @@ use UnitEnum;
  */
 final class PollExtension extends Model
 {
-    use HasChatomKey;
+    use BindsSchemaSpace, HasChatomKey {
+        BindsSchemaSpace::chatomIdStrategyKey insteadof HasChatomKey;
+        BindsSchemaSpace::chatomSpaceId insteadof HasChatomKey;
+        BindsSchemaSpace::getConnectionName insteadof HasChatomKey;
+    }
 
     /**
      * The default-space poll instance table. A multi-space deployment resolves its
      * physical name through that space's table map / prefix instead; a single-space
      * package pins one default-space name here, like CounterExtension.
      */
-    private ?SchemaSpace $schemaSpace = null;
-
     public const string LOGICAL = 'polls';
-
-    public static function forSpace(SchemaSpace $space): static
-    {
-        $model = new self;
-        $model->schemaSpace = $space;
-        $model->setConnection($space->connection);
-        $model->setTable($space->table(self::LOGICAL));
-        $model->setIncrementing($space->idStrategy->value === 'bigint');
-        $model->setKeyType($model->getIncrementing() ? 'int' : 'string');
-
-        return $model;
-    }
-
-    public function newInstance($attributes = [], $exists = false): static
-    {
-        $model = parent::newInstance($attributes, $exists);
-        $model->schemaSpace = $this->schemaSpace;
-        $model->setKeyType($this->getKeyType());
-        $model->setIncrementing($this->getIncrementing());
-
-        return $model;
-    }
-
-    public function chatomSpaceId(): string
-    {
-        return ($this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve())->id;
-    }
-
-    protected function chatomIdStrategyKey(): string
-    {
-        return $this->schemaSpace?->idStrategy->value ?? resolve(IdStrategySettings::class)->default->value;
-    }
-
-    public function getConnectionName(): string
-    {
-        return match (true) {
-            $this->connection instanceof BackedEnum => (string) $this->connection->value,
-            $this->connection instanceof UnitEnum => $this->connection->name,
-            default => $this->connection,
-        } ?? ($this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve())->connection;
-    }
-
-    protected function newRelatedInstance($class): Model
-    {
-        $requestedClass = $class;
-
-        if ($class === PollVote::class || $class === PollExtension::class) {
-            $model = $class::forSpace($this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve());
-            assert($model instanceof $requestedClass);
-
-            return $model;
-        }
-        $model = parent::newRelatedInstance($class);
-
-        if ($model instanceof Message) {
-            $space = $this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve();
-            $model->setConnection($space->connection);
-            $model->setTable($space->table('messages'));
-        }
-
-        return $model;
-    }
 
     public function schemaSpace(): SchemaSpace
     {
@@ -129,11 +67,6 @@ final class PollExtension extends Model
     }
 
     protected $guarded = [];
-
-    public function getTable(): string
-    {
-        return $this->table ?? ($this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve())->table(self::LOGICAL);
-    }
 
     /**
      * @deprecated Host-only relation. Poll configuration comes from the action MessageSnapshot.

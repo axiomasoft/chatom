@@ -18,6 +18,7 @@ use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Schema\Internal\Services\SchemaNames;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Database\Connection;
@@ -517,7 +518,6 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     {
         $message = $exception->getPrevious()?->getMessage() ?? $exception->getMessage();
         $index = null;
-        $columns = [];
 
         if (preg_match('#unique constraint "([^"]+)"#i', $message, $matches) === 1) {
             $index = $matches[1];
@@ -528,16 +528,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
             $index = $parts[count($parts) - 1];
         }
 
-        if (preg_match('#UNIQUE constraint failed: (.+?)(?:\s+\(Connection:|$)#is', $message, $matches) === 1) {
-            $columns = array_map(
-                static function (string $column): string {
-                    $parts = explode('.', trim($column));
-
-                    return trim($parts[count($parts) - 1]);
-                },
-                explode(',', $matches[1]),
-            );
-        }
+        $columns = SqliteUniqueColumns::from($exception);
 
         return [$index, $columns];
     }

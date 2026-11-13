@@ -15,6 +15,7 @@ use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -112,12 +113,8 @@ final readonly class EloquentMentionRepository implements MentionRepository
 
     private function query(?string $space): Mention
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Mention> $class */
-        $class = $resolved->model('mention');
-        $mention = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $mention);
+        $mention = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'mention');
+        assert($mention instanceof Mention);
 
         return $mention;
     }
