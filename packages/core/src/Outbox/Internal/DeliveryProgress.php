@@ -56,7 +56,7 @@ final readonly class DeliveryProgress
 
         return $connection->table(DeliveryStorage::table($this->spaces, $space))
             ->where('delivery_id', $deliveryId->value)->where('originating_space', $space->value)
-            ->where('consumer_key', 'core.push.fanout')->where('status', 'leased')
+            ->where('consumer_key', 'core.push.fanout')->where('status', DeliveryRowStatus::Leased->value)
             ->where('lease_token', $leaseToken)->where('leased_until', '>', DeliveryClock::now($connection))
             ->whereNull('cancel_requested_at')
             ->where(fn (Builder $query) => $query->whereNull('progress')->orWhereRaw("CAST(? AS {$type}) > CAST({$old} AS {$type})", [(string) $cursor]))

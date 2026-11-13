@@ -42,6 +42,11 @@
             "Chatom\\Spaces\\Concerns\\CapturesTenantContext",
             "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout"
         ],
+        "D35": [
+            "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
+            "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
+            "Chatom\\Outbox\\Internal\\OutboxRowStatus"
+        ],
         "D34": [
             "Chatom\\Webhooks\\Internal\\Console\\RegisterEndpointCommand",
             "Chatom\\Webhooks\\Internal\\Console\\ListEndpointsCommand",
@@ -14513,6 +14518,36 @@
             "target": "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup",
             "target_owner": "core",
             "target_path": "packages/core/src/Messages/Internal/Services/CapturedMessageCleanup.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Enums/Internal/WebhookDeliveryStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryRowStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\OutboxRowStatus",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\OutboxRowStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/OutboxRowStatus.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "AI-transcript"

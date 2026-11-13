@@ -12,6 +12,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Illuminate\Database\Query\Builder;
 
 /** Contribution registered through the plugin registrar. */
@@ -30,7 +31,7 @@ final class WebhookPurgeGuard implements MessagePurgeMemberV2
             $query->lockForUpdate();
         }
         foreach ($query->get(['status']) as $row) {
-            if (in_array($row->status, ['pending', 'leased', 'retryable', 'failed'], true)) {
+            if (in_array($row->status, WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Leased, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed), true)) {
                 return true;
             }
         }
@@ -52,10 +53,10 @@ final class WebhookPurgeGuard implements MessagePurgeMemberV2
         $table = resolve(SpaceDefinitions::class)->get($space)->table('webhook_deliveries');
         $query->orderBy('id')->lockForUpdate()->chunkById(100, function ($rows) use ($connection, $table): void {
             foreach ($rows as $row) {
-                $possible = $row->attempts > 0 || in_array($row->status, ['delivered', 'dead'], true);
+                $possible = $row->attempts > 0 || in_array($row->status, WebhookDeliveryStatus::values(WebhookDeliveryStatus::Delivered, WebhookDeliveryStatus::Dead), true);
                 $connection->table($table)->where('id', $row->id)->update([
                     'payload' => '[]', 'last_error' => null, 'lease_token' => null, 'lease_expires_at' => null,
-                    'status' => $row->status === 'delivered' ? 'delivered' : 'suppressed',
+                    'status' => $row->status === WebhookDeliveryStatus::Delivered->value ? WebhookDeliveryStatus::Delivered->value : WebhookDeliveryStatus::Suppressed->value,
                     'failure_class' => $possible ? 'resource_purged_after_dispatch_possible' : 'resource_purged',
                 ]);
             }

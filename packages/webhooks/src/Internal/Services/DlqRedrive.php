@@ -14,6 +14,7 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Telemetry\Signals;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
@@ -44,7 +45,7 @@ final class DlqRedrive
             $rows[] = [
                 'identity' => $identity,
                 'status' => $delivery?->status,
-                'eligible' => $delivery instanceof WebhookDelivery && $delivery->status === 'dead',
+                'eligible' => $delivery instanceof WebhookDelivery && $delivery->status === WebhookDeliveryStatus::Dead->value,
             ];
         }
 
@@ -102,19 +103,19 @@ final class DlqRedrive
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'not_found'];
         }
 
-        if ($delivery->status === 'leased') {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'leased', $auditId, $occurredAt);
+        if ($delivery->status === WebhookDeliveryStatus::Leased->value) {
+            $this->audit($actor, [$identity], RepairOutcome::Refused, WebhookDeliveryStatus::Leased->value, $auditId, $occurredAt);
 
-            return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'leased'];
+            return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => WebhookDeliveryStatus::Leased->value];
         }
 
-        if ($delivery->status === 'suppressed') {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'suppressed', $auditId, $occurredAt);
+        if ($delivery->status === WebhookDeliveryStatus::Suppressed->value) {
+            $this->audit($actor, [$identity], RepairOutcome::Refused, WebhookDeliveryStatus::Suppressed->value, $auditId, $occurredAt);
 
-            return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'suppressed'];
+            return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => WebhookDeliveryStatus::Suppressed->value];
         }
 
-        if ($delivery->status !== 'dead') {
+        if ($delivery->status !== WebhookDeliveryStatus::Dead->value) {
             $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_dead', $auditId, $occurredAt);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'not_dead'];
@@ -132,7 +133,7 @@ final class DlqRedrive
 
         if (is_string($denial)) {
             $updated = $this->casDead($delivery, [
-                'status' => 'suppressed',
+                'status' => WebhookDeliveryStatus::Suppressed->value,
                 'failure_class' => $denial,
                 'next_retry_at' => null,
                 'lease_token' => null,
@@ -145,7 +146,7 @@ final class DlqRedrive
         }
 
         $updated = $this->casDead($delivery, [
-            'status' => 'pending',
+            'status' => WebhookDeliveryStatus::Pending->value,
             'attempts' => 0,
             'next_retry_at' => now(),
             'last_error' => null,
@@ -174,7 +175,7 @@ final class DlqRedrive
 
         return $delivery->getConnection()->table($delivery->getTable())
             ->where($delivery->getKeyName(), $delivery->getKey())
-            ->where('status', 'dead')
+            ->where('status', WebhookDeliveryStatus::Dead->value)
             ->update($values) === 1;
     }
 

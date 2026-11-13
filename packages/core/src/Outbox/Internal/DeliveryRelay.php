@@ -44,7 +44,7 @@ final readonly class DeliveryRelay
         $this->leases->recover($space, $limit, $allOrigins);
         $this->leases->parkUnsupported($space, $limit, allOrigins: $allOrigins);
 
-        if (! $this->leases->rows($space, $allOrigins)->where('status', 'pending')->exists()) {
+        if (! $this->leases->rows($space, $allOrigins)->where('status', DeliveryRowStatus::Pending->value)->exists()) {
             return 0;
         }
         DeliveryTimeout::assertAvailable();
@@ -128,7 +128,7 @@ final readonly class DeliveryRelay
         }
         $lease = 'none';
 
-        if ($status === 'leased' && is_string($row->leased_until) && $row->leased_until !== '') {
+        if ($status === DeliveryRowStatus::Leased->value && is_string($row->leased_until) && $row->leased_until !== '') {
             $now = DeliveryClock::read($this->transactions->connection($claim->record->space))->format('Y-m-d H:i:s');
             $lease = $row->leased_until < $now ? 'expired' : 'active';
         }

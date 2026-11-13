@@ -49,9 +49,9 @@ final readonly class RelayDoctor
 
         if ($connection->getSchemaBuilder()->hasTable($table)) {
             $rows = $connection->table($table)->where('originating_space', $space->getId());
-            $oldest = (clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->min('created_at');
-            $due = (clone $rows)->where('status', 'pending')->where('available_at', '<=', DeliveryClock::now($connection))->count();
-            $query = (clone $rows)->whereIn('status', ['pending', 'dead'])->whereNot(function (Builder $query): void {
+            $oldest = (clone $rows)->whereIn('status', DeliveryRowStatus::values(DeliveryRowStatus::Pending, DeliveryRowStatus::Leased, DeliveryRowStatus::Dead))->min('created_at');
+            $due = (clone $rows)->where('status', DeliveryRowStatus::Pending->value)->where('available_at', '<=', DeliveryClock::now($connection))->count();
+            $query = (clone $rows)->whereIn('status', DeliveryRowStatus::values(DeliveryRowStatus::Pending, DeliveryRowStatus::Dead))->whereNot(function (Builder $query): void {
                 $query->whereRaw('1 = 0');
                 foreach ($this->plugins->graph()->deliveries as $definition) {
                     if ($definition->key === 'core.agent') {
@@ -69,11 +69,11 @@ final readonly class RelayDoctor
                 }
             });
             $unsupported = $query->min('created_at');
-            $pending = (clone $rows)->where('status', 'pending')->count();
-            $dead = (clone $rows)->where('status', 'dead')->count();
-            $leased = (clone $rows)->where('status', 'leased')->count();
-            $expiredLeases = (clone $rows)->where('status', 'leased')->where('leased_until', '<', DeliveryClock::now($connection))->count();
-            $oldestLease = (clone $rows)->where('status', 'leased')->whereNotNull('leased_until')->min('leased_until');
+            $pending = (clone $rows)->where('status', DeliveryRowStatus::Pending->value)->count();
+            $dead = (clone $rows)->where('status', DeliveryRowStatus::Dead->value)->count();
+            $leased = (clone $rows)->where('status', DeliveryRowStatus::Leased->value)->count();
+            $expiredLeases = (clone $rows)->where('status', DeliveryRowStatus::Leased->value)->where('leased_until', '<', DeliveryClock::now($connection))->count();
+            $oldestLease = (clone $rows)->where('status', DeliveryRowStatus::Leased->value)->whereNotNull('leased_until')->min('leased_until');
             $stale = $this->staleScope($rows);
         }
 
@@ -114,7 +114,7 @@ final readonly class RelayDoctor
         $fingerprint = RelayTenant::fingerprint($this->tenants->current());
         $stale = 0;
 
-        foreach ((clone $rows)->whereIn('status', ['pending', 'leased', 'dead'])->oldest()->limit(500)
+        foreach ((clone $rows)->whereIn('status', DeliveryRowStatus::values(DeliveryRowStatus::Pending, DeliveryRowStatus::Leased, DeliveryRowStatus::Dead))->oldest()->limit(500)
             ->get(['scope', 'originating_space', 'consumer_key', 'handler_version', 'destination_key', 'payload']) as $row) {
             if (DeliveryRows::scopeStale($row, $fingerprint)) {
                 $stale++;

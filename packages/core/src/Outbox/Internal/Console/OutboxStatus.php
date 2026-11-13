@@ -7,6 +7,7 @@ namespace Chatom\Outbox\Internal\Console;
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRows;
+use Chatom\Outbox\Internal\DeliveryRowStatus;
 use Chatom\Outbox\Internal\DeliveryStorage;
 use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -163,7 +164,7 @@ final readonly class OutboxStatus
 
     private function lease(stdClass $row, string $now): string
     {
-        if ($row->status !== 'leased' || ! is_string($row->leased_until) || $row->leased_until === '') {
+        if ($row->status !== DeliveryRowStatus::Leased->value || ! is_string($row->leased_until) || $row->leased_until === '') {
             return 'none';
         }
 
@@ -173,10 +174,10 @@ final readonly class OutboxStatus
     private function safeAction(string $status, string $lease, bool $expired): string
     {
         return match ($status) {
-            'pending' => 'wait',
-            'leased' => $lease === 'expired' ? 'recover_lease' : 'wait_lease',
-            'succeeded', 'cancelled' => 'none',
-            'dead' => $expired ? 'redrive_expired' : 'redrive',
+            DeliveryRowStatus::Pending->value => 'wait',
+            DeliveryRowStatus::Leased->value => $lease === 'expired' ? 'recover_lease' : 'wait_lease',
+            DeliveryRowStatus::Succeeded->value, DeliveryRowStatus::Cancelled->value => 'none',
+            DeliveryRowStatus::Dead->value => $expired ? 'redrive_expired' : 'redrive',
             default => 'inspect',
         };
     }

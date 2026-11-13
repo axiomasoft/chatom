@@ -14,6 +14,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Data\WebhookEndpointId;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
@@ -498,7 +499,7 @@ final class DeliverWebhook implements ShouldQueue
     {
         $delivery->refresh();
 
-        if ($delivery->status === 'dead') {
+        if ($delivery->status === WebhookDeliveryStatus::Dead->value) {
             $this->penalizeEndpoint(endpoint: $endpoint);
         }
     }
@@ -520,7 +521,7 @@ final class DeliverWebhook implements ShouldQueue
 
     private function isTerminal(WebhookDelivery $delivery): bool
     {
-        return in_array($delivery->status, ['delivered', 'dead', 'suppressed'], true);
+        return in_array($delivery->status, WebhookDeliveryStatus::values(WebhookDeliveryStatus::Delivered, WebhookDeliveryStatus::Dead, WebhookDeliveryStatus::Suppressed), true);
     }
 
     private function resolveDelivery(): ?WebhookDelivery

@@ -32,12 +32,12 @@ final readonly class DeliveryOperator
 
     public function redrive(SpaceId $space, DeliveryId $id, int $version, ActorRef $actor, string $reason): bool
     {
-        return $this->change($space, $id, 'dead', $version, $actor, $reason, true);
+        return $this->change($space, $id, DeliveryRowStatus::Dead->value, $version, $actor, $reason, true);
     }
 
     private function change(SpaceId $space, DeliveryId $id, string $status, int $version, ActorRef $actor, string $reason, bool $redrive): bool
     {
-        if (! in_array($status, ['pending', 'dead', 'leased'], true) || preg_match('/^[a-zA-Z0-9_.:-]{1,128}$/D', $reason) !== 1) {
+        if (! in_array($status, DeliveryRowStatus::values(DeliveryRowStatus::Pending, DeliveryRowStatus::Dead, DeliveryRowStatus::Leased), true) || preg_match('/^[a-zA-Z0-9_.:-]{1,128}$/D', $reason) !== 1) {
             throw new LogicException('DELIVERY_OPERATOR_INPUT_INVALID');
         }
         $tenant = $this->tenants->current();
@@ -66,15 +66,15 @@ final readonly class DeliveryOperator
             }
             $clock = DeliveryClock::now($connection);
             $changes = $redrive
-                ? ['status' => 'pending', 'attempts' => 0, 'available_at' => $clock, 'completed_at' => null,
+                ? ['status' => DeliveryRowStatus::Pending->value, 'attempts' => 0, 'available_at' => $clock, 'completed_at' => null,
                     'lease_token' => null, 'leased_until' => null, 'cancel_requested_at' => null, 'cancel_reason' => null]
                 : ['cancel_requested_at' => $clock, 'cancel_reason' => $reason];
 
-            if (! $redrive && $status !== 'leased') {
-                $changes += ['status' => 'cancelled', 'completed_at' => $clock, 'last_error_code' => $reason];
+            if (! $redrive && $status !== DeliveryRowStatus::Leased->value) {
+                $changes += ['status' => DeliveryRowStatus::Cancelled->value, 'completed_at' => $clock, 'last_error_code' => $reason];
             }
 
-            if ($status === 'leased') {
+            if ($status === DeliveryRowStatus::Leased->value) {
                 $query->where('lease_token', $row->lease_token);
             }
 
@@ -92,8 +92,8 @@ final readonly class DeliveryOperator
                 'event' => 'internal.delivery.operator', 'payload' => DeliveryJson::encode([
                     'action' => $redrive ? 'AUD-REDRIVE' : 'AUD-REMOVE', 'delivery_id' => $id->value,
                     'actor' => ['type' => $actor->type, 'id' => $actor->id], 'reason' => $reason, 'from' => $status,
-                    'to' => $redrive ? 'pending' : ($status === 'leased' ? 'cancel_requested' : 'cancelled'),
-                ]), 'status' => 'settled', 'attempts' => 0, 'available_at' => $clock,
+                    'to' => $redrive ? DeliveryRowStatus::Pending->value : ($status === DeliveryRowStatus::Leased->value ? 'cancel_requested' : DeliveryRowStatus::Cancelled->value),
+                ]), 'status' => DeliveryRowStatus::Settled->value, 'attempts' => 0, 'available_at' => $clock,
                 'dispatched_at' => $clock, 'created_at' => $clock, 'updated_at' => $clock,
             ]);
 

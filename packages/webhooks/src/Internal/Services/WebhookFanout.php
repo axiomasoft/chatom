@@ -10,6 +10,7 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Database\ConnectionInterface;
@@ -139,7 +140,7 @@ final class WebhookFanout implements OutboxConsumer
             'destination_revision' => $destination,
             'event' => $event,
             'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
-            'status' => 'pending',
+            'status' => WebhookDeliveryStatus::Pending->value,
             'attempts' => 0,
             'next_retry_at' => now(),
             'created_at' => now(),

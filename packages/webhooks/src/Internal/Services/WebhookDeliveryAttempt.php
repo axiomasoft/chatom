@@ -6,6 +6,7 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
@@ -31,15 +32,15 @@ final class WebhookDeliveryAttempt
             ->whereKey($delivery->getKey())
             ->where(function (Builder $query): void {
                 $query->where(function (Builder $due): void {
-                    $due->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
+                    $due->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
                         ->where('next_retry_at', '<=', now());
                 })->orWhere(function (Builder $expired): void {
-                    $expired->where('status', 'leased')
+                    $expired->where('status', WebhookDeliveryStatus::Leased->value)
                         ->where('lease_expires_at', '<=', now());
                 });
             })
             ->update([
-                'status' => 'leased',
+                'status' => WebhookDeliveryStatus::Leased->value,
                 'lease_token' => $token,
                 'lease_expires_at' => $expires,
                 'updated_at' => now(),
@@ -54,7 +55,7 @@ final class WebhookDeliveryAttempt
             delivery: $delivery,
             token: $token,
             values: [
-                'status' => 'delivered',
+                'status' => WebhookDeliveryStatus::Delivered->value,
                 'attempts' => $delivery->attempts + 1,
                 'next_retry_at' => null,
                 'last_error' => null,
@@ -75,7 +76,7 @@ final class WebhookDeliveryAttempt
             delivery: $delivery,
             token: $token,
             values: [
-                'status' => $exhausted ? 'dead' : 'retryable',
+                'status' => ($exhausted ? WebhookDeliveryStatus::Dead : WebhookDeliveryStatus::Retryable)->value,
                 'attempts' => $attempts,
                 'next_retry_at' => $exhausted ? null : now()->addSeconds($this->policy->backoffFor(attempt: $attempts)),
                 'last_error' => $error,
@@ -92,7 +93,7 @@ final class WebhookDeliveryAttempt
             delivery: $delivery,
             token: $token,
             values: [
-                'status' => 'suppressed',
+                'status' => WebhookDeliveryStatus::Suppressed->value,
                 'next_retry_at' => null,
                 'last_error' => null,
                 'failure_class' => $reason,
@@ -111,7 +112,7 @@ final class WebhookDeliveryAttempt
 
         $ok = $delivery->getConnection()->table($delivery->getTable())
             ->where($delivery->getKeyName(), $delivery->getKey())
-            ->where('status', 'leased')
+            ->where('status', WebhookDeliveryStatus::Leased->value)
             ->where('lease_token', $token)
             ->update($values) === 1;
 
@@ -125,7 +126,7 @@ final class WebhookDeliveryAttempt
 
             $this->signals->count(SignalName::DeliveryOutcome, 1, $labels);
 
-            if (($values['status'] ?? null) === 'dead') {
+            if (($values['status'] ?? null) === WebhookDeliveryStatus::Dead->value) {
                 $this->signals->count(SignalName::Dlq, 1, $labels);
             }
         }

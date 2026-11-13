@@ -7,6 +7,7 @@ namespace Chatom\Outbox\Internal\Console;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Outbox\Data\DeliveryId;
 use Chatom\Outbox\Internal\DeliveryOperator;
+use Chatom\Outbox\Internal\DeliveryRowStatus;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Telemetry\Signals;
@@ -135,7 +136,7 @@ final class OutboxCommand extends Command
                 if ($applied) {
                     $writes = true;
                     $row['outcome'] = 'applied';
-                    $row['status'] = 'pending';
+                    $row['status'] = DeliveryRowStatus::Pending->value;
                     $row['attempt'] = 0;
                     $row['lease'] = 'none';
                     $row['safe_action'] = 'wait';
@@ -218,7 +219,7 @@ final class OutboxCommand extends Command
             return null;
         }
 
-        if (! in_array($status, ['pending', 'leased', 'succeeded', 'cancelled', 'dead'], true)) {
+        if (! in_array($status, DeliveryRowStatus::values(DeliveryRowStatus::Pending, DeliveryRowStatus::Leased, DeliveryRowStatus::Succeeded, DeliveryRowStatus::Cancelled, DeliveryRowStatus::Dead), true)) {
             $this->components->error('Status filter is invalid.');
 
             return false;

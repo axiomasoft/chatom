@@ -35,7 +35,7 @@ final readonly class FanoutSettlement implements Expression
         $error = $grammar->escape($this->result->errorCode ?? 'DELIVERY_HANDLER_EXCEPTION');
 
         return match ($this->column) {
-            'status' => "CASE WHEN {$operatorCancel} OR {$cancelled} THEN 'cancelled' WHEN {$dead} THEN 'dead' WHEN {$succeeded} THEN 'succeeded' ELSE 'pending' END",
+            'status' => "CASE WHEN {$operatorCancel} OR {$cancelled} THEN '".DeliveryRowStatus::Cancelled->value."' WHEN {$dead} THEN '".DeliveryRowStatus::Dead->value."' WHEN {$succeeded} THEN '".DeliveryRowStatus::Succeeded->value."' ELSE '".DeliveryRowStatus::Pending->value."' END",
             'last_error_code' => "CASE WHEN {$operatorCancel} THEN 'DELIVERY_CANCELLED_BEFORE_SEND' WHEN {$cancelled} THEN {$reason} "
                 .($continued ? "WHEN NOT ({$progress}) THEN 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS' " : '')
                 .(($retry || $this->result->outcome === DeliveryOutcome::PermanentFailure) ? "ELSE {$error} END" : 'ELSE NULL END'),

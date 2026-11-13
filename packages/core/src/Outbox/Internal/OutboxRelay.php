@@ -86,7 +86,7 @@ final readonly class OutboxRelay
         $origins = $this->heartbeat->origins($space, 'events');
         $claimed = ConnectionWork::run($connection, function () use ($connection, $table, $limit, $origins): array {
             $query = $connection->table($table)
-                ->whereIn('status', ['pending', 'open'])
+                ->whereIn('status', OutboxRowStatus::values(OutboxRowStatus::Pending, OutboxRowStatus::Open))
                 ->where('available_at', '<=', DeliveryClock::now($connection))
                 ->limit($limit);
             $query->whereIn('space', $origins)

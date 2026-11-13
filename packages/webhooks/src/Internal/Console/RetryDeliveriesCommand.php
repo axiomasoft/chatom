@@ -8,6 +8,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Internal\Support\StoredValue;
@@ -73,10 +74,10 @@ final class RetryDeliveriesCommand extends Command
         // Two disjoint branches in UNION ALL, not one OR: under OR MySQL ranges a single (status, …) index over
         // every leased row (or every ready one) instead of seeking each branch on its own index.
         $expired = WebhookStorage::delivery($space)->newQuery()
-            ->where('status', 'leased')
+            ->where('status', WebhookDeliveryStatus::Leased->value)
             ->where('lease_expires_at', '<=', now());
         $due = WebhookStorage::delivery($space)->newQuery()
-            ->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
+            ->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
             ->where('next_retry_at', '<=', now())
             ->unionAll($expired)
             ->limit(max($limit, 0))

@@ -11,6 +11,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Illuminate\Console\Scheduling\Schedule;
 
 /** Webhook delivery backlog: counts by status, outbox age, deliveries that gave up, and whether the relay is scheduled. */
@@ -42,15 +43,15 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
 
         $now = now();
         $due = $connection->table($deliveries)
-            ->whereIn('status', ['pending', 'retryable', 'failed'])
+            ->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed))
             ->where('next_retry_at', '<=', $now)
             ->count();
         $leased = $connection->table($deliveries)
-            ->where('status', 'leased')
+            ->where('status', WebhookDeliveryStatus::Leased->value)
             ->where('lease_expires_at', '>', $now)
             ->count();
-        $dead = $connection->table($deliveries)->where('status', 'dead')->count();
-        $suppressed = $connection->table($deliveries)->where('status', 'suppressed')->count();
+        $dead = $connection->table($deliveries)->where('status', WebhookDeliveryStatus::Dead->value)->count();
+        $suppressed = $connection->table($deliveries)->where('status', WebhookDeliveryStatus::Suppressed->value)->count();
 
         $age = 0.0;
 

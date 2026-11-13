@@ -15,6 +15,7 @@ use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryStorage;
+use Chatom\Outbox\Internal\OutboxRowStatus;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -84,7 +85,7 @@ final readonly class OutboxWriter implements OutboundEventSink
             'event' => $event,
             'payload' => $encoded,
             'available_at' => DeliveryClock::now($connection),
-            'status' => 'open',
+            'status' => OutboxRowStatus::Open->value,
             'attempts' => 0,
             'created_at' => DeliveryClock::now($connection),
             'updated_at' => DeliveryClock::now($connection),
@@ -117,7 +118,7 @@ final readonly class OutboxWriter implements OutboundEventSink
                 $worked[] = $consumer->key();
             }
         }
-        $status = $worked === [] ? 'settled' : 'fanned';
+        $status = ($worked === [] ? OutboxRowStatus::Settled : OutboxRowStatus::Fanned)->value;
         $connection->table($table)->where('event_id', $eventId)->update([
             'status' => $status, 'dispatched_at' => DeliveryClock::now($connection), 'updated_at' => DeliveryClock::now($connection),
         ]);
@@ -157,7 +158,7 @@ final readonly class OutboxWriter implements OutboundEventSink
             throw new RuntimeException('OUTBOX_INTENT_CONFLICT');
         }
 
-        if (! in_array(Values::string($row->status), ['open', 'pending'], true)) {
+        if (! in_array(Values::string($row->status), OutboxRowStatus::values(OutboxRowStatus::Open, OutboxRowStatus::Pending), true)) {
             return Values::string($row->status);
         }
 
