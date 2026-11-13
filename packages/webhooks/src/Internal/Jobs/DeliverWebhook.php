@@ -511,14 +511,11 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $failures = $current->failure_count + 1;
-
-        $current->forceFill([
-            'failure_count' => $failures,
-            'is_active' => $current->is_active
-                && $current->revoked_at === null
-                && $failures < resolve(WebhookDeliveryPolicy::class)->disableAfterFailures,
-        ])->save();
+        // Never write is_active true: a disable or revoke that landed after this read must stay off.
+        $current->newQuery()->whereKey($current->getKey())->increment('failure_count');
+        $current->newQuery()->whereKey($current->getKey())
+            ->where('failure_count', '>=', resolve(WebhookDeliveryPolicy::class)->disableAfterFailures)
+            ->update(['is_active' => false]);
     }
 
     private function isTerminal(WebhookDelivery $delivery): bool
