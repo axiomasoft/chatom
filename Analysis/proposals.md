@@ -49,6 +49,12 @@ A read-only pass did not find a production N+1 where the neighboring code alread
 
 Race tests sleep (`usleep(400_000)` in the Postgres message idempotency race and its siblings) to hold an overlap window. Replacing that with a lock poll would change what the race proves. Not touched.
 
-## Security
+## Security review, 2026-11-13
 
-A read-only security pass was still reading the tree when this file was written. Nothing from it is in the commits. A finding whose fix keeps the current contracts can be a later commit. A finding that changes a contract belongs in this file first.
+The pass covered HTTP visibility, message policy, webhook signing, egress, search bindings, attachment finalize, and the voice probe. Two items stay here because changing them changes a shipped behavior.
+
+Poll `close` is any interactor who already has `ChannelAction::InteractWithExtension`, the same grant as voting (`packages/poll/src/Internal/Handlers/PollHandler.php`). `packages/poll/docs/index.md` says a poll never locks and voting never stops. `PollPostgresRaceTest` closes through `ExtensionActionService::act(..., 'close', ...)`. Restricting `close` to the message author, or removing it, changes that call. Either document the current grant or add a versioned author-only action. Not done here.
+
+`FlysystemStorageDriver::temporaryUrl()` returns `disk->url($path)` when the disk cannot sign. The class comment states that fallback, and `AttachmentsSignedUrlCheck` only warns. Refusing those URLs would break locators on disks without temporary URLs. The object key is `chatom/{space}/{channel}/{opaque id}`, not the client filename. Not done here.
+
+The ambient-proxy hole in `DeliverWebhook` is a separate commit. It does not change a method signature. Delivery was already specified as a direct connection to the pinned address, and there is no proxy key in `config/chatom-webhooks.php`.
