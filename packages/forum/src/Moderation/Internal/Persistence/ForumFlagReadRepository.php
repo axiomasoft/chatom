@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
@@ -12,6 +13,7 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\MessageListingScope;
 use Chatom\Messages\Data\MessageReference;
 use Chatom\Spaces\Data\SpaceId;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\CursorPaginator;
 
 /** Forum owns flags; core owns the viewer-aware correlated message visibility predicate. */
@@ -49,7 +51,16 @@ final readonly class ForumFlagReadRepository
             ->open();
 
         // Take the reference's SQL type from the owning topic. A derived bound string is not a UUID on PostgreSQL.
+        // Limit the scan to message ids in that topic before visibility. Withheld posts stay in the set;
+        // constrain() still decides which of them a moderator sees. The cursor stays (created_at, id).
+        $messages = resolve(ForumCompanionContext::class)->space()->table('messages');
         $source = ForumFlag::query()->select($flagsTable.'.*')
+            ->whereIn($flagsTable.'.message_id', function (Builder $query) use ($messages, $channelId): void {
+                $query->from($messages)->select('id')->whereIn(
+                    'channel_id',
+                    ForumTopic::query()->select('channel_id')->whereKey($channelId),
+                );
+            })
             ->crossJoinSub(ForumTopic::query()->select('channel_id')->whereKey($channelId), 'forum_flag_topic')
             ->addSelect('forum_flag_topic.channel_id')->toBase();
         $query->fromSub($source, $flagsTable);
