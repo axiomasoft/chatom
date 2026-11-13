@@ -57,7 +57,7 @@ Race tests sleep (`usleep(400_000)` in the Postgres message idempotency race and
 
 The pass covered HTTP visibility, message policy, webhook signing, egress, search bindings, attachment finalize, and the voice probe. Two items stay here because changing them changes a shipped behavior.
 
-Poll `close` is any interactor who already has `ChannelAction::InteractWithExtension`, the same grant as voting (`packages/poll/src/Internal/Handlers/PollHandler.php`). `packages/poll/docs/index.md` says a poll never locks and voting never stops. `PollPostgresRaceTest` closes through `ExtensionActionService::act(..., 'close', ...)`. Restricting `close` to the message author, or removing it, changes that call. Either document the current grant or add a versioned author-only action. Not done here.
+Poll `close` is any interactor who already has `ChannelAction::InteractWithExtension`, the same grant as voting (`packages/poll/src/Internal/Handlers/PollHandler.php`). The poll page now says that. Restricting `close` to the message author, or removing it, still changes `PollPostgresRaceTest` and every caller of action `close`. That part stays here.
 
 `FlysystemStorageDriver::temporaryUrl()` returns `disk->url($path)` when the disk cannot sign. The class comment states that fallback, and `AttachmentsSignedUrlCheck` only warns. Refusing those URLs would break locators on disks without temporary URLs. The object key is `chatom/{space}/{channel}/{opaque id}`, not the client filename. Not done here.
 

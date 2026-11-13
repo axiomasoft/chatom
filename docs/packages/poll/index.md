@@ -85,7 +85,7 @@ Two options sharing an `id` would silently merge their tally counts, so a cross-
 :::
 
 ::: tip The config is frozen; only the aggregate is stored
-The poll **config** (question / options / `allowMultiselect`) lives only in the frozen document node — never in the instance child row. The child row's `data` column is strictly the **aggregate** `{ tallies, totalVotes }`. The handler reads the option allowlist and the multiselect flag from the node, and recomputes the aggregate onto the row. Editing the question after the fact is out of scope in this slice.
+The poll **config** (question / options / `allowMultiselect`) lives only in the frozen document node — never in the instance child row. The child row's `data` column is the **aggregate** `{ tallies, totalVotes }` plus `closed: true` after action `close`. The handler reads the option allowlist and the multiselect flag from the node, and recomputes the tallies onto the row. Editing the question after the fact is out of scope in this slice.
 :::
 
 ## Voting
@@ -238,7 +238,7 @@ Poll models use `forSpace()` to retain the table, connection and key strategy of
 
 This slice ships the vote round-trip and the live tally. Deliberately **out of scope** for now:
 
-- **No poll closing / expiry.** A poll never locks — there is no "closed" state, no deadline, no result-freeze. Any member with the `InteractWithExtension` grant can vote (or re-vote) indefinitely.
+- **No deadline.** Action `close` sets `data.closed`. Any member with `InteractWithExtension` — the same grant as voting — may close. A later vote is rejected. Closing again changes nothing. There is no expiry and no separate result-freeze.
 - **No anonymity.** Every ballot records the voter's `actor_type` + `actor_id` in `chatom_poll_votes`, and the per-viewer projection returns each viewer's own `voted` state. There is no anonymous-poll mode that withholds authorship.
 - **No question edit.** The poll config is frozen into the document node at send; there is no endpoint to edit the question or the option set after the fact.
 
