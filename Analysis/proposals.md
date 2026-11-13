@@ -74,17 +74,17 @@ The ambient-proxy hole in `DeliverWebhook` is a separate commit. It does not cha
 
 ## Agent reply lock order
 
-`AgentReplyGuard::fence()` locks the delivery row before the channel and the trigger message. Edit and purge lock the channel or the message first. Those two orders deadlock, and the driver abort becomes `DELIVERY_HANDLER_EXCEPTION` instead of a finished reply. Moving the channel and message locks ahead of the delivery lease keeps `AGENT_INVOCATION_LEASE_LOST`. It was not landed in this pass because the new order was not run against PostgreSQL.
+`AgentReplyGuard::lockAhead()` locks the channel row and then the trigger message before `fence()` locks the delivery lease. `revise()` locks the reply message after the slot id is known and before `edit()`, which locks the channel and then the message. `completed()` still locks only the delivery row and reads the slot. A lost lease still throws `AGENT_INVOCATION_LEASE_LOST`. This order was not run on PostgreSQL.
 
 A document key named `token`, `secret`, or `password` still fails `DeliveryJson::rejectCredentials()` and aborts the invocation. Skipping that scan would let those sends succeed.
 
 ## Membership policy, repair coercion, and repeat transitions
 
-Member add, remove, role change, and mute use the container `ChannelPolicy`. Channel update uses `SpacePolicyResolver`. A space override that is stricter or looser than the base matrix would change 201 and 403, so the stage was not switched. `POST /channels/{id}/members` also authorizes the default role and then persists the requested role.
+Member add, remove, role change, and mute now resolve `ChannelPolicies::forChannel`, the same resolver channel update already uses. With no space override that is the default `ChannelPolicy`, so a Member add that succeeded still succeeds. An override now applies on the service path as well as on channel update. `POST /channels/{id}/members` passes the requested role into that check. The pipeline already rejected a role the default policy denies, so a default-policy Member add stays 201. A caller who could add a Member but not a Moderator is denied at the HTTP check as well.
 
 `PollTallyRebuilder` truncates `totalVotes` with `(int)`, and `ReactionRebuilder` does the same through `Values::integer`. A stored `1.9` or `1.5` matches a count of `1` on dry-run and would be rewritten on apply. Reporting that as drift changes the dry-run payload.
 
-`projectForViewer` merges spaces with `array_replace_recursive` keyed only by message id. Two bigint spaces that both have message `1` share one ballot overlay. Nesting the map under the space id changes the `ProvidesViewerProjection` return that a one-space page indexes by message id.
+`projectForViewer` still returns `messageId => instanceId => overlay`. A one-space call never enters the merge. A multi-space call no longer mixes two ballots that share a message id: the first space's overlay stays whole. The flat map still cannot show the second space's ballot under that same id. A history page indexes messages by id, so that second row is already dropped before projection. Nesting the public return under the space id would change the one-space lookup.
 
 Repeating a hide still bumps `revision` because the enum-to-string compare never sees "already applied". `mute(null)` does not store an indefinite mute. `disable()` and an unchanged endpoint update always bump `revision`. `forum_topics.closed_at` is on the resource and is never written, and replies do not read it. Each of those fixes changes what the repeat returns.
 
@@ -92,7 +92,7 @@ Repeating a hide still bumps `revision` because the enum-to-string compare never
 
 An alias of `default` still materializes the literal `chatom_` prefix before it sees a customized default table map, so boot can throw `does not share its storage identity`. Copying the target's materialized table map would keep that exception for a real mismatch. `Members::add` keeps the alias id, then `chatomSpaceId()` unwraps one hop, so the lock and the event are not the caller's `SpaceId`. Changing that changes event space ids.
 
-A voice node stores `attachmentIndex` as the send-list position. The file read numbers rows by `created_at` then primary key, so a reordered send or two uploads in one second resolve the wrong file. Persisting the finalize ordinal is a new column. `attachmentIndex: "1"` is accepted by `integer` and then played as 0. `integer:strict` would turn that send into a validation error. A bigint channel uploaded as `01` keeps that spelling in the object key. Binding a bigint id as text can fail on PostgreSQL. A poll retry of `["a"]` after `"a"` is `ReceiptConflictException` because the receipt hashes the raw JSON. Normalizing before the fingerprint would replay instead.
+A voice node stores `attachmentIndex` as the send-list position. The file read numbers rows by `created_at` then primary key, so a reordered send or two uploads in one second resolve the wrong file. Persisting the finalize ordinal is a new column. `attachmentIndex: "1"` is rejected by `integer:strict` on the voice and image rules. `fromArray` still falls back to 0 for a stored non-int so an old node still renders. A bigint channel uploaded as `01` keeps that spelling in the object key. Binding a bigint id as text can fail on PostgreSQL for paths that do not use `KeyShape::bind`. Push and notification history bind the channel and message id. Attachment `whereKey` does not. A poll retry of `["a"]` after `"a"` is `ReceiptConflictException` because the receipt hashes the raw JSON. Normalizing before the fingerprint would replay instead.
 
 ## Client display names are still keyed by a bare actor id
 
@@ -115,7 +115,7 @@ These came out of the next read of areas the first pass did not edit. Each one c
 - Rejoining a left member sets the role and does not bump `revision`, so a `changeRole` read from before the leave can still apply. Bumping the revision makes that write `stale_revision`.
 - A hide `reason_code` of 65–100 characters and a flag `reason` of 256–2000 characters pass validation and do not fit the MySQL and PostgreSQL columns. SQLite stores them. V1 column widths are frozen.
 - `PollData` boolean rules accept `"0"`, and `(bool) "0"` is true, so that poll toggles as multiselect. Treating only `true`, `1`, and `"1"` as multiselect changes a stored `"0"`.
-- `ReadChannelAccess::decide()` uses `find()` and does not treat a trashed channel the way `view()` does. A receipt replay can allow what `view()` denies. Matching them changes that replay from allowed to `channel_not_found` or `action_not_allowed`.
+- `ReadChannelAccess::decide()` uses `find()`, which omits soft-deleted rows, so a trashed channel is already `channel_not_found`. `view()` on a receipt loads the tombstone with `lockChannelTransition` and then rejects it. Both deny. Another `trashed()` check on `decide()` would not change that result.
 - Search `index()` never sends `cursor` and drops `nextCursor`. Threading it changes which rows a later request returns.
 - Forum ranking subtracts one from the visible message count even when the opening post is hidden or deleted. Subtracting only when that root is in the aggregate moves hot/top order.
 - An empty delivery-handler map makes `parkUnsupported()` select every aged pending row and mark it dead. Returning early would leave those rows pending.
