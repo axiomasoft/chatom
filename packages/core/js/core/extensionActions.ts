@@ -73,6 +73,23 @@ export interface ExtensionActionDispatch {
  * agnostic — the Vue `useExtensionAction` composable wraps this, it does not
  * re-implement it.
  */
+const actionAttempts = new WeakMap<ChatomStore, Map<string, number>>();
+
+function beginAttempt(
+  store: ChatomStore,
+  channelId: ChannelId,
+  messageId: MessageId,
+  instanceId: string,
+): () => boolean {
+  const key = `${channelId}\0${messageId}\0${instanceId}`;
+  const attempts = actionAttempts.get(store) ?? new Map<string, number>();
+  actionAttempts.set(store, attempts);
+  const attempt = (attempts.get(key) ?? 0) + 1;
+  attempts.set(key, attempt);
+
+  return () => attempts.get(key) === attempt;
+}
+
 export function dispatchExtensionAction(
   client: ChatomClient,
   store: ChatomStore,
@@ -88,6 +105,7 @@ export function dispatchExtensionAction(
   // feed the optimistic reducer the current resolved data.
   const before = findExtension(store, channelId, messageId, instanceId);
   const currentData = before?.data ?? {};
+  const current = beginAttempt(store, channelId, messageId, instanceId);
 
   // Remember this key as ours BEFORE the POST so the actor-tagged echo — which
   // can race ahead of the HTTP response — is deduped the moment it arrives.
@@ -123,6 +141,10 @@ export function dispatchExtensionAction(
       spaceOpts,
     )
     .then((response) => {
+      // A newer click owns the instance. Applying this response would undo it.
+      if (!current()) {
+        return {};
+      }
       // Reconcile from the actor's projected state (source of truth). Reuse the
       // current entry's version+1 (or the server's, if it ever ships one).
       const at = findExtension(store, channelId, messageId, instanceId);
@@ -140,6 +162,9 @@ export function dispatchExtensionAction(
       return Object.fromEntries(Object.entries(response.data ?? {}));
     })
     .catch((error: unknown) => {
+      if (!current()) {
+        return {};
+      }
       // Revert the optimistic change to the pre-action data + version.
       if (options.optimistic) {
         store.applyExtensionUpdated({
