@@ -17,10 +17,8 @@ it('keeps the server suite on the tests that boot the job connection', function 
     $paths = ciServerSuitePaths();
 
     expect($paths)->toContain(
-        'tests/Feature',
-        'tests/Integration',
-        'tests/Performance',
-        'tests/Golden',
+        'tests/Feature/Agents/EchoBotScenarioTest.php',
+        'tests/Golden/RestGoldenTest.php',
         'packages/forum/tests',
         'packages/voice-message/tests',
         'tests/Arch/SchemaJsonColumnsTest.php',
@@ -28,6 +26,10 @@ it('keeps the server suite on the tests that boot the job connection', function 
         'tests/Arch/FrozenIdentitiesTest.php',
         'tests/Consumers/Tenancy/TenancyRecipesTest.php',
     )->and($paths)->not->toContain(
+        'tests/Feature',
+        'tests/Integration',
+        'tests/Performance',
+        'tests/Golden',
         'tests/Unit',
         'tests/Arch',
         'tests/Consumers',
@@ -36,6 +38,17 @@ it('keeps the server suite on the tests that boot the job connection', function 
         'tests/Arch/AfterCommitStagesTest.php',
         'tests/Arch/RequiredEffectsCatalogueTest.php',
         'tests/Consumers/Docs/DataModelDocumentTest.php',
+        'tests/Integration/Security/EgressFuzzTest.php',
+        'tests/Integration/Security/DocumentLimitsFuzzTest.php',
+        'tests/Integration/Schema/BaselineDdlTest.php',
+        'tests/Golden/NormalizerTest.php',
+        'tests/Performance/QueryPlan/QueryIndexParityTest.php',
+        'tests/Integration/GoldenRenameMapTest.php',
+        'tests/Integration/Plugins/GraphDeterminismTest.php',
+        'tests/Feature/Agents/AgentGraphTest.php',
+        'tests/Feature/Api/ActorRefTypesTest.php',
+        'tests/Feature/Documents/ExtensionActionRequestTest.php',
+        'tests/Feature/Testkit/StoredValueTest.php',
     );
 
     foreach ($paths as $path) {

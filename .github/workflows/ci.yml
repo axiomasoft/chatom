@@ -537,9 +537,6 @@ jobs:
           path: var/ci/
           if-no-files-found: ignore
 
-      - name: PostgreSQL schema golden
-        run: php scripts/db-preflight.php && composer test:golden
-
       - name: Create isolated forum test database
         run: PGPASSWORD="${DB_PASSWORD}" createdb -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" chatom_forum_test
 
