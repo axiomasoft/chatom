@@ -85,12 +85,12 @@ No Eloquent calls and no storage logic live in the controller.
 ### `AttachmentService::upload()` — MIME → type, validation, storage
 
 ```php
-public function upload(Channel $channel, UploadedFile $file, ?string $space = null): AttachmentData
+public function uploadToChannel(ChannelId $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
 ```
 
-The service is a read-only evaluator over space settings plus the storage driver — it persists no domain entity. It does four things:
+`upload()` is the deprecated host adapter and delegates here. The actor is required. The method commits a staging row before any bytes are written, then stores the file and marks the row validated. It does four things:
 
-**1. Infer the type from the file's MIME.** The client-declared type is never trusted at upload; the type is derived from `UploadedFile::getMimeType()`:
+**1. Infer the type from the file bytes.** The client-declared type is never trusted. `finfo` reads the real path; a missing path becomes `application/octet-stream`. A client `image/*` type whose bytes are not an image is rejected as `attachment_mime_spoofed`:
 
 | MIME prefix | `MediaKind` |
 |-------------|------------------|
@@ -107,13 +107,13 @@ The service is a read-only evaluator over space settings plus the storage driver
 
 **3. Assert the size is within the limit.** Against the per-type byte ceiling from `attachments.max_size`, falling back to the `default` key. A zero or unset limit means *unbounded*. An oversized file throws `AttachmentTooLargeException` → `413 attachments.too_large`, carrying both the limit and the actual size in the body.
 
-**4. Store the binary** via the space-aware `StorageDriver` under a per-space, per-channel path prefix:
+**4. Store the binary** under a per-space, per-channel prefix plus the staging row's opaque id:
 
 ```
-chatom/{space-slug}/{channel-key}/{driver-chosen-filename}
+chatom/{space-slug}/{channel-key}/{staging-id}
 ```
 
-The service supplies only the directory prefix; the driver appends its own collision-resistant filename. The returned `AttachmentData` carries `type`, `url`, `sizeBytes`, the original client name, and an empty `meta` array (width/height/duration/waveform are a consumer concern — populate `meta` yourself before sending if you want them persisted).
+The client file name is metadata (`name`) and is not a path segment. The returned model is rendered by `AttachmentResource`. Width, height, duration and waveform stay in `meta` when a probe supplies them.
 
 ::: tip Same rules as the send pipeline
 The type/size checks here mirror the `ValidateAttachments` send-pipe — same config keys (`attachments.allowed_types`, `attachments.max_size`), same exceptions and error codes. That is the contract that makes the upload→send round trip safe: a validated upload won't be re-rejected for type or size when you send. See [Message pipeline](/advanced/extending#custom-send-pipeline-pipes).
@@ -165,7 +165,7 @@ Built-in implementations:
 
 | Name | Class | Behaviour |
 |------|-------|-----------|
-| `flysystem` (default) | `FlysystemStorageDriver` | Writes to the configured disk via Laravel's `Storage` (Flysystem). Stores under a UUID filename that keeps the original extension — the client name is never used for the path. Returns `disk->url(...)`. `temporaryUrl()` signs a URL on disks that support it and degrades to the plain URL on those that don't (e.g. the local driver). |
+| `flysystem` (default) | `FlysystemStorageDriver` | Writes to the configured disk via Laravel's `Storage` (Flysystem). `store()` appends a UUID with no extension. `uploadToChannel()` passes the staging id as the final segment. The client name is never used for the path. Returns `disk->url(...)`. `temporaryUrl()` signs a URL on disks that support it and degrades to the plain URL on those that don't (e.g. the local driver). |
 | `null` | `NullStorageDriver` | Fail-fast placeholder: `store()` throws `StorageDriverUnavailableException` rather than persist a phantom locator. `delete()` is a no-op (`false`); `temporaryUrl()` is identity pass-through. |
 
 The active driver is `chatom.drivers.storage` (env `CHATOM_STORAGE`, default `flysystem`), overridable per space via `driver('storage', '<name>')`. The Flysystem disk is `chatom-attachments.disk` (env `CHATOM_ATTACHMENTS_DISK`), falling back to the application's default disk when unset — so the same code targets local, S3, or any Flysystem adapter.

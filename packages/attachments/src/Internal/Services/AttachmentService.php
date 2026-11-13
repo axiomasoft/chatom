@@ -226,10 +226,6 @@ final readonly class AttachmentService
     }
 
     /**
-     * Reject a type outside the space's allow-list (empty list = allow all). Same
-     * code (attachment_type_not_allowed) the send pipe raises.
-     */
-    /**
      * The storage directory prefix for an upload: namespaced per space and channel
      * so binaries stay separable. The caller appends the opaque staging row ID.
      */
