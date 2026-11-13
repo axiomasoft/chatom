@@ -142,6 +142,9 @@ export class ChatomChat {
 
   /** Channels we hold a live realtime subscription for → its teardown. */
   private readonly channelSubs = new Map<ChannelId, Unsubscribe>();
+
+  /** Open watch() calls per channel. The Echo subscription stays until the last one releases. */
+  private readonly channelWatchers = new Map<ChannelId, number>();
   private readonly lifecycleSubs: Unsubscribe[] = [];
   private readonly recoveryRequests = new Map<ChannelId, Promise<void>>();
   private readonly recoveryBuffers = new Map<
@@ -201,6 +204,7 @@ export class ChatomChat {
       unsub();
     }
     this.channelSubs.clear();
+    this.channelWatchers.clear();
     this.recoveryBuffers.clear();
     this.recoveryRequests.clear();
     for (const unsub of this.lifecycleSubs) {
@@ -280,6 +284,29 @@ export class ChatomChat {
     );
   }
 
+  /**
+   * Count one live watch. A second watch shares the subscription the first one opened.
+   * @internal
+   */
+  acquireChannelWatch(channelId: ChannelId): void {
+    this.channelWatchers.set(channelId, (this.channelWatchers.get(channelId) ?? 0) + 1);
+    this.ensureChannelSubscription(channelId);
+  }
+
+  /**
+   * Release one watch. The subscription drops when no watch remains.
+   * @internal
+   */
+  releaseChannelWatch(channelId: ChannelId): void {
+    const count = this.channelWatchers.get(channelId) ?? 0;
+    if (count > 1) {
+      this.channelWatchers.set(channelId, count - 1);
+      return;
+    }
+    this.channelWatchers.delete(channelId);
+    this.releaseChannelSubscription(channelId);
+  }
+
   /** Drop a channel's realtime subscription. @internal */
   releaseChannelSubscription(channelId: ChannelId): void {
     const unsub = this.channelSubs.get(channelId);
@@ -342,6 +369,7 @@ export class ChatomChat {
         readVersions.get(this)?.delete(channelId);
         this.recoveryRequests.delete(channelId);
         this.recoveryBuffers.delete(channelId);
+        this.channelWatchers.delete(channelId);
         this.releaseChannelSubscription(channelId);
       }
       this.store.replaceRecoverySnapshot(channelId, snapshot);
@@ -434,16 +462,16 @@ export class ChannelHandle {
     unsubscribe: Unsubscribe;
   }> {
     const isCurrent = currentRead(this.chat, this.id);
-    this.chat.ensureChannelSubscription(this.id);
+    this.chat.acquireChannelWatch(this.id);
     try {
       await this.chat.recoverChannel(this.id);
     } catch (error) {
-      if (isCurrent()) this.chat.releaseChannelSubscription(this.id);
+      if (isCurrent()) this.chat.releaseChannelWatch(this.id);
       throw error;
     }
     return {
       messages: this.messages,
-      unsubscribe: () => { if (isCurrent()) this.chat.releaseChannelSubscription(this.id); },
+      unsubscribe: () => { if (isCurrent()) this.chat.releaseChannelWatch(this.id); },
     };
   }
 
