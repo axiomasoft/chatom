@@ -72,6 +72,12 @@ Poll `close` is any interactor who already has `ChannelAction::InteractWithExten
 
 The ambient-proxy hole in `DeliverWebhook` is a separate commit. It does not change a method signature. Delivery was already specified as a direct connection to the pinned address, and there is no proxy key in `config/chatom-webhooks.php`.
 
+## Agent reply lock order
+
+`AgentReplyGuard::fence()` locks the delivery row before the channel and the trigger message. Edit and purge lock the channel or the message first. Those two orders deadlock, and the driver abort becomes `DELIVERY_HANDLER_EXCEPTION` instead of a finished reply. Moving the channel and message locks ahead of the delivery lease keeps `AGENT_INVOCATION_LEASE_LOST`. It was not landed in this pass because the new order was not run against PostgreSQL.
+
+A document key named `token`, `secret`, or `password` still fails `DeliveryJson::rejectCredentials()` and aborts the invocation. Skipping that scan would let those sends succeed.
+
 ## Membership policy, repair coercion, and repeat transitions
 
 Member add, remove, role change, and mute use the container `ChannelPolicy`. Channel update uses `SpacePolicyResolver`. A space override that is stricter or looser than the base matrix would change 201 and 403, so the stage was not switched. `POST /channels/{id}/members` also authorizes the default role and then persists the requested role.
