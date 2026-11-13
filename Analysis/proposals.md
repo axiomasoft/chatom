@@ -33,6 +33,15 @@ The SQLite matrix is still PHP 8.4 and 8.5. Dropping 8.4 would remove one full S
 - The PostgreSQL job runs `ConcurrencyHarnessTest` again after the root suite. The step is marked repeatability. Removing it weakens that check.
 - `docs.yml` runs the language and PHP gates that `composer docs:check` also runs. A docs-only dispatch does not run the CI lint job, so those steps are the gate for that workflow.
 
+## Correctness notes left unchanged
+
+These would change an outcome that ships today. They are not patched.
+
+- `WebhookFanout::isUniqueViolation()` treats SQLSTATE `23000` as a duplicate key. On MySQL that state is every integrity error. A foreign-key or `NOT NULL` failure is swallowed, the fan-out returns no delivery id, and the event can still be marked `fanned`. Rethrowing those `QueryException`s would roll back the outbox transaction, including the domain write in that transaction. `packages/webhooks/src/Internal/Services/WebhookFanout.php`.
+- `EloquentAttachmentStoreRepository::validToken()` accepts a different spelling than `KeyShape::accepts()` (wrong case, leading zeros on bigint). The database then resolves the canonical row. Rejecting those spellings changes tokens that succeed today into `AttachmentNotValidated`. `packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php`.
+- `PollTallyRebuilder` inspects and applies only space id `default`, through unbound `PollExtension::query()`. Other spaces come back `wrong_space` with `drifted: 0`. Using `forSpace` would stop that refusal. It may be the contract. `packages/poll/src/Internal/Repair/PollTallyRebuilder.php`.
+- The same rebuilder treats JSON `true` as equal to any positive tally, not only `1`. `PollTallyRebuilderTest` only pins the one-vote case. Mapping `true` to `1` would change dry-run `drifted` for every larger tally.
+
 ## Webhooks reads the core outbox by table name
 
 `packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php` loads `outbox` through `$space->table('outbox')` and takes `min('available_at')`. The public outbox port, `OutboxWriter`, stages and consumes rows. It has no age query. `DeliveryStorage` and `RelayDoctor` are `Chatom\Outbox\Internal`, which webhooks cannot import. `outbox_age_seconds` is the documented `DOC-BACKLOG` field. A new public port changes the SPI. Dropping the query changes the doctor payload and `SIG-OUTBOX-AGE`. Not changed.

@@ -54,7 +54,7 @@ curl -G https://app.test/api/v1/chatom/channels/01J.../search \
 `SearchController@index` mirrors the other read endpoints:
 
 1. **Resolve the channel** (space-aware); `404 channel_not_found` if absent.
-2. **Authorize** — the actor must be able to view the channel; a non-member gets `403 not_a_member`.
+2. **Authorize** — the actor must be able to view the channel; otherwise the response is `404 channel_not_found`.
 3. **Run** `SearchService::search()` with the trimmed `q` and the clamped `limit`, and return the hits through `MessageResource`.
 
 ## `SearchService` — driver dispatch and hydration

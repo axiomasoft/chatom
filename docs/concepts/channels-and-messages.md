@@ -219,7 +219,7 @@ Failures in Persist, Project or Record roll back message, contributed rows and o
 $page = Chatom::messages()->history(new MessageHistory($channel->id));
 $next = Chatom::messages()->history(new MessageHistory($channel->id, cursor: $page->nextCursor));
 
-// Tune the page size (clamped to chatom.pagination.max_limit, default 100).
+// Tune the page size. MessageHistory throws InvalidCommandException outside 1..100.
 $page = Chatom::messages()->history(new MessageHistory($channel->id, limit: 30));
 ```
 

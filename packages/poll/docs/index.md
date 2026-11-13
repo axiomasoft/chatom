@@ -93,7 +93,7 @@ The poll **config** (question / options / `allowMultiselect`) lives only in the 
 POST {prefix}/messages/{message}/nodes/{instance}/actions   → chatom.nodes.actions
 ```
 
-The core interactive-extension endpoint (`ExtensionActionController`). It resolves the message space-aware, then delegates the whole transition to `ExtensionActionService`, which **gates the actor** (channel membership **plus the `InteractWithExtension` grant**) and routes a `vote` to `PollHandler` inside one `DB::transaction`. A denied actor gets a **uniform `403`** raised *before* the instance is resolved (no info leak); an unknown node/child row is `404`; a non-interactive kind is `422`.
+The core interactive-extension endpoint (`ExtensionActionController`). It resolves the message space-aware, then delegates the whole transition to `ExtensionActionService`, which **gates the actor** (channel membership **plus the `InteractWithExtension` grant**) and routes a `vote` to `PollHandler` inside one `DB::transaction`. An actor who cannot view the message gets `404 message_not_found`, including when the instance exists. A member without the grant gets `403 action_not_allowed`. A non-interactive kind is `422`.
 
 **Body** (`ExtensionActionRequest`):
 

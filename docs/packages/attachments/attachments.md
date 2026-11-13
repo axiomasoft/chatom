@@ -12,13 +12,13 @@ title: Attachments API
 The upload is a **two-step round trip** by design: the binary never travels inside a message-send request. You upload the file first, get back a small metadata object, and then echo that object into `attachments[]` when you send the message.
 
 ```
-POST channels/{id}/attachments   ──▶  { type, url, size_bytes, name, meta }
+POST channels/{id}/attachments   ──▶  { type, url: <staging id>, size_bytes, name, meta, state }
                                           │
                                           ▼
-POST channels/{id}/messages      ◀──  attachments: [ { type, url, size_bytes, ... } ]
+POST channels/{id}/messages      ◀──  attachments: [ { type, url: <that id>, size_bytes, ... } ]
 ```
 
-This keeps message sends small and idempotent, lets the storage layer own the (collision-resistant) filename, and means the same validation rules apply at upload time and again at send time — an upload that succeeds cannot be rejected at send time for type or size.
+`url` is the staging row id, not a CDN address. Send looks that row up. An arbitrary URL is rejected, and a changed size on a real id is rejected too. Type and size are checked again at send against the stored row.
 
 ### Upload endpoint
 
@@ -77,7 +77,7 @@ Only the resolved `url`/locator, `type`, `size_bytes`, `name` and `meta` travel 
 `AttachmentController@store` is intentionally thin. In order:
 
 1. **Resolve the channel** through the space-aware channel service (`Chatom::channels()->find()`); `404 channel_not_found` if it does not exist.
-2. **Authorize** — the actor must be able to *view* the channel (membership). A non-member gets `403 not_a_member`. Uploading is a write, but membership is the access gate.
+2. **Authorize** — the actor needs `SendMessage`. A non-member gets `404 channel_not_found`. A member without the grant gets `403 action_not_allowed`.
 3. **Feature gate** — the channel's space must have the `attachments` feature enabled; otherwise `422 attachments.disabled`.
 4. **Hand off** to `AttachmentService::upload()`, which validates and stores, then return `AttachmentResource` with `201`.
 
@@ -174,17 +174,16 @@ The active driver is `chatom.drivers.storage` (env `CHATOM_STORAGE`, default `fl
 ### Attachment configuration
 
 ```php
-// config/chatom.php
+// config/chatom.php — the driver name only
 'drivers' => [
     'storage' => env('CHATOM_STORAGE', 'flysystem'), // flysystem|null
 ],
 
-'attachments' => [
-    'disk' => env('CHATOM_ATTACHMENTS_DISK'), // null = app default disk
-    'allowed_types' => [],                    // empty = allow all MediaKind values
-    'max_size' => [
-        'default' => 25 * 1024 * 1024,        // 25 MB; per-type keys override
-    ],
+// config/chatom-attachments.php — limits are not keys of config/chatom.php
+'disk' => env('CHATOM_ATTACHMENTS_DISK'), // null = app default disk
+'allowed_types' => [],                    // empty = allow all MediaKind values
+'max_size' => [
+    'default' => 25 * 1024 * 1024,        // 25 MB; per-type keys override
 ],
 ```
 

@@ -62,8 +62,9 @@ actor and emoji.
 
 ## Pins
 
-A pin is unique per channel and message. Pinning needs the `pin_message` grant: a non-member gets
-`403 not_a_member`, a member without the grant `403 action_not_allowed`. Listing pins only needs access to the
+A pin is unique per channel and message. Pinning needs the `pin_message` grant. Over REST a non-member gets
+`404 message_not_found` or `404 channel_not_found`; a member without the grant gets `403 action_not_allowed`.
+`Chatom::pins()` still throws `NotAMemberException` for a non-member. Listing pins only needs access to the
 channel.
 
 ```php

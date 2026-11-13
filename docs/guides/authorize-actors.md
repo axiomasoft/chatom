@@ -78,7 +78,7 @@ An entry for an existing type **replaces** that type wholesale; restate every gr
 
 | Entry point | Check |
 | --- | --- |
-| REST | The channel and message policies, using the same evaluator. A denial is `403` (`not_a_member` or `action_not_allowed`). |
+| REST | A channel or message the actor cannot view is `404` (`channel_not_found` or `message_not_found`). A visible channel without the grant is `403 action_not_allowed`. |
 | `message.send` | The pipeline authorizes the sender before the content is validated and again under the channel lock. |
 | Direct PHP service calls | Pipeline operations authorize the actor you pass. Pass the real acting `ActorRef`, never a stand-in. |
 

@@ -18,8 +18,7 @@ owner and moderator; it is a label, the grants decide.
 
 ## Actions and the built-in types
 
-Actions are `Chatom\Channels\Enums\ChannelAction` values. The owner holds every action in every type,
-including the forum actions (`create_topic`, `accept_answer`, `manage_tags`) used by the forum package.
+Actions on the built-in types are `Chatom\Channels\Enums\ChannelAction` values. Forum actions such as `create_topic` belong to the `forum_topic` type from the forum package. Putting one on `messaging`, `team` or `support` without that package fails configuration with `unknown action`.
 
 Order in each cell: owner, moderator, member, guest.
 
@@ -54,7 +53,7 @@ restate every grant you want to keep.
 
 ```php class=illustrative
 // config/chatom.php
-'channel_types' => [{
+'channel_types' => [
     'announcements' => [
         'reactions' => true,
         'slow_mode_seconds' => 0,
@@ -64,7 +63,7 @@ restate every grant you want to keep.
             'member' => ['add_reaction'],   // read and react only
         ],
     ],
-}],
+],
 ```
 
 Keys: `typing_events`, `read_events`, `reactions`, `threads`, `slow_mode_seconds` (0 to 86400), `features` (a

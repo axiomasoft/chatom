@@ -157,7 +157,7 @@ A filtered, sorted, cursor-paginated topic list.
 | `sort` | `hot` \| `top` \| `latest` \| `new`. Absent/unknown keeps the default order (`created_at DESC`). See [Ranking](#ranking--the-feed). |
 | `category` | Category **slug**. An unknown slug narrows to an empty page (a no-match sentinel), never a `404` — an unknown filter must not silently widen the result. |
 | `tag` | Tag **slug**, same unknown-slug behaviour. A tag never gates *visibility* — only which topics appear. |
-| `cursor`, `limit` | Standard [cursor pagination](/reference/rest-api#cursor-pagination). |
+| `cursor`, `limit` | Same cursor shape as [core lists](/reference/rest-api#cursor-pagination). An omitted `limit` is 20, then capped at `max_limit`. |
 
 Each topic in the page carries a **batched, per-viewer unread indicator** under `viewer_state` (see [Read tracking](#read-tracking)). The batch is page-size-independent: one query for the viewer's watermarks, one for each topic's latest post ordinal, one for the viewer's muted topics — no per-topic N+1.
 

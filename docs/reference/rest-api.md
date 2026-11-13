@@ -104,7 +104,7 @@ Content-Type: application/problem+json
 
 Once authenticated, each endpoint applies its own authorization, expressed through the space's channel/message policies (`SpacePolicyResolver`) and, for writes that pass through services, the channel-type grant matrix:
 
-- **`view` (membership).** Most channel-scoped reads and ephemeral writes only require the actor to be able to *view* the channel — i.e. to be a member. A non-member gets `403 not_a_member`.
+- **`view` (membership).** Most channel-scoped reads and ephemeral writes only require the actor to be able to *view* the channel — i.e. to be a member. A channel the actor cannot view answers `404 channel_not_found`, the same body as a missing channel. A message the actor cannot view answers `404 message_not_found`. A member who can view the channel but lacks the action grant still gets `403`.
 - **Action grants.** Mutations check a specific grant (update/delete channel, add/remove member, edit/delete message, pin, react). A member lacking the grant gets `403 action_not_allowed` (or `403 reaction_not_allowed` for reactions). The grant matrix is defined per [channel type](/concepts/channels-and-messages); a [space](/concepts/spaces) may override policies.
 
 The per-endpoint **Auth** column below names the check the access layer performs.
@@ -170,7 +170,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | --- | --- |
 | **Method / path** | `GET channels/{channel}` |
 | **Route name** | `chatom.channels.show` |
-| **Auth** | `view` (membership) — non-member → `403 not_a_member` |
+| **Auth** | `view` (membership) — non-member → `404 channel_not_found` |
 
 **Response** `200` — a [Channel resource](#channel-resource). Unknown id → `404 channel_not_found`.
 
@@ -253,7 +253,7 @@ Cursor-paginated channel history, newest-first.
 | --- | --- |
 | **Method / path** | `GET channels/{channel}/messages` |
 | **Route name** | `chatom.messages.index` |
-| **Auth** | `view` (membership) → `403 not_a_member` |
+| **Auth** | `view` (membership) → `404 channel_not_found` |
 
 **Query parameters** — `cursor`, `limit` (see [Pagination](#cursor-pagination)).
 
@@ -267,7 +267,7 @@ One message, for example to complete a realtime event that arrived with `partial
 | --- | --- |
 | **Method / path** | `GET messages/{message}` |
 | **Route name** | `chatom.messages.show` |
-| **Auth** | `view` (membership) of the message's channel → `403 not_a_member`; pending, hidden and deleted messages are `404` |
+| **Auth** | a message the actor cannot view, including a hidden channel, pending, hidden and deleted messages → `404 message_not_found` |
 
 **Response** `200` — the same [Message resource](#message-resource) and `viewer_state` as a history element, with an `ETag` revision tag.
 
@@ -404,7 +404,7 @@ Idempotent. **Response** `204 No Content`.
 | --- | --- |
 | **Method / path** | `GET channels/{channel}/pins` |
 | **Route name** | `chatom.channels.pins` |
-| **Auth** | `view` (membership) → `403 not_a_member` |
+| **Auth** | `view` (membership) → `404 channel_not_found` |
 
 **Query parameters** — `cursor`, `limit`.
 
@@ -436,7 +436,7 @@ Upload a binary, then reference the returned metadata inside `attachments[]` whe
 | --- | --- |
 | **Method / path** | `POST channels/{channel}/attachments` |
 | **Route name** | `chatom.channels.attachments` |
-| **Auth** | `view` (membership) → `403 not_a_member`; the space's `attachments` feature must be on |
+| **Auth** | `SendMessage`; a non-member → `404 channel_not_found`; a member without the grant → `403 action_not_allowed`; the space's `attachments` feature must be on |
 
 **Body** — `multipart/form-data` (`UploadAttachmentRequest`)
 
@@ -462,7 +462,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/01J.../attachments \
 | --- | --- |
 | **Method / path** | `GET channels/{channel}/search` |
 | **Route name** | `chatom.channels.search` |
-| **Auth** | `view` (membership) → `403 not_a_member` |
+| **Auth** | `view` (membership) → `404 channel_not_found` |
 
 **Query parameters**
 
@@ -483,7 +483,7 @@ chatom uses a per-member read **cursor** (not per-message receipts).
 | --- | --- |
 | **Method / path** | `POST channels/{channel}/read` |
 | **Route name** | `chatom.reads.store` |
-| **Auth** | `view` (membership) → `403 not_a_member` |
+| **Auth** | `view` (membership) → `404 channel_not_found` |
 
 **Body** (`MarkReadRequest`)
 
@@ -503,7 +503,7 @@ chatom uses a per-member read **cursor** (not per-message receipts).
 | --- | --- |
 | **Method / path** | `GET channels/{channel}/unread` |
 | **Route name** | `chatom.reads.unread` |
-| **Auth** | `view` (membership) → `403 not_a_member` |
+| **Auth** | `view` (membership) → `404 channel_not_found` |
 
 **Response** `200`:
 
@@ -521,7 +521,7 @@ Typing state is ephemeral (a TTL key in the presence store) and broadcast over t
 | --- | --- |
 | **Method / path** | `POST channels/{channel}/typing/start` · `POST channels/{channel}/typing/stop` |
 | **Route name** | `chatom.typing.start` · `chatom.typing.stop` |
-| **Auth** | `view` (membership) → `403 not_a_member` |
+| **Auth** | `view` (membership) → `404 channel_not_found` |
 
 **Response** `204 No Content`.
 
@@ -545,7 +545,7 @@ Refresh the acting actor's online TTL (refreshed every `chatom.presence.heartbea
 | --- | --- |
 | **Method / path** | `GET channels/{channel}/online` |
 | **Route name** | `chatom.presence.online` |
-| **Auth** | `view` (membership) → `403 not_a_member` |
+| **Auth** | `view` (membership) → `404 channel_not_found` |
 
 **Response** `200` — the ids of members currently online:
 
@@ -578,7 +578,7 @@ The optional [forum module](/packages/forum/) mounts a Q&A surface under the **s
 | `DELETE forum/subscriptions` | `chatom.forum.subscriptions.destroy` | authenticated actor |
 | `GET forum/search` | `chatom.forum.search` | authenticated actor |
 
-The forum reuses the core [error contract](#error-contract) and [cursor pagination](#cursor-pagination) verbatim — a denied grant is `403 action_not_allowed`, an unknown topic slug `404 channel_not_found`, a belonging/validation failure `422`.
+The forum reuses the core [error contract](#error-contract). A denied grant is `403 action_not_allowed`, an unknown topic slug `404 channel_not_found`, a belonging/validation failure `422`. Topic list and search cursors match the core shape, but an omitted `limit` is 20, then capped at `max_limit`, not the core default of 50.
 Both `hide` and `restore` require a JSON `revision` integer from the current message.
 
 ## Resource shapes

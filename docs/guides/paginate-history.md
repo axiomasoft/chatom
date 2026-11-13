@@ -62,7 +62,7 @@ Follow a non-null `next_cursor` even when a page is shorter than `limit`; stop o
 
 - **Treat a cursor as opaque.** Store it and send it back unchanged. Do not parse it, build one or reuse it on another list.
 - **Cursors are signed and scoped to the list** they came from. A raw Laravel cursor, an edited one, or one from another list is refused with `422` `application/problem+json`, and `errors[].pointer` is `#/cursor`. Restart from the first page when you see it.
-- **`limit`** defaults to `chatom.pagination.default_limit` (50). Over REST, a value outside `1..chatom.pagination.max_limit` (100 by default) is rejected with a `validation_failed` error. The PHP API clamps a larger value to the maximum instead.
+- **`limit`** defaults to `chatom.pagination.default_limit` (50) on the core lists. Over REST, a value outside `1..chatom.pagination.max_limit` (100 by default) is rejected with a `validation_failed` error. `MessageHistory` and the other public list commands throw `InvalidCommandException` when `limit` is outside `1..100`. They do not clamp.
 
 The same parameters and response shape apply to the channel list, pins and the mentions inbox. Search, unread counts and presence lists are not paginated this way.
 
