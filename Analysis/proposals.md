@@ -134,6 +134,14 @@ These came out of the next read of areas the first pass did not edit. Each one c
 
 `DeleteScope` says `self` hides the message only for the actor and `everyone` removes it for the channel. `EloquentMessageRepository::transitionMessageDelete` ignores the scope. It always nulls `body` and `content`, sets `deleted_at`, and bumps `revision`. The scope is only copied onto the outbox payload and `MessageDeleted`. A member who holds `DeleteOwnMessage` can pass `scope=everyone` and the row is removed for every member either way, because both scopes take the same write. A per-actor hide would be a new stored row and would change what other members see. Not done.
 
+## Forum search page and taxonomy cycles
+
+`ForumSearchReadRepository::projectCurrent` blanks a hit that fails the second visibility check and leaves the row on the page. `cursorPaginate` and the relevance cap have already taken their limit, so dropping those rows does not pull the next match forward. A visible hit just outside a cap filled by blanked rows never appears. Removing the rows changes the page. Not done.
+
+`ForumTaxonomyGraph::assertParent` reads `parent_id` without a lock. Two updates can both pass and commit a cycle on MySQL and SQLite. PostgreSQL already rejects that cycle in `CycleGuard` with an advisory lock. A PHP lock in front of that trigger was not run on PostgreSQL and can deadlock with it. Not done.
+
+A topic slug race retries with a random suffix. A create that can see the committed row still receives `base`, `base-2`, `base-3`, which `ForumTopicCrudTest` pins.
+
 ## Third pass, left unchanged
 
 These were confirmed in the latest read. Each one changes a stored locator, a doctor result, a successful edit, or a page that already returns 200.
