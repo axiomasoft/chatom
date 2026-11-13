@@ -173,6 +173,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             ->whereIn("{$instancesTable}.instance_id", array_keys($instanceIds))
             ->where("{$votesTable}.actor_type", $instances[0]['actorType'])->where("{$votesTable}.actor_id", $viewerId)
             ->orderBy("{$votesTable}.created_at")
+            ->orderBy("{$votesTable}.id")
             ->get([
                 "{$instancesTable}.message_id as message_id",
                 "{$instancesTable}.instance_id as node_instance_id",
@@ -399,7 +400,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         /** @var array<int, string> $own The option_id column is a string. */
         $own = $this->votes($instance)->newQuery()->toBase()
             ->where('poll_instance_id', $this->instanceKey($instance))
-            ->where('actor_type', $actor->type)->where('actor_id', $actor->id)->oldest()->sharedLock()
+            ->where('actor_type', $actor->type)->where('actor_id', $actor->id)->oldest()->orderBy('id')->sharedLock()
             ->pluck('option_id')
             ->all();
 

@@ -67,8 +67,8 @@ final readonly class PollStateStore implements NodeStateStore
 
             return;
         }
-        $model->newQuery()->create([...$identity, ...$metadata,
-            'data' => $write->reference === ReferencePolicy::Reference ? [] : $write->data]);
+        // The document owns question and options. A copied payload hides a later edit until the first vote.
+        $model->newQuery()->create([...$identity, ...$metadata, 'data' => []]);
     }
 
     public function reconcile(NodeStateReconciliation $reconciliation): void
