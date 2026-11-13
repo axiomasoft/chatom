@@ -55,7 +55,7 @@ final class DlqRedrive
             'rows' => $rows,
             'outcome' => RepairOutcome::DryRun->value,
         ];
-        $this->audit($actor, $identities, RepairOutcome::DryRun);
+        $this->audit($actor, $this->normalize($identities), RepairOutcome::DryRun);
 
         return $manifest;
     }

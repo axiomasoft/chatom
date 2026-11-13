@@ -132,7 +132,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
                     ? json_decode($row->target, true, 512, JSON_THROW_ON_ERROR)
                     : (array) $row->target)),
                 outcome: Values::string($row->outcome),
-                occurredAt: new DateTimeImmutable(Values::string($row->occurred_at)),
+                occurredAt: new DateTimeImmutable(Values::string($row->occurred_at), new DateTimeZone('UTC')),
                 correlationId: $row->correlation_id !== null ? Values::string($row->correlation_id) : null,
                 id: Values::string($row->id),
             ))
