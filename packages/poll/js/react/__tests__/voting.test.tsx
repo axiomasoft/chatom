@@ -31,8 +31,8 @@ it("toggles multiselect ballots, reconciles array responses and falls back to th
   expect(second.getAttribute("aria-checked")).toBe("true");
   expect(fetch.mock.calls.map(([, init]) => JSON.parse(typeof init?.body === "string" ? init.body : "") as unknown)).toMatchObject([
     { action_id: "vote", value: ["a"] },
-    { action_id: "vote", value: ["a", "b"] },
     { action_id: "vote", value: ["b"] },
+    { action_id: "vote", value: ["a"] },
   ]);
   chat.disconnect();
 });

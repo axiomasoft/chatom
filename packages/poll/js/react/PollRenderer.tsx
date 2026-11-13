@@ -62,7 +62,7 @@ export function PollRenderer({
         .channel(channelId)
         .extensionAction(messageId, id, {
           actionId: "vote",
-          value: data.allowMultiselect === true ? next : optionId,
+          value: data.allowMultiselect === true ? [optionId] : optionId,
         }).result;
       setVoted(
         typeof result.voted === "string"

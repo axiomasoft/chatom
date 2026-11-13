@@ -224,8 +224,8 @@ async function vote(optionId: string): Promise<void> {
   // Optimistically reflect the selection locally so the highlight + bars move at once.
   votedIds.value = next;
 
-  // The wire `value` shape: single id (single-select) or an id array (multiselect).
-  const value: string | string[] = allowMultiselect.value ? next : optionId;
+  // Multiselect toggles each posted id. Send only the clicked option, not the whole set.
+  const value: string | string[] = allowMultiselect.value ? [optionId] : optionId;
 
   try {
     const data = await act("vote", value, (cur) =>

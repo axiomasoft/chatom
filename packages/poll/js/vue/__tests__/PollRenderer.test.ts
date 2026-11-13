@@ -365,9 +365,8 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     // BOTH selected — multiselect.
     expect(a().attributes("aria-checked")).toBe("true");
     expect(b().attributes("aria-checked")).toBe("true");
-    // The second vote sent the full id array.
+    // The second vote toggles only the clicked option. The server toggles each posted id.
     expect(required(calls.filter((c) => c.method === "POST")[1]).body.value).toEqual([
-      "a",
       "b",
     ]);
 
@@ -378,7 +377,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     expect(a().attributes("aria-checked")).toBe("false");
     expect(b().attributes("aria-checked")).toBe("true");
     expect(required(calls.filter((c) => c.method === "POST")[2]).body.value).toEqual([
-      "b",
+      "a",
     ]);
   });
 });
