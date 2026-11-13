@@ -24,6 +24,7 @@ use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Data\Page;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\Cursor;
@@ -88,10 +89,11 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
             return [];
         }
         $rows = $this->storage->query($space, 'messages', 'requested_message');
-        $rows->where(function (Builder $query) use ($references): void {
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+        $rows->where(function (Builder $query) use ($references, $strategy): void {
             foreach ($references as $reference) {
-                $query->orWhere(fn (Builder $pair) => $pair->where('requested_message.id', $reference->message->value)
-                    ->where('requested_message.channel_id', $reference->channel->value));
+                $query->orWhere(fn (Builder $pair) => $pair->where('requested_message.id', KeyShape::bind($strategy, $reference->message->value))
+                    ->where('requested_message.channel_id', KeyShape::bind($strategy, $reference->channel->value)));
             }
         });
         $this->channels->constrain($rows, $space, $viewer, new ChannelReference('requested_message'));

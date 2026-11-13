@@ -8,6 +8,7 @@ use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 
 final readonly class SqlMessageSnapshots implements MessageSnapshotReader
@@ -27,7 +28,9 @@ final readonly class SqlMessageSnapshots implements MessageSnapshotReader
         if ($ids === []) {
             return [];
         }
-        $rows = $this->storage->query($space, 'messages')->whereNull('deleted_at')->whereIn('id', $ids)->get();
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+        $bound = array_map(static fn (string $id): string|int => KeyShape::bind($strategy, $id), $ids);
+        $rows = $this->storage->query($space, 'messages')->whereNull('deleted_at')->whereIn('id', $bound)->get();
         $found = [];
         foreach ($rows as $row) {
             $found[Values::string($row->id)] = SnapshotMapper::message(Values::record((array) $row));

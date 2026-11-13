@@ -25,6 +25,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -613,7 +614,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function notifiableMembers(string $channelId, ActorRef $except, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $channelId))
             ->whereNull('left_at')
             ->where('notifications', true)
             ->where(fn (Builder $query) => $query->where('actor_type', '!=', $except->type)->orWhere('actor_id', '!=', $except->id))
@@ -627,11 +628,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function notificationPage(string $channelId, int $messagePosition, string|int|null $cursor, ?string $space = null): Collection
     {
         $resolved = $this->spaces->get($space ?? 'default');
+        $strategy = $resolved->idStrategyKey();
         $query = $this->transactions->connection($resolved->spaceId())->table($resolved->table('members'))
-            ->where('channel_id', $channelId)->where('notification_join_position', '<', $messagePosition);
+            ->where('channel_id', KeyShape::bind($strategy, $channelId))->where('notification_join_position', '<', $messagePosition);
 
         if ($cursor !== null) {
-            $query->where('id', '>', $cursor);
+            $query->where('id', '>', KeyShape::bind($strategy, $cursor));
         }
 
         return $query->orderBy('id')->limit(101)->get(['id', 'actor_type', 'actor_id', 'left_at', 'notifications', 'notification_join_position']);
@@ -641,8 +643,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     {
         $resolved = $this->spaces->get($space ?? 'default');
 
+        $strategy = $resolved->idStrategyKey();
+
         return $this->transactions->connection($resolved->spaceId())->table($resolved->table('members'))
-            ->where('id', $memberId)->where('channel_id', $channelId)->where('actor_type', $actor->type)->where('actor_id', $actor->id)
+            ->where('id', KeyShape::bind($strategy, $memberId))->where('channel_id', KeyShape::bind($strategy, $channelId))->where('actor_type', $actor->type)->where('actor_id', $actor->id)
             ->first(['left_at', 'notifications', 'notification_join_position']);
     }
 
