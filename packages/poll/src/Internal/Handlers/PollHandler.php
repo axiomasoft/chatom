@@ -21,7 +21,6 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use stdClass;
-use Stringable;
 
 /**
  * The server-authoritative vote round-trip for the `chatom.poll` extension — the
@@ -509,7 +508,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
 
     private function optionId(mixed $value): string
     {
-        if (is_scalar($value) || $value === null || $value instanceof Stringable) {
+        if (is_string($value) || is_int($value)) {
             return (string) $value;
         }
 

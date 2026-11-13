@@ -6,6 +6,7 @@ namespace Chatom\Forum\Votes\Internal\Http\Requests;
 
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Http\Requests\ChatomFormRequest;
+use Closure;
 
 /**
  * Validates the cast-a-vote payload before it reaches ForumVoteController. The voter
@@ -25,7 +26,11 @@ final class CastVoteRequest extends ChatomFormRequest
     public function rules(): array
     {
         return [
-            'value' => ['required', 'integer', 'in:-1,0,1'],
+            'value' => ['required', 'integer', 'in:-1,0,1', static function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_bool($value)) {
+                    $fail('The value must be an integer.');
+                }
+            }],
         ];
     }
 
