@@ -70,7 +70,7 @@ final class SenderAuthorization
     public function lockedMemberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
     {
         $frame = array_key_last($this->frames) ?? throw new LogicException('A locked seat read needs an open decision frame (Reauthorize or a receipt replay).');
-        $key = ($space ?? '').'|'.$channelId.'|'.$userId->type.'|'.$userId->id;
+        $key = self::frameKey($space, $channelId, $userId->type, $userId->id);
 
         foreach (array_reverse($this->frames) as $held) {
             if (array_key_exists($key, $held)) {
@@ -110,8 +110,8 @@ final class SenderAuthorization
      */
     public function withLockedSeat(string $space, string $channel, ActorRef $actor, ?ChannelMember $member, Closure $work, ?Channel $lockedChannel = null): mixed
     {
-        $this->channelFrames[] = $lockedChannel instanceof Channel ? [$space.'|'.$channel => $lockedChannel] : [];
-        $this->frames[] = [$space.'|'.$channel.'|'.$actor->type.'|'.$actor->id => $member];
+        $this->channelFrames[] = $lockedChannel instanceof Channel ? [self::frameKey($space, $channel) => $lockedChannel] : [];
+        $this->frames[] = [self::frameKey($space, $channel, $actor->type, $actor->id) => $member];
 
         try {
             return $work();
@@ -121,10 +121,25 @@ final class SenderAuthorization
         }
     }
 
+    /**
+     * One frame key for a null space and the default space. JSON parts cannot alias each other the way a pipe can.
+     */
+    private static function frameKey(?string $space, string $channel, ?string $type = null, ?string $id = null): string
+    {
+        $parts = [$space ?? 'default', $channel];
+
+        if ($type !== null) {
+            $parts[] = $type;
+            $parts[] = $id ?? '';
+        }
+
+        return json_encode($parts, JSON_THROW_ON_ERROR);
+    }
+
     /** Reuse only a channel held by the live decision frame; ordinary reads remain fresh. */
     public function channelOf(string $channel, ?string $space = null): ?Channel
     {
-        $key = ($space ?? 'default').'|'.$channel;
+        $key = self::frameKey($space, $channel);
         foreach (array_reverse($this->channelFrames) as $held) {
             if (isset($held[$key])) {
                 return $held[$key];
