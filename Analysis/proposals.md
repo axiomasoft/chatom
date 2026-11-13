@@ -72,6 +72,16 @@ Poll `close` is any interactor who already has `ChannelAction::InteractWithExten
 
 The ambient-proxy hole in `DeliverWebhook` is a separate commit. It does not change a method signature. Delivery was already specified as a direct connection to the pinned address, and there is no proxy key in `config/chatom-webhooks.php`.
 
+## Membership policy, repair coercion, and repeat transitions
+
+Member add, remove, role change, and mute use the container `ChannelPolicy`. Channel update uses `SpacePolicyResolver`. A space override that is stricter or looser than the base matrix would change 201 and 403, so the stage was not switched. `POST /channels/{id}/members` also authorizes the default role and then persists the requested role.
+
+`PollTallyRebuilder` truncates `totalVotes` with `(int)`, and `ReactionRebuilder` does the same through `Values::integer`. A stored `1.9` or `1.5` matches a count of `1` on dry-run and would be rewritten on apply. Reporting that as drift changes the dry-run payload.
+
+`projectForViewer` merges spaces with `array_replace_recursive` keyed only by message id. Two bigint spaces that both have message `1` share one ballot overlay. Nesting the map under the space id changes the `ProvidesViewerProjection` return that a one-space page indexes by message id.
+
+Repeating a hide still bumps `revision` because the enum-to-string compare never sees "already applied". `mute(null)` does not store an indefinite mute. `disable()` and an unchanged endpoint update always bump `revision`. `forum_topics.closed_at` is on the resource and is never written, and replies do not read it. Each of those fixes changes what the repeat returns.
+
 ## Space alias tables and attachment indexes still disagree
 
 An alias of `default` still materializes the literal `chatom_` prefix before it sees a customized default table map, so boot can throw `does not share its storage identity`. Copying the target's materialized table map would keep that exception for a real mismatch. `Members::add` keeps the alias id, then `chatomSpaceId()` unwraps one hop, so the lock and the event are not the caller's `SpaceId`. Changing that changes event space ids.
