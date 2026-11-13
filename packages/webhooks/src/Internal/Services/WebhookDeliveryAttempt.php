@@ -13,6 +13,7 @@ use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -30,11 +31,40 @@ final class WebhookDeliveryAttempt
     {
         $token = Str::random(32);
         $expires = now()->addSeconds($this->policy->leaseSeconds);
+        $maxAttempts = $this->policy->maxAttempts;
+        $claimable = function (Builder $query) use ($maxAttempts): void {
+            $query->where('attempts', '<', $maxAttempts)
+                ->where(function (Builder $due): void {
+                    $due->where(function (Builder $ready): void {
+                        $ready->tap(static fn (Builder $inner) => $inner->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
+                            ->where('next_retry_at', '<=', now());
+                    })->orWhere(function (Builder $expired): void {
+                        $expired->where('status', WebhookDeliveryStatus::Leased->value)
+                            ->where('lease_expires_at', '<=', now());
+                    });
+                });
+        };
         $updated = $delivery->newQuery()
             ->whereKey($delivery->getKey())
+            ->where($claimable)
+            ->update([
+                'status' => WebhookDeliveryStatus::Leased->value,
+                'attempts' => DB::raw('attempts + 1'),
+                'lease_token' => $token,
+                'lease_expires_at' => $expires,
+                'updated_at' => now(),
+            ]);
+
+        if ($updated === 1) {
+            return $token;
+        }
+
+        $delivery->newQuery()
+            ->whereKey($delivery->getKey())
+            ->where('attempts', '>=', $maxAttempts)
             ->where(function (Builder $query): void {
                 $query->where(function (Builder $due): void {
-                    $due->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
+                    $due->tap(static fn (Builder $inner) => $inner->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
                         ->where('next_retry_at', '<=', now());
                 })->orWhere(function (Builder $expired): void {
                     $expired->where('status', WebhookDeliveryStatus::Leased->value)
@@ -42,13 +72,13 @@ final class WebhookDeliveryAttempt
                 });
             })
             ->update([
-                'status' => WebhookDeliveryStatus::Leased->value,
-                'lease_token' => $token,
-                'lease_expires_at' => $expires,
+                'status' => WebhookDeliveryStatus::Dead->value,
+                'lease_token' => null,
+                'lease_expires_at' => null,
                 'updated_at' => now(),
             ]);
 
-        return $updated === 1 ? $token : null;
+        return null;
     }
 
     public function ackSuccess(WebhookDelivery $delivery, string $token): bool
@@ -58,7 +88,6 @@ final class WebhookDeliveryAttempt
             token: $token,
             values: [
                 'status' => WebhookDeliveryStatus::Delivered->value,
-                'attempts' => $delivery->attempts + 1,
                 'next_retry_at' => null,
                 'last_error' => null,
                 'lease_token' => null,
@@ -70,16 +99,14 @@ final class WebhookDeliveryAttempt
 
     public function ackFailure(WebhookDelivery $delivery, string $token, string $failureClass, string $error): bool
     {
-        $attempts = $delivery->attempts + 1;
-        $exhausted = $attempts >= $this->policy->maxAttempts;
         $error = mb_substr($error, 0, 500);
+        $attempts = (int) $delivery->newQuery()->whereKey($delivery->getKey())->value('attempts');
 
         return $this->transition(
             delivery: $delivery,
             token: $token,
             values: [
-                'status' => ($exhausted ? WebhookDeliveryStatus::Dead : WebhookDeliveryStatus::Retryable)->value,
-                'attempts' => $attempts,
+                'status' => ($attempts >= $this->policy->maxAttempts ? WebhookDeliveryStatus::Dead : WebhookDeliveryStatus::Retryable)->value,
                 'next_retry_at' => $exhausted ? null : now()->addSeconds($this->policy->backoffFor(attempt: $attempts)),
                 'last_error' => $error,
                 'failure_class' => $failureClass,
