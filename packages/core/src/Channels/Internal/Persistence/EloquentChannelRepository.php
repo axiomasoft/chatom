@@ -84,18 +84,22 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function lockChannelShared(string $channelId, ?string $space = null): ?Channel
     {
-        return $this->channel(space: $space)->newQuery()
+        $channel = $this->channel(space: $space);
+
+        return $channel->newQuery()
             ->withTrashed()
-            ->whereKey($channelId)
+            ->where($channel->getKeyName(), $this->bindKey($space, $channelId))
             ->sharedLock()
             ->first();
     }
 
     public function lockChannelTransition(string $channelId, ?string $space = null): Channel
     {
-        return $this->channel(space: $space)->newQuery()
+        $channel = $this->channel(space: $space);
+
+        return $channel->newQuery()
             ->withTrashed()
-            ->whereKey($channelId)
+            ->where($channel->getKeyName(), $this->bindKey($space, $channelId))
             ->lockForUpdate()
             ->first()
             ?? throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
@@ -257,8 +261,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function findDirectChannel(string $channelId, ?string $space = null): ?Channel
     {
-        return $this->channel(space: $space)->newQuery()
-            ->whereKey($channelId)
+        $channel = $this->channel(space: $space);
+
+        return $channel->newQuery()
+            ->where($channel->getKeyName(), $this->bindKey($space, $channelId))
             ->where('type', 'direct')
             ->first();
     }
@@ -382,8 +388,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ActorRef $userId,
         ?string $space = null,
     ): MembershipTransitionContext {
-        $channel = $this->channel(space: $space)->newQuery()
-            ->whereKey($channelId)
+        $model = $this->channel(space: $space);
+        $channel = $model->newQuery()
+            ->where($model->getKeyName(), $this->bindKey($space, $channelId))
             ->lockForUpdate()
             ->first();
 
@@ -392,7 +399,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $member = $this->member(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->lockForUpdate()
             ->first();
@@ -407,8 +414,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function lockChannelForSend(string $channelId, ?string $space = null): Channel
     {
-        $channel = $this->channel(space: $space)->newQuery()
-            ->whereKey($channelId)
+        $model = $this->channel(space: $space);
+        $channel = $model->newQuery()
+            ->where($model->getKeyName(), $this->bindKey($space, $channelId))
             ->lockForUpdate()
             ->first();
 
@@ -611,10 +619,15 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $this->memberOf(channelId: $channelId, userId: $userId, space: $space)?->channel_role;
     }
 
+    private function bindKey(?string $space, string|int $id): string|int
+    {
+        return KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
+    }
+
     public function notifiableMembers(string $channelId, ActorRef $except, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $channelId))
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->whereNull('left_at')
             ->where('notifications', true)
             ->where(fn (Builder $query) => $query->where('actor_type', '!=', $except->type)->orWhere('actor_id', '!=', $except->id))

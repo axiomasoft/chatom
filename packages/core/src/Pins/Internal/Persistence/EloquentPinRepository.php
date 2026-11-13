@@ -18,6 +18,7 @@ use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -47,20 +48,21 @@ final readonly class EloquentPinRepository implements PinRepository
         $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
 
         $member = $this->member(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->where('actor_type', $pinnedBy->type)->where('actor_id', $pinnedBy->id)
             ->lockForUpdate()
             ->first();
 
-        $message = $this->message(space: $space)->newQuery()
-            ->whereKey($messageId)
-            ->where('channel_id', $channelId)
+        $model = $this->message(space: $space);
+        $message = $model->newQuery()
+            ->where($model->getKeyName(), $this->bindKey($space, $messageId))
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->lockForUpdate()
             ->first();
 
         $pin = $this->query(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
-            ->where('message_id', $messageId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('message_id', $this->bindKey($space, $messageId))
             ->lockForUpdate()
             ->first();
 
@@ -174,6 +176,11 @@ final readonly class EloquentPinRepository implements PinRepository
     }
 
     /** A fresh model of the space's bound pin class. */
+    private function bindKey(?string $space, string|int $id): string|int
+    {
+        return KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
+    }
+
     private function query(?string $space): Pin
     {
         $pin = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'pin');
