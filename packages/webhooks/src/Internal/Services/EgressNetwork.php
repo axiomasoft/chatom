@@ -21,6 +21,8 @@ final class EgressNetwork
         // https://www.rfc-editor.org/rfc/rfc8215 (local-use translation)
         // https://www.rfc-editor.org/rfc/rfc3056 (6to4)
         '64:ff9b::/96', '64:ff9b:1::/48', '2002::/16',
+        // https://www.rfc-editor.org/rfc/rfc4380 (Teredo) and https://www.rfc-editor.org/rfc/rfc3068 (6to4 anycast)
+        '2001::/32', '192.88.99.0/24',
         // https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html
         'fd00:ec2::254/128',
         // https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html
