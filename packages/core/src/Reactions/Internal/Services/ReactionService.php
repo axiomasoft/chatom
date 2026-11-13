@@ -92,10 +92,7 @@ final readonly class ReactionService
 
         $actor = $for instanceof Actor ? resolve(ActorDirectory::class)->refOf($for) : null;
         $mine = $actor instanceof ActorRef
-            ? $this->reactions->forMessage(messageId: $messageId, space: $space)
-                ->filter(fn (Reaction $row): bool => (string) $row->actor_type === $actor->type && (string) $row->actor_id === $actor->id)
-                ->pluck('emoji')
-                ->all()
+            ? ($this->reactions->ownReactionsForViewer(messageIds: [$messageId], userId: $actor, space: $space)[$messageId] ?? [])
             : [];
 
         return collect($counts)->map(fn (int $count, string $emoji): array => [
