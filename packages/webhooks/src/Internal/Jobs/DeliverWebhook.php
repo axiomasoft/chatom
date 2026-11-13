@@ -346,6 +346,9 @@ final class DeliverWebhook implements ShouldQueue
         return Http::timeout(resolve(WebhookDeliveryPolicy::class)->timeout)
             ->withOptions([
                 'allow_redirects' => false,
+                // An omitted proxy option falls through to HTTPS_PROXY. The proxy resolves the
+                // hostname itself, so CURLOPT_RESOLVE would no longer be the connection.
+                'proxy' => '',
                 'curl' => [
                     CURLOPT_RESOLVE => [
                         (str_contains($host, ':') ? '['.$host.']' : $host).':'.$port.':'
