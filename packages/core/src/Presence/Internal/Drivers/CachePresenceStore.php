@@ -7,6 +7,7 @@ namespace Chatom\Presence\Internal\Drivers;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Chatom\Realtime\Contracts\PresenceStore;
+use Closure;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
@@ -93,41 +94,60 @@ final readonly class CachePresenceStore implements PresenceStore
      */
     private function liveIndex(): array
     {
-        $index = $this->index();
+        return $this->withIndex(function (): array {
+            $index = $this->index();
 
-        $live = array_values(array_filter(
-            $index,
-            fn (string $key): bool => $this->cache->has(key: $this->entryKey($key)),
-        ));
+            $live = array_values(array_filter(
+                $index,
+                fn (string $key): bool => $this->cache->has(key: $this->entryKey($key)),
+            ));
 
-        if (count($live) !== count($index)) {
-            $this->cache->forever(key: self::INDEX_KEY, value: $live);
-        }
+            if (count($live) !== count($index)) {
+                $this->cache->forever(key: self::INDEX_KEY, value: $live);
+            }
 
-        return $live;
+            return $live;
+        });
     }
 
     private function addToIndex(string $key): void
     {
-        $index = $this->index();
+        $this->withIndex(function () use ($key): void {
+            $index = $this->index();
 
-        if (in_array($key, $index, strict: true)) {
-            return;
-        }
+            if (in_array($key, $index, strict: true)) {
+                return;
+            }
 
-        $index[] = $key;
+            $index[] = $key;
 
-        $this->cache->forever(key: self::INDEX_KEY, value: $index);
+            $this->cache->forever(key: self::INDEX_KEY, value: $index);
+        });
     }
 
     private function removeFromIndex(string $key): void
     {
-        $index = array_values(array_filter(
-            $this->index(),
-            fn (string $indexed): bool => $indexed !== $key,
-        ));
+        $this->withIndex(function () use ($key): void {
+            $index = array_values(array_filter(
+                $this->index(),
+                fn (string $indexed): bool => $indexed !== $key,
+            ));
 
-        $this->cache->forever(key: self::INDEX_KEY, value: $index);
+            $this->cache->forever(key: self::INDEX_KEY, value: $index);
+        });
+    }
+
+    /** @template T
+     * @param  Closure(): T  $change
+     * @return T
+     */
+    private function withIndex(Closure $change): mixed
+    {
+        if (! method_exists($this->cache, 'lock')) {
+            return $change();
+        }
+
+        return $this->cache->lock(self::INDEX_KEY.':lock', 5)->block(5, $change);
     }
 
     /**
