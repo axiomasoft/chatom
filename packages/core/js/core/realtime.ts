@@ -362,6 +362,8 @@ function onMessageRead(
   );
 }
 
+const typingTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
 function onTyping(
   store: ChatomStore,
   payload: Record<string, unknown>,
@@ -370,11 +372,30 @@ function onTyping(
   if (!isString(payload.channel_id) || !isActorRef(payload.actor)) {
     return;
   }
-  if (mode === "start") {
-    store.setTyping(payload.channel_id, actorKey(payload.actor));
-  } else {
-    store.clearTyping(payload.channel_id, actorKey(payload.actor));
+  const actor = actorKey(payload.actor);
+  const timerKey = `${payload.channel_id}\0${actor}`;
+  const pending = typingTimers.get(timerKey);
+  if (pending !== undefined) {
+    clearTimeout(pending);
+    typingTimers.delete(timerKey);
   }
+  if (mode === "stop") {
+    store.clearTyping(payload.channel_id, actor);
+    return;
+  }
+  store.setTyping(payload.channel_id, actor);
+  // The server does not broadcast typing.stopped when the key expires.
+  const ttl = typeof payload.ttl_seconds === "number" && Number.isFinite(payload.ttl_seconds) && payload.ttl_seconds > 0
+    ? payload.ttl_seconds
+    : 5;
+  const handle = setTimeout(() => {
+    typingTimers.delete(timerKey);
+    store.clearTyping(payload.channel_id, actor);
+  }, ttl * 1000);
+  if (typeof handle === "object" && handle !== null && "unref" in handle) {
+    handle.unref();
+  }
+  typingTimers.set(timerKey, handle);
 }
 
 // -- coercion / guards --------------------------------------------------------
