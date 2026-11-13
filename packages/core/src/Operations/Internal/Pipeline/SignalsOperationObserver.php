@@ -6,6 +6,8 @@ namespace Chatom\Operations\Internal\Pipeline;
 
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
 use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Telemetry\Enums\MetricOperation;
+use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Throwable;
@@ -20,13 +22,13 @@ final readonly class SignalsOperationObserver implements OperationObserver
     public function completed(OperationContext $context): void
     {
         $this->signals->corr(operationId: $context->operationId(), operation: $context->operation());
-        $outcome = $context->changed() ? 'created' : 'unchanged';
-        $receipt = $outcome;
+        $outcome = $context->changed() ? MetricOutcome::Created : MetricOutcome::Unchanged;
+        $receipt = $outcome->value;
 
         if ($context->has(ReceiptVerdict::class)) {
             $verdict = $context->get(ReceiptVerdict::class);
             $receipt = $verdict->code->value;
-            $outcome = $verdict->ranNow ? $receipt : 'replayed';
+            $outcome = $verdict->ranNow ? MetricOutcome::fromReceipt($receipt) : MetricOutcome::Replayed;
         }
         $this->signals->operation(
             id: $context->operationId(),
@@ -36,7 +38,7 @@ final readonly class SignalsOperationObserver implements OperationObserver
             plugin: 'core',
             actorKind: $context->origin()->value,
             phase: $context->phase()->value,
-            outcome: $outcome,
+            outcome: $outcome->value,
             duration: $context instanceof RunningOperation ? $context->durationMilliseconds() : 0,
             retry: 0,
             receipt: $receipt,
@@ -48,7 +50,7 @@ final readonly class SignalsOperationObserver implements OperationObserver
         try {
             $this->exceptions->report($exception);
         } finally {
-            $this->signals->afterCommitFailure(operation: $context->operation(), stage: $stage);
+            $this->signals->afterCommitFailure(operation: MetricOperation::fromOperation($context->operation())->value, stage: $stage);
         }
     }
 }

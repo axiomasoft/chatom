@@ -17,6 +17,8 @@ use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
+use Chatom\Telemetry\Enums\MetricOperation;
+use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Signals;
 
 /** The node-action entry point; authorization, locking, receipts and facts run as stages. */
@@ -64,17 +66,17 @@ final readonly class ExtensionActionService
         try {
             $run = $this->runner->run($this->starts->for(operation: 'node.act', space: $target, actor: $actor, command: $input));
         } catch (ActionNotAllowedException $exception) {
-            $this->signals->sendOutcome(operation: 'extension.act', outcome: 'rejected');
+            $this->signals->sendOutcome(operation: MetricOperation::ExtensionAct->value, outcome: MetricOutcome::Rejected->value);
 
             throw $exception;
         } catch (ReceiptConflictException $exception) {
-            $this->signals->sendOutcome(operation: 'extension.act', outcome: 'conflict');
+            $this->signals->sendOutcome(operation: MetricOperation::ExtensionAct->value, outcome: MetricOutcome::Conflict->value);
 
             throw $exception;
         }
         $outcome = $run->get(NodeActionOutcome::class);
         $receipt = $run->get(ReceiptVerdict::class)->code;
-        $this->signals->sendOutcome(operation: 'extension.act', outcome: $receipt->value);
+        $this->signals->sendOutcome(operation: MetricOperation::ExtensionAct->value, outcome: MetricOutcome::fromReceipt($receipt->value)->value);
 
         return new ExtensionActionReceipt(version: $outcome->version, data: $outcome->data, viewerState: $outcome->state, receipt: $receipt);
     }

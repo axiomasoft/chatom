@@ -33,6 +33,8 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
+use Chatom\Telemetry\Enums\MetricOperation;
+use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Throwable;
@@ -68,17 +70,17 @@ final readonly class MessageService
                 channelType: $this->channels->find(id: $data->channelId, space: $data->space)?->type,
             ));
         } catch (ReceiptConflictException $exception) {
-            $this->signals->sendOutcome(operation: 'message.send', outcome: 'conflict');
+            $this->signals->sendOutcome(operation: MetricOperation::MessageSend->value, outcome: MetricOutcome::Conflict->value);
 
             throw $exception;
         } catch (Throwable $exception) {
-            $this->signals->sendOutcome(operation: 'message.send', outcome: 'rejected');
+            $this->signals->sendOutcome(operation: MetricOperation::MessageSend->value, outcome: MetricOutcome::Rejected->value);
 
             throw $exception;
         }
 
         $verdict = $operation->get(ReceiptVerdict::class);
-        $this->signals->sendOutcome(operation: 'message.send', outcome: $verdict->code->value);
+        $this->signals->sendOutcome(operation: MetricOperation::MessageSend->value, outcome: MetricOutcome::fromReceipt($verdict->code->value)->value);
         $normalized = $operation->command();
         assert($normalized instanceof SendMessageInput);
 

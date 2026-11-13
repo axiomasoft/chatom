@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
@@ -118,10 +120,11 @@ final class WebhookDeliveryAttempt
 
         if ($ok) {
             $failureClass = $values['failure_class'] ?? null;
-            $labels = ['outcome' => StoredValue::string($values['status'])];
+            $reason = is_string($failureClass) ? SuppressionReason::tryFrom($failureClass) : null;
+            $labels = ['outcome' => MetricOutcome::fromDeliveryStatus(StoredValue::string($values['status']))->value];
 
-            if (is_string($failureClass) && $failureClass !== '') {
-                $labels['failure_class'] = $failureClass;
+            if ($reason instanceof SuppressionReason) {
+                $labels['failure_class'] = $reason->value;
             }
 
             $this->signals->count(SignalName::DeliveryOutcome, 1, $labels);
