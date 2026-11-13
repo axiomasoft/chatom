@@ -72,6 +72,12 @@ Poll `close` is any interactor who already has `ChannelAction::InteractWithExten
 
 The ambient-proxy hole in `DeliverWebhook` is a separate commit. It does not change a method signature. Delivery was already specified as a direct connection to the pinned address, and there is no proxy key in `config/chatom-webhooks.php`.
 
+## Space alias tables and attachment indexes still disagree
+
+An alias of `default` still materializes the literal `chatom_` prefix before it sees a customized default table map, so boot can throw `does not share its storage identity`. Copying the target's materialized table map would keep that exception for a real mismatch. `Members::add` keeps the alias id, then `chatomSpaceId()` unwraps one hop, so the lock and the event are not the caller's `SpaceId`. Changing that changes event space ids.
+
+A voice node stores `attachmentIndex` as the send-list position. The file read numbers rows by `created_at` then primary key, so a reordered send or two uploads in one second resolve the wrong file. Persisting the finalize ordinal is a new column. `attachmentIndex: "1"` is accepted by `integer` and then played as 0. `integer:strict` would turn that send into a validation error. A bigint channel uploaded as `01` keeps that spelling in the object key. Binding a bigint id as text can fail on PostgreSQL. A poll retry of `["a"]` after `"a"` is `ReceiptConflictException` because the receipt hashes the raw JSON. Normalizing before the fingerprint would replay instead.
+
 ## Client display names are still keyed by a bare actor id
 
 Message lists now treat the acting session as `user:` plus `effectiveUserId`, so an agent that reuses that id is not marked own and is not grouped with the user. `nameFor` and `avatarFor` are still called with `sender.id` alone (`MessageList.tsx`). Changing that argument would change the callback hosts already implement. `onMessageDeleted` checks `scope` and then ignores it (`realtime.ts`). `DeleteScope::SelfOnly` is delivered on `chatom.user.{type}:{id}`, which this client does not join, so a successful own-message delete can leave the row on screen until the next load.
