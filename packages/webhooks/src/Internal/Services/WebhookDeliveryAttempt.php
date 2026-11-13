@@ -101,12 +101,13 @@ final class WebhookDeliveryAttempt
     {
         $error = mb_substr($error, 0, 500);
         $attempts = (int) $delivery->newQuery()->whereKey($delivery->getKey())->value('attempts');
+        $exhausted = $attempts >= $this->policy->maxAttempts;
 
         return $this->transition(
             delivery: $delivery,
             token: $token,
             values: [
-                'status' => ($attempts >= $this->policy->maxAttempts ? WebhookDeliveryStatus::Dead : WebhookDeliveryStatus::Retryable)->value,
+                'status' => ($exhausted ? WebhookDeliveryStatus::Dead : WebhookDeliveryStatus::Retryable)->value,
                 'next_retry_at' => $exhausted ? null : now()->addSeconds($this->policy->backoffFor(attempt: $attempts)),
                 'last_error' => $error,
                 'failure_class' => $failureClass,
