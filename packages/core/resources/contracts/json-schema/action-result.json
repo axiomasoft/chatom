@@ -13,6 +13,14 @@
         "null"
       ],
       "additionalProperties": true
+    },
+    "event_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 512
     }
   }
 }

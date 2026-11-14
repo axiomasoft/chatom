@@ -13,7 +13,7 @@
  *   message.restored → requireRecovery (a fact of ids and status only: the message is read back)
  *   reaction.added   → applyReactionAdded
  *   reaction.removed → applyReactionRemoved
- *   extension.updated→ applyExtensionUpdated (skip own actor-tagged echo)
+ *   extension.updated→ applyExtensionUpdated (skip matching echo keys)
  *   member.added     → applyMemberAdded
  *   member.removed   → applyMemberRemoved
  *   message.read     → applyMessageRead
@@ -27,6 +27,7 @@
 
 import type { ChannelId, MessageDocument } from "./types.js";
 import { actorKey, type ChatomStore } from "./store.js";
+import { skipExtensionActionEvent } from "./extensionActions.js";
 import {
   channelName,
   type ChatomTransport,
@@ -103,7 +104,7 @@ export function applyEvent(
     case "chatom.message.restored": store.requireRecovery(channelId); return;
     case "chatom.reaction.added": onReaction(store, payload, "add"); return;
     case "chatom.reaction.removed": onReaction(store, payload, "remove"); return;
-    case "chatom.extension.updated": onExtensionUpdated(store, payload); return;
+    case "chatom.extension.updated": onExtensionUpdated(store, payload, event.id, event.chatomspace); return;
     case "chatom.member.added":
     case "chatom.member.role_changed": onMemberAdded(store, payload); return;
     case "chatom.member.removed": onMemberRemoved(store, payload); return;
@@ -291,6 +292,8 @@ function onReaction(
 function onExtensionUpdated(
   store: ChatomStore,
   payload: Record<string, unknown>,
+  eventId: string,
+  space: string,
 ): void {
   if (
     !isString(payload.message_id) ||
@@ -301,13 +304,12 @@ function onExtensionUpdated(
     return;
   }
 
-  // Own-echo dedup: the optimistic actor already reflects this action (optimistic
-  // apply + REST projected-state reconcile), so skip its OWN actor-tagged echo —
-  // identified by the action's idempotency_key. Every OTHER actor's update (a
-  // different key, or no key) is applied so the aggregate stays live.
+  // Matching keys and targets may be local echoes; actor identity is not known here.
   if (
     typeof payload.idempotency_key === "string" &&
-    store.isOwnExtensionAction(payload.idempotency_key)
+    skipExtensionActionEvent(store, space, {
+      channelId: payload.channel_id, messageId: payload.message_id, instanceId: payload.instance_id,
+    }, payload.idempotency_key, eventId)
   ) {
     return;
   }

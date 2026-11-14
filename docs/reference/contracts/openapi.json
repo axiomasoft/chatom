@@ -1524,6 +1524,14 @@
                             "array",
                             "null"
                         ]
+                    },
+                    "event_id": {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -6678,6 +6686,87 @@
                             }
                         },
                         "description": "Action result"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "412": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "501": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/core__Error"
+                    }
+                }
+            }
+        },
+        "/messages/{message}/nodes/{instance}/actions/replay": {
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "message",
+                    "required": true,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "in": "path",
+                    "name": "instance",
+                    "required": true,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "post": {
+                "operationId": "chatom.nodes.actions.replay",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "urn:chatom:schema:core:json-schema/requests/nodes-actions"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "urn:chatom:schema:core:json-schema/action-result"
+                                }
+                            }
+                        },
+                        "description": "Current actor projection for an existing committed action"
                     },
                     "401": {
                         "$ref": "#/components/responses/core__Error"

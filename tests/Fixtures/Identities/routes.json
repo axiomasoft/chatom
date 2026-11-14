@@ -40,6 +40,7 @@
                 "chatom.messages.store": "POST channels/{channel}/messages",
                 "chatom.messages.update": "PATCH messages/{message}",
                 "chatom.nodes.actions": "POST messages/{message}/nodes/{instance}/actions",
+                "chatom.nodes.actions.replay": "POST messages/{message}/nodes/{instance}/actions/replay",
                 "chatom.pins.destroy": "DELETE messages/{message}/pin",
                 "chatom.pins.store": "POST messages/{message}/pin",
                 "chatom.reactions.destroy": "DELETE messages/{message}/reactions",

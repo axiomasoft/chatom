@@ -1,0 +1,28 @@
+{
+    "body": {
+        "data": {
+            "closed": false,
+            "instanceId": "poll-1",
+            "tallies": {
+                "A": 1,
+                "B": 0
+            },
+            "totalVotes": 1,
+            "voted": "A"
+        },
+        "event_id": "extension.updated:<id:1>"
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "action_id": "vote",
+            "idempotency_key": "golden-vote",
+            "value": "A"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/messages/{message}/nodes/{instance}/actions/replay"
+    },
+    "status": 200
+}

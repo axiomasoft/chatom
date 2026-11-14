@@ -11,6 +11,7 @@ use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\Pipeline\NodeActionOutcome;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
@@ -38,6 +39,7 @@ final readonly class ExtensionActionService
         Actor $actor,
         ?string $idempotencyKey = null,
         ?string $space = null,
+        bool $receiptOnly = false,
     ): array {
         return $this->actWithReceipt(
             message: $message,
@@ -47,6 +49,7 @@ final readonly class ExtensionActionService
             actor: $actor,
             idempotencyKey: $idempotencyKey,
             space: $space,
+            receiptOnly: $receiptOnly,
         )->viewerState;
     }
 
@@ -59,9 +62,14 @@ final readonly class ExtensionActionService
         Actor $actor,
         ?string $idempotencyKey = null,
         ?string $space = null,
+        bool $receiptOnly = false,
     ): ExtensionActionReceipt {
+        if ($receiptOnly && ($idempotencyKey === null || $idempotencyKey === '')) {
+            throw ReceiptIntentException::forMessage('Committed receipt replay requires a client key.');
+        }
+
         $target = $this->spaces->get($this->spaceOf(message: $message, space: $space));
-        $input = new NodeActionInput(messageId: Values::string($message->getKey()), channelId: Values::string($message->getAttribute('channel_id')), space: $target->getId(), instanceId: $instanceId, actionId: $actionId, value: $value, actor: $actor, idempotencyKey: $idempotencyKey === '' ? null : $idempotencyKey);
+        $input = new NodeActionInput(messageId: Values::string($message->getKey()), channelId: Values::string($message->getAttribute('channel_id')), space: $target->getId(), instanceId: $instanceId, actionId: $actionId, value: $value, actor: $actor, idempotencyKey: $idempotencyKey === '' ? null : $idempotencyKey, receiptOnly: $receiptOnly);
 
         try {
             $run = $this->runner->run($this->starts->for(operation: 'node.act', space: $target, actor: $actor, command: $input));
@@ -75,10 +83,11 @@ final readonly class ExtensionActionService
             throw $exception;
         }
         $outcome = $run->get(NodeActionOutcome::class);
-        $receipt = $run->get(ReceiptVerdict::class)->code;
+        $verdict = $run->get(ReceiptVerdict::class);
+        $receipt = $verdict->code;
         $this->signals->sendOutcome(operation: MetricOperation::ExtensionAct->value, outcome: MetricOutcome::fromReceipt($receipt->value)->value);
 
-        return new ExtensionActionReceipt(version: $outcome->version, data: $outcome->data, viewerState: $outcome->state, receipt: $receipt);
+        return new ExtensionActionReceipt(version: $outcome->version, data: $outcome->data, viewerState: $outcome->state, receipt: $receipt, eventId: $verdict->deliveryIntentId);
     }
 
     /**

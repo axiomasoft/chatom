@@ -7,8 +7,12 @@ namespace Chatom\Operations\Internal\Pipeline;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Operations\Contracts\ReceiptPolicy as PublicReceiptPolicy;
+use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Internal\OperationHandles;
+use Chatom\Operations\Internal\Pipeline\Contracts\CommittedReceiptCommand;
+use Chatom\Operations\Internal\Pipeline\Contracts\CommittedReceiptGate;
+use Chatom\Operations\Internal\Pipeline\Contracts\CommittedReceiptStrategy;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
@@ -73,16 +77,26 @@ final readonly class OperationRunner
             $policy = new PluginReceiptStrategy($policy);
         }
 
+        $command = $operation->command();
+        $committedOnly = $command instanceof CommittedReceiptCommand && $command->requiresCommittedReceipt();
+
+        if ($committedOnly && (! $policy instanceof CommittedReceiptStrategy || ! $this->receipts instanceof CommittedReceiptGate)) {
+            throw ReceiptIntentException::forMessage('A committed receipt replay requires a supported receipt gate and strategy.');
+        }
+
         $outcome = $this->transactions->transaction(
             $operation->connection(),
-            function () use ($pipeline, $operation, $policy): ReceiptOutcome {
-                $execute = function () use ($pipeline, $operation, $policy): ReceiptOutcome {
+            function () use ($pipeline, $operation, $policy, $committedOnly): ReceiptOutcome {
+                $execute = function () use ($pipeline, $operation, $policy, $committedOnly): ReceiptOutcome {
                     $this->runPhase($pipeline, Phase::Lock, $operation);
                     // Before the receipt claim: a refusal rolls back the whole transaction and leaves no receipt row, as an
                     // Authorize refusal does. A replay is admitted against the current state either way: its seat reads lock
                     // the row, as committed now, never an older snapshot of a transaction the host opened before.
                     ($this->currentReads)(fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation));
-                    $work = function () use ($pipeline, $operation): void {
+                    $work = function () use ($pipeline, $operation, $committedOnly): void {
+                        if ($committedOnly) {
+                            throw ReceiptIntentException::forMessage('Committed receipt replay cannot run domain work.');
+                        }
                         $this->runPhase($pipeline, Phase::Persist, $operation);
 
                         if ($operation->changed()) {
@@ -104,7 +118,13 @@ final readonly class OperationRunner
                         return ReceiptOutcome::ran();
                     }
 
-                    return ($this->receipts ?? throw new LogicException('No receipt gate is installed.'))->execute($policy, $operation, $work);
+                    $outcome = ($this->receipts ?? throw new LogicException('No receipt gate is installed.'))->execute($policy, $operation, $work);
+
+                    if ($committedOnly && ($outcome->ran || ! $operation->has(ReceiptVerdict::class) || $operation->get(ReceiptVerdict::class)->ranNow)) {
+                        throw ReceiptIntentException::forMessage('Committed receipt replay did not produce a replay verdict.');
+                    }
+
+                    return $outcome;
                 };
 
                 return $this->handles instanceof OperationHandles ? $this->handles->run($operation, $execute) : $execute();

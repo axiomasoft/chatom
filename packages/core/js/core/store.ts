@@ -138,6 +138,12 @@ const DEFAULT_CURSOR: ChannelCursor = Object.freeze({
 /** Max remembered own-action idempotency keys before the oldest is evicted. */
 const OWN_ECHO_CAP = 256;
 
+interface ExtensionEchoTarget {
+  channelId: ChannelId;
+  messageId: MessageId;
+  instanceId: string;
+}
+
 /**
  * The normalized store: a signal of {@link NormalizedState} plus typed,
  * idempotent mutators and granular selectors. Realtime, optimistic and REST
@@ -147,13 +153,7 @@ const OWN_ECHO_CAP = 256;
 export class ChatomStore {
   private readonly signal: Signal<NormalizedState>;
 
-  /**
-   * `idempotency_key`s of extension actions THIS client initiated optimistically.
-   * The realtime bridge consults it to skip the actor's OWN actor-tagged
-   * `extension.updated` echo (its local state already reflects the action via the
-   * optimistic apply + the REST projected-state reconcile); every OTHER actor's
-   * update is applied normally. A bounded ring keeps it from growing unbounded.
-   */
+  /** Bounded keys used to skip locally initiated extension echoes. */
   private readonly ownActionEchoes = new Set<string>();
   private readonly ownActionEchoOrder: string[] = [];
   private readonly unknownEventHandlers = new Set<(event: UnknownChatomEvent) => void>();
@@ -886,17 +886,9 @@ export class ChatomStore {
   // -- nodes ------------------------------------------------------------
 
   /**
-   * Apply an `extension.updated` broadcast (or reconcile a REST action's
-   * projected state) onto a message's resolved `nodes[]` companion. Locates
-   * the message by `messageId` within `channelId`, then the `nodes[]` entry
-   * by `instanceId`: replaces its `data` and bumps `version` (creating the entry
-   * if absent, so a stateful extension whose first state lands via the broadcast
-   * still shows). No-op if the message is unknown (history not yet loaded).
-   *
-   * Idempotent and structurally-shared — mirrors {@link applyReactionAdded}: the
-   * same payload applied twice converges to the same state, and unchanged parts
-   * keep their identity. `data` here is the AGGREGATE state the server computed,
-   * NOT a per-viewer projection.
+   * Replace an extension's data and version from a broadcast or action response.
+   * Broadcast data is shared; action data is the actor's projection. Creates a
+   * missing extension, ignores an unknown message, and shares unchanged state.
    */
   applyExtensionUpdated(patch: {
     channelId: ChannelId;
@@ -960,18 +952,16 @@ export class ChatomStore {
     });
   }
 
-  /**
-   * Record an action's `idempotencyKey` as locally-initiated, so the
-   * realtime bridge can skip the actor's OWN actor-tagged `extension.updated`
-   * echo. Bounded — the oldest keys are evicted past a cap so the set never grows
-   * without limit on a long-lived session.
-   */
-  markOwnExtensionAction(idempotencyKey: string): void {
-    if (this.ownActionEchoes.has(idempotencyKey)) {
+  /** Record a key for echo deduplication, evicting the oldest at the limit. */
+  markOwnExtensionAction(idempotencyKey: string, target?: ExtensionEchoTarget): void {
+    const token = JSON.stringify(target === undefined
+      ? [idempotencyKey]
+      : [idempotencyKey, target.channelId, target.messageId, target.instanceId]);
+    if (this.ownActionEchoes.has(token)) {
       return;
     }
-    this.ownActionEchoes.add(idempotencyKey);
-    this.ownActionEchoOrder.push(idempotencyKey);
+    this.ownActionEchoes.add(token);
+    this.ownActionEchoOrder.push(token);
     if (this.ownActionEchoOrder.length > OWN_ECHO_CAP) {
       const evicted = this.ownActionEchoOrder.shift();
       if (evicted !== undefined) {
@@ -980,13 +970,17 @@ export class ChatomStore {
     }
   }
 
-  /**
-   * True when `idempotencyKey` is the echo of an action THIS client initiated —
-   * the realtime bridge uses it to skip the actor's own `extension.updated`
-   * broadcast (its state already reflects the action via the REST reconcile).
-   */
-  isOwnExtensionAction(idempotencyKey: string): boolean {
-    return this.ownActionEchoes.has(idempotencyKey);
+  /** Check whether an extension echo carries a locally initiated key. */
+  isOwnExtensionAction(idempotencyKey: string, target?: ExtensionEchoTarget): boolean {
+    if (target === undefined) return this.ownActionEchoOrder.some((entry) => (JSON.parse(entry) as string[])[0] === idempotencyKey);
+    return this.ownActionEchoes.has(JSON.stringify([idempotencyKey])) ||
+      this.ownActionEchoes.has(JSON.stringify([idempotencyKey, target.channelId, target.messageId, target.instanceId]));
+  }
+
+  /** @internal Forget echo keys when the store changes acting user. */
+  clearExtensionActionEchoes(): void {
+    this.ownActionEchoes.clear();
+    this.ownActionEchoOrder.length = 0;
   }
 
   // -- members ---------------------------------------------------------------

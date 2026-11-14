@@ -1,0 +1,23 @@
+{
+    "body": {
+        "code": "message_not_found",
+        "detail": "Unknown chatom message [<id:1>].",
+        "instance": "/api/v1/chatom/messages/<id:1>/nodes/poll-1/actions/replay",
+        "status": 404,
+        "title": "Not Found",
+        "type": "urn:chatom:problem:message_not_found"
+    },
+    "headers": {
+        "content-type": "application/problem+json"
+    },
+    "request": {
+        "body": {
+            "action_id": "vote",
+            "idempotency_key": "golden-vote",
+            "value": "A"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/messages/{message}/nodes/{instance}/actions/replay"
+    },
+    "status": 404
+}

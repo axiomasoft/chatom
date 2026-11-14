@@ -150,6 +150,13 @@ final class MatrixFixture
         }
         $this->seat($memberClass, self::TARGET, MemberRole::Member);
 
+        if (($row['scenario'] ?? '') === 'replay') {
+            // Commit a real receipt before applying the role or absence being tested.
+            $this->seat($memberClass, self::ACTOR, MemberRole::Member);
+            app(Documents::class)->act(new ActOnNode(MessageCommands\MessageId::from($this->message->getKey()), 'matrix-poll', 'vote', 'a', $this->ref, 'matrix-vote', $this->space));
+            $memberClass::query()->where('channel_id', $this->channel->getKey())->where('actor_id', self::ACTOR)->delete();
+        }
+
         if (! in_array($role, ['outsider', 'other_space'], true)) {
             $this->seat($memberClass, self::ACTOR, in_array($role, ['guest', 'moderator', 'owner'], true) ? MemberRole::from($role) : MemberRole::Member);
 

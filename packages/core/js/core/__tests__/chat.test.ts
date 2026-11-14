@@ -136,6 +136,174 @@ function deferred<T>() {
 }
 
 describe("ChatomChat — asynchronous read lifecycle", () => {
+  it("does not apply an action-triggered recovery after the actor changes", async () => {
+    const old = deferred<RecoverySnapshot>();
+    const fresh = deferred<RecoverySnapshot>();
+    const actionResponse = deferred<{ data: { count: number } }>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
+    vi.spyOn(client.nodes, "action").mockReturnValueOnce(actionResponse.promise);
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client, transport, userId: "actor-a" });
+    chat.store.upsertMessage(serverMessage({ id: "m-1", nodes: [{ status: "ok", reason: null, type: "test.counter", version: 1, instanceId: "ext-1", fallbackText: null, data: { count: 0 } }] }));
+    chat.ensureChannelSubscription("c");
+    const action = chat.channel("c").extensionAction("m-1", "ext-1", { actionId: "increment", idempotencyKey: "shared" });
+    await Promise.resolve();
+    transport.emit(channelName("c"), "extension.updated", eventEnvelope("extension.updated", {
+      id: "extension.updated:other", data: { message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter", version: 1, data: { count: 5 }, idempotency_key: "shared" },
+    }));
+    actionResponse.resolve({ data: { count: 1 } });
+    await action.result;
+    await vi.waitFor(() => { expect(recover).toHaveBeenCalledTimes(1); });
+    chat.setUser("actor-b");
+    const freshRequest = chat.recoverChannel("c");
+    expect(recover).toHaveBeenCalledTimes(2);
+    fresh.resolve(recovery([serverMessage({ id: "fresh" })]));
+    await freshRequest;
+    old.resolve(recovery([serverMessage({ id: "old" })]));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(chat.store.messages("c").map((message) => message.id)).toEqual(["fresh"]);
+    chat.disconnect();
+  });
+
+  it("repeats an in-flight recovery when an action discovers a newer gap", async () => {
+    const old = deferred<RecoverySnapshot>();
+    const fresh = deferred<RecoverySnapshot>();
+    const actionResponse = deferred<{ data: { count: number } }>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
+    vi.spyOn(client.nodes, "action").mockReturnValueOnce(actionResponse.promise);
+    vi.spyOn(client.nodes, "replay").mockRejectedValueOnce(new Error("unavailable"));
+    const chat = new ChatomChat({ client, transport: new FakeTransport(), userId: "actor-a" });
+    chat.store.upsertMessage(serverMessage({ id: "m-1", nodes: [{ status: "ok", reason: null, type: "test.counter", version: 1, instanceId: "ext-1", fallbackText: null, data: { count: 0 } }] }));
+    chat.ensureChannelSubscription("c");
+    const oldRequest = chat.recoverChannel("c");
+    const action = chat.channel("c").extensionAction("m-1", "ext-1", { actionId: "increment", idempotencyKey: "mine" });
+    await Promise.resolve();
+    chat.store.applyExtensionUpdated({ channelId: "c", messageId: "m-1", instanceId: "ext-1", version: 1, data: { count: 5 } });
+    actionResponse.resolve({ data: { count: 1 } });
+    await action.result;
+    expect(recover).toHaveBeenCalledTimes(1);
+    old.resolve(recovery([serverMessage({ id: "older" })]));
+    await oldRequest;
+    await vi.waitFor(() => { expect(recover).toHaveBeenCalledTimes(2); });
+    fresh.resolve(recovery([serverMessage({ id: "fresh" })]));
+    await vi.waitFor(() => { expect(chat.store.messages("c").map((message) => message.id)).toEqual(["fresh"]); });
+    chat.disconnect();
+  });
+
+  it("discards a recovery from the previous actor and lets the new actor recover immediately", async () => {
+    const old = deferred<RecoverySnapshot>();
+    const current = deferred<RecoverySnapshot>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise);
+    const chat = new ChatomChat({ client, userId: "actor-a" });
+    const oldRequest = chat.recoverChannel("c");
+    chat.setUser("actor-b");
+    const currentRequest = chat.recoverChannel("c");
+    expect(recover).toHaveBeenCalledTimes(2);
+    current.resolve(recovery([serverMessage({ id: "current" })]));
+    await currentRequest;
+    old.resolve(recovery([serverMessage({ id: "old" })]));
+    await oldRequest;
+    expect(chat.store.messages("c").map((message) => message.id)).toEqual(["current"]);
+  });
+
+  it("keeps a gap when an actor change discards notices buffered by recovery", async () => {
+    const old = deferred<RecoverySnapshot>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockRejectedValueOnce(new Error("offline"));
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client, transport, userId: "actor-a" });
+    chat.ensureChannelSubscription("c");
+    const request = chat.recoverChannel("c");
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", serverMessage({ id: "buffered" })));
+    chat.setUser("actor-b");
+    old.resolve(recovery([serverMessage({ id: "old" })]));
+    await request;
+    await vi.waitFor(() => { expect(recover).toHaveBeenCalledTimes(2); });
+    expect(chat.store.messages("c")).toEqual([]);
+    expect(chat.store.recovery("c")).toBe("gap");
+    chat.disconnect();
+  });
+
+  it("starts a fresh watched recovery after an actor change cancels an older snapshot", async () => {
+    const old = deferred<RecoverySnapshot>();
+    const fresh = deferred<RecoverySnapshot>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client, transport, userId: "actor-a" });
+    chat.ensureChannelSubscription("c");
+    const oldRequest = chat.recoverChannel("c");
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", serverMessage({ id: "buffered" })));
+    chat.setUser("actor-b");
+    await vi.waitFor(() => { expect(recover).toHaveBeenCalledTimes(2); });
+    fresh.resolve(recovery([serverMessage({ id: "fresh" })]));
+    await vi.waitFor(() => { expect(chat.store.messages("c").map((message) => message.id)).toEqual(["fresh"]); });
+    old.resolve(recovery([serverMessage({ id: "old" })]));
+    await oldRequest;
+    expect(chat.store.messages("c").map((message) => message.id)).toEqual(["fresh"]);
+    chat.disconnect();
+  });
+
+  it("does not start actor-change recovery after disconnect", async () => {
+    const old = deferred<RecoverySnapshot>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise);
+    const chat = new ChatomChat({ client, transport: new FakeTransport(), userId: "actor-a" });
+    chat.ensureChannelSubscription("c");
+    const oldRequest = chat.recoverChannel("c");
+    chat.setUser("actor-b");
+    chat.disconnect();
+    await Promise.resolve();
+    expect(recover).toHaveBeenCalledTimes(1);
+    old.resolve(recovery([serverMessage({ id: "old" })]));
+    await oldRequest;
+    expect(chat.store.messages("c")).toEqual([]);
+  });
+
+  it("coalesces consecutive actor changes into one fresh watched recovery", async () => {
+    const old = deferred<RecoverySnapshot>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockResolvedValue(recovery([serverMessage({ id: "fresh" })]));
+    const chat = new ChatomChat({ client, transport: new FakeTransport(), userId: "actor-a" });
+    chat.ensureChannelSubscription("c");
+    const oldRequest = chat.recoverChannel("c");
+    chat.setUser("actor-b");
+    chat.setUser("actor-c");
+    await vi.waitFor(() => { expect(recover).toHaveBeenCalledTimes(2); });
+    await vi.waitFor(() => { expect(chat.store.messages("c").map((message) => message.id)).toEqual(["fresh"]); });
+    old.resolve(recovery([serverMessage({ id: "old" })]));
+    await oldRequest;
+    expect(recover).toHaveBeenCalledTimes(2);
+    expect(chat.store.messages("c").map((message) => message.id)).toEqual(["fresh"]);
+    chat.disconnect();
+  });
+
+  it("does not repeat a new actor recovery already started after the transition", async () => {
+    const old = deferred<RecoverySnapshot>();
+    const fresh = deferred<RecoverySnapshot>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise).mockRejectedValue(new Error("offline"));
+    const chat = new ChatomChat({ client, transport: new FakeTransport(), userId: "actor-a" });
+    chat.ensureChannelSubscription("c");
+    const oldRequest = chat.recoverChannel("c");
+    chat.setUser("actor-b");
+    const freshRequest = chat.recoverChannel("c");
+    await Promise.resolve();
+    fresh.resolve(recovery([serverMessage({ id: "fresh" })]));
+    await freshRequest;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(recover).toHaveBeenCalledTimes(2);
+    expect(chat.store.recovery("c")).toBe("current");
+    old.resolve(recovery([serverMessage({ id: "old" })]));
+    await oldRequest;
+    expect(chat.store.messages("c").map((message) => message.id)).toEqual(["fresh"]);
+    chat.disconnect();
+  });
+
   it("ignores a recovery response completed after disconnect", async () => {
     const pending = deferred<RecoverySnapshot>();
     const client = new ChatomClient({ baseUrl: BASE });
@@ -262,6 +430,27 @@ describe("ChatomChat — asynchronous read lifecycle", () => {
     expect(chat.store.snapshot().unreadCounts?.c).toBeUndefined();
     expect(chat.store.snapshot().unreadCounts?.other).toEqual({ "user:7": 3 });
   });
+});
+it("preserves notices when a channel is detached and reattached during recovery", async () => {
+  const old = deferred<RecoverySnapshot>();
+  const client = new ChatomClient({ baseUrl: BASE });
+  vi.spyOn(client.channels, "recover")
+    .mockReturnValueOnce(old.promise)
+    .mockResolvedValueOnce(recovery([serverMessage({ id: "fresh" })]))
+    .mockResolvedValue(recovery([serverMessage({ id: "fresh" }), serverMessage({ id: "notice" })]));
+  const transport = new FakeTransport();
+  const chat = new ChatomChat({ client, transport, userId: "A" });
+  chat.acquireChannelWatch("c");
+  const first = chat.recoverChannel("c");
+  chat.releaseChannelWatch("c");
+  chat.acquireChannelWatch("c");
+  const second = chat.recoverChannel("c");
+  transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", serverMessage({ id: "notice" })));
+  old.resolve(recovery([]));
+  await Promise.all([first, second]);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(chat.store.messages("c").map((message) => message.id)).toContain("notice");
+  chat.disconnect();
 });
 
 describe("ChatomChat — watch + live receive", () => {

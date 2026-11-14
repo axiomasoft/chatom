@@ -55,6 +55,7 @@ import {
 } from "./optimistic.js";
 import {
   dispatchExtensionAction,
+  invalidateExtensionActions,
   type ExtensionActionDispatch,
   type ExtensionActionOptions,
 } from "./extensionActions.js";
@@ -141,6 +142,8 @@ export class ChatomChat {
   private readonly generateId: ClientMessageIdFactory | undefined;
   private readonly backoff: BackoffScheduler;
   private userId: UserId | undefined;
+  private actorVersion = 0;
+  private actorTransitions = 0;
 
   /** Channels we hold a live realtime subscription for → its teardown. */
   private readonly channelSubs = new Map<ChannelId, Unsubscribe>();
@@ -180,13 +183,34 @@ export class ChatomChat {
     };
   }
 
-  /** Set/replace the acting actor identifier (e.g. after async auth resolution). */
+  /** Set the actor identifier; pending extension actions reject when the actor changes. Already-sent requests may still commit. */
   setUser(userId: UserId): void {
     if (this.userId === userId) return;
-    this.userSubscription?.();
-    this.userSubscription = null;
-    this.userId = userId;
-    if (this.lifecycleSubs.length > 0 || this.channelSubs.size > 0) this.subscribeUser();
+    this.actorTransitions += 1;
+    try {
+      this.actorVersion += 1;
+      for (const channelId of this.recoveryBuffers.keys()) this.store.requireRecovery(channelId);
+      this.recoveryRequests.clear();
+      this.recoveryBuffers.clear();
+      invalidateExtensionActions(this.store);
+      this.userSubscription?.();
+      this.userSubscription = null;
+      this.userId = userId;
+      if (this.lifecycleSubs.length > 0 || this.channelSubs.size > 0) this.subscribeUser();
+    } finally {
+      this.actorTransitions -= 1;
+      if (this.actorTransitions === 0) {
+        const actorVersion = this.actorVersion;
+        void Promise.resolve().then(() => {
+          if (this.actorVersion !== actorVersion) return;
+          for (const channelId of this.channelSubs.keys()) {
+            if (this.store.recovery(channelId) === "gap") {
+              void this.recoverChannel(channelId).catch(() => { /* Leave the gap for a later retry. */ });
+            }
+          }
+        });
+      }
+    }
   }
 
   /**
@@ -261,6 +285,23 @@ export class ChatomChat {
   }
 
   /** @internal */
+  get currentActorVersion(): number {
+    return this.actorVersion;
+  }
+
+  /** @internal Recover gaps detected after an action has left the realtime callback. */
+  recoverActionGap(channelId: ChannelId, actorVersion: number): void {
+    if (this.actorTransitions > 0 || this.actorVersion !== actorVersion || !this.channelSubs.has(channelId)) return;
+    const isCurrent = currentRead(this, channelId);
+    const alreadyRecovering = this.recoveryRequests.has(channelId);
+    void this.recoverChannel(channelId).then(() => {
+      if (!alreadyRecovering || !isCurrent() || this.actorVersion !== actorVersion || !this.channelSubs.has(channelId)) return;
+      this.store.requireRecovery(channelId);
+      return this.recoverChannel(channelId);
+    }).catch(() => { /* Leave the gap for a later retry. */ });
+  }
+
+  /** @internal */
   get idFactory(): ClientMessageIdFactory | undefined {
     return this.generateId;
   }
@@ -323,10 +364,14 @@ export class ChatomChat {
   releaseChannelSubscription(channelId: ChannelId): void {
     const unsub = this.channelSubs.get(channelId);
     if (unsub) {
+      const discardedRecovery = this.recoveryBuffers.has(channelId);
       this.channelSubs.delete(channelId);
+      this.recoveryRequests.delete(channelId);
+      this.recoveryBuffers.delete(channelId);
       readVersions.get(this)?.delete(channelId);
       historyVersions.get(this)?.delete(channelId);
       unsub();
+      if (discardedRecovery) this.store.requireRecovery(channelId);
     }
   }
 
@@ -394,9 +439,12 @@ export class ChatomChat {
 
   /** @internal Subscribe first, then buffer notices while fetching replacement. */
   recoverChannel(channelId: ChannelId): Promise<void> {
+    if (this.actorTransitions > 0) return Promise.reject(new Error("Actor change in progress."));
     const current = this.recoveryRequests.get(channelId);
     if (current) return current;
-    const isCurrent = currentRead(this, channelId);
+    const isCurrentRead = currentRead(this, channelId);
+    const actorVersion = this.actorVersion;
+    const isCurrent = () => isCurrentRead() && this.actorVersion === actorVersion;
     const buffer: { event: string; payload: unknown }[] = [];
     this.recoveryBuffers.set(channelId, buffer);
     let completed = false;
@@ -644,17 +692,15 @@ export class ChannelHandle {
   }
 
   /**
-   * Dispatch an interactive action. Applies optimistically
-   * to the message's resolved `nodes[]` entry, POSTs to the action endpoint,
-   * reconciles from the actor's projected state, and reverts on failure. The
-   * actor's own `extension.updated` echo is deduped by `idempotencyKey`. Returns
-   * a handle whose `result` settles with the projected `data`.
+   * Dispatch an optimistic action and reconcile its actor projection. A crossed
+   * update triggers receipt-only replay; failed confirmation marks recovery.
    */
   extensionAction(
     messageId: MessageId,
     instanceId: string,
     options: ExtensionActionOptions,
   ): ExtensionActionDispatch {
+    const actorVersion = this.chat.currentActorVersion;
     return dispatchExtensionAction(
       this.chat.client,
       this.chat.store,
@@ -668,6 +714,7 @@ export class ChannelHandle {
           ? { space: this.chat.effectiveSpace }
           : {}),
       },
+      () => { this.chat.recoverActionGap(this.id, actorVersion); },
     );
   }
 

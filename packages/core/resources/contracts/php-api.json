@@ -7587,6 +7587,11 @@
                 "uri": "messages/{message}/nodes/{instance}/actions"
             },
             {
+                "name": "chatom.nodes.actions.replay",
+                "method": "POST",
+                "uri": "messages/{message}/nodes/{instance}/actions/replay"
+            },
+            {
                 "name": "chatom.pins.destroy",
                 "method": "DELETE",
                 "uri": "messages/{message}/pin"

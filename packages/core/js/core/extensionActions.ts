@@ -10,14 +10,11 @@
  *      entry so the UI reflects it instantly — the `optimistic(prev) → next data`
  *      reducer the caller supplies decides the local change.
  *   3. POST via `client.nodes.action`, serializing writes to the same instance.
- *   4a. On the `{ data }` response → reconcile: replace the instance's `data`
- *       with the ACTOR's projected state (server truth).
- *   4b. The actor-tagged `extension.updated` broadcast for the SAME
- *       `idempotencyKey` is SKIPPED by the realtime bridge (own-echo dedup, see
- *       `ChatomStore.isOwnExtensionAction`), so the actor never double-applies its
- *       own echo; every OTHER actor's update is applied as the aggregate moves.
- *   4c. On error → roll back this action and rethrow. Pending optimistic reducers
- *       are replayed over the latest committed data after each result.
+ *   4a. On the `{ data }` response → reconcile the actor's projected state.
+ *       A concurrent external update requires a receipt-only replay first.
+ *   4b. Matching key and target broadcasts are skipped as possible echoes.
+ *   4c. On error → roll back and rethrow when the committed base is known. If
+ *       confirmation fails, keep the visible state and mark a recovery gap.
  */
 
 import type { ChatomClient } from "./client.js";
@@ -48,9 +45,8 @@ export interface ExtensionActionOptions {
   /**
    * Compute the OPTIMISTIC next `data` from the current resolved `data` (the
    * instance's pre-action state — `{}` when no prior state). Pure: returns the
-   * new aggregate `data` to show immediately; reconciled away by the server's
-   * projected state on success, reverted on failure. May be replayed when an
-   * earlier queued action settles.
+   * new aggregate `data` to show immediately. May be replayed when an earlier
+   * queued action settles; a recovery gap can leave it visible until refreshed.
    */
   optimistic?: (current: Record<string, unknown>) => Record<string, unknown>;
   /** Supply/override the idempotency key (else generated). */
@@ -72,11 +68,120 @@ export interface ExtensionActionDispatch {
 interface ActionQueue {
   data: Record<string, unknown>;
   version: number;
+  visible: Record<string, unknown>;
+  visibleVersion: number;
+  updates: number;
+  uncertain: boolean;
   pending: ExtensionActionOptions["optimistic"][];
   tail: Promise<void>;
 }
 
-const actionQueues = new WeakMap<ChatomStore, Map<string, ActionQueue>>();
+interface EchoHistory {
+  evictedEvents: Uint32Array | null;
+  evictedKeys: Uint32Array | null;
+  uncertainKeys: Uint32Array | null;
+}
+
+interface ActionGeneration {
+  queues: Map<string, ActionQueue>;
+  cancellations: Set<() => void>;
+  eventIds: Map<string, string | null>;
+  pendingEvents: Map<string, { ids: Set<string>; characters: number; overflow: boolean }>;
+  activeTokens: Map<string, number>;
+  history: EchoHistory;
+  closed: boolean;
+}
+
+const actionQueues = new WeakMap<ChatomStore, ActionGeneration>();
+const echoHistories = new WeakMap<ChatomStore, EchoHistory>();
+
+function actionEventKey(space: string, channelId: ChannelId, messageId: MessageId, instanceId: string, key: string): string {
+  return JSON.stringify([space, channelId, messageId, instanceId, key]);
+}
+
+// A bounded filter has no false negatives; a false positive triggers recovery.
+function evictedEvent(bits: Uint32Array, value: string, remember: boolean): boolean {
+  let first = 2166136261;
+  let second = 2654435769;
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value.charCodeAt(index);
+    first = Math.imul(first ^ character, 16777619);
+    second = Math.imul(second ^ character, 2246822507);
+  }
+  let present = true;
+  for (const hash of [first, second]) {
+    const bit = (hash >>> 0) % (bits.length * 32);
+    const word = bit >>> 5;
+    const mask = 1 << (bit & 31);
+    const previous = bits[word] ?? 0;
+    if ((previous & mask) === 0) present = false;
+    if (remember) bits[word] = previous | mask;
+  }
+  return present;
+}
+
+function rememberEvictedEvent(history: EchoHistory, token: string, eventId: string | null | undefined): void {
+  if (eventId == null) return;
+  const parts = JSON.parse(token) as string[];
+  parts[4] = eventId;
+  evictedEvent(history.evictedKeys ??= new Uint32Array(2048), token, true);
+  evictedEvent(history.evictedEvents ??= new Uint32Array(2048), JSON.stringify(parts), true);
+}
+
+/** @internal Decide whether a matching-key event is a confirmed echo. */
+export function skipExtensionActionEvent(
+  store: ChatomStore,
+  space: string,
+  target: { channelId: ChannelId; messageId: MessageId; instanceId: string },
+  key: string,
+  eventId: string,
+): boolean {
+  const current = actionQueues.get(store);
+  const generation = current?.closed ? undefined : current;
+  const history = echoHistories.get(store);
+  const ids = generation?.eventIds;
+  const token = actionEventKey(space, target.channelId, target.messageId, target.instanceId, key);
+  const pending = generation?.pendingEvents.get(token);
+  if (pending) {
+    if (pending.ids.size >= 64 || eventId.length > 512 || pending.characters + eventId.length > 8192) {
+      pending.overflow = true;
+    } else if (!pending.ids.has(eventId)) {
+      pending.ids.add(eventId);
+      pending.characters += eventId.length;
+    }
+    return true;
+  }
+  const hasKnownAction = ids?.has(token) ?? false;
+  if (hasKnownAction && ids?.get(token) === eventId) return true;
+  if (history?.evictedKeys && history.evictedEvents && evictedEvent(history.evictedKeys, token, false)
+    && evictedEvent(history.evictedEvents, actionEventKey(space, target.channelId, target.messageId, target.instanceId, eventId), false)) {
+    store.requireRecovery(target.channelId);
+    return true;
+  }
+  if (history?.uncertainKeys && evictedEvent(history.uncertainKeys, token, false)) {
+    store.requireRecovery(target.channelId);
+    return true;
+  }
+  if (hasKnownAction) return false;
+  if (!store.isOwnExtensionAction(key, target)) return false;
+  store.requireRecovery(target.channelId);
+  return true;
+}
+
+/** @internal Discard queued work when the store's acting user changes. */
+export function invalidateExtensionActions(store: ChatomStore): void {
+  const generation = actionQueues.get(store);
+  if (generation?.closed) return;
+  if (generation) {
+    generation.closed = true;
+    for (const [token, eventId] of generation.eventIds) rememberEvictedEvent(generation.history, token, eventId);
+    for (const token of generation.activeTokens.keys()) evictedEvent(generation.history.uncertainKeys ??= new Uint32Array(2048), token, true);
+  }
+  generation?.cancellations.forEach((cancel) => { cancel(); });
+  generation?.cancellations.clear();
+  actionQueues.delete(store);
+  store.clearExtensionActionEchoes();
+}
 
 /**
  * Dispatch optimistically, serialize writes to the instance, and reconcile each
@@ -89,42 +194,75 @@ export function dispatchExtensionAction(
   messageId: MessageId,
   instanceId: string,
   options: ExtensionActionOptions,
+  onRecoveryNeeded?: () => void,
 ): ExtensionActionDispatch {
   const generate = options.generateId ?? defaultIdempotencyKey;
   const idempotencyKey = options.idempotencyKey ?? generate();
+  const existing = actionQueues.get(store);
+  if (existing?.closed) return { idempotencyKey, result: Promise.reject(new Error("Extension action actor changed.")) };
   const { optimistic } = options;
   const input = { actionId: options.actionId, value: options.value, idempotencyKey };
   const space = options.space !== undefined ? { space: options.space } : {};
+  const resolvedSpace = client.context.space(options.space) ?? "default";
+  const eventToken = actionEventKey(resolvedSpace, channelId, messageId, instanceId, idempotencyKey);
+  const echoTarget = { channelId, messageId, instanceId };
   const before = findExtension(store, channelId, messageId, instanceId);
   const currentData = before?.data ?? {};
   const optimisticData = optimistic?.(currentData);
-  const queues = actionQueues.get(store) ?? new Map<string, ActionQueue>();
-  actionQueues.set(store, queues);
+  const history = echoHistories.get(store) ?? { evictedEvents: null, evictedKeys: null, uncertainKeys: null };
+  echoHistories.set(store, history);
+  const generation: ActionGeneration = existing ?? { queues: new Map(), cancellations: new Set(), eventIds: new Map(), pendingEvents: new Map(), activeTokens: new Map(), history, closed: false };
+  actionQueues.set(store, generation);
+  generation.activeTokens.set(eventToken, (generation.activeTokens.get(eventToken) ?? 0) + 1);
+  const { queues } = generation;
+  const requireRecovery = () => {
+    store.requireRecovery(channelId);
+    try { onRecoveryNeeded?.(); } catch { /* The gap remains available to the caller. */ }
+  };
+  const requireCurrentActor = () => {
+    if (generation.closed || actionQueues.get(store) !== generation) throw new Error("Extension action actor changed.");
+  };
   const key = `${channelId}\0${messageId}\0${instanceId}`;
   const queue = queues.get(key) ?? {
     data: currentData,
     version: before?.version ?? 0,
+    visible: currentData,
+    visibleVersion: before?.version ?? 0,
+    updates: 0,
+    uncertain: false,
     pending: [],
     tail: Promise.resolve(),
   };
   queues.set(key, queue);
+  const observe = (extension: MessageExtension | undefined) => {
+    if (extension && (extension.data !== queue.visible || extension.version !== queue.visibleVersion)) {
+      queue.data = extension.data;
+      queue.version = extension.version;
+      queue.visible = extension.data;
+      queue.visibleVersion = extension.version;
+      queue.updates += 1;
+    }
+  };
+  observe(before);
   queue.pending.push(optimistic);
-  store.markOwnExtensionAction(idempotencyKey);
+  store.markOwnExtensionAction(idempotencyKey, echoTarget);
 
   const apply = (data: Record<string, unknown>, version: number) => {
+    queue.visible = data;
+    queue.visibleVersion = version;
     store.applyExtensionUpdated({
       channelId, messageId, instanceId, version, data,
       ...(before?.type !== undefined ? { type: before.type } : {}),
       ...(before?.fallbackText !== undefined ? { fallbackText: before.fallbackText } : {}),
     });
   };
-  const settle = (data?: Record<string, unknown>) => {
+  const settle = (data?: Record<string, unknown>, preserveVisible = false) => {
     queue.pending.shift();
     if (data !== undefined) {
       queue.data = data;
       queue.version = (findExtension(store, channelId, messageId, instanceId)?.version ?? queue.version) + 1;
     }
-    if (data !== undefined || optimistic !== undefined) {
+    if (!preserveVisible && (data !== undefined || optimistic !== undefined)) {
       // Keep later clicks visible, rebasing them on this commit or rollback.
       let projected = queue.data;
       let version = queue.version;
@@ -137,22 +275,122 @@ export function dispatchExtensionAction(
       apply(projected, version);
     }
     if (queue.pending.length === 0) queues.delete(key);
+    requireCurrentActor();
   };
 
   // HTTP requests for an instance must commit in click order. A request-generation
   // fence alone cannot distinguish a late old snapshot from a later server commit.
+  let updatesAtStart = 0;
+  let sentInput = input;
+  const controller = new AbortController();
   const request = queue.tail.then(() => {
+    requireCurrentActor();
     // A long queue may outlive the bounded completed-echo cache.
-    store.markOwnExtensionAction(idempotencyKey);
-    return client.nodes.action(messageId, instanceId, input, space);
+    store.markOwnExtensionAction(idempotencyKey, echoTarget);
+    observe(findExtension(store, channelId, messageId, instanceId));
+    updatesAtStart = queue.updates;
+    // Snapshot the JSON value once so a later caller mutation cannot change the replay fingerprint.
+    const snapshot = JSON.parse(JSON.stringify({ value: input.value })) as { value?: unknown };
+    requireCurrentActor();
+    sentInput = { ...input, value: snapshot.value };
+    generation.pendingEvents.set(eventToken, { ids: new Set(), characters: 0, overflow: false });
+    return client.nodes.action(messageId, instanceId, sentInput, { ...space, signal: controller.signal });
   });
-  const result = request.then((response) => {
-    const data = Object.fromEntries(Object.entries(response.data ?? {}));
+  const processed = request.then(async (response) => {
+    requireCurrentActor();
+    const pending = generation.pendingEvents.get(eventToken);
+    generation.pendingEvents.delete(eventToken);
+    const eventId = response.event_id;
+    const hasEventId = eventId === null || (typeof eventId === "string" && eventId.length > 0 && eventId.length <= 512);
+    if (!hasEventId) evictedEvent(generation.history.uncertainKeys ??= new Uint32Array(2048), eventToken, true);
+    if (hasEventId) {
+      const previous = generation.eventIds.get(eventToken);
+      if (previous !== eventId) rememberEvictedEvent(generation.history, eventToken, previous);
+      generation.eventIds.delete(eventToken);
+      generation.eventIds.set(eventToken, eventId);
+      if (generation.eventIds.size > 256) {
+        const oldest = generation.eventIds.keys().next().value;
+        if (oldest !== undefined) {
+          rememberEvictedEvent(generation.history, oldest, generation.eventIds.get(oldest));
+          generation.eventIds.delete(oldest);
+        }
+      }
+    }
+    let data = Object.fromEntries(Object.entries(response.data ?? {}));
+    observe(findExtension(store, channelId, messageId, instanceId));
+    if (pending?.overflow || (pending?.ids.size && !hasEventId)) {
+      requireRecovery();
+      queue.uncertain = true;
+      settle(undefined, true);
+      return data;
+    }
+    if (pending && [...pending.ids].some((id) => id !== eventId)) queue.updates += 1;
+    if (queue.updates !== updatesAtStart) {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const updatesAtRead = queue.updates;
+        const current = findExtension(store, channelId, messageId, instanceId);
+        if (current === undefined) {
+          settle(undefined, true);
+          return data;
+        }
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          const projection = await Promise.race([
+            client.nodes.replay(messageId, instanceId, sentInput, { ...space, signal: controller.signal }),
+            new Promise<never>((_resolve, reject) => {
+              timer = setTimeout(() => { controller.abort(); reject(new Error("Action replay timed out.")); }, 5000);
+            }),
+          ]);
+          requireCurrentActor();
+          if (hasEventId && projection.event_id !== eventId) throw new Error("Action replay event mismatch.");
+          const latest = findExtension(store, channelId, messageId, instanceId);
+          if (latest === undefined) {
+            settle(undefined, true);
+            return data;
+          }
+          if (queue.updates !== updatesAtRead || current !== latest) continue;
+          data = Object.fromEntries(Object.entries(projection.data ?? {}));
+          queue.uncertain = false;
+          settle(data);
+          return data;
+        } catch {
+          requireCurrentActor();
+          break;
+        } finally {
+          if (timer !== undefined) clearTimeout(timer);
+        }
+      }
+      requireRecovery();
+      queue.uncertain = true;
+      settle(undefined, true);
+      return data;
+    }
+    queue.uncertain = false;
     settle(data);
     return data;
   }, (error: unknown) => {
-    settle();
+    requireCurrentActor();
+    evictedEvent(generation.history.uncertainKeys ??= new Uint32Array(2048), eventToken, true);
+    const pending = generation.pendingEvents.get(eventToken);
+    generation.pendingEvents.delete(eventToken);
+    if (pending?.overflow || pending?.ids.size) {
+      queue.uncertain = true;
+    }
+    observe(findExtension(store, channelId, messageId, instanceId));
+    if (queue.uncertain) requireRecovery();
+    settle(undefined, queue.uncertain);
     throw error;
+  });
+  let cancelAction!: () => void;
+  const canceled = new Promise<never>((_resolve, reject) => {
+    cancelAction = () => { controller.abort(); reject(new Error("Extension action actor changed.")); };
+    generation.cancellations.add(cancelAction);
+  });
+  const result = Promise.race([processed, canceled]).finally(() => {
+    generation.cancellations.delete(cancelAction);
+    const remaining = (generation.activeTokens.get(eventToken) ?? 1) - 1;
+    if (remaining === 0) generation.activeTokens.delete(eventToken);
+    else generation.activeTokens.set(eventToken, remaining);
   });
   // A failed action releases the next write while preserving its own rejected result.
   queue.tail = result.then(() => undefined, () => undefined);

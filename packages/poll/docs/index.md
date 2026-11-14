@@ -91,9 +91,12 @@ The poll **config** (question / options / `allowMultiselect`) lives only in the 
 
 ```
 POST {prefix}/messages/{message}/nodes/{instance}/actions   → chatom.nodes.actions
+POST {prefix}/messages/{message}/nodes/{instance}/actions/replay   → chatom.nodes.actions.replay
 ```
 
 The core interactive-extension endpoint (`ExtensionActionController`). It resolves the message space-aware, then delegates the whole transition to `ExtensionActionService`, which **gates the actor** (channel membership **plus the `InteractWithExtension` grant**) and routes a `vote` to `PollHandler` inside one `DB::transaction`. An actor who cannot view the message gets `404 message_not_found`, including when the instance exists. A member without the grant gets `403 action_not_allowed`. A non-interactive kind is `422`.
+
+The replay endpoint accepts the same body and returns the current actor projection for an existing committed receipt. It rechecks access and does not cast another vote. A missing receipt or a different actor, node version, action or value cannot start a new action. The SDK uses this endpoint when another update crosses an in-flight action; if confirmation fails, it marks the channel for recovery and a subscribed chat attempts a fresh snapshot. A snapshot may not reproduce custom actor-only fields returned solely by an extension action.
 
 **Body** (`ExtensionActionRequest`):
 
@@ -142,11 +145,14 @@ The response body **is** the source of truth for the actor's own view — the sh
     "tallies": { "tabs": 3, "spaces": 9 },
     "totalVotes": 12,
     "voted": "spaces"
-  }
+  },
+  "event_id": "extension.updated:019..."
 }
 ```
 
 `voted` is a **single option id** (single-select), a **list of ids** (multiselect), or **`null`** when the actor has not voted. The `tallies` map is **zero-filled** over every declared option in declaration order, so an option with no votes is still present (a stable render order).
+
+`event_id` identifies the shared `extension.updated` event created by the committed action; it is `null` when the action made no change. A replay returns the original event ID. Older servers may omit the field.
 
 ## Live tally & broadcast
 

@@ -15,5 +15,6 @@ final readonly class ReceiptVerdict
     public function __construct(
         public ReceiptCode $code,
         public bool $ranNow,
+        public ?string $deliveryIntentId = null,
     ) {}
 }

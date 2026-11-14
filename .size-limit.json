@@ -39,7 +39,7 @@
     "path": "packages/core/dist/core/index.js",
     "gzip": true,
     "rolldown": false,
-    "limit": "22 kB"
+    "limit": "24 kB"
   },
   {
     "name": "@axiomasoft/chatom/vue",

@@ -34,6 +34,7 @@ $rows[] = $row('message.send', $send, 'Messaging SendMessage grant; mute rejects
 $rows[] = $row('message.edit', $policy(['member', 'moderator', 'owner']), 'Actor owns the message and needs EditOwnMessage.', ['messages.update']);
 $rows[] = $row('message.delete', $policy(['member', 'moderator', 'owner']), 'Actor owns the message and needs DeleteOwnMessage.', ['messages.destroy']);
 $rows[] = $row('node.act', $policy($writers), 'Real first-party poll vote requires InteractWithExtension.', ['nodes.actions']);
+$rows[] = $row('node.act', $policy($writers), 'Receipt replay rechecks the current InteractWithExtension grant without another vote.', ['nodes.actions.replay'], extra: ['scenario' => 'replay', 'entries' => ['http'], 'readonly' => true]);
 foreach (['add' => 'pins.store', 'remove' => 'pins.destroy'] as $verb => $route) {
     $expect = $policy(['moderator', 'owner']);
     foreach (['outsider', 'removed', 'other_space'] as $role) {
@@ -79,7 +80,7 @@ $rows[] = $row('webhooks.assign-egress-profile', $policy(['owner'], 'authorizati
 // Visibility before ability (O1.6): over HTTP an actor who may not see the target channel — no seat, a left seat, or a
 // seat only in another space — gets the 404 of a missing resource; a visible channel whose action it lacks keeps 403.
 // The PHP entry points keep their domain exceptions. Routes without a channel target keep their own expectations.
-$messageAddressed = ['messages.update', 'messages.destroy', 'messages.show', 'reactions.store', 'reactions.destroy', 'pins.store', 'pins.destroy', 'nodes.actions',
+$messageAddressed = ['messages.update', 'messages.destroy', 'messages.show', 'reactions.store', 'reactions.destroy', 'pins.store', 'pins.destroy', 'nodes.actions', 'nodes.actions.replay',
     'forum.messages.vote', 'forum.messages.flag', 'forum.messages.hide', 'forum.messages.restore', 'forum.flags.resolve'];
 $untargeted = ['channels.store', 'forum.topics.store', 'presence.heartbeat', 'forum.subscriptions.store', 'forum.subscriptions.update', 'forum.subscriptions.destroy'];
 

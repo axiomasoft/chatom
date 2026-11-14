@@ -74,6 +74,7 @@ it('validates successful live responses for every operation and finalizes covera
         'type' => 'extension', 'attrs' => ['ext' => CounterExtensionFixture::SLUG, 'instanceId' => 'counter', 'version' => 1, 'fallbackText' => '[counter]', 'data' => ['label' => 'Votes', 'count' => 0]],
     ]]]])->json('data');
     $request('chatom.nodes.actions', ['message' => $counter['id'], 'instance' => 'counter'], ['action_id' => 'increment', 'idempotency_key' => 'conformance']);
+    $request('chatom.nodes.actions.replay', ['message' => $counter['id'], 'instance' => 'counter'], ['action_id' => 'increment', 'idempotency_key' => 'conformance']);
 
     ForumCategory::query()->create(['slug' => 'contracts', 'title' => 'Contracts', 'position' => 0, 'config' => []]);
     ForumTag::query()->create(['slug' => 'contracts', 'title' => 'Contracts', 'type' => 'facet', 'is_restricted' => false]);
