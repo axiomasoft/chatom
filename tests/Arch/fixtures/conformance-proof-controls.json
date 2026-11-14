@@ -7879,10 +7879,10 @@
                         "ChatomServiceProvider",
                         "ForumServiceProvider"
                     ],
-                    "cold_route_count": 42,
-                    "cold_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
-                    "cached_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
-                    "metadata_route_count": 42,
+                    "cold_route_count": 43,
+                    "cold_sha256": "2656864bea0e85d1b79b0e26a8b9f80bcd399d0bc3b6d189aacf2d78fd8b4b87",
+                    "cached_sha256": "2656864bea0e85d1b79b0e26a8b9f80bcd399d0bc3b6d189aacf2d78fd8b4b87",
+                    "metadata_route_count": 43,
                     "metadata_matches_first_provider_order": true,
                     "dispatch_status": 401,
                     "dispatch_body": "{\"type\":\"urn:chatom:problem:unauthenticated\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"No chatom actor could be resolved for this request.\",\"code\":\"unauthenticated\",\"instance\":\"\\/\"}"
@@ -7892,10 +7892,10 @@
                         "ForumServiceProvider",
                         "ChatomServiceProvider"
                     ],
-                    "cold_route_count": 42,
-                    "cold_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
-                    "cached_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
-                    "metadata_route_count": 42,
+                    "cold_route_count": 43,
+                    "cold_sha256": "2656864bea0e85d1b79b0e26a8b9f80bcd399d0bc3b6d189aacf2d78fd8b4b87",
+                    "cached_sha256": "2656864bea0e85d1b79b0e26a8b9f80bcd399d0bc3b6d189aacf2d78fd8b4b87",
+                    "metadata_route_count": 43,
                     "metadata_matches_first_provider_order": true,
                     "dispatch_status": 401,
                     "dispatch_body": "{\"type\":\"urn:chatom:problem:unauthenticated\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"No chatom actor could be resolved for this request.\",\"code\":\"unauthenticated\",\"instance\":\"\\/\"}"
@@ -7964,12 +7964,12 @@
                 "default": {
                     "core": true,
                     "forum": true,
-                    "chatom_routes": 42
+                    "chatom_routes": 43
                 },
                 "forum_group_disabled": {
                     "core": true,
                     "forum": false,
-                    "chatom_routes": 24
+                    "chatom_routes": 25
                 },
                 "core_disabled_headless": {
                     "core": false,
@@ -7984,7 +7984,7 @@
                 "forum_plugin_disabled": {
                     "core": true,
                     "forum": false,
-                    "chatom_routes": 24
+                    "chatom_routes": 25
                 },
                 "outcome": "accepted",
                 "diagnostic": ""
@@ -8004,8 +8004,8 @@
                     true,
                     []
                 ],
-                "baseline_count": 48,
-                "route_count": 48,
+                "baseline_count": 49,
+                "route_count": 49,
                 "route_names": [
                     "chatom.channels.archive",
                     "chatom.channels.attachments",
@@ -8045,6 +8045,7 @@
                     "chatom.messages.store",
                     "chatom.messages.update",
                     "chatom.nodes.actions",
+                    "chatom.nodes.actions.replay",
                     "chatom.pins.destroy",
                     "chatom.pins.store",
                     "chatom.presence.heartbeat",
@@ -8056,8 +8057,8 @@
                     "chatom.typing.start",
                     "chatom.typing.stop"
                 ],
-                "baseline_sha256": "f52bca1be493a921ee7efac75aa0713d012fabc3fb9b92fa4642a20f4d0ed08c",
-                "routes_sha256": "f52bca1be493a921ee7efac75aa0713d012fabc3fb9b92fa4642a20f4d0ed08c",
+                "baseline_sha256": "490974028d1de70bc9eecd727597478fdfc02a7aad89dbaa759260580b783a33",
+                "routes_sha256": "490974028d1de70bc9eecd727597478fdfc02a7aad89dbaa759260580b783a33",
                 "outcome": "accepted",
                 "diagnostic": ""
             }
