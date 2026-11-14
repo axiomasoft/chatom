@@ -195,11 +195,17 @@ export function dispatchExtensionAction(
   instanceId: string,
   options: ExtensionActionOptions,
   onRecoveryNeeded?: () => void,
+  isActorCurrent?: () => boolean,
 ): ExtensionActionDispatch {
+  const existing = actionQueues.get(store);
+  const history = echoHistories.get(store) ?? { evictedEvents: null, evictedKeys: null, uncertainKeys: null };
+  echoHistories.set(store, history);
+  const generation: ActionGeneration = existing ?? { queues: new Map(), cancellations: new Set(), eventIds: new Map(), pendingEvents: new Map(), activeTokens: new Map(), history, closed: false };
+  if (!existing) actionQueues.set(store, generation);
   const generate = options.generateId ?? defaultIdempotencyKey;
   const idempotencyKey = options.idempotencyKey ?? generate();
-  const existing = actionQueues.get(store);
-  if (existing?.closed) return { idempotencyKey, result: Promise.reject(new Error("Extension action actor changed.")) };
+  const actorChanged = () => generation.closed || actionQueues.get(store) !== generation || (isActorCurrent !== undefined && !isActorCurrent());
+  if (actorChanged()) return { idempotencyKey, result: Promise.reject(new Error("Extension action actor changed.")) };
   const { optimistic } = options;
   const input = { actionId: options.actionId, value: options.value, idempotencyKey };
   const space = options.space !== undefined ? { space: options.space } : {};
@@ -209,10 +215,7 @@ export function dispatchExtensionAction(
   const before = findExtension(store, channelId, messageId, instanceId);
   const currentData = before?.data ?? {};
   const optimisticData = optimistic?.(currentData);
-  const history = echoHistories.get(store) ?? { evictedEvents: null, evictedKeys: null, uncertainKeys: null };
-  echoHistories.set(store, history);
-  const generation: ActionGeneration = existing ?? { queues: new Map(), cancellations: new Set(), eventIds: new Map(), pendingEvents: new Map(), activeTokens: new Map(), history, closed: false };
-  actionQueues.set(store, generation);
+  if (actorChanged()) return { idempotencyKey, result: Promise.reject(new Error("Extension action actor changed.")) };
   generation.activeTokens.set(eventToken, (generation.activeTokens.get(eventToken) ?? 0) + 1);
   const { queues } = generation;
   const requireRecovery = () => {
@@ -220,7 +223,7 @@ export function dispatchExtensionAction(
     try { onRecoveryNeeded?.(); } catch { /* The gap remains available to the caller. */ }
   };
   const requireCurrentActor = () => {
-    if (generation.closed || actionQueues.get(store) !== generation) throw new Error("Extension action actor changed.");
+    if (actorChanged()) throw new Error("Extension action actor changed.");
   };
   const key = `${channelId}\0${messageId}\0${instanceId}`;
   const queue = queues.get(key) ?? {
@@ -269,6 +272,7 @@ export function dispatchExtensionAction(
       for (const reducer of queue.pending) {
         if (reducer !== undefined) {
           projected = reducer(projected);
+          requireCurrentActor();
           version += 1;
         }
       }

@@ -715,6 +715,7 @@ export class ChannelHandle {
           : {}),
       },
       () => { this.chat.recoverActionGap(this.id, actorVersion); },
+      () => this.chat.currentActorVersion === actorVersion,
     );
   }
 

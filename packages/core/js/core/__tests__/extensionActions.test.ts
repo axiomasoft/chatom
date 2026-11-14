@@ -928,6 +928,74 @@ describe("concurrent actions on one instance", () => {
     expect(writes).not.toHaveBeenCalled();
   });
 
+  it("does not send or apply an action when its optimistic reducer changes the actor", async () => {
+    const { ChatomChat } = await import("../chat.js");
+    const client = new ChatomClient({ baseUrl: BASE });
+    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const store = seed();
+    const chat = new ChatomChat({ client, store, userId: "actor-a" });
+    const action = chat.channel("c").extensionAction("m-1", "ext-1", {
+      actionId: "vote",
+      optimistic: () => { chat.setUser("actor-b"); return { count: 99 }; },
+    });
+    await expect(action.result).rejects.toThrow("actor changed");
+    expect(writes).not.toHaveBeenCalled();
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 0 });
+  });
+
+  it("does not send an action when its key generator changes the actor", async () => {
+    const { ChatomChat } = await import("../chat.js");
+    const client = new ChatomClient({ baseUrl: BASE });
+    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const chat = new ChatomChat({ client, store: seed(), userId: "actor-a" });
+    const action = chat.channel("c").extensionAction("m-1", "ext-1", {
+      actionId: "vote", generateId: () => { chat.setUser("actor-b"); return "key"; },
+    });
+    await expect(action.result).rejects.toThrow("actor changed");
+    expect(writes).not.toHaveBeenCalled();
+  });
+
+  it("does not send an action when reading its options changes the actor", async () => {
+    const { ChatomChat } = await import("../chat.js");
+    const client = new ChatomClient({ baseUrl: BASE });
+    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const chat = new ChatomChat({ client, store: seed(), userId: "actor-a" });
+    const options = { get actionId() { chat.setUser("actor-b"); return "vote"; }, idempotencyKey: "key" };
+    const action = chat.channel("c").extensionAction("m-1", "ext-1", options);
+    await expect(action.result).rejects.toThrow("actor changed");
+    expect(writes).not.toHaveBeenCalled();
+  });
+
+  it("does not apply a queued optimistic rebase after its reducer changes the actor", async () => {
+    const { ChatomChat } = await import("../chat.js");
+    let resolveFirst!: (value: { data: { count: number } }) => void;
+    const client = new ChatomClient({ baseUrl: BASE });
+    const writes = vi.spyOn(client.nodes, "action").mockReturnValue(new Promise((resolve) => { resolveFirst = resolve; }));
+    const store = seed();
+    const chat = new ChatomChat({ client, store, userId: "actor-a" });
+    const channel = chat.channel("c");
+    const first = channel.extensionAction("m-1", "ext-1", { actionId: "first" });
+    let calls = 0;
+    let dataAtSwitch: unknown;
+    const second = channel.extensionAction("m-1", "ext-1", {
+      actionId: "second",
+      optimistic: () => {
+        if (++calls === 2) {
+          chat.setUser("actor-b");
+          dataAtSwitch = extOf(store, "ext-1")?.data;
+        }
+        return { count: calls === 1 ? 99 : 55 };
+      },
+    });
+    const settled = Promise.allSettled([first.result, second.result]);
+    await Promise.resolve();
+    resolveFirst({ data: { count: 1 } });
+    expect((await settled).map((result) => result.status)).toEqual(["rejected", "rejected"]);
+    await Promise.resolve();
+    expect(extOf(store, "ext-1")?.data).toEqual(dataAtSwitch);
+    expect(writes).toHaveBeenCalledTimes(1);
+  });
+
   it.each([false, true])("does not send an action queued by an abort listener during actor transition (nested=%s)", async (nested) => {
     const { ChatomChat } = await import("../chat.js");
     const client = new ChatomClient({ baseUrl: BASE });
