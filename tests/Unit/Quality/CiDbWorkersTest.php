@@ -34,3 +34,25 @@ it('creates the databases the guard names for the workers the server jobs start'
         expect($created[1] ?? null)->not->toBeNull()->and($processes[1] ?? null)->toBe($created[1] ?? null);
     }
 });
+
+it('installs the core subprocess autoloader before either server suite', function (): void {
+    $workflow = Yaml::parseFile(dirname(__DIR__, 3).'/.github/workflows/ci.yml');
+
+    foreach (['test-postgres', 'test-mysql'] as $job) {
+        $install = null;
+        $suite = null;
+        foreach ($workflow['jobs'][$job]['steps'] as $index => $step) {
+            $run = $step['run'] ?? '';
+
+            if (str_contains($run, 'composer --working-dir=packages/core install')) {
+                expect($step['continue-on-error'] ?? false)->toBeFalse();
+                $install = $index;
+            }
+
+            if (str_contains($run, 'ci-server-suite.php --configuration')) {
+                $suite = $index;
+            }
+        }
+        expect($install)->not->toBeNull()->and($suite)->not->toBeNull()->and($install)->toBeLessThan($suite);
+    }
+});
