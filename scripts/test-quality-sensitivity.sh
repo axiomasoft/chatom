@@ -179,7 +179,8 @@ log "GATE-CONSUMER unknown row is refused and produces zero install targets"
 # GATE-GLOSSARY — retired vocabulary must redden the live gate
 copy="$TMP/glossary"
 mkdir -p "$copy"
-vendor/bin/pest "$ROOT/tests/Arch/GlossaryTest.php" > "$ARTIFACT/glossary-positive.log" 2>&1
+vendor/bin/pest "$ROOT/tests/Arch/GlossaryTest.php" > "$ARTIFACT/glossary-positive.log" 2>&1 \
+  || { cat "$ARTIFACT/glossary-positive.log"; fail "GATE-GLOSSARY positive control"; }
 printf '<?php\n// %s%sRegistry\n' 'Pan' 'el' > "$copy/Injected.php"
 if CHATOM_GLOSSARY_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/GlossaryTest.php" --filter='retired glossary names' > "$ARTIFACT/glossary-negative.log" 2>&1; then
   fail "GATE-GLOSSARY accepted a retired name"
@@ -188,7 +189,8 @@ grep -q 'Injected.php:2 S02' "$ARTIFACT/glossary-negative.log" || fail "GATE-GLO
 log "GATE-GLOSSARY rejects injected retired vocabulary"
 
 # GATE-BOUNDARY — architecture direction
-vendor/bin/pest "$ROOT/tests/Arch/PackageBoundaryTest.php" >/dev/null
+vendor/bin/pest "$ROOT/tests/Arch/PackageBoundaryTest.php" > "$ARTIFACT/boundary-positive.log" 2>&1 \
+  || { cat "$ARTIFACT/boundary-positive.log"; fail "GATE-BOUNDARY positive control"; }
 log "GATE-BOUNDARY core→companion import scan green"
 
 # GATE-DB-GUARD — reject unsafe identities before any connection or destructive work.
