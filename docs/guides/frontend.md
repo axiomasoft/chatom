@@ -42,6 +42,8 @@ chat.connect();
 
 Without a `transport` the chat works over REST only: it loads and sends, but nothing arrives live. Pass `transport: new LaravelEchoTransport(echo)` to add realtime. The client keeps a normalized store, applies incoming events to it, sends optimistically with a `client_message_id`, and reconciles after a reconnect. `auth` can be a record or a function that returns headers, so a token can be refreshed.
 
+`setUser()` changes the UI actor identifier and private subscription; it does not change HTTP credentials or clear data already in the store. When switching accounts, disconnect the old chat and create a new client and chat with a fresh store for the new credentials. Keep the old store and its in-flight requests separate from the new session.
+
 You can already use `chat` without any UI kit:
 
 ```ts
