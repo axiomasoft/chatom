@@ -222,7 +222,7 @@
         "test:packages": "bash scripts/test-packages.sh",
         "test:coverage": [
             "Composer\\Config::disableProcessTimeout",
-            "@php -d memory_limit=2G scripts/test-coverage.php"
+            "@php -d memory_limit=6G scripts/test-coverage.php"
         ],
         "test:ownership": "vendor/bin/pest tests/Arch/OwnershipGateTest.php",
         "test:support-matrix": "@php scripts/support-matrix-gate.php",

@@ -111,6 +111,19 @@ it('protects write-once facts', function (): void {
     $context->put(new stdClass);
 })->throws(PipelineViolationException::class, 'overwrote the fact');
 
+it('detects identity changes in nested facts with cycles', function (): void {
+    $context = runningContextFixture();
+    $nested = (object) ['actor' => ActorRef::of('user', 7)];
+    $fact = (object) ['nested' => $nested];
+    $nested->parent = $fact;
+    $context->put($fact);
+    $context->assertIdentityIntact();
+
+    $nested->actor = ActorRef::of('user', 8);
+    expect(fn () => $context->assertIdentityIntact())
+        ->toThrow(PipelineViolationException::class, 'PIPELINE_IDENTITY_CHANGED');
+});
+
 it('refuses absent facts', function (): void {
     runningContextFixture()->get(stdClass::class);
 })->throws(PipelineViolationException::class, 'read the absent fact');

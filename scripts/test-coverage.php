@@ -17,11 +17,12 @@ try {
     $directory = $root.'/var/coverage';
     $coverage = new MutationCoverage($root);
     $coverage->directory($directory.'/root');
-    $coverage->runSuite($root.'/phpunit.xml', $root.'/tests', $directory.'/root');
+    $config = $coverage->rootConfig($root.'/phpunit.xml', $directory.'/root');
+    $coverage->runSuite($config, $root.'/tests', $directory.'/root', workers: 4);
     $parts = [$directory.'/root'];
     $sources = [];
 
-    foreach (array_keys((new MutationPlan($root))->packages()) as $package) {
+    foreach (array_keys(new MutationPlan($root)->packages()) as $package) {
         $source = $root.'/packages/'.$package.'/src';
 
         if (! is_dir($source)) {
@@ -42,14 +43,14 @@ try {
         echo 'Covered owning suite: '.$package.PHP_EOL;
     }
 
-    $coverage->merge($parts, $directory, $sources, (new MutationPlan($root))->fingerprint('line-coverage'));
+    $coverage->merge($parts, $directory, $sources, new MutationPlan($root)->fingerprint('line-coverage'));
     $document = new DOMDocument;
 
     if (! $document->load($directory.'/clover.xml', LIBXML_NONET)) {
         throw new RuntimeException('Cannot read merged Clover report');
     }
 
-    $metrics = (new DOMXPath($document))->query('/coverage/project/metrics')?->item(0);
+    $metrics = new DOMXPath($document)->query('/coverage/project/metrics')?->item(0);
 
     if (! $metrics instanceof DOMElement) {
         throw new RuntimeException('Missing merged coverage totals');

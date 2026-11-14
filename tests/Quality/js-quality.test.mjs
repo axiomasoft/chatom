@@ -27,6 +27,7 @@ function fixture() {
   mkdirSync(join(owner, "js"), { recursive: true });
   const source = join(owner, "js/runtime.ts");
   writeFileSync(source, "export const value = () => 42;\n");
+  writeFileSync(join(owner, "package.json"), JSON.stringify({ name: "@axiomasoft/chatom" }));
   return { repo, owner, source };
 }
 
@@ -38,13 +39,14 @@ function fileReport(path, statement = 1, branches = [1, 1]) {
 }
 
 function reports(f, missing, report = fileReport(f.source)) {
-  for (const context of packages.core.contexts) {
+  const name = f.name ?? "core";
+  for (const context of packages[name].contexts) {
     if (context === missing) continue;
-    const directory = join(f.repo, "coverage/core", context);
+    const directory = join(f.repo, "coverage", name, context);
     mkdirSync(directory, { recursive: true });
     const bytes = JSON.stringify(report);
     writeFileSync(join(directory, "coverage-final.json"), bytes);
-    writeFileSync(join(directory, "source.json"), JSON.stringify({ package: "core", context, run: "fixture-run",
+    writeFileSync(join(directory, "source.json"), JSON.stringify({ package: name, context, run: "fixture-run",
       sources: sourceFingerprint(f.owner), inputs: inputFingerprint(f.owner, f.repo), report: createHash("sha256").update(bytes).digest("hex") }));
   }
 }
@@ -106,6 +108,76 @@ test("test and config edits invalidate reports even when runtime source is uncha
   delete metadata.inputs;
   writeFileSync(path, JSON.stringify(metadata));
   assert.throws(() => checkPackageCoverage(f.repo, "core"), /stale test\/config inputs/);
+});
+
+function workspaceFixture(dependencyKind = "devDependencies") {
+  const f = fixture();
+  const add = (name, dependencies = {}) => {
+    const owner = join(f.repo, "packages", name);
+    mkdirSync(join(owner, "js"), { recursive: true });
+    const source = join(owner, "js/runtime.ts");
+    writeFileSync(source, "export const value = () => 1;\n");
+    writeFileSync(join(owner, "package.json"), JSON.stringify({ name: `@axiomasoft/chatom-${name}`, ...dependencies }));
+    return { repo: f.repo, owner, source, name };
+  };
+  const poll = add("poll", { peerDependencies: { "@axiomasoft/chatom": "^1.0.0" } });
+  const forum = add("forum", { [dependencyKind]: { "@axiomasoft/chatom-poll": "workspace:^" } });
+  const unrelated = add("voice-message");
+  return { core: f, poll, forum, unrelated };
+}
+
+test("coverage receipts follow transitive workspace dependencies including source, tests and config", () => {
+  for (const kind of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
+    const { core, poll, forum, unrelated } = workspaceFixture(kind);
+    reports(forum);
+    assert.equal(checkPackageCoverage(forum.repo, "forum").files, 1);
+
+    // An unrelated owner's changes must not turn this into a workspace-wide cache key.
+    writeFileSync(unrelated.source, "export const unrelated = () => 2;\n");
+    writeFileSync(join(unrelated.owner, "vitest.config.ts"), "export default {};\n");
+    assert.equal(checkPackageCoverage(forum.repo, "forum").files, 1);
+
+    for (const [path, value] of [
+      [poll.source, "export const value = () => 2;\n"],
+      [join(poll.owner, "js/runtime.test.ts"), "// changed peer tests\n"],
+      [join(poll.owner, "vitest.config.ts"), "export default {};\n"],
+      [join(poll.owner, "tsconfig.json"), '{"compilerOptions":{"strict":true}}\n'],
+      [core.source, "export const value = () => 43;\n"],
+      [join(core.owner, "js/runtime.test.ts"), "// changed transitive tests\n"],
+      [join(core.owner, "vite.aliases.ts"), "export const aliases = [];\n"],
+    ]) {
+      writeFileSync(path, value);
+      assert.throws(() => checkPackageCoverage(forum.repo, "forum"), /stale test\/config inputs/, `${kind}: ${path}`);
+      reports(forum);
+      assert.equal(checkPackageCoverage(forum.repo, "forum").files, 1);
+    }
+
+    writeFileSync(forum.source, "export const value = () => 3;\n");
+    assert.throws(() => checkPackageCoverage(forum.repo, "forum"), /stale coverage/);
+  }
+});
+
+test("coverage dependency resolution refuses missing workspace targets and owner manifests", () => {
+  const { poll, forum } = workspaceFixture();
+  reports(forum);
+  const manifest = readFileSync(join(poll.owner, "package.json"));
+  rmSync(join(poll.owner, "package.json"));
+  assert.throws(() => checkPackageCoverage(forum.repo, "forum"), /Missing workspace dependency.*chatom-poll/);
+  writeFileSync(join(poll.owner, "package.json"), manifest);
+
+  rmSync(join(forum.owner, "package.json"));
+  assert.throws(() => inputFingerprint(forum.owner, forum.repo), /Missing coverage owner manifest/);
+});
+
+test("coverage receipts traverse legal peer and development cycles without losing dependency inputs", () => {
+  const { core, poll, forum, unrelated } = workspaceFixture();
+  writeFileSync(join(core.owner, "package.json"), JSON.stringify({ name: "@axiomasoft/chatom", devDependencies: { "@axiomasoft/chatom-forum": "workspace:^" } }));
+  reports(forum);
+  assert.equal(checkPackageCoverage(forum.repo, "forum").files, 1);
+  writeFileSync(unrelated.source, "export const unrelated = () => 2;\n");
+  assert.equal(checkPackageCoverage(forum.repo, "forum").files, 1);
+  writeFileSync(poll.source, "export const value = () => 2;\n");
+  assert.throws(() => checkPackageCoverage(forum.repo, "forum"), /stale test\/config inputs/);
 });
 
 test("Vue and React observations deduplicate a shared source and preserve both branches", () => {

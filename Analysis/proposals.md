@@ -15,7 +15,7 @@ The initial four-commit workload tally has a separate [historical scope](2026-11
 
 | Original subject | Disposition and evidence |
 | --- | --- |
-| MySQL catalog proofs skipped on the sole 9.7 lane | **Fixed; server qualification required.** `SchemaInspector::catalogVersionSupported`, `SchemaDoctorHarness::provable`, `TwoSpaceMatrixTest`, skip descriptions and applicability fixtures now include 9.7. Merely changing that predicate is not a server receipt. |
+| MySQL catalog proofs skipped on the sole 9.7 lane | **Fixed; server run completed.** `SchemaInspector::catalogVersionSupported`, `SchemaDoctorHarness::provable`, `TwoSpaceMatrixTest`, skip descriptions and applicability fixtures now include 9.7. The full MySQL 9.7.4 root suite subsequently passed; see the qualification ledger in `acceptance.md`. |
 | Adopt PostgreSQL 19 or MySQL 26.10 | **Preserved support boundary.** As of the review, PostgreSQL 19 was RC2 and MySQL 26.10 an innovation release. The declared matrix remains PostgreSQL 18/MySQL 9.7; moving to another family needs qualification. |
 | Relabel the benchmark capture from PostgreSQL 17 to 18 | **Refuted as a safe cleanup.** `bench/versions.lock.json` and the published capture describe the measured PostgreSQL 17 stand. CI's paired smoke can use 18 for both revisions without changing that historical capture. A new baseline requires a new capture. |
 | Forum/voice-message run under root and owning-package bootstraps | **Retained distinct proofs.** Root composition and isolated package installation are different environments. No blanket removal of either composition was justified. |
@@ -72,6 +72,8 @@ Platform references: [PostgreSQL announcement](https://www.postgresql.org/about/
 
 | Original subject | Disposition and evidence |
 | --- | --- |
+| After-commit broadcast wakeups omit pins and channel/member changes | **Fixed.** `BroadcastingPlugin::stages` registers after-commit wakeups for pin add/remove, channel update/archive/delete and member role changes. `AllPipelinesGraphTest` checks these stages and their ordering; the PostgreSQL root receipt records the test passing. |
+| Direct channel type has no grants | **Fixed.** `ChannelTypePresets` registers `direct` with messaging grants. The owning `ReviewRegressionTest` opens a direct channel and sends a message; the saved SQLite, PostgreSQL and MySQL owning receipts pass that scenario. |
 | Membership ignores a space policy/requested role | **Fixed in branch commits.** Add/remove/change-role/mute resolve the channel policy, and HTTP checks receive the requested role. |
 | Rejoin leaves an old revision valid | **Fixed.** `transitionMembershipAdd` increments the revision when restoring a departed seat. |
 | `mute(null)` clears the mute | **Fixed.** Indefinite mute stores a representable far-future value; unmute clears it. |
@@ -83,6 +85,7 @@ Platform references: [PostgreSQL announcement](https://www.postgresql.org/about/
 | Deleted channel still contributes to total unread | **Fixed.** Total unread requires a matching nondeleted channel and applies actor visibility. |
 | Core search drops the continuation cursor | **Fixed.** The controller unwraps the scoped cursor, passes it to search, then returns the wrapped continuation and links. |
 | Forum ranking subtracts a hidden/deleted opening post | **Fixed.** Ranking subtracts the opening row only when it remains in the visible aggregate. |
+| Forum topic slug conflict | **Existing behavior retained.** Visible sequential collisions receive `base-2`, `base-3` and so on; the uniqueness-conflict retry uses a random suffix. `ForumTopicCrudTest` proves sequential disambiguation; it does not independently prove the concurrent race. |
 | Forum search blanks stale hits without refilling | **Fixed.** Current visibility is checked and pages refill after withheld candidates rather than returning blank result rows. |
 | Concurrent taxonomy edits can form a cycle | **Fixed with engine-specific serialization.** MySQL/SQLite model writes serialize their graph checks. PostgreSQL retains its existing trigger/advisory-lock order rather than adding an inverted PHP lock ahead of it. |
 | Forum moderation text fits validation but not columns | **Fixed.** Hide codes and flag reasons are capped to the frozen 64/255-character columns. |

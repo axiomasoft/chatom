@@ -24,7 +24,8 @@ if (is_string($testDirectory) && $testDirectory !== '') {
     }
     $args[] = '--test-directory=tests';
 }
-$command = [PHP_BINARY, '-d', 'memory_limit=2G', '-d', 'pcov.enabled='.ini_get('pcov.enabled'), '-d', 'pcov.directory='.ini_get('pcov.directory'), '-d', 'auto_prepend_file='.__DIR__.'/mutation-autoload.php'];
+// The caller sets the coordinator limit; parallel workers receive their own limit via passthru-php.
+$command = [PHP_BINARY, '-d', 'memory_limit='.ini_get('memory_limit'), '-d', 'pcov.enabled='.ini_get('pcov.enabled'), '-d', 'pcov.directory='.ini_get('pcov.directory'), '-d', 'auto_prepend_file='.__DIR__.'/mutation-autoload.php'];
 // Preserve Infection's source interceptor when launching the actual test process.
 $prepend = ini_get('auto_prepend_file');
 

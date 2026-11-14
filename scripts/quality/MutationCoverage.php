@@ -9,6 +9,11 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Illuminate\Filesystem\Filesystem;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
@@ -62,6 +67,62 @@ final class MutationCoverage
         return $path;
     }
 
+    /** Preserve the root suite and source selection while allowing the coverage coordinator its own memory limit. */
+    public function rootConfig(string $original, string $directory): string
+    {
+        $document = new DOMDocument;
+
+        if (! $document->load($original, LIBXML_NONET) || ! $document->documentElement instanceof DOMElement) {
+            throw new RuntimeException('Cannot read root PHPUnit configuration: '.$original);
+        }
+        $xpath = new DOMXPath($document);
+        $settings = $xpath->query('/phpunit/php/ini[@name="memory_limit"]');
+
+        if ($settings === false || $settings->length !== 1) {
+            throw new RuntimeException('Expected exactly one root PHPUnit memory limit');
+        }
+        $setting = $settings->item(0);
+
+        if (! $setting instanceof DOMElement || ! $setting->parentNode instanceof DOMElement) {
+            throw new RuntimeException('Invalid root PHPUnit memory limit');
+        }
+        $setting->parentNode->removeChild($setting);
+        $base = dirname($original);
+        $absolute = static function (string $path) use ($base): string {
+            $resolved = realpath(str_starts_with($path, '/') ? $path : $base.'/'.$path);
+
+            if ($resolved === false) {
+                throw new RuntimeException('Missing root PHPUnit configuration path: '.$path);
+            }
+
+            return $resolved;
+        };
+        $phpunit = $document->documentElement;
+        $phpunit->setAttribute('bootstrap', $absolute($phpunit->getAttribute('bootstrap')));
+        $schemaNamespace = 'http://www.w3.org/2001/XMLSchema-instance';
+        $schema = $phpunit->getAttributeNS($schemaNamespace, 'noNamespaceSchemaLocation');
+
+        if ($schema !== '') {
+            $phpunit->setAttributeNS($schemaNamespace, 'xsi:noNamespaceSchemaLocation', $absolute($schema));
+        }
+        $paths = $xpath->query('/phpunit/testsuites//directory | /phpunit/testsuites//file | /phpunit/source//directory | /phpunit/source//file');
+
+        if ($paths === false || $paths->length === 0) {
+            throw new RuntimeException('Missing root PHPUnit tests or sources');
+        }
+        foreach ($paths as $path) {
+            $path->nodeValue = $absolute(trim($path->textContent));
+        }
+        $this->directory($directory);
+        $output = $directory.'/phpunit.xml';
+
+        if ($document->save($output) === false) {
+            throw new RuntimeException('Cannot write coverage PHPUnit configuration: '.$output);
+        }
+
+        return $output;
+    }
+
     public function directory(string $path): void
     {
         if (! is_dir($path) && ! mkdir($path, 0777, true) && ! is_dir($path)) {
@@ -88,7 +149,7 @@ final class MutationCoverage
             }
         }
         $suites = $tests === [] ? [] : [['tests' => $tests, 'testDirectory' => $this->root.'/tests']];
-        $own = $this->root.'/'.(new MutationPlan($this->root))->unitDirectory($package).'/tests';
+        $own = $this->root.'/'.new MutationPlan($this->root)->unitDirectory($package).'/tests';
 
         if (MutationPlan::phpFiles($own) !== []) {
             $suites[] = ['tests' => [$own], 'testDirectory' => $own];
@@ -103,7 +164,7 @@ final class MutationCoverage
 
     public function collect(string $package, string $directory, string $fingerprint): void
     {
-        $sources = [$this->root.'/'.(new MutationPlan($this->root))->unitDirectory($package).'/src'];
+        $sources = [$this->root.'/'.new MutationPlan($this->root)->unitDirectory($package).'/src'];
         $parts = [];
         foreach ($this->suites($package) as $index => $suite) {
             if ($this->shared !== null && $suite['testDirectory'] === $this->root.'/tests') {
@@ -128,7 +189,7 @@ final class MutationCoverage
      */
     private function sharedRootSuite(array $tests): string
     {
-        $identity = (new MutationPlan($this->root))->fingerprint('root-suites');
+        $identity = new MutationPlan($this->root)->fingerprint('root-suites');
         $part = $this->shared.'/'.$identity;
         $receipt = $part.'/receipt.json';
 
@@ -169,10 +230,22 @@ final class MutationCoverage
         return $hashes;
     }
 
-    public function runSuite(string $config, string $testDirectory, string $directory, ?string $sourceDirectory = null): void
+    public function runSuite(string $config, string $testDirectory, string $directory, ?string $sourceDirectory = null, int $workers = 1): void
     {
+        if ($workers < 1) {
+            throw new RuntimeException('Coverage worker count must be positive');
+        }
         file_put_contents($directory.'/test-root.txt', dirname($testDirectory));
-        $process = new Process([PHP_BINARY, '-d', 'memory_limit=2G', '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.($sourceDirectory ?? $this->root.'/packages'), $this->root.'/scripts/quality/pest-infection.php', '--configuration='.$config, '--coverage-php='.$directory.'/coverage.php', '--log-junit='.$directory.'/junit.xml', '--colors=never'], $this->root, ['CHATOM_MUTATION_TEST_DIRECTORY' => $testDirectory, 'XDEBUG_MODE' => 'off'], timeout: null);
+        // Parallel report merging holds several per-test hit maps in the coordinator.
+        // Workers retain their separate 2 GiB limit below.
+        $command = [PHP_BINARY, '-d', 'memory_limit='.($workers > 1 ? '6G' : '2G'), '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.($sourceDirectory ?? $this->root.'/packages'), $this->root.'/scripts/quality/pest-infection.php', '--configuration='.$config, '--coverage-php='.$directory.'/coverage.php', '--log-junit='.$directory.'/junit.xml', '--colors=never'];
+
+        if ($workers > 1) {
+            $command[] = '--parallel';
+            $command[] = '--processes='.$workers;
+            $command[] = '--passthru-php='.implode(' ', array_map(escapeshellarg(...), ['-d', 'memory_limit=2G', '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.($sourceDirectory ?? $this->root.'/packages'), '-d', 'auto_prepend_file='.$this->root.'/scripts/quality/mutation-autoload.php']));
+        }
+        $process = new Process($command, $this->root, ['CHATOM_MUTATION_TEST_DIRECTORY' => $testDirectory, 'XDEBUG_MODE' => 'off'], timeout: null);
         $process->run();
         file_put_contents($directory.'/original-suite.log', $process->getOutput().$process->getErrorOutput());
 
@@ -199,6 +272,7 @@ final class MutationCoverage
         $junit = new DOMDocument('1.0', 'UTF-8');
         $root = $junit->appendChild($junit->createElement('testsuites'));
         $testCount = 0;
+        $testClassMaps = [];
         foreach ($parts as $part) {
             if (! is_file($part.'/coverage.php') || ! is_file($part.'/junit.xml')) {
                 throw new RuntimeException('Missing serialized coverage/JUnit: '.$part);
@@ -275,6 +349,19 @@ final class MutationCoverage
                     }
                 }
 
+                if (! is_file($path) && isset($classes[$name])) {
+                    $testClassMaps[$testRoot] ??= $this->testClassPaths($testRoot);
+                    $candidates = $testClassMaps[$testRoot][$classes[$name]] ?? [];
+
+                    if (count($candidates) > 1) {
+                        throw new RuntimeException('Ambiguous JUnit test class: '.$classes[$name]);
+                    }
+
+                    if (count($candidates) === 1) {
+                        $path = $candidates[0];
+                    }
+                }
+
                 if (! is_file($path)) {
                     throw new RuntimeException('JUnit test file is missing: '.$path);
                 }
@@ -323,6 +410,36 @@ final class MutationCoverage
         $junit->save($directory.'/junit.xml');
         $identity = ['fingerprint' => $fingerprint, 'initialSuiteExit' => 0, 'tests' => $testCount, 'parts' => count($parts), 'reports' => $this->hashes($directory)];
         file_put_contents($directory.'/identity.json', json_encode($identity, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+    }
+
+    /** @return array<string, list<string>> */
+    private function testClassPaths(string $testRoot): array
+    {
+        $directories = [$testRoot.'/tests'];
+
+        if ($testRoot === $this->root) {
+            foreach (glob($this->root.'/packages/*/tests', GLOB_ONLYDIR) ?: [] as $directory) {
+                $directories[] = $directory;
+            }
+        }
+        $parser = new ParserFactory()->createForNewestSupportedVersion();
+        $finder = new NodeFinder;
+        $classes = [];
+        foreach ($directories as $directory) {
+            foreach (MutationPlan::phpFiles($directory) as $file) {
+                if (! str_ends_with($file, 'Test.php')) {
+                    continue;
+                }
+                $nodes = new NodeTraverser(new NameResolver)->traverse($parser->parse(file_get_contents($file)) ?? []);
+                foreach ($finder->findInstanceOf($nodes, Class_::class) as $class) {
+                    if ($class->namespacedName !== null) {
+                        $classes[$class->namespacedName->toString()][] = $file;
+                    }
+                }
+            }
+        }
+
+        return $classes;
     }
 
     /** @return array<string, string> */

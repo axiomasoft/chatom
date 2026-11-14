@@ -311,8 +311,8 @@ final class RunningOperation implements OperationContext
 
             if ($value instanceof Actor || $value instanceof ActorRef || $value instanceof Model || $value instanceof Collection) {
                 $identity[$path] = $this->identityValue($value);
-            } elseif (is_object($value) && ! $value instanceof UnitEnum && ! $value instanceof DateTimeInterface && $depth < 3 && ! $seen->contains($value)) {
-                $seen->attach($value);
+            } elseif (is_object($value) && ! $value instanceof UnitEnum && ! $value instanceof DateTimeInterface && $depth < 3 && ! $seen->offsetExists($value)) {
+                $seen->offsetSet($value);
                 $this->collectIdentity(get_object_vars($value), $path.'.', $identity, $seen, $depth + 1);
             }
         }

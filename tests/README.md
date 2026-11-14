@@ -4,6 +4,11 @@ Two kinds of suites: the root suite in `tests/` (Pest, Testbench, all packages b
 package in `packages/<package>/tests` (own `vendor/`, own `composer test`). `scripts/t` is the one entry point
 (`CONTRIBUTING.md`, "Running tests").
 
+The full root suite includes the live npm-publication conformance proof. Prepare the client outputs with
+`pnpm install --frozen-lockfile` and `pnpm build` before `scripts/t all`; the owning PHP package suites do not need
+those outputs. CI builds the clients once in lint and gives the same-SHA artifact to the full SQLite and coverage
+jobs. The server selection excludes this publication proof.
+
 ## Zones
 
 `tests/zones.json` is the single map from source paths to the tests that cover them. Three things read it, through
