@@ -47,7 +47,7 @@ final readonly class PollStateStore implements NodeStateStore
     {
         $this->locks->assertValid($write->locks, $write->key->space, [$write->channel]);
         $model = $this->model($write->key);
-        $identity = ['message_id' => $write->key->message->value, 'instance_id' => $write->key->instanceId];
+        $identity = ['message_id' => $this->messageKey($model, $write->key->message->value), 'instance_id' => $write->key->instanceId];
         $row = $model->newQuery()->where($identity)->lockForUpdate()->first();
         $type = $write->reference === ReferencePolicy::Snapshot ? null : $write->sourceType;
 
@@ -78,7 +78,7 @@ final readonly class PollStateStore implements NodeStateStore
         foreach ($reconciliation->nodeSlugs as $slug) {
             $this->model(new NodeStateKey($reconciliation->space, $reconciliation->message, $slug, 'validation'));
         }
-        $query = $model->newQuery()->where('message_id', $reconciliation->message->value);
+        $query = $model->newQuery()->where('message_id', $this->messageKey($model, $reconciliation->message->value));
 
         if ($reconciliation->retained !== []) {
             $query->whereNotIn('instance_id', array_map(static fn (NodeStateReference $ref): string => $ref->instanceId, $reconciliation->retained));
@@ -89,7 +89,9 @@ final readonly class PollStateStore implements NodeStateStore
 
     public function exists(NodeStateKey $key): bool
     {
-        return $this->model($key)->newQuery()->where('message_id', $key->message->value)->where('instance_id', $key->instanceId)->exists();
+        $model = $this->model($key);
+
+        return $model->newQuery()->where('message_id', $this->messageKey($model, $key->message->value))->where('instance_id', $key->instanceId)->exists();
     }
 
     public function readMany(NodeStateReadBatch $batch): array
@@ -111,9 +113,9 @@ final readonly class PollStateStore implements NodeStateStore
             $this->model(new NodeStateKey($batch->space, $reference->message, $reference->nodeSlug, $reference->instanceId));
             $references[$reference->message->value."\0".$reference->instanceId] = $reference;
         }
-        $query = $model->newQuery()->where(function ($query) use ($references): void {
+        $query = $model->newQuery()->where(function ($query) use ($references, $model): void {
             foreach ($references as $reference) {
-                $query->orWhere(fn ($pair) => $pair->where(['message_id' => $reference->message->value, 'instance_id' => $reference->instanceId]));
+                $query->orWhere(fn ($pair) => $pair->where(['message_id' => $this->messageKey($model, $reference->message->value), 'instance_id' => $reference->instanceId]));
             }
         });
 
@@ -127,5 +129,10 @@ final readonly class PollStateStore implements NodeStateStore
         }
 
         return $result;
+    }
+
+    private function messageKey(PollExtension $model, string $id): string|int
+    {
+        return $model->getKeyType() === 'int' ? (int) $id : $id;
     }
 }

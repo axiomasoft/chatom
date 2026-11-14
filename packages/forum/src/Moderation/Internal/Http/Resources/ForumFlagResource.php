@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Http\Resources;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
@@ -31,11 +32,11 @@ final class ForumFlagResource extends JsonResource
         return [
             'id' => (string) $this->id,
             'message_id' => (string) $this->message_id,
-            'flagger' => ['type' => $this->flagger_member_type, 'id' => (string) $this->flagger_member_id],
+            'flagger' => ['type' => $this->flagger_member_type, 'id' => StoredValue::string($this->flagger_member_id)],
             'reason' => $this->reason,
             'resolved_at' => $this->isoAttribute('resolved_at'),
             'resolved_by' => $this->resolved_by_member_id !== null
-                ? ['type' => $this->resolved_by_member_type, 'id' => (string) $this->resolved_by_member_id]
+                ? ['type' => $this->resolved_by_member_type, 'id' => StoredValue::string($this->resolved_by_member_id)]
                 : null,
             'created_at' => $this->isoAttribute('created_at'),
             'updated_at' => $this->isoAttribute('updated_at'),

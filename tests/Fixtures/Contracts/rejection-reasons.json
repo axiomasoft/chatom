@@ -105,8 +105,7 @@
             "value": "attachment_type_not_allowed",
             "case": "AttachmentTypeNotAllowed",
             "sites": [
-                "packages/attachments/src/Internal/Pipeline/ValidateAttachments.php",
-                "packages/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Support/AttachmentAllowance.php"
             ]
         },
         {

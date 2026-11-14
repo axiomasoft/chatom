@@ -168,18 +168,6 @@ final class Space
         return $this;
     }
 
-    /** Fill entity classes this builder did not set from the space it aliases. */
-    public function inheritUnsetModels(self $target): self
-    {
-        $this->assertMutable();
-
-        foreach ($target->modelMap as $key => $class) {
-            $this->modelMap[$key] ??= $class;
-        }
-
-        return $this;
-    }
-
     /**
      * Override the authorization policy for this space's channels and/or messages
      * (custom logic on top of the channel-type grants). Keys are entity keys
@@ -506,10 +494,19 @@ final class Space
         string $defaultIdStrategy,
         string $defaultConnection,
         ?string $defaultMemberModel = null,
+        ?self $aliasTarget = null,
     ): self {
         $this->assertKnownModelKeys(array_keys($this->modelMap), array_keys($models));
         $copy = clone $this;
         $copy->ownsTables = $this->hasOwnTables();
+
+        if ($aliasTarget instanceof Space) {
+            $copy->modelMap += $aliasTarget->modelMap;
+            $copy->connection ??= $aliasTarget->connection;
+            $copy->idStrategy ??= $aliasTarget->idStrategy;
+            $copy->tableMap += $aliasTarget->tableMap;
+            $copy->tablePrefix ??= $aliasTarget->tablePrefix;
+        }
         $copy->tableOverrides = $this->id === 'default' ? [...$tableNames, ...$this->tableOverrides()] : $this->tableOverrides();
 
         if ($this->id === 'default') {

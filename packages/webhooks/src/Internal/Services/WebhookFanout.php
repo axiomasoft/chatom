@@ -14,7 +14,6 @@ use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
@@ -36,14 +35,11 @@ final class WebhookFanout implements OutboxConsumer
         $eligible = $this->eligibleEndpoints(space: $space, event: $record->event);
         $deliveryIds = [];
         foreach ($eligible as $endpoint) {
-            $id = $this->insertDelivery(
+            $deliveryIds[] = $this->insertDelivery(
                 space: $space, eventId: $record->eventId, event: $record->event, payload: $record->payload,
                 endpointId: $endpoint['id'], revision: $endpoint['revision'],
             );
 
-            if ($id !== null) {
-                $deliveryIds[] = $id;
-            }
         }
         $spaceId = $space->spaceId();
         $this->transactions->afterCommit($space->spaceId(), static function () use ($deliveryIds, $spaceId): void {
@@ -121,7 +117,7 @@ final class WebhookFanout implements OutboxConsumer
         array $payload,
         string $endpointId,
         int $revision,
-    ): ?string {
+    ): string {
         $connection = $this->transactions->connection($space->spaceId());
         $table = $space->table('webhook_deliveries');
         $destination = $endpointId.':'.$revision;
@@ -155,19 +151,19 @@ final class WebhookFanout implements OutboxConsumer
                 IdStrategy::Ulid => self::insertKeyed($connection, $table, (string) Str::ulid(), $row),
                 IdStrategy::Uuid7 => self::insertKeyed($connection, $table, (string) Str::uuid7(), $row),
             });
-        } catch (UniqueConstraintViolationException) {
+        } catch (UniqueConstraintViolationException $exception) {
             $id = $connection->table($table)
                 ->where('event_id', $eventId)
                 ->where('destination_revision', $destination)
                 ->value('id');
 
-            return $id === null ? null : StoredValue::string($id);
-        } catch (QueryException $exception) {
-            if (! $this->isUniqueViolation($exception)) {
+            // Only the event/destination collision is an idempotent replay. An unrelated key
+            // collision or another integrity failure must leave the outbox intent uncommitted.
+            if ($id === null) {
                 throw $exception;
             }
 
-            return null;
+            return StoredValue::string($id);
         }
 
         return $id;
@@ -179,12 +175,5 @@ final class WebhookFanout implements OutboxConsumer
         $connection->table($table)->insert(['id' => $id, ...$row]);
 
         return $id;
-    }
-
-    private function isUniqueViolation(QueryException $exception): bool
-    {
-        $state = $exception->errorInfo[0] ?? null;
-
-        return in_array($state, ['23000', '23505'], true);
     }
 }

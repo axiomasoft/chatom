@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, type Component } from "vue";
+import { defineComponent, h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import { ChatProvider, MessageInput, MessageItem, provideExtensions, type ExtensionRegistry } from "@axiomasoft/chatom/vue";
 import type { ChatomChat } from "@axiomasoft/chatom";
 import { attachments } from "../index.js";
+import { useAttachments } from "../useAttachments.js";
 import { flush, makeChat, makeFetch, serverMessage } from "./helpers.js";
 
 const renderers = attachments().renderers as ExtensionRegistry;
@@ -33,6 +34,30 @@ function choose(wrapper: ReturnType<typeof mount>, file: File) {
 }
 
 describe("composer slot filled by the attachments module", () => {
+  it("keeps concurrent uploads pending and discards an old upload after A to B to A", async () => {
+    const responders: ((response: Response) => void)[] = [];
+    const { chat } = makeChat(() => new Promise<Response>((resolve) => { responders.push(resolve); }));
+    const channel = ref("a");
+    let api!: ReturnType<typeof useAttachments>;
+    const Probe = defineComponent({ setup() { api = useAttachments(channel); return () => h("span"); } });
+    const wrapper = withModule(chat, () => h(Probe));
+    const first = api.upload(new File(["a"], "first.txt"));
+    const second = api.upload(new File(["b"], "second.txt"));
+    await flush();
+    const response = () => new Response(JSON.stringify({ type: "document", url: "https://cdn.test/file.txt", size_bytes: 1, name: "file.txt", meta: null }), { status: 201 });
+    responders[0]?.(response());
+    await first;
+    expect(api.uploading.value).toBe(true);
+    expect(api.staged.value).toHaveLength(1);
+    channel.value = "b";
+    channel.value = "a";
+    responders[1]?.(response());
+    await second;
+    expect(api.staged.value).toHaveLength(0);
+    expect(api.uploading.value).toBe(false);
+    wrapper.unmount();
+    chat.disconnect();
+  });
   it("uploads a chosen file, stages a preview and folds it into the send body", async () => {
     const { fetch, calls } = makeFetch([uploaded, { status: 201, json: serverMessage({ id: "s1", client_message_id: "cmid-1", body: "" }) }]);
     const { chat } = makeChat(fetch, { userId: "42", generateId: () => "cmid-1" });

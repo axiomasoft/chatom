@@ -79,7 +79,8 @@ export function sendOptimistic(
     // Keep the same JSON values even if the caller edits its draft during auth/transport IO.
     json = JSON.stringify(body);
   } catch (error) {
-    const { extra_data: _ignored, ...safeInput } = input;
+    const safeInput = { ...input };
+    delete safeInput.extra_data;
     const failedPlaceholder = buildPlaceholder({
       localId,
       clientMessageId,

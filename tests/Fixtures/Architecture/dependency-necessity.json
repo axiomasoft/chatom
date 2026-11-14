@@ -10,12 +10,6 @@
                 "path": "packages/attachments/composer.json",
                 "kind": "platform"
             },
-            "ext-ctype": {
-                "constraint": "*",
-                "path": "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
-                "kind": "function",
-                "symbol": "ctype_digit"
-            },
             "ext-fileinfo": {
                 "constraint": "*",
                 "path": "packages/attachments/src/Internal/Services/AttachmentService.php",

@@ -62,7 +62,8 @@ final class ArchitectureGateScanner
      */
     public const OWNED_TABLES = [
         'core' => [
-            'chatom_outbox',
+            'chatom_outbox', 'chatom_outbox_deliveries', 'chatom_agent_reply_slots', 'chatom_agent_reply_changes',
+            'chatom_space_state', 'chatom_schema_registry',
             'chatom_channels', 'chatom_members', 'chatom_messages', 'chatom_reactions',
             'chatom_mentions', 'chatom_pins', 'chatom_receipts', 'chatom_audit_records',
         ],
@@ -72,7 +73,8 @@ final class ArchitectureGateScanner
             'chatom_forum_category_tag_rules', 'chatom_forum_topic_tags',
             'chatom_forum_message_votes', 'chatom_forum_message_vote_stats',
             'chatom_forum_flags', 'chatom_forum_moderation',
-            'chatom_forum_search_document', 'chatom_forum_subscriptions',
+            'chatom_forum_search_document', 'chatom_forum_search_projection_state', 'chatom_forum_subscriptions',
+            'chatom_forum_member_trust', 'chatom_forum_topic_user_state',
         ],
         'poll' => [
             'chatom_poll_votes', 'chatom_polls',

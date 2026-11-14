@@ -129,7 +129,7 @@ final readonly class PersistCreateTopic implements Stage
     {
         $base = Str::slug($title);
 
-        return $base === '' ? 'topic' : $base;
+        return $base === '' ? 'topic' : substr($base, 0, 255);
     }
 
     /**
@@ -142,7 +142,8 @@ final readonly class PersistCreateTopic implements Stage
         $suffix = 2;
 
         while ($this->topics->slugExists($slug)) {
-            $slug = "{$base}-{$suffix}";
+            $ending = '-'.$suffix;
+            $slug = substr($base, 0, 255 - strlen($ending)).$ending;
             $suffix++;
         }
 
@@ -156,8 +157,8 @@ final readonly class PersistCreateTopic implements Stage
     private function conflictSlug(string $base): string
     {
         $suffix = strtolower(Str::random(8));
-        $room = 255 - strlen($suffix) - 1;
+        $remainingLength = 255 - strlen($suffix) - 1;
 
-        return $room > 0 ? substr($base, 0, $room).'-'.$suffix : $suffix;
+        return $remainingLength > 0 ? substr($base, 0, $remainingLength).'-'.$suffix : $suffix;
     }
 }

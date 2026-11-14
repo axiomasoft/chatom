@@ -50,3 +50,18 @@ it('requires the explicit destructive test opt-in even for a test database', fun
     expect(fn () => TestDatabaseGuard::assertConfiguredIdentity(['driver' => 'pgsql', 'host' => '127.0.0.1', 'database' => 'chatom_audit_test']))
         ->toThrow(UnsafeTestDatabaseException::class, 'missing test-only opt-in');
 });
+
+it('enables foreign keys in the SQLite profile', function (): void {
+    $before = $_SERVER['DB_CONNECTION'] ?? null;
+    $_SERVER['DB_CONNECTION'] = 'sqlite';
+
+    try {
+        expect(TestDatabaseGuard::connectionConfigFromEnvironment()['foreign_key_constraints'])->toBeTrue();
+    } finally {
+        if ($before === null) {
+            unset($_SERVER['DB_CONNECTION']);
+        } else {
+            $_SERVER['DB_CONNECTION'] = $before;
+        }
+    }
+});

@@ -122,6 +122,175 @@ BASH,
         ->and($process->getErrorOutput())->toContain('pgsql', 'owned-pg-container', 'unhealthy', 'simulated PostgreSQL startup failure');
 });
 
+it('selects a writable bind mount user and propagates runner startup failures', function (string $securityOptions, string $expectedUser, int $startStatus = 0): void {
+    $process = new Process([
+        'bash', '--noprofile', '--norc', '-c', <<<'BASH'
+set -euo pipefail
+source "$1"
+id() { if [[ "$1" == -u ]]; then printf '1001'; else printf '1002'; fi; }
+docker() {
+    case "$1" in
+        image) return 0 ;;
+        info) printf '%s\n' "$test_security_options" ;;
+        create)
+            while [[ "$1" != -u ]]; do shift; done
+            [[ "$2" == "$expected_user" ]] || return 97
+            printf '%s\n' owned-php-container
+            ;;
+        start) return "$test_start_status" ;;
+        inspect) printf '0\n' ;;
+        *) return 98 ;;
+    esac
+}
+DB_NETWORK_ID=owned-network
+DB_CONNECTION=pgsql
+_db_php chatom-unit-php php vendor/bin/pest
+BASH,
+        'db-runner-user', dirname(__DIR__, 3).'/scripts/db-test-env.sh',
+    ], dirname(__DIR__, 3), ['BASH_ENV' => false, 'test_security_options' => $securityOptions, 'expected_user' => $expectedUser, 'test_start_status' => (string) $startStatus]);
+    $process->run();
+
+    expect($process->getExitCode())->toBe($startStatus, $process->getErrorOutput());
+})->with([
+    'rootful retains host ownership' => ['["name=seccomp,profile=builtin","name=cgroupns"]', '1001:1002'],
+    'rootless root maps to host ownership' => ['["name=seccomp,profile=builtin","name=rootless","name=cgroupns"]', '0:0'],
+    'unrelated rootless label retains host ownership' => ['["name=seccomp,profile=rootless"]', '1001:1002'],
+    'failed start cannot pass with an unstarted container exit code' => ['[]', '1001:1002', 7],
+]);
+
+it('does not start a PHP runner when Docker security options cannot be inspected', function (): void {
+    $process = new Process([
+        'bash', '--noprofile', '--norc', '-c', <<<'BASH'
+set -euo pipefail
+source "$1"
+docker() {
+    case "$1" in
+        image) return 0 ;;
+        info) return 3 ;;
+        *) return 98 ;;
+    esac
+}
+DB_NETWORK_ID=owned-network
+DB_CONNECTION=pgsql
+_db_php chatom-unit-php php vendor/bin/pest
+BASH,
+        'db-runner-user-failure', dirname(__DIR__, 3).'/scripts/db-test-env.sh',
+    ], dirname(__DIR__, 3), ['BASH_ENV' => false]);
+    $process->run();
+
+    expect($process->getExitCode())->toBe(3);
+});
+
+it('cleans exactly the owned PHP and database IDs registered inside streaming subshells', function (): void {
+    $process = new Process([
+        'bash', '--noprofile', '--norc', '-c', <<<'BASH'
+set -euo pipefail
+source "$1"
+removed_ids=()
+network_removed=0
+docker() {
+    case "$1" in
+        rm)
+            [[ "$2" == -fv && ( "$3" == owned-database || "$3" == owned-php ) ]] || return 97
+            removed_ids+=("$3")
+            ;;
+        network)
+            [[ "$2" == rm && "$3" == owned-network ]] || return 97
+            network_removed=1
+            ;;
+        *) return 98 ;;
+    esac
+}
+ledger=$(mktemp)
+DB_OWN_IDS_FILE="$ledger"
+DB_NETWORK_ID=owned-network
+_db_register_owned owned-database
+(_db_register_owned owned-php)
+[[ "${DB_OWN_IDS[*]}" == owned-database ]]
+db_cleanup
+[[ ! -e "$ledger" && -z "$DB_OWN_IDS_FILE" && -z "$DB_NETWORK_ID" && "${#DB_OWN_IDS[@]}" == 0 ]]
+[[ "${removed_ids[*]}" == 'owned-database owned-php' && "$network_removed" == 1 ]]
+BASH,
+        'db-owned-subshell-cleanup', dirname(__DIR__, 3).'/scripts/db-test-env.sh',
+    ], dirname(__DIR__, 3), ['BASH_ENV' => false, 'DB_KEEP' => '0']);
+    $process->run();
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and($process->getErrorOutput())->toBe('');
+});
+
+it('shuts down only its disposable MySQL before removal and preserves kept engines', function (string $keep): void {
+    $process = new Process([
+        'bash', '--noprofile', '--norc', '-c', <<<'BASH'
+set -euo pipefail
+source "$1"
+shutdown_seen=0
+removed_ids=()
+docker() {
+    case "$1" in
+        exec)
+            [[ "$DB_KEEP" == 0 && "$4" == owned-mysql && "$5" == mysqladmin && "$*" == *' -h 127.0.0.1 -uroot shutdown' ]] || return 97
+            shutdown_seen=1
+            ;;
+        rm)
+            if [[ "$3" == owned-mysql ]]; then [[ "$DB_KEEP" == 0 && "$shutdown_seen" == 1 ]] || return 97; fi
+            removed_ids+=("$3")
+            ;;
+        network) [[ "$DB_KEEP" == 0 ]] || return 97 ;;
+        *) return 98 ;;
+    esac
+}
+DB_NETWORK_ID=owned-network
+DB_ENGINE_IDS[mysql]=owned-mysql
+if [[ "$DB_KEEP" == 0 ]]; then _db_register_owned owned-mysql; fi
+_db_register_owned owned-php
+db_cleanup
+[[ "$shutdown_seen" == "$((1 - DB_KEEP))" ]]
+if [[ "$DB_KEEP" == 0 ]]; then
+    [[ "${removed_ids[*]}" == 'owned-mysql owned-php' ]]
+else
+    [[ "${removed_ids[*]}" == owned-php ]]
+fi
+BASH,
+        'db-mysql-owned-shutdown', dirname(__DIR__, 3).'/scripts/db-test-env.sh',
+    ], dirname(__DIR__, 3), ['BASH_ENV' => false, 'DB_KEEP' => $keep]);
+    $process->run();
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and($process->getErrorOutput())->toBe('');
+})->with(['disposable' => ['0'], 'kept' => ['1']]);
+
+it('uses local TCP for every MySQL setup query independently of the image socket path', function (): void {
+    $process = new Process([
+        'bash', '--noprofile', '--norc', '-c', <<<'BASH'
+set -euo pipefail
+source "$1"
+date() { printf '123'; }
+docker() {
+    case "$1" in
+        network) printf '%s\n' owned-network ;;
+        run) printf '%s\n' owned-mysql-container ;;
+        inspect) printf '%s\n' healthy ;;
+        exec)
+            if [[ "$*" == *' mysqladmin '* ]]; then return 0; fi
+            [[ "$*" == *' mysql -h 127.0.0.1 -uroot '* ]] || return 97
+            printf 'mysql-tcp-query\n'
+            ;;
+        rm) return 0 ;;
+        *) return 98 ;;
+    esac
+}
+db_setup mysql
+db_cleanup
+BASH,
+        'db-mysql-local-tcp', dirname(__DIR__, 3).'/scripts/db-test-env.sh',
+    ], dirname(__DIR__, 3), ['BASH_ENV' => false, 'DB_KEEP' => '0', 'DB_PARALLEL' => '2']);
+    $process->run();
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and(substr_count($process->getOutput(), 'mysql-tcp-query'))->toBe(3);
+});
+
 it('selects MySQL tmpfs independently of server durability and preserves legacy arguments', function (?string $fast, ?string $tmpfs, array $mount, array $serverArguments): void {
     expect(dbTestEnvironmentArguments('mysql', $fast, $tmpfs))->toBe([
         'run', '-d', '--network', 'unit-network', '--network-alias', 'mysql', ...$mount,

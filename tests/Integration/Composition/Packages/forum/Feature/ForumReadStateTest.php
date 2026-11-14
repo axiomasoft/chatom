@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
@@ -15,7 +16,12 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\DeleteMessage;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -238,6 +244,35 @@ function viewerStateForSlug(TestResponse $page, string $slug): ?array
 
     return $row['viewer_state'] ?? null;
 }
+
+it('keeps later posts unread when a read post is hidden or deleted', function (bool $delete): void {
+    $author = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+    [$channel, $first, $slug] = openReadTopic($author);
+    postReadReply($channel, 'second', $author);
+    markRead($slug, ['message_id' => $first], $author)->assertOk();
+    postReadReply($channel, 'third', $author);
+
+    if ($delete) {
+        ForumMessage::query()->whereKey($first)->delete();
+    } else {
+        ForumMessage::query()->whereKey($first)->update(['status' => 'hidden']);
+    }
+
+    expect(viewerStateForSlug(topicListFor($author), $slug)['read']['unread_count'])->toBe(2);
+})->with([false, true]);
+
+it('excludes a personal hide from unread without changing another readers count', function (): void {
+    $author = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+    $viewer = '22222222-2222-4222-8222-222222222222';
+    [$channel, $first, $slug] = openReadTopic($author);
+    seatReader($channel, $viewer);
+    $reply = postReadReply($channel, 'unread reply', $author);
+    markRead($slug, ['message_id' => $first], $author)->assertOk();
+    app(Messages::class)->delete(new DeleteMessage(MessageId::from($reply), ActorRef::of('user', $author), DeleteScope::SelfOnly, 1, SpaceId::from('forum')));
+
+    expect(viewerStateForSlug(topicListFor($author), $slug))->toBeNull()
+        ->and(viewerStateForSlug(topicListFor($viewer), $slug)['read']['unread_count'])->toBe(2);
+});
 
 // ===========================================================================
 // route registration

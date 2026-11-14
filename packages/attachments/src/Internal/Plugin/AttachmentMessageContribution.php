@@ -9,6 +9,8 @@ use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Storage\Enums\MediaKind;
+use Illuminate\Validation\Rule;
 use TypeError;
 
 /** @internal */
@@ -27,11 +29,11 @@ final readonly class AttachmentMessageContribution implements MessageContributor
     public function sendRules(): array
     {
         return [
-            'attachments' => ['sometimes', 'array'],
-            'attachments.*.type' => ['required', 'string'],
-            'attachments.*.url' => ['required', 'string'],
-            'attachments.*.size_bytes' => ['required', 'integer', 'min:0'],
-            'attachments.*.name' => ['sometimes', 'nullable', 'string'],
+            'attachments' => ['sometimes', 'array', 'max:100'],
+            'attachments.*.type' => ['required', 'string', Rule::enum(MediaKind::class)],
+            'attachments.*.url' => ['required', 'string', 'max:2048', 'distinct:strict'],
+            'attachments.*.size_bytes' => ['required', 'integer:strict', 'min:0'],
+            'attachments.*.name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'attachments.*.meta' => ['sometimes', 'array'],
         ];
     }

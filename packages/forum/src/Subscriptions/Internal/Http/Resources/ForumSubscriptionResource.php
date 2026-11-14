@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Http\Resources;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ final class ForumSubscriptionResource extends JsonResource
     {
         return [
             'id' => (string) $this->id,
-            'member' => ['type' => $this->member_type, 'id' => (string) $this->member_id],
+            'member' => ['type' => $this->member_type, 'id' => StoredValue::string($this->member_id)],
             'target_type' => $this->target_type->value,
             'target_id' => (string) $this->target_id,
             'level' => $this->level->value,

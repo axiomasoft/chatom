@@ -48,7 +48,7 @@ final class DatabaseEffects
             $path = $path[0] ?? 'public';
         }
 
-        $first = trim(explode(',', (string) $path)[0], " \t\"'");
+        $first = trim(explode(',', StoredValue::string($path))[0], " \t\"'");
 
         return $first !== '' ? $first : 'public';
     }

@@ -34,6 +34,7 @@ final class ForumTopicViewerState
      * @param  array<string, int>  $watermarks  channel id => last_seen_post_number
      * @param  array<string, int>  $latestPostNumbers  channel id => visible post count
      * @param  array<string, bool>  $mutedChannelIds  channel id => true (muted topics)
+     * @param  array<string, int>|null  $unreadCounts  channel id => durable-frontier unread count
      * @return array<string, mixed>|null
      */
     public static function forTopic(
@@ -41,6 +42,7 @@ final class ForumTopicViewerState
         array $watermarks,
         array $latestPostNumbers,
         array $mutedChannelIds,
+        ?array $unreadCounts = null,
     ): ?array {
         // A muted topic never shows an unread indicator, regardless of unread count.
         if (($mutedChannelIds[$channelId] ?? false) === true) {
@@ -49,9 +51,10 @@ final class ForumTopicViewerState
 
         $latest = $latestPostNumbers[$channelId] ?? 0;
         $watermark = $watermarks[$channelId] ?? 0;
+        $unread = $unreadCounts[$channelId] ?? max(0, $latest - $watermark);
 
         // Nothing unread (fully read, or an empty topic) → sparse: no block.
-        if ($latest <= $watermark) {
+        if ($unread === 0) {
             return null;
         }
 
@@ -62,7 +65,7 @@ final class ForumTopicViewerState
                 'status' => $status,
                 'last_seen_post_number' => $watermark,
                 'latest_post_number' => $latest,
-                'unread_count' => $latest - $watermark,
+                'unread_count' => $unread,
             ],
         ];
     }

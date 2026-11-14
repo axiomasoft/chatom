@@ -20,6 +20,7 @@ use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use stdClass;
 
 /**
@@ -118,7 +119,12 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             return [];
         }
         $groups = [];
+        $messageSpaces = [];
         foreach ($instances as $pair) {
+            if (isset($messageSpaces[$pair['messageId']]) && $messageSpaces[$pair['messageId']] !== $pair['space']) {
+                throw new InvalidArgumentException('A viewer projection cannot represent the same message id from different spaces.');
+            }
+            $messageSpaces[$pair['messageId']] = $pair['space'];
             $groups[$pair['space']][] = $pair;
         }
 
@@ -126,10 +132,10 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             /** @var array<string, array<string, array<string, mixed>>> $result */
             $result = [];
             foreach ($groups as $pairs) {
-                foreach ($this->projectForViewer($viewerId, $pairs) as $messageId => $instances) {
-                    // Same message id in two spaces must stay two ballots. The flat key keeps the first space intact.
+                foreach ($this->projectForViewer($viewerId, $pairs) as $messageId => $overlays) {
+                    // Message ids are unambiguous across these space groups.
                     if (! array_key_exists($messageId, $result)) {
-                        $result[$messageId] = $instances;
+                        $result[$messageId] = $overlays;
                     }
                 }
             }
@@ -219,8 +225,9 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
      */
     private function instance(NodeActionContext|NodeActionReadContext $context): PollExtension
     {
-        return PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($context->key->space->value))
-            ->newQuery()->where('message_id', $context->key->message->value)->where('instance_id', $context->key->instanceId)
+        $model = PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($context->key->space->value));
+
+        return $model->newQuery()->where('message_id', $model->getKeyType() === 'int' ? (int) $context->key->message->value : $context->key->message->value)->where('instance_id', $context->key->instanceId)
             ->sharedLock()->firstOrFail();
     }
 
@@ -444,9 +451,11 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
      */
     private function normalizeChosen(mixed $value, PollData $config): array
     {
-        $chosen = is_array($value)
-            ? array_values(array_map($this->optionId(...), $value))
-            : [$this->optionId($value)];
+        $chosen = match (true) {
+            $value === null, $value === false => [],
+            is_array($value) => array_values(array_map($this->optionId(...), $value)),
+            default => [$this->optionId($value)],
+        };
 
         $chosen = array_values(array_unique(array_filter(
             $chosen,
@@ -493,12 +502,12 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         return PollData::fromArray([]);
     }
 
-    private function instanceKey(PollExtension $instance): string
+    private function instanceKey(PollExtension $instance): string|int
     {
         /** @var int|string|null $key Eloquent primary key, including a not-yet-persisted model. */
         $key = $instance->getKey();
 
-        return (string) $key;
+        return $instance->getKeyType() === 'int' ? (int) $key : (string) $key;
     }
 
     private function nodeInstanceId(PollExtension $instance): string

@@ -138,7 +138,7 @@ final class PackageGraph
         $development = $this->edges(tests: true);
 
         foreach ($this->files() as $file => ['owner' => $owner, 'tests' => $tests, 'source' => $source]) {
-            $analysis = self::$analysed[sha1($source)] ??= self::analyse($source);
+            $analysis = self::$analysed[sha1($file."\0".$source)] ??= self::analyse($source, $file);
             $allowed = $tests ? $development[$owner] : $production[$owner];
 
             foreach ($analysis['references'] as $reference) {
@@ -310,7 +310,7 @@ final class PackageGraph
     }
 
     /** @return Source */
-    private static function analyse(string $source): array
+    private static function analyse(string $source, string $file): array
     {
         $ast = (new NodeTraverser(new NameResolver))->traverse((new ParserFactory)->createForHostVersion()->parse($source) ?? []);
         $strings = [];
@@ -327,11 +327,39 @@ final class PackageGraph
             $strings[] = ['value' => $string->value, 'line' => $string->getStartLine(), 'source_class' => $sourceClass];
         }
         $components = [];
+        $compiledReplay = null;
+
+        if ($file === 'packages/core/src/Schema/Testing/SchemaTesting.php') {
+            foreach ($classes as $class) {
+                if ($class->namespacedName?->toString() === 'Chatom\\Schema\\Testing\\SchemaTesting') {
+                    $compiledReplay = $class->getMethod('compile');
+                }
+            }
+        }
 
         foreach ((new NodeFinder)->findInstanceOf($ast, Node\Stmt\ClassMethod::class) as $method) {
             if ($method->name->toString() === 'dependsOn') {
                 foreach ((new NodeFinder)->findInstanceOf($method->stmts ?? [], Node\Stmt\Return_::class) as $return) {
                     if (! $return->expr instanceof Node\Expr\Array_) {
+                        $expression = $return->expr;
+                        // This test factory replays dependencies from an already compiled schema. It
+                        // declares no new dependency; every concrete component must remain literal.
+                        $replay = $compiledReplay !== null
+                            && $return->getStartFilePos() >= $compiledReplay->getStartFilePos()
+                            && $return->getEndFilePos() <= $compiledReplay->getEndFilePos()
+                            && $expression instanceof Node\Expr\ArrayDimFetch
+                            && $expression->var instanceof Node\Expr\PropertyFetch
+                            && $expression->var->var instanceof Node\Expr\Variable
+                            && $expression->var->var->name === 'this'
+                            && $expression->var->name instanceof Node\Identifier
+                            && $expression->var->name->toString() === 'definition'
+                            && $expression->dim instanceof Node\Scalar\String_
+                            && $expression->dim->value === 'depends_on';
+
+                        if (! $replay) {
+                            $components[] = ['id' => '', 'line' => $return->getStartLine()];
+                        }
+
                         continue;
                     }
 

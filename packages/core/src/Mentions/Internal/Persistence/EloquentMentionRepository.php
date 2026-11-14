@@ -98,9 +98,10 @@ final readonly class EloquentMentionRepository implements MentionRepository
         /** @var class-string<Message> $messageClass */
         $messageClass = $resolved->model('message');
         $message = new $messageClass;
+        $message->setTable($resolved->table('messages'));
 
         $visible = $message->newQuery()->select($message->getKeyName());
-        MessageVisibility::stream()->constrain($visible);
+        MessageVisibility::forActor($userId, SpaceId::from($space ?? 'default'))->constrain($visible);
         resolve(ChannelListingScope::class)->constrain(
             $visible->getQuery(), SpaceId::from($space ?? 'default'), $userId,
             new ChannelReference($message->getTable()),
@@ -112,7 +113,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
                 static fn (string $id): string|int => KeyShape::bind($strategy, $id),
                 $channelIds,
             ));
-        } elseif ($channelIds !== null) {
+        } elseif ($channelIds instanceof Builder) {
             $visible->whereIn('channel_id', $channelIds);
         }
 

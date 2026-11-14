@@ -69,6 +69,16 @@ function repairMessagingChannel(array $memberIds): Channel
     return $channel;
 }
 
+it('reports fractional reaction tallies as drift instead of truncating them into a clean summary', function (): void {
+    $channel = repairMessagingChannel(['repair-reader']);
+    $message = Message::query()->create(['channel_id' => $channel->getKey(), 'sender_type' => 'user',
+        'sender_id' => 'repair-reader', 'type' => MessageType::Regular, 'status' => MessageStatus::Sent,
+        'reaction_summary' => ['👍' => 1.9]]);
+    Reaction::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => 'repair-reader', 'emoji' => '👍']);
+    $scope = repairScope(ProjectionCode::Reaction, [(string) $message->getKey()]);
+    expect(repairService()->dryRun($scope)->drifted)->toBe(1);
+});
+
 it('dry-runs member_count without writing projections and audits A24', function (): void {
     $channel = repairMessagingChannel([
         '11111111-1111-7111-8111-111111111111',

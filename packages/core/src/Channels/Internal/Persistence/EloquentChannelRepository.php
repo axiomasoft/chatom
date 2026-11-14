@@ -53,7 +53,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function create(array $attributes, ?string $space = null): Channel
     {
         $channel = $this->channel(space: $space);
-        $channel->fill([...$attributes, 'revision' => 1]);
+        $channel->fill(array_replace($attributes, ['revision' => 1]));
 
         // The list orders by (last_message_at desc, id desc) — both must be
         // non-null for cursor pagination to be stable on SQLite and PG. A fresh
@@ -246,6 +246,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $message = $this->message(space: $space);
         $membersTable = $member->getTable();
         $messagesTable = $message->getTable();
+        $channelsTable = $this->channel(space: $space)->getTable();
 
         $connection = $message->getConnection();
         // A correlated range count seeks from each membership's watermark. A join with an OR-null
@@ -255,12 +256,15 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->where(fn (\Illuminate\Database\Query\Builder $query) => $query->where("{$messagesTable}.sender_type", '!=', $userId->type)->orWhere("{$messagesTable}.sender_id", '!=', $userId->id))
             ->where("{$messagesTable}.silent", false)
             ->where("{$messagesTable}.position_source", PositionSource::Commit->value);
-        MessageVisibility::stream()->constrain($unread, $messagesTable);
+        MessageVisibility::forActor($userId, SpaceId::from($space ?? 'default'))->constrain($unread, $messagesTable);
         $unread->whereRaw(new UnreadRangeExpression($messagesTable, $membersTable))
             ->selectRaw('count(*)');
         $counts = $member->newQuery()
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
+            ->whereExists(fn (\Illuminate\Database\Query\Builder $query) => $query->selectRaw('1')
+                ->from($channelsTable)->whereColumn("{$channelsTable}.id", "{$membersTable}.channel_id")
+                ->whereNull("{$channelsTable}.deleted_at"))
             ->selectSub($unread, 'unread');
 
         return (int) $connection->query()->fromSub($counts, 'member_unread')->sum('unread');
@@ -489,6 +493,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             'channel_role' => $role,
             'left_at' => null,
             'joined_at' => now(),
+            'revision' => $member->revision + 1,
             'notification_join_position' => Values::integer($context->channel->getAttribute('next_message_position')),
         ])->save();
         $this->shiftMemberCount(context: $context, delta: 1);
@@ -513,7 +518,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
         }
 
-        $member->forceFill(['left_at' => now()])->save();
+        $member->forceFill(['left_at' => now(), 'revision' => $member->revision + 1])->save();
         $this->shiftMemberCount(context: $context, delta: -1);
 
         return MembershipTransitionResult::created($member);

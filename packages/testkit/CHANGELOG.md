@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom-testkit` are documented here. The form
 
 ## [1.0.0] - Unreleased
 
+- Enable SQLite foreign-key checks, preserve materialized fixture table mappings, and exclude the incompatible ParaTest 7.28.0 runner.
+
 - Use an explicit bounded name for the Counter fixture's composite unique index on MySQL and PostgreSQL, preserving its message/slug/instance uniqueness.
 
 - Register the Counter stored-source check through `HealthCheckDefinition` with its existing `chatom.testkit.stored-sources` identity and unchanged finding code/severity.

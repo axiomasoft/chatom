@@ -24,6 +24,8 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
+use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -42,6 +44,25 @@ final readonly class OutboxWriter implements OutboundEventSink
             ? $payload['event_id'] : (string) Str::uuid7();
         $topic = isset($payload['channel_id']) ? Values::string($payload['channel_id']) : null;
         $this->stage($this->spaces->get(SpaceId::from($space ?? 'default')), $event->value, $eventId, $payload, $topic);
+    }
+
+    /** Age of the oldest due event in this originating space; aliases share storage, not backlog attribution. */
+    public function pendingAgeSeconds(SpaceId $space): float
+    {
+        $connection = $this->transactions->connection($space);
+        $table = DeliveryStorage::table($this->spaces, $space, 'outbox');
+
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return 0.0;
+        }
+        $now = DeliveryClock::read($connection);
+        $oldest = $connection->table($table)->where('space', $space->value)
+            ->whereIn('status', OutboxRowStatus::values(OutboxRowStatus::Open, OutboxRowStatus::Pending))
+            ->where('available_at', '<=', $now->format('Y-m-d H:i:s'))->min('available_at');
+
+        return is_string($oldest) && $oldest !== ''
+            ? (float) max(0, $now->getTimestamp() - new DateTimeImmutable($oldest, new DateTimeZone('UTC'))->getTimestamp())
+            : 0.0;
     }
 
     /** @param array<string, mixed> $payload */

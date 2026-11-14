@@ -7,9 +7,12 @@ use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
 use Chatom\VoiceMessage\Internal\Probes\FfprobeMediaProbe;
+use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
+use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 
 /**
  * Direct unit coverage of the REAL FfprobeMediaProbe, WITHOUT
@@ -33,13 +36,31 @@ function voiceProbeFile(string $name = 'valid.ogg'): UploadedFile
 {
     $path = tempnam(sys_get_temp_dir(), 'chatom-voice-');
     copy(dirname(__DIR__).'/Fixtures/media/'.$name, $path);
-    test()->beforeApplicationDestroyed(static fn () => unlink($path));
+    test()->beforeApplicationDestroyed(static fn (): bool => unlink($path));
 
     return new UploadedFile($path, $name, 'audio/ogg', null, true);
 }
 
+it('rejects a negative, infinite or overflowing measured duration', function (string $duration): void {
+    $directory = sys_get_temp_dir().'/chatom-duration-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $output = json_encode(['format' => ['duration' => $duration]], JSON_THROW_ON_ERROR);
+    file_put_contents($directory.'/ffprobe', "#!/bin/sh\nprintf '%s' ".escapeshellarg($output)."\n");
+    chmod($directory.'/ffprobe', 0755);
+    $old = getenv('PATH');
+
+    try {
+        putenv('PATH='.$directory);
+        expect(fn () => resolve(FfprobeMediaProbe::class)->probe(voiceProbeFile(), MediaKind::Voice, new MediaProbeResult))
+            ->toThrow(MediaProbeUnavailableException::class);
+    } finally {
+        putenv($old === false ? 'PATH' : 'PATH='.$old);
+        (new Filesystem)->deleteDirectory($directory);
+    }
+})->with(['-0.001', '-0.0001', '1e999', '1e20', 'NaN']);
+
 it('passes non-Voice types through untouched without probing', function (MediaKind $type): void {
-    $probe = app(FfprobeMediaProbe::class);
+    $probe = resolve(FfprobeMediaProbe::class);
 
     $meta = ['width' => 640, 'height' => 480];
 
@@ -55,7 +76,7 @@ it('passes non-Voice types through untouched without probing', function (MediaKi
 ]);
 
 it('returns the meta array by identity for a non-Voice type (empty meta)', function (): void {
-    $probe = app(FfprobeMediaProbe::class);
+    $probe = resolve(FfprobeMediaProbe::class);
 
     $file = UploadedFile::fake()->image('p.jpg');
 
@@ -91,7 +112,7 @@ it('rejects unsafe inputs before discovering or executing a binary', function (s
 
     try {
         putenv('PATH='.$directory);
-        expect(fn () => app(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult))
+        expect(fn () => resolve(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult))
             ->toThrow(MediaProbeUnavailableException::class, $code);
         expect(file_exists($marker))->toBeFalse();
     } finally {
@@ -109,7 +130,7 @@ it('rejects unsafe inputs before discovering or executing a binary', function (s
 
 it('measures real audio and bounds a forged two-hour silence duration', function (string $fixture): void {
     $file = voiceProbeFile($fixture);
-    $meta = app(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult)->facts;
+    $meta = resolve(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult)->facts;
     expect($meta['duration_ms'])->toBeGreaterThan(0)
         ->and(count($meta['waveform_peaks'] ?? []))->toBeLessThanOrEqual(64);
 
@@ -125,7 +146,7 @@ it('removes the input path from a bounded process failure reason', function (): 
     $file = voiceProbeFile('truncated.ogg');
 
     try {
-        app(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult);
+        resolve(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult);
         test()->fail('Corrupt audio unexpectedly passed the probe.');
     } catch (MediaProbeUnavailableException $exception) {
         expect($exception->getMessage())->not->toContain($file->getRealPath());
@@ -137,7 +158,7 @@ it('removes the input path from a bounded process failure reason', function (): 
 // ===========================================================================
 
 it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Voice file', function (): void {
-    $probe = app(FfprobeMediaProbe::class);
+    $probe = resolve(FfprobeMediaProbe::class);
 
     // A fake "audio" file carries no real audio stream, so the real ffprobe exits
     // non-zero (or reports no duration) — either way an honest failure, never a
@@ -156,7 +177,7 @@ it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Vo
 // ===========================================================================
 
 it('throws MediaProbeUnavailableException when the ffprobe binary is not on PATH', function (): void {
-    $probe = app(FfprobeMediaProbe::class);
+    $probe = resolve(FfprobeMediaProbe::class);
 
     $file = voiceProbeFile();
 
@@ -186,7 +207,7 @@ it('rejects oversized ffprobe output before decoding it', function (): void {
         putenv('PATH='.$directory.':'.$originalPath);
         $file = voiceProbeFile();
 
-        expect(fn () => (app(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult))
+        expect(fn () => (resolve(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult))
             ->toThrow(MediaProbeUnavailableException::class, 'probe output exceeded its byte limit');
     } finally {
         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
@@ -208,8 +229,12 @@ it('fails a stalled ffprobe at the configured bounded timeout', function (): voi
         putenv('PATH='.$directory.':'.$originalPath);
         $file = voiceProbeFile();
 
-        expect(fn () => (app(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult))
-            ->toThrow(MediaProbeUnavailableException::class);
+        try {
+            (resolve(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult);
+            test()->fail('A stalled ffprobe must fail at the configured timeout.');
+        } catch (MediaProbeUnavailableException $exception) {
+            expect($exception->getMessage())->toContain('ffprobe failed', 'exceeded the timeout');
+        }
     } finally {
         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
         @unlink($binary);
@@ -232,7 +257,7 @@ it('keeps the measured duration but omits an oversized waveform', function (): v
     try {
         putenv('PATH='.$directory.':'.$originalPath);
         $file = voiceProbeFile();
-        $meta = (app(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult)->facts;
+        $meta = (resolve(FfprobeMediaProbe::class))->probe($file, MediaKind::Voice, new MediaProbeResult)->facts;
 
         expect($meta['duration_ms'])->toBe(1000)
             ->and($meta)->not->toHaveKey('waveform_peaks');
@@ -243,3 +268,68 @@ it('keeps the measured duration but omits an oversized waveform', function (): v
         @rmdir($directory);
     }
 });
+
+it('terminates bounded probe children before returning and collecting cycles', function (string $branch, string $stream, string $behavior): void {
+    $directory = sys_get_temp_dir().'/chatom-gc-'.bin2hex(random_bytes(8));
+    mkdir($directory, 0700);
+    $pidFile = $directory.'/child.pid';
+    $body = 'file_put_contents('.var_export($pidFile, true).', (string) getmypid());'."\n";
+    $body .= $behavior === 'timeout'
+        ? 'usleep(2000000);'
+        : 'for ($i = 0; $i < 512; ++$i) { fwrite('.$stream.', str_repeat("x", 4096)); usleep(1000); }';
+    foreach (['ffprobe' => $branch === 'measure' ? $body : 'echo \'{"format":{"duration":"1.0"}}\';',
+        'ffmpeg' => $branch === 'waveform' ? $body : 'echo str_repeat("\\0", 16000);'] as $binary => $script) {
+        file_put_contents($directory.'/'.$binary, '#!'.PHP_BINARY."\n<?php\n".$script."\n");
+        chmod($directory.'/'.$binary, 0700);
+    }
+    $originalPath = getenv('PATH');
+    $gcEnabled = gc_enabled();
+    $pid = 0;
+    $alive = static fn (int $child): bool => new Process(['/bin/sh', '-c', 'kill -0 "$1" 2>/dev/null', 'sh', (string) $child])->run() === 0;
+    gc_disable();
+
+    try {
+        putenv('PATH='.$directory);
+        $probe = new FfprobeMediaProbe(new VoiceProbeSettings($behavior === 'timeout' ? 1.0 : 2.0), new VoiceWaveformSettings(64, 1));
+        $failure = null;
+        $meta = [];
+
+        try {
+            $meta = $probe->probe(voiceProbeFile(), MediaKind::Voice, new MediaProbeResult)->facts;
+        } catch (MediaProbeUnavailableException $exception) {
+            $failure = $exception;
+        }
+        $pid = is_file($pidFile) ? (int) file_get_contents($pidFile) : 0;
+        expect($pid)->toBeGreaterThan(0)
+            ->and($alive($pid))->toBeFalse();
+        gc_collect_cycles();
+        expect($alive($pid))->toBeFalse();
+
+        if ($branch === 'measure') {
+            expect($failure)->toBeInstanceOf(MediaProbeUnavailableException::class)
+                ->and($failure->getMessage())->toContain($behavior === 'timeout' ? 'exceeded the timeout' : 'probe output exceeded its byte limit');
+        } else {
+            expect($failure)->toBeNull()
+                ->and($meta['duration_ms'])->toBe(1000)
+                ->and($meta)->not->toHaveKey('waveform_peaks');
+        }
+    } finally {
+        putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
+
+        if ($pid > 0 && $alive($pid)) {
+            new Process(['/bin/sh', '-c', 'kill -9 "$1"', 'sh', (string) $pid])->run();
+        }
+
+        if ($gcEnabled) {
+            gc_enable();
+        }
+        (new Filesystem)->deleteDirectory($directory);
+    }
+})->with([
+    'measure stdout flood' => ['measure', 'STDOUT', 'flood'],
+    'measure stderr flood' => ['measure', 'STDERR', 'flood'],
+    'waveform stdout flood' => ['waveform', 'STDOUT', 'flood'],
+    'waveform stderr flood' => ['waveform', 'STDERR', 'flood'],
+    'measure timeout' => ['measure', 'STDOUT', 'timeout'],
+    'waveform timeout' => ['waveform', 'STDOUT', 'timeout'],
+]);

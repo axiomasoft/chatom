@@ -89,14 +89,14 @@ final readonly class ScopeResolver
     }
 
     /**
-     * A space id is one cache segment. An id that contains `:` is encoded so it cannot
-     * alias the next segment. An id without `:` is unchanged.
+     * A space id is one cache segment. Encode delimiters and the reserved encoding
+     * prefix so a literal id cannot alias either another segment or an encoded id.
      */
     private function spaceSegment(string $spaceId): string
     {
         $space = $this->requireSpace($spaceId);
 
-        if (! str_contains($space, ':')) {
+        if (! str_contains($space, ':') && ! str_starts_with($space, '~')) {
             return $space;
         }
 

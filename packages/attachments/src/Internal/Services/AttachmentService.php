@@ -17,6 +17,7 @@ use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
@@ -63,7 +64,7 @@ final readonly class AttachmentService
      * Validate the upload against the channel's space settings, store the binary
      * via the (space-aware) StorageDriver and return its metadata. The type is
      * inferred from the file's MIME; the stored path is namespaced per space and
-     * channel, with the staging row's opaque ID as its final segment.
+     * channel, with a random opaque suffix independent of its row id.
      */
     /** @deprecated Host-only model adapter. First-party callers use uploadToChannel. */
     public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
@@ -88,8 +89,14 @@ final readonly class AttachmentService
 
         $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, $channel, $spaceId);
 
-        if (resolve(ChannelSnapshotReader::class)->find($spaceId, $channel) === null) {
+        $snapshot = resolve(ChannelSnapshotReader::class)->find($spaceId, $channel);
+
+        if ($snapshot === null) {
             throw ChannelNotFoundException::forMessage('Unknown attachment channel.');
+        }
+
+        if ($snapshot->archivedAt !== null) {
+            throw ChannelArchivedException::forMessage('Attachment channel is archived.', ['channel_id' => $channel->value]);
         }
         $prefix = $this->pathFor(channel: $channel, space: $resolved);
         $serverMime = $this->serverMime(file: $file);
@@ -136,7 +143,7 @@ final readonly class AttachmentService
         $row->save();
 
         $token = StoredValue::string($row->getKey());
-        $key = $prefix.'/'.$token;
+        $key = $prefix.'/'.bin2hex(random_bytes(24));
         $row->fill(['url' => $token, 'storage_key' => $key]);
         $row->save();
 
@@ -227,27 +234,14 @@ final readonly class AttachmentService
 
     /**
      * The storage directory prefix for an upload: namespaced per space and channel
-     * so binaries stay separable. The caller appends the opaque staging row ID.
+     * so binaries stay separable. The caller appends a random opaque suffix.
      */
     private function pathFor(ChannelId $channel, Space $space): string
     {
         $id = $space->getId();
-        $slug = Str::slug($id);
-        // Only the real default space, and an empty id, use the default segment.
-        // A slug of '' or '0' (for example '!!!' or '0') must not share that prefix.
-        $segment = $id === 'default' || $id === ''
-            ? 'default'
-            : ($slug !== '' && $slug !== '0' ? $slug : bin2hex($id));
-
-        if ($segment !== 'default') {
-            foreach ($this->spaces->all() as $other) {
-                if ($other->getId() !== $id && Str::slug($other->getId()) === $segment) {
-                    $segment = bin2hex($id);
-
-                    break;
-                }
-            }
-        }
+        // Hex encodes the exact space id injectively. Slugs and fallback slugs
+        // can collide (A/a, punctuation, or a raw id equal to another's hex).
+        $segment = $id === 'default' || $id === '' ? 'default' : bin2hex($id);
         $channelId = $channel->value;
         foreach ([$segment, $channelId] as $key) {
             if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
@@ -266,6 +260,6 @@ final readonly class AttachmentService
         $name = str_replace(['\\', "\0"], '/', $file->getClientOriginalName());
         $base = basename($name);
 
-        return in_array($base, ['', '.', '..'], true) ? 'upload' : $base;
+        return in_array($base, ['', '.', '..'], true) ? 'upload' : Str::substr($base, 0, 255);
     }
 }

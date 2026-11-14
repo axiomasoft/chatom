@@ -70,5 +70,21 @@ SQL);
             ['table_name' => 'chatom_schema_registry', 'constraint_name' => 'chatom_schema_registry_pkey', 'constraint_type' => 'PRIMARY KEY', 'columns' => 'migration'],
         ],
     ]);
+    // V2 is append-only: compare its complete addition separately and retain the
+    // original baseline so an unrelated V1 change cannot be accepted with it.
+    $addedTables = ['chatom_message_hides', 'chatom_forum_message_hides'];
+    $addedColumns = [
+        'chatom_attachments' => ['position'],
+        'chatom_forum_attachments' => ['position'],
+        'chatom_forum_topic_user_state' => ['last_seen_message_id', 'last_seen_created_at'],
+    ];
+    $v2 = [];
+    foreach (['columns' => 'table_name', 'indexes' => 'tablename', 'constraints' => 'table_name'] as $part => $tableKey) {
+        $isAddition = static fn (array $row): bool => in_array($row[$tableKey], $addedTables, true)
+            || ($part === 'columns' && in_array($row['column_name'], $addedColumns[$row[$tableKey]] ?? [], true));
+        $v2[$part] = array_values(array_filter($schema[$part], $isAddition));
+        $schema[$part] = array_values(array_filter($schema[$part], static fn (array $row): bool => ! $isAddition($row)));
+    }
     GoldenFiles::assert('schema/pgsql-default.json', $schema);
+    GoldenFiles::assert('schema/pgsql-v2-additions.json', $v2);
 });

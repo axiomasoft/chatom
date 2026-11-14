@@ -12,7 +12,7 @@ use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -36,7 +36,7 @@ final class WebhookDeliveryAttempt
             $query->where('attempts', '<', $maxAttempts)
                 ->where(function (Builder $due): void {
                     $due->where(function (Builder $ready): void {
-                        $ready->tap(static fn (Builder $inner) => $inner->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
+                        $ready->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed))
                             ->where('next_retry_at', '<=', now());
                     })->orWhere(function (Builder $expired): void {
                         $expired->where('status', WebhookDeliveryStatus::Leased->value)
@@ -45,7 +45,7 @@ final class WebhookDeliveryAttempt
                 });
         };
         $updated = $delivery->newQuery()
-            ->whereKey($delivery->getKey())
+            ->whereKey($delivery->getKey())->getQuery()
             ->where($claimable)
             ->update([
                 'status' => WebhookDeliveryStatus::Leased->value,
@@ -60,11 +60,11 @@ final class WebhookDeliveryAttempt
         }
 
         $delivery->newQuery()
-            ->whereKey($delivery->getKey())
+            ->whereKey($delivery->getKey())->getQuery()
             ->where('attempts', '>=', $maxAttempts)
             ->where(function (Builder $query): void {
                 $query->where(function (Builder $due): void {
-                    $due->tap(static fn (Builder $inner) => $inner->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
+                    $due->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed))
                         ->where('next_retry_at', '<=', now());
                 })->orWhere(function (Builder $expired): void {
                     $expired->where('status', WebhookDeliveryStatus::Leased->value)
@@ -73,6 +73,8 @@ final class WebhookDeliveryAttempt
             })
             ->update([
                 'status' => WebhookDeliveryStatus::Dead->value,
+                'next_retry_at' => null,
+                'last_error' => 'webhook_attempts_exhausted',
                 'lease_token' => null,
                 'lease_expires_at' => null,
                 'updated_at' => now(),
@@ -100,7 +102,12 @@ final class WebhookDeliveryAttempt
     public function ackFailure(WebhookDelivery $delivery, string $token, string $failureClass, string $error): bool
     {
         $error = mb_substr($error, 0, 500);
-        $attempts = (int) $delivery->newQuery()->whereKey($delivery->getKey())->value('attempts');
+        $storedAttempts = $delivery->newQuery()->whereKey($delivery->getKey())->value('attempts');
+
+        if ($storedAttempts === null) {
+            return false;
+        }
+        $attempts = StoredValue::integer($storedAttempts);
         $exhausted = $attempts >= $this->policy->maxAttempts;
 
         return $this->transition(

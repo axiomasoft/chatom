@@ -4,6 +4,12 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Preserve space isolation for cache-key escape prefixes. Serialize concurrent extension actions while retaining pending optimistic changes, and merge presence transitions into initial online snapshots.
+
+- Store delete-for-self as a private actor tombstone; preserve shared message content, revision and receipt retention. Apply the same visibility to history, lookup, search, recovery, pins, mentions, unread and idempotent replay. Add the append-only V2 `create_message_hides` step; V1 DDL is unchanged. Purge locks the channel before message and delivery rows.
+- Restore resolved nodes and viewer overlays in recovery, expose signed search continuation, register the existing direct-channel operation's grant preset, make indefinite mute distinct from unmute, advance membership revisions across leave/rejoin, and omit deleted channels from total unread. Aliases inherit their owner's complete materialized storage map.
+- Add owner-local cursor/count ports for durable forum unread and an outbox pending-age aggregate for webhook diagnostics. Existing Implement contracts stay unchanged; necessity and compatibility are recorded in ADR 0013.
+
 - Prepare presence, sender-directory and push-driver dependencies before reading current recipient membership, preferences and message visibility. Keep the final delivery lease/cancellation fence immediately before provider dispatch.
 
 - Fence delayed JavaScript recovery/history responses across disconnect, reconnect and authoritative channel clearing. Preserve the complete original optimistic send input and space when retrying the same client message key.

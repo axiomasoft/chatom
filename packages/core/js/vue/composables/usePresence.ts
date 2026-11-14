@@ -26,6 +26,10 @@ export function usePresence(channelId: MaybeRefOrGetter<ChannelId>): UsePresence
     onCleanup(signal.subscribe((value) => {
       onlineUserIds.value = value;
     }));
+    onCleanup(chat.store.seedPresence(next,
+      chat.client.presence.online(next, chat.effectiveSpace === undefined ? {} : { space: chat.effectiveSpace })
+        .then((snapshot) => snapshot.online.map((actor) => `${actor.type}:${actor.id}`)),
+    ));
   }, { immediate: true });
 
   return { onlineUserIds: readonly(onlineUserIds) };

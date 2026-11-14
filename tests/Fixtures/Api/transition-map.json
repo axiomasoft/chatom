@@ -203,6 +203,26 @@
                     "chatom:outbox",
                     "chatom:pipelines"
                 ]
+            },
+            "D-review2026-11-14": {
+                "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
+                "new": [
+                    "Chatom\\Messages\\Data\\MessageStreamCursor"
+                ],
+                "repinned": [
+                    "Chatom\\Messages\\Contracts\\MessageStreamAggregates",
+                    "Chatom\\Outbox\\OutboxWriter"
+                ],
+                "members": [
+                    "Chatom\\Messages\\Contracts\\MessageStreamAggregates methods.cursorAtOrdinal",
+                    "Chatom\\Messages\\Contracts\\MessageStreamAggregates methods.countsAfterCursors",
+                    "Chatom\\Outbox\\OutboxWriter methods.pendingAgeSeconds",
+                    "Chatom\\Spaces\\Space methods.materialize"
+                ],
+                "previous_target_sha256": {
+                    "Chatom\\Messages\\Contracts\\MessageStreamAggregates": "5864deb42169ffc42e6feb0cb71e62d5a6595374799f99b74b8567815a63d9b0",
+                    "Chatom\\Outbox\\OutboxWriter": null
+                }
             }
         }
     },
@@ -941,8 +961,8 @@
             "action": "new",
             "phase": "P2",
             "surface": null,
-            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
-            "target_sha256": "5864deb42169ffc42e6feb0cb71e62d5a6595374799f99b74b8567815a63d9b0"
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction. D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
+            "target_sha256": "cabc747fe531d88247139cf601a9412de2e0b90235c61fdd860eee23b6bdd2da"
         },
         {
             "baseline": null,
@@ -1303,9 +1323,9 @@
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2",
-            "surface": "semantic",
-            "basis": "type-map; completeLocked() is @internal (docblock; the manifest lists public members regardless)",
-            "target_sha256": null
+            "surface": "members",
+            "basis": "type-map; completeLocked() is @internal (docblock; the manifest lists public members regardless) D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
+            "target_sha256": "144a9640247d9f2a3316122c7ecbd93ca02b2d56215b859648af6c870371a89b"
         },
         {
             "baseline": "Chatom\\Storage\\Contracts\\DriverFactory",
@@ -2351,6 +2371,17 @@
             "surface": null,
             "basis": "Approved AI transcript contract: docs/architecture/durable-delivery-conformance.md; additive owner projection/content facts and separate technical cleanup authority; existing Implement interfaces unchanged.",
             "target_sha256": "286508f695739b360acc6b580b16c892699e5cdc05b55ddfe82c4f8a85db3698"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\MessageStreamCursor",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
+            "target_sha256": "aaf3e91c94d8fbc1c5242dbb4f45f95a98e7af29b75df195ef506c407f239c2c"
         }
     ],
     "members": [
@@ -2681,6 +2712,20 @@
             "change": "added",
             "to": "deliveryState(?string $event, string $deliveryId, string $consumer, string $destinationKey, int $attempt, string $status, string $lease, int $latency, ?string $errorCode, array $protected = []): void",
             "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
+        },
+        {
+            "type": "Chatom\\Outbox\\OutboxWriter",
+            "member": "methods.pendingAgeSeconds",
+            "change": "added",
+            "to": "pendingAgeSeconds(\\Chatom\\Spaces\\Data\\SpaceId $space): float",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "type": "Chatom\\Spaces\\Space",
+            "member": "methods.materialize",
+            "change": "changed",
+            "to": "materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection, ?string $defaultMemberModel = null, ?\\self $aliasTarget = null): \\self",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
         }
     ],
     "platform": [

@@ -7,6 +7,8 @@ use Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver;
 use Chatom\Realtime\Internal\DefaultChannelNamer;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
+use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\Connections\PhpRedisConnection;
 
 /**
  * Drives the real Redis broadcast driver with NO live Redis: the `redis` manager
@@ -20,10 +22,10 @@ use Illuminate\Contracts\Redis\Factory as RedisFactory;
  */
 function fakeRedis(?string $expectedConnection, string $expectedChannel, string $expectedJson): void
 {
-    $connection = Mockery::mock();
+    $connection = Mockery::mock(Connection::class);
     $connection->shouldReceive('command')
         ->once()
-        ->with('publish', [$expectedChannel, $expectedJson]);
+        ->with('eval', ['return redis.call("publish", ARGV[1], ARGV[2])', 0, $expectedChannel, $expectedJson]);
 
     $factory = Mockery::mock(RedisFactory::class);
     $factory->shouldReceive('connection')
@@ -72,6 +74,20 @@ it('publishes on the configured named connection', function (): void {
     );
 
     (new RedisBroadcastDriver(new DefaultChannelNamer, connection: 'broadcasting'))->toChannel(SpaceId::from('default'), 'ch-1', 'e', []);
+});
+
+it('uses the native phpredis EVAL arguments for a phpredis connection', function (): void {
+    $channel = 'private-chatom.channel.ch-1';
+    $body = json_encode(['event' => 'e', 'data' => []], JSON_THROW_ON_ERROR);
+    $connection = Mockery::mock(PhpRedisConnection::class);
+    $connection->shouldReceive('command')->once()->with('eval', [
+        'return redis.call("publish", ARGV[1], ARGV[2])', [$channel, $body], 0,
+    ]);
+    $factory = Mockery::mock(RedisFactory::class);
+    $factory->shouldReceive('connection')->once()->with(null)->andReturn($connection);
+    app()->instance('redis', $factory);
+
+    (new RedisBroadcastDriver(new DefaultChannelNamer))->toChannel(SpaceId::from('default'), 'ch-1', 'e', []);
 });
 
 it('publishes the channels of another space on space-qualified names', function (): void {

@@ -102,7 +102,9 @@
                 "2026_10_24_000001_chatom_default_core_create_outbox_deliveries": "core/2026_10_24_000001_create_outbox_deliveries",
                 "2026_10_24_000010_chatom_default_core_create_agent_reply_slots": "core/2026_10_24_000010_create_agent_reply_slots",
                 "2026_10_24_000011_chatom_default_core_create_agent_reply_changes": "core/2026_10_24_000011_create_agent_reply_changes",
-                "2026_10_24_000020_chatom_default_core_add_notification_join_position": "core/2026_10_24_000020_add_notification_join_position"
+                "2026_10_24_000020_chatom_default_core_add_notification_join_position": "core/2026_10_24_000020_add_notification_join_position",
+                "2026_11_14_000001_chatom_default_core_create_message_hides": "core/2026_11_14_000001_create_message_hides",
+                "2026_11_14_000102_chatom_default_attachments_add_attachment_position": "attachments/2026_11_14_000102_add_attachment_position"
             },
             "unfrozen": {}
         },
@@ -110,7 +112,8 @@
             "frozen": {
                 "attachments": {
                     "steps": [
-                        "2026_10_01_000101_create_attachments"
+                        "2026_10_01_000101_create_attachments",
+                        "2026_11_14_000102_add_attachment_position"
                     ],
                     "retired": []
                 },
@@ -134,7 +137,8 @@
                         "2026_10_24_000001_create_outbox_deliveries",
                         "2026_10_24_000010_create_agent_reply_slots",
                         "2026_10_24_000011_create_agent_reply_changes",
-                        "2026_10_24_000020_add_notification_join_position"
+                        "2026_10_24_000020_add_notification_join_position",
+                        "2026_11_14_000001_create_message_hides"
                     ],
                     "retired": [
                         "2026_10_07_000001_drop_reply_count"
@@ -157,7 +161,8 @@
                         "2026_10_01_000413_create_moderation",
                         "2026_10_01_000414_create_member_trust",
                         "2026_10_01_000415_create_search_document",
-                        "2026_10_27_000416_create_search_projection_state"
+                        "2026_10_27_000416_create_search_projection_state",
+                        "2026_11_14_000417_add_read_position"
                     ],
                     "retired": []
                 },

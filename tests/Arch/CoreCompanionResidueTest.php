@@ -52,6 +52,14 @@ function coreCompanionResidueReservedOutput(string $path, string $line): bool
         return trim($line) === '&& ($command->contributions[\'attachments\'] ?? []) === []) {';
     }
 
+    if ($path === 'packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php') {
+        // Core FileReference output has the same wire vocabulary in recovery as in MessageResource.
+        return in_array(trim($line), [
+            'if ($view->attachments !== null) {',
+            '$row[\'attachments\'] = array_map(static fn ($file): array => $file->toArray(), $view->attachments);',
+        ], true);
+    }
+
     return $path === 'packages/core/src/Plugins/Internal/PluginContributions.php' && in_array(trim($line), [
         '/** The file-source slot owns attachments output; its historical input contributor keeps its key. */',
         "public const array RESERVED_MESSAGE_OUTPUT_FIELDS = [...self::RESERVED_MESSAGE_FIELDS, 'attachments'];",

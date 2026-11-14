@@ -34,7 +34,7 @@ Route name: `chatom.channels.attachments` → `AttachmentController@store`.
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `file` | file (required) | The upload. A cheap kilobyte ceiling is derived from `chatom-attachments.max_size.default` for the FormRequest `max:` rule; the authoritative per-type, space-aware check runs in the service. |
+| `file` | file (required) | The upload. The service applies the authoritative per-type, space-aware size limit and returns 413 when exceeded. A default size does not override a larger type or space allowance. |
 | `space` | string (optional) | Space selector carried on the request. Omit for the default space. |
 
 ::: code-group
@@ -60,10 +60,12 @@ $metadata = Http::withToken($token)
 {
   "data": {
     "type": "image",
-    "url": "https://cdn.test/chatom/default/01J.../9f1c....png",
+    "id": "019a7540-1234-7000-8000-000000000001",
+    "url": "019a7540-1234-7000-8000-000000000001",
+    "state": "validated",
     "size_bytes": 84213,
     "name": "photo.png",
-    "meta": {}
+    "meta": []
   }
 }
 ```
@@ -106,13 +108,15 @@ public function uploadToChannel(ChannelId $channel, UploadedFile $file, ?string 
 
 **2. Assert the type is allowed.** Against the space's `attachments.allowed_types` list. An empty list (the default) allows all types. A disallowed type throws `MessageRejectedException` → `422 message_rejected` with reason `attachment_type_not_allowed`.
 
-**3. Assert the size is within the limit.** Against the per-type byte ceiling from `attachments.max_size`, falling back to the `default` key. A zero or unset limit means *unbounded*. An oversized file throws `AttachmentTooLargeException` → `413 attachments.too_large`, carrying both the limit and the actual size in the body.
+**3. Assert the size is within the limit.** Against the per-type byte ceiling from `attachments.max_size`, falling back to the `default` key. An absent per-type limit falls back to the configured default; only the explicit unsafe-unbounded setting removes the bound. An oversized file throws `AttachmentTooLargeException` → `413 attachments.too_large`, carrying both the limit and the actual size in the body.
 
-**4. Store the binary** under a per-space, per-channel prefix plus the staging row's opaque id:
+**4. Store the binary** under a per-space, per-channel prefix plus a random 192-bit suffix independent of the row id:
 
 ```
-chatom/{space-slug}/{channel-key}/{staging-id}
+chatom/{space-segment}/{channel-key}/{random-suffix}
 ```
+
+The default space uses `default`; every other segment is the hexadecimal encoding of the exact space id, so case and punctuation cannot create collisions. Existing stored keys stay valid. Display names are capped at 255 characters. A send accepts at most 100 distinct attachment tokens; type must be a known media kind and `size_bytes` a JSON integer. Finalization preserves the send-list order so `attachmentIndex` keeps identifying the intended file.
 
 The client file name is metadata (`name`) and is not a path segment. The returned model is rendered by `AttachmentResource`. Width, height, duration and waveform stay in `meta` when a probe supplies them.
 
@@ -126,10 +130,11 @@ The upload response is the exact shape you put into `attachments[]` on the messa
 
 | Field | Rule |
 |-------|------|
-| `attachments.*.type` | required, string |
-| `attachments.*.url` | required, string |
-| `attachments.*.size_bytes` | required, integer, `min:0` |
-| `attachments.*.name` | optional, nullable string |
+| `attachments` | optional array, at most 100 entries |
+| `attachments.*.type` | required, a known `MediaKind` value from the mapping above |
+| `attachments.*.url` | required, canonical staging token, distinct within the send |
+| `attachments.*.size_bytes` | required, JSON integer, `min:0` |
+| `attachments.*.name` | optional, nullable string, at most 255 characters |
 | `attachments.*.meta` | optional, array |
 
 A message may carry attachments **without** a body — `body` is `required_without:attachments`.

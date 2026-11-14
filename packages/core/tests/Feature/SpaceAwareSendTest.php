@@ -15,7 +15,6 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\SchemaFixtures;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -26,11 +25,9 @@ use Illuminate\Support\Facades\Schema;
  * and PersistMessage all land in crm_chat_* via the space model map,
  * while the row never appears in the shared default chatom_messages.
  *
- * RefreshDatabase still builds the default chatom_* schema; the prefixed space
- * tables, including its durable outbox, are created on top.
+ * As in SpaceAwareModelTest, this case creates and reverses both schemas without an outer test
+ * transaction: MySQL DDL implicitly commits, while send owns its transaction.
  */
-uses(RefreshDatabase::class);
-
 beforeEach(function (): void {
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
@@ -50,11 +47,13 @@ beforeEach(function (): void {
     $this->space = $registry->get($this->space->getId());
     app()->instance(SpaceRegistry::class, $registry);
 
+    (new SchemaFixtures)->migrate($registry->get('default'));
     (new SchemaFixtures)->migrate($this->space);
 });
 
 afterEach(function (): void {
     (new SchemaFixtures)->rollback($this->space);
+    (new SchemaFixtures)->rollback(app(SpaceRegistry::class)->get('default'));
 });
 
 function crmSender(): Actor

@@ -8,7 +8,7 @@
     },
     "datacontenttype": "application/json",
     "dataschema": "urn:chatom:event:chatom.message.unpinned:1",
-    "id": "message.unpinned:<id:3>",
+    "id": "message.unpinned:<id:4>",
     "source": "chatom://laravel/spaces/default",
     "specversion": "1.0",
     "subject": "channels/<id:2>",

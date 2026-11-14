@@ -6,6 +6,7 @@ namespace Chatom\Forum\ReadState\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
+use Chatom\Messages\Data\MessageStreamCursor;
 use Illuminate\Support\Carbon;
 
 /**
@@ -40,6 +41,7 @@ final readonly class ForumReadStateStoreRepository
         string $channelId,
         int $postNumber,
         Carbon $readAt,
+        ?MessageStreamCursor $cursor = null,
     ): ForumTopicUserState {
         // 1. Ensure the row exists and stamp the read time. On PK collision we
         // intentionally update ONLY last_read_at/updated_at — never last_seen_post_number
@@ -50,6 +52,8 @@ final readonly class ForumReadStateStoreRepository
                     'member_type' => $memberId->type, 'member_id' => $memberId->id,
                     'channel_id' => $channelId,
                     'last_seen_post_number' => max($postNumber, 0),
+                    'last_seen_message_id' => $cursor?->message->value,
+                    'last_seen_created_at' => $cursor?->createdAt,
                     'last_read_at' => $readAt,
                     'notification_level' => 'normal',
                     'created_at' => $readAt,
@@ -69,6 +73,14 @@ final readonly class ForumReadStateStoreRepository
                 'last_seen_post_number' => $postNumber,
                 'updated_at' => $readAt,
             ]);
+
+        if ($cursor instanceof MessageStreamCursor) {
+            ForumTopicUserState::query()->forWatermark($memberId, $channelId)
+                ->where(fn ($query) => $query->whereNull('last_seen_created_at')
+                    ->orWhere('last_seen_created_at', '<', $cursor->createdAt)
+                    ->orWhere(fn ($tie) => $tie->where('last_seen_created_at', $cursor->createdAt)->where('last_seen_message_id', '<', $cursor->message->value)))
+                ->update(['last_seen_message_id' => $cursor->message->value, 'last_seen_created_at' => $cursor->createdAt]);
+        }
 
         /** @var ForumTopicUserState $state */
         $state = ForumTopicUserState::query()

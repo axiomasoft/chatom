@@ -8,6 +8,7 @@ PHP85_IMAGE=${PHP85_IMAGE:-chatom-test-php85}
 PG_IMAGE=${PG_IMAGE:-postgres:18}
 MYSQL_IMAGE=${MYSQL_IMAGE:-mysql:9.7}
 DB_OWN_IDS=()
+DB_OWN_IDS_FILE=''
 DB_NETWORK_ID=''
 DB_ENGINES_STARTED=()
 declare -A DB_ENGINE_IDS=()
@@ -21,7 +22,22 @@ DB_KEEP=${DB_KEEP:-0}
 
 db_cleanup() {
     local own
-    for own in "${DB_OWN_IDS[@]}"; do docker rm -fv "$own" >/dev/null 2>&1 || true; done
+    local -A removed=()
+    if [[ -n "$DB_OWN_IDS_FILE" && -f "$DB_OWN_IDS_FILE" ]]; then
+        while IFS= read -r own; do [[ -z "$own" ]] || DB_OWN_IDS+=("$own"); done < "$DB_OWN_IDS_FILE"
+    fi
+    for own in "${DB_OWN_IDS[@]}"; do
+        [[ -z "${removed[$own]:-}" ]] || continue
+        removed[$own]=1
+        if [[ "$DB_KEEP" != 1 && "$own" == "${DB_ENGINE_IDS[mysql]:-}" ]]; then
+            # A rootless daemon may be unable to signal mysqld's subordinate UID; its own authenticated shutdown
+            # exits cleanly before container removal. Only this run's disposable MySQL ID reaches this branch.
+            docker exec -e MYSQL_PWD=design_root "$own" mysqladmin --connect-timeout=5 -h 127.0.0.1 -uroot shutdown >/dev/null 2>&1 || true
+        fi
+        docker rm -fv "$own" >/dev/null 2>&1 || printf 'Could not remove owned test container: %s\n' "$own" >&2
+    done
+    if [[ -n "$DB_OWN_IDS_FILE" ]]; then rm -f "$DB_OWN_IDS_FILE"; fi
+    DB_OWN_IDS_FILE=''
     DB_OWN_IDS=()
     DB_ENGINES_STARTED=()
     DB_ENGINE_IDS=()
@@ -29,11 +45,18 @@ db_cleanup() {
     DB_NETWORK_ID=''
 }
 
+_db_register_owned() {
+    DB_OWN_IDS+=("$1")
+    # PHP runners execute in the streaming pipeline's subshell. The parent EXIT cleanup must retain their IDs too.
+    if [[ -n "$DB_OWN_IDS_FILE" ]]; then printf '%s\n' "$1" >> "$DB_OWN_IDS_FILE"; fi
+}
+
 # db_setup [engine...] — own network plus the requested engines (pgsql, mysql); default DB_ENGINES or both.
 # DB_PARALLEL=N also creates N per-worker databases for `pest --parallel --processes=N` (see TestDatabaseGuard).
 db_setup() {
     [[ -z "$DB_NETWORK_ID" ]] || return 1
     local run engine
+    DB_OWN_IDS_FILE=$(mktemp "${TMPDIR:-/tmp}/chatom-db-owned-XXXXXXXX") || return
     run="$(date +%s)_$$_${RANDOM}"
     TEST_NETWORK="chatom-round2-${run//_/-}"
     export DB_DATABASE="chatom_${run}_test" DB_USERNAME=chatom DB_PASSWORD=design_test
@@ -62,7 +85,7 @@ db_setup() {
     fi
     if [[ -n "${DB_ENGINE_IDS[mysql]:-}" ]]; then
         # Parallel test processes create `<database>_test_<token>` databases next to the owned one.
-        docker exec "${DB_ENGINE_IDS[mysql]}" mysql -uroot -pdesign_root -e \
+        docker exec "${DB_ENGINE_IDS[mysql]}" mysql -h 127.0.0.1 -uroot -pdesign_root -e \
             "GRANT ALL PRIVILEGES ON \`${DB_DATABASE//_/\\_}\\_test\\_%\`.* TO '${DB_USERNAME}'@'%'" 2>/dev/null || return
     fi
     printf 'Own network ID: %s; own container IDs: %s\n' "$DB_NETWORK_ID" "${DB_OWN_IDS[*]}"
@@ -120,7 +143,7 @@ _db_start() {
             ;;
         *) return 1 ;;
     esac
-    [[ "$DB_KEEP" == 1 ]] || DB_OWN_IDS+=("$own")
+    [[ "$DB_KEEP" == 1 ]] || _db_register_owned "$own"
     DB_ENGINES_STARTED+=("$engine")
     DB_ENGINE_IDS[$engine]="$own"
 }
@@ -149,7 +172,7 @@ _db_wait() {
                 || docker exec "$own" psql -q -U "$DB_USERNAME" -d "$DB_DATABASE" -c "CREATE DATABASE \"${DB_DATABASE%_test}_w${n}_test\"" >/dev/null || return ;;
             mysql)
                 local worker_database="${DB_DATABASE%_test}_w${n}_test"
-                docker exec -e MYSQL_PWD=design_root "$own" mysql -uroot -e "CREATE DATABASE IF NOT EXISTS \`$worker_database\`; GRANT ALL ON \`$worker_database\`.* TO '$DB_USERNAME'@'%'; GRANT ALL ON \`${worker_database//_/\\_}\\_test\\_%\`.* TO '$DB_USERNAME'@'%'" || return
+                docker exec -e MYSQL_PWD=design_root "$own" mysql -h 127.0.0.1 -uroot -e "CREATE DATABASE IF NOT EXISTS \`$worker_database\`; GRANT ALL ON \`$worker_database\`.* TO '$DB_USERNAME'@'%'; GRANT ALL ON \`${worker_database//_/\\_}\\_test\\_%\`.* TO '$DB_USERNAME'@'%'" || return
                 ;;
         esac
     done
@@ -183,21 +206,27 @@ _db_image() {
 }
 
 _db_php() {
-    local image="$1" own result
+    local image="$1" own result security_options runner_user start_status=0
     shift
     [[ -n "$DB_NETWORK_ID" && -n "${DB_CONNECTION:-}" ]] || return 1
     _db_image "$image" || return
+    security_options=$(docker info --format '{{json .SecurityOptions}}') || return
+    runner_user="$(id -u):$(id -g)"
+    # In a rootless daemon container root maps to the invoking host user. Other container UIDs map to
+    # subordinate host UIDs and cannot write the mounted repository's PHPUnit reports or Pest worker files.
+    if [[ "$security_options" == *'"name=rootless"'* ]]; then runner_user=0:0; fi
     # All Docker options precede image. Preflight and suite share one container env.
     own=$(docker create --network "$DB_NETWORK_ID" -v "$DB_REPO_ROOT:/app" -w "/app${PWD#"$DB_REPO_ROOT"}" \
-        -u "$(id -u):$(id -g)" -e APP_ENV=testing -e COMPOSER_HOME=/tmp/composer -e npm_config_cache=/tmp/chatom-npm-cache \
+        -u "$runner_user" -e APP_ENV=testing -e COMPOSER_HOME=/tmp/composer -e npm_config_cache=/tmp/chatom-npm-cache \
         -e DB_CONNECTION -e DB_HOST -e DB_PORT -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
         -e CI -e CHATOM_GOLDEN_UPDATE -e CHATOM_RELOCATION_CAPTURE -e CHATOM_TEST_DB_PER_PROCESS \
         -e AUTH_MODEL -e CHATOM_PROOF_REPORT -e CHATOM_PROOF_OBSERVATIONS -e BENCH_EXPLAIN_CATALOG -e CHATOM_TEST_FORUM_CONNECTION -e CHATOM_TEST_FORUM_DATABASE \
         --entrypoint bash "$image" -c 'php "$1" || exit; shift; exec "$@"' \
         bash "/app/$DB_PREFLIGHT_REL" "$@") || return
-    DB_OWN_IDS+=("$own")
-    docker start -a "$own"
+    _db_register_owned "$own"
+    docker start -a "$own" || start_status=$?
     result=$(docker inspect --format '{{.State.ExitCode}}' "$own") || return
+    if (( result == 0 && start_status != 0 )); then return "$start_status"; fi
     return "$result"
 }
 PHP84() { _db_php "$PHP84_IMAGE" "$@"; }

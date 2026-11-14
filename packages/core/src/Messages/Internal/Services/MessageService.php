@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
@@ -156,6 +158,14 @@ final readonly class MessageService
         $messageId = Values::string($message->getKey());
 
         $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
+            // Match send/edit/agent replies: channel, then message, then captured
+            // deliveries and reply slots. Taking a reply message before its
+            // channel can deadlock with an agent revising it under a delivery lease.
+            try {
+                $this->channels->lockChannelTransition(Values::string($message->channel_id), $space->getId());
+            } catch (ChannelNotFoundException) {
+                return;
+            }
             // A concurrent edit must finish before captured payloads are enumerated. Otherwise its new outbox
             // snapshot can commit between cleanup and forceDelete and retain content after a successful purge.
             $current = $message->newQuery()->withTrashed()
@@ -197,13 +207,14 @@ final readonly class MessageService
      *
      * @return CursorPaginator<int, Message>
      */
-    public function history(Channel $channel, ?string $cursor = null, ?int $limit = null): CursorPaginator
+    public function history(Channel $channel, ?string $cursor = null, ?int $limit = null, ?Actor $viewer = null): CursorPaginator
     {
         return $this->messages->getHistory(
             channelId: Values::string($channel->getKey()),
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
             space: $channel->chatomSpaceId(),
+            viewer: $viewer instanceof Actor ? resolve(ActorDirectory::class)->refOf($viewer) : null,
         );
     }
 

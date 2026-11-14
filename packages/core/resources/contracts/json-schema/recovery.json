@@ -383,6 +383,38 @@
               "agent",
               null
             ]
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:chatom:schema:core:json-schema/extension"
+            }
+          },
+          "viewer_state": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:chatom:schema:core:json-schema/attachment"
+            }
+          },
+          "reaction_summary": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": true

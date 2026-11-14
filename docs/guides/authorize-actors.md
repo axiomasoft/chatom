@@ -58,7 +58,7 @@ A member holds one role in a channel: `owner`, `moderator`, `member` or `guest` 
 
 ## 4. Grants
 
-What a role may do is a list of `Chatom\Channels\Enums\ChannelAction` values on the **channel type**: send, edit and delete messages, add or remove members, update the channel, pin, mute, react, interact with extension nodes and so on. The three built-in types — `messaging`, `team` and `support` — ship a matrix each. Override or add types in `config/chatom.php`:
+What a role may do is a list of `Chatom\Channels\Enums\ChannelAction` values on the **channel type**: send, edit and delete messages, add or remove members, update the channel, pin, mute, react, interact with extension nodes and so on. The four built-in types — `messaging`, `direct`, `team` and `support` — ship a matrix each. Override or add types in `config/chatom.php`:
 
 ```php class=illustrative
 'channel_types' => [

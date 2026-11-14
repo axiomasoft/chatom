@@ -438,6 +438,7 @@ export class LaravelEchoTransport implements ChatomTransport {
    * presence-auth error leaves the private subscription in place.
    */
   private joinPresence(channel: string, forward: TransportEventHandler): boolean {
+    if (!/\.channel\.[^.]+$/.test(channel)) return false;
     const events = (this.events ?? PRESENCE_EVENTS).filter((event) =>
       (PRESENCE_EVENTS as readonly string[]).includes(event),
     );

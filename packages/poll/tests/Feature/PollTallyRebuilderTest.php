@@ -51,9 +51,9 @@ test('poll repair compares unordered and scalar tallies without rewriting valid 
         'message_id' => $message->getKey(), 'instance_id' => 'repair-poll', 'version' => 1, 'data' => $data,
     ]);
 
-    if ($votes > 0) {
+    for ($index = 0; $index < $votes; $index++) {
         PollVote::query()->create([
-            'poll_instance_id' => $instance->getKey(), 'actor_type' => 'user', 'actor_id' => $actor, 'option_id' => 'A',
+            'poll_instance_id' => $instance->getKey(), 'actor_type' => 'user', 'actor_id' => $actor.$index, 'option_id' => 'A',
         ]);
     }
     $space = app(SpaceDefinitions::class)->default();
@@ -69,6 +69,8 @@ test('poll repair compares unordered and scalar tallies without rewriting valid 
     [['tallies' => ['B' => false, 'A' => true], 'totalVotes' => true], 0],
     [['tallies' => ['B' => null, 'A' => 1], 'totalVotes' => 1], 0],
     [['tallies' => ['A' => 1.5], 'totalVotes' => 1], 1],
+    [['tallies' => ['A' => 1], 'totalVotes' => 1.9], 1],
+    [['tallies' => ['A' => true], 'totalVotes' => 2], 1, 2],
     [['tallies' => ['A' => 1], 'totalVotes' => null], 1],
     [['tallies' => ['A' => 1], 'totalVotes' => []], 1],
     [['tallies' => ['A' => 0], 'totalVotes' => []], 1, 0],

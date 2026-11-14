@@ -27,11 +27,6 @@ use Illuminate\Validation\Rules\Enum;
  */
 final class SendMessageRequest extends ChatomFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * Files in the body need a provider of message files: without one the `attachments` capability is absent, which is
      * its own error, not an unknown field.

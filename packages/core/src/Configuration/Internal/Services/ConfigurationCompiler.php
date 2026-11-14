@@ -154,6 +154,19 @@ final class ConfigurationCompiler
             }
             $compiledSchema = (new SchemaCompiler)->compile($components, $schemaSpaces, $context->connectionIdentities);
         }
+        foreach ($spaces->all() as $space) {
+            $alias = $space->aliasOfId();
+
+            if ($alias === null) {
+                continue;
+            }
+            $target = $spaces->get($alias);
+            foreach (array_keys($compiledSchema->tableOwners()) as $logical) {
+                if ($space->table($logical) !== $target->table($logical)) {
+                    throw InvalidConfigurationException::forMessage("Space [{$space->getId()}] aliases [{$alias}] but table [{$logical}] does not share its storage identity.");
+                }
+            }
+        }
         $digest = self::digest([
             'settings' => (new DefinitionsCodec)->encode($sections->settings),
             'spaces' => self::spaceDigest($spaces->all()),
@@ -299,9 +312,34 @@ final class ConfigurationCompiler
 
         self::assertSpaceSettings($builders);
 
+        // Materialize owners before aliases, regardless of provider registration
+        // order. An alias inherits the resolved map, including default overrides.
+        $ordered = [];
+        $visiting = [];
+        $visit = static function (string $id) use (&$visit, &$ordered, &$visiting, $builders): void {
+            if (isset($ordered[$id]) || ! isset($builders[$id])) {
+                return;
+            }
+
+            if (isset($visiting[$id])) {
+                throw InvalidConfigurationException::forMessage("Space alias cycle includes [{$id}].");
+            }
+            $visiting[$id] = true;
+            $target = $builders[$id]->aliasOfId();
+
+            if ($target !== null) {
+                $visit($target);
+            }
+            unset($visiting[$id]);
+            $ordered[$id] = $builders[$id];
+        };
+        foreach (array_keys($builders) as $id) {
+            $visit($id);
+        }
+
         $frozen = [];
 
-        foreach ($builders as $id => $builder) {
+        foreach ($ordered as $id => $builder) {
             foreach ($plugins->capabilities as $capability) {
                 // An unset feature takes the capability default (built-in feature defaults stay untouched).
                 if (! $builder->featureIsSet($capability->id) && $builder->featureEnabled($capability->id) !== $capability->defaultEnabled) {
@@ -309,20 +347,7 @@ final class ConfigurationCompiler
                 }
             }
 
-            // An alias owns no tables of its own: it names the storage of its target, so it takes the target's prefix.
             $aliasOf = $builder->aliasOfId();
-
-            if ($aliasOf !== null && isset($builders[$aliasOf])) {
-                $builder->inheritUnsetModels($builders[$aliasOf]);
-            }
-
-            if ($aliasOf !== null && $builder->tablePrefixValue() === null && ! $builder->hasOwnTables() && isset($builders[$aliasOf])) {
-                $inherited = $builders[$aliasOf]->tablePrefixValue() ?? ($aliasOf === 'default' ? 'chatom' : null);
-
-                if ($inherited !== null) {
-                    $builder->tablePrefix($inherited);
-                }
-            }
 
             $prefix = $builder->tablePrefixValue();
 
@@ -336,6 +361,7 @@ final class ConfigurationCompiler
                 defaultIdStrategy: $ids->default->value,
                 defaultConnection: $context->defaultConnection,
                 defaultMemberModel: $sections->get(ActorSettings::class)->userModel,
+                aliasTarget: $aliasOf === null ? null : ($frozen[$aliasOf] ?? null),
             );
 
             foreach ($storage->tables as $key => $unused) {
@@ -419,7 +445,7 @@ final class ConfigurationCompiler
 
                 $target = $spaces[$aliasOf];
 
-                if ($target->storageFingerprint() !== $fingerprint) {
+                if ($target->storageFingerprint() !== $fingerprint || $target->idStrategyKey() !== $space->idStrategyKey()) {
                     throw InvalidConfigurationException::forMessage(
                         "Space [{$id}] aliases [{$aliasOf}] but does not share its storage identity.",
                     );

@@ -113,6 +113,7 @@ final class ForumTopicController extends HttpController
 
         $watermarks = $this->readState->watermarksFor(memberId: $memberId, channelIds: $channelIds);
         $latestPostNumbers = $this->readState->latestPostNumbersFor(channelIds: $channelIds);
+        $unreadCounts = $this->readState->unreadCountsFor($memberId, $channelIds);
         $mutedChannelIds = $this->readState->mutedTopicChannelIds(memberId: $memberId, channelIds: $channelIds);
 
         $masked = $this->withheldPointers->forViewer($topics->items(), $viewer, $this->space($request));
@@ -125,6 +126,7 @@ final class ForumTopicController extends HttpController
                     watermarks: $watermarks,
                     latestPostNumbers: $latestPostNumbers,
                     mutedChannelIds: $mutedChannelIds,
+                    unreadCounts: $unreadCounts,
                 )),
         );
 

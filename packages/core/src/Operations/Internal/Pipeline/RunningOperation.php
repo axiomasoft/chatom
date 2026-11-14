@@ -328,7 +328,7 @@ final class RunningOperation implements OperationContext
         // the current one. A model moved to another table or key column with equal key values is another row.
         if ($value instanceof Model) {
             return 'model:'.$this->framed($value::class)
-                .'@'.$this->framed((string) ($value->getConnectionName() ?? ''))
+                .'@'.$this->framed($value->getConnectionName() ?? '')
                 .'/'.$this->framed($value->getTable())
                 .'#'.$this->framed($value->getKeyName())
                 .'='.$this->framed(Values::string($value->getKey()))

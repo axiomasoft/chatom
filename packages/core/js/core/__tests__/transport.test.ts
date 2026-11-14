@@ -53,8 +53,8 @@ describe("Echo forward-compatible transport", () => {
       leaveChannel: vi.fn(),
     };
     const handler = vi.fn();
-    const stop = new LaravelEchoTransport(echo).subscribe("c", handler);
-    expect(echo.join).toHaveBeenCalledWith("c");
+    const stop = new LaravelEchoTransport(echo).subscribe("chatom.channel.c", handler);
+    expect(echo.join).toHaveBeenCalledWith("chatom.channel.c");
     expect([...presenceListeners.keys()]).toEqual([
       ".chatom.typing.started",
       ".chatom.typing.stopped",
@@ -63,7 +63,7 @@ describe("Echo forward-compatible transport", () => {
     presenceListeners.get(".chatom.typing.started")?.({ data: "typing" });
     expect(handler).toHaveBeenCalledWith("chatom.typing.started", { data: "typing" });
     stop();
-    expect(echo.leaveChannel.mock.calls).toEqual([["private-c"], ["presence-c"]]);
+    expect(echo.leaveChannel.mock.calls).toEqual([["private-chatom.channel.c"], ["presence-chatom.channel.c"]]);
   });
 
   it("keeps the private channel when presence auth throws", () => {
@@ -72,10 +72,10 @@ describe("Echo forward-compatible transport", () => {
       join: vi.fn(() => { throw new Error("auth"); }),
       leaveChannel: vi.fn(),
     };
-    const stop = new LaravelEchoTransport(echo).subscribe("c", vi.fn());
+    const stop = new LaravelEchoTransport(echo).subscribe("chatom.channel.c", vi.fn());
     expect(echo.private).toHaveBeenCalledOnce();
     stop();
-    expect(echo.leaveChannel.mock.calls).toEqual([["private-c"]]);
+    expect(echo.leaveChannel.mock.calls).toEqual([["private-chatom.channel.c"]]);
   });
 });
 

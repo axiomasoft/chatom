@@ -2,6 +2,10 @@
 
 ## [1.0.0] - Unreleased
 
+- Reject invalid or overflowing media durations and bound probe output and waveform memory. Restrict playback URLs to HTTP and HTTPS.
+
+- Finish ffprobe/ffmpeg cleanup before returning from output-limit or timeout failures so a later garbage collection cannot repeat the failed output callback.
+
 - Declare configuration and ffprobe health identities without constructing runtime handlers during graph compilation. Existing diagnostic codes and upload behavior are preserved.
 
 - Версия пакета управляется независимо; Composer и npm используют одну версию, тег монорепозитория — `voice-message/vX.Y.Z`. Проверки совместимости используют предыдущий тег этого пакета.

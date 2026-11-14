@@ -53,7 +53,7 @@ it('moves the activity of a channel back when its latest post is deleted', funct
     $world = new GoldenWorld($this);
     [, $second, $latest] = $world->posts;
 
-    $world->request('chatom.messages.destroy', ['message' => $latest], ['revision' => $world->messageRevision($latest), 'space' => 'forum'])->assertSuccessful();
+    $world->request('chatom.messages.destroy', ['message' => $latest], ['revision' => $world->messageRevision($latest), 'space' => 'forum', 'scope' => 'everyone'])->assertSuccessful();
 
     expect(activityOf($world))->toBe([$second, createdAtOf($second)]);
 });

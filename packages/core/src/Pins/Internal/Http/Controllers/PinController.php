@@ -83,6 +83,7 @@ final class PinController extends Controller
             channel: $model,
             cursor: $this->cursor($request, $this->listScope($request, 'pins', Values::string($model->getKey()))),
             limit: $this->paginationLimit($request),
+            viewer: $this->actor($request),
         );
 
         /** @var CursorPaginator<int, Pin> $pins */

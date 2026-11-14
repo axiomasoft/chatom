@@ -73,9 +73,10 @@ final readonly class ViewerStateProjector
      * resource) — capabilities would be computed against the wrong channel type.
      *
      * @param  iterable<int, Message>  $messages
+     * @param  array<string, list<string>>|null  $ownReactions  A space-bound batch already read by recovery.
      * @return array<string, array<string, mixed>> message id => viewer_state
      */
-    public function forPage(iterable $messages, Actor $viewer, ?string $space = null, ?string $channelId = null): array
+    public function forPage(iterable $messages, Actor $viewer, ?string $space = null, ?string $channelId = null, ?array $ownReactions = null): array
     {
         $messages = $this->index(messages: $messages);
 
@@ -86,13 +87,13 @@ final readonly class ViewerStateProjector
         $viewerId = resolve(ActorDirectory::class)->refOf($viewer);
         $messageIds = array_keys($messages);
 
-        $ownReactions = $this->reactions()->ownReactionsForViewer(
+        $ownReactions ??= $this->reactions()->ownReactionsForViewer(
             messageIds: $messageIds,
             userId: $viewerId,
             space: $space,
         );
 
-        $extensionState = $this->projectExtensions(messages: $messages, viewerId: $viewerId);
+        $extensionState = $this->projectExtensions(messages: $messages, viewerId: $viewerId, space: $space);
 
         // Resolve the acting member ONCE for the whole page: the channel is fixed per
         // history request, so a single memberOf() cursor feeds BOTH the read overlay
@@ -287,9 +288,9 @@ final readonly class ViewerStateProjector
      * @param  array<string, Message>  $messages
      * @return array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}
      */
-    private function projectExtensions(array $messages, ActorRef $viewerId): array
+    private function projectExtensions(array $messages, ActorRef $viewerId, ?string $space = null): array
     {
-        [$nodesByMessage, $pairsByKind] = $this->collectExtensionNodes(messages: $messages);
+        [$nodesByMessage, $pairsByKind] = $this->collectExtensionNodes(messages: $messages, space: $space);
 
         $projections = [];
         $groups = [];
@@ -326,7 +327,7 @@ final readonly class ViewerStateProjector
      * @param  array<string, Message>  $messages
      * @return array{0: array<string, array<int, array{slug: string, instanceId: string}>>, 1: array<string, array<int, array{messageId: string, instanceId: string, space: string}>>}
      */
-    private function collectExtensionNodes(array $messages): array
+    private function collectExtensionNodes(array $messages, ?string $space = null): array
     {
         $nodesByMessage = [];
         $pairsByKind = [];
@@ -351,7 +352,7 @@ final readonly class ViewerStateProjector
                 }
 
                 $nodesByMessage[$messageId][] = ['slug' => $slug, 'instanceId' => $instanceId];
-                $pairsByKind[$slug][] = ['messageId' => $messageId, 'instanceId' => $instanceId, 'space' => $message->chatomSpaceId()];
+                $pairsByKind[$slug][] = ['messageId' => $messageId, 'instanceId' => $instanceId, 'space' => $space ?? $message->chatomSpaceId()];
             }
         }
 

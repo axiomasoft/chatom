@@ -80,6 +80,7 @@ it('requires a non-negative integer attachmentIndex on VoiceMessageData', functi
 })->with([
     'zero' => [0, false],
     'positive' => [3, false],
+    'numeric string' => ['3', true],
     'negative' => [-1, true],
     'string' => ['x', true],
 ]);
@@ -90,5 +91,5 @@ it('fails validation when attachmentIndex is missing (required)', function (): v
 
 it('exposes exactly the attachmentIndex rule shape', function (): void {
     expect(VoiceMessageData::fromArray([])->rules())
-        ->toBe(['attachmentIndex' => ['required', 'integer', 'min:0']]);
+        ->toBe(['attachmentIndex' => ['required', 'integer:strict', 'min:0']]);
 });

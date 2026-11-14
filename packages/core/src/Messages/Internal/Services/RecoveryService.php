@@ -61,6 +61,7 @@ final readonly class RecoveryService
             channelId: $request->channelId,
             actorId: resolve(ActorDirectory::class)->refOf($context->actor),
             messageLimit: $request->messageLimit,
+            viewer: $context->actor,
         );
 
         if ($read['found'] !== true) {

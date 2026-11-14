@@ -326,7 +326,10 @@ abstract class AgentScenario extends PackageTestCase
         self::assertInstanceOf(AgentJob::class, $restored);
         self::assertSame($original->uniqueId(), $restored->uniqueId());
         self::assertSame($original->trigger->invocationKey(), $restored->uniqueId());
-        self::assertTrue(get_object_vars($restored)['afterCommit']);
+        // TriggerAgents is an AfterCommit pipeline stage on the owning space. The queued
+        // job must not wait again for an unrelated connection's transaction (the rollback
+        // scenario above proves that it was not dispatched before the owning commit).
+        self::assertFalse(get_object_vars($restored)['afterCommit']);
         $handlerClass = $this->agentHandlerClass($bot->type);
         $inner = $this->application()->make($handlerClass);
         self::assertInstanceOf(LegacyAgentHandler::contract(), $inner);

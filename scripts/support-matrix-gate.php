@@ -204,9 +204,11 @@ function checkDocs(string $directory, array $matrix): array
         foreach (file($file->getPathname()) as $lineNumber => $line) {
             // Saved benchmark rows name the server that was measured. That block is regenerated from
             // bench/baselines and is not a support claim; a version written outside it still fails.
-            if (str_contains($line, '<!-- generated:performance-metadata -->')) {
+            if ($file->getPathname() === rtrim($directory, '/').'/reference/performance.md'
+                && trim($line) === '<!-- generated:performance-metadata -->') {
                 $historicalCapture = true;
             }
+
             if ($historicalCapture) {
                 if (str_contains($line, '<!-- /generated:performance-metadata -->')) {
                     $historicalCapture = false;
@@ -329,9 +331,16 @@ PHP 8.4.25; Laravel 13.34.0; PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2).
 <!-- /generated:performance-metadata -->
 MD);
 
+        if (count(checkDocs($directory, $matrix)) !== 1) {
+            $errors[] = 'negative: a forged historical marker hid a support claim in another page';
+        }
+        mkdir($directory.'/reference');
+        rename($directory.'/negative.md', $directory.'/reference/performance.md');
+
         if (checkDocs($directory, $matrix) !== []) {
             $errors[] = 'positive: historical performance capture rejected';
         }
+        unlink($directory.'/reference/performance.md');
         file_put_contents($directory.'/negative.md', 'PHP 8.4.25; Laravel 13.34.0; PostgreSQL 17.11; MySQL 8.4.2.');
 
         if (count(checkDocs($directory, $matrix)) !== 2) {
@@ -344,6 +353,7 @@ MD);
         }
     } finally {
         unlink($directory.'/negative.md');
+        rmdir($directory.'/reference');
         rmdir($directory);
     }
 

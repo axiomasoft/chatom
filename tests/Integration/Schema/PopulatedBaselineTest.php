@@ -98,7 +98,7 @@ it('matches the introspected DDL of every space to the generated step output', f
 
 it('proves the definitions the doctor marks unverified', function (): void {
     if (! SchemaDoctorHarness::provable()) {
-        $this->markTestSkipped('This database does not report CHECK/default/collation definitions the doctor can prove (only PostgreSQL 17 and MySQL 8.4 catalogs are proven); their presence is checked by the structural test.');
+        $this->markTestSkipped('This database does not report CHECK/default/collation definitions the doctor can prove (only PostgreSQL 17/18 and MySQL 8.4/9.7 catalogs are proven); their presence is checked by the structural test.');
     }
 
     foreach (array_keys($this->compiled->spaces) as $space) {

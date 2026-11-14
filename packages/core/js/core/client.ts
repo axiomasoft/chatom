@@ -94,6 +94,7 @@ export interface DeleteMessageOptions {
 /** Options for `search`. */
 export interface SearchOptions {
   q: string;
+  cursor?: string;
   limit?: number;
   space?: string;
   signal?: AbortSignal;
@@ -299,21 +300,30 @@ class ChannelsApi extends BaseApi {
     );
   }
 
-  /** `GET channels/{id}/search` — flat message hits (not paginated). */
+  /** `GET channels/{id}/search` — message hits, preserving the original array API. */
   search(channelId: ChannelId, options: SearchOptions): Promise<Message[]> {
-    return resource<Message[]>(
-      this.http,
-      "GET",
-      `/channels/${enc(channelId)}/search`,
-      {
-        query: {
-          q: options.q,
-          limit: options.limit,
-          space: this.resolveSpace(options.space),
-        },
-        ...sig(options.signal),
+    return resource<Message[]>(this.http, "GET", `/channels/${enc(channelId)}/search`, {
+      query: {
+        q: options.q,
+        cursor: options.cursor,
+        limit: options.limit,
+        space: this.resolveSpace(options.space),
       },
-    );
+      ...sig(options.signal),
+    });
+  }
+
+  /** Search hits with the opaque continuation cursor for the next page. */
+  searchPage(channelId: ChannelId, options: SearchOptions): Promise<CursorPage<Message>> {
+    return this.http.request<CursorPage<Message>>("GET", `/channels/${enc(channelId)}/search`, {
+      query: {
+        q: options.q,
+        cursor: options.cursor,
+        limit: options.limit,
+        space: this.resolveSpace(options.space),
+      },
+      ...sig(options.signal),
+    });
   }
 }
 

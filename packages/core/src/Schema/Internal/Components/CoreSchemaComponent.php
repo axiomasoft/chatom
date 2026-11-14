@@ -8,6 +8,7 @@ use Chatom\Schema\Contracts\RetiresSteps;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Steps\V1;
+use Chatom\Schema\Internal\Steps\V2;
 
 /** Core tables of every space. The step list is append-only. */
 final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
@@ -31,7 +32,7 @@ final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
 
     public function tables(): array
     {
-        return ['space_state', 'channels', 'members', 'messages', 'reactions', 'pins', 'mentions', 'receipts', 'outbox', 'outbox_deliveries', 'agent_reply_slots', 'agent_reply_changes'];
+        return ['space_state', 'channels', 'members', 'messages', 'reactions', 'pins', 'mentions', 'receipts', 'outbox', 'outbox_deliveries', 'agent_reply_slots', 'agent_reply_changes', 'message_hides'];
     }
 
     public function steps(): array
@@ -50,6 +51,7 @@ final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
             '2026_10_24_000010_create_agent_reply_slots' => V1\CreateAgentReplySlots::class,
             '2026_10_24_000011_create_agent_reply_changes' => V1\CreateAgentReplyChanges::class,
             '2026_10_24_000020_add_notification_join_position' => V1\AddNotificationJoinPosition::class,
+            '2026_11_14_000001_create_message_hides' => V2\CreateMessageHides::class,
         ];
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Persistence;
 
+use BackedEnum;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -71,13 +72,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $next = Values::integer($channel->getAttribute('next_message_position')) + 1;
 
         $message = $this->query(space: $space);
-        $message->fill([
-            ...$attributes,
+        $message->fill(array_replace($attributes, [
             'channel_id' => $this->bindKey($space, $channelId),
             'position' => $next,
             'position_source' => PositionSource::Commit,
             'revision' => 1,
-        ]);
+        ]));
         $message->save();
 
         // The new position is above every committed one (allocated under the channel lock), so a shown message is
@@ -269,10 +269,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         }
         $shown = MessageVisibility::stream()->shows($message);
 
-        $message->forceFill([
-            ...$attributes,
-            'revision' => $expectedRevision + 1,
-        ]);
+        $message->forceFill(array_replace($attributes, ['revision' => $expectedRevision + 1]));
 
         $updated = $message->newQuery()
             ->where($message->getKeyName(), $this->bindKey($context->space, Values::string($message->getKey())))
@@ -361,13 +358,17 @@ final readonly class EloquentMessageRepository implements MessageRepository
         ])->syncOriginal();
     }
 
-    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): CursorPaginator
+    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null, ?ActorRef $viewer = null): CursorPaginator
     {
         $limit = min($limit, $this->pagination->maxLimit);
 
         $model = $this->query(space: $space);
 
         $query = $model->newQuery()->where('channel_id', $this->bindKey($space, $channelId));
+
+        if ($viewer instanceof ActorRef) {
+            resolve(MessageHides::class)->constrain($query, SpaceId::from($space ?? 'default'), $viewer, $model->getTable().'.id');
+        }
         MessageVisibility::stream()->constrain($query);
         $query->orderByDesc('position')->orderByDesc($model->getKeyName());
 
@@ -426,7 +427,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->where('channel_id', $this->bindKey($space, $channelId))
             ->where(fn ($query) => $query->where('sender_type', '!=', $readerId->type)->orWhere('sender_id', '!=', $readerId->id))
             ->where('silent', false);
-        MessageVisibility::stream()->constrain($query);
+        MessageVisibility::forActor($readerId, SpaceId::from($space ?? 'default'))->constrain($query);
 
         return $query->toBase()->where('position_source', PositionSource::Commit->value)
             ->when($afterPosition !== null, function ($query) use ($afterPosition): void {
@@ -442,6 +443,8 @@ final readonly class EloquentMessageRepository implements MessageRepository
     {
         foreach ($attributes as $key => $value) {
             $current = $message->getAttribute($key);
+            $current = $current instanceof BackedEnum ? $current->value : $current;
+            $value = $value instanceof BackedEnum ? $value->value : $value;
 
             if (is_array($value) && is_array($current)) {
                 if (($value <=> $current) !== 0) {

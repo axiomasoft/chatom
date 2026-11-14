@@ -77,7 +77,7 @@ final class SchemaFixtures
         // The schema compiler would otherwise prefix them from the channels segment and create a second set.
         if ($declaredPrefix === null && $space->getId() !== 'default') {
             foreach (array_keys($storage->tables) as $logical) {
-                $overrides[(string) $logical] = $space->table((string) $logical);
+                $overrides[$logical] = $space->table($logical);
             }
         }
         $target = new SchemaSpace($space->getId(), $space->getId() === 'default', $name, $connection->getTablePrefix(), IdStrategy::from($space->idStrategyKey()), $prefix, $overrides);

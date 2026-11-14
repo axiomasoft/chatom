@@ -202,7 +202,6 @@
             "src": [
                 "scripts",
                 "tools",
-                "artifacts",
                 ".github",
                 "phpstan.neon",
                 "phpstan.host.neon.php",
@@ -301,7 +300,8 @@
                 "CONTRIBUTING.md",
                 "SECURITY.md",
                 "SUPPORT.md",
-                "CODE_OF_CONDUCT.md"
+                "CODE_OF_CONDUCT.md",
+                "Analysis"
             ],
             "tests": [
                 "tests/Arch"

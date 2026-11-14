@@ -31,6 +31,7 @@ import {
   derive,
   type ReadableSignal,
   type Signal,
+  type Unsubscribe,
 } from "./signal.js";
 
 /**
@@ -162,6 +163,7 @@ export class ChatomStore {
   private readonly lastChannelPosition = new Map<string, number>();
   private readonly recoveryByChannel = new Map<string, "current" | "gap">();
   private messageHydration: MessageHydrationRequest | null = null;
+  private readonly presenceSnapshots = new Map<ChannelId, Set<Map<UserId, boolean>>>();
 
   constructor(initial: NormalizedState = emptyState()) {
     this.signal = createSignal(initial);
@@ -320,6 +322,8 @@ export class ChatomStore {
 
   /** Remove a channel and all of its scoped state. */
   removeChannel(channelId: ChannelId): void {
+    this.presenceSnapshots.get(channelId)?.clear();
+    this.presenceSnapshots.delete(channelId);
     this.signal.update((s) => {
       const channels = omit(s.channels, channelId);
       return {
@@ -347,6 +351,7 @@ export class ChatomStore {
    * ordering by `created_at` then id; ties keep existing position.
    */
   upsertMessage(message: Message): void {
+    if (this.deletedMessages.has(this.messageKey(message.channel_id, message.id))) return;
     this.signal.update((s) => insertMessage(s, toStored(message)));
   }
 
@@ -358,6 +363,7 @@ export class ChatomStore {
     this.signal.update((s) => {
       let next = s;
       for (const message of messages) {
+        if (this.deletedMessages.has(this.messageKey(channelId, message.id))) continue;
         next = insertMessage(next, toStored(message), channelId);
       }
       return next;
@@ -392,6 +398,7 @@ export class ChatomStore {
         }
       }
 
+      if (this.deletedMessages.has(this.messageKey(channelId, server.id))) return next;
       return insertMessage(next, toStored(server), channelId);
     });
   }
@@ -602,9 +609,10 @@ export class ChatomStore {
       const previous = this.snapshot().messages[channelId]?.[row.id];
       const sameSender = previous !== undefined && actorKey(previous.sender) === actorKey(row.sender);
       byId[row.id] = {
-        nodes: [],
+        nodes: row.nodes ?? [],
         position: row.position,
-        viewer_state: null,
+        viewer_state: row.viewer_state ?? null,
+        ...(row.attachments !== undefined ? { attachments: row.attachments } : {}),
 
         id: row.id,
         channel_id: channelId,
@@ -623,7 +631,7 @@ export class ChatomStore {
         silent: row.silent,
         reply_to_id: row.reply_to_id,
         parent_id: row.parent_id,
-        reaction_summary: reactionCounts.get(row.id) ?? null,
+        reaction_summary: row.reaction_summary !== undefined ? row.reaction_summary : reactionCounts.get(row.id) ?? null,
         client_message_id: row.client_message_id,
         extra_data: row.extra_data,
         edited_at: row.edited_at,
@@ -634,12 +642,14 @@ export class ChatomStore {
       ids.push(row.id);
     }
     const previousMessages = this.snapshot().messages[channelId] ?? {};
+    const settledClientIds = new Set(Object.values(byId).map((message) => message.client_message_id).filter((id): id is string => id !== null));
     const pendingIds: MessageId[] = [];
     for (const [id, message] of Object.entries(previousMessages)) {
       if (byId[id] !== undefined) {
         continue;
       }
       if (message._local?.status === "pending" || message._local?.status === "failed") {
+        if (settledClientIds.has(message._local.clientMessageId)) continue;
         byId[id] = message;
         pendingIds.push(id);
       }
@@ -1092,6 +1102,41 @@ export class ChatomStore {
 
   /** Replace a channel's online presence set. */
   setPresence(channelId: ChannelId, userIds: UserId[]): void {
+    this.presenceSnapshots.get(channelId)?.clear();
+    this.presenceSnapshots.delete(channelId);
+    this.replacePresence(channelId, userIds);
+  }
+
+  /** Apply and buffer a live presence transition. */
+  applyPresenceChange(channelId: ChannelId, userId: UserId, online: boolean): void {
+    for (const changes of this.presenceSnapshots.get(channelId) ?? []) changes.set(userId, online);
+    const current = this.presence(channelId).filter((id) => id !== userId);
+    this.replacePresence(channelId, online ? [...current, userId] : current);
+  }
+
+  /** Seed presence and replay buffered transitions. */
+  seedPresence(channelId: ChannelId, snapshot: Promise<readonly UserId[]>): Unsubscribe {
+    const pending = this.presenceSnapshots.get(channelId) ?? new Set<Map<UserId, boolean>>();
+    this.presenceSnapshots.set(channelId, pending);
+    const changes = new Map<UserId, boolean>();
+    pending.add(changes);
+    const cancel = () => {
+      if (!pending.delete(changes)) return;
+      if (pending.size === 0) this.presenceSnapshots.delete(channelId);
+    };
+    void snapshot.then((online) => {
+      if (!pending.has(changes)) return;
+      const merged = new Set(online);
+      for (const [id, present] of changes) {
+        if (present) merged.add(id); else merged.delete(id);
+      }
+      cancel();
+      this.replacePresence(channelId, [...merged]);
+    }).catch(cancel);
+    return cancel;
+  }
+
+  private replacePresence(channelId: ChannelId, userIds: UserId[]): void {
     this.signal.update((s) => ({
       ...s,
       presence: { ...s.presence, [channelId]: [...userIds] },

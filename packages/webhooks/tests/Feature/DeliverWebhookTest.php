@@ -9,9 +9,11 @@ use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Data\Secret;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
+use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
+use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Chatom\Webhooks\WebhooksPlugin;
@@ -406,4 +408,48 @@ it('is a no-op when the delivery row no longer exists', function (): void {
         ->handle(app(WebhookDispatcher::class));
 
     Http::assertNothingSent();
+});
+
+it('suppresses an unprojectable payload once and clears its lease without sending', function (): void {
+    Http::fake();
+    $endpoint = webhookEndpoint();
+    $delivery = pendingDelivery($endpoint, ['payload' => [
+        'channel_id' => 'c-1', '__actor' => ['type' => 'user', 'id' => ['invalid']],
+    ]]);
+
+    runDeliver($delivery);
+    runDeliver($delivery);
+
+    expect($delivery->refresh()->status)->toBe('suppressed')
+        ->and($delivery->failure_class)->toBe('payload_invalid')
+        ->and($delivery->attempts)->toBe(1)
+        ->and($delivery->lease_token)->toBeNull()
+        ->and($delivery->lease_expires_at)->toBeNull()
+        ->and($endpoint->refresh()->failure_count)->toBe(0);
+    Http::assertNothingSent();
+});
+
+it('spends the attempt budget on abandoned leases and fences every superseded token', function (): void {
+    ChatomConfig::set('chatom-webhooks.max_attempts', 2);
+    $delivery = pendingDelivery(webhookEndpoint());
+    $attempts = app(WebhookDeliveryAttempt::class);
+    $lease = app(WebhookDeliveryPolicy::class)->leaseSeconds;
+
+    $first = $attempts->claim($delivery);
+    expect($first)->toBeString()->and($delivery->refresh()->attempts)->toBe(1);
+    $this->travel($lease + 1)->seconds();
+    $second = $attempts->claim($delivery);
+    expect($second)->toBeString()->not->toBe($first)
+        ->and($delivery->refresh()->attempts)->toBe(2)
+        ->and($attempts->ackSuccess($delivery, $first))->toBeFalse();
+    $this->travel($lease + 1)->seconds();
+
+    expect($attempts->claim($delivery))->toBeNull()
+        ->and($delivery->refresh()->status)->toBe('dead')
+        ->and($delivery->attempts)->toBe(2)
+        ->and($delivery->lease_token)->toBeNull()
+        ->and($delivery->lease_expires_at)->toBeNull()
+        ->and($delivery->next_retry_at)->toBeNull()
+        ->and($attempts->ackSuccess($delivery, $second))->toBeFalse();
+    $this->travelBack();
 });

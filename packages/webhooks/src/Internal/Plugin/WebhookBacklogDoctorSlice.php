@@ -7,6 +7,7 @@ namespace Chatom\Webhooks\Internal\Plugin;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
+use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
@@ -17,7 +18,7 @@ use Illuminate\Console\Scheduling\Schedule;
 /** Webhook delivery backlog: counts by status, outbox age, deliveries that gave up, and whether the relay is scheduled. */
 final readonly class WebhookBacklogDoctorSlice implements HealthCheck
 {
-    public function __construct(private Signals $signals, private SpaceTransactions $transactions) {}
+    public function __construct(private Signals $signals, private SpaceTransactions $transactions, private OutboxWriter $outbox) {}
 
     public function code(): string
     {
@@ -29,7 +30,6 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
         $connection = $this->transactions->connection(SpaceId::from($space->getId()));
         $schema = $connection->getSchemaBuilder();
         $deliveries = $space->table('webhook_deliveries');
-        $outbox = $space->table('outbox');
 
         if (! $schema->hasTable($deliveries)) {
             return [[new DoctorFinding(
@@ -53,19 +53,7 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
         $dead = $connection->table($deliveries)->where('status', WebhookDeliveryStatus::Dead->value)->count();
         $suppressed = $connection->table($deliveries)->where('status', WebhookDeliveryStatus::Suppressed->value)->count();
 
-        $age = 0.0;
-
-        if ($schema->hasTable($outbox)) {
-            $oldest = $connection->table($outbox)
-                ->whereIn('status', ['open', 'pending'])
-                ->where('available_at', '<=', $now)
-                ->min('available_at');
-
-            if (is_string($oldest) && $oldest !== '') {
-                // Carbon 3 returns a signed difference (oldest - now). Age is how long the row has waited.
-                $age = max(0, -$now->diffInSeconds($oldest));
-            }
-        }
+        $age = $this->outbox->pendingAgeSeconds($space->spaceId());
 
         $this->signals->outboxAge(seconds: $age, due: $due);
 

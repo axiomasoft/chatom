@@ -112,7 +112,7 @@ final readonly class DeliveryCompiler
                 }
 
                 if ($definition->handler !== IntegrationSubscriptionDelivery::class
-                    || ! array_any($declarations['eventSubscriptions'] ?? [], static fn ($s): bool => $s->key === $definition->key)) {
+                    || ! array_any($declarations['eventSubscriptions'] ?? [], static fn (EventSubscription $s): bool => $s->key === $definition->key)) {
                     $this->checks->checkClass($id, $node, 'deliveries', $definition->handler, DeliveryHandler::class);
                 }
 

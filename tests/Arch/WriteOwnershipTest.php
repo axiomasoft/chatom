@@ -311,3 +311,20 @@ it('rejects firstparty SQL inside a real guarded host method even with refreshed
     expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $write)['violations']))->toContain('legacy host bridge cannot write a first-party target')
         ->and(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), $overlay, $read)['violations']))->toContain('LegacyHostNodeStateAdapter::loadRows: table → physical:chatom_messages');
 });
+
+it('resolves the write owner after a connection query or a replaced FROM target', function (): void {
+    $case = writeOwnershipCase('query-from');
+
+    expect($case['sinks'])->toHaveCount(2)
+        ->and(array_column($case['sinks'], 'target_owner'))->toBe(['core', 'core'])
+        ->and(array_unique(writeOwnershipStatuses($case)))->toBe(['foreign'])
+        ->and($case['violations'])->toHaveCount(2);
+});
+
+it('fails closed when any table helper return can name another owner', function (): void {
+    $case = writeOwnershipCase('helper-alternatives');
+
+    expect($case['sinks'])->toHaveCount(1)
+        ->and(writeOwnershipStatuses($case))->toBe(['unresolved'])
+        ->and($case['violations'])->toHaveCount(1);
+});

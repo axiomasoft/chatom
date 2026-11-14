@@ -466,7 +466,7 @@ it('lets a moderator delete another member message (delete_any grant holds)', fu
 
     $this->deleteJson(
         errorContractUrl('messages.destroy', ['message' => $message->getKey()]),
-        ['revision' => (int) $message->fresh()->revision],
+        ['revision' => (int) $message->fresh()->revision, 'scope' => 'everyone'],
         errorContractHeaders('d9f32dfe-9070-19c5-878e-32ec0319f32c'),
     )->assertNoContent();
 

@@ -10,7 +10,7 @@
  * attachment affordance from the Vue composer is deferred (see README).
  */
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSendMessage } from "../hooks/useSendMessage.js";
 
 /** Props for {@link MessageInput}. */
@@ -37,26 +37,27 @@ export function MessageInput({
   const { send, sending, error } = useSendMessage(channelId);
   const [draft, setDraft] = useState("");
   const draftRef = useRef(draft);
-  draftRef.current = draft;
+  useLayoutEffect(() => { draftRef.current = draft; }, [draft]);
+  const typingCallbacks = useRef({ onTyping, onTypingStop });
+  useLayoutEffect(() => { typingCallbacks.current = { onTyping, onTypingStop }; }, [onTyping, onTypingStop]);
   const typingSignalled = useRef(false);
   const typingRefresh = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const canSend = !sending && draft.trim().length > 0;
 
   function refreshTyping(): void {
-    if (typingRefresh.current !== undefined) {
-      clearTimeout(typingRefresh.current);
-    }
+    if (typingRefresh.current !== undefined) return;
     typingRefresh.current = setTimeout(() => {
+      typingRefresh.current = undefined;
       if (draftRef.current.trim().length === 0) {
         return;
       }
-      onTyping?.();
+      typingCallbacks.current.onTyping?.();
       refreshTyping();
     }, 4000);
   }
 
-  function stopTypingSignal(): void {
+  const stopTypingSignal = useCallback((): void => {
     if (typingRefresh.current !== undefined) {
       clearTimeout(typingRefresh.current);
       typingRefresh.current = undefined;
@@ -65,15 +66,15 @@ export function MessageInput({
       return;
     }
     typingSignalled.current = false;
-    onTypingStop?.();
-  }
+    typingCallbacks.current.onTypingStop?.();
+  }, []);
 
   function onInput(value: string): void {
     setDraft(value);
     if (value.trim().length > 0) {
       if (!typingSignalled.current) {
         typingSignalled.current = true;
-        onTyping?.();
+        typingCallbacks.current.onTyping?.();
       }
       refreshTyping();
       return;
@@ -81,7 +82,7 @@ export function MessageInput({
     stopTypingSignal();
   }
 
-  useEffect(() => stopTypingSignal, []);
+  useLayoutEffect(() => stopTypingSignal, [channelId, stopTypingSignal]);
 
   async function submit(): Promise<void> {
     const body = draft.trim();

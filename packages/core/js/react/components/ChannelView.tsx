@@ -13,6 +13,7 @@
  */
 
 import { useMemo, type ReactNode } from "react";
+import type { ActorRef } from "@axiomasoft/chatom";
 import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../hooks/useChannel.js";
 import { useSendMessage } from "../hooks/useSendMessage.js";
@@ -28,9 +29,9 @@ export interface ChannelViewProps {
   /** The channel to render. */
   channelId: string;
   /** Map an author id → display name for message rows. */
-  nameFor?: ((userId: string) => string | undefined) | undefined;
+  nameFor?: ((userId: string, actor: ActorRef) => string | undefined) | undefined;
   /** Map an author id → avatar url for message rows. */
-  avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+  avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
   /** Handle → actor resolver for `@mention` chips in message bodies. */
   resolveMention?: MentionResolver | undefined;
   /** Override a single message row at this call site (forwarded to MessageList). */
@@ -61,10 +62,10 @@ export function ChannelView({
     void retry(localId);
   };
   const onTyping = (): void => {
-    void startTyping();
+    void startTyping().catch(() => { /* Typing is best effort. */ });
   };
   const onTypingStop = (): void => {
-    void stopTyping();
+    void stopTyping().catch(() => { /* The server TTL also clears typing. */ });
   };
 
   return (
@@ -97,7 +98,7 @@ export function ChannelView({
 
       { }
 
-      <InputComponent channelId={channelId} onTyping={onTyping} onTypingStop={onTypingStop} />
+      <InputComponent key={channelId} channelId={channelId} onTyping={onTyping} onTypingStop={onTypingStop} />
     </div>
   );
 }

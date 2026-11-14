@@ -3529,6 +3529,8 @@
             "since": "1.0",
             "methods": {
                 "counts": "counts(\\Chatom\\Spaces\\Data\\SpaceId $space, array $channels, \\Chatom\\Messages\\Enums\\MessageReadConsistency $consistency = Chatom\\Messages\\Enums\\MessageReadConsistency::Snapshot, ?\\Chatom\\Messages\\Data\\MessageReadLockScope $locks = null): array",
+                "countsAfterCursors": "countsAfterCursors(\\Chatom\\Spaces\\Data\\SpaceId $space, array $cursors, ?\\Chatom\\Actors\\Data\\ActorRef $viewer = null): array",
+                "cursorAtOrdinal": "cursorAtOrdinal(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, int $ordinal): ?\\Chatom\\Messages\\Data\\MessageStreamCursor",
                 "ordinal": "ordinal(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageId $message): ?int",
                 "sumOwnedMetric": "sumOwnedMetric(\\Illuminate\\Database\\Query\\Builder $ownedRows, \\Chatom\\Spaces\\Data\\SpaceId $space, array $channels, \\Chatom\\Messages\\Data\\OwnedMessageMetric $metric, \\Chatom\\Messages\\Enums\\MessageReadConsistency $consistency = Chatom\\Messages\\Enums\\MessageReadConsistency::Snapshot, ?\\Chatom\\Messages\\Data\\MessageReadLockScope $locks = null): array",
                 "visibleIds": "visibleIds(\\Chatom\\Spaces\\Data\\SpaceId $space, array $references, \\Chatom\\Messages\\Enums\\MessageReadConsistency $consistency = Chatom\\Messages\\Enums\\MessageReadConsistency::Snapshot, ?\\Chatom\\Messages\\Data\\MessageReadLockScope $locks = null): array"
@@ -3814,6 +3816,22 @@
             },
             "methods": {
                 "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $id, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $sender, \\Chatom\\Messages\\Enums\\MessageType $type, \\Chatom\\Messages\\Enums\\MessageStatus $status, \\Chatom\\Documents\\Data\\MessageDocument $content, string $body, bool $silent, ?\\Chatom\\Messages\\Data\\MessageId $parent, ?\\Chatom\\Messages\\Data\\MessageId $threadRoot, ?\\Chatom\\Messages\\Data\\MessageId $replyTo, int $position, int $revision, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt, ?\\DateTimeImmutable $editedAt)"
+            }
+        },
+        "Chatom\\Messages\\Data\\MessageStreamCursor": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "createdAt": "readonly \\DateTimeImmutable",
+                "message": "readonly \\Chatom\\Messages\\Data\\MessageId"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\DateTimeImmutable $createdAt)"
             }
         },
         "Chatom\\Messages\\Data\\MessageTransitionResult": {
@@ -5253,6 +5271,7 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions, \\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces)",
                 "completeLocked": "completeLocked(\\Chatom\\Spaces\\Space $space, array $row): \\Chatom\\Outbox\\Data\\OutboxStageResult",
                 "dispatch": "dispatch(\\Chatom\\Outbox\\Enums\\OutboxEvent $event, array $payload, ?string $space = null): void",
+                "pendingAgeSeconds": "pendingAgeSeconds(\\Chatom\\Spaces\\Data\\SpaceId $space): float",
                 "stage": "stage(\\Chatom\\Spaces\\Space $space, string $event, string $eventId, array $payload, ?string $topic = null): \\Chatom\\Outbox\\Data\\OutboxStageResult"
             }
         },
@@ -7120,7 +7139,7 @@
                 "idStrategy": "idStrategy(string $strategy): \\self",
                 "idStrategyKey": "idStrategyKey(): string",
                 "isFrozen": "isFrozen(): bool",
-                "materialize": "materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection, ?string $defaultMemberModel = null): \\self",
+                "materialize": "materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection, ?string $defaultMemberModel = null, ?\\self $aliasTarget = null): \\self",
                 "memberModel": "memberModel(): ?string",
                 "members": "members(string $model): \\self",
                 "model": "model(string $entity): string",

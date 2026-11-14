@@ -15,11 +15,6 @@ use Illuminate\Validation\Rules\Enum;
  */
 final class AddMemberRequest extends ChatomFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, mixed>
      */

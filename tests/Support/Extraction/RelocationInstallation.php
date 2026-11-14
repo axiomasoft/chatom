@@ -33,15 +33,29 @@ final class RelocationInstallation
     public const string FIXTURES = __DIR__.'/../../Fixtures/Relocation';
 
     /**
-     * What the tree gained after the snapshot was taken, by part of snapshot(): the registry component, its table and
-     * the journal row of its step. Only these are left out of the comparison with the snapshot files; every other
+     * Reviewed forward steps after the snapshot. Only these are left out of the historical comparison; every other
      * table, row, DDL, journal row, wrapper, locator and fingerprint is compared as it was captured.
      *
      * @var array{tables: list<string>, journal: list<string>}
      */
     public const array ADDED_AFTER_SNAPSHOT = [
-        'tables' => ['default.schema_registry'],
-        'journal' => ['2026_10_20_000001_chatom_default_registry_create_schema_registry'],
+        'tables' => ['default.schema_registry', 'default.message_hides', 'crm.message_hides', 'forum.message_hides'],
+        'journal' => [
+            '2026_10_20_000001_chatom_default_registry_create_schema_registry',
+            '2026_11_14_000001_chatom_crm_core_create_message_hides',
+            '2026_11_14_000001_chatom_default_core_create_message_hides',
+            '2026_11_14_000001_chatom_forum_core_create_message_hides',
+            '2026_11_14_000102_chatom_crm_attachments_add_attachment_position',
+            '2026_11_14_000102_chatom_default_attachments_add_attachment_position',
+            '2026_11_14_000102_chatom_forum_attachments_add_attachment_position',
+            '2026_11_14_000417_chatom_forum_forum_add_read_position',
+        ],
+    ];
+
+    /** New nullable fields have no historical value; all other columns and catalog objects remain compared. */
+    private const array ADDED_COLUMNS = [
+        'attachments' => ['position'],
+        'topic_user_state' => ['last_seen_message_id', 'last_seen_created_at'],
     ];
 
     /** Capture mode: `CHATOM_RELOCATION_CAPTURE=1` writes the snapshot instead of comparing with it (never in CI). */
@@ -180,6 +194,50 @@ final class RelocationInstallation
     }
 
     /**
+     * The initial populated fixture predates the reviewed forward steps. Project only their empty/NULL additions for
+     * comparison with accepted P5.5; snapshot() continues to compare every current row and catalog object on reinstall.
+     *
+     * @return Snapshot
+     */
+    public function historicalSnapshot(): array
+    {
+        $snapshot = $this->snapshot();
+        $connection = DB::connection(self::CONNECTION);
+        [$ddl] = self::ddl($connection);
+
+        foreach (['default.message_hides', 'crm.message_hides', 'forum.message_hides'] as $key) {
+            if (($snapshot['tables'][$key]['count'] ?? null) !== 0) {
+                throw new RuntimeException("Historical relocation comparison requires an empty [{$key}].");
+            }
+        }
+        foreach ($snapshot['tables'] as $key => &$table) {
+            [, $logical] = explode('.', $key, 2);
+            $columns = self::ADDED_COLUMNS[$logical] ?? [];
+
+            if ($columns === []) {
+                continue;
+            }
+            $rows = self::withoutInstallTime($logical, PopulatedBaseline::canonicalRows($connection, $table['table']));
+            $rows = array_map(static function (string $row) use ($columns, $key): string {
+                $values = json_decode($row, true, flags: JSON_THROW_ON_ERROR);
+                foreach ($columns as $column) {
+                    if (! array_key_exists($column, $values) || $values[$column] !== null) {
+                        throw new RuntimeException("Historical relocation comparison requires NULL [{$key}.{$column}].");
+                    }
+                    unset($values[$column]);
+                }
+
+                return json_encode($values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            }, $rows);
+            $table['rows'] = hash('sha256', implode("\n", $rows));
+            $table['ddl'] = hash('sha256', self::historicalDdl($ddl[$connection->getTablePrefix().$table['table']], $columns));
+        }
+        unset($table);
+
+        return self::withoutAddedAfterSnapshot($snapshot);
+    }
+
+    /**
      * The part of a snapshot that exists in the snapshot files: without what ADDED_AFTER_SNAPSHOT names.
      *
      * @param  Snapshot  $snapshot
@@ -189,8 +247,58 @@ final class RelocationInstallation
     {
         $snapshot['tables'] = array_diff_key($snapshot['tables'], array_flip(self::ADDED_AFTER_SNAPSHOT['tables']));
         $snapshot['journal'] = array_values(array_diff($snapshot['journal'], self::ADDED_AFTER_SNAPSHOT['journal']));
+        $snapshot['wrappers'] = array_values(array_diff($snapshot['wrappers'], array_map(static fn (string $migration): string => $migration.'.php', self::ADDED_AFTER_SNAPSHOT['journal'])));
 
         return $snapshot;
+    }
+
+    /** @param list<string> $columns */
+    private static function historicalDdl(string $ddl, array $columns): string
+    {
+        $found = [];
+        $lines = [];
+        foreach (explode("\n", $ddl) as $line) {
+            if (preg_match('/^  C ([a-z_]+) (.+)$/D', $line, $match) === 1 && in_array($match[1], $columns, true)) {
+                $shape = json_decode($match[2], true, flags: JSON_THROW_ON_ERROR);
+
+                if (($shape['nullable'] ?? null) !== true || ($shape['default'] ?? null) !== null || ($shape['generation'] ?? null) !== null) {
+                    throw new RuntimeException('Unexpected forward column definition: '.$line);
+                }
+                $found[] = $match[1];
+
+                continue;
+            }
+
+            if (str_starts_with($line, '  D ')) {
+                $catalog = json_decode(substr($line, 4), true, flags: JSON_THROW_ON_ERROR);
+                foreach (['sql', 'Create Table'] as $field) {
+                    if (is_string($catalog[$field] ?? null) && str_starts_with(strtolower($catalog[$field]), 'create table')) {
+                        foreach ($columns as $column) {
+                            $type = match ($column) {
+                                'position' => '(?:integer|int unsigned)',
+                                'last_seen_message_id' => '(?:varchar(?:\\(36\\))?|char\\(36\\)|uuid)(?: COLLATE [a-z0-9_]+)?',
+                                'last_seen_created_at' => '(?:datetime(?:\\(0\\))?|timestamp\\(0\\)(?: without time zone)?)',
+                            };
+                            $catalog[$field] = preg_replace('/,\\s*["`]'.preg_quote($column, '/').'["`] '.$type.'(?: DEFAULT NULL)?(?=[,)])/i', '', $catalog[$field], -1, $removed);
+
+                            if ($removed !== 1) {
+                                throw new RuntimeException("Unexpected forward CREATE TABLE column [{$column}]: ".$catalog[$field]);
+                            }
+                        }
+                    }
+                }
+                $line = '  D '.json_encode($catalog, JSON_THROW_ON_ERROR);
+            }
+            $lines[] = $line;
+        }
+        sort($found);
+        sort($columns);
+
+        if ($found !== $columns) {
+            throw new RuntimeException('Missing or duplicate forward column catalog.');
+        }
+
+        return implode("\n", $lines);
     }
 
     /**

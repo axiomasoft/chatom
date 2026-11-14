@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Track unread posts with durable message/time cursors, decoding persisted watermarks in UTC. Preserve visible reply counts when the opening post is withheld, reject overlong moderation reasons, and serialize taxonomy parent changes.
+
 - Keep flag queues and subscription listings type-correct on PostgreSQL by passing Forum topic channel keys to the core visibility predicates. Polymorphic subscription targets remain text; existing schema, route and wire identities are unchanged.
 
 - Projection inspection now detects corrupted vote counts, Wilson score and vote time even when the net score matches, and checks every stored search document field against authoritative post/topic data. Repair restores those fields and repeated application preserves business event/delivery identities.

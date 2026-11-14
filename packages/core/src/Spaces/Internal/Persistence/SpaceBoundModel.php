@@ -20,7 +20,7 @@ final class SpaceBoundModel
         $class = $resolved->model($entity);
         $model = new $class;
         $transactions->assertSame(space: $resolved->spaceId(), model: $model);
-        $entityKey = (new ReflectionClass($model))->getDefaultProperties()['chatomEntity'] ?? null;
+        $entityKey = new ReflectionClass($model)->getDefaultProperties()['chatomEntity'] ?? null;
 
         // The class table is the default space. A prefixed space keeps its own physical name.
         if (is_string($entityKey) && $entityKey !== '') {

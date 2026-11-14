@@ -8,7 +8,7 @@
  * Equivalent to `app.use(ChatomPlugin, { chat })`; use the component form when
  * you want the chat scoped to a subtree rather than the whole app.
  */
-import { defineComponent, h, type PropType } from "vue";
+import { computed, defineComponent, type PropType } from "vue";
 import type { ChatomChat } from "@axiomasoft/chatom";
 import { provideChatom } from "../composables/useChatom.js";
 
@@ -17,6 +17,16 @@ const props = defineProps<{
   chat: ChatomChat;
 }>();
 
+const identities = new WeakMap<ChatomChat, number>();
+let nextIdentity = 0;
+const frameKey = computed(() => {
+  const known = identities.get(props.chat);
+  if (known !== undefined) return known;
+  const identity = ++nextIdentity;
+  identities.set(props.chat, identity);
+  return identity;
+});
+
 const Frame = defineComponent({
   name: "ChatProviderFrame",
   props: {
@@ -24,13 +34,16 @@ const Frame = defineComponent({
   },
   setup(frameProps, { slots }) {
     provideChatom(frameProps.chat);
-    return () => h("div", { style: "display: contents" }, slots.default?.());
+    return () => slots.default?.();
   },
 });
 </script>
 
 <template>
-  <Frame :chat="props.chat" :key="props.chat">
+  <Frame
+    :key="frameKey"
+    :chat="props.chat"
+  >
     <slot />
   </Frame>
 </template>

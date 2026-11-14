@@ -81,14 +81,14 @@ final class SchemaDoctorHarness
         return DB::connection('testing')->getDriverName();
     }
 
-    /** True on the server families whose catalog modifiers are proven (PostgreSQL 17/18, MySQL 8.4). */
+    /** True on the server families whose catalog modifiers are proven (PostgreSQL 17/18, MySQL 8.4/9.7). */
     public static function provable(): bool
     {
         $connection = DB::connection('testing');
         $version = $connection->getServerVersion();
 
         return ($connection->getDriverName() === 'pgsql' && (str_starts_with($version, '17.') || str_starts_with($version, '18.')))
-            || ($connection->getDriverName() === 'mysql' && str_starts_with($version, '8.4.'));
+            || ($connection->getDriverName() === 'mysql' && (str_starts_with($version, '8.4.') || str_starts_with($version, '9.7.')));
     }
 
     /**

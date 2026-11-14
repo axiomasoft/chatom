@@ -94,8 +94,7 @@ final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReade
         foreach ($this->channels->findMany($space, array_map(ChannelId::from(...), $ids)) as $channel) {
             $channels[$channel->id->value] = $channel;
         }
-        $watermarks = $this->state->watermarksFor($viewer, $ids);
-        $latest = $this->state->latestPostNumbersFor($ids);
+        $unread = $this->state->unreadCountsFor($viewer, $ids);
         $muted = $this->state->mutedTopicChannelIds($viewer, $ids);
         $masked = $this->pointers->forReference($topics, $viewer, $space);
         $views = [];
@@ -106,7 +105,7 @@ final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReade
             if ($channel === null) {
                 continue;
             }
-            $count = max(0, ($latest[$id] ?? 0) - ($watermarks[$id] ?? 0));
+            $count = $unread[$id] ?? 0;
             $isMuted = $muted[$id] ?? false;
             $pointer = static fn (int|string|null $value): ?MessageId => $value === null || in_array((string) $value, $masked[$id] ?? [], true)
                 ? null : MessageId::from((string) $value);

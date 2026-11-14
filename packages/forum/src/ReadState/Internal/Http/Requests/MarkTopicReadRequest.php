@@ -16,11 +16,6 @@ use Chatom\Http\Requests\ChatomFormRequest;
  */
 final class MarkTopicReadRequest extends ChatomFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, mixed>
      */

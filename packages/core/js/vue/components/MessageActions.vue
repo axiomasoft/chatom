@@ -15,10 +15,11 @@
  * a11y: a toolbar of real `<button>`s with labels; the react popover is a menu and
  * closes on Escape / outside click.
  */
-import { computed, ref, type Component } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, watch, type Component } from "vue";
 import type { StoredMessage } from "@axiomasoft/chatom";
 import { useMessageActions } from "../composables/useMessageActions.js";
 import { useReactions } from "../composables/useReactions.js";
+import { useChatom } from "../composables/useChatom.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultReactionPicker from "./ReactionPicker.vue";
 
@@ -71,18 +72,32 @@ async function onDelete(): Promise<void> {
   }
 }
 
-// Whether this message is currently pinned is view state the core does not put
-// on the message; we keep a local toggle so the button label flips immediately
-// and issue the matching pin/unpin call.
+const chat = useChatom();
+const state = shallowRef(chat.store.snapshot());
+onScopeDispose(chat.store.subscribe((next) => { state.value = next; }));
 const localPinned = ref(false);
+const pinPending = ref(false);
+let pinGeneration = 0;
+watch([channelId, messageId, () => state.value.pins?.[channelId.value]], () => {
+  pinGeneration += 1;
+  localPinned.value = state.value.pins?.[channelId.value]?.includes(messageId.value) ?? false;
+  pinPending.value = false;
+}, { immediate: true });
 async function pinClick(): Promise<void> {
+  if (pinPending.value) return;
+  const generation = pinGeneration;
   const wasPinned = localPinned.value;
+  pinPending.value = true;
   localPinned.value = !wasPinned;
   try {
     await (wasPinned ? unpin() : pin());
   } catch (error) {
-    localPinned.value = wasPinned; // revert on failure
-    emit("error", error);
+    if (generation === pinGeneration) {
+      localPinned.value = wasPinned;
+      emit("error", error);
+    }
+  } finally {
+    if (generation === pinGeneration) pinPending.value = false;
   }
 }
 </script>
@@ -141,6 +156,7 @@ async function pinClick(): Promise<void> {
       type="button"
       class="chatom-message-actions__btn"
       :aria-label="localPinned ? 'Unpin message' : 'Pin message'"
+      :disabled="pinPending"
       @click="pinClick"
     >
       📌

@@ -7,6 +7,7 @@ namespace Chatom\Search\Internal\Http\Controllers;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
+use Chatom\Http\Internal\Contract\HistoryCursor;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
@@ -42,18 +43,23 @@ final class SearchController extends HttpController
     public function index(Request $request, string $channel): CursorResourceCollection
     {
         $model = $this->resolveChannel($request, $channel);
+        $cursor = $this->listingCursor($request, 'search', ['channel' => $channel, 'q' => $this->query($request)]);
 
         $found = $this->search->search(
             channel: $model,
             viewer: $this->actor($request),
             text: $this->query($request),
             limit: $this->paginationLimit($request),
+            cursor: $cursor,
         );
+        $scope = $request->attributes->get('chatom_cursor_scope');
+        $next = $found->nextCursor !== null && is_string($scope) ? HistoryCursor::wrap($scope, $found->nextCursor) : null;
 
         return MessageResource::collection($this->messageViews->findMany(new FindMessages(
             messages: array_map(MessageId::from(...), $found->messageIds),
             space: SpaceId::from($model->chatomSpaceId()),
-        )));
+        )))->additional(['meta' => ['cursor' => $next, 'next_cursor' => $next, 'prev_cursor' => null],
+            'links' => ['next' => $next === null ? null : $request->fullUrlWithQuery(['cursor' => $next]), 'prev' => null]]);
     }
 
     /**

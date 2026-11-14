@@ -9,6 +9,7 @@ use Acme\LegacyHost\HostEnvironment;
 use Acme\LegacyHost\HostHandler;
 use Acme\LegacyHost\HostPlugin;
 use Acme\LegacyHost\HostSchema;
+use Acme\LegacyHost\HostState;
 use Acme\LegacyHost\WrongConnectionState;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
@@ -26,6 +27,29 @@ use Illuminate\Support\Facades\Schema;
 
 require_once __DIR__.'/../../Fixtures/Documents/LegacyHostFixture.php';
 uses(DatabaseMigrations::class);
+
+final class ObservedLegacyHostState extends HostState
+{
+    protected $guarded = ['version', 'source_type', 'source_id'];
+
+    public static array $metadataWrites = [];
+
+    public function forceFill(array $attributes): static
+    {
+        self::$metadataWrites[] = 'forceFill';
+
+        return parent::forceFill($attributes);
+    }
+
+    public function fill(array $attributes): static
+    {
+        if (array_key_exists('source_type', $attributes)) {
+            self::$metadataWrites[] = ['fill', self::isUnguarded()];
+        }
+
+        return parent::fill($attributes);
+    }
+}
 
 /** A real compiled external descriptor paired with a disposable owned physical table. */
 function legacyHostAdapter(array $graphChanges = [], ?NodeDefinition $definition = null): array
@@ -46,6 +70,28 @@ beforeEach(function (): void {
         $table->unique(['message_id', 'instance_id']);
     });
     HostHandler::$mutations = 0;
+});
+
+it('preserves external metadata fill hooks and restores the mass-assignment guard', function (): void {
+    $definition = new NodeDefinition(...array_replace(get_object_vars(HostPlugin::definition()), ['stateModel' => ObservedLegacyHostState::class]));
+    [$adapter, $definition] = legacyHostAdapter(definition: $definition);
+    $space = SpaceId::from('default');
+    $model = $adapter->guard($definition, $space, 'LEGACY_HOST_NODE_REQUIRED');
+    $model->forceFill([
+        'message_id' => 'host-message', 'instance_id' => 'counter', 'version' => 1,
+        'source_type' => 'host.counter', 'source_id' => '1', 'data' => ['count' => 9],
+    ])->save();
+    ObservedLegacyHostState::$metadataWrites = [];
+
+    $adapter->persist($definition, $space, 'host-message', [
+        'instanceId' => 'counter', 'version' => 2, 'source' => ['type' => 'host.counter', 'id' => 2],
+    ]);
+
+    $stored = $adapter->find($definition, $space, 'host-message', 'counter');
+    expect($stored->version)->toBe(2)->and($stored->source_id)->toBe('2')
+        ->and($stored->data)->toBe(['count' => 9])
+        ->and(ObservedLegacyHostState::$metadataWrites)->toBe(['forceFill', ['fill', true]])
+        ->and(ObservedLegacyHostState::isUnguarded())->toBeFalse();
 });
 
 it('retains external-host own-schema writes reads reconciliation source health and readonly action replay', function (): void {

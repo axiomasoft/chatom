@@ -31,7 +31,9 @@ use Chatom\Forum\Tests\TestCase;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\SearchDriver;
+use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Messages\Data\SearchQuery;
+use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Contracts\ScopedCursorCodec;
 use DateTimeImmutable;
@@ -42,6 +44,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use LogicException;
+use Mockery;
 use stdClass;
 
 require_once dirname(__DIR__, 4).'/examples/forum/php/ForumBoard.php';
@@ -206,6 +209,38 @@ final class ForumReadPortsContractTest extends TestCase
                 'outcome' => 'accepted', 'diagnostic' => '',
             ]);
         }
+    }
+
+    public function test_search_refills_a_page_after_hits_fail_the_current_visibility_check(): void
+    {
+        $ids = [];
+        for ($index = 0; $index < 5; $index++) {
+            $topic = $this->topic('Refill '.$index);
+            $ids[] = (string) $topic->first_message_id;
+            ForumSearchDocument::query()->where('message_id', $topic->first_message_id)
+                ->update(['created_at' => '2026-01-0'.(5 - $index).' 00:00:00']);
+        }
+        // Simulate posts withheld between the SQL page read and the mandatory
+        // current visibility check, without weakening the SQL listing predicate.
+        $viewers = Mockery::mock(ViewerMessageReader::class);
+        $viewers->shouldReceive('visibilityOf')->andReturnUsing(static function ($space, $viewer, array $references) use ($ids): array {
+            $visible = [];
+            foreach ($references as $reference) {
+                $visible[$reference->message->value] = in_array($reference->message->value, array_slice($ids, 0, 3), true)
+                    ? MessageReadVisibility::Withheld : MessageReadVisibility::Visible;
+            }
+
+            return $visible;
+        });
+        app()->instance(ViewerMessageReader::class, $viewers);
+        $search = app(ForumSearch::class);
+        $space = SpaceId::from('forum');
+        $first = $search->search(new ForumSearchQuery($space, $this->viewer(), 'needle', limit: 1));
+        expect(array_map(static fn ($hit): string => $hit->messageId->value, $first->items))->toBe([$ids[3]])
+            ->and($first->nextCursor)->not->toBeNull();
+        $next = $search->search(new ForumSearchQuery($space, $this->viewer(), 'needle', cursor: $first->nextCursor, limit: 1));
+        expect(array_map(static fn ($hit): string => $hit->messageId->value, $next->items))->toBe([$ids[4]])
+            ->and($next->nextCursor)->toBeNull();
     }
 
     public function test_unknown_facets_never_widen_search_or_feed_and_author_keeps_its_type(): void

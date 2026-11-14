@@ -21,6 +21,6 @@ enum WebhookDeliveryStatus: string
     /** @return list<string> */
     public static function values(self ...$cases): array
     {
-        return array_map(static fn (self $case): string => $case->value, $cases);
+        return array_map(static fn (self $case): string => $case->value, array_values($cases));
     }
 }

@@ -381,3 +381,100 @@ describe("action edge cases", () => {
     expect(store.messages("absent")).toEqual([]);
   });
 });
+
+describe("concurrent actions on one instance", () => {
+  it.each(["success", "failure"] as const)("orders HTTP writes and preserves later optimism after an earlier %s", async (outcome) => {
+    let resolve!: (value: { data: { count: number } }) => void;
+    let reject!: (reason: Error) => void;
+    const firstResponse = new Promise<{ data: { count: number } }>((yes, no) => { resolve = yes; reject = no; });
+    let resolveSecond!: (value: { data: { count: number } }) => void;
+    const secondResponse = new Promise<{ data: { count: number } }>((yes) => { resolveSecond = yes; });
+    const client = new ChatomClient({ baseUrl: BASE });
+    const action = vi.spyOn(client.nodes, "action").mockReturnValueOnce(firstResponse).mockReturnValueOnce(secondResponse);
+    const store = seed();
+    const first = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment", idempotencyKey: "first", optimistic: (cur) => ({ count: Number(cur.count) + 1 }) });
+    const second = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment", idempotencyKey: "second", optimistic: (cur) => ({ count: Number(cur.count) + 1 }) });
+    // Both clicks are visible immediately, while B cannot reach the server ahead of A.
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 2 });
+    await Promise.resolve();
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(store.isOwnExtensionAction("first")).toBe(true);
+    expect(store.isOwnExtensionAction("second")).toBe(true);
+    if (outcome === "success") {
+      resolve({ data: { count: 4 } });
+      await expect(first.result).resolves.toEqual({ count: 4 });
+      // Pending B is rebased onto A's actual result, not its initial optimism.
+      expect(extOf(store, "ext-1")?.data).toEqual({ count: 5 });
+    } else {
+      const failure = new Error("first request failed");
+      const rejection = expect(first.result).rejects.toBe(failure);
+      reject(failure);
+      await rejection;
+      expect(extOf(store, "ext-1")?.data).toEqual({ count: 1 });
+    }
+    resolveSecond({ data: { count: 9 } });
+    await expect(second.result).resolves.toEqual({ count: 9 });
+    expect(action).toHaveBeenCalledTimes(2);
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 9 });
+    for (const key of ["first", "second"]) {
+      applyEvent(store, "c", "extension.updated", eventEnvelope("extension.updated", {
+        message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter",
+        version: 1, data: { count: -1 }, idempotency_key: key,
+      }));
+    }
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 9 });
+  });
+
+  it("rolls a failed queued action back to the preceding server result and accepts a later action", async () => {
+    let resolveFirst!: (value: { data: { count: number } }) => void;
+    let rejectSecond!: (reason: Error) => void;
+    const firstResponse = new Promise<{ data: { count: number } }>((resolve) => { resolveFirst = resolve; });
+    const secondResponse = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectSecond = reject; });
+    const client = new ChatomClient({ baseUrl: BASE });
+    const action = vi.spyOn(client.nodes, "action").mockReturnValueOnce(firstResponse).mockReturnValueOnce(secondResponse).mockResolvedValue({ data: { count: 8 } });
+    const store = seed();
+    const increment = { actionId: "increment", optimistic: (cur: Record<string, unknown>) => ({ count: Number(cur.count) + 1 }) };
+    const first = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", increment);
+    const second = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", increment);
+    resolveFirst({ data: { count: 6 } });
+    await first.result;
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 7 });
+    const failure = new Error("second failed");
+    const rejected = expect(second.result).rejects.toBe(failure);
+    rejectSecond(failure);
+    await rejected;
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 6 });
+    const third = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", increment);
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 7 });
+    await expect(third.result).resolves.toEqual({ count: 8 });
+    expect(action).toHaveBeenCalledTimes(3);
+  });
+
+  it("captures each queued request before the caller reuses the options object", async () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const action = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const store = seed();
+    const options = { actionId: "first", value: "a", space: "original" };
+    const first = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", options);
+    options.actionId = "second";
+    options.value = "b";
+    const second = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", options);
+    options.actionId = "unused";
+    options.value = "c";
+    options.space = "changed";
+    await Promise.all([first.result, second.result]);
+    expect(action.mock.calls.map((call) => [call[2].actionId, call[2].value, call[3]?.space])).toEqual([
+      ["first", "a", "original"], ["second", "b", "original"],
+    ]);
+  });
+
+  it("does not queue an unrelated instance behind a pending action", async () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const action = vi.spyOn(client.nodes, "action").mockImplementation((_message, instance) => instance === "ext-1" ? new Promise(() => undefined) : Promise.resolve({ data: { count: 2 } }));
+    const store = seed([counterExtension(0), { ...counterExtension(0), instanceId: "ext-2" }]);
+    dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment" });
+    const other = dispatchExtensionAction(client, store, "c", "m-1", "ext-2", { actionId: "increment" });
+    await expect(other.result).resolves.toEqual({ count: 2 });
+    expect(action).toHaveBeenCalledTimes(2);
+  });
+});

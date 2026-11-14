@@ -216,6 +216,15 @@ function setScores(string $channelId, float $hot, float $top): void
     ]);
 }
 
+it('counts every visible reply when the opening post is hidden', function (): void {
+    $author = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+    [$channel, $first] = openRankedTopic($author);
+    rankReply($channel, 'reply', $author);
+    ForumMessage::query()->whereKey($first)->update(['status' => 'hidden']);
+
+    expect(app(ForumRankingReadRepository::class)->signalsFor([$channel])[$channel]->replyCount)->toBe(1);
+});
+
 // ===========================================================================
 // AC1 — HotScore FORMULA (unit): pinned numeric cases + edge (quality 0/negative)
 // ===========================================================================
@@ -775,7 +784,7 @@ it('counts no hidden, pending or deleted reply and none of their votes in the sc
 
     test()->deleteJson(
         route('chatom.messages.destroy', ['message' => $visible]),
-        ['revision' => (int) (ForumMessage::query()->findOrFail($visible)->revision ?? 1), 'space' => 'forum'],
+        ['revision' => (int) (ForumMessage::query()->findOrFail($visible)->revision ?? 1), 'space' => 'forum', 'scope' => 'everyone'],
         rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertNoContent();
 
@@ -799,7 +808,7 @@ it('keeps a topic marked for rerank when the rescore after a delete fails (C9, D
 
     test()->deleteJson(
         route('chatom.messages.destroy', ['message' => $reply]),
-        ['revision' => (int) (ForumMessage::query()->findOrFail($reply)->revision ?? 1), 'space' => 'forum'],
+        ['revision' => (int) (ForumMessage::query()->findOrFail($reply)->revision ?? 1), 'space' => 'forum', 'scope' => 'everyone'],
         rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertNoContent();
 

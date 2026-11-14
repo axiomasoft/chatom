@@ -202,6 +202,8 @@ Whether *this viewer* voted — and for which options — is **viewer-specific s
 - **Keyed by `(messageId, instanceId)`.** A document-node `instanceId` is unique only *within* a message, so keying by `instanceId` alone would fabricate one message's vote onto another that reuses the node id. Both dimensions are matched.
 - **Sparse.** An instance the viewer never voted on is **omitted** (absence = not voted), so a cached shared message resource never carries one viewer's ballot.
 
+A standalone `projectForViewer` batch may span spaces when its message ids are distinct. Reusing a message id from different spaces is rejected because the public result map has no space dimension. Regular history pages belong to one space.
+
 The shared `tallies`/`totalVotes` ride the message's canonical `data`; the overlay carries **only** `{ voted, option_ids }`. See [Per-viewer projection](/concepts/per-viewer-projection#per-extension-state).
 
 ## Schema

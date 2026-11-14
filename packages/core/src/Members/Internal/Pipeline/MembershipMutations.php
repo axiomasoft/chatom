@@ -23,6 +23,7 @@ use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Enums\OutboxEvent;
+use DateTimeImmutable;
 
 /** Membership transitions preserve their repository outcomes and creation-only facts. */
 final readonly class MembershipMutations
@@ -46,7 +47,10 @@ final readonly class MembershipMutations
             'change-role' => $input->expectedRevision === null
                 ? MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent)
                 : $this->channels->transitionMembershipRole(context: $locked, role: $input->role ?? MemberRole::Member, expectedRevision: $input->expectedRevision),
-            default => $this->channels->transitionMembershipMute(context: $locked, until: $input->until),
+            // DATETIME on every engine can represent the far-future indefinite mute.
+            // Only unmute clears the timestamp; null on mute must not silently unmute.
+            default => $this->channels->transitionMembershipMute(context: $locked,
+                until: $verb === 'unmute' ? null : ($input->until ?? new DateTimeImmutable('9999-12-31 23:59:59 UTC'))),
         };
         $context->put(new TransitionOutcome($result));
 

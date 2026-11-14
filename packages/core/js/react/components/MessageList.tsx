@@ -47,9 +47,9 @@ export interface MessageListProps {
   /** The channel whose history to render. */
   channelId: string;
   /** Map an author id → display name for the default message row. */
-  nameFor?: ((userId: string) => string | undefined) | undefined;
+  nameFor?: ((userId: string, actor: ActorRef) => string | undefined) | undefined;
   /** Map an author id → avatar url for the default message row. */
-  avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+  avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
   /** Handle → actor resolver passed to the message body for `@mention` chips. */
   resolveMention?: MentionResolver | undefined;
   /** Called with the local id when a failed message's retry is invoked. */
@@ -153,7 +153,7 @@ export function MessageList({
   // Stay on the newest row only when it changes and the reader is already there.
   // Older pages are prepended, so keep the row that was on screen.
   const scroller = useRef<HTMLDivElement | null>(null);
-  const scrollAnchor = useRef<{ newest?: string; height: number; top: number } | null>(null);
+  const scrollAnchor = useRef<{ newest: string | undefined; height: number; top: number } | null>(null);
   const newestId = messages[0]?.id;
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -177,6 +177,10 @@ export function MessageList({
       ref={scroller}
       className="chatom-message-list"
       data-testid="message-list"
+      onScroll={(event) => {
+        const el = event.currentTarget;
+        scrollAnchor.current = { newest: newestId, height: el.scrollHeight, top: el.scrollTop };
+      }}
     >
       {hasMore && (
         <div className="chatom-message-list__load-more">
@@ -214,8 +218,8 @@ export function MessageList({
             message={row.message}
             own={row.own}
             grouped={row.grouped}
-            authorName={nameFor?.(row.message.sender.id)}
-            authorAvatar={avatarFor?.(row.message.sender.id) ?? null}
+            authorName={nameFor?.(row.message.sender.id, row.message.sender)}
+            authorAvatar={avatarFor?.(row.message.sender.id, row.message.sender) ?? null}
             resolveMention={resolveMention}
             onRetry={retry}
             onMentionClick={onMentionClick}

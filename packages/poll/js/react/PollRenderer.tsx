@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from "react";
-import { useChatom, type NodeProps } from "@axiomasoft/chatom/react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useChatom, useSelector, type NodeProps } from "@axiomasoft/chatom/react";
 import "./style.css";
 import type { PollOption } from "../generated/index.js";
 
@@ -40,12 +40,19 @@ export function PollRenderer({
     typeof data.totalVotes === "number" && Number.isFinite(data.totalVotes)
       ? data.totalVotes
       : options.reduce((sum, option) => sum + count(option.id), 0);
-  const [voted, setVoted] = useState<string[]>([]);
+  const id = instanceId ?? node.attrs.instanceId;
+  const selection = useSelector(chat.store.state, useCallback((snapshot) => {
+    const poll = snapshot.messages[channelId ?? ""]?.[messageId ?? ""]?.viewer_state?.poll;
+    const overlay = isRecord(poll) ? poll[id] : undefined;
+    return isRecord(overlay) ? overlay.option_ids : undefined;
+  }, [channelId, messageId, id]));
+  const scope = useMemo(() => ({ chat, channelId, messageId, id, selection }), [chat, channelId, messageId, id, selection]);
+  const [local, setLocal] = useState<{ scope: typeof scope; ids: string[] } | null>(null);
+  const voted = local?.scope === scope ? local.ids : normalizeSelection(selection);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const inFlight = useRef(false);
   const closed = data.closed === true;
-  const id = instanceId ?? node.attrs.instanceId;
   async function vote(optionId: string): Promise<void> {
     if (inFlight.current || closed || !channelId || !messageId || !id) return;
     inFlight.current = true;
@@ -64,15 +71,13 @@ export function PollRenderer({
           actionId: "vote",
           value: data.allowMultiselect === true ? [optionId] : optionId,
         }).result;
-      setVoted(
-        typeof result.voted === "string"
+      setLocal({ scope, ids: typeof result.voted === "string"
           ? [result.voted]
           : Array.isArray(result.voted)
             ? result.voted.filter(
                 (value): value is string => typeof value === "string",
               )
-            : next,
-      );
+            : next });
     } catch {
       setError(true);
     } finally {
@@ -126,4 +131,12 @@ export function PollRenderer({
       )}
     </div>
   );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeSelection(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
 }

@@ -1,0 +1,193 @@
+# Independent acceptance, 2026-11-14
+
+Scope: `analysis/latest-engines-faster-runs` through `a2e349bb`, the working changes present
+at review start, and the repairs made during this acceptance. The initial review used an
+isolated copy so that another active writer could not change the code being tested. That
+writer was a separate Codex CLI session (`01a1d8d1-cf75-79a2-8ce3-69383deaaad7`,
+PID 2042608), subsequently suspended and closed. Repair ownership was then assigned
+explicitly. Subsequent full-run source manifests showed no concurrent changes.
+
+This is the current evidence ledger, not an approval inferred from the original author's
+notes. The original four-commit CI counts are [historical](2026-11-13-run-metrics.md).
+Every subject in the original deferred review has a [current disposition](proposals.md).
+Completed local qualification is recorded below. Hosted qualification belongs to the
+workflow run on the committed candidate SHA; this document does not replace its verdict.
+
+## Independently demonstrated defects and repairs
+
+| Finding | Consequence and repair | Evidence |
+| --- | --- | --- |
+| Parallel server CI passed hundreds of positional paths | ParaTest accepted only one path and exited before running tests or producing JUnit. Both jobs now consume the same selection as a generated named PHPUnit suite; bootstrap, source paths and safety settings are retained. | Reproduced with 354 paths on root Pest 5.3.2/ParaTest 7.27.2 and with two paths on fresh Pest 5.3.5/ParaTest 7.27.5. The executable `CiServerSuiteTest` now runs three cases on two real workers, verifies JUnit, and proves an excluded failing file was not loaded. |
+| Fresh Larastan 3.15 installation rejected the old source patch | Composer's post-install/update hook failed before analysis because upstream changed generic return-type construction. An additional patch preserves the new types while distinguishing builder instance forwarding from static model forwarding. The original 3.12 patch and the dependency range remain. | Real PHPStan positive and four-diagnostic negative controls pass on 3.15. Disposable installer controls prove clean application, idempotence and changed-context refusal. The legacy layout was separately exercised against actual 3.13 source. |
+| Cache keys collided between space ids containing key separators | Different valid space/part tuples could share a distributed cache, lock or rate-limit key. `ScopeResolver::spaceSegment` now encodes separator-bearing and reserved-prefix space ids injectively. | Independent collision reproduction; coordinator owns the source regression and final suite result. |
+| Concurrent extension requests could replace a later server commit with an earlier response | Ignoring an old request generation did not identify the order in which requests committed at the server. Per-instance requests now serialize and later optimistic reducers survive each commit or rollback. | Independent response-order reproduction; frontend owner maintains the executable action-queue and failure controls. |
+| Initial presence snapshots could overwrite newer realtime transitions | React/Vue now use the same store-level snapshot reconciliation. Buffered transitions replay over the snapshot; channel removal or explicit replacement cancels obsolete reads. | Adapter and store regressions cover online/offline overlap, cancellation, failures and stale reads. |
+| Forum unread cursor reconstruction used the PHP timezone | Three posts with a watermark after post two produced unread 1 on UTC, 3 on Europe/Astrakhan and 0 on America/New_York after reload. The persisted timestamp is now explicitly decoded as UTC. | Real `ForumReadStateReadRepository`/`SqlStreamAggregates` reproduction on SQLite in memory, then a production-path regression in `ForumReadStateSeamsTest` covering all three zones. |
+| A media output-limit exception left its child process alive until garbage collection | Symfony Process retained its output callback. A later destructor could invoke that callback while unrelated application code was running. Both probe branches now finish cleanup before returning, with limit callbacks disabled during cleanup. Byte/time limits and best-effort waveform behavior remain. | Full PostgreSQL captured the escaped callback during Forum boot. Isolated real-process controls deterministically reproduced the live child after a rejected output; the exact later GC exception depended on collection order. All ten after-repair controls passed, covering both streams, timeouts, failures and success. |
+
+The first two findings prevented the CI/installation proof from running. The other findings
+changed product behavior under concrete supported inputs. None was accepted solely because
+a previous agent labelled it a bug.
+
+## CI composition retained
+
+The declared engines remain PostgreSQL 18 and MySQL 9.7, SQLite retains the complete root
+suite on PHP 8.4 and 8.5, and each owning package retains its SQLite/PostgreSQL/MySQL jobs.
+Server selection omits static cases that cannot observe the job connection. Exporting it
+as XML changes its transport to Pest, not its membership.
+
+The CI aggregator still requires both new package matrices and rejects missing jobs,
+unexpected skips, failures and cancelled runs. Tag qualification still refuses quality-only
+or reused-JS shortcuts. MySQL's explicit failure collection remains guarded by a nonempty
+JUnit report and the known-red checker; it cannot turn a runner-startup failure into success.
+Package server jobs now explicitly install all PDO drivers required by their preflight.
+
+The client and mutation repeat removals retain their owning checks. `quality.yml` still
+runs the mutation sensitivity control and real mutation runner self-test. PostgreSQL's
+concurrency repeat remains. PHPStan diagnostics and runtime/type-coverage floors retain
+their requirements; the Rector exclusion and reviewed bundle budgets are explained below.
+
+At the owner's explicit request, free private mirrors skip CodeQL unless the repository
+variable `CHATOM_CODEQL_ENABLED` is `true` after enabling GitHub Code Security. Public
+repositories always require it. The aggregator retains CodeQL in `needs` and admits only
+the policy's explicit skip; failures, cancellations and missing jobs still fail. The release
+qualification verifier remains strict: a private opt-out run does not prove CodeQL or a
+complete release qualification. The policy passed 46 tests and 157 assertions, including
+real aggregator executions and refusal controls.
+
+## Schema, public API and proof observations
+
+The reviewed schema corrections append V2 steps for actor-scoped message hides, finalized
+attachment order and immutable forum read positions. Existing V1 steps and their baseline
+DDL remain historical. Generated default migrations belong to core/attachments; the forum
+migration is generated for the application's forum space by schema sync.
+
+PostgreSQL's original `schema/pgsql-default.json` remains byte-for-byte unchanged. The
+separate `schema/pgsql-v2-additions.json` checks all 12 added columns, two unique indexes
+and 12 constraints. Its candidate was generated against isolated PostgreSQL 18.7; the
+original baseline independently compared equal before accepting the addition.
+
+The new message cursor and bounded read methods are recorded by ADR 0013, the API manifest,
+necessity ledger and transition map. `MessageStreamAggregates` is a Call SPI, and `Space` is
+final with a trailing optional materialization parameter. Supported Implement contracts
+are not expanded by these read additions. Recovery's generated wire fields are additive.
+
+Changed conformance observations were checked against their owners rather than copied
+wholesale from an execution log. The three new migration names match the appended steps;
+the additional broadcasting stages match six added wakeups; the additional API type is
+`MessageStreamCursor`. Ranking aggregate reads increase from four to six because each live
+topic now verifies whether its opening post is visible before subtracting it. The deleted-only
+case still performs zero aggregate reads and never uses tombstone ids as aggregate authority.
+Negative controls, lock predicates and deleted-row exclusions are retained.
+
+## Checks completed by the CI/tooling reviewer
+
+These results apply to the named checks, not to the complete product qualification.
+
+| Check | Result |
+| --- | --- |
+| CI/server selection, worker database naming, aggregator, client command composition, support matrix and release-gate controls | 40 tests, 520 assertions passed on PHP 8.4.27 before the fresh dependency resolution. |
+| Server suite configuration regression on fresh Pest 5.3.5/ParaTest 7.27.5 | 3 tests, 380 assertions passed. Includes a real two-worker subprocess and three JUnit cases. |
+| Larastan 3.15 PHPStan positive/negative controls and installer behavior | 2 tests, 10 assertions passed. Positive model-return checks include `restoreOrCreate` and static scopes. Negative diagnostics remain exactly `staticMethod.dynamicCall`, `argument.type`, `method.notFound`, `return.type`. |
+| Legacy Larastan source layout | Actual 3.13 source restored to clean, patched with the original patch, then patched again without changing resulting bytes. The original 3.12.2 patch file is unchanged. |
+| Composer post-install hook | Executed twice successfully after the 3.15 repair. |
+| Definitions-cache behavior without an application container | Coordinator verified 9 passing `DefinitionsCacheTest` cases; native cache deletion remains available before Laravel boots. |
+| Pint on changed runner/control PHP files | Passed. |
+| Shell syntax for patch installer | Passed. |
+| Support-matrix positive and negative commands | Both passed. |
+| `actionlint` on `ci.yml` and `quality.yml` | Passed with the workflow's pinned 1.7.7 container/digest. |
+
+The original poll coercion claim was independently refuted: PHP `(bool) "0"` is false,
+and `PollData::fromArray` returned false on PHP 8.4. The platform-version premise was
+checked against primary PostgreSQL/MySQL sources linked in the historical metrics note.
+No new benchmark timing or full mutation/coverage score is claimed by this review.
+
+Rector's `UnlinkFuncCallToFileFacadeDeleteRector` is explicitly excluded because cache,
+bootstrap and subprocess cleanup also run without an application container. Replacing
+native `unlink` with `File::delete` would require a facade root and suppress native unlink
+failure warnings. The exclusion preserves those dependency and failure semantics; it
+does not suppress a PHPStan diagnostic or weaken the cache tests.
+
+The working tree already increased two bundle budgets: core 19 to 22 kB and poll/react
+1.5 to 1.75 kB. Those increases are accepted costs of the document/recovery/pagination,
+actor-channel, presence/action-state and poll-selection corrections. Final size-limit
+measurements are 22 kB and 1.60 kB respectively, both passing. Bundle ownership checks
+found no framework import in the core headless artifact; poll keeps React/core external.
+There is no measured per-fix byte attribution or clean poll HEAD comparison, and Vite's
+gzip measurement must not be mixed with size-limit's measurement.
+
+## Running the server selection
+
+Inspect the selected paths without running tests:
+
+```bash
+php8.4 scripts/ci-server-suite.php
+```
+
+On an explicitly configured disposable PostgreSQL/MySQL test database, after the same
+identity preflight and four-worker database creation used by CI, run:
+
+```bash
+mkdir -p var/ci
+php8.4 scripts/ci-server-suite.php --configuration > var/ci/server-phpunit.xml
+CHATOM_TEST_DB_PER_PROCESS=1 php8.4 -d memory_limit=1G vendor/bin/pest \
+  --configuration=var/ci/server-phpunit.xml --testsuite=Server \
+  --parallel --processes=4 --log-junit=var/ci/server-junit.xml
+```
+
+The workflows run `scripts/db-preflight.php` and `scripts/ci-db-workers.sh` before this
+command. The XML preserves environment precedence, so the job's server connection selects
+the engine; the root default remains SQLite. An unconfigured local call is not a server proof.
+
+Focused regression commands with PHP 8.4 or later:
+
+```bash
+php8.4 vendor/bin/pest tests/Unit/Quality/CiServerSuiteTest.php
+php8.4 vendor/bin/pest tests/Unit/Quality/LarastanInstanceMethodsTest.php
+```
+
+## Coordinator qualification ledger
+
+Hosted checks are authorized only on [ax1oma/chatom-mirror](https://github.com/ax1oma/chatom-mirror).
+The candidate branch is `acceptance/latest-engines-20261114`. Only `ci.yml` is dispatched,
+with `quality_only=false` and `skip_js=false`; pushing this branch does not trigger the
+mutation, benchmark, publishing or release workflows. The branch profile uses the normal
+100 seeded examples; the 300-example schedule/tag profile and load measurements are distinct.
+
+The final product freeze used PHP 8.4.27, Laravel 13.42.0, Pest 5.3.5 and ParaTest 7.27.5.
+Each server run owned its containers and per-worker test databases. The preflight proved
+the configured and actual database identities and all three PDO drivers. No tracked or
+untracked source changed during `scripts/t all -j8 --compact`.
+
+| Full root suite | Passed | Skipped | Failures/errors | Assertions | Pest wall time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SQLite in memory | 5881 | 188 | 0 | 34507 | 1049.08 s |
+| PostgreSQL 18.7 | 6021 | 48 | 0 | 35786 | 846.02 s |
+| MySQL 9.7.4 | 5971 | 98 | 0 | 35480 | 1130.67 s |
+
+Each lane selected all 6069 cases. Engine-specific cases skip on other engines; 24 optional
+private AgenTools intake/delivery cases require their separate installed consumer and do
+not become qualified by these results. Named Forum PostgreSQL is a separate profile: its
+existing test was adapted to the model-based Internal taxonomy method after the full run,
+then passed against two isolated databases with 57 assertions. This test-only correction
+did not change product code or the default-profile skip. The exact committed CI also runs
+the named profile, repeatability harness and commit-bound regression baseline.
+
+| Evidence | State |
+| --- | --- |
+| Initial isolated review snapshot at `a2e349bb` plus captured working changes | Superseded diagnostic run: 43 failures were investigated; its results do not qualify the repaired tree. |
+| Follow-up across previously failing classes, `/tmp/chatom-full-acceptance-failures-rerun.log`, JUnit `var/quality/acceptance-failures-junit.xml` | Superseded by later repairs: 425 passed, 11 skipped, 6 failed, 4517 assertions, 329.29 seconds. Remaining failures identified conformance/table, release-catalog hash, upgrade-guide and three Golden observations, assigned to the coordinator. |
+| Intermediate full run with the media lifecycle error | Superseded diagnostic: SQLite 5858 passed/188 skipped, MySQL 5948 passed/98 skipped; PostgreSQL 5997 passed/48 skipped/one destructor error. The saved stack and subsequent failing old-code regression established the lifecycle repair. |
+| Final full root suites | All three lanes passed, as tabulated above. JUnit, source manifest and summary: `var/quality/acceptance-final-candidate-root/`; log: `/tmp/chatom-full-acceptance-final-candidate-all.log`. |
+| Owning-package environments | Earlier complete seven-package/three-engine matrix: 21 green cells, recorded in `var/quality/acceptance-own-20261114T080644Z/matrix.json`. After the media repair its owning PostgreSQL suite passed 27 cases/71 assertions; SQLite passed 23 with four real-binary skips. The hosted owning matrices qualify the committed package sources again. |
+| PHP quality | `composer quality:php` passed on the final product code: Pint, PHPStan (1480 files), Rector dry-run, public typing and final policy. Type coverage is 99.7% across 1397 source files, distinct from runtime coverage. Log: `/tmp/chatom-full-acceptance-final-candidate-quality-php.log`. |
+| JavaScript | Six JS packages: 568 owner cases plus 12 app/example cases. The final local commands freshly ran 439 core and 12 app/example cases; 129 other owner cases used hash-verified coverage reuse, with zero mismatches in 12 context receipts. Collective runtime coverage: 95.25% lines, 96.18% functions, 89.04% branches. `quality:js`, client/wire/AsyncAPI/pack/type/size checks passed. Hosted Node 22/24 jobs start without those local coverage receipts. |
+| Documentation and generated contracts | `composer docs:check` passed, including 427 fences, 12 claims and negative controls; VitePress build passed. API manifests, recovery fields and upgrade notes are current. Original PostgreSQL schema baseline is unchanged; its V2 addition is checked separately. |
+| Security checks | Root and all seven owning lockfiles passed Composer 2.11.2 audit with no advisories under the existing audit policy; no suppression was added. The existing root exception is the dev-only abandoned Rector dependency, which host Composer 2.8 did not understand. Production pnpm audit and workflow security passed. Hosted security repeats its own resolution and checks; CodeQL's owner-approved private opt-out is not an analysis result. |
+| Packed Laravel consumers | Core artifact install and Laravel comments reference consumer passed in disposable applications, including migrations and cached/uncached behavior. Receipts: `var/quality/acceptance-consumers/`. |
+| Packed TypeScript reference consumer | Passed real npm installs from package archives, the reference scenarios, TypeScript compilation and public-subpath bundle-graph checks. Receipt: `var/quality/acceptance-consumers/typescript/typescript-forum-npm-pack.json`. |
+| Hosted CI on the committed SHA | Authoritative verdict: [candidate CI runs](https://github.com/ax1oma/chatom-mirror/actions/workflows/ci.yml?query=branch%3Aacceptance%2Flatest-engines-20261114). Require `ci-gate` success on the candidate's exact SHA. Hosted results and artifacts are attached by GitHub after this evidence snapshot is committed, rather than encoded as a self-approving result here. Origin or another mirror does not satisfy this qualification. |
+
+Do not replace a failed or incomplete check with the success of a narrower test. Close
+acceptance only after the final candidate's required checks finish and the remaining
+findings are repaired or explicitly recorded with their actual acceptance consequence.

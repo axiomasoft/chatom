@@ -11,6 +11,7 @@ use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Poll\Tests\TestCase;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use ReflectionMethod;
 use UnitEnum;
 
@@ -41,16 +42,23 @@ test('vote normalization preserves scalar identifiers', function (mixed $value, 
     $config = new PollData('Q', [new PollOption('0', 'Zero'), new PollOption('1', 'One')], true);
     $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
     expect($normalize->invoke(new PollHandler, $value, $config))->toBe($expected);
-})->with([[0, ['0']], [1, ['1']], [true, ['1']], [[0, '1', 0], ['0', '1']]]);
+})->with([[0, ['0']], [1, ['1']], [[0, '1', 0], ['0', '1']]]);
 
 test('empty scalar votes retain validation refusal', function (mixed $value): void {
     $config = new PollData('Q', [new PollOption('0', 'Zero')]);
     $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
     expect(fn () => $normalize->invoke(new PollHandler, $value, $config))->toThrow(ValidationException::class);
-})->with([false, null, '']);
+})->with([true, false, null, '']);
 
 test('nested vote values are rejected without coercing arrays into option names', function (): void {
     $config = new PollData('Q', [new PollOption('Array', 'Array')]);
     $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
     expect(fn () => $normalize->invoke(new PollHandler, [['a']], $config))->toThrow(ValidationException::class);
+});
+
+test('projection refuses ambiguous message ids shared by two spaces before reading ballots', function (): void {
+    expect(fn () => (new PollHandler)->projectForViewer('viewer', [
+        ['messageId' => '1', 'instanceId' => 'poll', 'space' => 'a', 'actorType' => 'user'],
+        ['messageId' => '1', 'instanceId' => 'poll', 'space' => 'b', 'actorType' => 'user'],
+    ]))->toThrow(InvalidArgumentException::class);
 });

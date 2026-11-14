@@ -28,9 +28,7 @@ final class KeyShape
             return $id;
         }
 
-        $parsed = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
-
-        return is_int($parsed) ? $parsed : $id;
+        return self::isBigint($id) ? (int) $id : $id;
     }
 
     public static function accepts(string $strategy, string $id): bool

@@ -125,7 +125,7 @@ function fixtureData(string $schema): array
 }
 
 it('derives origin from the typed actor and orders optional CloudEvents attributes before data', function (): void {
-    $actors = $this->createMock(ActorDirectory::class);
+    $actors = $this->createStub(ActorDirectory::class);
     $actors->method('kindOf')->willReturn(ActorKind::Agent);
     app()->instance(ActorDirectory::class, $actors);
     $actor = ActorRef::of('bot', '1');

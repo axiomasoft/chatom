@@ -19,11 +19,6 @@ use Illuminate\Validation\Rule;
  */
 final class SetSubscriptionRequest extends ChatomFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, mixed>
      */

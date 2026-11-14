@@ -9,6 +9,8 @@ use Chatom\Messages\Data\SearchQuery;
 use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Support\Internal\KeyShape;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -41,7 +43,8 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         $pattern = '%'.$this->escapeLike(value: $trimmed).'%';
         $key = $model->getKeyName();
 
-        $builder = $model->newQuery()->where('channel_id', $query->channelId);
+        $strategy = $this->spaces->get($query->space)->idStrategyKey();
+        $builder = $model->newQuery()->where('channel_id', KeyShape::bind($strategy, $query->channelId));
         $builder->getQuery()
             ->whereNotNull('body')
             // An explicit ESCAPE clause is mandatory: without it SQLite and PostgreSQL have no default LIKE escape
@@ -86,7 +89,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         }
         [$createdAt, $id] = $position;
 
-        if (! is_string($id) || ! $builder->getModel()->acceptsChatomKey($id)) {
+        if (! $builder->getModel()->acceptsChatomKey($id)) {
             return;
         }
 
@@ -120,7 +123,11 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         /** @var class-string<Message> $class */
         $class = $this->spaces->get($query->space)->model('message');
 
-        return new $class;
+        $model = new $class;
+        $model->setTable($this->spaces->get($query->space)->table('messages'));
+        resolve(SpaceTransactions::class)->assertSame($query->space, $model);
+
+        return $model;
     }
 
     /** Escape LIKE wildcards in the user term so a literal `%`/`_` matches itself instead of acting as a wildcard. */

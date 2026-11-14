@@ -1,10 +1,14 @@
-# Analysis
+# Branch analysis and acceptance
 
-Notes for this branch. They are not the support matrix and not a plan that CI executes.
+These notes explain `analysis/latest-engines-faster-runs`. The support contract remains
+[`docs/support-matrix.json`](../docs/support-matrix.json); these files do not control CI.
 
-| File | What it is |
+| File | Scope |
 | --- | --- |
-| [2026-11-13-run-metrics.md](2026-11-13-run-metrics.md) | What changed on `analysis/latest-engines-faster-runs`, which commit did it, and the counts that can be checked from the workflow |
-| [proposals.md](proposals.md) | Changes that were not made because they would drop a proof, move a measured baseline, or claim a server that was not run |
+| [2026-11-13-run-metrics.md](2026-11-13-run-metrics.md) | Historical counts for the first four CI commits only, from `909d11e1` through `bd1b0df6`. Not a description or qualification of the final branch. |
+| [proposals.md](proposals.md) | Current disposition of every subject in the original deferred-proposal review: fixed, retained under an existing contract, refuted, or awaiting qualification. |
+| [acceptance.md](acceptance.md) | Independent review findings, repairs, completed local engine checks and the exact-SHA hosted-CI provenance. |
 
-A reviewer can read the commits on this branch and then these two files. The commits are the change. These files are the tally and the leftovers.
+The branch subsequently changed production PHP, TypeScript, public read ports and schema steps.
+Review both its commits and the working changes; the initial CI tally cannot establish acceptance.
+A repair listed as present is not a claim that every engine or workflow has passed.

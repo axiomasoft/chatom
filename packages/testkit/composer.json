@@ -15,6 +15,9 @@
         "ext-pcntl": "*",
         "phpunit/phpunit": "^13.0"
     },
+    "conflict": {
+        "brianium/paratest": "7.28.0"
+    },
     "autoload": {
         "psr-4": {
             "Chatom\\Testkit\\": "src/"

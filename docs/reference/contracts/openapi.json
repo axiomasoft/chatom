@@ -2855,6 +2855,12 @@
                         "items": {
                             "additionalProperties": true,
                             "properties": {
+                                "attachments": {
+                                    "items": {
+                                        "$ref": "urn:chatom:schema:core:json-schema/attachment"
+                                    },
+                                    "type": "array"
+                                },
                                 "body": {
                                     "type": [
                                         "string",
@@ -2914,6 +2920,12 @@
                                     "minLength": 1,
                                     "type": "string"
                                 },
+                                "nodes": {
+                                    "items": {
+                                        "$ref": "urn:chatom:schema:core:json-schema/extension"
+                                    },
+                                    "type": "array"
+                                },
                                 "parent_id": {
                                     "type": [
                                         "string",
@@ -2922,6 +2934,19 @@
                                 },
                                 "position": {
                                     "type": "integer"
+                                },
+                                "reaction_summary": {
+                                    "anyOf": [
+                                        {
+                                            "additionalProperties": {
+                                                "type": "integer"
+                                            },
+                                            "type": "object"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
                                 },
                                 "reply_to_id": {
                                     "type": [
@@ -2982,6 +3007,13 @@
                                 "updated_at": {
                                     "type": [
                                         "string",
+                                        "null"
+                                    ]
+                                },
+                                "viewer_state": {
+                                    "additionalProperties": true,
+                                    "type": [
+                                        "object",
                                         "null"
                                     ]
                                 },

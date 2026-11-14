@@ -23,6 +23,7 @@ use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
@@ -235,7 +236,7 @@ final class EndpointAudience
      * Lifecycle write under the space lock: the revision bump suppresses older deliveries and the audit record
      * commits with the state change.
      *
-     * @param  array<string, mixed>  $state
+     * @param  array{is_active: false, revoked_at?: DateTimeInterface}  $state
      */
     private function deactivate(WebhookEndpoint $endpoint, string $outcome, array $state): WebhookEndpoint
     {

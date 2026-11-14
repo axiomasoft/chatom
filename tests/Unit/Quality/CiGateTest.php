@@ -25,7 +25,7 @@ function ciWorkflowJobs(): array
 }
 
 /** @param array<string, string> $results */
-function ciGate(array $results, string $event = 'pull_request', string $qualityOnly = 'false', string $skipJs = 'false'): Process
+function ciGate(array $results, string $event = 'pull_request', string $qualityOnly = 'false', string $skipJs = 'false', ?string $codeqlRequired = 'true'): Process
 {
     $needs = array_map(fn (string $result): array => ['result' => $result], $results);
     $process = new Process(['bash', dirname(__DIR__, 3).'/scripts/ci-gate.sh'], env: [
@@ -33,6 +33,7 @@ function ciGate(array $results, string $event = 'pull_request', string $qualityO
         'EVENT_NAME' => $event,
         'QUALITY_ONLY' => $qualityOnly,
         'SKIP_JS' => $skipJs,
+        'CODEQL_REQUIRED' => $codeqlRequired,
     ]);
     $process->run();
 
@@ -58,6 +59,64 @@ it('fails on a failed, cancelled or unexpectedly skipped job', function (string 
 
     expect(ciGate($results, 'push')->getExitCode())->toBe(1);
 })->with(['failure', 'cancelled', 'skipped']);
+
+it('uses the same public or private opt-in policy for CodeQL and its aggregator', function (): void {
+    $workflow = Yaml::parseFile(dirname(__DIR__, 3).'/.github/workflows/ci.yml');
+    $policy = "\${{ !github.event.repository.private || vars.CHATOM_CODEQL_ENABLED == 'true' }}";
+
+    expect($workflow['jobs']['codeql']['if'])->toBe($policy)
+        ->and($workflow['jobs']['ci-gate']['steps'][1]['env']['CODEQL_REQUIRED'])->toBe($policy);
+});
+
+it('enforces the CodeQL result under the declared repository policy', function (?string $required, string $result, int $exit): void {
+    skipWithoutJq();
+
+    $results = [...array_fill_keys(ciWorkflowJobs(), 'success'), 'codeql' => $result];
+    $process = ciGate($results, codeqlRequired: $required);
+
+    expect($process->getExitCode())->toBe($exit, $process->getOutput());
+})->with([
+    'public or opted-in success' => ['true', 'success', 0],
+    'public or opted-in skip' => ['true', 'skipped', 1],
+    'public or opted-in failure' => ['true', 'failure', 1],
+    'public or opted-in cancellation' => ['true', 'cancelled', 1],
+    'private opt-out skip' => ['false', 'skipped', 0],
+    'private opt-out completed analysis' => ['false', 'success', 0],
+    'private opt-out does not mask failure' => ['false', 'failure', 1],
+    'private opt-out does not mask cancellation' => ['false', 'cancelled', 1],
+    'missing policy fails closed' => [null, 'skipped', 1],
+    'empty policy fails closed' => ['', 'skipped', 1],
+]);
+
+it('keeps every other job required when private CodeQL is skipped', function (): void {
+    skipWithoutJq();
+
+    $results = [...array_fill_keys(ciWorkflowJobs(), 'success'), 'codeql' => 'skipped'];
+    expect(ciGate($results, codeqlRequired: 'false')->getExitCode())->toBe(0);
+
+    foreach (array_diff(ciWorkflowJobs(), ['codeql']) as $job) {
+        $process = ciGate([...$results, $job => 'skipped'], codeqlRequired: 'false');
+        expect($process->getExitCode())->toBe(1, $job.': '.$process->getOutput());
+    }
+});
+
+it('does not drop CodeQL from needs when private analysis is disabled', function (): void {
+    skipWithoutJq();
+
+    $results = array_diff_key(array_fill_keys(ciWorkflowJobs(), 'success'), ['codeql' => true]);
+    $process = ciGate($results, codeqlRequired: 'false');
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getOutput())->toContain('codeql', 'not among the jobs the gate needs');
+});
+
+it('rejects malformed CodeQL policy metadata even when every job succeeds', function (): void {
+    skipWithoutJq();
+
+    $process = ciGate(array_fill_keys(ciWorkflowJobs(), 'success'), codeqlRequired: 'disabled');
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getOutput())->toContain('invalid policy value');
+});
 
 it('accepts a skipped job only where the run expects the skip', function (): void {
     skipWithoutJq();

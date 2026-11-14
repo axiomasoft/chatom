@@ -25,6 +25,7 @@ use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\WebhooksServiceProvider;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -39,8 +40,8 @@ use Illuminate\Support\Str;
  * then still run; the webhook secret still decrypts and signs; an idempotent operation writes the same receipt and
  * replays it without a new row; a new send works in the bigint space crm; and a package whose provider is no longer
  * registered, then registered again, over the populated database changes nothing and runs no step twice. The snapshot
- * predates the schema registry: RelocationInstallation::ADDED_AFTER_SNAPSHOT names the only part of the tree left out
- * of that comparison.
+ * predates the schema registry and the reviewed forward steps: historicalSnapshot() projects only their empty tables
+ * and NULL columns. Full current snapshots still cover every new field through provider removal and reinstall.
  *
  * A red case here is not fixed by capturing again: the move is undone or amended.
  */
@@ -234,7 +235,7 @@ it('keeps the populated installation of the module through the relocation', func
         ->and($install['written'])->toBe(0)
         ->and(array_filter($install['states'], static fn (string $state): bool => $state !== 'applied'))->toBe([]);
 
-    $snapshot = $installation->snapshot();
+    $snapshot = $installation->historicalSnapshot();
 
     if (RelocationInstallation::capturing()) {
         RelocationInstallation::write('populated.json', $engine, RelocationInstallation::withoutAddedAfterSnapshot($snapshot));
@@ -386,4 +387,43 @@ test('frozen relocation baselines refuse current-source recapture', function ():
     } finally {
         putenv('CHATOM_RELOCATION_CAPTURE');
     }
+});
+
+test('historical projection refuses to discard data in a forward step', function (string $addition, string $diagnostic): void {
+    $connection = DB::connection(RelocationInstallation::CONNECTION);
+    $compiled = $this->installation->compiled;
+
+    match ($addition) {
+        'attachment position' => $connection->table($compiled->space('default')->table('attachments'))->update(['position' => 0]),
+        'forum read frontier' => $connection->table($compiled->space('forum')->table('topic_user_state'))->insert([
+            'channel_id' => '00000000-0000-7000-8000-000000000101', 'member_type' => 'user', 'member_id' => '1',
+            'last_seen_message_id' => '00000000-0000-7000-8000-000000000102',
+        ]),
+        'private deletion marker' => $connection->table($compiled->space('default')->table('message_hides'))->insert([
+            'message_id' => 1, 'actor_type' => 'user', 'actor_id' => '1', 'created_at' => RELOCATION_AT,
+        ]),
+    };
+
+    expect(fn () => $this->installation->historicalSnapshot())->toThrow(RuntimeException::class, $diagnostic);
+})->with([
+    'attachment position' => ['attachment position', 'requires NULL [default.attachments.position]'],
+    'forum read frontier' => ['forum read frontier', 'requires NULL [forum.topic_user_state.last_seen_message_id]'],
+    'private deletion marker' => ['private deletion marker', 'requires an empty [default.message_hides]'],
+]);
+
+test('historical projection still compares unreviewed columns and current snapshots retain every forward field', function (): void {
+    $installation = $this->installation;
+    $full = $installation->snapshot();
+    $historical = $installation->historicalSnapshot();
+    expect($full['tables'])->toHaveKeys(['default.message_hides', 'crm.message_hides', 'forum.message_hides'])
+        ->and($historical['tables'])->not->toHaveKey('default.message_hides')
+        ->and($full['tables']['default.attachments']['ddl'])->not->toBe($historical['tables']['default.attachments']['ddl']);
+
+    $connection = DB::connection(RelocationInstallation::CONNECTION);
+    $connection->getSchemaBuilder()->table($installation->compiled->space('default')->table('attachments'), static function (Blueprint $table): void {
+        $table->string('unreviewed_column')->nullable();
+    });
+    $changed = $installation->historicalSnapshot();
+    expect($changed['tables']['default.attachments']['rows'])->not->toBe($historical['tables']['default.attachments']['rows'])
+        ->and($changed['tables']['default.attachments']['ddl'])->not->toBe($historical['tables']['default.attachments']['ddl']);
 });

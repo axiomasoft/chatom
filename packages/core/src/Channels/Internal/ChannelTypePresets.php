@@ -14,7 +14,7 @@ use Chatom\Members\Enums\MemberRole;
  * than from magic strings, so renaming or removing an enum case propagates here
  * by construction (no stale literals to chase). The config remains the OVERRIDE
  * surface: an application redefines a preset or adds a custom type there, while
- * these three defaults (messaging/team/support) live in typed PHP.
+ * these four defaults (messaging/direct/team/support) live in typed PHP.
  *
  * Why grants are the typed-config win and id-strategy / driver are not (G3):
  * grants range over CLOSED sets — the finite MemberRole and ChannelAction enums
@@ -27,8 +27,8 @@ use Chatom\Members\Enums\MemberRole;
 final class ChannelTypePresets
 {
     /**
-     * The three built-in channel-type definitions keyed by type name. Byte-for-
-     * byte equivalent to the legacy config presets; the config now only overrides
+     * The four built-in channel-type definitions keyed by type name. Messaging
+     * and direct channels share flat-chat grants; configuration only overrides
      * or extends this map.
      *
      * @return array<string, ChannelTypeDefinition>
@@ -37,6 +37,7 @@ final class ChannelTypePresets
     {
         return [
             'messaging' => self::messaging(),
+            'direct' => self::messaging(),
             'team' => self::team(),
             'support' => self::support(),
         ];

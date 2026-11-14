@@ -13,13 +13,12 @@
  *   - AGGREGATE STATE (live) comes from the resolved `nodes[]` companion via
  *     `useExtensionState(instanceId)` and the `extension.updated` broadcast:
  *       `{ tallies: { <optionId>: number }, totalVotes: number, closed?: true }`
- *     (NO per-viewer `voted` on the broadcast/read).
+ *     (the shared broadcast carries no per-viewer selection).
  *   - VOTE goes through `useExtensionAction(instanceId).act('vote', payload)`:
  *       single-select → `act('vote', optionId)`, multiselect → `act('vote', [ids])`.
  *     A closed poll does not send a vote. The REST response is `{ instanceId, tallies, totalVotes, closed, voted }` and
- *     `act()` resolves with that `data`; `voted` is the ACTOR's OWN vote, known
- *     only AFTER they vote this session — we hold it in local `votedIds` for the
- *     session (the fresh read carries no `voted`).
+ *     `act()` resolves with that `data`; viewer_state.poll[instanceId].option_ids
+ *     seeds the actor's selection on a fresh read or recovery.
  *
  * INTERACTION: click an option → OPTIMISTIC tally bump (and local `votedIds`
  * update) so the bar moves instantly → POST → reconcile from the projected
@@ -31,9 +30,9 @@
  * tokens. Never throws on a malformed/missing `data`: a poll with no question or
  * no options degrades to an empty, inert card.
  */
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import type { ChatomExtensionNode } from "@axiomasoft/chatom";
-import { useExtensionState, useExtensionAction } from "@axiomasoft/chatom/vue";
+import { useChatom, useSignal, useExtensionState, useExtensionAction } from "@axiomasoft/chatom/vue";
 
 import type { PollOption } from "../generated/index.js";
 
@@ -148,9 +147,21 @@ function percentOf(optionId: string): number {
   return Math.round((tallyOf(optionId) / total) * 100);
 }
 
-// The ACTOR's OWN vote, held for THIS SESSION only — the fresh read/broadcast
-// carries no per-viewer `voted`, so we learn it solely from the REST response.
+// Own selections come from the viewer projection; broadcasts remain shared aggregates.
 const votedIds = ref<readonly string[]>([]);
+const snapshot = useSignal(useChatom().store.state);
+const selection = computed(() => {
+  const poll = snapshot.value.messages[props.channelId ?? ""]?.[props.messageId ?? ""]?.viewer_state?.poll;
+  const overlay = isRecord(poll) ? poll[instanceId.value] : undefined;
+  return isRecord(overlay) ? overlay.option_ids : undefined;
+});
+watch([() => props.channelId, () => props.messageId, instanceId, selection], () => {
+  votedIds.value = normalizeVoted(selection.value);
+}, { immediate: true });
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 function hasVoted(optionId: string): boolean {
   return votedIds.value.includes(optionId);

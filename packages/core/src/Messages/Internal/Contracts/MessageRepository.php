@@ -122,7 +122,7 @@ interface MessageRepository
      *
      * @return CursorPaginator<int, Message>
      */
-    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): CursorPaginator;
+    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null, ?ActorRef $viewer = null): CursorPaginator;
 
     /**
      * The most recent non-deleted message in a channel, or null when empty. Used

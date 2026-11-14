@@ -8,7 +8,11 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Closure;
+use Illuminate\Cache\Repository as CacheRepository;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository;
+use LogicException;
 
 /**
  * Cache-backed PresenceStore. TTL is delegated to the cache store via put/has,
@@ -143,11 +147,21 @@ final readonly class CachePresenceStore implements PresenceStore
      */
     private function withIndex(Closure $change): mixed
     {
+        if ($this->cache instanceof CacheRepository && $this->cache->getStore() instanceof LockProvider) {
+            return $this->cache->getStore()->lock(self::INDEX_KEY.':lock', 5)->block(5, $change);
+        }
+
         if (! method_exists($this->cache, 'lock')) {
             return $change();
         }
 
-        return $this->cache->lock(self::INDEX_KEY.':lock', 5)->block(5, $change);
+        $lock = $this->cache->lock(self::INDEX_KEY.':lock', 5);
+
+        if (! $lock instanceof Lock) {
+            throw new LogicException('Presence index requires a cache lock.');
+        }
+
+        return $lock->block(5, $change);
     }
 
     /**

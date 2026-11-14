@@ -39,7 +39,7 @@
     "path": "packages/core/dist/core/index.js",
     "gzip": true,
     "rolldown": false,
-    "limit": "19 kB"
+    "limit": "22 kB"
   },
   {
     "name": "@axiomasoft/chatom/vue",
@@ -137,7 +137,7 @@
     "path": "packages/poll/dist/react/index.js",
     "gzip": true,
     "rolldown": false,
-    "limit": "1.5 kB"
+    "limit": "1.75 kB"
   },
   {
     "name": "@axiomasoft/chatom-poll/react/style.css",

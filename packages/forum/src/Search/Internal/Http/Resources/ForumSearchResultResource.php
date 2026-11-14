@@ -40,7 +40,7 @@ final class ForumSearchResultResource extends JsonResource
             'category_id' => $this->resource->category_id !== null
                 ? (string) $this->resource->category_id
                 : null,
-            'author' => ['type' => $this->resource->author_type, 'id' => (string) $this->resource->author_id],
+            'author' => ['type' => $this->resource->author_type, 'id' => StoredValue::string($this->resource->author_id)],
             'is_accepted' => $this->isAccepted(),
             'snippet' => $this->snippet(),
             'created_at' => $this->resource->created_at?->toIso8601String(),

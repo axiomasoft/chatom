@@ -1,78 +1,89 @@
-# Run metrics, 2026-11-13
+# Initial CI metrics, 2026-11-13
 
-Branch: `analysis/latest-engines-faster-runs`, based on `main` at `909d11e1`.
+Historical scope: the four commits `45739391`, `40c49e7e`, `d3dac2de`, and `bd1b0df6`,
+starting at `main` revision `909d11e1` and ending at `bd1b0df6`. The notes were added in
+`810f1eff`. Statements below about the before/after trees refer only to those revisions.
 
-Four commits, plus the notes in this directory. No file under `packages/*/src` changed. Application behavior, public PHP API, and the schema are the same as `main`.
+Those four commits did not change `packages/*/src`, application behavior, the PHP API or schema.
+Later commits and the acceptance repairs do change those surfaces. In particular, server jobs
+subsequently began selecting a subset of the root suite, and their invalid multiple-path parallel
+invocation was repaired during acceptance. See [acceptance.md](acceptance.md) for current evidence
+and [proposals.md](proposals.md) for the disposition of the original deferred notes.
 
-## Commits
+## The four commits
 
-| Commit | Subject | Why |
+| Commit | Change | Basis |
 | --- | --- | --- |
-| `45739391` | `ci: test only PostgreSQL 18 and MySQL 9.7` | Laravel 13 was already the only framework line. PostgreSQL 17 and MySQL 8.4 still each ran the full server proof beside the current engines. PostgreSQL 19 was still a release candidate on this date. MySQL 26.10 is an innovation line this suite has never qualified. The current line is PostgreSQL 18 and MySQL 9.7 LTS. |
-| `40c49e7e` | `perf(ci): run the sqlite suite on four workers` | The SQLite pull-request job ran Pest in one process. The server lanes already used four workers, which matches the 4 vCPUs of the hosted runner. Local `composer test` uses eight and would oversubscribe that runner. |
-| `d3dac2de` | `perf(ci): run each package suite beside the server root suite` | On PostgreSQL and MySQL, seven package installs and suites ran, and only then the root suite. Package `phpunit.xml` files do not force `DB_CONNECTION`, so the job environment is what selects the engine. Those suites stay. They no longer sit in front of the root suite. |
-| `bd1b0df6` | `perf(ci): drop repeated lint and mutation commands` | The lint job ran `pnpm lint:packages` again after `scripts/check-clients.sh`, which already runs it. The quality workflow ran `MutationPlanTest` and `MutationReportTest` again after `--p12-only`, which already runs both and fails the job. |
+| `45739391` | Test PostgreSQL 18 and MySQL 9.7, remove PostgreSQL 17/MySQL 8.4 cells. | The branch narrowed its declared support matrix to the qualified current families. PostgreSQL 19 was still a release candidate; MySQL 26.10 is a separate innovation line. |
+| `40c49e7e` | Run the SQLite suite on four workers. | The server lanes already used four workers; local `composer test` used eight. Four workers are not evidence of a measured fourfold speedup. |
+| `d3dac2de` | Run package suites beside each root server job. | Package phpunit files inherit the job's database engine. The owning suites remain, but their installs and runs no longer precede the root suite in the same job. |
+| `bd1b0df6` | Remove repeated lint and mutation commands. | `check-clients.sh` already ran package lint; `test-quality-sensitivity.sh --p12-only` already ran `MutationPlanTest` and `MutationReportTest`. |
 
-The workflow diff is those four commits. Most of the added lines are the two package jobs in `.github/workflows/ci.yml`. Production source is not in the diff.
+The platform premise was independently checked during acceptance against the
+[PostgreSQL release announcement](https://www.postgresql.org/about/news/postgresql-187-1712-1616-1520-1425-and-19-rc-2-released-3442/)
+and the [MySQL release-family documentation](https://dev.mysql.com/doc/refman/26.10/en/which-version.html).
+It does not establish that this repository's server tests passed.
 
-## What one pull request executed before
+## Structure before the four commits
 
-Counted from `main:.github/workflows/ci.yml` and the seven `packages/*/composer.json` manifests.
+Counted from `909d11e1:.github/workflows/ci.yml` and the seven package manifests.
 
-| Work | Cells |
+| Work | Resolved cells |
 | --- | --- |
-| SQLite root Pest, PHP 8.4 and 8.5 | 2, one process each |
-| Root Pest on a server | 4 (PostgreSQL 17, PostgreSQL 18, MySQL 8.4, MySQL 9.7), 4 workers |
-| Package suites | 35 = 7 on SQLite + 7 inside each of the 4 server jobs |
-| Coverage | 1 extra full SQLite suite |
-| `composer test:packages` inside a server job | 2 (one PostgreSQL job, one MySQL job), and each of those looped all 7 packages |
+| SQLite root suite, PHP 8.4 and 8.5 | 2, one process each |
+| Root suite on a server | 4: PostgreSQL 17/18 and MySQL 8.4/9.7, four workers per cell |
+| Owning package suites | 35: seven SQLite plus seven inside each of four server cells |
+| Coverage | 1 additional full SQLite suite |
+| Server package-loop commands | 2 workflow definitions, expanded across four matrix cells; each runs seven packages |
 
-The four server jobs run as a matrix, so wall time of that phase was the slowest job, not the sum. Each of those jobs was sequential: all package suites, then the root suite. The workflow comment already records one measurement of the root suite on the 4-vCPU runner: 323 s with data on tmpfs, 712 s on disk. That number is from before this branch. It is the cost of one root server run, not a before/after of this change.
+The server matrix ran in parallel, so its wall time was the slowest cell, not their sum.
+Each cell ran package installs and suites before the root suite. An existing workflow comment
+recorded 323 seconds for a root server suite on tmpfs and 712 seconds on disk. These are an
+older measurement of that server run, not a before/after measurement of this branch.
 
-## What one pull request executes now
+## Structure at `bd1b0df6`
 
-| Work | Cells | Change |
+| Work | Resolved cells | Difference |
 | --- | --- | --- |
-| SQLite root Pest, PHP 8.4 and 8.5 | 2, 4 workers each | same cells, 4 processes instead of 1 |
-| Root Pest on a server | 2 (PostgreSQL 18, MySQL 9.7) | −2 full server root runs (−50%) |
-| Package suites | 21 = 7 SQLite + 7 PostgreSQL 18 + 7 MySQL 9.7 | −14 (−40%) |
-| Coverage | 1 | unchanged |
-| `composer test:packages` inside the root server job | 0 | the loop moved to `packages-postgres` and `packages-mysql` |
+| SQLite root suite, PHP 8.4 and 8.5 | 2, four workers each | Same cells, more workers |
+| Full root server suite | 2: PostgreSQL 18 and MySQL 9.7 | Two fewer server cells, 50% |
+| Owning package suites | 21: seven per engine | Fourteen fewer cells, 40% |
+| Coverage | 1 | Unchanged |
+| Package loops inside root server jobs | 0 | Separate package matrix jobs |
 
-Full root Pest invocations per pull request, including coverage: 7 before (2 SQLite + 1 coverage + 4 server), 5 now (2 + 1 + 2). That is 2 fewer full root runs, 29%.
+Full root-suite invocations, including coverage, were seven before and five at that revision:
+two SQLite, one coverage, and either four or two server runs. The reduction is two invocations
+out of seven, about 29%. This count is not the count of full root runs in the final branch:
+the later server selector intentionally omits static tests already covered on SQLite.
 
-## Wall time versus CI minutes
+## What the counts establish
 
-These are structure counts, not a stopwatch. The full suite was not run here, and no PostgreSQL or MySQL service was started.
+Removing two server cells reduces repeated work. Because the removed cells ran beside the
+retained cells, their removal alone does not prove a shorter critical path. Moving each
+package to a separate job allows package and root work to overlap after their prerequisites
+finish. Actual wait time also depends on runner availability, installs and the lint dependency.
 
-- CI minutes for the server root suite drop with the two removed lanes. Those lanes used to run in parallel with the lanes that remain, so removing them does not by itself shorten the wait for the remaining PostgreSQL 18 or MySQL 9.7 root job.
-- The wait for a server lane does shorten where the package loop used to precede the root suite. The root job and the seven package jobs of that engine now overlap. The new wait is the slower of the root suite and the slowest single package, not the root suite plus the sum of seven packages.
-- The SQLite job can use four cores instead of one. No local timing was taken, so there is no percentage for that job. The upper bound on a CPU-bound suite is the worker count. This suite also builds a schema in each process, so four workers are not a measured 4×.
+No before/after timing was collected for the four commits. No percentage reduction in wall
+time, CPU time or billed CI minutes follows from these counts. SQLite workers each build
+process state and a schema, so worker count is not a measured speedup either.
 
-## Repeated commands removed
+## What remained at that historical revision
 
-| Place | Before | After |
-| --- | --- | --- |
-| Lint job, TypeScript step | `check-clients.sh` and then `pnpm lint:packages` | `check-clients.sh` only. The script already runs `pnpm lint:packages` |
-| `quality.yml` planner step | `--p12-only` and then Pest on `MutationPlanTest` + `MutationReportTest` | `--p12-only` only. That mode already runs both files |
+- Schema catalog tests recognized PostgreSQL 17/18 and MySQL 8.4, so the MySQL 9.7 catalog
+  proofs skipped. Acceptance later extended the predicates and requires a real 9.7 run.
+- Forum and voice-message tests ran under the root bootstrap and their package bootstrap.
+  Those distinct compositions were retained.
+- Coverage remained a separate full SQLite execution. PHP 8.4/8.5 and Node 22/24 remained.
+- JS quality still overlapped the full client script. Later commits introduced `--after-quality`
+  and reused the Node 24 lint-job checks; that overlap is not an outstanding proposal now.
+- The bench stand and published capture remained PostgreSQL 17. Actions bench jobs used 18.
+  The recorded capture was not relabelled or remeasured.
+- Local server defaults became `postgres:18` and `mysql:9.7`.
 
-A read-only pass also found that the JS job runs `pnpm quality:js` and then `check-clients.sh`, which repeats build, lint, typecheck, and `lint:packages`, and runs the Vitest suite a second time. That script is shared. Cutting the overlap inside it would change every caller, so it is listed in [proposals.md](proposals.md) and was not edited.
+## Validation recorded by the original author
 
-## What did not get better
-
-- Production PHP: 0 files. No duplication was removed from `packages/*/src`. No query was batched. No public method changed.
-- The workflow YAML grew. The package jobs repeat the service setup that the root server jobs already have. A reusable workflow would shrink that copy and was not attempted.
-- `chatom:schema:doctor` catalog proofs still treat MySQL 8.4 and PostgreSQL 17/18 as the proven families (`tests/Support/Schema/SchemaDoctorHarness.php`). CI no longer starts MySQL 8.4 or PostgreSQL 17. PostgreSQL 18 still matches the proof. MySQL 9.7 does not, so those MySQL proofs skip. That hole is in [proposals.md](proposals.md), not papered over.
-- Forum and voice-message tests are still on the root `Modules` suite and on their package jobs, so those two packages still run twice per engine. The package bootstrap and the root bootstrap are not the same run. One of them was not dropped.
-- The coverage job is still a separate full SQLite suite.
-- PHP 8.4 and 8.5 both remain. Node 22 and 24 both remain. The request named Laravel and the databases.
-- The bench compose image stays `postgres:17` in `bench/versions.lock.json`. GitHub Actions bench jobs now use `postgres:18`. The published capture was not remeasured.
-- Local default images in `scripts/db-test-env.sh` and `scripts/test-consumer-db.sh` now match the matrix (`postgres:18`, `mysql:9.7`).
-
-## Checks that were run
-
-On PHP 8.4.27:
-
-- `php scripts/support-matrix-gate.php` and the same command with `negative` both printed `ok: true`.
-- Pest: `tests/Arch/SupportMatrixTest.php`, `tests/Unit/Quality/DbTestEnvironmentTest.php`, `tests/Unit/Quality/CiDbWorkersTest.php`, `tests/Unit/Quality/CiGateTest.php`, `tests/Unit/Bench/RenderEnvelopeTest.php`, and the release-gate tests that a tag may skip only `commits` and that a quality-only run is refused on a tag.
-- Those focused tests passed. The whole Pest suite, package suites, and a real database service were not run.
+The original note reported focused checks on PHP 8.4.27: support-matrix positive/negative
+controls, `SupportMatrixTest`, `DbTestEnvironmentTest`, `CiDbWorkersTest`, `CiGateTest`,
+`RenderEnvelopeTest`, and tag/quality-only release-gate cases. It explicitly did not report
+full suites, package suites or a live database run. That report is historical evidence of
+those focused checks only; current qualification belongs in [acceptance.md](acceptance.md).

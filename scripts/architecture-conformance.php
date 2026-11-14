@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use PHPUnit\Event\Facade;
 use PHPUnit\Logging\TestDox\NamePrettifier;
 
 /*
@@ -483,7 +484,7 @@ function conformanceJUnitCases(string $root, array $reports, array $inapplicable
                     $dataset = str_contains($method['id'], '#') ? explode('#', $method['id'], 2)[1] : null;
                     $suffixes = $dataset === null ? [''] : [' with data set "'.$dataset.'"', ...(ctype_digit($dataset) ? [' with data set #'.$dataset] : [])];
                     foreach ($suffixes as $suffix) {
-                        $pretty = (new NamePrettifier)->prettifyTestMethodName($method['method']);
+                        $pretty = (new NamePrettifier(Facade::emitter()))->prettifyTestMethodName($method['method']);
 
                         if ($name === $pretty.$suffix || $name === $method['method'].$suffix) {
                             $matches[$method['id']] = [...$method, 'name' => $method['method'].$suffix];

@@ -124,6 +124,27 @@ function seed(chat: ChatomChat, aggregate: Record<string, unknown>): void {
 }
 
 describe("PollRenderer (chatom.poll) — render", () => {
+  it("seeds a returning viewer's ballot and clears it when a fresh projection has no ballot", async () => {
+    const config = pollConfig([{ id: "pizza", label: "Pizza" }]);
+    const { chat } = makeChat(makeFetch([]).fetch, { userId: "u-me" });
+    const message = serverMessage({
+      id: MESSAGE,
+      nodes: [pollExtension(INSTANCE, { tallies: { pizza: 1 }, totalVotes: 1 })],
+      viewer_state: { poll: { [INSTANCE]: { voted: true, option_ids: ["pizza"] } } },
+    });
+    chat.store.upsertMessage(message);
+    const Host = defineComponent({ setup() {
+      provideExtensions(pollExtensions);
+      return () => h(ChatomContent, { doc: pollDoc(config), nodes: message.nodes, channelId: CHANNEL, messageId: MESSAGE });
+    } });
+    const wrapper = mount(defineComponent({ setup: () => () => h(ChatProvider, { chat }, { default: () => h(Host) }) }));
+    expect(wrapper.find('[data-testid="poll-option-pizza"]').attributes("aria-checked")).toBe("true");
+    chat.store.upsertMessage({ ...message, viewer_state: null });
+    await nextTick();
+    expect(wrapper.find('[data-testid="poll-option-pizza"]').attributes("aria-checked")).toBe("false");
+    wrapper.unmount();
+    chat.disconnect();
+  });
   it("renders the question, each option, and tally bars from config + aggregate", () => {
     const config = pollConfig([
       { id: "pizza", label: "Pizza" },

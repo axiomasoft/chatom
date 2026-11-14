@@ -9,11 +9,6 @@ use Chatom\Http\Requests\ChatomFormRequest;
 
 final class RestorePostRequest extends ChatomFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, mixed>
      */

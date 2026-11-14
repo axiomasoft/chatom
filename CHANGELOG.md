@@ -13,6 +13,8 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- Correct actor-scoped self-deletion, recovery projections, attachment ordering, forum unread cursors and cache-key isolation. Serialize extension actions, reconcile initial presence and finish bounded media-probe cleanup. Repair parallel server CI selection and current Larastan installation; see `Analysis/acceptance.md` for validation evidence and review dispositions.
+
 - Recheck webhook endpoint authority after DNS/signing IO and before redirect requests. Prepare push dependencies before current membership/message checks. Fence stale JavaScript recovery/history responses and preserve complete optimistic requests across retries, including rich content and delivery options.
 
 - Bring internal PHP 8.4 implementation code into the adopted Rector/Pint rules while preserving existing public contracts and agent refusal diagnostics.

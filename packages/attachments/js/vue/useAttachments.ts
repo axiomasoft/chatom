@@ -16,6 +16,7 @@
 
 import {
   computed,
+  onScopeDispose,
   readonly,
   ref,
   toValue,
@@ -69,8 +70,14 @@ export function useAttachments(
   const staged = ref<StagedAttachment[]>([]);
   const uploading = ref(false);
   const error = ref<unknown>(null);
+  let generation = 0;
+  let activeUploads = 0;
+  let disposed = false;
 
   async function upload(file: File): Promise<void> {
+    if (disposed) return;
+    const current = generation;
+    activeUploads += 1;
     uploading.value = true;
     error.value = null;
     const channel = toValue(channelId);
@@ -81,7 +88,7 @@ export function useAttachments(
         file,
         { filename: file.name },
       );
-      if (toValue(channelId) !== channel) {
+      if (generation !== current || toValue(channelId) !== channel) {
         URL.revokeObjectURL(previewUrl);
         return;
       }
@@ -100,10 +107,14 @@ export function useAttachments(
       ];
     } catch (err: unknown) {
       URL.revokeObjectURL(previewUrl);
+      if (generation !== current) return;
       error.value = err;
       throw err;
     } finally {
-      uploading.value = false;
+      if (generation === current) {
+        activeUploads -= 1;
+        uploading.value = activeUploads > 0;
+      }
     }
   }
 
@@ -117,6 +128,10 @@ export function useAttachments(
   }
 
   function clear(): void {
+    generation += 1;
+    activeUploads = 0;
+    uploading.value = false;
+    error.value = null;
     for (const item of staged.value) {
       URL.revokeObjectURL(item.previewUrl);
     }
@@ -124,10 +139,11 @@ export function useAttachments(
   }
 
   watch(() => toValue(channelId), (next, previous) => {
-    if (previous !== undefined && next !== previous) {
+    if (next !== previous) {
       clear();
     }
-  });
+  }, { flush: "sync" });
+  onScopeDispose(() => { disposed = true; clear(); });
 
   return {
     staged: readonly(staged) as Readonly<Ref<readonly StagedAttachment[]>>,

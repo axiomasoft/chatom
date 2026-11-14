@@ -433,6 +433,7 @@ export interface RecoverySnapshot {
     [k: string]: unknown;
   }[];
   messages: {
+    attachments?: Attachment[];
     body: string | null;
     channel_id: string;
     client_message_id: string | null;
@@ -447,8 +448,12 @@ export interface RecoverySnapshot {
       | unknown[]
       | null;
     id: string;
+    nodes?: MessageExtension[];
     parent_id: string | null;
     position: number;
+    reaction_summary?: {
+      [k: string]: number;
+    } | null;
     reply_to_id: string | null;
     revision: number;
     sender: ActorRef | null;
@@ -463,6 +468,9 @@ export interface RecoverySnapshot {
      */
     type: "regular" | "system" | "ephemeral" | "error" | "deleted" | null;
     updated_at: string | null;
+    viewer_state?: {
+      [k: string]: unknown;
+    } | null;
     visible: boolean;
     [k: string]: unknown;
   }[];

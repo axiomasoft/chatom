@@ -222,6 +222,8 @@ A moderator (the `DeleteAnyMessage` grant on the topic channel) sees hidden post
 }
 ```
 
+`closed_at` is reserved topic metadata; this release provides no forum close/reopen operation or reply restriction based on that field. Channel archiving uses the core channel lifecycle.
+
 `tags` is present only when the relation was eager-loaded (the list does). `viewer_state` is **sparse** — `null` unless there is something unread — so a cached shared resource never carries one viewer's read state.
 
 ## The accepted answer
@@ -516,3 +518,7 @@ Which index serves which query, for the tables this package owns. The full list 
 | --- | --- | --- |
 | Forum hot and top feed | `topics` | `hot_key_idx`, `top_key_idx` |
 | Forum search within a channel | `search_document` | `recent_idx` |
+
+### Read watermark storage
+
+New mark-read operations store the selected post's immutable `(created_at, id)` cursor as well as its display ordinal. Unread counts compare visible posts after that cursor, so hiding or deleting an earlier read post does not mark later posts read. Older stored ordinal-only watermarks retain their prior interpretation until the viewer explicitly marks the topic read again; a removed historical prefix cannot be reconstructed from an ordinal alone.

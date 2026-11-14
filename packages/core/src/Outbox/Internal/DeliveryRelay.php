@@ -134,7 +134,7 @@ final readonly class DeliveryRelay
         }
         $code = is_string($row->last_error_code) && $row->last_error_code !== ''
             ? $row->last_error_code
-            : ($result?->errorCode ?? $result?->reason);
+            : ($result instanceof DeliveryResult ? $result->errorCode ?? $result->reason : (null));
         $this->signals->deliveryState(
             event: $claim->record->sourceEventId,
             deliveryId: $claim->record->deliveryId->value,

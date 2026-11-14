@@ -267,6 +267,7 @@ it('rejects malformed attachment metadata before constructing the data value', f
     expect(fn () => AttachmentData::from(array_replace($attributes, $changes)))->toThrow(TypeError::class);
 })->with([
     'compound type' => [['type' => []]],
+    'integer type' => [['type' => 1]],
     'compound url' => [['url' => []]],
     'noninteger size' => [['size_bytes' => '4']],
     'compound name' => [['name' => []]],

@@ -37,6 +37,7 @@
             "channels",
             "members",
             "mentions",
+            "message_hides",
             "messages",
             "outbox",
             "outbox_deliveries",

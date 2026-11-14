@@ -62,7 +62,7 @@ final readonly class MessageReplayGuard
             throw MessageNotFoundException::forMessage('Message is not available.');
         }
 
-        if ($message->trashed() || ! MessageVisibility::stream()->shows($message)) {
+        if ($message->trashed() || ! MessageVisibility::forActor(resolve(ActorDirectory::class)->refOf($actor), $space->spaceId())->shows($message)) {
             return $this->withoutContent($message);
         }
 

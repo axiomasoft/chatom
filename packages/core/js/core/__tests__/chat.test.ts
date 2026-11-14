@@ -835,3 +835,113 @@ function required<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error("Expected a present value.");
   return value;
 }
+
+describe("review regressions", () => {
+  it("settles a pending placeholder when recovery already contains the committed send", async () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const canonical = serverMessage({ id: "committed", client_message_id: "client-send" });
+    const pending = deferred<Message>();
+    vi.spyOn(client.messages, "send").mockReturnValue(pending.promise);
+    vi.spyOn(client.channels, "recover").mockResolvedValue(recovery([canonical]));
+    const chat = new ChatomChat({ client, userId: "42", generateId: () => "client-send" });
+    const sent = chat.channel("c").send("saved");
+    await chat.recoverChannel("c");
+    expect(chat.store.messages("c").map((message) => message.id)).toEqual(["committed"]);
+    pending.resolve(canonical);
+    await sent.result;
+    expect(chat.store.messages("c")).toHaveLength(1);
+    chat.disconnect();
+  });
+  it("keeps a second watch alive when the first teardown is called twice", async () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    vi.spyOn(client.channels, "recover").mockResolvedValue(recovery([]));
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client, transport });
+    const first = await chat.channel("c").watch();
+    const second = await chat.channel("c").watch();
+    first.unsubscribe();
+    first.unsubscribe();
+    expect(transport.hasSubscription(channelName("c"))).toBe(true);
+    second.unsubscribe();
+    expect(transport.hasSubscription(channelName("c"))).toBe(false);
+    chat.disconnect();
+  });
+
+  it("walks every channel cursor and retains the configured space", async () => {
+    const channel = recovery([]).channel;
+    const fake = makeFetch([
+      { json: { data: [{ ...channel, id: "a" }], meta: { next_cursor: "second" } } },
+      { json: { data: [{ ...channel, id: "b" }], meta: { next_cursor: null } } },
+    ]);
+    const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: fake.fetch }), space: "staff" });
+    const { channels } = await chat.channels.watch();
+    expect(channels.get().map((row) => row.id)).toEqual(["a", "b"]);
+    expect(new URL(fake.calls[1]?.url ?? "").searchParams.get("cursor")).toBe("second");
+    expect(new URL(fake.calls[1]?.url ?? "").searchParams.get("space")).toBe("staff");
+    chat.disconnect();
+  });
+
+  it("receives delete-for-self on the actor channel without applying another space's event", async () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    vi.spyOn(client.channels, "recover").mockResolvedValue(recovery([serverMessage({ id: "m" })]));
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client, transport, userId: "42" });
+    chat.connect();
+    await chat.channel("c").watch();
+    chat.channel("c").applyEvent("message.updated", {
+      ...eventEnvelope("message.updated", { id: "m", channel_id: "c", type: "regular", body: "edited", content: textDoc("edited") }),
+      chatomrevision: 2,
+    });
+    const removed = { ...eventEnvelope("message.deleted", { id: "m", channel_id: "c", scope: "self" }), chatomrevision: 1 };
+    transport.emit("chatom.user.user:42", "message.deleted", { ...removed, chatomspace: "another" });
+    expect(chat.store.messages("c")).toHaveLength(1);
+    transport.emit("chatom.user.user:42", "message.deleted", { ...removed, chatomspace: "default" });
+    expect(chat.store.messages("c")).toHaveLength(0);
+    chat.channel("c").applyEvent("message.updated", {
+      ...eventEnvelope("message.updated", { id: "m", channel_id: "c", type: "regular", body: "later edit", content: textDoc("later edit") }),
+      chatomrevision: 3,
+    });
+    chat.store.upsertMessages("c", [serverMessage({ id: "m", revision: 2 })]);
+    chat.store.upsertMessage(serverMessage({ id: "m", revision: 2 }));
+    chat.store.reconcileMessage("c", serverMessage({ id: "m", revision: 2 }));
+    expect(chat.store.messages("c")).toHaveLength(0);
+    chat.setUser("43");
+    expect(transport.hasSubscription("chatom.user.user:42")).toBe(false);
+    expect(transport.hasSubscription("chatom.user.user:43")).toBe(true);
+    chat.disconnect();
+    expect(transport.hasSubscription("chatom.user.user:43")).toBe(false);
+  });
+
+  it("preserves a mention, link marks and extension while editing adjacent text", async () => {
+    const content = {
+      schemaVersion: 1, type: "doc" as const,
+      content: [
+        { type: "paragraph", content: [
+          { type: "text", text: "Hello ", marks: [{ type: "bold" }] },
+          { type: "mention", attrs: { actorType: "user", actorId: "42", label: "@Ada" } },
+          { type: "text", text: " " },
+          { type: "link", attrs: { href: "https://example.test" }, content: [{ type: "text", text: "link" }] },
+        ] },
+        { type: "extension", attrs: { ext: "chatom.poll", instanceId: "poll-1", version: 1, fallbackText: "[Poll]", data: {} } },
+      ],
+    };
+    const original = serverMessage({ id: "m", content, body: "Hello @Ada link\n\n[Poll]" });
+    const fake = makeFetch([{ json: { data: original } }]);
+    const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: fake.fetch }) });
+    chat.store.upsertMessage(original);
+    await chat.channel("c").edit("m", "Welcome @Ada link\n\n[Poll]");
+    expect(fake.last().body).toEqual({ revision: 1, content: {
+      ...content, content: [
+        { ...content.content[0], content: [
+          { type: "text", text: "Welcome ", marks: [{ type: "bold" }] },
+          ...((content.content[0] as { content: unknown[] }).content.slice(1)),
+        ] },
+        content.content[1],
+      ],
+    } });
+    expect((content.content[0] as { content: { text?: string }[] }).content[0]?.text).toBe("Hello ");
+    await expect(chat.channel("c").edit("m", "Hello @Someone link\n\n[Poll]")).rejects.toThrow("rich-text editor");
+    expect(fake.calls).toHaveLength(1);
+    chat.disconnect();
+  });
+});

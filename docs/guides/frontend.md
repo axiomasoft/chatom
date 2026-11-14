@@ -106,6 +106,12 @@ export function Chat() {
 
 The React kit ships no CSS of its own; it reuses the stylesheet of the Vue kit, which you import once. Hooks (`useChannels`, `useChannel`, `useMessages`, `useSendMessage` and the rest) mirror the Vue composables.
 
+Author resolvers receive both `nameFor(id, actor)` and `avatarFor(id, actor)`, where `actor` is the full `{ type, id }` identity. Existing resolvers that take only `id` still work. Use the second argument when users and agents can share an id.
+
+`channels.watch()` loads every channel page. For paginated search, call `client.channels.searchPage(channelId, { q, cursor })` and pass `page.meta.next_cursor` into the next request. `client.search()` and `client.channels.search()` retain their array results. Reaction controls seed their selection from `viewer_state.own_reactions`; presence controls fetch the current online actors and follow live changes.
+
+The built-in plain-text edit preserves document nodes and text marks when a change stays within text. Editing a mention, an extension fallback or a block boundary requires a rich-text editor; the plain editor rejects that change before sending a request. Hosts with a rich editor can supply an updated `content` document through `client.messages.edit()`.
+
 ## 4. Message content and plugin nodes
 
 Message bodies are [documents](/concepts/documents-and-nodes). Both kits render them with `ChatomContent`, which walks the node tree. A node from a plugin, such as a poll, needs a renderer; without one the kit shows the node's fallback text.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Contracts;
 
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
 
 /**
@@ -32,5 +33,5 @@ interface RecoveryReader
     /**
      * @return RecoveryRead
      */
-    public function read(string $spaceId, string $channelId, ActorRef $actorId, int $messageLimit): array;
+    public function read(string $spaceId, string $channelId, ActorRef $actorId, int $messageLimit, ?Actor $viewer = null): array;
 }

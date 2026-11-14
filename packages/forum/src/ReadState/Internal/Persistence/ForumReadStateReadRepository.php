@@ -15,7 +15,10 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\MessageStreamAggregates;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageStreamCursor;
 use Chatom\Spaces\Data\SpaceId;
+use DateTimeImmutable;
+use DateTimeZone;
 
 /**
  * Forum owns viewer watermarks and subscriptions. Core MessageStreamAggregates owns stream
@@ -46,6 +49,47 @@ final readonly class ForumReadStateReadRepository
     public function latestPostNumber(string $channelId): int
     {
         return $this->latestPostNumbersFor([$channelId])[$channelId] ?? 0;
+    }
+
+    public function cursorAtPostNumber(string $channelId, int $postNumber): ?MessageStreamCursor
+    {
+        return $this->messages->cursorAtOrdinal(SpaceId::from($this->forumSettings->space), ChannelId::from($channelId), $postNumber);
+    }
+
+    /** @param list<string> $channelIds
+     * @return array<string, int> */
+    public function unreadCountsFor(ActorRef $memberId, array $channelIds): array
+    {
+        $cursors = array_fill_keys($this->normalizeIds($channelIds), null);
+        $legacy = [];
+        foreach (ForumTopicUserState::query()->forMember($memberId)->whereIn('channel_id', $channelIds)->get() as $row) {
+            $id = StoredValue::string($row->getAttribute('channel_id'));
+            $message = $row->getAttribute('last_seen_message_id');
+            $createdAt = $row->getAttribute('last_seen_created_at');
+
+            if ($message === null || $createdAt === null) {
+                // An old ordinal cannot recover a previously hidden/deleted
+                // prefix. Preserve it until the next explicit mark-read.
+                if ($row->last_seen_post_number > 0) {
+                    $legacy[$id] = $row->last_seen_post_number;
+                }
+            } else {
+                $cursors[$id] = new MessageStreamCursor(MessageId::from(StoredValue::string($message)), new DateTimeImmutable(StoredValue::string($createdAt), new DateTimeZone('UTC')));
+            }
+        }
+        $unread = [];
+        foreach (array_chunk($cursors, 500, preserve_keys: true) as $batch) {
+            $unread += $this->messages->countsAfterCursors(SpaceId::from($this->forumSettings->space), $batch, $memberId);
+        }
+
+        if ($legacy !== []) {
+            $latest = $this->latestPostNumbersFor(array_map(strval(...), array_keys($legacy)));
+            foreach ($legacy as $legacyChannel => $ordinal) {
+                $unread[$legacyChannel] = max(0, ($latest[$legacyChannel] ?? 0) - $ordinal);
+            }
+        }
+
+        return $unread;
     }
 
     /**

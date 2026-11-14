@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Reads;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Configuration\Internal\Services\CompiledSections;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -12,14 +13,19 @@ use Chatom\Messages\Contracts\MessageStreamAggregates;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageReadLockScope;
 use Chatom\Messages\Data\MessageReferenceId;
+use Chatom\Messages\Data\MessageStreamCursor;
 use Chatom\Messages\Data\OwnedMessageMetric;
 use Chatom\Messages\Enums\MessageReadConsistency;
+use Chatom\Messages\Internal\Persistence\MessageHides;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
+use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
@@ -92,6 +98,52 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
             ->where(fn (Builder $query) => $query->where('aggregate_message.created_at', '<', $target->created_at)
                 ->orWhere(fn (Builder $tie) => $tie->where('aggregate_message.created_at', $target->created_at)->where('aggregate_message.id', '<=', $message->value)))
             ->count();
+    }
+
+    public function cursorAtOrdinal(SpaceId $space, ChannelId $channel, int $ordinal): ?MessageStreamCursor
+    {
+        if ($ordinal < 1) {
+            return null;
+        }
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+        $row = $this->stream($space)->where('aggregate_message.channel_id', KeyShape::bind($strategy, $channel->value))
+            ->oldest('aggregate_message.created_at')->orderBy('aggregate_message.id')->offset($ordinal - 1)->first(['aggregate_message.id', 'aggregate_message.created_at']);
+
+        return $row === null ? null : new MessageStreamCursor(MessageId::from(Values::string($row->id)), new DateTimeImmutable(Values::string($row->created_at), new DateTimeZone('UTC')));
+    }
+
+    public function countsAfterCursors(SpaceId $space, array $cursors, ?ActorRef $viewer = null): array
+    {
+        $this->ids($space, array_map(ChannelId::from(...), array_keys($cursors)), MessageReadConsistency::Snapshot, null);
+        ReadInputs::bounded(array_values(array_filter($cursors, static fn (mixed $cursor): bool => $cursor !== null)), MessageStreamCursor::class);
+        $counts = array_fill_keys(array_keys($cursors), 0);
+
+        if ($cursors === []) {
+            return $counts;
+        }
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+        $query = $this->stream($space)->where(function (Builder $query) use ($cursors, $strategy): void {
+            foreach ($cursors as $id => $cursor) {
+                $query->orWhere(function (Builder $channel) use ($id, $cursor, $strategy): void {
+                    $channel->where('aggregate_message.channel_id', KeyShape::bind($strategy, $id));
+
+                    if ($cursor !== null) {
+                        $channel->where(fn (Builder $after) => $after->where('aggregate_message.created_at', '>', $cursor->createdAt)
+                            ->orWhere(fn (Builder $tie) => $tie->where('aggregate_message.created_at', $cursor->createdAt)
+                                ->where('aggregate_message.id', '>', KeyShape::bind($strategy, $cursor->message->value))));
+                    }
+                });
+            }
+        });
+
+        if ($viewer instanceof ActorRef) {
+            resolve(MessageHides::class)->constrain($query, $space, $viewer, 'aggregate_message.id');
+        }
+        foreach ($query->select('aggregate_message.channel_id')->selectRaw('count(*) as aggregate_value')->groupBy('aggregate_message.channel_id')->get() as $row) {
+            $counts[Values::string($row->channel_id)] = Values::integer($row->aggregate_value);
+        }
+
+        return $counts;
     }
 
     public function visibleIds(SpaceId $space, array $references, MessageReadConsistency $consistency = MessageReadConsistency::Snapshot, ?MessageReadLockScope $locks = null): array

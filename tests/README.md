@@ -139,3 +139,8 @@ not run on a part of the seeds.
 
 `scripts/t --changed` never replaces the pull-request run: the zones are chosen from file ownership and imports, and the
 server engines run the whole suite there.
+
+The testkit excludes ParaTest 7.28.0: its [`SuiteLoader::$tests`](https://github.com/brianium/paratest/blob/cac9f8cd1a5904c7584f82804b2a2d7f0c25d9b8/src/WrapperRunner/SuiteLoader.php)
+contains grouped filename arrays, while Pest 5.3.5's [`WrapperRunner::getTestFiles`](https://github.com/pestphp/pest/blob/e7a1b483f094a5f8e9371bb6be8c70a5d98a9333/src/Plugins/Parallel/Paratest/WrapperRunner.php)
+requires each value to be a string. Fresh installs therefore failed before running parallel tests. The shared constraint
+applies to package and consumer suites through the testkit; later upstream versions remain eligible for CI qualification.

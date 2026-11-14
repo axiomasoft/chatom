@@ -16,6 +16,7 @@ use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\KeyShape;
@@ -136,18 +137,17 @@ final readonly class EloquentPinRepository implements PinRepository
         ?string $cursor = null,
         int $limit = 50,
         ?string $space = null,
+        ?ActorRef $viewer = null,
     ): CursorPaginator {
         $limit = min($limit, $this->pagination->maxLimit);
 
         $model = $this->query(space: $space);
-        /** @var class-string<Message> $messageClass */
-        $messageClass = $this->spaces->get($space ?? 'default')->model('message');
-        $message = new $messageClass;
-        $shown = $message->newQuery()->select($message->getKeyName())->where('channel_id', $channelId);
-        MessageVisibility::stream()->constrain($shown);
+        $message = $this->message($space);
+        $shown = $message->newQuery()->select($message->getKeyName())->where('channel_id', $this->bindKey($space, $channelId));
+        ($viewer instanceof ActorRef ? MessageVisibility::forActor($viewer, SpaceId::from($space ?? 'default')) : MessageVisibility::stream())->constrain($shown);
 
         return $model->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             // A pin of a deleted, pending or hidden message is absent, as the message is from history.
             ->whereIn('message_id', $shown)
             ->with('message')

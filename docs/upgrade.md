@@ -976,6 +976,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Messages\Data\MessageReference` |
 | `Chatom\Messages\Data\MessageReferenceId` |
 | `Chatom\Messages\Data\MessageSnapshot` |
+| `Chatom\Messages\Data\MessageStreamCursor` |
 | `Chatom\Messages\Data\MessageTransitionResult` |
 | `Chatom\Messages\Data\OwnedMessageMetric` |
 | `Chatom\Messages\Data\SearchQuery` |
@@ -1143,10 +1144,12 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Operations\Pipeline\Effects` | `cases.Dispatch` | added |
 | `Chatom\Outbox\Enums\OutboxEvent` | `cases.MessageHidden` | added |
 | `Chatom\Outbox\Enums\OutboxEvent` | `cases.MessageRestored` | added |
+| `Chatom\Outbox\OutboxWriter` | `methods.pendingAgeSeconds` | added |
 | `Chatom\Schema\Data\SchemaSpace` | `methods.__construct` | changed |
 | `Chatom\Schema\Data\SchemaSpace` | `methods.feature` | added |
 | `Chatom\Schema\Data\SchemaSpace` | `properties.features` | added |
 | `Chatom\Schema\Exceptions\SchemaStateException` | `methods.componentUnavailable` | added |
+| `Chatom\Spaces\Space` | `methods.materialize` | changed |
 | `Chatom\Telemetry\Enums\ProjectionCode` | `cases.ThreadRoot` | added |
 | `Chatom\Telemetry\Enums\SignalName` | `cases.DeliveryState` | added |
 | `Chatom\Telemetry\Enums\SignalName` | `cases.Operation` | added |

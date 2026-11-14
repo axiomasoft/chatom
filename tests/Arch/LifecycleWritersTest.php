@@ -19,7 +19,7 @@ const LIFECYCLE_WRITERS = [
     // P2.5/P2.6 F1: the delegator no longer saves; only the exact external-host bridge owns legacy saves.
     'core' => ['Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php'],
     'attachments' => ['Internal/Services/AttachmentService.php', 'Internal/Console/SweepAttachmentsCommand.php'],
-    'webhooks' => ['Internal/Services/EndpointAudience.php', 'Internal/Services/EncryptedColumnSecretStore.php', 'Internal/Jobs/DeliverWebhook.php'],
+    'webhooks' => ['Internal/Services/EndpointAudience.php', 'Internal/Services/EncryptedColumnSecretStore.php'],
 ];
 
 /** @return list<string> paths relative to packages/ */

@@ -108,7 +108,15 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $body = $this->body(delivery: $delivery, endpoint: $endpoint);
+        try {
+            $body = $this->body(delivery: $delivery, endpoint: $endpoint);
+        } catch (Throwable) {
+            // A stored payload that cannot be projected is not a transport attempt. Fence its
+            // terminal outcome now rather than repeatedly reclaiming the same poisoned payload.
+            $attempts->suppress(delivery: $delivery, token: $token, reason: 'payload_invalid');
+
+            return;
+        }
 
         if (strlen($body) > resolve(WebhookDeliveryPolicy::class)->maxBodyBytes) {
             $attempts->suppress(delivery: $delivery, token: $token, reason: 'payload_too_large');

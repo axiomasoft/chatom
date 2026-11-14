@@ -11,6 +11,7 @@ use Chatom\Outbox\Internal\DeliveryStorage;
 use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Support\Internal\KeyShape;
 
 /** Channel and trigger locks come before the delivery lease, matching edit and purge. */
 final readonly class AgentReplyGuard
@@ -27,9 +28,9 @@ final readonly class AgentReplyGuard
     {
         $connection = $this->transactions->connection($this->invocation->space);
         $connection->table(DeliveryStorage::table($this->spaces, $this->invocation->space, 'channels'))
-            ->where('id', $this->invocation->channel->value)->lockForUpdate()->first(['id']);
+            ->where('id', $this->key($this->invocation->channel->value))->lockForUpdate()->first(['id']);
         $connection->table(DeliveryStorage::table($this->spaces, $this->invocation->space, 'messages'))
-            ->where('id', $this->invocation->message->id->value)->where('channel_id', $this->invocation->channel->value)
+            ->where('id', $this->key($this->invocation->message->id->value))->where('channel_id', $this->key($this->invocation->channel->value))
             ->lockForUpdate()->first(['id']);
     }
 
@@ -38,7 +39,7 @@ final readonly class AgentReplyGuard
     {
         $this->transactions->connection($this->invocation->space)
             ->table(DeliveryStorage::table($this->spaces, $this->invocation->space, 'messages'))
-            ->where('id', $messageId)->where('channel_id', $this->invocation->channel->value)
+            ->where('id', $this->key($messageId))->where('channel_id', $this->key($this->invocation->channel->value))
             ->lockForUpdate()->first(['id']);
     }
 
@@ -61,7 +62,7 @@ final readonly class AgentReplyGuard
         $connection = $this->transactions->connection($this->invocation->space);
         // A concurrent hide/delete serializes with publishing a new reply, including on repeatable-read databases.
         $trigger = $connection->table(DeliveryStorage::table($this->spaces, $this->invocation->space, 'messages'))
-            ->where('id', $this->invocation->message->id->value)->where('channel_id', $this->invocation->channel->value)
+            ->where('id', $this->key($this->invocation->message->id->value))->where('channel_id', $this->key($this->invocation->channel->value))
             ->whereNull('deleted_at')->lockForUpdate()->first(['status']);
 
         if ($trigger === null || in_array($trigger->status, ['pending', 'hidden'], true)) {
@@ -71,5 +72,10 @@ final readonly class AgentReplyGuard
         if (($reason = $this->eligibility->refusal($this->invocation)) !== null) {
             throw new AgentReplyException($reason);
         }
+    }
+
+    private function key(string $id): string|int
+    {
+        return KeyShape::bind($this->spaces->get($this->invocation->space)->idStrategyKey(), $id);
     }
 }

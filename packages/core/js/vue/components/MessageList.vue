@@ -27,9 +27,9 @@ const props = defineProps<{
   /** The channel whose history to render. */
   channelId: string;
   /** Map an author id → display name for the default message row. */
-  nameFor?: ((userId: string) => string | undefined) | undefined;
+  nameFor?: ((userId: string, actor: ActorRef) => string | undefined) | undefined;
   /** Map an author id → avatar url for the default message row. */
-  avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+  avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
   /** Handle → actor resolver passed to the message body for `@mention` chips. */
   resolveMention?: MentionResolver | undefined;
 }>();
@@ -146,7 +146,7 @@ watch(
     if (node === null) {
       return;
     }
-    const newestChanged = previous === undefined || newest !== previous[1];
+    const newestChanged = newest !== previous[1];
     if (newestChanged && nearBottom) {
       node.scrollTop = node.scrollHeight;
       return;
@@ -221,8 +221,8 @@ function required<T>(value: T | null | undefined): T {
           :message="row.message"
           :own="row.own"
           :grouped="row.grouped"
-          :author-name="nameFor?.(row.message.sender.id)"
-          :author-avatar="avatarFor?.(row.message.sender.id) ?? null"
+          :author-name="nameFor?.(row.message.sender.id, row.message.sender)"
+          :author-avatar="avatarFor?.(row.message.sender.id, row.message.sender) ?? null"
           :resolve-mention="resolveMention"
           @retry="emit('retry', $event)"
           @mention-click="emit('mention-click', $event)"

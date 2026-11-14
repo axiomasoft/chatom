@@ -113,8 +113,7 @@ export function applyEvent(
     case "chatom.typing.stopped": onTyping(store, payload, "stop"); return;
     case "chatom.presence.changed": {
       const actor = event.data.actor;
-      const current = store.presence(channelId).filter((key) => key !== actorKey(actor));
-      store.setPresence(channelId, event.data.online ? [...current, actorKey(actor)] : current);
+      store.applyPresenceChange(channelId, actorKey(actor), event.data.online);
       return;
     }
     case "chatom.channel.created":
@@ -266,7 +265,7 @@ function onMessageDeleted(
   store.removeMessage(
     payload.channel_id,
     payload.id,
-    typeof payload.revision === "number" ? payload.revision : undefined,
+    payload.scope !== "self" && typeof payload.revision === "number" ? payload.revision : undefined,
   );
 }
 
@@ -362,7 +361,7 @@ function onMessageRead(
   );
 }
 
-const typingTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const typingTimers = new WeakMap<ChatomStore, Map<string, ReturnType<typeof setTimeout>>>();
 
 function onTyping(
   store: ChatomStore,
@@ -372,30 +371,34 @@ function onTyping(
   if (!isString(payload.channel_id) || !isActorRef(payload.actor)) {
     return;
   }
+  const channelId = payload.channel_id;
   const actor = actorKey(payload.actor);
-  const timerKey = `${payload.channel_id}\0${actor}`;
-  const pending = typingTimers.get(timerKey);
+  const timers = typingTimers.get(store) ?? new Map<string, ReturnType<typeof setTimeout>>();
+  typingTimers.set(store, timers);
+  const timerKey = `${channelId}\0${actor}`;
+  const pending = timers.get(timerKey);
   if (pending !== undefined) {
     clearTimeout(pending);
-    typingTimers.delete(timerKey);
+    timers.delete(timerKey);
   }
   if (mode === "stop") {
-    store.clearTyping(payload.channel_id, actor);
+    store.clearTyping(channelId, actor);
     return;
   }
-  store.setTyping(payload.channel_id, actor);
+  store.setTyping(channelId, actor);
   // The server does not broadcast typing.stopped when the key expires.
   const ttl = typeof payload.ttl_seconds === "number" && Number.isFinite(payload.ttl_seconds) && payload.ttl_seconds > 0
     ? payload.ttl_seconds
     : 5;
   const handle = setTimeout(() => {
-    typingTimers.delete(timerKey);
-    store.clearTyping(payload.channel_id, actor);
+    timers.delete(timerKey);
+    store.clearTyping(channelId, actor);
   }, ttl * 1000);
-  if (typeof handle === "object" && handle !== null && "unref" in handle) {
-    handle.unref();
+  const serverTimer: unknown = handle;
+  if (typeof serverTimer === "object" && serverTimer !== null && "unref" in serverTimer && typeof serverTimer.unref === "function") {
+    (serverTimer as { unref: () => void }).unref();
   }
-  typingTimers.set(timerKey, handle);
+  timers.set(timerKey, handle);
 }
 
 // -- coercion / guards --------------------------------------------------------

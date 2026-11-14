@@ -27,10 +27,8 @@ const props = defineProps<{
   disableAttachments?: boolean;
 }>();
 
-const emit = defineEmits<{
-  /** Fired when the user begins typing, and again before the server typing ttl. */
-  (event: "typing" | "typing-stop" | "sent"): void;
-}>();
+/** Fired when the user begins typing, and again before the server typing ttl. */
+const emit = defineEmits<(event: "typing" | "typing-stop" | "sent") => void>();
 
 const { send, sending, error } = useSendMessage(() => props.channelId);
 
@@ -71,10 +69,9 @@ const canSend = computed(
 );
 
 function refreshTyping(): void {
-  if (typingRefresh !== undefined) {
-    clearTimeout(typingRefresh);
-  }
+  if (typingRefresh !== undefined) return;
   typingRefresh = setTimeout(() => {
+    typingRefresh = undefined;
     if (draft.value.trim().length === 0) {
       return;
     }

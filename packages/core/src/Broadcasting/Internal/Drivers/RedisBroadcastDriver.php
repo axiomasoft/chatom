@@ -8,7 +8,9 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Spaces\Data\SpaceId;
-use Illuminate\Support\Facades\Redis;
+use Illuminate\Contracts\Redis\Factory;
+use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\Connections\PhpRedisConnection;
 
 /**
  * Realtime fan-out by publishing to Redis pub/sub. A WebSocket gateway
@@ -50,9 +52,19 @@ final readonly class RedisBroadcastDriver implements BroadcastDriver
      */
     private function publish(string $channel, string $event, array $payload): void
     {
-        Redis::connection($this->connection)->command('publish', [
-            $channel,
-            (string) json_encode(['event' => $event, 'data' => $payload]),
-        ]);
+        // As in Laravel's RedisBroadcaster, channel names are Lua arguments, not
+        // Redis keys: phpredis OPT_PREFIX must never rewrite the Echo destination.
+        $connection = $this->redisConnection();
+        $script = 'return redis.call("publish", ARGV[1], ARGV[2])';
+        $body = json_encode(['event' => $event, 'data' => $payload], JSON_THROW_ON_ERROR);
+        // command() speaks to the client directly; phpredis and Predis have
+        // different EVAL calling conventions. Both pass names only as ARGV.
+        $connection->command('eval', $connection instanceof PhpRedisConnection
+            ? [$script, [$channel, $body], 0] : [$script, 0, $channel, $body]);
+    }
+
+    private function redisConnection(): Connection
+    {
+        return resolve(Factory::class)->connection($this->connection);
     }
 }

@@ -84,6 +84,7 @@
                     "chatom_members",
                     "chatom_mentions",
                     "chatom_messages",
+                    "chatom_message_hides",
                     "chatom_pins",
                     "chatom_reactions",
                     "chatom_receipts",

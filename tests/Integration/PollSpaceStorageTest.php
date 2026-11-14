@@ -2,11 +2,18 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
 use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Spaces\Space;
 use Chatom\Tests\Support\Schema\SchemaDdl;
 use Illuminate\Support\Facades\DB;
 
@@ -36,6 +43,22 @@ it('retains poll space and key strategy through hydration and related ballot wri
             ->and($poll->votes()->first()->poll->chatomSpaceId())->toBe($space->id)
             ->and(PollVote::forSpace($space)->newQuery()->where('actor_type', 'bot')->value('option_id'))->toBe('B');
     }
+    $resolver = Mockery::mock(SchemaSpaceResolver::class);
+    $resolver->shouldReceive('resolve')->with('a')->andReturn($spaces[0]);
+    app()->instance(SchemaSpaceResolver::class, $resolver);
+    $messages = Mockery::mock(MessageSnapshotReader::class);
+    $messages->shouldReceive('find')->andReturnNull();
+    app()->instance(MessageSnapshotReader::class, $messages);
+    $poll = PollExtension::forSpace($spaces[0])->newQuery()->sole();
+    $poll->forceFill(['data' => ['tallies' => ['A' => true, 'B' => true], 'totalVotes' => 1.9]])->save();
+    $space = (new Space)->id('a');
+    $scope = new RepairScope('a', PollProjection::Tally, [(string) $poll->getKey()], ActorRef::of('operator', 'repair'));
+    $rebuilder = new PollTallyRebuilder;
+    expect($rebuilder->inspect($space, $scope)->drifted)->toBe(1);
+    DB::connection('poll_storage')->transaction(fn () => $rebuilder->applyOne($space, (string) $poll->getKey()));
+    expect($rebuilder->inspect($space, $scope)->drifted)->toBe(0)
+        ->and($poll->fresh()->data)->toBe(['tallies' => ['A' => 1, 'B' => 1], 'totalVotes' => 2])
+        ->and(PollExtension::forSpace($spaces[1])->newQuery()->sole()->data)->toBe([]);
     DB::connection('poll_storage')->table('a_messages')->delete();
     expect(DB::connection('poll_storage')->table('a_poll_votes')->count())->toBe(0)
         ->and(DB::connection('poll_storage')->table('b_poll_votes')->count())->toBe(2);

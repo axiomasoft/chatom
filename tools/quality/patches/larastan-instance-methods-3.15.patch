@@ -1,0 +1,87 @@
+--- a/src/Reflection/EloquentBuilderMethodReflection.php
++++ b/src/Reflection/EloquentBuilderMethodReflection.php
+@@ -27,6 +27,7 @@
+         Type|null $returnType = null,
+         private bool $isVariadic = false,
+         private bool $isForwardedQueryBuilderMethod = false,
++        private bool $isStatic = true,
+     ) {
+         $this->returnType = $returnType ?? new ObjectType(Builder::class);
+     }
+@@ -43,7 +44,7 @@
+ 
+     public function isStatic(): bool
+     {
+-        return true;
++        return $this->isStatic;
+     }
+ 
+     public function isPrivate(): bool
+--- a/src/Methods/EloquentBuilderForwardsCallsExtension.php
++++ b/src/Methods/EloquentBuilderForwardsCallsExtension.php
+@@ -118,6 +118,7 @@
+                         $ref->getVariants()[0]->getParameters(),
+                         new IntegerType(),
+                         $ref->getVariants()[0]->isVariadic(),
++                        isStatic: false,
+                     );
+                 }
+ 
+@@ -128,6 +129,7 @@
+                         $ref->getVariants()[0]->getParameters(),
+                         $returnModelType,
+                         $ref->getVariants()[0]->isVariadic(),
++                        isStatic: false,
+                     );
+                 }
+ 
+@@ -137,6 +139,7 @@
+                     $ref->getVariants()[0]->getParameters(),
+                     $returnType,
+                     $ref->getVariants()[0]->isVariadic(),
++                    isStatic: false,
+                 );
+             }
+ 
+@@ -164,6 +167,7 @@
+                     $returnType,
+                     $parametersAcceptor->isVariadic(),
+                     true,
++                    isStatic: false,
+                 );
+             }
+ 
+@@ -178,6 +182,7 @@
+             $parametersAcceptor->getParameters(),
+             $returnType,
+             $parametersAcceptor->isVariadic(),
++            isStatic: false,
+         );
+     }
+ }
+--- a/src/Methods/ModelForwardsCallsExtension.php
++++ b/src/Methods/ModelForwardsCallsExtension.php
+@@ -206,7 +206,22 @@
+         }
+ 
+         if ($this->eloquentBuilderForwardsCallsExtension->hasMethod($builderReflection, $methodName)) {
+-            return $this->eloquentBuilderForwardsCallsExtension->getMethod($builderReflection, $methodName);
++            $reflection = $this->eloquentBuilderForwardsCallsExtension->getMethod($builderReflection, $methodName);
++
++            if (! $reflection instanceof EloquentBuilderMethodReflection) {
++                return $reflection;
++            }
++
++            $variant = $reflection->getVariants()[0];
++
++            return new EloquentBuilderMethodReflection(
++                $methodName,
++                $builderReflection,
++                $variant->getParameters(),
++                $variant->getReturnType(),
++                $variant->isVariadic(),
++                $reflection->isForwardedQueryBuilderMethod(),
++            );
+         }
+ 
+         return null;

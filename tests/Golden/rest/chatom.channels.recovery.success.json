@@ -55,6 +55,7 @@
         ],
         "messages": [
             {
+                "attachments": [],
                 "body": "[poll] Pick a fruit",
                 "channel_id": "<id:1>",
                 "client_message_id": null,
@@ -92,8 +93,33 @@
                 "edited_at": null,
                 "extra_data": null,
                 "id": "<id:5>",
+                "nodes": [
+                    {
+                        "data": {
+                            "allowMultiselect": false,
+                            "options": [
+                                {
+                                    "id": "A",
+                                    "label": "Apple"
+                                },
+                                {
+                                    "id": "B",
+                                    "label": "Banana"
+                                }
+                            ],
+                            "question": "Pick a fruit"
+                        },
+                        "fallbackText": "[poll] Pick a fruit",
+                        "instanceId": "poll-1",
+                        "reason": null,
+                        "status": "ok",
+                        "type": "chatom.poll",
+                        "version": 1
+                    }
+                ],
                 "parent_id": null,
                 "position": 4,
+                "reaction_summary": null,
                 "reply_to_id": null,
                 "revision": 1,
                 "sender": {
@@ -105,9 +131,16 @@
                 "status": "sent",
                 "type": "regular",
                 "updated_at": "<ts>",
+                "viewer_state": {
+                    "capabilities": {
+                        "can_delete": true,
+                        "can_edit": true
+                    }
+                },
                 "visible": true
             },
             {
+                "attachments": [],
                 "body": "Third message",
                 "channel_id": "<id:1>",
                 "client_message_id": null,
@@ -131,8 +164,10 @@
                 "edited_at": null,
                 "extra_data": null,
                 "id": "<id:6>",
+                "nodes": [],
                 "parent_id": null,
                 "position": 3,
+                "reaction_summary": null,
                 "reply_to_id": null,
                 "revision": 1,
                 "sender": {
@@ -144,9 +179,16 @@
                 "status": "sent",
                 "type": "regular",
                 "updated_at": "<ts>",
+                "viewer_state": {
+                    "capabilities": {
+                        "can_delete": true,
+                        "can_edit": true
+                    }
+                },
                 "visible": true
             },
             {
+                "attachments": [],
                 "body": "Second message",
                 "channel_id": "<id:1>",
                 "client_message_id": null,
@@ -170,8 +212,10 @@
                 "edited_at": null,
                 "extra_data": null,
                 "id": "<id:2>",
+                "nodes": [],
                 "parent_id": null,
                 "position": 2,
+                "reaction_summary": null,
                 "reply_to_id": null,
                 "revision": 1,
                 "sender": {
@@ -183,9 +227,16 @@
                 "status": "sent",
                 "type": "regular",
                 "updated_at": "<ts>",
+                "viewer_state": {
+                    "capabilities": {
+                        "can_delete": true,
+                        "can_edit": true
+                    }
+                },
                 "visible": true
             },
             {
+                "attachments": [],
                 "body": "Hello world",
                 "channel_id": "<id:1>",
                 "client_message_id": null,
@@ -209,8 +260,12 @@
                 "edited_at": null,
                 "extra_data": null,
                 "id": "<id:7>",
+                "nodes": [],
                 "parent_id": null,
                 "position": 1,
+                "reaction_summary": {
+                    "👍": 1
+                },
                 "reply_to_id": null,
                 "revision": 1,
                 "sender": {
@@ -222,6 +277,12 @@
                 "status": "sent",
                 "type": "regular",
                 "updated_at": "<ts>",
+                "viewer_state": {
+                    "capabilities": {
+                        "can_delete": true,
+                        "can_edit": true
+                    }
+                },
                 "visible": true
             }
         ],

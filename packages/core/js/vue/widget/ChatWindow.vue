@@ -21,7 +21,7 @@
  * composition, it adds no new chat logic.
  */
 import { computed, ref, watch } from "vue";
-import type { Channel } from "@axiomasoft/chatom";
+import type { ActorRef, Channel } from "@axiomasoft/chatom";
 import { useChatom } from "../composables/useChatom.js";
 import { useSelector } from "../reactivity.js";
 import type { MentionResolver } from "../components/mentions.js";
@@ -40,9 +40,9 @@ const props = withDefaults(
     /** Window heading (and the dialog's accessible name). */
     title?: string | undefined;
     /** Author id → display name for message rows + headers. */
-    nameFor?: ((userId: string) => string | undefined) | undefined;
+    nameFor?: ((userId: string, actor: ActorRef) => string | undefined) | undefined;
     /** Author id → avatar url for message rows + headers. */
-    avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+    avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
     /** `@mention` handle → actor resolver for message bodies. */
     resolveMention?: MentionResolver | undefined;
   }>(),
@@ -112,7 +112,7 @@ watch(newestId, (messageId, previous) => {
   if (!message || (message.sender.type === "user" && message.sender.id === chat.effectiveUserId)) {
     return;
   }
-  const who = props.nameFor?.(message.sender.id) ?? message.sender.id;
+  const who = props.nameFor?.(message.sender.id, message.sender) ?? message.sender.id;
   liveMessage.value = `New message from ${who}`;
 });
 

@@ -99,13 +99,14 @@ final readonly class PinService
      *
      * @return CursorPaginator<int, Pin>
      */
-    public function pinsFor(Channel $channel, ?string $cursor = null, ?int $limit = null): CursorPaginator
+    public function pinsFor(Channel $channel, ?string $cursor = null, ?int $limit = null, ?Actor $viewer = null): CursorPaginator
     {
         return $this->pins->paginateForChannel(
             channelId: Values::string($channel->getKey()),
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
             space: $this->spaceOf($channel),
+            viewer: $viewer instanceof Actor ? resolve(ActorDirectory::class)->refOf($viewer) : null,
         );
     }
 

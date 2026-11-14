@@ -1,16 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
-import type { Channel, ChatomChat } from "@axiomasoft/chatom";
+import type { ActorRef, Channel, ChatomChat } from "@axiomasoft/chatom";
 import ChatProvider from "../components/ChatProvider.vue";
 import MessageActions from "../components/MessageActions.vue";
 import MessageInput from "../components/MessageInput.vue";
 import ChannelList from "../components/ChannelList.vue";
 import ChannelView from "../components/ChannelView.vue";
 import MessageItem from "../components/MessageItem.vue";
+import MessageList from "../components/MessageList.vue";
 import { provideComponents } from "../components/registry.js";
 import { ChatomPlugin } from "../plugin.js";
 import { useChatom } from "../composables/useChatom.js";
+import { useReactions } from "../composables/useReactions.js";
 import { channelPage, channelRecord, flush, makeChat, makeFetch, recovery, serverMessage } from "./helpers.js";
 
 const disposers: (() => void)[] = [];
@@ -22,6 +24,36 @@ function underChat(chat: ChatomChat, child: () => ReturnType<typeof h>) {
 }
 
 describe("message action interaction", () => {
+  it("removes a seeded reaction on the first click and resets ownership for another message", async () => {
+    const { fetch, calls } = makeFetch([{ status: 204 }]);
+    const { chat } = makeChat(fetch);
+    chat.store.upsertMessages("c", [
+      serverMessage({ id: "first", viewer_state: { own_reactions: ["👍"] } }),
+      serverMessage({ id: "next", viewer_state: { own_reactions: ["❤️"] } }),
+    ]);
+    const id = ref("first");
+    const Child = defineComponent({ setup() {
+      const reactions = useReactions("c", id);
+      return () => h("button", { onClick: () => { void reactions.toggle("👍"); } }, [...reactions.mine].join(","));
+    } });
+    const wrapper = underChat(chat, () => h(Child));
+    expect(wrapper.text()).toBe("👍");
+    await wrapper.find("button").trigger("click"); await flush();
+    expect(calls[0]?.method).toBe("DELETE");
+    id.value = "next"; await nextTick();
+    expect(wrapper.text()).toBe("❤️");
+  });
+
+  it("unpins a message already present in the recovery snapshot", async () => {
+    const { fetch, calls } = makeFetch([{ status: 204 }]);
+    const { chat } = makeChat(fetch);
+    const snapshot = recovery([serverMessage({ id: "m" })]);
+    snapshot.pins = [{ id: "pin", message_id: "m" }];
+    chat.store.replaceRecoverySnapshot("c", snapshot);
+    const wrapper = underChat(chat, () => h(MessageActions, { message: serverMessage({ id: "m" }) }));
+    await wrapper.find('[aria-label="Unpin message"]').trigger("click"); await flush();
+    expect(calls[0]?.method).toBe("DELETE");
+  });
   it("selects and removes a reaction, emits reply, and closes the picker on Escape", async () => {
     const { fetch, calls } = makeFetch([{ status: 204 }, { status: 204 }]);
     const { chat } = makeChat(fetch, { userId: "me" });
@@ -76,6 +108,27 @@ describe("message action interaction", () => {
 });
 
 describe("composer keyboard interaction", () => {
+  it("refreshes typing during continuous input and stops after clearing the draft", async () => {
+    vi.useFakeTimers();
+    try {
+      const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
+      const wrapper = underChat(chat, () => h(MessageInput, { channelId: "c" }));
+      const input = wrapper.findComponent(MessageInput);
+      const textarea = input.find("textarea");
+      await textarea.setValue("x");
+      for (let count = 0; count < 8; count += 1) {
+        vi.advanceTimersByTime(1000);
+        await textarea.setValue(`x${String(count)}`);
+      }
+      expect(input.emitted("typing")).toHaveLength(3);
+      await textarea.setValue("");
+      expect(input.emitted("typing-stop")).toHaveLength(1);
+      vi.advanceTimersByTime(8000);
+      expect(input.emitted("typing")).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("preserves Shift+Enter drafts and sends on Enter", async () => {
     const { fetch, calls } = makeFetch([{ json: serverMessage({ id: "sent", body: "hello" }) }]);
     const { chat } = makeChat(fetch, { userId: "me" });
@@ -94,6 +147,17 @@ describe("composer keyboard interaction", () => {
 });
 
 describe("provider and channel composition", () => {
+  it("passes actor identity to author resolvers without changing their first argument", async () => {
+    const messages = [
+      serverMessage({ id: "person", sender: { type: "user", id: "42" } }),
+      serverMessage({ id: "bot", sender: { type: "agent", id: "42" } }),
+    ];
+    const { chat } = makeChat(makeFetch([{ json: recovery(messages) }]).fetch);
+    const wrapper = underChat(chat, () => h(MessageList, { channelId: "c", nameFor: (id: string, actor: ActorRef) => `${actor.type}:${id}` }));
+    await flush();
+    expect(wrapper.text()).toContain("user:42");
+    expect(wrapper.text()).toContain("agent:42");
+  });
   it("installs ChatomPlugin at the app boundary", () => {
     const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
     const Child = defineComponent({ setup() { const provided = useChatom(); return () => h("span", provided.effectiveUserId); } });

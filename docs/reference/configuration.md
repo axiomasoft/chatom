@@ -232,7 +232,7 @@ Only relevant when you generate per-space tables. Point it elsewhere to keep gen
 
 ## `channel_types` — typed presets (override surface) {#channel-types-typed-presets-override-surface}
 
-A **channel type** is the behaviour/policy axis (feature toggles, slow-mode, and the role→action grant matrix), strictly separate from a *space* (storage/isolation). The three built-in presets — `messaging`, `team`, `support` — are the **typed source of truth** in `Chatom\Channels\Internal\ChannelTypePresets`, with grant matrices derived directly from the `ChannelAction` and `MemberRole` enums. They are *not* repeated in the config.
+A **channel type** is the behaviour/policy axis (feature toggles, slow-mode, and the role→action grant matrix), strictly separate from a *space* (storage/isolation). The four built-in presets — `messaging`, `direct`, `team`, `support` — are the **typed source of truth** in `Chatom\Channels\Internal\ChannelTypePresets`, with grant matrices derived directly from the `ChannelAction` and `MemberRole` enums. They are *not* repeated in the config.
 
 ```php
 'channel_types' => [],

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Taxonomy\Internal\Models;
 
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTaxonomyGraph;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
@@ -40,6 +39,7 @@ final class ForumCategory extends Model
         UsesForumSpace::getConnectionName insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
     }
+    use WritesTaxonomyTree;
 
     protected string $forumTable = 'categories';
 
@@ -65,11 +65,7 @@ final class ForumCategory extends Model
     protected static function booted(): void
     {
         self::saving(function (self $category): void {
-            resolve(ForumTaxonomyGraph::class)->assertParent(
-                table: $category->getTable(),
-                id: $category->getKey() !== null ? StoredValue::string($category->getKey()) : null,
-                parentId: $category->parent_id !== null ? (string) $category->parent_id : null,
-            );
+            resolve(ForumTaxonomyGraph::class)->assertParent($category);
         });
     }
 

@@ -78,6 +78,7 @@ final readonly class LegacyHostNodeStateAdapter
         return array_values($model->newQuery()->whereIn('message_id', $messages)->get()->all());
     }
 
+    /** @phpstan-impure The external handler may remove or replace the row between reads. */
     public function find(NodeDefinition $definition, SpaceId $space, string $message, string $instance, bool $current = false): ?Model
     {
         $model = $this->guard($definition, $space, 'LEGACY_HOST_NODE_REQUIRED');
@@ -110,12 +111,24 @@ final readonly class LegacyHostNodeStateAdapter
             'source_id' => $definition->reference !== ReferencePolicy::Snapshot && (is_string($id) || is_int($id)) ? (string) $id : null];
 
         if ($row !== null) {
-            $row->forceFill($metadata)->save();
+            $this->fillMetadata($row, $metadata);
+            $row->save();
 
             return;
         }
         $model->newInstance([...$key, ...$metadata,
             'data' => $definition->reference === ReferencePolicy::Reference ? [] : ($attrs['data'] ?? [])])->save();
+    }
+
+    /**
+     * Metadata belongs to the external model's schema, not base Model properties.
+     * Keep its virtual fill/forceFill hooks and Eloquent's unguarded context.
+     *
+     * @param  array<string, mixed>  $metadata
+     */
+    private function fillMetadata(Model $row, array $metadata): void
+    {
+        $row->forceFill($metadata);
     }
 
     /** @param list<string> $retained */

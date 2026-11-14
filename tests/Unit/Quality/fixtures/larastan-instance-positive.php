@@ -35,3 +35,13 @@ function instanceAndStaticModelForwarding(): void
     AnalysisModel::named('alice')->whereNull('name')->first();
     AnalysisModel::orderBy('name')->first();
 }
+
+function restoredModelFromBuilder(): AnalysisModel
+{
+    return AnalysisModel::query()->onlyTrashed()->restoreOrCreate(['name' => 'alice']);
+}
+
+function modelFromStaticScope(): ?AnalysisModel
+{
+    return AnalysisModel::named('alice')->orderBy('name')->first();
+}
