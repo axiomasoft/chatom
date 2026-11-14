@@ -58,7 +58,7 @@ it('installs the core subprocess autoloader before either server suite', functio
     }
 });
 
-it('grants MySQL workers only their own escaped nested test database prefixes', function (): void {
+it('grants the MySQL test user escaped worker and nested database patterns', function (): void {
     $directory = sys_get_temp_dir().'/chatom-ci-mysql-grants-'.bin2hex(random_bytes(6));
     $filesystem = new Filesystem;
     $filesystem->mkdir($directory, 0700);
@@ -74,7 +74,9 @@ it('grants MySQL workers only their own escaped nested test database prefixes', 
         ]);
         expect($process->getExitCode())->toBe(0);
         $commands = file_get_contents($directory.'/capture');
-        expect($commands)->toContain('GRANT ALL ON `chatom\\_ci\\_w1\\_test\\_test\\_%`.*')
+        expect($commands)->toContain('GRANT ALL ON `chatom\\_ci\\_w1\\_test`.*')
+            ->toContain('GRANT ALL ON `chatom\\_ci\\_w2\\_test`.*')
+            ->toContain('GRANT ALL ON `chatom\\_ci\\_w1\\_test\\_test\\_%`.*')
             ->toContain('GRANT ALL ON `chatom\\_ci\\_w2\\_test\\_test\\_%`.*');
     } finally {
         $filesystem->remove($directory);

@@ -162,7 +162,7 @@ PHP;
     }
 })->skip(! extension_loaded('pcov'), 'PCOV is unavailable')->group('database-free');
 
-it('forwards the coordinator memory limit through the Pest bridge', function (): void {
+it('bounds ordinary bridge runs and opts coverage into the coordinator limit', function (): void {
     $root = dirname(__DIR__, 3);
     $fixture = sys_get_temp_dir().'/chatom-bridge-memory-'.bin2hex(random_bytes(8));
     $files = new Filesystem;
@@ -173,11 +173,17 @@ it('forwards the coordinator memory limit through the Pest bridge', function ():
         copy($root.'/scripts/quality/pest-infection.php', $fixture.'/scripts/quality/pest-infection.php');
         file_put_contents($fixture.'/vendor/autoload.php', '<?php require '.var_export($root.'/vendor/autoload.php', true).';');
         file_put_contents($fixture.'/scripts/quality/mutation-autoload.php', '<?php');
-        file_put_contents($fixture.'/vendor/bin/pest', '<?php echo "PEST_MEMORY=".ini_get("memory_limit")."\\n";');
-        foreach (['2G', '6G'] as $limit) {
-            $process = new Process([PHP_BINARY, '-d', 'memory_limit='.$limit, $fixture.'/scripts/quality/pest-infection.php'], $fixture);
+        file_put_contents($fixture.'/vendor/bin/pest', '<?php echo "PEST_MEMORY=".ini_get("memory_limit")." ARGS=".json_encode($argv)."\\n";');
+        foreach ([['-1', false, '2G'], ['128M', false, '2G'], ['6G', true, '6G']] as [$parentLimit, $parallel, $expected]) {
+            $command = [PHP_BINARY, '-d', 'memory_limit='.$parentLimit, $fixture.'/scripts/quality/pest-infection.php'];
+
+            if ($parallel) {
+                $command[] = '--chatom-parallel-coverage';
+            }
+            $process = new Process($command, $fixture);
             $process->mustRun();
-            expect($process->getOutput())->toContain('PEST_MEMORY='.$limit);
+            expect($process->getOutput())->toContain('PEST_MEMORY='.$expected)
+                ->not->toContain('--chatom-parallel-coverage');
         }
     } finally {
         $files->deleteDirectory($fixture);

@@ -241,6 +241,7 @@ final class MutationCoverage
         $command = [PHP_BINARY, '-d', 'memory_limit='.($workers > 1 ? '6G' : '2G'), '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.($sourceDirectory ?? $this->root.'/packages'), $this->root.'/scripts/quality/pest-infection.php', '--configuration='.$config, '--coverage-php='.$directory.'/coverage.php', '--log-junit='.$directory.'/junit.xml', '--colors=never'];
 
         if ($workers > 1) {
+            $command[] = '--chatom-parallel-coverage';
             $command[] = '--parallel';
             $command[] = '--processes='.$workers;
             $command[] = '--passthru-php='.implode(' ', array_map(escapeshellarg(...), ['-d', 'memory_limit=2G', '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.($sourceDirectory ?? $this->root.'/packages'), '-d', 'auto_prepend_file='.$this->root.'/scripts/quality/mutation-autoload.php']));
