@@ -556,6 +556,35 @@ test('times out when the isolated database never becomes ready', function (): vo
     }
 });
 
+test('waits for authenticated readiness but refuses exhausted attempts', function (): void {
+    $directory = sys_get_temp_dir().'/chatom-db-auth-wait-'.bin2hex(random_bytes(4));
+    $files = new Filesystem;
+    $files->ensureDirectoryExists($directory);
+    $probe = $directory.'/probe';
+    file_put_contents($probe, <<<'SH'
+#!/bin/sh
+count=0
+[ ! -f "$CHATOM_AUTH_COUNT" ] || count=$(cat "$CHATOM_AUTH_COUNT")
+count=$((count + 1))
+printf '%s' "$count" > "$CHATOM_AUTH_COUNT"
+[ "$count" -ge "${CHATOM_AUTH_SUCCESS_AT:-99}" ]
+SH);
+    chmod($probe, 0755);
+
+    try {
+        $environment = 'CONSUMER_DB_AUTH_ATTEMPTS=3 CONSUMER_DB_AUTH_SLEEP=0 CONSUMER_DB_AUTH_PROBE='.escapeshellarg($probe).' CHATOM_AUTH_COUNT='.escapeshellarg($directory.'/count');
+        $eventual = lifecycleProcess('scripts/test-consumer-db.sh', $environment.' CHATOM_AUTH_SUCCESS_AT=2 consumer_db_wait_auth');
+        expect($eventual->getExitCode())->toBe(0)->and(file_get_contents($directory.'/count'))->toBe('2');
+        unlink($directory.'/count');
+        $failed = lifecycleProcess('scripts/test-consumer-db.sh', $environment.' consumer_db_wait_auth');
+        expect($failed->getExitCode())->not->toBe(0)
+            ->and(file_get_contents($directory.'/count'))->toBe('3')
+            ->and($failed->getErrorOutput())->toContain('authentication failed after 3 attempts');
+    } finally {
+        $files->deleteDirectory($directory);
+    }
+});
+
 test('fails closed when database authentication fails and does not fall back', function (): void {
     $probe = sys_get_temp_dir().'/chatom-db-auth-'.bin2hex(random_bytes(4));
     file_put_contents($probe, "#!/bin/sh\necho auth-failed >&2\nexit 1\n");
