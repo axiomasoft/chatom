@@ -759,7 +759,7 @@ describe("concurrent actions on one instance", () => {
     expect(store.recovery("c")).toBe("gap");
   });
 
-  it("does not apply a pending replay projection after the chat actor changes", async () => {
+  it("does not apply a pending replay projection after the actor changes", async () => {
     const { ChatomChat } = await import("../chat.js");
     let resolveAction!: (value: { data: { privateChoice: string } }) => void;
     let resolveReplay!: (value: { data: { privateChoice: string } }) => void;

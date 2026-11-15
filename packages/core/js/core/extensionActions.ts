@@ -205,7 +205,7 @@ export function dispatchExtensionAction(
   const generate = options.generateId ?? defaultIdempotencyKey;
   const idempotencyKey = options.idempotencyKey ?? generate();
   const actorChanged = () => generation.closed || actionQueues.get(store) !== generation || (isActorCurrent !== undefined && !isActorCurrent());
-  if (actorChanged()) return { idempotencyKey, result: Promise.reject(new Error("Extension action actor changed.")) };
+  if (actorChanged()) return { idempotencyKey, result: Promise.reject(new Error("Action actor changed.")) };
   const { optimistic } = options;
   const input = { actionId: options.actionId, value: options.value, idempotencyKey };
   const space = options.space !== undefined ? { space: options.space } : {};
@@ -215,7 +215,7 @@ export function dispatchExtensionAction(
   const before = findExtension(store, channelId, messageId, instanceId);
   const currentData = before?.data ?? {};
   const optimisticData = optimistic?.(currentData);
-  if (actorChanged()) return { idempotencyKey, result: Promise.reject(new Error("Extension action actor changed.")) };
+  if (actorChanged()) return { idempotencyKey, result: Promise.reject(new Error("Action actor changed.")) };
   generation.activeTokens.set(eventToken, (generation.activeTokens.get(eventToken) ?? 0) + 1);
   const { queues } = generation;
   const requireRecovery = () => {
@@ -223,7 +223,7 @@ export function dispatchExtensionAction(
     try { onRecoveryNeeded?.(); } catch { /* The gap remains available to the caller. */ }
   };
   const requireCurrentActor = () => {
-    if (actorChanged()) throw new Error("Extension action actor changed.");
+    if (actorChanged()) throw new Error("Action actor changed.");
   };
   const key = `${channelId}\0${messageId}\0${instanceId}`;
   const queue = queues.get(key) ?? {
@@ -387,7 +387,7 @@ export function dispatchExtensionAction(
   });
   let cancelAction!: () => void;
   const canceled = new Promise<never>((_resolve, reject) => {
-    cancelAction = () => { controller.abort(); reject(new Error("Extension action actor changed.")); };
+    cancelAction = () => { controller.abort(); reject(new Error("Action actor changed.")); };
     generation.cancellations.add(cancelAction);
   });
   const result = Promise.race([processed, canceled]).finally(() => {
