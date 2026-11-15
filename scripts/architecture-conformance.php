@@ -186,16 +186,7 @@ function conformanceNativeSession(string $root, array $session): bool
     $identity = [];
     $record = json_decode($raw, true);
 
-    if (($record['$schema'] ?? null) === 'urn:swissknifeman:task:plan:item:v1') {
-        // Earlier native lifecycle records preserved the executor even when the CLI stream was retired.
-        // Read the immutable completed record as-is; never manufacture a CLI session transcript.
-        if (! in_array($record['status'] ?? null, ['done', 'done_with_deviations'], true)
-            || empty($record['result']['started_at']) || empty($record['result']['finished_at'])
-            || (isset($session['items']) && ! in_array($record['id'], $session['items'], true))) {
-            return false;
-        }
-        $identity = $record['result']['executor'] ?? [];
-    } elseif (($record['schema'] ?? null) === 'chatom-native-execution-binding/v1') {
+    if (($record['schema'] ?? null) === 'chatom-native-execution-binding/v1') {
         $frameText = conformanceArtifact($root, $record['frame'] ?? null);
         $requestText = conformanceArtifact($root, $record['registration_request'] ?? null);
         $receiptText = conformanceArtifact($root, $record['registration_receipt'] ?? null);
@@ -1601,7 +1592,6 @@ function conformanceHistoricalPhaseFindings(array $phase, array $raw, string $ro
     if (! in_array($gate, ['P1.5', 'P2.6', 'P3.10', 'P4.5', 'P5.5'], true) || ! is_array($expected)
         || ($phase['raw']['sha256'] ?? null) !== ($expected['record_sha256'] ?? false)
         || json_decode((string) conformanceArtifact($root, $phase['raw'] ?? null), true) !== $raw
-        || ($raw['$schema'] ?? null) !== 'urn:swissknifeman:task:plan:phase-review:v1'
         || ($raw['gate'] ?? null) !== $gate || ($phase['acceptance'] ?? null) !== 'corrected_after'
         || ($raw['acceptance']['status'] ?? null) !== 'corrected_after'
         || ($raw['verdict'] ?? null) !== $expected['raw_verdict']

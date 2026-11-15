@@ -876,7 +876,7 @@ test('accepted native phase history preserves original verdicts sources and owne
     $root = conformanceTestWorkspace();
     $source = trim((string) shell_exec('git -C '.escapeshellarg($root).' rev-parse HEAD'));
     $identity = ['provider' => 'claude-code', 'model' => 'claude-sonnet-5-5', 'effort' => 'high', 'session' => 'historical-review'];
-    $raw = ['$schema' => 'urn:swissknifeman:task:plan:phase-review:v1', 'gate' => 'P1.5', 'reviewer' => $identity,
+    $raw = ['gate' => 'P1.5', 'reviewer' => $identity,
         'reviewed_sha' => $source, 'accepted_sha' => $source, 'round' => 1, 'correction_cycles' => 2,
         'verdict' => 'changes_requested', 'open' => ['major' => 0, 'blocker' => 0], 'acceptance' => ['status' => 'corrected_after'],
         'findings' => [['severity' => 'Major', 'status' => 'corrected_after']]];
@@ -910,17 +910,16 @@ test('accepted native phase history preserves original verdicts sources and owne
         ->and(conformanceHistoricalPhaseFindings($phase, $raw, $root, 'P6.4', $source))->not->toBe([]);
 });
 
-test('native completed lifecycle provenance rejects unfinished records and substituted identity', function (): void {
+test('native session provenance rejects an unfinished stream and a substituted identity', function (): void {
     $directory = conformanceTestWorkspace();
     $identity = ['provider' => 'codex', 'model' => 'gpt-6.1-sol', 'effort' => 'xhigh', 'session' => 'retained-native-session'];
-    $record = ['$schema' => 'urn:swissknifeman:task:plan:item:v1', 'id' => 'P1.1', 'status' => 'done', 'result' => ['started_at' => '2026-10-25T10:00:00Z', 'finished_at' => '2026-10-25T10:10:00Z', 'executor' => $identity]];
-    $session = [...$identity, 'items' => ['P1.1'], 'native' => conformanceTestArtifact($directory, 'completed-native.json', json_encode($record, JSON_THROW_ON_ERROR))];
+    $session = conformanceTestNative($directory, $identity['session'], $identity['provider'], $identity['model'], $identity['effort']);
     expect(conformanceNativeSession($directory, $session))->toBeTrue();
     $session['effort'] = 'high';
     expect(conformanceNativeSession($directory, $session))->toBeFalse();
     $session['effort'] = 'xhigh';
-    $record['status'] = 'in_progress';
-    $session['native'] = conformanceTestArtifact($directory, 'unfinished-native.json', json_encode($record, JSON_THROW_ON_ERROR));
+    $incomplete = [['type' => 'session_meta', 'payload' => ['id' => $identity['session'], 'model_provider' => 'openai']]];
+    $session['native'] = conformanceTestArtifact($directory, 'unfinished-native.jsonl', implode("\n", array_map(static fn (array $r): string => json_encode($r, JSON_THROW_ON_ERROR), $incomplete)));
     expect(conformanceNativeSession($directory, $session))->toBeFalse();
 });
 
