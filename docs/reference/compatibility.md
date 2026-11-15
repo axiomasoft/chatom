@@ -15,7 +15,7 @@ Every chatom package of one application is installed at the same version. These 
 | --- | --- |
 | PHP | `8.4`, `8.5` |
 | Laravel | `13` |
-| Node (TypeScript clients) | `22`, `24` |
+| Node (TypeScript clients) | `26` |
 
 ## Test harness
 
