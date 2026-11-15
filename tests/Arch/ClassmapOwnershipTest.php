@@ -10,7 +10,7 @@ use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 
 /**
- * O3.1 / A5 (R4): one file per FQCN across every non-dev PSR-4 root the shipped manifests declare, roots that do not
+ * One file per FQCN across every non-dev PSR-4 root the shipped manifests declare, roots that do not
  * nest, no module directory left inside the core root, and every class owned by exactly the owner the ownership
  * catalogue gives both its namespace and its file. Longest-prefix autoloading proves none of this: a stale second copy
  * of a moved class would load from whichever root Composer tries first.

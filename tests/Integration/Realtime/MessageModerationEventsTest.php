@@ -24,8 +24,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
- * Hiding a message from the stream and restoring it are shared facts (C2, D22) that say which message and its status
- * and nothing of what it says; a stage that fans a sent message out asks MessageVisibility first (C5).
+ * Hiding a message from the stream and restoring it are shared facts that say which message and its status
+ * and nothing of what it says; a stage that fans a sent message out asks MessageVisibility first.
  */
 uses(DatabaseMigrations::class);
 

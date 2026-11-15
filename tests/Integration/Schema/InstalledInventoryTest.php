@@ -8,7 +8,7 @@ use Chatom\Tests\Support\Schema\InstalledInventory;
 use Illuminate\Support\Facades\DB;
 
 /**
- * O1.3 / D13: the installed components and steps of every space are read back from the migration journal by the
+ * The installed components and steps of every space are read back from the migration journal by the
  * frozen wrapper grammar. The component ids come from the frozen identities, not from the component code.
  */
 beforeEach(function (): void {

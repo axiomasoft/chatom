@@ -22,7 +22,7 @@ use Illuminate\Http\UploadedFile;
 require_once __DIR__.'/../../Unit/Plugins/Support/plugins.php';
 
 /**
- * O2.1 part 2 (F02, F31): a probe is registered per MediaKind through the registrar. Core calls it only for its kind,
+ * A probe is registered per MediaKind through the registrar. Core calls it only for its kind,
  * a second probe of a kind is a compile error, a host probe works without the voice-message module.
  */
 beforeEach(function (): void {

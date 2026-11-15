@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
 
-/** D13: enabling a module whose steps already ran again finds its table and journal rows and repeats nothing. */
+/** Enabling a module whose steps already ran again finds its table and journal rows and repeats nothing. */
 it('finds the installed component of an enabled module and runs none of its steps twice', function (): void {
     $before = DB::table('migrations')->pluck('migration')->all();
 

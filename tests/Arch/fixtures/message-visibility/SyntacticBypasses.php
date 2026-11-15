@@ -10,7 +10,7 @@ use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Space;
 use Illuminate\Database\ConnectionInterface;
 
-/** Seeded bypasses of the call-shaped gate (C10) for MessageVisibilityTest; never loaded. */
+/** Seeded bypasses of the call-shaped gate for MessageVisibilityTest; never loaded. */
 final class SyntacticBypasses
 {
     public function __construct(

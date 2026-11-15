@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * D7: `chatom:repair <projection> --scan` lists the ids a projection covers as one bounded, write-free page (keyset,
+ * `chatom:repair <projection> --scan` lists the ids a projection covers as one bounded, write-free page (keyset,
  * pinned to the high-water mark of the first page) with a manifest and digest; applying stays an explicit --id list
  * with that digest.
  */

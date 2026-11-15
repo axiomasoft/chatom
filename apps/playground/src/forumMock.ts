@@ -805,7 +805,7 @@ function parseBody(init: RequestInit | undefined): Record<string, unknown> {
 const subscriptions = new Map<string, ForumSubscription>();
 
 /**
- * Build the fake forum fetch over the db. Routes every endpoint the F2 composables
+ * Build the fake forum fetch over the db. Routes every endpoint the forum composables
  * exercise; anything else returns an empty 204 so the demo never crashes.
  */
 function makeForumFetch(db: ForumDb): FetchLike {

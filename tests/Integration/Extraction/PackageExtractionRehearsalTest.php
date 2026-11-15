@@ -35,7 +35,7 @@ use Illuminate\Support\Str;
 
 /**
  * The package extraction rehearsal. Each case builds the populated installation of the current tree through the real
- * install path and compares it with the fixed accepted-P5.5 schema baseline in tests/Fixtures/Relocation/accepted-p55.
+ * install path and compares it with the fixed accepted schema baseline in tests/Fixtures/Relocation/accepted-p55.
  * The original pre-extraction snapshot, queued jobs and secrets remain archived byte for byte. The checks cover: rows, DDL, journal, wrapper names, stored file locators and space fingerprints; the queued jobs serialized
  * then still run; the webhook secret still decrypts and signs; an idempotent operation writes the same receipt and
  * replays it without a new row; a new send works in the bigint space crm; and a package whose provider is no longer
@@ -156,7 +156,7 @@ function relocationReceipts(RelocationInstallation $installation, string $space)
 }
 
 /**
- * The frozen accepted-P5.5 receipt case with the one later documented wire addition projected onto it: ADR 0014 adds
+ * The frozen accepted receipt case with the one later documented wire addition projected onto it: ADR 0014 adds
  * an optional `event_id` to node action and replay responses, the committed outbox event of the action. The frozen
  * receipt row already records that event as `delivery_intent_id`, so the expected id is derived from the baseline,
  * never from the run under test, and the response must still match the baseline exactly otherwise.

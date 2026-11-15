@@ -42,7 +42,7 @@ function threadRepairChannel(): Channel
     ]);
 }
 
-/** A row as a pre-P1 install stored it: parent_id written, thread_root_id never. */
+/** A row as an install from before thread roots stored it: parent_id written, thread_root_id never. */
 function threadRepairMessage(Channel $channel, int $position, ?Message $parent = null): Message
 {
     return Message::query()->create([

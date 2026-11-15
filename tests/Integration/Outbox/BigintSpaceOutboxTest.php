@@ -21,7 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 /**
- * P3.1: the outbox key follows the id strategy of the space. A bigint space keys its outbox by auto-increment, so a
+ * The outbox key follows the id strategy of the space. A bigint space keys its outbox by auto-increment, so a
  * send there stages its events instead of failing on a uuid written into an integer column; `event_id` stays the
  * identity of the event, and the relay completes an open intent of that space.
  */

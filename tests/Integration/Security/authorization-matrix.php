@@ -77,7 +77,7 @@ $rows[] = $row('worker.scope', $policy($active, 'not_a_member'), 'Worker restore
 $rows[] = $row('worker.agent', $send, 'Queued agent reply checks current SendMessage membership/grant at execution; handler is a trusted host callback.', extra: ['kind' => 'extra', 'entries' => ['job']]);
 $rows[] = $row('webhooks.assign-egress-profile', $policy(['owner'], 'authorization_denied'), 'Channel role grants no operator ability; test Gate explicitly grants only designated owner identity.', extra: ['kind' => 'extra']);
 
-// Visibility before ability (O1.6): over HTTP an actor who may not see the target channel — no seat, a left seat, or a
+// Visibility before ability: over HTTP an actor who may not see the target channel — no seat, a left seat, or a
 // seat only in another space — gets the 404 of a missing resource; a visible channel whose action it lacks keeps 403.
 // The PHP entry points keep their domain exceptions. Routes without a channel target keep their own expectations.
 $messageAddressed = ['messages.update', 'messages.destroy', 'messages.show', 'reactions.store', 'reactions.destroy', 'pins.store', 'pins.destroy', 'nodes.actions', 'nodes.actions.replay',

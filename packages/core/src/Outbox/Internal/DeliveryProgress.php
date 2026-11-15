@@ -19,7 +19,7 @@ final readonly class DeliveryProgress
 
     /**
      * Caller must verify strict native-key cursor advancement in the same page transaction.
-     * P3.9 supplies that protocol; P3.2 verifies advancement before settling continued().
+     * Settlement verifies that advancement before accepting continued().
      *
      * @param  array<string, mixed>  $progress
      */

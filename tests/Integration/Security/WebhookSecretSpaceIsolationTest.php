@@ -29,7 +29,7 @@ use StandardWebhooks\Webhook;
 uses(RefreshDatabase::class);
 
 /**
- * F08 / O2.6: an endpoint id is unique only inside its space. Two spaces hold the same id with different secrets;
+ * An endpoint id is unique only inside its space. Two spaces hold the same id with different secrets;
  * the store, rotation and delivery signing address the pair (SpaceId, WebhookEndpointId) and never cross.
  */
 const SECRET_ISOLATION_BETA = 'whsec_oODJsZPu+PJV1jSfbbbiTM/S9Uf8sKG3akNw0D5kxHM=';

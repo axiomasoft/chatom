@@ -15,7 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Thin HTTP entry for read receipts (cursor model, F7): markRead advances the
+ * Thin HTTP entry for read receipts (cursor model): markRead advances the
  * member's cursor through ReadReceiptService; unread reports the count. Channel
  * lookups go through the service, message lookups through the read repository.
  * No Eloquent calls here.

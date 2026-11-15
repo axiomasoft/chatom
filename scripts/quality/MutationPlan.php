@@ -58,7 +58,7 @@ final class MutationPlan
     public function packages(): array
     {
         $packages = [];
-        // The units of the ownership catalogue that ship a composer.json (F01: no glob over packages/*).
+        // The units of the ownership catalogue that ship a composer.json (no glob over packages/*).
         $catalogue = OwnersCatalogue::fromRoot($this->root);
         foreach ($catalogue->composerManifests() as $unit => $file) {
             $packages[$unit] = self::json($file);

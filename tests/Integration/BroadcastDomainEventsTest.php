@@ -29,7 +29,7 @@ use Chatom\Testkit\DriverTesting;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Proves the F4 realtime bridge: broadcasting stages fan each post-commit mutation out over the
+ * Proves the realtime bridge: broadcasting stages fan each post-commit mutation out over the
  * space's BroadcastDriver. The driver is a spy registered on the singleton
  * ChatManager (the same pattern SpaceDriverOverrideTest / MessagePipelineAtomicityTest
  * use) and pointed at by chatom.drivers.broadcast='spy', so a default-space mutation
@@ -466,7 +466,7 @@ it('emits exactly one message.created on send and the subscriber never doubles i
         clientMessageId: 'optimistic-1',
     ));
 
-    // BroadcastMessage owns message.created; the F4 subscriber handles only the
+    // BroadcastMessage owns message.created; the bridge subscriber handles only the
     // mutations and must not re-broadcast a created message.
     $created = bdeCallsFor($spy, 'message.created');
 

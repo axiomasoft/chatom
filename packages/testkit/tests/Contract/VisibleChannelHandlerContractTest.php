@@ -25,7 +25,7 @@ use Illuminate\Testing\TestResponse;
 require_once __DIR__.'/Support/ContractActorProvider.php';
 
 /**
- * R7: the green fixture of the default branch of HandlerContractTestCase. The refused caller sits in the channel as a
+ * The green fixture of the default branch of HandlerContractTestCase. The refused caller sits in the channel as a
  * guest of a support channel — an active seat sees the channel but holds no InteractWithExtension grant — so the
  * handler must answer 403, not the 404 an invisible channel gets (which the poll fixture covers).
  */

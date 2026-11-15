@@ -33,7 +33,7 @@ afterEach(function (): void {
  * Webhook secret lookup is addressed by endpoint id alone. An id that lives only in
  * another space must not be served to a caller of this space, and the same id in two
  * spaces must still resolve to the secret of the space that owns the delivery.
- * Lookup by SpaceId + EndpointId (promoted in P2.16).
+ * The lookup is keyed by SpaceId + EndpointId.
  */
 it('REG-F08: secret lookup stays inside the owning space', function (): void {
     IsolatedSpaceDatabase::register('reg_f08');
@@ -88,7 +88,7 @@ it('REG-F08: secret lookup stays inside the owning space', function (): void {
 
 /**
  * Two spaces may hold a channel with the same id. The driver contract carries the space, so
- * non-default spaces publish on space-qualified realtime channel names (promoted in P2.14).
+ * non-default spaces publish on space-qualified realtime channel names.
  */
 it('REG-F23: equal channel ids of two spaces publish to distinct realtime channels', function (): void {
     $captured = [];

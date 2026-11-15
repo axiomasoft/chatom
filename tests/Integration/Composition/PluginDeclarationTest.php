@@ -28,7 +28,7 @@ require_once __DIR__.'/../../Unit/Plugins/Support/plugins.php';
 uses(WithDriversPlugin::class);
 
 /**
- * F13/F02/F03/F15: a plugin names its resources by directory, never by Composer package or sibling id; a driver is
+ * A plugin names its resources by directory, never by Composer package or sibling id; a driver is
  * a (kind, name) pair with one owner; a core capability id is not a plugin's to define.
  */
 beforeEach(function (): void {

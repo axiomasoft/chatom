@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Packed-consumer smoke (O3.5, G1/G9), run inside a disposable Laravel application that installed the
+ * Packed-consumer smoke, run inside a disposable Laravel application that installed the
  * `axiomasoft/chatom` archive no-dev (scripts/test-consumer-install.sh), never inside the monorepo.
  *
  * Every profile: the discovered providers boot, exactly the packages of CHATOM_PACKAGES (their plugin ids) register
@@ -221,7 +221,7 @@ try {
     fwrite(STDOUT, "chatom-definitions-digest={$definitions->digest}\n");
     fwrite(STDOUT, 'chatom-settings='.count($definitions->settings)."\n");
 
-    // Operations: a smoke actor type and null realtime transports (G1: no broadcaster is required).
+    // Operations: a smoke actor type and null realtime transports (no broadcaster is required).
     ChatomConfig::set('chatom.actors.providers', [SmokeActors::class]);
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
     // The skeleton's .env queues on the database; the smoke runs relayed jobs (webhook delivery) in this process.

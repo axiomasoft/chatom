@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * What the packed `axiomasoft/chatom` archive must hold (O3.5, G9), checked on the zip itself rather than on the
+ * What the packed `axiomasoft/chatom` archive must hold, checked on the zip itself rather than on the
  * monorepo: every source and resource root the owners catalogue declares for core and each module (docs and js
  * aside, they do not ship), no test, JS source, vendor or node_modules directory, and a manifest whose `require`
  * names none of the dependencies only a companion needs and preserves the core manifest's suggestions. Prints one line per check;

@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Schema;
  *     (ordered before the forum side-tables) and apply on SQLite.
  *  3. config('chatom-forum.space') exists (default 'forum') and is the single source.
  *  4. Existing forum behaviour stays green (the side-tables still target the
- *     default channels/messages — re-pointing is P2).
+ *     default channels/messages; they are not re-pointed here).
  */
 uses(RefreshDatabase::class);
 
@@ -116,7 +116,7 @@ it('carries the canonical space schema on the forum tables', function (): void {
     // title/locked_at are an ADDITIVE migration on top of the canonical
     // SchemaFixtures channels schema. The default space gains them via core's
     // add_title_and_locked_at_to_chatom_channels; the forum space gains them on its
-    // own forum_channels via the P2 add_title_and_locked_at_to_forum_channels
+    // own forum_channels via the add_title_and_locked_at_to_forum_channels
     // migration (folding them into the builder would double-add on the default space).
     // A forum topic always carries a title, so they MUST be present here.
     expect(Schema::hasColumn('chatom_forum_channels', 'title'))->toBeTrue()
@@ -169,8 +169,8 @@ it('keeps the default space resolving alongside the forum space', function (): v
     // Registering the forum space never clobbers the default — both coexist.
     expect($registry->has('default'))->toBeTrue()
         ->and($registry->default()->getId())->toBe('default')
-        // The base default-space models stay on the shared schema (P2 has not
-        // re-pointed the forum side-tables yet).
+        // The base default-space models stay on the shared schema (the forum
+        // side-tables are not re-pointed).
         ->and((new (app(StorageSettings::class)->model('channel')))->getTable())->toBe('chatom_channels')
         ->and((new (app(StorageSettings::class)->model('message')))->getTable())->toBe('chatom_messages');
 });

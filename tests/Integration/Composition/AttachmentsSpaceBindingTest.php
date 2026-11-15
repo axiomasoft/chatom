@@ -30,7 +30,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
- * P3.1: files stay in their space. A space with tables of its own (prefix "alpha_chat", the default connection) that
+ * Files stay in their space. A space with tables of its own (prefix "alpha_chat", the default connection) that
  * binds no attachment model of its own would inherit the configured model, whose table belongs to the default space.
  * The attachments capability is therefore not offered there: a send with files is refused and no row of the default
  * space changes. A space that binds its own model (chatom:make-space) keeps files, in its own table.

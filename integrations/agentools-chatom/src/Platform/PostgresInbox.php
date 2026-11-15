@@ -19,7 +19,7 @@ use AgenToolsPlatform\Postgres\Inbox\IntakeRepository;
 use Closure;
 use Throwable;
 
-/** Optional PLAN2 intake adapter; no default host mapping or dependency installation. */
+/** Optional PostgreSQL intake adapter; no default host mapping or dependency installation. */
 final readonly class PostgresInbox implements IncomingInbox
 {
     /** @param Closure(IncomingInput): IntakeContext $prepare */

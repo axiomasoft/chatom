@@ -348,7 +348,7 @@ it('writes fanout progress only with a live current lease CAS and rolls it back 
     $space = SpaceId::from('default');
     $id = app(DeliveryWriter::class)->stage($space, DeliverySource::event('checkpoint'), 'test.delivery.send', 'endpoint', ledgerPayload());
     $token = (string) Str::uuid7();
-    // Seed the future core-owned fanout lease; its actual handler is owned by P3.9.
+    // Seed the core-owned fanout lease directly; its page handler is not under test.
     ledgerTable()->update(['consumer_key' => 'core.push.fanout', 'status' => 'leased', 'lease_token' => $token, 'leased_until' => '2099-01-01 00:00:00']);
     $immutable = (array) ledgerTable()->first(['payload', 'scope', 'content_hash']);
     $progress = app(DeliveryProgress::class);

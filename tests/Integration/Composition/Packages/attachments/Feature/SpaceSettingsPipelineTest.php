@@ -403,7 +403,7 @@ it('falls back to the channel type slowModeSeconds for a space with no slow_mode
 });
 
 it('keeps an idempotent retry (same client_message_id) passing through space slow_mode untouched', function (): void {
-    // Existing F7 behaviour must survive the slow_mode space override: a retry of an
+    // Existing idempotent-retry behaviour must survive the slow_mode space override: a retry of an
     // already-persisted client_message_id is NOT a new attempt, so the space cooldown
     // must NOT reject it — PersistMessage short-circuits to the original row.
     registerSettingsSpaces(

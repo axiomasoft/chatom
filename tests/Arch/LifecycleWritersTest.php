@@ -9,14 +9,14 @@ use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
 
 /**
- * Closed registry of lifecycle writers (contracts#secrets, F08/F21): a model `save()` in production code lives in a
+ * Closed registry of lifecycle writers (contracts#secrets): a model `save()` in production code lives in a
  * persistence adapter that a Persist/Project/Record stage calls, or in one of the files below. A new writer is a
  * deliberate registry change, never a side effect of a feature.
  */
 const LIFECYCLE_WRITERS = [
     'forum' => ['Internal/Repair/ForumRankRebuilder.php'],
     'poll' => ['Internal/Repair/PollTallyRebuilder.php', 'Internal/Handlers/PollHandler.php'],
-    // P2.5/P2.6 F1: the delegator no longer saves; only the exact external-host bridge owns legacy saves.
+    // The delegator no longer saves; only the exact external-host bridge owns legacy saves.
     'core' => ['Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php'],
     'attachments' => ['Internal/Services/AttachmentService.php', 'Internal/Console/SweepAttachmentsCommand.php'],
     'webhooks' => ['Internal/Services/EndpointAudience.php', 'Internal/Services/EncryptedColumnSecretStore.php'],

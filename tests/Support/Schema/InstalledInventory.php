@@ -7,7 +7,7 @@ namespace Chatom\Tests\Support\Schema;
 use InvalidArgumentException;
 
 /**
- * Test-side reading of the installed schema inventory from the Laravel migration repository (D13). A chatom row is
+ * Test-side reading of the installed schema inventory from the Laravel migration repository. A chatom row is
  * `{step_date}_chatom_{space}_{component}_{step_name}`; space slugs, component ids and step names may all contain `_`,
  * so the split needs the known space slugs and component ids. They come from host configuration and the frozen
  * identities, not from the component code, so a component whose package is inactive or removed is still read.

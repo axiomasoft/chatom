@@ -41,7 +41,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * O2.1 part 1 (D10): the existing per-space subclass carries the space identity through the whole life of a model.
+ * The existing per-space subclass carries the space identity through the whole life of a model.
  * Two spaces share the same bigint ids, but differ in prefix, table map and connection; no model needs a runtime
  * setTable()/setConnection(). The forum declares no file model, and a host adds one through chatom-forum.models after
  * `chatom:make-space forum --entities-only`.

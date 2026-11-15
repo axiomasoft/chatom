@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\Schema;
 pest()->group('committed-schema');
 
 /**
- * R8: hide and restore rescore the topic in their own transaction (F7). Inside a transaction the host opened before a
+ * Hide and restore rescore the topic in their own transaction. Inside a transaction the host opened before a
  * vote committed (MySQL REPEATABLE READ), a plain read of the vote stats answers from the host's snapshot, and the
  * stored score would leave the vote out until the next rerank. The rescore reads the stats with a lock — as committed
  * now — so the stored score equals a fresh recompute. Two sessions on PostgreSQL or MySQL; SQLite skips.

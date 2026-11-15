@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * A write body carries only the fields its endpoint names (O2.7): a misspelled or unknown field is a 422 at its
+ * A write body carries only the fields its endpoint names: a misspelled or unknown field is a 422 at its
  * pointer, also where the endpoint takes no body at all — presence heartbeat, typing and forum flag resolve.
  */
 uses(DatabaseMigrations::class);

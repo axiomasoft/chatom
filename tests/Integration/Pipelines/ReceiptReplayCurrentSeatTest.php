@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 /**
- * R6 / D24: a receipt replay decides in a decision frame of its own — the receipt gate opens it through the mandatory
+ * A receipt replay decides in a decision frame of its own — the receipt gate opens it through the mandatory
  * currentReads — and a locked seat read outside a frame is refused, so a gate that replayed without the frame fails on
  * every engine instead of silently reading the host transaction's snapshot.
  */

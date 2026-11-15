@@ -18,7 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 /**
- * A mention names an ActorRef (D7, F16) by its `actorType` and `actorId` attrs; a node without both names no actor.
+ * A mention names an ActorRef by its `actorType` and `actorId` attrs; a node without both names no actor.
  */
 uses(RefreshDatabase::class);
 

@@ -55,7 +55,7 @@ use Illuminate\Support\Facades\Event;
 use ReflectionClass;
 
 /**
- * O2.2: every new or changed Implement contract of P2 has an implementation here that uses public types only and
+ * Each Implement contract core drives has an implementation here that uses public types only and
  * names its parameters differently from the interface, so a named-argument call from core would fail. The example
  * replaces the built-in attachments module (BadgeMediaPlugin is the file provider; no module is installed), and core
  * drives each slot: message files and contributed fields, the image probe, the `acme` search/broadcast/push drivers

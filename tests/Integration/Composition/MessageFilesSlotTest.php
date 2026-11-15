@@ -22,7 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 require_once __DIR__.'/../../Unit/Plugins/Support/plugins.php';
 
 /**
- * O2.1 part 2 (D2, D10): the files of a message are core vocabulary (MediaKind, FileReference, MessageFileSource,
+ * The files of a message are core vocabulary (MediaKind, FileReference, MessageFileSource,
  * Capability::Attachments); the attachments module is one provider of them, registered through the registrar.
  * The acme provider replaces it in MessageFilesAcmeProviderTest, the missing provider is MessageFilesAbsentTest.
  */

@@ -50,7 +50,7 @@ final readonly class DeliveryResult
      * Internal core.push.fanout only: a strictly advancing checkpoint MUST already have
      * committed under the current lease token. Settlement must reject missing advancement
      * with DELIVERY_CONTINUATION_WITHOUT_PROGRESS. This does not reset ordinary retry budgets.
-     * P3.2 owns settlement; P3.9 owns cursor ordering and the page transaction.
+     * The fanout page handler owns cursor ordering and the page transaction.
      */
     public static function continued(DateTimeImmutable $availableAt): self
     {

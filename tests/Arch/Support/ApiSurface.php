@@ -213,7 +213,7 @@ final class ApiSurface
 
     /**
      * Preserve only the recorded ABI edges, never a whole class, method category or internal type.
-     * A changed signature or dependency set invalidates the entire entry and leaves its R5 leaks visible.
+     * A changed signature or dependency set invalidates the entire entry and leaves its leaks visible.
      *
      * @param  list<string>  $violations
      * @return array<string, list<string>>
@@ -649,7 +649,7 @@ final class ApiSurface
         return $out;
     }
 
-    /** @return list<string> a declared src root without a PHP file fails (F01: no silently skipped source) */
+    /** @return list<string> a declared src root without a PHP file fails (no silently skipped source) */
     private function phpFiles(string $dir): array
     {
         return OwnersCatalogue::phpFiles($dir);

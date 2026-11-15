@@ -167,7 +167,7 @@ try {
         $http->terminate($request, $response);
     }
 
-    // P2 implementers of the installed plugin: contributed view field, acme search driver, repair scan.
+    // Implementers of the installed plugin: contributed view field, acme search driver, repair scan.
     $request = Request::create('/api/v1/chatom/messages/'.$message->id->value, 'GET', server: ['HTTP_X_BADGE_ACTOR' => 'owner', 'HTTP_ACCEPT' => 'application/json']);
     $response = $http->handle($request);
     badgeCheck(($response->getStatusCode() === 200) && (json_decode($response->getContent(), true)['data']['acme_badges'] ?? null) === ['Gold'], 'Contributed acme_badges field missing: '.$response->getContent());

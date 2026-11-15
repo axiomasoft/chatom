@@ -1633,7 +1633,7 @@ function conformanceHistoricalPhaseFindings(array $phase, array $raw, string $ro
         }
     }
 
-    // P1.5 has a real, narrowly granted second correction. It is historical authorization, not a new P6 limit.
+    // Gate P1.5 alone carries a recorded second correction (native acceptance); it is a fixed historical exception, not a general allowance.
     if ($gate === 'P1.5') {
         $acceptance = json_decode((string) conformanceArtifact($root, $phase['assets']['native_acceptance']), true);
 

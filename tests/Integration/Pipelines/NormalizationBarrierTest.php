@@ -33,7 +33,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The normalization barrier (O1.5, D3): a stage may normalize the payload of a command but never its identity (actor,
+ * The normalization barrier: a stage may normalize the payload of a command but never its identity (actor,
  * channel, target, receipt key, space), and the core validates the final payload after the last contributed stage of
  * Validate — no stage can run between or after core.validate-final-*. A plugin operation does not compile without a
  * Reauthorize stage of its own.

@@ -31,7 +31,7 @@ use Chatom\Tests\Fixtures\Spaces\Bound\BetaMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
- * Realtime stays inside its space (P2, D11, O2.6): two spaces hold a channel 1, and its broadcast and presence events
+ * Realtime stays inside its space: two spaces hold a channel 1, and its broadcast and presence events
  * reach the driver with the space, so the namer gives them different channels. The default space keeps the frozen
  * names byte for byte, the PHP namer matches the vectors the JS client reads, and push keeps the actor type.
  */
@@ -39,7 +39,7 @@ uses(RefreshDatabase::class);
 
 const TSCI_SENDER = 1;
 
-// uuid7 spaces: the outbox writer always inserts a uuid id, so a bigint-keyed outbox rejects it (outside P2.14)
+// uuid7 spaces: the outbox writer always inserts a uuid id, so a bigint-keyed outbox rejects it (uuid spaces only for this test)
 const TSCI_CHANNEL = '0199e7a2-6c1e-7b3a-9f4e-2d5c8a1b3e70';
 
 beforeEach(function (): void {

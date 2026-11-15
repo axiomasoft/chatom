@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * The methods that touch a messages table without MessageVisibility, each with the reason no reader is served by it
- * directly (MessageVisibilityTest, D18). A point lookup returns the row whatever its status: the caller that hands it
+ * directly (MessageVisibilityTest). A point lookup returns the row whatever its status: the caller that hands it
  * to a reader decides with MessageVisibility::shows() (ResolvesChatomHttp::visibleMessageOrFail, the Authorize and
  * Reauthorize stages). `lookups` lists the methods that look a message up by id through a message repository or contract
  * without deciding visibility themselves, each with the place that decides. An entry that no longer touches a messages
@@ -17,7 +17,7 @@ return [
         'Chatom\\Agents\\Internal\\Services\\AgentReplyGuard::lockReply' => 'Locks only the slot-owned reply identity; revise checks visibility and authored revision before editing, without exposing content.',
         'Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply::messages' => 'P3.7 factory for the reply revision fence; revise locks only its journaled message and rejects hidden, pending or manually edited content (DurableAgentReplySlotsTest).',
         'Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply::revise' => 'P3.7 locks the journaled draft to compare authored revision and reject withheld or manually edited content; Messages::edit reauthorizes the write and no row is exposed to a reader (DurableAgentReplySlotsTest).',
-        // P2.6 confirmed F1: owner decisions and their exact downstream gates.
+        // Owner decisions, each with the exact downstream gate that decides visibility.
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::lockInChannel' => 'P2.2 owner lock: OperationHandles binds channel and message; MessageAccess decides visibility in Reauthorize.',
         'Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates::sumOwnedMetric' => 'P2.3 owner aggregate: joins only live messages in SqlMessageListing::streamStatuses() under validated channel/scope authority.',
         // Model, relation and storage definitions: no row is read here.
@@ -75,7 +75,7 @@ return [
         'Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchProjector::project' => 'P3.5 shared index excludes withheld snapshots; the delivery sink rechecks current source and channel policy (DurableSearchProjectionTest).',
         'Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush::handle' => 'P3.9 Record snapshot: withheld CompletedMessage values create no push fanout; PushDelivery reauthorizes each recipient (DurablePushContractTest).',
         'Chatom\\Notifications\\Internal\\PushDelivery::deliver' => 'P3.9 delivery rejects withheld snapshots even for moderators and requires owner channel access and ViewerMessageReader visibility (DurablePushContractTest).',
-        // P2.6 confirmed F1: owner decisions and their exact downstream gates.
+        // Owner decisions, each with the exact downstream gate that decides visibility.
         'Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents::handle' => 'P2.1 AfterCommit: withheld sends trigger no agent; only the CompletedMessage value is inspected.',
         'Chatom\\Authorization\\Internal\\Services\\LockedMessageAccess::requireVisible' => 'P2.2 canonical owner visibility decision on operation-bound locked handles and current moderator seat.',
         'Chatom\\Broadcasting\\Internal\\Services\\RealtimePublisher::capture' => 'P3.4 Record snapshot: withheld CompletedMessage/MessageMutation values create no full broadcast snapshot; delivery rechecks MessageVisibility::stream.',
@@ -91,7 +91,7 @@ return [
         'Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost::restoreTarget' => 'write: never restores into a withheld status',
     ],
     'lookups' => [
-        // P2.6 confirmed F1: owner decisions and their exact downstream gates.
+        // Owner decisions, each with the exact downstream gate that decides visibility.
         'Chatom\\Forum\\Moderation\\Internal\\Http\\Controllers\\ForumModerationController::hide' => 'P2.4: forumMessage performs viewer visibility checks; the operation reauthorizes current locked authority.',
         'Chatom\\Forum\\Moderation\\Internal\\Http\\Controllers\\ForumModerationController::restore' => 'P2.4: forumMessage performs viewer visibility checks; the operation reauthorizes current locked authority.',
         'Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchReadRepository::projectCurrent' => 'P2.4: current snapshots supply snippets only after visibilityOf masks each hit and accepted pointer.',

@@ -499,7 +499,7 @@ it('resolves the webhook endpoint/delivery relations', function (): void {
 // ---------------------------------------------------------------------------
 
 it('resolves Channel::messages() through the config model map', function (): void {
-    // Real consumer D3 scenario: the shipped Message model is non-final, so a
+    // Real consumer extend-and-swap scenario: the shipped Message model is non-final, so a
     // consumer can extend-and-swap it. The subclass inherits getTable() and the
     // chatom key concern from Message — no duplication needed. Binding it into the
     // map proves Channel::messages() resolves the related class via
@@ -522,7 +522,7 @@ it('resolves Channel::messages() through the config model map', function (): voi
 });
 
 /**
- * Consumer subclass bound into the message map slot for the D3 extend-and-swap
+ * Consumer subclass bound into the message map slot for the extend-and-swap
  * test. A real subclass of the shipped Message model — table, key strategy, casts
  * and relations are all inherited.
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Tests\Arch\Support\ApiSurface;
 
 /**
- * O3.1 / D31: the code against the type-level target map (tests/Fixtures/Ownership/target-map.json, extracted from the
+ * The code against the type-level target map (tests/Fixtures/Ownership/target-map.json, extracted from the
  * plan inventory with its source digest). Every type in the source roots of the ownership catalogue is a row of the map,
  * stands at its target path with its target marker, or is still to move: pending-relocation.json lists those, and the
  * list only shrinks. A type outside the map is a type-map amendment (a new D#) before the code, not a fixture edit.
@@ -13,12 +13,12 @@ use Chatom\Tests\Arch\Support\ApiSurface;
 const TARGET_MAP_FIXTURES = __DIR__.'/../Fixtures/Ownership';
 
 /**
- * pending-relocation.json at its first version: the 291 relocate, 3 close+move and 3 retire rows of phase P3, and the
- * module and core adapter types P2 changed in place that P3 still moves (their row records the P2 action).
+ * pending-relocation.json at its first version: the 291 relocate, 3 close+move and 3 retire rows of phase "P3", and the
+ * module and core adapter types changed in place (phase "P2") that still have to move (their row records that action).
  */
 const TARGET_MAP_PENDING_CEILING = 318;
 
-/** Whether a row is P3 work: a P3 relocation or retirement, or a type whose target lies where P3 moves it. */
+/** Whether a row is pending relocation work: a phase "P3" relocation or retirement, or a type whose target lies in a moved location. */
 function targetMapMoves(array $row): bool
 {
     return ($row['phase'] === 'P3' && in_array($row['action'], ['relocate', 'close+move', 'retire'], true))
@@ -26,7 +26,7 @@ function targetMapMoves(array $row): bool
             || in_array($row['owner'], ['broadcasting', 'presence', 'search'], true)));
 }
 
-/** The FQCN the code holds for a row until P3 moves it: a P3 close+move renames it only then. */
+/** The FQCN the code holds for a row until it moves: a phase "P3" close+move renames it only then. */
 function targetMapCurrent(array $row): ?string
 {
     return $row['phase'] === 'P3' ? $row['fqcn'] : $row['target'];

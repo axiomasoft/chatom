@@ -17,7 +17,7 @@ use Chatom\Webhooks\Enums\WebhookEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
- * Privacy is a property of the event family's schema (F12): a family declares which data keys are recipient-private,
+ * Privacy is a property of the event family's schema: a family declares which data keys are recipient-private,
  * the shared copy drops them, a shared envelope that still carries one fails closed, and webhook endpoints subscribe
  * only to shared families of the catalog.
  */

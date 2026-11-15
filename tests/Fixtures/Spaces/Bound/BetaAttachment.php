@@ -7,7 +7,7 @@ namespace Chatom\Tests\Fixtures\Spaces\Bound;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
-/** Per-space attachments model of the "beta" fixture space (feasibility D10): the generated-subclass shape of chatom:make-space. */
+/** Per-space attachments model of the "beta" fixture space: the generated-subclass shape of chatom:make-space. */
 final class BetaAttachment extends Attachment
 {
     use HasChatomSpace;

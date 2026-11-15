@@ -156,7 +156,7 @@ final class WriteOwnership
     }
 
     /**
-     * The registries committed in tests/Fixtures/Ownership (a missing legacy registry is empty: P2.5 installs it).
+     * The registries committed in tests/Fixtures/Ownership (a missing legacy registry counts as empty).
      *
      * @return Registries
      */

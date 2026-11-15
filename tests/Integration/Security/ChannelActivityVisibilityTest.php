@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * A channel's activity (last message and its time) is the latest message the stream shows (C4): hiding the latest post,
+ * A channel's activity (last message and its time) is the latest message the stream shows: hiding the latest post,
  * restoring it or deleting it recomputes the activity in the same transaction, so the time of a withheld or deleted
  * message is never what a channel list tells every member.
  */

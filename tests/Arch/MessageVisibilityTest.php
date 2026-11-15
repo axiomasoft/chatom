@@ -20,7 +20,7 @@ use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 
 /**
- * D18: every read of a messages table whose rows, counts or ids reach a reader narrows through
+ * Every read of a messages table whose rows, counts or ids reach a reader narrows through
  * Chatom\Messages\MessageVisibility. A method touches a messages table when it resolves the message model
  * (`model('message')`) or the messages table (any call with the argument 'messages'), calls or instantiates a message
  * model class, loads a message relation, or calls a helper of its own class that does. Such a method must name
@@ -31,7 +31,7 @@ use PhpParser\ParserFactory;
  * the place that decides. The status that withholds a message is read only by MessageVisibility and the moderation
  * writes that set it, and a moderator decision bypassing forViewer() (decided()) only on locked rows.
  *
- * The gate is syntactic, and closes the three ways round the predicate that a call-shaped scan misses (C10): a relation
+ * The gate is syntactic, and closes the three ways round the predicate that a call-shaped scan misses: a relation
  * read as a property of another value (`$pin->message`), raw SQL naming a messages table (`whereRaw`, `DB::select`...),
  * and a lookup through a property of another name whose declared type is a message repository or contract. The
  * differential matrix (VisibilityMatrixTest) still covers every route end to end.

@@ -1,5 +1,5 @@
 /**
- * F2 — forum Vue composables over a real (fetch-stubbed) `ForumClient`.
+ * Forum Vue composables over a real (fetch-stubbed) `ForumClient`.
  *
  * Uses the `create*` cores (client-injected) inside an `effectScope` so the
  * onMounted/onScopeDispose lifecycle hooks bind without a full component mount —

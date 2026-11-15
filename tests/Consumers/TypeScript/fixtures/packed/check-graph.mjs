@@ -1,5 +1,5 @@
 /**
- * Bundle graph of each packed subpath consumer (O3.5, source-review D3): every src/<consumer>.ts is bundled with
+ * Bundle graph of each packed subpath consumer: every src/<consumer>.ts is bundled with
  * esbuild against the installed core and companion tarballs and the metafile inputs are matched against what the
  * consumer may reach. A headless entry reaches no Vue, React, laravel-echo or third-party code; a module entry
  * reaches core, its own framework and its own module dist, never another module. Prints a JSON report; exit 1 on any

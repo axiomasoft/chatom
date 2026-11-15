@@ -24,7 +24,7 @@ use SplFileInfo;
  * Logical-owner guards over every PHP file the ownership catalogue declares (src, routes and database roots of each
  * owner but testkit, a separate dev distribution), plus an optional overlay: repository-relative paths with sources
  * that are scanned as if they were in the tree, so a negative control injects one violation into the real tree
- * without touching it (O3.4, p3-relocation#negative-controls). Each hit names its guard:
+ * without touching it (OwnershipNegativeControlsTest). Each hit names its guard:
  *
  * - `import`: a class name (use, new, static call, type, instanceof, attribute) of a module owner in a file of core
  *   (core → module) or of another module (module ↔ module);
@@ -35,7 +35,7 @@ use SplFileInfo;
  *   that another module owns; in a schema step also a create/alter/drop of a table any other owner owns;
  * - `route`: a route name in an owner's routes files, composed with its name groups, outside the owner's route globs;
  * - `classmap`: a FQCN declared twice, or declared in a file of another owner than its namespace's;
- * - `provider`: a module service provider that breaks ProviderLifecycleRules (D8).
+ * - `provider`: a module service provider that breaks ProviderLifecycleRules.
  *
  * @phpstan-type Hit array{guard: string, file: string, detail: string}
  */

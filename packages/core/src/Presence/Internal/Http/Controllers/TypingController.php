@@ -19,7 +19,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller as HttpController;
 
 /**
- * Thin HTTP entry for typing indicators (ephemeral, F10): start/stop touch the
+ * Thin HTTP entry for typing indicators (ephemeral): start/stop touch the
  * PresenceStore key through TypingService and broadcast over the configured
  * driver (Null = silent). Channel lookup goes through the service; no Eloquent
  * calls here.

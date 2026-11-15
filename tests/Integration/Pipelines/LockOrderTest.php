@@ -38,7 +38,7 @@ uses(WithSeatOpsPlugin::class);
  * Every operation takes the channel row first (read.mark shared, the others exclusive), so operations on one channel
  * meet at it and never wait on each other's seat or message rows in opposite orders. A read.mark that took the seat
  * and then the target message deadlocked with an edit of that message by the same member, which holds the message and
- * then asks for the seat (Reauthorize reads it with a lock, D20). The statements that lock are read from the driver, so
+ * then asks for the seat (Reauthorize reads it with a lock). The statements that lock are read from the driver, so
  * the test needs PostgreSQL or MySQL (SQLite has no row locks).
  */
 beforeEach(function (): void {
@@ -184,7 +184,7 @@ function lockOrderRun(string $operation): array
 }
 
 /**
- * I1 of the stage/operation SPI (D25, D26): rows shared by many channels (forum categories and tags) first, then the
+ * I1 of the stage/operation SPI: rows shared by many channels (forum categories and tags) first, then the
  * channel row, which every operation takes before any seat or target row and so serialises on: an operation that holds
  * the channel exclusively cannot meet another on a seat and a target row in opposite orders. The one exception is
  * `read.mark`, which takes the channel shared so readers run side by side; it is the only operation that may, and it
@@ -209,7 +209,7 @@ it('locks the channel row before any seat or target row in every registered oper
             $violations[] = $operation.': locks '.implode(' → ', $tables).' (the channel row is not first)';
         }
 
-        // D25: rows shared by many channels come before any channel row.
+        // Rows shared by many channels come before any channel row.
         $firstChannel = array_search($channel, $decisive, true);
 
         if ($firstChannel !== false && array_intersect(array_slice($decisive, (int) $firstChannel), $taxonomy) !== []) {

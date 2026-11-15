@@ -29,7 +29,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Typed rejection reasons (O2.5, D5, D23): the core cases are the machine strings published before P2.7, byte for
+ * Typed rejection reasons: the core cases are the machine strings published before plugin reasons existed, byte for
  * byte; a plugin reason carries its plugin id as prefix; a reason no enabled plugin owns, or one reusing a core
  * string, never reaches the caller.
  */

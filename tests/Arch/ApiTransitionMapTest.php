@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * API freeze gate (O2.3, knowledge/type-map#rules): the machine diff of every php-api.json between baseline 1f3dd861
+ * API freeze gate: the machine diff of every php-api.json between baseline 1f3dd861
  * and the code equals tests/Fixtures/Api/transition-map.json in both directions. A change outside the map fails as
  * "extra" (revert it or amend the upgrade map with a decision, never just the fixture); a map row the code does not
  * carry out fails as "unfulfilled". The fixture is generated once by scripts/api-transition-map.php; CI only reads it.
@@ -12,7 +12,7 @@ const API_TRANSITION_DIR = __DIR__.'/../Fixtures/Api';
 
 const API_TRANSITION_SUPPORTED = ['Api', 'SpiC', 'SpiI'];
 
-/** Packages of the baseline whose manifest left the repository: their code moved into the engine package (P3). */
+/** Packages of the baseline whose manifest left the repository: their code moved into the engine package. */
 const API_TRANSITION_RETIRED_PACKAGES = ['broadcasting', 'presence', 'search'];
 
 /**

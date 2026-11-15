@@ -195,7 +195,7 @@ final class RelocationInstallation
 
     /**
      * The initial populated fixture predates the reviewed forward steps. Project only their empty/NULL additions for
-     * comparison with accepted P5.5; snapshot() continues to compare every current row and catalog object on reinstall.
+     * comparison with the frozen accepted baseline (fixtures accepted-p55); snapshot() continues to compare every current row and catalog object on reinstall.
      *
      * @return Snapshot
      */

@@ -8,7 +8,7 @@ use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
 
-/** Adds a column to `messages`, which belongs to another component: the extension D6 forbids. */
+/** Adds a column to `messages`, which belongs to another component: an extension the schema policy forbids. */
 final class AlterForeignTableStep implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

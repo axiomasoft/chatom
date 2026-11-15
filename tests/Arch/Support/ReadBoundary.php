@@ -38,7 +38,7 @@ final class ReadBoundary
 
     private const array BINDING_METHODS = ['chatomSpaceName'];
 
-    /** The migration item that removes a package's rows (plan: P2.3 Forum, P2.5 every other first-party producer). */
+    /** The migration item id that removed a package's rows; only forum has a dedicated one. */
     private const array MIGRATION_ITEMS = ['forum' => 'P2.3'];
 
     private const array HOST_METHODS = [

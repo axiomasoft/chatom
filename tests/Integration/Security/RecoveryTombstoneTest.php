@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * A withheld or deleted row of a recovery snapshot is a tombstone (C3): it keeps its place in the stream and says nothing
+ * A withheld or deleted row of a recovery snapshot is a tombstone: it keeps its place in the stream and says nothing
  * of who sent it, what kind it was, when it was edited or whether it was silent — and nothing of its content.
  */
 uses(DatabaseMigrations::class);

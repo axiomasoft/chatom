@@ -7,7 +7,7 @@ use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * O3.6 (D8, p3-relocation pairs (b) and (d)): registration in a real host bootstrap, not in the Testbench container of
+ * Registration in a real host bootstrap, not in the Testbench container of
  * the suite. Each case builds a Laravel skeleton (HostApplication) with providers from package discovery or an explicit
  * `bootstrap/providers.php` under `dont-discover: ['*']`, and boots it in its own process before and after
  * `php artisan optimize` (config:cache, route:cache, chatom:optimize). Uncached and cached hosts, and both provider
@@ -120,7 +120,7 @@ function bootstrapFootprint(array $probe, string $owner): array
 /**
  * Enabled packages show every declared config root, command, route glob, plugin id and migration path. A disabled
  * package is out of the graph with no command and no route; its provider still merges config and loads its migration
- * path, because the schema registry keeps its tables and steps as unregistered (P1.4).
+ * path, because the schema registry keeps its tables and steps as unregistered.
  *
  * @param  array<string, mixed>  $probe
  * @param  list<string>  $enabled  enabled plugin ids

@@ -1,5 +1,5 @@
 /**
- * F2 — forum Vue components mounted against a fetch-stubbed `ForumClient` provided
+ * Forum Vue components mounted against a fetch-stubbed `ForumClient` provided
  * via `ForumProvider`. Covers: the topic list renders rows, switches sort tabs,
  * shows unread/solved badges; the topic view renders posts (including a
  * `chatom.poll` extension node via `@axiomasoft/chatom/vue`'s ChatomContent), applies an

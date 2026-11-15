@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
-/** Source probe of the permanent external-host adapter shape (P2.5 installs the real one). Never executed. */
+/** Source probe of the permanent external-host adapter shape (the real adapter lives in core). Never executed. */
 final class LegacyHostNodeStateAdapter
 {
     public function persist(Model $row, string $owner): void

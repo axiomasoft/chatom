@@ -39,7 +39,7 @@ use Symfony\Component\Process\Process;
 require_once dirname(__DIR__, 2).'/scripts/quality/MutationPlan.php';
 
 /**
- * O3.4 (p3-relocation#negative-controls): a guard that never failed is not proven. Each case N1–N12 overlays one
+ * Negative controls: a guard that never failed is not proven. Each case N1–N12 overlays one
  * injected violation (tests/Arch/fixtures/ownership-violations/N<k>, files at repository-relative paths) onto the real
  * declared tree and expects the owning guard to name exactly that file; the live tree passes every guard. A control
  * that stops failing is a hole in its guard: fix the guard, never the fixture.

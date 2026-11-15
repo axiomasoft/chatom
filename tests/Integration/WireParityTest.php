@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * One committed state, three wire forms (O2.7): the PHP MessageView, the REST resource and the realtime payload tell the
+ * One committed state, three wire forms: the PHP MessageView, the REST resource and the realtime payload tell the
  * same thing about the message wherever they speak of the same field.
  */
 uses(DatabaseMigrations::class);

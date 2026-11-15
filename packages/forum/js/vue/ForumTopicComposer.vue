@@ -5,7 +5,7 @@
  * created topic's slug so the host can navigate to it. Category/tag options come
  * from {@link useForumTaxonomy}.
  *
- * Sends a PLAIN `body` (a rich editor is out of scope for F2); the created topic's
+ * Sends a PLAIN `body` (a rich editor is out of scope here); the created topic's
  * first post is the message. Tokens only (`--chatom-*`), light/dark aware.
  */
 import { computed, ref } from "vue";

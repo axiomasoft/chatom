@@ -20,7 +20,7 @@ uses(TestCase::class);
 
 /**
  * The docs recipes for stancl/tenancy and spatie/laravel-multitenancy bound as `chatom.tenancy.context` (dev-only
- * consumer fixture, O2.8): the library's current tenant reaches the cache keys, the channel names and the queued jobs.
+ * consumer fixture): the library's current tenant reaches the cache keys, the channel names and the queued jobs.
  */
 afterEach(function (): void {
     tenancy()->initialized = false;

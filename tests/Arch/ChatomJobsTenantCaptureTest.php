@@ -9,7 +9,7 @@ use Illuminate\Queue\SerializesModels;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Every queued job chatom ships keeps the tenant it was dispatched in (D15, D27): it uses CapturesTenantContext,
+ * Every queued job chatom ships keeps the tenant it was dispatched in: it uses CapturesTenantContext,
  * captures in the constructor, verifies first in handle() — before any read — and carries ids, never a model, so the
  * worker can unserialize it without the tenant's database.
  */

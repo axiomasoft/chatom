@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * O3.5: the packed consumer matrix (tests/Consumer/matrix.json, scripts/test-consumer-install.sh) covers core-only,
+ * The packed consumer matrix (tests/Consumer/matrix.json, scripts/test-consumer-install.sh) covers core-only,
  * each module and all modules, every profile names only installed module ids, and every row's receipt is green with
  * the evidence the script records: a clean archive, a no-dev install in which axiomasoft/chatom requires none of the
  * module-only dependencies, and the smoke line of each check of the profile. The minimal-runtime row ran without

@@ -21,7 +21,7 @@ function p09ArchitectureFixtures(): string
 }
 
 /**
- * The src roots of every module owner of the catalogue (P3.16): the gates once listed `packages/<name>/src`, which
+ * The src roots of every module owner of the catalogue: the gates once listed `packages/<name>/src`, which
  * silently scanned nothing after the modules moved under packages/core/modules.
  *
  * @return array<string, string> unit => absolute src directory
@@ -104,7 +104,7 @@ test('L4 mutation: injected foreign-table write is detected, then core stays cle
 });
 
 test('pipeline stages leave locks and model queries to repositories', function (): void {
-    // No allowlist: a stage that needs a lock or a query asks its repository (C13).
+    // No allowlist: a stage that needs a lock or a query asks its repository.
     expect(ArchitectureGateScanner::stagePersistence(p09ArchitectureRepo().'/packages'))->toBe([]);
 });
 

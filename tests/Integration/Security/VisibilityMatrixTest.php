@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 require_once dirname(__DIR__, 2).'/Support/Security/VisibilityMatrix.php';
 
 /**
- * The visibility oracle matrix (D18): every reader-facing route × the status of one target message (visible, hidden,
+ * The visibility oracle matrix: every reader-facing route × the status of one target message (visible, hidden,
  * pending, deleted) × the reader (its author, a member, a moderator of the channel, an outsider). A reader that
  * MessageVisibility does not show the target gets exactly the answer it would get if the target had never existed:
  * the response with the target in place equals, byte for byte, the response after the target and every row naming it

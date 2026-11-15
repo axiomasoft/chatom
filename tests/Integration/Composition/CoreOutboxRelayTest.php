@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 uses(RefreshDatabase::class, WithoutPackages::class, WithAcmeOutbox::class);
 
 /**
- * O2.6 / F22: `chatom:relay` belongs to core. With no module active (webhooks included) it still completes the
+ * `chatom:relay` belongs to core. With no module active (webhooks included) it still completes the
  * open intents of a third-party OutboxConsumer; the webhooks-only commands are absent.
  */
 beforeEach(function (): void {

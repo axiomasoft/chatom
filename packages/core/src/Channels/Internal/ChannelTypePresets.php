@@ -16,7 +16,7 @@ use Chatom\Members\Enums\MemberRole;
  * surface: an application redefines a preset or adds a custom type there, while
  * these four defaults (messaging/direct/team/support) live in typed PHP.
  *
- * Why grants are the typed-config win and id-strategy / driver are not (G3):
+ * Why grants are the typed-config win and id-strategy / driver are not:
  * grants range over CLOSED sets — the finite MemberRole and ChannelAction enums
  * — so an enum is the natural source of truth and a typed grant matrix catches
  * typos at the boundary. By contrast

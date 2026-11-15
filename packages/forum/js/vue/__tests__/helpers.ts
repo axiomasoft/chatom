@@ -1,7 +1,7 @@
 /**
  * Test harness for the `@axiomasoft/chatom-forum/vue` layer. Mirrors how `@axiomasoft/chatom/vue` stubs
  * the client: a real {@link ForumClient} over an injectable, queue-driven fetch
- * (the F1 client helper), so component/composable tests drive the SHIPPED client
+ * (the forum client helper), so component/composable tests drive the SHIPPED client
  * (transport, cursor envelope, `{ vote }` unwrap) — not a hand-rolled fake — while
  * still asserting the exact route/verb/body.
  */

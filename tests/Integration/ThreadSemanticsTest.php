@@ -29,7 +29,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Thread semantics (O1.4): a parent needs threads on the channel type AND the space; the stored thread root is the
+ * Thread semantics: a parent needs threads on the channel type AND the space; the stored thread root is the
  * parent's root, or the parent itself when it is top-level; reply_to is independent of threads; an edit never
  * moves a message to another thread.
  */

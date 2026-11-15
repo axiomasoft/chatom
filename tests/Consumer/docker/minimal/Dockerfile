@@ -1,4 +1,4 @@
-# Minimal PHP 8.4 runtime for the core-only packed consumer (O3.5, G1): the PHP modules Laravel itself requires and
+# Minimal PHP 8.4 runtime for the core-only packed consumer: the PHP modules Laravel itself requires and
 # nothing a chatom module alone needs. No ext-curl, no ext-redis/predis, no pcntl/posix (testkit), no ffprobe.
 # ext-fileinfo stays: laravel/framework requires it through league/flysystem -> league/mime-type-detection, and
 # Composer may not be told to ignore a platform requirement. symfony/process is likewise a laravel/framework require.

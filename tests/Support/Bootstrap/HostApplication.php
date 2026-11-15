@@ -10,7 +10,7 @@ use RuntimeException;
 use Symfony\Component\Process\Process;
 
 /**
- * A real Laravel host for the bootstrap cache tests (O3.6): a skeleton under `var/bootstrap-cache/<case>` built with
+ * A real Laravel host for the bootstrap cache tests: a skeleton under `var/bootstrap-cache/<case>` built with
  * `Application::configure()`, booted by the framework's own console kernel in a separate PHP process. Unlike the
  * Testbench application of the test suite, its LoadConfiguration reads `bootstrap/cache/config.php` and its route
  * provider loads `bootstrap/cache/routes-v7.php`, so a cached host is what a deployed application runs.

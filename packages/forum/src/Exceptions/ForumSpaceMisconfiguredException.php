@@ -9,7 +9,7 @@ use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Forum\Enums\ForumErrorCode;
 
 /**
- * Thrown fail-fast (config-honesty, F4) when config('chatom-forum.space') names a space the
+ * Thrown fail-fast (config honesty) when config('chatom-forum.space') names a space the
  * forum cannot run on. The forum runs on its OWN chatom space so its
  * channels/messages/members are isolated from the default messenger; pointing it at
  * the shared 'default' space is a distinct, unsupported scenario in v1 (the per-space

@@ -40,7 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Event surfaces (D18): a message the stream does not show is no target of a content operation — edit, reaction,
+ * Event surfaces: a message the stream does not show is no target of a content operation — edit, reaction,
  * pin, node action — so nothing about it fans out to the channel (realtime) or the outbox (webhooks), whoever calls:
  * the HTTP gate answers 404 before the operation, and the operation decides again on the locked row, which also
  * catches a trusted PHP API caller and a hide that commits after the route resolved the message. Delete stays

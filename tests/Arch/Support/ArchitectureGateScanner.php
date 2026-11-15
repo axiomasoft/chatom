@@ -241,7 +241,7 @@ final class ArchitectureGateScanner
     /**
      * Persistence reached from a stage: a pipeline stage leaves locks and model queries to its repository (a stage that
      * names `lockForUpdate`, `sharedLock` or a model's own query builder owns SQL it should not know). Files in
-     * `$allowed` (paths relative to `$directory`) are the pre-existing carry-over, registered as C13 in P2.
+     * `$allowed` (paths relative to `$directory`) are the pre-existing carry-over, allowed explicitly.
      *
      * @param  list<string>  $allowed
      * @return list<string>

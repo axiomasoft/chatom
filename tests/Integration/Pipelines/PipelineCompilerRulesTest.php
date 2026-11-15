@@ -23,7 +23,7 @@ use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\Data\SpaceId;
 
 /**
- * The compiler and context rules of contracts#operations (D3, O2.5) for every registered operation: the core final
+ * The compiler and context rules of contracts#operations for every registered operation: the core final
  * validators close Validate, a plugin operation authorizes, re-authorizes under its locks and writes once, and a
  * normalized command keeps the identity it started with.
  */

@@ -345,7 +345,7 @@ it('honours continued availability after checkpoint advancement using the owning
     $id = F::stage();
     $leases = app(DeliveryLeases::class);
     $original = $leases->claim(F::space())[0];
-    // Seed the reserved internal checkpoint protocol until P3.9 supplies its page handler.
+    // Seed the reserved internal checkpoint protocol directly; no page handler is registered for it here.
     F::row()->update(['consumer_key' => 'core.push.fanout']);
     $record = $original->record;
     $record = new DeliveryRecord($record->deliveryId, $record->source, $record->sourceEventId, $record->space,
@@ -403,7 +403,7 @@ it('continues more pages than maxAttempts only after strict atomic checkpoint ad
     F::stage();
     $leases = app(DeliveryLeases::class);
     $claim = $leases->claim(F::space())[0];
-    // P3.9 owns the actual page handler. Seed its reserved internal protocol, not a plugin key.
+    // Seed the reserved internal checkpoint protocol, not a plugin key; the page handler is not under test.
     F::row()->update(['consumer_key' => 'core.push.fanout']);
     $record = $claim->record;
     $record = new DeliveryRecord($record->deliveryId, $record->source, $record->sourceEventId, $record->space,

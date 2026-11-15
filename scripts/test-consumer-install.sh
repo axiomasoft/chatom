@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packed Laravel consumer matrix (O3.5, G1, G9): the axiomasoft/chatom archive, installed no-dev with an authoritative
+# Packed Laravel consumer matrix: the axiomasoft/chatom archive, installed no-dev with an authoritative
 # classmap into disposable Laravel applications, one per row of tests/Consumer/matrix.json. A row's profile
 # (tests/Consumer/projects/<profile>/composer.json) requires the package archives it installs; each row runs
 # chatom:install, migrate and tests/Consumer/smoke.php uncached, after optimize and after optimize:clear.

@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Schema;
 pest()->group('committed-schema');
 
 /**
- * C11 / D25: a create-topic replay locks the topic's tags in Reauthorize and the existing topic channel after them —
+ * A create-topic replay locks the topic's tags in Reauthorize and the existing topic channel after them —
  * space-level rows before the channel, the order of every operation. A channel operation on that topic (the channel
  * row, then a seat) therefore never waits for the replay that holds the tags, and the replay then takes the channel
  * after it. Two sessions on PostgreSQL or MySQL; SQLite has a single writer and skips.

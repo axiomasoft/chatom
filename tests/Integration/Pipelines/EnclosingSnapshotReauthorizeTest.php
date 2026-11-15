@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Core operations inside a transaction the host opened (D20): the host's first plain read fixes the transaction's
+ * Core operations inside a transaction the host opened: the host's first plain read fixes the transaction's
  * snapshot under MySQL REPEATABLE READ, and a revoke another session commits after it is invisible to plain reads of
  * that transaction. Reauthorize and a receipt replay decide on the seat read with a lock — as committed now — so the
  * revoked sender is refused and nothing is written. On PostgreSQL (READ COMMITTED) the same scenario must hold too.

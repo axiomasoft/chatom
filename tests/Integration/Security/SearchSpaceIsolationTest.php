@@ -27,7 +27,7 @@ use Chatom\Tests\Fixtures\Spaces\Bound\BetaMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
- * Search stays inside its space (P2, D18): two spaces hold a channel 1 with a message 1 and different bodies, and a
+ * Search stays inside its space: two spaces hold a channel 1 with a message 1 and different bodies, and a
  * search of one finds nothing of the other. Withheld, hidden and deleted hits are not shown, and a driver that
  * answers with an id of another space reveals nothing: core reads ids back in the space of the channel.
  */

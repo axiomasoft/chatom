@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * O1.2: a populated installation (two bigint spaces with the same row ids, a host prefix and table map, the forum
+ * A populated installation (two bigint spaces with the same row ids, a host prefix and table map, the forum
  * space, retired steps in the journal) survives the install commands run again: rows, DDL, journal and wrapper files
  * stay byte for byte, and the live schema matches what the steps generate.
  */

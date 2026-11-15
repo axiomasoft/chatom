@@ -40,7 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Tenancy-neutral seams (P2, D15, O2.8): a fake host tenancy library switches the tenant; two tenants holding the same
+ * Tenancy-neutral seams: a fake host tenancy library switches the tenant; two tenants holding the same
  * space and channel ids get different cache keys and channel names, a worker running jobs of tenants A, B, A keeps no
  * tenant between them, a job in the wrong tenant fails closed before it reads anything, and a space selector naming an
  * unknown space answers 404 instead of the default space.

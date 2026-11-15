@@ -255,7 +255,7 @@ final class IdentityExtractor
             $families[$family->wireKey] = ['type' => $family->type(), 'dataschema' => $family->dataschema()];
         }
 
-        // The prefixes live in the namer (P2.14): a one-character segment shows what the name starts with.
+        // The prefixes live in the namer: a one-character segment shows what the name starts with.
         $namer = new DefaultChannelNamer;
         $prefixes = [
             'channel:'.substr($namer->channel(SpaceId::from('default'), 'x'), 0, -1) => true,
@@ -308,7 +308,7 @@ final class IdentityExtractor
         ];
     }
 
-    /** @return array<string, list<string>> node slug => keys of the persisted node data (F31: the voice-message node keeps the file index) */
+    /** @return array<string, list<string>> node slug => keys of the persisted node data (the voice-message node keeps the file index) */
     private function nodeData(): array
     {
         $keys = array_keys((new VoiceMessageData(attachmentIndex: 0))->toArray());

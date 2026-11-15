@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Visibility before ability (O1.6, D7): a private channel — and every message, pin, reaction, node, read state,
+ * Visibility before ability: a private channel — and every message, pin, reaction, node, read state,
  * presence and search result inside it — answers an actor who may not see it exactly like a resource that does not
  * exist: the same 404 and the same Problem Details body (the requested id aside), also when the same id names a
  * channel of another space the actor does see. A visible channel whose action the actor lacks stays 403.

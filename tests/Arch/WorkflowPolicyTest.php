@@ -36,7 +36,7 @@ function workflowViolations(array $workflow): array
         foreach ($images as $container) {
             $image = is_array($container) ? (string) ($container['image'] ?? '') : (string) $container;
 
-            // postgres and mysql are matrix-driven database services (accepted P4.3 deviation); anything else is digest-pinned.
+            // postgres and mysql are matrix-driven database services (an accepted exception: the matrix picks the version); anything else is digest-pinned.
             if ($image !== '' && preg_match('/@sha256:[0-9a-f]{64}$/', $image) !== 1 && preg_match('/^(postgres|mysql):/', $image) !== 1) {
                 $violations[] = "unpinned-image: service {$id}";
             }
