@@ -11,7 +11,6 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Support\Str;
-use SensitiveParameter;
 
 /**
  * Stages domain events for webhook (and realtime) fan-out by writing a row to
@@ -54,15 +53,6 @@ final class WebhookDispatcher
             eventId: $eventId, status: $result->status, eligibleCount: count($ids),
             replayed: $result->replayed, deliveryIds: $result->replayed ? [] : array_values($ids),
         );
-    }
-
-    /**
-     * Sign a serialized payload with HMAC-SHA256 for internal legacy callers.
-     * Delivery signatures are produced by WebhookSignature.
-     */
-    public function sign(string $payload, #[SensitiveParameter] string $secret): string
-    {
-        return hash_hmac(algo: 'sha256', data: $payload, key: $secret);
     }
 
     /**

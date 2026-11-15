@@ -47,7 +47,6 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Storage\Enums\MediaKind;
 use Chatom\Testkit\PipelineTesting;
-use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -57,8 +56,8 @@ use Illuminate\Support\Facades\Event;
  * Drives the message vertical end-to-end on the default space against the real
  * SQLite schema with Null drivers: MessageService -> OperationRunner -> the
  * 10 pipes -> EloquentMessageRepository / EloquentChannelRepository, plus the
- * contributed validation gate, the transactional webhook outbox and the
- * WebhookDispatcher HMAC. No real users table — the sender is a Actor stub.
+ * contributed validation gate and the transactional webhook outbox.
+ * No real users table — the sender is a Actor stub.
  */
 uses(RefreshDatabase::class);
 
@@ -459,18 +458,6 @@ it('does not double-stage the outbox row for an idempotent resend', function ():
     messageService()->send(new SendMessageInput(...$payload));
 
     expect(OutboxMessage::query()->where('event', 'message.created')->count())->toBe(1);
-});
-
-it('signs a payload with a deterministic HMAC-SHA256', function (): void {
-    $dispatcher = new WebhookDispatcher;
-
-    $signature = $dispatcher->sign('{"a":1}', 'topsecret');
-
-    expect($signature)->toBe(hash_hmac('sha256', '{"a":1}', 'topsecret'))
-        // stable across calls
-        ->and($dispatcher->sign('{"a":1}', 'topsecret'))->toBe($signature)
-        // changes with the secret
-        ->and($dispatcher->sign('{"a":1}', 'other'))->not->toBe($signature);
 });
 
 // ---------------------------------------------------------------------------
