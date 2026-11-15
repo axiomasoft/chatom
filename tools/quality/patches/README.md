@@ -1,25 +1,22 @@
 # Larastan instance forwarding
 
-Two source patches qualify the supported Larastan layouts without narrowing the root
-`^3.12` dependency constraint:
-
-| Patch | Qualified source |
-| --- | --- |
-| `larastan-instance-methods.patch` | Original Larastan 3.12.2 layout; also checked on 3.13.0 |
-| `larastan-instance-methods-3.15.patch` | Larastan 3.15.0, with its updated generic builder/model return types |
+One source patch, `larastan-instance-methods.patch`, qualifies the Larastan 3.15 layout
+(with its generic builder/model return types). The root constraint is `^3.15`; the
+earlier 3.12/3.13 layout patch was removed with that constraint, since no supported
+install resolves an older Larastan.
 
 `EloquentBuilderMethodReflection::isStatic()` otherwise returns true for instance calls
 forwarded by Eloquent's builder, including query-builder methods and local scopes.
 PHPStan strict rules then report valid calls as `staticMethod.dynamicCall`.
 
-The patches mark only reflections produced by `EloquentBuilderForwardsCallsExtension`
+The patch marks only reflections produced by `EloquentBuilderForwardsCallsExtension`
 as instance methods. Model forwarding through `Model::__callStatic` receives a separate
 static reflection. Native methods and macros retain their existing reflections and
-signatures. The 3.15 patch preserves upstream's `returnModelType`/`returnType` calculations
+signatures. The patch preserves upstream's `returnModelType`/`returnType` calculations
 and copies the forwarded-query marker when it creates the static model reflection.
 
-Root Composer install/update runs `scripts/patch-analysis.sh`. The script selects an
-applicable qualified patch or accepts an already applied one. If neither source layout
+Root Composer install/update runs `scripts/patch-analysis.sh`. The script applies the
+qualified patch or accepts an already applied one. If neither source layout
 matches, installation fails with a qualification message; it does not partially patch
 files or suppress a diagnostic. This tooling does not change product dependencies,
 rules, baselines or source exclusions.
@@ -37,7 +34,7 @@ exactly the native static method called on a builder instance, incorrect scope a
 missing method and incorrect model return type diagnostics. A disposable source copy
 also proves clean application, idempotence and refusal of an unexpected patch context.
 
-The installer was exercised against actual 3.13.0 and 3.15.0 source during acceptance,
-including restoration to clean source and a second identical install. The original
-3.12.2 patch remains unchanged. Fresh 3.15.0 is qualified by both PHPStan controls;
-later upstream source changes still require rechecking those controls.
+The installer was exercised against actual 3.15.0 source, including restoration to clean
+source and a second identical install; upstream 3.15.0 does not include the fix, so the
+patch is still required. Fresh 3.15.0 is qualified by both PHPStan controls; later
+upstream source changes still require rechecking those controls.

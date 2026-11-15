@@ -5,7 +5,6 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 package_dir=vendor/larastan/larastan
 patch_files=(
     tools/quality/patches/larastan-instance-methods.patch
-    tools/quality/patches/larastan-instance-methods-3.15.patch
 )
 
 # The source patch keeps builder instance forwarding distinct from Model::__callStatic.
