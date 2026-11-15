@@ -404,7 +404,6 @@
     ],
     "ignore": [
         "plans",
-        ".swissknifeman",
         "art",
         "audits",
         "var",
