@@ -206,7 +206,6 @@
                 "phpstan.neon",
                 "phpstan.host.neon.php",
                 "phpstan-baseline.neon",
-                "phpstan-baseline-renames.json",
                 "phpstan.public.neon.php",
                 "phpstan.rules.neon",
                 "phpstan.strict.neon",
