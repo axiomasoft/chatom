@@ -156,6 +156,42 @@ function relocationReceipts(RelocationInstallation $installation, string $space)
 }
 
 /**
+ * The frozen accepted-P5.5 receipt case with the one later documented wire addition projected onto it: ADR 0014 adds
+ * an optional `event_id` to node action and replay responses, the committed outbox event of the action. The frozen
+ * receipt row already records that event as `delivery_intent_id`, so the expected id is derived from the baseline,
+ * never from the run under test, and the response must still match the baseline exactly otherwise.
+ *
+ * @param  array{response: array{status: int, body: mixed}, replay: array{status: int, body: mixed}, receipts: list<string>}|null  $accepted
+ * @return array<string, mixed>|null
+ */
+function relocationAcceptedReceiptCase(?array $accepted, string $owner): ?array
+{
+    if ($accepted === null || $owner !== 'poll') {
+        return $accepted;
+    }
+    $intents = [];
+    foreach ($accepted['receipts'] as $row) {
+        $receipt = json_decode($row, true, flags: JSON_THROW_ON_ERROR);
+
+        if (($receipt['operation'] ?? null) === 'extension.act') {
+            $intents[] = $receipt['delivery_intent_id'] ?? null;
+        }
+    }
+
+    if (count($intents) !== 1 || ! is_string($intents[0])) {
+        throw new RuntimeException('The accepted poll case must record exactly one committed node action.');
+    }
+    foreach (['response', 'replay'] as $side) {
+        if (! is_array($accepted[$side]['body']) || array_key_exists('event_id', $accepted[$side]['body'])) {
+            throw new RuntimeException("The accepted poll {$side} already carries event_id; drop this projection.");
+        }
+        $accepted[$side]['body']['event_id'] = $intents[0];
+    }
+
+    return $accepted;
+}
+
+/**
  * The idempotent operation of a module, as its client sends it: status and body of the response.
  *
  * @return array{space: string, call: Closure(): array{status: int, body: mixed}}
@@ -304,7 +340,7 @@ it('keeps the populated installation of the module through the relocation', func
             $all[$engine][$owner] = $recorded;
             RelocationInstallation::write('receipts.json', null, $all);
         }
-        expect($recorded)->toBe(RelocationInstallation::read('receipts.json')[$engine][$owner] ?? null);
+        expect($recorded)->toBe(relocationAcceptedReceiptCase(RelocationInstallation::read('receipts.json')[$engine][$owner] ?? null, $owner));
     }
 
     // 6. A new operation on the bigint space crm: it changes the rows of crm only.
