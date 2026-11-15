@@ -18,7 +18,7 @@ Install chatom into an existing Laravel application with Composer, then run a si
 
 On MySQL, installing the forum schema requires `CREATE TRIGGER` permission. Its self-parent guards use insert/update triggers to preserve `ON DELETE SET NULL`. With binary logging enabled, the database administrator must also permit trigger creation under the server's binary-log policy (for example, `log_bin_trust_function_creators`). The disposable CI database enables this setting for tests.
 
-The platform source of truth is [support-matrix.json](../support-matrix.json). Node 22 or 24 is used for the TypeScript clients.
+The platform source of truth is [support-matrix.json](../support-matrix.json). Node 26 is used for the TypeScript clients.
 
 The engine's runtime dependencies are declared in `packages/core/composer.json`: Laravel and Illuminate components, Carbon, Ramsey UUID, Symfony HttpFoundation and the required PHP nodes. It has no dependency on companion packages.
 

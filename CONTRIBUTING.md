@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-PHP 8.4, Composer 2, Node 22 or newer and pnpm 9.
+PHP 8.4, Composer 2, Node 26 and pnpm 9.
 
 ## Setup
 

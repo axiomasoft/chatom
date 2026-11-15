@@ -12,7 +12,7 @@ it('preserves the declared platform requirements and their CI coverage', functio
 
     expect($matrix['php'])->toBe(['8.4', '8.5'])
         ->and($matrix['laravel'])->toBe(['13'])
-        ->and($matrix['node'])->toBe(['22', '24'])
+        ->and($matrix['node'])->toBe(['26'])
         ->and($matrix['databases'])->toBe([
             'pgsql' => ['versions' => ['18'], 'tier' => 'primary'],
             'mysql' => ['versions' => ['9.7'], 'tier' => 'supported'],

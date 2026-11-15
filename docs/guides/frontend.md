@@ -16,7 +16,7 @@ chatom ships its user interface as one npm package, `@axiomasoft/chatom`. It has
 | `@axiomasoft/chatom/react` | React hooks and base components. | Your app uses React. |
 | `@axiomasoft/chatom/widget` | A self-contained `<chatom-widget>` element. | You want a chat on a page with no build step. |
 
-The package is ESM-only and needs Node 22 or 24 for tooling. Install it once:
+The package is ESM-only and needs Node 26 for tooling. Install it once:
 
 ```sh
 npm install @axiomasoft/chatom

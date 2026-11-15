@@ -42,7 +42,7 @@
     "lint": "cd ../.. && eslint --config eslint.config.js packages/attachments --max-warnings 0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
   "peerDependencies": {
     "@axiomasoft/chatom": "^1.0.0",
@@ -65,7 +65,7 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.1.0",
-    "@types/node": "^22.20.4",
+    "@types/node": "^26.6.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-vue": "^5.2.0",

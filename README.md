@@ -106,7 +106,7 @@ feature packages require core `^1.0`. See [Releasing packages](docs/operations/r
 ## Requirements
 
 PHP 8.4 or 8.5, Laravel 13, and PostgreSQL 18 (primary), MySQL 9.7, or SQLite 3.45+ for
-development. MariaDB is not supported. Node 22 or 24 for the TypeScript packages.
+development. MariaDB is not supported. Node 26 for the TypeScript packages.
 
 ## Contributing and security
 
