@@ -255,7 +255,7 @@ function gateDocWithMentions(int $count): array
     $runs = [];
 
     for ($i = 0; $i < $count; $i++) {
-        $runs[] = ['type' => 'mention', 'attrs' => ['userId' => fakeId("mentioned-{$i}")]];
+        $runs[] = ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => fakeId("mentioned-{$i}")]];
         $runs[] = ['type' => 'text', 'text' => "hi-{$i}"];
     }
 

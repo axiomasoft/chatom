@@ -145,7 +145,7 @@ abstract class AgentScenario extends PackageTestCase
         $channel = $this->channel([$human, $bot]);
         $messages = $this->application()->make(Messages::class);
         // Text that looks like a mention of the bot is not one; nor is a mention of another actor, of the same id in
-        // another actor type, of a longer id, or a legacy `userId` node (a user, whatever type the bot has).
+        // another actor type (a user with the bot's id), or of a longer id.
         foreach (['hello', '@'.$bot, '@'.$bot.' please'] as $body) {
             $messages->send(SendMessage::text($channel, $human, $body));
         }
@@ -156,7 +156,7 @@ abstract class AgentScenario extends PackageTestCase
             channel: $channel,
             sender: $human,
             content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => $bot->id, 'label' => '@legacy']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => $bot->id, 'label' => '@same-id-user']],
             ]]]]),
         ));
         self::assertSame([], $this->pushedAgentJobs());

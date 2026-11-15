@@ -72,7 +72,7 @@ describe("ChatomContent", () => {
               { type: "mention", attrs: { actorType: "bot", actorId: "7", label: "@bot" } },
               { type: "text", text: " @bot:7 " },
               { type: "mention", attrs: { actorType: "user", actorId: "7", label: "@user" } },
-              { type: "mention", attrs: { userId: "8", label: "@legacy" } },
+              { type: "mention", attrs: { userId: "8", label: "@former" } },
             ],
           },
         ])}
@@ -82,10 +82,11 @@ describe("ChatomContent", () => {
 
     fireEvent.click(view.getByText("@bot"));
     fireEvent.click(view.getByText("@user"));
-    fireEvent.click(view.getByText("@legacy"));
+    // A userId attribute names no actor: the chip is plain text, not a link.
+    expect(view.getByText("@former").classList.contains("chatom-mention--link")).toBe(false);
 
-    expect(onMentionClick.mock.calls).toEqual([[{ type: "bot", id: "7" }], [{ type: "user", id: "7" }], [{ type: "user", id: "8" }]]);
-    expect(view.container.querySelectorAll(".chatom-mention--link")).toHaveLength(3);
+    expect(onMentionClick.mock.calls).toEqual([[{ type: "bot", id: "7" }], [{ type: "user", id: "7" }]]);
+    expect(view.container.querySelectorAll(".chatom-mention--link")).toHaveLength(2);
   });
   it("renders link cards, unknown nodes and readable unknown containers", () => {
     const view = render(

@@ -364,9 +364,9 @@ it('takes mentions from mention nodes only, replacing caller mentions and ignori
         body: '',
         content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
             ['type' => 'text', 'text' => 'hey @carol '],
-            ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
-            ['type' => 'mention', 'attrs' => ['userId' => 'bob_42']],
-            ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 'alice']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 'bob_42']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 'alice']],
         ]]]]),
         mentions: [ActorRef::of('user', 'preset')],
     );

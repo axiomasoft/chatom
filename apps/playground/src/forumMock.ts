@@ -135,7 +135,7 @@ const RICH_POST_DOC: MessageDocument = {
         { type: "text", text: ". " },
         {
           type: "mention",
-          attrs: { userId: "u-anna", label: "@Anna Schmidt" },
+          attrs: { actorType: "user", actorId: "u-anna", label: "@Anna Schmidt" },
         },
         { type: "text", text: " already migrated the palette 🎉" },
       ],

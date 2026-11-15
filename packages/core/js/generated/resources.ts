@@ -98,56 +98,16 @@ export interface ChatomLinkNode {
 }
 
 export interface ChatomMentionNode {
-  attrs: (
-    | {
-        /**
-         * Id of the mentioned actor within its actor type.
-         */
-        actorId: string;
-        /**
-         * Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a "user".
-         */
-        actorType: string;
-        label?: string;
-        /**
-         * @deprecated
-         * Legacy: the id of a mentioned actor of the type "user" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.
-         */
-        userId?: string;
-        [k: string]: unknown;
-      }
-    | {
-        /**
-         * Id of the mentioned actor within its actor type.
-         */
-        actorId?: string;
-        /**
-         * Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a "user".
-         */
-        actorType?: string;
-        label?: string;
-        /**
-         * @deprecated
-         * Legacy: the id of a mentioned actor of the type "user" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.
-         */
-        userId: string;
-        [k: string]: unknown;
-      }
-  ) & {
+  attrs: {
     /**
      * Id of the mentioned actor within its actor type.
      */
-    actorId?: string;
+    actorId: string;
     /**
-     * Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a "user".
+     * Actor type of the mentioned actor.
      */
-    actorType?: string;
+    actorType: string;
     label?: string;
-    /**
-     * @deprecated
-     * Legacy: the id of a mentioned actor of the type "user" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.
-     */
-    userId?: string;
     [k: string]: unknown;
   };
   type: "mention";

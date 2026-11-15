@@ -376,15 +376,15 @@ final class DocumentValidator
 
         if (! MentionTarget::names($attrs)) {
             $this->reject(
-                detail: 'mention_missing_user_id',
-                message: 'A mention node requires attrs.actorType and attrs.actorId (a legacy node: attrs.userId).',
+                detail: 'mention_missing_actor_id',
+                message: 'A mention node requires attrs.actorType and attrs.actorId.',
             );
         }
 
         if (! MentionTarget::of($attrs) instanceof ActorRef) {
             $this->reject(
                 detail: 'mention_invalid_target',
-                message: 'A mention node needs an attrs.actorId of 1..64 bytes with a lowercase attrs.actorType (a legacy attrs.userId alone is a user).',
+                message: 'A mention node needs an attrs.actorId of 1..64 bytes with a lowercase attrs.actorType.',
             );
         }
     }

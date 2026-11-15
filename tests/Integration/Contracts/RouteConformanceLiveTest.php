@@ -46,7 +46,7 @@ it('validates successful live responses for every operation and finalizes covera
     $request('chatom.channels.show', $channelParameters);
     $channel = $request('chatom.channels.update', $channelParameters, ['name' => 'updated', 'revision' => $channel['revision']])->json('data');
     $request('chatom.channels.members.store', $channelParameters, ['user_id' => $friend]);
-    $sent = $request('chatom.messages.store', $channelParameters, ['content' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hello '], ['type' => 'mention', 'attrs' => ['userId' => (string) $friend]]]]]]])->json('data');
+    $sent = $request('chatom.messages.store', $channelParameters, ['content' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hello '], ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => (string) $friend]]]]]]])->json('data');
     $messageParameters = ['message' => $sent['id']];
     $request('chatom.messages.show', $messageParameters);
     $request('chatom.messages.index', $channelParameters);

@@ -105,7 +105,7 @@ function persistMentionsDocument(array $userIds): MessageDocument
     $inline = [['type' => 'text', 'text' => 'ping ']];
 
     foreach ($userIds as $userId) {
-        $inline[] = ['type' => 'mention', 'attrs' => ['userId' => $userId]];
+        $inline[] = ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => $userId]];
         $inline[] = ['type' => 'text', 'text' => ' '];
     }
 
@@ -180,8 +180,8 @@ it('persists one row per mention node with the actor type it names', function ()
         sender: $sender,
         body: '',
         content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
-            ['type' => 'mention', 'attrs' => ['userId' => 'a9a01980-10a6-073d-b964-34f6cc5f22a8']],
-            ['type' => 'mention', 'attrs' => ['userId' => '16108387-43cc-90e3-e4fd-da748282d9b8', 'actorType' => 'user']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 'a9a01980-10a6-073d-b964-34f6cc5f22a8']],
+            ['type' => 'mention', 'attrs' => ['actorId' => '16108387-43cc-90e3-e4fd-da748282d9b8', 'actorType' => 'user']],
         ]]]]),
     ));
 
@@ -206,7 +206,7 @@ it('rejects a mention node whose actor type no provider owns', function (string 
         sender: $sender,
         body: '',
         content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
-            ['type' => 'mention', 'attrs' => ['userId' => '42', 'actorType' => $type]],
+            ['type' => 'mention', 'attrs' => ['actorId' => '42', 'actorType' => $type]],
         ]]]]),
     )))->toThrow(MessageRejectedException::class, $reason)
         ->and(Message::query()->count())->toBe(0);

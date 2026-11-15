@@ -181,7 +181,7 @@ const RICH_DEMO_DOC: MessageDocument = {
       content: [
         {
           type: "mention",
-          attrs: { userId: "u-anna", label: "@Anna Schmidt" },
+          attrs: { actorType: "user", actorId: "u-anna", label: "@Anna Schmidt" },
         },
         { type: "text", text: " see the " },
         {

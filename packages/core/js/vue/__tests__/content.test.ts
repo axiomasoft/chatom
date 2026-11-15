@@ -100,9 +100,9 @@ describe("ChatomContent — base nodes", () => {
     expect(wrapper.emitted("mention-click")).toEqual([[{ type: "bot", id: "7" }], [{ type: "user", id: "7" }]]);
   });
 
-  it("reads a legacy userId mention as a user and renders a node with no usable actor as a plain chip", async () => {
+  it("renders a node with no usable actor as a plain chip", async () => {
     const doc = paragraphDoc([
-      { type: "mention", attrs: { userId: "u-3", label: "@Legacy" } },
+      { type: "mention", attrs: { actorType: "user", actorId: "u-3", label: "@Named" } },
       { type: "mention", attrs: { actorId: "9", label: "@NoType" } },
     ]);
     const wrapper = mount(ChatomContent, { props: { doc } });
@@ -113,24 +113,24 @@ describe("ChatomContent — base nodes", () => {
     expect(wrapper.emitted("mention-click")).toEqual([[{ type: "user", id: "u-3" }]]);
   });
 
-  it("falls back to @userId when a mention has no label", () => {
-    const doc = paragraphDoc([{ type: "mention", attrs: { userId: "u-9" } }]);
+  it("falls back to @actorId when a mention has no label", () => {
+    const doc = paragraphDoc([{ type: "mention", attrs: { actorType: "user", actorId: "u-9" } }]);
     const wrapper = mount(ChatomContent, { props: { doc } });
     expect(wrapper.find(".chatom-mention--link").text()).toBe("@u-9");
   });
 
-  it("falls back to @userId for an EMPTY-STRING label (no invisible chip)", () => {
-    // Matches the backend PlainTextRenderer: an empty label renders @userId.
+  it("falls back to @actorId for an EMPTY-STRING label (no invisible chip)", () => {
+    // Matches the backend PlainTextRenderer: an empty label renders @actorId.
     const doc = paragraphDoc([
-      { type: "mention", attrs: { userId: "u-9", label: "" } },
+      { type: "mention", attrs: { actorType: "user", actorId: "u-9", label: "" } },
     ]);
     const wrapper = mount(ChatomContent, { props: { doc } });
     expect(wrapper.find(".chatom-mention--link").text()).toBe("@u-9");
   });
 
-  it("stringifies an int userId for display and the click emit", async () => {
+  it("stringifies an int actorId for display and the click emit", async () => {
     const doc = paragraphDoc([
-      { type: "mention", attrs: { userId: 42 } },
+      { type: "mention", attrs: { actorType: "user", actorId: 42 } },
     ]);
     const wrapper = mount(ChatomContent, { props: { doc } });
     const chip = wrapper.find(".chatom-mention--link");
@@ -508,7 +508,7 @@ describe("MessageBody — document vs plaintext back-compat", () => {
       id: "m1",
       body: "@Anna",
       content: paragraphDoc([
-        { type: "mention", attrs: { userId: "u-anna", label: "@Anna" } },
+        { type: "mention", attrs: { actorType: "user", actorId: "u-anna", label: "@Anna" } },
       ]),
     });
     const wrapper = mount(MessageBody, { props: { message } });

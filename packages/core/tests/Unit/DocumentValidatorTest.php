@@ -62,8 +62,8 @@ it('accepts mention, link and emoji inline nodes', function (): void {
         [
             'type' => 'paragraph',
             'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
-                ['type' => 'mention', 'attrs' => ['userId' => 7]],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 7]],
                 ['type' => 'link', 'attrs' => ['href' => 'https://example.test'], 'content' => [['type' => 'text', 'text' => 'site']]],
                 ['type' => 'link', 'attrs' => ['href' => 'http://example.test']],
                 ['type' => 'link', 'attrs' => ['href' => 'mailto:a@example.test']],
@@ -221,15 +221,15 @@ it('rejects a text node missing its text string', function (): void {
     }
 });
 
-it('rejects a mention node missing its userId', function (): void {
+it('rejects a mention node missing its actorId', function (): void {
     try {
         documentValidator()->validate(validatorDocOf([
             ['type' => 'paragraph', 'content' => [['type' => 'mention', 'attrs' => []]]],
         ]));
 
-        throw new RuntimeException('Expected a rejection for a userId-less mention.');
+        throw new RuntimeException('Expected a rejection for an actorId-less mention.');
     } catch (MessageRejectedException $e) {
-        expect($e->reason()->code())->toBe('content_invalid:mention_missing_user_id');
+        expect($e->reason()->code())->toBe('content_invalid:mention_missing_actor_id');
     }
 });
 
@@ -419,7 +419,7 @@ it('rejects a content array on a leaf/atom inline node', function (string $type,
     }
 })->with([
     'text' => ['text', ['text' => 'hi']],
-    'mention' => ['mention', ['attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']]],
+    'mention' => ['mention', ['attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']]],
     'emoji' => ['emoji', ['attrs' => ['emoji' => '😀']]],
     'extension' => ['extension', ['attrs' => [
         'ext' => 'chatom.image',

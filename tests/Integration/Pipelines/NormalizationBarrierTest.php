@@ -278,7 +278,7 @@ it('rejects a normalization that injects an invalid node after the early content
 function barrierMentionDocument(string $type, string $id): MessageDocument
 {
     return MessageDocument::fromArray(['type' => 'doc', 'content' => [
-        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hi '], ['type' => 'mention', 'attrs' => ['userId' => $id, 'actorType' => $type]]]],
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hi '], ['type' => 'mention', 'attrs' => ['actorId' => $id, 'actorType' => $type]]]],
     ]]);
 }
 

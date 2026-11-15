@@ -135,7 +135,7 @@ it('persists the message-document and its derived plaintext body', function (): 
         'content' => [
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'hey '],
-                ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
             ]],
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'second line'],
@@ -170,9 +170,9 @@ it('persists mention rows extracted from the message-document', function (): voi
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
                 ['type' => 'text', 'text' => ' '],
-                ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8']],
             ]],
         ],
     ]);

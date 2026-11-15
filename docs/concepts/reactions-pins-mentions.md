@@ -125,7 +125,7 @@ Rules:
 
 - Plain text such as `@42` or `@editor` is **not** parsed. Your editor turns a picked person into a `mention` node.
 - A mention names an actor by `actorType` and `actorId` (an `ActorRef`): the same id of two actor types is two mentions. Rows are recorded for `user` actors; a mention of another type (a bot) still triggers an agent through `MentionTrigger`.
-- A node stored with `userId` alone (before `actorType`/`actorId`) is read as a mention of a `user`, whatever default type a host configures, and is never rewritten. A client passes the same `ActorRef` to its mention callback (`(actor: ActorRef) => void`).
+- A node must carry both `actorType` and `actorId`; one without them names no actor and is rejected on write. A client passes the same `ActorRef` to its mention callback (`(actor: ActorRef) => void`).
 - Rows are unique per message and actor, so an idempotent resend does not duplicate them.
 
 ### Reading mentions

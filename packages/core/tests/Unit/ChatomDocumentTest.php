@@ -52,7 +52,7 @@ it('round-trips a document through toArray losslessly', function (): void {
                 'type' => 'paragraph',
                 'content' => [
                     ['type' => 'text', 'text' => 'bold ', 'marks' => [['type' => 'bold']]],
-                    ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
+                    ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
                 ],
             ],
         ],
@@ -162,7 +162,7 @@ it('reports an empty document as empty and a content-bearing one as non-empty', 
 // mentions() — typed actor references from mention nodes, in order, deduped
 // ---------------------------------------------------------------------------
 
-it('extracts the userId of every mention node in document order, deduped', function (): void {
+it('extracts the actor of every mention node in document order, deduped', function (): void {
     $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
@@ -170,16 +170,16 @@ it('extracts the userId of every mention node in document order, deduped', funct
                 'type' => 'paragraph',
                 'content' => [
                     ['type' => 'text', 'text' => 'hey '],
-                    ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
+                    ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
                     ['type' => 'text', 'text' => ' and '],
-                    ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8']],
+                    ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8']],
                 ],
             ],
             [
                 'type' => 'paragraph',
                 'content' => [
                     // duplicate alice — deduped, original order kept
-                    ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
+                    ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
                 ],
             ],
         ],
@@ -188,12 +188,12 @@ it('extracts the userId of every mention node in document order, deduped', funct
     expect($document->mentions())->toEqual([ActorRef::of('user', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), ActorRef::of('user', '9f9d51bc-70ef-21ca-5c14-f307980a29d8')]);
 });
 
-it('coerces an integer mention userId to a string', function (): void {
+it('coerces an integer mention actorId to a string', function (): void {
     $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => 42]],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 42]],
             ]],
         ],
     ]);
@@ -210,9 +210,9 @@ it('types a mention node by attrs.actorType and keeps the same id under two type
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => '7', 'actorType' => 'bot']],
-                ['type' => 'mention', 'attrs' => ['userId' => '7']],
-                ['type' => 'mention', 'attrs' => ['userId' => '7', 'actorType' => 'bot']],
+                ['type' => 'mention', 'attrs' => ['actorId' => '7', 'actorType' => 'bot']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '7']],
+                ['type' => 'mention', 'attrs' => ['actorId' => '7', 'actorType' => 'bot']],
             ]],
         ],
     ]);
@@ -220,13 +220,13 @@ it('types a mention node by attrs.actorType and keeps the same id under two type
     expect($document->mentions())->toEqual([ActorRef::of('bot', '7'), ActorRef::of('user', '7')]);
 });
 
-it('ignores a mention node missing a usable userId', function (): void {
+it('ignores a mention node missing a usable actorId', function (): void {
     $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'mention', 'attrs' => []],
-                ['type' => 'mention', 'attrs' => ['userId' => 'a9a01980-10a6-073d-b964-34f6cc5f22a8']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 'a9a01980-10a6-073d-b964-34f6cc5f22a8']],
             ]],
         ],
     ]);
