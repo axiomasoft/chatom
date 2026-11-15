@@ -24,7 +24,6 @@ final class ForumModerationSection implements ConfigSection
     {
         return new ForumModerationSettings(
             defaultTrustLevel: $config->int('default_trust_level', 100, 0, 1000, doc: 'Trust level of a member without a stored trust row.'),
-            newMemberTrustLevel: $config->nullableInt('new_member_trust_level', null, 0, 1000, doc: 'Reserved; not read yet. Null keeps default_trust_level.'),
         );
     }
 }

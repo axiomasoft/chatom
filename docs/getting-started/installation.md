@@ -29,8 +29,8 @@ The schema is built portably (`$table->json(...)` for columns such as `settings`
 ## Step 1 — Require the package
 
 Install core first. Broadcasting, presence, search, REST and the agent SPI are part of
-`axiomasoft/chatom`; broadcasting, presence and search HTTP endpoints stay off until
-`chatom.route.endpoints` lists them. Packages start at `1.0.0` and evolve independently;
+`axiomasoft/chatom`; the presence, typing and search HTTP endpoints stay off until
+`chatom.route.endpoints` lists their group (`presence`, `typing`, `search`). Packages start at `1.0.0` and evolve independently;
 feature packages require core `^1.0`. See [Package structure](/architecture/structure) for the graph.
 
 ```sh chatom-claim=INST-ENGINE-REQUIRE
@@ -58,7 +58,8 @@ Install the Composer package for server behavior and the npm package when you us
 Frontend packages use core as a peer. Install Vue or React and React DOM for the adapter you use;
 forum supports Vue only. Import feature renderers from their own packages, such as
 `@axiomasoft/chatom-poll/vue` or `@axiomasoft/chatom-attachments/react`, and import that
-adapter's `style.css` once. See [Frontend kits](/guides/frontend) and each [package guide](/architecture/structure#package-composition).
+adapter's `style.css` once. Core's Vue and React kits share one stylesheet,
+`@axiomasoft/chatom/vue/style.css`. See [Frontend kits](/guides/frontend) and each [package guide](/architecture/structure#package-composition).
 
 Composer checks each package's platform requirements: attachments needs `ext-ctype` and
 `ext-fileinfo`; webhooks needs `ext-curl`; voice-message needs `ext-fileinfo` and
@@ -251,7 +252,7 @@ php artisan vendor:publish --tag=chatom-config
 php artisan vendor:publish --tag=chatom-config --force
 ```
 
-The engine's migrations (loaded from the package, not published) create the default-space core tables: `chatom_space_state`, `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, `chatom_receipts`, `chatom_outbox` and `chatom_audit_records`. Default-space table names can be overridden in `config/chatom.php` under `table_names`, keyed by the logical table name (`channels`, `members`, `messages`, …, `audit_records`); an unknown key fails at boot. Set overrides before the first migration.
+The engine's migrations (loaded from the package, not published) create the default-space core tables: `chatom_space_state`, `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, `chatom_receipts`, `chatom_outbox`, `chatom_outbox_deliveries`, `chatom_message_hides`, `chatom_agent_reply_slots`, `chatom_agent_reply_changes`, `chatom_audit_records` and the `chatom_schema_registry` ledger of applied schema steps. Default-space table names can be overridden in `config/chatom.php` under `table_names`, keyed by the logical table name (`channels`, `members`, `messages`, …, `audit_records`); an unknown key fails at boot. Set overrides before the first migration.
 
 ::: warning Two key vocabularies
 `table_names` is keyed by plural logical table names, while the `models` map (here and in a space's `models()`) is keyed by singular entities (`channel`, `member`, `message`, `reaction`, `pin`, `mention`, `receipt`, `outbox`).

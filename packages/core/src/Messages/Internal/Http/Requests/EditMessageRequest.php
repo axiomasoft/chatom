@@ -16,8 +16,8 @@ use Closure;
  *
  * Content is edited the same two ways a send accepts it: a structured `content`
  * document (the canonical JSON body, re-validated deeply by MessageService::edit)
- * or a plain `body` string (back-compat, wrapped into a single-paragraph
- * document). At least one of `content` or `body` must be present.
+ * or a plain `body` string (plain-text shorthand, wrapped into a
+ * single-paragraph document). At least one of `content` or `body` must be present.
  */
 final class EditMessageRequest extends ChatomFormRequest
 {

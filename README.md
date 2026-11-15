@@ -22,7 +22,7 @@ use Chatom\Facades\Chatom;
 use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\SendMessage;
 
-$alice = ActorRef::of('user', $aliceUser->getKey());
+$alice = ActorRef::of('user', $aliceUser->getChatomId());
 
 $channel = Chatom::channels()->create(new CreateChannel(type: 'messaging', createdBy: $alice, name: 'Launch'));
 Chatom::messages()->send(SendMessage::text($channel->id, $alice, 'Hello team'));
@@ -41,7 +41,7 @@ npm install @axiomasoft/chatom
 
 Implement `Chatom\Actors\Contracts\Actor` on your `User` model, then follow the
 **[quick start](docs/getting-started/quick-start.md)**. Broadcasting, presence and search ship in core;
-enable their HTTP endpoint groups in `chatom.route.endpoints` when needed. See
+the presence, typing and search HTTP endpoints load once `chatom.route.endpoints` lists their group. See
 [Realtime and webhooks](docs/guides/realtime-and-webhooks.md).
 
 ### Add a feature

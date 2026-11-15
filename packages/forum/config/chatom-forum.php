@@ -114,16 +114,6 @@ return [
         'default_trust_level' => 100,
 
         /*
-        | RESERVED, NOT YET WIRED. Intended future meaning: the trust level a member
-        | is auto-seeded at on their first post (to gate brand-new users). No code
-        | reads this key yet — auto-seed-on-first-post ships with the deferred trust
-        | AUTO-PROMOTION work. Until then a member's level is administered explicitly
-        | via the trust store; new/unseeded members inherit default_trust_level. Left
-        | here (default null = inert) so the future wiring has a stable config home.
-        */
-        'new_member_trust_level' => null,
-
-        /*
         | ContentLimitsStage — per-post caps on links / mentions for members BELOW
         | `below_trust_level`. Each cap is null = NO cap (disabled). A member at or
         | above below_trust_level is NEVER capped. Over a cap → a 422

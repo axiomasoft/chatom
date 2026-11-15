@@ -48,16 +48,17 @@ See [the extension framework](/concepts/per-viewer-projection#the-extension-fram
 
 ### The poll node
 
-`PollData` is a hand-rolled `final readonly` DTO (the package stays `illuminate/*`-only, like core). It is the **immutable configuration** frozen into the document node when the poll is sent — the question, its options and whether more than one may be picked:
+`PollData` is a hand-rolled `final readonly` DTO (no data-object library). It is the **immutable configuration** frozen into the document node when the poll is sent — the question, its options and whether more than one may be picked:
 
 ```json
-// a chatom.poll node in a message message-document
+// a chatom.poll node in a message document
 {
   "type": "extension",
   "attrs": {
     "ext": "chatom.poll",
     "instanceId": "p1",
     "version": 1,
+    "fallbackText": "Poll: Tabs or spaces?",
     "data": {
       "question": "Tabs or spaces?",
       "options": [

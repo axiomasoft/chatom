@@ -1,3 +1,0 @@
-{
-    "packages/attachments/src/Commands/SweepAttachmentsCommand.php\tproperty.notFound\t#^Access to an undefined property Chatom\\\\Attachments\\\\Models\\\\Attachment\\:\\:\\$created_at\\.$#": "packages/attachments/src/Internal/Console/SweepAttachmentsCommand.php\tproperty.notFound\t#^Access to an undefined property Chatom\\\\Attachments\\\\Models\\\\Attachment\\:\\:\\$created_at\\.$#"
-}

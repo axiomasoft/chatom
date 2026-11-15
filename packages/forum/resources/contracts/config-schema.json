@@ -105,14 +105,6 @@
             "max": 1000
         },
         {
-            "path": "chatom-forum.moderation.new_member_trust_level",
-            "type": "?int",
-            "default": null,
-            "doc": "Reserved; not read yet. Null keeps default_trust_level.",
-            "min": 0,
-            "max": 1000
-        },
-        {
             "path": "chatom-forum.space",
             "type": "string",
             "default": "forum",

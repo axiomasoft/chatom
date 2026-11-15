@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom ships a complete, headless REST surface over the chat domain: thin controllers, Laravel `FormRequest` validation, `JsonResource` responses and a single domain-exception → HTTP-status mapping. Every route runs the configured base middleware (default `api`) plus `chatom.user`, which resolves the acting [Actor](/concepts/members-and-grants) and `401`s when it cannot.
 
-This page documents all 28 **core** routes, grouped by domain, plus authentication, the error contract and cursor pagination. Behaviour beyond the wire — grants per channel type, the send pipeline, broadcasting — lives in the [Concepts](/concepts/channels-and-messages) and [Realtime](/packages/core/broadcasting) sections. The presence, typing and search routes are core routes that load only when `chatom.route.endpoints` lists their group (see [Core adapters](/packages/core/)). Companion packages add their own surface under the same prefix and auth — see [Forum package endpoints](#forum-package-endpoints) below.
+This page documents every **core** route, grouped by domain, plus authentication, the error contract and cursor pagination. Behaviour beyond the wire — grants per channel type, the send pipeline, broadcasting — lives in the [Concepts](/concepts/channels-and-messages) and [Realtime](/packages/core/broadcasting) sections. The presence, typing and search routes are core routes that load only when `chatom.route.endpoints` lists their group (see [Core adapters](/packages/core/)). Companion packages add their own surface under the same prefix and auth — see [Forum package endpoints](#forum-package-endpoints) below.
 
 ## Base URL & route names
 
@@ -161,7 +161,7 @@ The creator is the **resolved actor**, never a body field — it cannot be spoof
 curl -X POST https://app.test/api/v1/chatom/channels \
   -H 'Accept: application/json' -H 'Content-Type: application/json' \
   -H 'X-Chatom-Actor: 42' \
-  -d '{"type":"group","name":"Launch","member_ids":["7","9"]}'
+  -d '{"type":"messaging","name":"Launch","member_ids":["7","9"]}'
 ```
 
 ### Show channel
@@ -283,20 +283,27 @@ One message, for example to complete a realtime event that arrived with `partial
 
 | Field | Rules | Notes |
 | --- | --- | --- |
-| `body` | `required_without:attachments, nullable, string` | Either a body or at least one attachment is required. |
+| `content` | `required_without_all:body,…`, `nullable, array` | A [message document](/concepts/documents-and-nodes) (`schemaVersion`, `type: doc`, `content`). Carries mention and extension nodes. Size-limited by `chatom.limits`. |
+| `body` | `required_without_all:content,…`, `nullable, string` | Plain text, stored as a one-paragraph document. Either `content`, `body` or a field contributed by a package (`attachments`) is required. |
 | `type` | `sometimes`, `MessageType` enum | `regular` · `system` · `ephemeral` · `error` · `deleted`. Defaults to `regular`. |
 | `reply_to_id` | `sometimes, nullable, string` | |
 | `parent_id` | `sometimes, nullable, string` | Thread root. |
 | `client_message_id` | `sometimes, nullable, string` | Idempotency / echo correlation. |
 | `silent` | `sometimes, boolean` | Suppresses notifications / unread bump. |
-| `mentions` | `sometimes, array` of `string` | Mentioned actor ids (the pipeline also parses mentions from the body). |
-| `attachments` | `sometimes, array` | Each item references an already-uploaded binary (see [Attachments](#attachments)). |
+| `extra_data` | `sometimes, array` | |
+
+Unknown fields are rejected with `422 validation_failed`. Mentions are `mention` nodes inside `content`; plain `@name` text is not parsed (see [Mentions](/concepts/reactions-pins-mentions#mentions)).
+
+With `axiomasoft/chatom-attachments` installed, the body also accepts `attachments`:
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `attachments` | `sometimes, array, max:100` | Each item references an already-uploaded binary (see [Attachments](#attachments)). |
 | `attachments.*.type` | `required, string` | `MediaKind`: `image` · `document` · `voice` · `video`. |
 | `attachments.*.url` | `required, string` | The url returned by the upload endpoint. |
 | `attachments.*.size_bytes` | `required, integer, min:0` | |
 | `attachments.*.name` | `sometimes, nullable, string` | |
 | `attachments.*.meta` | `sometimes, array` | width/height/duration/etc. |
-| `extra_data` | `sometimes, array` | |
 
 The channel and sender come from the route and the resolved actor, never the body.
 
@@ -308,7 +315,7 @@ Pipeline-driven failures map to status codes: a vetoed/filtered message → `422
 curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
   -H 'Accept: application/json' -H 'Content-Type: application/json' \
   -H 'X-Chatom-Actor: 42' \
-  -d '{"body":"Hi @sam","mentions":["7"],"client_message_id":"c-1001"}'
+  -d '{"body":"Hi team","client_message_id":"c-1001"}'
 ```
 
 ### Edit message
@@ -323,7 +330,8 @@ curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
 
 | Field | Rules | Notes |
 | --- | --- | --- |
-| `body` | `required, string` | |
+| `content` | `required_without:body, nullable, array` | The new message document. |
+| `body` | `required_without:content, nullable, string` | Plain text, stored as a one-paragraph document. |
 | `extra_data` | `sometimes, nullable, array` | `null` / absent leaves it untouched. |
 | `revision` | `required, integer, min:1` | The `revision` of the [Message resource](#message-resource) being edited; a stale value is `412 stale_revision`. |
 
@@ -345,6 +353,39 @@ curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
 | `revision` | integer | Required expected message revision (`min:1`). |
 
 Soft-deletes the message. **Response** `204 No Content`.
+
+### Recover a channel
+
+| | |
+| --- | --- |
+| **Method / path** | `GET channels/{channel}/recovery` |
+| **Route name** | `chatom.channels.recovery` |
+| **Auth** | answers `200` with `disposition: clear` when the channel is missing or the actor may not view it |
+
+**Query parameters** — `checkpoint` (from a previous answer), `limit`, `space`.
+
+**Response** `200` — a bounded snapshot with `disposition` (`replace` or `clear`), the latest messages, a new
+`checkpoint` and a `history_cursor` for older messages. See [Retry and reconnect](/guides/retry-and-reconnect#the-recovery-endpoint).
+
+### Extension node action
+
+| | |
+| --- | --- |
+| **Method / path** | `POST messages/{message}/nodes/{instance}/actions` · `POST messages/{message}/nodes/{instance}/actions/replay` |
+| **Route name** | `chatom.nodes.actions` · `chatom.nodes.actions.replay` |
+| **Auth** | message view plus the `InteractWithExtension` grant → `404 message_not_found` / `403 action_not_allowed` |
+
+**Body** (`ExtensionActionRequest`)
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `action_id` | `required, string, max:64` | An action the node's handler declares, for example `vote` for a poll. |
+| `value` | `nullable` | Action input, validated by the handler. |
+| `idempotency_key` | `required, string, max:128` | A retry with the same key returns the committed result and does not run the handler again. |
+
+**Response** `200` — `{ "data": <actor projection>, "event_id": "..." }`. The replay route takes the same body and
+returns the projection of an action that already committed; it never runs a new action. See
+[Polls](/packages/poll/#voting) for a worked example.
 
 ## Reactions
 
@@ -592,7 +633,7 @@ Resources serialize immutable read projections. Timestamps are ISO-8601 strings 
 ```json
 {
   "id": "01J...",
-  "type": "group",
+  "type": "messaging",
   "name": "Launch",
   "title": null,
   "frozen": false,
@@ -634,11 +675,12 @@ Resources serialize immutable read projections. Timestamps are ISO-8601 strings 
   "sender_kind": "human",
   "type": "regular",
   "status": "sent",
-  "content": { "schemaVersion": 1, "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Hi @sam" }] }] },
+  "content": { "schemaVersion": 1, "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Hi team" }] }] },
+  "attachments": [],
   "nodes": [],
   "position": 1,
   "revision": 1,
-  "body": "Hi @sam",
+  "body": "Hi team",
   "silent": false,
   "reply_to_id": null,
   "parent_id": null,

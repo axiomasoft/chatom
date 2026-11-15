@@ -3024,6 +3024,13 @@
             "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
         },
         {
+            "package": "forum",
+            "key": "config:chatom-forum.moderation.new_member_trust_level",
+            "change": "removed",
+            "to": null,
+            "basis": "upgrade-map#config-cli: the reserved key was never read; set trust through the trust store and default_trust_level"
+        },
+        {
             "package": "core",
             "key": "command:chatom:outbox",
             "change": "added",

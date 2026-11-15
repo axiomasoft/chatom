@@ -206,7 +206,6 @@
                 "phpstan.neon",
                 "phpstan.host.neon.php",
                 "phpstan-baseline.neon",
-                "phpstan-baseline-renames.json",
                 "phpstan.public.neon.php",
                 "phpstan.rules.neon",
                 "phpstan.strict.neon",
@@ -300,8 +299,7 @@
                 "CONTRIBUTING.md",
                 "SECURITY.md",
                 "SUPPORT.md",
-                "CODE_OF_CONDUCT.md",
-                "Analysis"
+                "CODE_OF_CONDUCT.md"
             ],
             "tests": [
                 "tests/Arch"

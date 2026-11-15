@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 const NULLABLE_TOGGLES = [
-    'chatom-forum.moderation.new_member_trust_level',
     'chatom-forum.moderation.content_limits.max_links',
     'chatom-forum.moderation.content_limits.max_mentions',
 ];
