@@ -1111,7 +1111,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
         }
         // Broadcast carries ONLY the aggregate (NO per-viewer `voted`), exactly
         // like the real backend's extension.updated.
-        emit(next.channelId, "chatom.extension.updated", {
+        const eventId = emit(next.channelId, "chatom.extension.updated", {
           message_id: messageId,
           channel_id: next.channelId,
           instance_id: instanceId,
@@ -1121,7 +1121,8 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
           actor: { type: "user", id: ME },
           idempotency_key: idempotencyKey,
         });
-        // The REST response carries the actor's OWN `voted` (known only here).
+        // The REST response carries the actor's OWN `voted` (known only here) and,
+        // like the real action endpoint, the id of the event it committed.
         return jsonResponse({
           data: {
             instanceId,
@@ -1129,6 +1130,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
             totalVotes: next.totalVotes,
             voted: next.voted,
           },
+          event_id: eventId,
         });
       }
 
@@ -1139,7 +1141,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       }
       // Actor-tagged echo for everyone (the actor's own copy is deduped client-side
       // by idempotency_key). Mirrors the real `extension.updated` broadcast.
-      emit(next.channelId, "chatom.extension.updated", {
+      const eventId = emit(next.channelId, "chatom.extension.updated", {
         message_id: messageId,
         channel_id: next.channelId,
         instance_id: instanceId,
@@ -1149,7 +1151,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
         actor: { type: "user", id: ME },
         idempotency_key: idempotencyKey,
       });
-      return jsonResponse({ data: next.data });
+      return jsonResponse({ data: next.data, event_id: eventId });
     }
 
     // POST / DELETE /messages/{id}/pin → acknowledged, no store change in the demo
@@ -1232,8 +1234,11 @@ const SAMPLE_INCOMING = [
 export function createMockChat(): MockChat {
   const db = new MockDb();
   const transport = new FakeTransport();
-  const emit: Emit = (channelId, event, payload, actor) =>
-    transport.emit(channelName(channelId), event, mockEvent(channelId, event, payload, actor));
+  const emit: Emit = (channelId, event, payload, actor) => {
+    const envelope = mockEvent(channelId, event, payload, actor);
+    transport.emit(channelName(channelId), event, envelope);
+    return envelope.id;
+  };
   const client = new ChatomClient({
     baseUrl: "https://playground.local/api/v1/chatom",
     fetch: makeFetch(db, emit),

@@ -1021,8 +1021,11 @@ export function createMockForum(): MockForum {
   }));
 
   const chatTransport = new FakeTransport();
-  const chatEmit: MockEmit = (channelId, event, payload, actor) =>
-    chatTransport.emit(channelName(channelId), event, mockEvent(channelId, event, payload, actor));
+  const chatEmit: MockEmit = (channelId, event, payload, actor) => {
+    const envelope = mockEvent(channelId, event, payload, actor);
+    chatTransport.emit(channelName(channelId), event, envelope);
+    return envelope.id;
+  };
 
   const pollMessage: Message = {
     position: 0,
@@ -1168,7 +1171,7 @@ function makeChatPollFetch(
       entry.data = { ...entry.data, tallies, totalVotes };
       entry.version += 1;
 
-      emit(channelId, "chatom.extension.updated", {
+      const eventId = emit(channelId, "chatom.extension.updated", {
         message_id: message.id,
         channel_id: channelId,
         instance_id: instanceId,
@@ -1181,6 +1184,7 @@ function makeChatPollFetch(
 
       return jsonResponse({
         data: { instanceId, tallies, totalVotes, voted: votes.get(ME) ?? [] },
+        event_id: eventId,
       });
     }
 
