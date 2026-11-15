@@ -19,7 +19,7 @@ import { ChatomStore } from "../store.js";
 import { defaultIdempotencyKey, dispatchExtensionAction } from "../extensionActions.js";
 import { applyEvent } from "../realtime.js";
 import { makeFetch } from "./helpers.js";
-import type { Message, MessageExtension } from "../types.js";
+import type { ExtensionActionResult, Message, MessageExtension } from "../types.js";
 
 const BASE = "https://app.test/api/v1/chatom";
 
@@ -342,9 +342,9 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 5 });
   });
 
-  it("marks legacy same-key events for recovery when the server gives no event id", async () => {
+  it("marks same-key events for recovery when a malformed reply omits the required event id", async () => {
     const client = new ChatomClient({ baseUrl: BASE });
-    vi.spyOn(client.nodes, "action").mockResolvedValueOnce({ data: { count: 1 } });
+    vi.spyOn(client.nodes, "action").mockResolvedValueOnce({ data: { count: 1 } } as unknown as ExtensionActionResult);
     const store = seed();
     const action = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment", idempotencyKey: "shared-key" });
     await action.result;
@@ -481,7 +481,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
 
   it("does not discard an update for another instance that shares our key", async () => {
     const client = new ChatomClient({ baseUrl: BASE });
-    vi.spyOn(client.nodes, "action").mockResolvedValueOnce({ data: { count: 1 } });
+    vi.spyOn(client.nodes, "action").mockResolvedValueOnce({ data: { count: 1 }, event_id: null });
     const store = seed([counterExtension(0), { ...counterExtension(0), instanceId: "ext-2" }]);
     const action = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment", idempotencyKey: "shared-key" });
     await action.result;
@@ -657,7 +657,7 @@ describe("concurrent actions on one instance", () => {
 
   it("marks recovery when an action fails after an ambiguous event", async () => {
     let rejectAction!: (error: Error) => void;
-    const response = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectAction = reject; });
+    const response = new Promise<{ data: { count: number }; event_id: null }>((_resolve, reject) => { rejectAction = reject; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     const store = seed();
@@ -675,8 +675,8 @@ describe("concurrent actions on one instance", () => {
   it("starts recovery for a subscribed channel when action completion detects a gap", async () => {
     const { ChatomChat } = await import("../chat.js");
     const { FakeTransport, channelName } = await import("../transport.js");
-    let resolveAction!: (value: { data: { count: number } }) => void;
-    const response = new Promise<{ data: { count: number } }>((resolve) => { resolveAction = resolve; });
+    let resolveAction!: (value: { data: { count: number }, event_id: null }) => void;
+    const response = new Promise<{ data: { count: number }; event_id: null }>((resolve) => { resolveAction = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     const recovery = vi.spyOn(client.channels, "recover").mockRejectedValue(new Error("offline"));
@@ -690,7 +690,7 @@ describe("concurrent actions on one instance", () => {
       id: "extension.updated:other", data: { message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter", version: 1, data: { count: 5 }, idempotency_key: "shared" },
     }));
     expect(store.recovery("c")).toBe("current");
-    resolveAction({ data: { count: 1 } });
+    resolveAction({ data: { count: 1 }, event_id: null });
     await action.result;
     await vi.waitFor(() => { expect(recovery).toHaveBeenCalledTimes(1); });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -702,8 +702,8 @@ describe("concurrent actions on one instance", () => {
   it("does not start action recovery after the channel disconnects", async () => {
     const { ChatomChat } = await import("../chat.js");
     const { FakeTransport, channelName } = await import("../transport.js");
-    let resolveAction!: (value: { data: { count: number } }) => void;
-    const response = new Promise<{ data: { count: number } }>((resolve) => { resolveAction = resolve; });
+    let resolveAction!: (value: { data: { count: number }, event_id: null }) => void;
+    const response = new Promise<{ data: { count: number }; event_id: null }>((resolve) => { resolveAction = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     const recovery = vi.spyOn(client.channels, "recover");
@@ -717,7 +717,7 @@ describe("concurrent actions on one instance", () => {
       id: "extension.updated:other", data: { message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter", version: 1, data: { count: 5 }, idempotency_key: "shared" },
     }));
     chat.disconnect();
-    resolveAction({ data: { count: 1 } });
+    resolveAction({ data: { count: 1 }, event_id: null });
     await action.result;
     expect(store.recovery("c")).toBe("gap");
     expect(recovery).not.toHaveBeenCalled();
@@ -725,7 +725,7 @@ describe("concurrent actions on one instance", () => {
 
   it("marks recovery after a denied action rather than guessing who sent a prior echo", async () => {
     let rejectAction!: (error: Error) => void;
-    const response = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectAction = reject; });
+    const response = new Promise<{ data: { count: number }; event_id: null }>((_resolve, reject) => { rejectAction = reject; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     const store = seed();
@@ -761,10 +761,10 @@ describe("concurrent actions on one instance", () => {
 
   it("does not apply a pending replay projection after the actor changes", async () => {
     const { ChatomChat } = await import("../chat.js");
-    let resolveAction!: (value: { data: { privateChoice: string } }) => void;
-    let resolveReplay!: (value: { data: { privateChoice: string } }) => void;
-    const response = new Promise<{ data: { privateChoice: string } }>((resolve) => { resolveAction = resolve; });
-    const replayResponse = new Promise<{ data: { privateChoice: string } }>((resolve) => { resolveReplay = resolve; });
+    let resolveAction!: (value: { data: { privateChoice: string }, event_id: null }) => void;
+    let resolveReplay!: (value: { data: { privateChoice: string }, event_id: null }) => void;
+    const response = new Promise<{ data: { privateChoice: string }; event_id: null }>((resolve) => { resolveAction = resolve; });
+    const replayResponse = new Promise<{ data: { privateChoice: string }; event_id: null }>((resolve) => { resolveReplay = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     const replay = vi.spyOn(client.nodes, "replay").mockReturnValueOnce(replayResponse);
@@ -776,21 +776,21 @@ describe("concurrent actions on one instance", () => {
       message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter",
       version: 1, data: { count: 5 }, idempotency_key: "other",
     }));
-    resolveAction({ data: { privateChoice: "actor-a" } });
+    resolveAction({ data: { privateChoice: "actor-a" }, event_id: null });
     await vi.waitFor(() => { expect(replay).toHaveBeenCalledTimes(1); });
     chat.setUser("actor-b");
     expect(replay.mock.calls[0]?.[3]?.signal?.aborted).toBe(true);
-    resolveReplay({ data: { privateChoice: "actor-a" } });
+    resolveReplay({ data: { privateChoice: "actor-a" }, event_id: null });
     await action.result.catch(() => undefined);
     expect(extOf(store, "ext-1")?.data).not.toEqual({ privateChoice: "actor-a" });
   });
 
   it("does not send old queued actions or block a new actor when the actor changes twice", async () => {
     const { ChatomChat } = await import("../chat.js");
-    let resolveOld!: (value: { data: { count: number } }) => void;
-    const oldResponse = new Promise<{ data: { count: number } }>((resolve) => { resolveOld = resolve; });
+    let resolveOld!: (value: { data: { count: number }, event_id: null }) => void;
+    const oldResponse = new Promise<{ data: { count: number }, event_id: null }>((resolve) => { resolveOld = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
-    const writes = vi.spyOn(client.nodes, "action").mockReturnValueOnce(oldResponse).mockResolvedValueOnce({ data: { count: 7 } });
+    const writes = vi.spyOn(client.nodes, "action").mockReturnValueOnce(oldResponse).mockResolvedValueOnce({ data: { count: 7 }, event_id: null });
     const store = seed();
     const chat = new ChatomChat({ client, store, userId: "actor-a" });
     const channel = chat.channel("c");
@@ -806,7 +806,7 @@ describe("concurrent actions on one instance", () => {
     const current = channel.extensionAction("m-1", "ext-1", { actionId: "current", idempotencyKey: "new" });
     await expect(current.result).resolves.toEqual({ count: 7 });
     chat.setUser("actor-a");
-    resolveOld({ data: { count: 99 } });
+    resolveOld({ data: { count: 99 }, event_id: null });
     await Promise.all([firstRejected, queuedRejected]);
     expect(writes.mock.calls.map((call) => call[2].actionId)).toEqual(["first", "current"]);
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 7 });
@@ -922,7 +922,7 @@ describe("concurrent actions on one instance", () => {
   it("does not send an action when its value changes the actor during JSON serialization", async () => {
     const { ChatomChat } = await import("../chat.js");
     const client = new ChatomClient({ baseUrl: BASE });
-    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 }, event_id: null });
     const chat = new ChatomChat({ client, store: seed(), userId: "actor-a" });
     const value = { toJSON: () => { chat.setUser("actor-b"); return "choice"; } };
     const action = chat.channel("c").extensionAction("m-1", "ext-1", { actionId: "vote", value });
@@ -933,7 +933,7 @@ describe("concurrent actions on one instance", () => {
   it("does not send or apply an action when its optimistic reducer changes the actor", async () => {
     const { ChatomChat } = await import("../chat.js");
     const client = new ChatomClient({ baseUrl: BASE });
-    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 }, event_id: null });
     const store = seed();
     const chat = new ChatomChat({ client, store, userId: "actor-a" });
     const action = chat.channel("c").extensionAction("m-1", "ext-1", {
@@ -948,7 +948,7 @@ describe("concurrent actions on one instance", () => {
   it("does not send an action when its key generator changes the actor", async () => {
     const { ChatomChat } = await import("../chat.js");
     const client = new ChatomClient({ baseUrl: BASE });
-    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 }, event_id: null });
     const chat = new ChatomChat({ client, store: seed(), userId: "actor-a" });
     const action = chat.channel("c").extensionAction("m-1", "ext-1", {
       actionId: "vote", generateId: () => { chat.setUser("actor-b"); return "key"; },
@@ -960,7 +960,7 @@ describe("concurrent actions on one instance", () => {
   it("does not send an action when reading its options changes the actor", async () => {
     const { ChatomChat } = await import("../chat.js");
     const client = new ChatomClient({ baseUrl: BASE });
-    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const writes = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 }, event_id: null });
     const chat = new ChatomChat({ client, store: seed(), userId: "actor-a" });
     const options = { get actionId() { chat.setUser("actor-b"); return "vote"; }, idempotencyKey: "key" };
     const action = chat.channel("c").extensionAction("m-1", "ext-1", options);
@@ -970,7 +970,7 @@ describe("concurrent actions on one instance", () => {
 
   it("does not apply a queued optimistic rebase after its reducer changes the actor", async () => {
     const { ChatomChat } = await import("../chat.js");
-    let resolveFirst!: (value: { data: { count: number } }) => void;
+    let resolveFirst!: (value: { data: { count: number }; event_id: null }) => void;
     const client = new ChatomClient({ baseUrl: BASE });
     const writes = vi.spyOn(client.nodes, "action").mockReturnValue(new Promise((resolve) => { resolveFirst = resolve; }));
     const store = seed();
@@ -991,7 +991,7 @@ describe("concurrent actions on one instance", () => {
     });
     const settled = Promise.allSettled([first.result, second.result]);
     await Promise.resolve();
-    resolveFirst({ data: { count: 1 } });
+    resolveFirst({ data: { count: 1 }, event_id: null });
     expect((await settled).map((result) => result.status)).toEqual(["rejected", "rejected"]);
     await Promise.resolve();
     expect(extOf(store, "ext-1")?.data).toEqual(dataAtSwitch);
@@ -1013,7 +1013,7 @@ describe("concurrent actions on one instance", () => {
         }, { once: true });
         return new Promise(() => undefined);
       }
-      return Promise.resolve({ data: { count: 9 } });
+      return Promise.resolve({ data: { count: 9 }, event_id: null });
     });
     const original = channel.extensionAction("m-1", "ext-1", { actionId: "original" });
     const rejected = expect(original.result).rejects.toThrow("actor changed");
@@ -1051,7 +1051,7 @@ describe("concurrent actions on one instance", () => {
   it("rejects an old result if a store subscriber changes the actor during reconciliation", async () => {
     const { ChatomChat } = await import("../chat.js");
     const client = new ChatomClient({ baseUrl: BASE });
-    vi.spyOn(client.nodes, "action").mockResolvedValueOnce({ data: { privateChoice: "actor-a" } });
+    vi.spyOn(client.nodes, "action").mockResolvedValueOnce({ data: { privateChoice: "actor-a" }, event_id: null });
     const store = seed();
     const chat = new ChatomChat({ client, store, userId: "actor-a" });
     const unsubscribe = store.state.subscribe(() => { chat.setUser("actor-b"); });
@@ -1063,7 +1063,7 @@ describe("concurrent actions on one instance", () => {
   it("rejects with actor change if a subscriber switches actor during rollback", async () => {
     const { ChatomChat } = await import("../chat.js");
     let fail!: (reason: Error) => void;
-    const response = new Promise<{ data: { count: number } }>((_resolve, reject) => { fail = reject; });
+    const response = new Promise<{ data: { count: number }; event_id: null }>((_resolve, reject) => { fail = reject; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     const store = seed();
@@ -1079,10 +1079,10 @@ describe("concurrent actions on one instance", () => {
 
   it("does not mark the new actor's store for recovery when an old replay fails", async () => {
     const { ChatomChat } = await import("../chat.js");
-    let resolveAction!: (value: { data: { count: number } }) => void;
+    let resolveAction!: (value: { data: { count: number }, event_id: null }) => void;
     let rejectReplay!: (reason: Error) => void;
-    const response = new Promise<{ data: { count: number } }>((resolve) => { resolveAction = resolve; });
-    const replayResponse = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectReplay = reject; });
+    const response = new Promise<{ data: { count: number }; event_id: null }>((resolve) => { resolveAction = resolve; });
+    const replayResponse = new Promise<{ data: { count: number }; event_id: null }>((_resolve, reject) => { rejectReplay = reject; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     const replay = vi.spyOn(client.nodes, "replay").mockReturnValueOnce(replayResponse);
@@ -1095,7 +1095,7 @@ describe("concurrent actions on one instance", () => {
       message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter",
       version: 1, data: { count: 5 }, idempotency_key: "other",
     }));
-    resolveAction({ data: { count: 1 } });
+    resolveAction({ data: { count: 1 }, event_id: null });
     await vi.waitFor(() => { expect(replay).toHaveBeenCalledTimes(1); });
     chat.setUser("actor-b");
     rejectReplay(new Error("offline"));
@@ -1105,11 +1105,11 @@ describe("concurrent actions on one instance", () => {
   });
 
   it.each([1, 2])("uses an actor projection from receipt-only replay after an overlapping event (current %i)", async (current) => {
-    let resolveAction!: (value: { data: { count: number; privateChoice: string } }) => void;
-    const response = new Promise<{ data: { count: number; privateChoice: string } }>((resolve) => { resolveAction = resolve; });
+    let resolveAction!: (value: { data: { count: number; privateChoice: string }, event_id: null }) => void;
+    const response = new Promise<{ data: { count: number; privateChoice: string }; event_id: null }>((resolve) => { resolveAction = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
     const actionApi = vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
-    const replay = vi.spyOn(client.nodes, "replay").mockResolvedValueOnce({ data: { count: current, privateChoice: "mine" } });
+    const replay = vi.spyOn(client.nodes, "replay").mockResolvedValueOnce({ data: { count: current, privateChoice: "mine" }, event_id: null });
     const store = seed();
     const action = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment", idempotencyKey: "mine", space: "example" });
     await Promise.resolve();
@@ -1117,7 +1117,7 @@ describe("concurrent actions on one instance", () => {
       message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter",
       version: 1, data: { count: 2 }, idempotency_key: "other",
     }));
-    resolveAction({ data: { count: 1, privateChoice: "mine" } });
+    resolveAction({ data: { count: 1, privateChoice: "mine" }, event_id: null });
     await expect(action.result).resolves.toEqual({ count: current, privateChoice: "mine" });
     expect(extOf(store, "ext-1")?.data).toEqual({ count: current, privateChoice: "mine" });
     expect(actionApi).toHaveBeenCalledTimes(1);
@@ -1126,8 +1126,8 @@ describe("concurrent actions on one instance", () => {
   });
 
   it("keeps a later event visible and marks recovery if receipt-only replay fails", async () => {
-    let resolveAction!: (value: { data: { count: number } }) => void;
-    const response = new Promise<{ data: { count: number } }>((resolve) => { resolveAction = resolve; });
+    let resolveAction!: (value: { data: { count: number }, event_id: null }) => void;
+    const response = new Promise<{ data: { count: number }; event_id: null }>((resolve) => { resolveAction = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
     const actionApi = vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     vi.spyOn(client.nodes, "replay").mockRejectedValueOnce(new Error("unavailable"));
@@ -1138,7 +1138,7 @@ describe("concurrent actions on one instance", () => {
       message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter",
       version: 1, data: { count: 2 }, idempotency_key: "other",
     }));
-    resolveAction({ data: { count: 1 } });
+    resolveAction({ data: { count: 1 }, event_id: null });
     await expect(action.result).resolves.toEqual({ count: 1 });
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 2 });
     expect(store.recovery("c")).toBe("gap");
@@ -1146,11 +1146,11 @@ describe("concurrent actions on one instance", () => {
   });
 
   it("replays the JSON value sent before the caller mutates its object", async () => {
-    let resolveAction!: (value: { data: { count: number } }) => void;
-    const response = new Promise<{ data: { count: number } }>((resolve) => { resolveAction = resolve; });
+    let resolveAction!: (value: { data: { count: number }, event_id: null }) => void;
+    const response = new Promise<{ data: { count: number }; event_id: null }>((resolve) => { resolveAction = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
     const write = vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
-    const replay = vi.spyOn(client.nodes, "replay").mockResolvedValueOnce({ data: { count: 2 } });
+    const replay = vi.spyOn(client.nodes, "replay").mockResolvedValueOnce({ data: { count: 2 }, event_id: null });
     const store = seed();
     const value = { choices: ["a"] };
     const action = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "vote", value, idempotencyKey: "mine" });
@@ -1160,23 +1160,23 @@ describe("concurrent actions on one instance", () => {
       message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter",
       version: 1, data: { count: 2 }, idempotency_key: "other",
     }));
-    resolveAction({ data: { count: 1 } });
+    resolveAction({ data: { count: 1 }, event_id: null });
     await action.result;
     expect(write.mock.calls[0]?.[2].value).toEqual({ choices: ["a"] });
     expect(replay.mock.calls[0]?.[2].value).toEqual({ choices: ["a"] });
   });
 
   it("replays when a message snapshot replaces the node during the action", async () => {
-    let resolveAction!: (value: { data: { count: number } }) => void;
-    const response = new Promise<{ data: { count: number } }>((resolve) => { resolveAction = resolve; });
+    let resolveAction!: (value: { data: { count: number }, event_id: null }) => void;
+    const response = new Promise<{ data: { count: number }; event_id: null }>((resolve) => { resolveAction = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
-    const replay = vi.spyOn(client.nodes, "replay").mockResolvedValueOnce({ data: { count: 5 } });
+    const replay = vi.spyOn(client.nodes, "replay").mockResolvedValueOnce({ data: { count: 5 }, event_id: null });
     const store = seed();
     const action = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment", optimistic: (cur) => ({ count: Number(cur.count) + 1 }) });
     await Promise.resolve();
     store.upsertMessage(serverMessage({ id: "m-1", nodes: [counterExtension(5)] }));
-    resolveAction({ data: { count: 1 } });
+    resolveAction({ data: { count: 1 }, event_id: null });
     await expect(action.result).resolves.toEqual({ count: 5 });
     expect(replay).toHaveBeenCalledTimes(1);
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 5 });
@@ -1184,7 +1184,7 @@ describe("concurrent actions on one instance", () => {
 
   it("retains a message snapshot when the pending action fails", async () => {
     let rejectAction!: (reason: Error) => void;
-    const response = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectAction = reject; });
+    const response = new Promise<{ data: { count: number }; event_id: null }>((_resolve, reject) => { rejectAction = reject; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(response);
     const replay = vi.spyOn(client.nodes, "replay");
@@ -1202,8 +1202,8 @@ describe("concurrent actions on one instance", () => {
   it("rebases a later optimistic action on a snapshot before both actions fail", async () => {
     let rejectFirst!: (error: Error) => void;
     let rejectSecond!: (error: Error) => void;
-    const firstResponse = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectFirst = reject; });
-    const secondResponse = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectSecond = reject; });
+    const firstResponse = new Promise<{ data: { count: number }, event_id: null }>((_resolve, reject) => { rejectFirst = reject; });
+    const secondResponse = new Promise<{ data: { count: number }; event_id: null }>((_resolve, reject) => { rejectSecond = reject; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(firstResponse).mockReturnValueOnce(secondResponse);
     const store = seed();
@@ -1223,15 +1223,15 @@ describe("concurrent actions on one instance", () => {
   });
 
   it("retries a crossed replay before releasing a later queued action", async () => {
-    let resolveFirst!: (value: { data: { count: number } }) => void;
-    let resolveReplay!: (value: { data: { count: number } }) => void;
-    let resolveSecond!: (value: { data: { count: number } }) => void;
-    const firstResponse = new Promise<{ data: { count: number } }>((resolve) => { resolveFirst = resolve; });
-    const replayResponse = new Promise<{ data: { count: number } }>((resolve) => { resolveReplay = resolve; });
-    const secondResponse = new Promise<{ data: { count: number } }>((resolve) => { resolveSecond = resolve; });
+    let resolveFirst!: (value: { data: { count: number }, event_id: null }) => void;
+    let resolveReplay!: (value: { data: { count: number }, event_id: null }) => void;
+    let resolveSecond!: (value: { data: { count: number }, event_id: null }) => void;
+    const firstResponse = new Promise<{ data: { count: number }, event_id: null }>((resolve) => { resolveFirst = resolve; });
+    const replayResponse = new Promise<{ data: { count: number }, event_id: null }>((resolve) => { resolveReplay = resolve; });
+    const secondResponse = new Promise<{ data: { count: number }; event_id: null }>((resolve) => { resolveSecond = resolve; });
     const client = new ChatomClient({ baseUrl: BASE });
     const writes = vi.spyOn(client.nodes, "action").mockReturnValueOnce(firstResponse).mockReturnValueOnce(secondResponse);
-    const replay = vi.spyOn(client.nodes, "replay").mockReturnValueOnce(replayResponse).mockResolvedValueOnce({ data: { count: 5 } });
+    const replay = vi.spyOn(client.nodes, "replay").mockReturnValueOnce(replayResponse).mockResolvedValueOnce({ data: { count: 5 }, event_id: null });
     const store = seed();
     const increment = { actionId: "increment", optimistic: (cur: Record<string, unknown>) => ({ count: Number(cur.count) + 1 }) };
     const first = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", increment);
@@ -1241,15 +1241,15 @@ describe("concurrent actions on one instance", () => {
       version: 1, data: { count }, idempotency_key: `other-${String(count)}`,
     })); };
     event(2);
-    resolveFirst({ data: { count: 1 } });
+    resolveFirst({ data: { count: 1 }, event_id: null });
     await vi.waitFor(() => { expect(replay).toHaveBeenCalledTimes(1); });
     const second = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", increment);
     event(5);
-    resolveReplay({ data: { count: 2 } });
+    resolveReplay({ data: { count: 2 }, event_id: null });
     await first.result;
     expect(replay).toHaveBeenCalledTimes(2);
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 6 });
-    resolveSecond({ data: { count: 6 } });
+    resolveSecond({ data: { count: 6 }, event_id: null });
     await second.result;
     expect(writes).toHaveBeenCalledTimes(2);
   });
@@ -1257,10 +1257,10 @@ describe("concurrent actions on one instance", () => {
   it("bounds a stuck replay and releases the action queue", async () => {
     vi.useFakeTimers();
     try {
-      let resolveFirst!: (value: { data: { count: number } }) => void;
-      const response = new Promise<{ data: { count: number } }>((resolve) => { resolveFirst = resolve; });
+      let resolveFirst!: (value: { data: { count: number }, event_id: null }) => void;
+      const response = new Promise<{ data: { count: number }, event_id: null }>((resolve) => { resolveFirst = resolve; });
       const client = new ChatomClient({ baseUrl: BASE });
-      vi.spyOn(client.nodes, "action").mockReturnValueOnce(response).mockResolvedValueOnce({ data: { count: 3 } });
+      vi.spyOn(client.nodes, "action").mockReturnValueOnce(response).mockResolvedValueOnce({ data: { count: 3 }, event_id: null });
       vi.spyOn(client.nodes, "replay").mockReturnValueOnce(new Promise(() => { /* Never settles. */ }));
       const store = seed();
       const first = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment" });
@@ -1269,7 +1269,7 @@ describe("concurrent actions on one instance", () => {
         message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter",
         version: 1, data: { count: 2 }, idempotency_key: "other",
       }));
-      resolveFirst({ data: { count: 1 } });
+      resolveFirst({ data: { count: 1 }, event_id: null });
       await Promise.resolve();
       await vi.advanceTimersByTimeAsync(5000);
       await expect(first.result).resolves.toEqual({ count: 1 });
@@ -1284,8 +1284,8 @@ describe("concurrent actions on one instance", () => {
   it("rebases pending actions on another actor's update and retains it after a failure", async () => {
     let rejectFirst!: (reason: Error) => void;
     let rejectSecond!: (reason: Error) => void;
-    const firstResponse = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectFirst = reject; });
-    const secondResponse = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectSecond = reject; });
+    const firstResponse = new Promise<{ data: { count: number }, event_id: null }>((_resolve, reject) => { rejectFirst = reject; });
+    const secondResponse = new Promise<{ data: { count: number }; event_id: null }>((_resolve, reject) => { rejectSecond = reject; });
     const client = new ChatomClient({ baseUrl: BASE });
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(firstResponse).mockReturnValueOnce(secondResponse);
     const store = seed();
@@ -1308,11 +1308,11 @@ describe("concurrent actions on one instance", () => {
   });
 
   it.each(["success", "failure"] as const)("orders HTTP writes and preserves later optimism after an earlier %s", async (outcome) => {
-    let resolve!: (value: { data: { count: number } }) => void;
+    let resolve!: (value: { data: { count: number }, event_id: string }) => void;
     let reject!: (reason: Error) => void;
-    const firstResponse = new Promise<{ data: { count: number } }>((yes, no) => { resolve = yes; reject = no; });
-    let resolveSecond!: (value: { data: { count: number } }) => void;
-    const secondResponse = new Promise<{ data: { count: number } }>((yes) => { resolveSecond = yes; });
+    const firstResponse = new Promise<{ data: { count: number }, event_id: string }>((yes, no) => { resolve = yes; reject = no; });
+    let resolveSecond!: (value: { data: { count: number }, event_id: string }) => void;
+    const secondResponse = new Promise<{ data: { count: number }; event_id: string }>((yes) => { resolveSecond = yes; });
     const client = new ChatomClient({ baseUrl: BASE });
     const action = vi.spyOn(client.nodes, "action").mockReturnValueOnce(firstResponse).mockReturnValueOnce(secondResponse);
     const store = seed();
@@ -1325,7 +1325,7 @@ describe("concurrent actions on one instance", () => {
     expect(store.isOwnExtensionAction("first")).toBe(true);
     expect(store.isOwnExtensionAction("second")).toBe(true);
     if (outcome === "success") {
-      resolve({ data: { count: 4 } });
+      resolve({ data: { count: 4 }, event_id: "extension.updated:first" });
       await expect(first.result).resolves.toEqual({ count: 4 });
       // Pending B is rebased onto A's actual result, not its initial optimism.
       expect(extOf(store, "ext-1")?.data).toEqual({ count: 5 });
@@ -1336,31 +1336,31 @@ describe("concurrent actions on one instance", () => {
       await rejection;
       expect(extOf(store, "ext-1")?.data).toEqual({ count: 1 });
     }
-    resolveSecond({ data: { count: 9 } });
+    resolveSecond({ data: { count: 9 }, event_id: "extension.updated:second" });
     await expect(second.result).resolves.toEqual({ count: 9 });
     expect(action).toHaveBeenCalledTimes(2);
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 9 });
     for (const key of ["first", "second"]) {
       applyEvent(store, "c", "extension.updated", eventEnvelope("extension.updated", {
-        message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter",
-        version: 1, data: { count: -1 }, idempotency_key: key,
+        id: `extension.updated:${key}`,
+        data: { message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter", version: 1, data: { count: -1 }, idempotency_key: key },
       }));
     }
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 9 });
   });
 
   it("rolls a failed queued action back to the preceding server result and accepts a later action", async () => {
-    let resolveFirst!: (value: { data: { count: number } }) => void;
+    let resolveFirst!: (value: { data: { count: number }, event_id: null }) => void;
     let rejectSecond!: (reason: Error) => void;
-    const firstResponse = new Promise<{ data: { count: number } }>((resolve) => { resolveFirst = resolve; });
-    const secondResponse = new Promise<{ data: { count: number } }>((_resolve, reject) => { rejectSecond = reject; });
+    const firstResponse = new Promise<{ data: { count: number }, event_id: null }>((resolve) => { resolveFirst = resolve; });
+    const secondResponse = new Promise<{ data: { count: number }, event_id: null }>((_resolve, reject) => { rejectSecond = reject; });
     const client = new ChatomClient({ baseUrl: BASE });
-    const action = vi.spyOn(client.nodes, "action").mockReturnValueOnce(firstResponse).mockReturnValueOnce(secondResponse).mockResolvedValue({ data: { count: 8 } });
+    const action = vi.spyOn(client.nodes, "action").mockReturnValueOnce(firstResponse).mockReturnValueOnce(secondResponse).mockResolvedValue({ data: { count: 8 }, event_id: null });
     const store = seed();
     const increment = { actionId: "increment", optimistic: (cur: Record<string, unknown>) => ({ count: Number(cur.count) + 1 }) };
     const first = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", increment);
     const second = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", increment);
-    resolveFirst({ data: { count: 6 } });
+    resolveFirst({ data: { count: 6 }, event_id: null });
     await first.result;
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 7 });
     const failure = new Error("second failed");
@@ -1376,7 +1376,7 @@ describe("concurrent actions on one instance", () => {
 
   it("captures each queued request before the caller reuses the options object", async () => {
     const client = new ChatomClient({ baseUrl: BASE });
-    const action = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 } });
+    const action = vi.spyOn(client.nodes, "action").mockResolvedValue({ data: { count: 1 }, event_id: null });
     const store = seed();
     const options = { actionId: "first", value: "a", space: "original" };
     const first = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", options);
@@ -1394,7 +1394,7 @@ describe("concurrent actions on one instance", () => {
 
   it("does not queue an unrelated instance behind a pending action", async () => {
     const client = new ChatomClient({ baseUrl: BASE });
-    const action = vi.spyOn(client.nodes, "action").mockImplementation((_message, instance) => instance === "ext-1" ? new Promise(() => undefined) : Promise.resolve({ data: { count: 2 } }));
+    const action = vi.spyOn(client.nodes, "action").mockImplementation((_message, instance) => instance === "ext-1" ? new Promise(() => undefined) : Promise.resolve({ data: { count: 2 }, event_id: null }));
     const store = seed([counterExtension(0), { ...counterExtension(0), instanceId: "ext-2" }]);
     dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "increment" });
     const other = dispatchExtensionAction(client, store, "c", "m-1", "ext-2", { actionId: "increment" });

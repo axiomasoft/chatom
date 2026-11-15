@@ -91,7 +91,7 @@ describe("useExtensionAction", () => {
 
   it("does NOT double-apply the actor's OWN echo but DOES apply another actor's", async () => {
     // The server commits the action and reports the event id it broadcasts, so the
-    // own echo is classified exactly (a legacy reply without event_id forces recovery).
+    // own echo is classified exactly (a reply without the required event_id is malformed and forces recovery).
     const { fetch } = makeFetch([{ json: { data: { count: 4 }, event_id: "extension.updated:mine" } }]);
     const { chat, transport } = makeChat(fetch, { userId: "u-me" });
     seedCounter(chat, 3);

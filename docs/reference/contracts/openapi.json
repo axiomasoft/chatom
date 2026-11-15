@@ -1535,7 +1535,8 @@
                     }
                 },
                 "required": [
-                    "data"
+                    "data",
+                    "event_id"
                 ],
                 "type": "object"
             },

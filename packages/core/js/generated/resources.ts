@@ -271,7 +271,7 @@ export interface ExtensionActionResult {
       }
     | unknown[]
     | null;
-  event_id?: string | null;
+  event_id: string | null;
 }
 
 export interface Mention {

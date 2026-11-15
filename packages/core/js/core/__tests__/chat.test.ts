@@ -139,7 +139,7 @@ describe("ChatomChat — asynchronous read lifecycle", () => {
   it("does not apply an action-triggered recovery after the actor changes", async () => {
     const old = deferred<RecoverySnapshot>();
     const fresh = deferred<RecoverySnapshot>();
-    const actionResponse = deferred<{ data: { count: number } }>();
+    const actionResponse = deferred<{ data: { count: number }; event_id: null }>();
     const client = new ChatomClient({ baseUrl: BASE });
     const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(actionResponse.promise);
@@ -152,7 +152,7 @@ describe("ChatomChat — asynchronous read lifecycle", () => {
     transport.emit(channelName("c"), "extension.updated", eventEnvelope("extension.updated", {
       id: "extension.updated:other", data: { message_id: "m-1", channel_id: "c", instance_id: "ext-1", type: "test.counter", version: 1, data: { count: 5 }, idempotency_key: "shared" },
     }));
-    actionResponse.resolve({ data: { count: 1 } });
+    actionResponse.resolve({ data: { count: 1 }, event_id: null });
     await action.result;
     await vi.waitFor(() => { expect(recover).toHaveBeenCalledTimes(1); });
     chat.setUser("actor-b");
@@ -170,7 +170,7 @@ describe("ChatomChat — asynchronous read lifecycle", () => {
   it("repeats an in-flight recovery when an action discovers a newer gap", async () => {
     const old = deferred<RecoverySnapshot>();
     const fresh = deferred<RecoverySnapshot>();
-    const actionResponse = deferred<{ data: { count: number } }>();
+    const actionResponse = deferred<{ data: { count: number }; event_id: null }>();
     const client = new ChatomClient({ baseUrl: BASE });
     const recover = vi.spyOn(client.channels, "recover").mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
     vi.spyOn(client.nodes, "action").mockReturnValueOnce(actionResponse.promise);
@@ -182,7 +182,7 @@ describe("ChatomChat — asynchronous read lifecycle", () => {
     const action = chat.channel("c").extensionAction("m-1", "ext-1", { actionId: "increment", idempotencyKey: "mine" });
     await Promise.resolve();
     chat.store.applyExtensionUpdated({ channelId: "c", messageId: "m-1", instanceId: "ext-1", version: 1, data: { count: 5 } });
-    actionResponse.resolve({ data: { count: 1 } });
+    actionResponse.resolve({ data: { count: 1 }, event_id: null });
     await action.result;
     expect(recover).toHaveBeenCalledTimes(1);
     old.resolve(recovery([serverMessage({ id: "older" })]));

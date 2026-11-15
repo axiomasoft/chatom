@@ -3,7 +3,8 @@
   "$id": "urn:chatom:schema:core:json-schema/action-result",
   "type": "object",
   "required": [
-    "data"
+    "data",
+    "event_id"
   ],
   "properties": {
     "data": {
