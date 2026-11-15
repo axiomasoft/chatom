@@ -22,7 +22,7 @@ use Illuminate\Validation\Rules\Enum;
  *
  * Content is sent one of two ways: a structured `content` document (the
  * canonical JSON body, validated deeply by the ValidateContent pipe) or a plain
- * `body` string (back-compat, wrapped into a single-paragraph document). At
+ * `body` string (plain-text shorthand, wrapped into a single-paragraph document). At
  * least one content channel — content, body or a registered contribution — must be present.
  */
 final class SendMessageRequest extends ChatomFormRequest
