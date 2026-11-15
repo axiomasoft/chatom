@@ -1,131 +1,81 @@
 # --- PHP / Laravel package ---
+/vendor/
+/packages/*/vendor/
+composer.lock
+/packages/*/composer.lock
 /var/
 /packages/*/var/
-/bench/results/
-/bench/k6/out/
-/bench/host*.local.json
-/bench/baselines/local/
-# Legacy machine-local reference evidence must never be re-added.
-/bench/baselines/ref/
-/vendor/
-composer.lock
+/storage/logs/
 .phpunit.result.cache
 .phpunit.cache/
+/packages/*/.phpunit.cache/
 .php-cs-fixer.cache
 .pint.cache
 build/
 coverage/
+vendor.broken-source
 .env
 .env.*
 !.env.example
-vendor.broken-source
-dist/
 
-# --- Machine-specific / ecosystem (mAInd swissknifeman) — НЕ коммитим ---
-# Несут абсолютные локальные пути (бинарь maind, путь проекта в Serena) или
-# зависят от локального реестра swissknifeman. Коммитятся только *.example.
-.mcp.json
-.mcp.json.bak
-.serena/
-.claude/settings.json
-.claude/settings.local.json
-.claude/settings.json.bak
-.claude/settings.local.json.bak
-.claude/auto-approve.env.ini
-.claude/memory.env.ini
-.claude/review-gate.env.ini
-.claude/maind-*.sh
-.claude/agent-pack.lock.json
-.swissknife/
-.swissknife.json.bak
-.swissknifeman/
-
-# connect-канал: плагины из реестра swissknifeman — не исходники пакета
-# Skills (.claude/skills/, .agents/skills/) — shared artifacts, must be committed
-.agents/plugins/
-
-# Codex / Cursor: артефакты провайдеров (harness render), не коммитим
-.codex/
-.cursor/
-
-.ai/route-evidence-tmp.json
-
-# Docs hygiene
-/docs/.claude/
-
-# Локальные бэкапы и одноразовые логи
-*.bak
-CLAUDE.md.bak
-.claude/.maind-feature-log.last
-.claude/run-report.env.ini
-
-# symlink на кэш плагина task@swissknifeman (packages/task/lib) — машинный путь, не коммитим
-/packages/task
-
-# --- Candidate release archives (binaries) ---
-/dist/p12.1/**/*.zip
-/dist/p12.1/**/*.tgz
-
-# --- Accidental machine-local trees (never package source) ---
-packages/**/home/
-**/consumer-artifacts-probe/
-
-# Task plan session cache (regenerated per invocation)
-**/.plan-cache/
-
+# --- JavaScript ---
 node_modules/
-packages/*/dist/
-apps/*/dist/
+dist/
 **/*.tsbuildinfo
-
-# Playwright generated artifacts
 apps/playground/test-results/
 apps/playground/playwright-report/
 apps/playground/playwright/.cache/
 apps/playground/blob-report/
 apps/playground/.playwright/
-
-# --- Playwright MCP verification artifacts (not source) ---
 .playwright-mcp/
 /u4*.png
 /page-*.png
+
+# --- Benchmarks and local evidence ---
+/bench/results/
+/bench/k6/out/
+/bench/host*.local.json
+/bench/baselines/local/
+# Machine-local reference evidence must never be re-added.
+/bench/baselines/ref/
+/tests/Performance/Scratch/
+packages/**/home/
+**/consumer-artifacts-probe/
+
+# --- Plan tooling output ---
+**/.plan-cache/
+plans/*/log.jsonl
+plans/*/views/
+plans/*/artifacts/**/*.jsonl
+
+# --- Agent tooling and owner notes ---
+# Hooks run code on a contributor's machine and these files carry local paths;
+# review notes and audits are owner-local, not package source.
+/.agents/
+/.ai/
+/.claude/
+.codex/
+.cursor/
+/.grok/
+/.serena/
+/.swissknife/
+/.swissknifeman/
+/.mcp.json
+/.mcp.json.bak
+/.mcp.json.example
+/.swissknife.json
+/.swissknife.json.bak
+/AGENTS.md
+/CLAUDE.md
+/CLAUDE.md.bak
+/docs/.claude/
+/scripts/build-agent-docs.sh
+/packages/task
+/Analysis/
+/audits/
 
 # --- OS / editor ---
 .DS_Store
 Thumbs.db
 *.swp
-
-# Independent package test harnesses
-/packages/*/vendor/
-/packages/*/composer.lock
-/packages/*/.phpunit.cache/
-.grok/config.toml
-.grok/state/
-.agents/.swissknifeman-codex-links.json
-
-# Plan tooling output (regenerated locally; not versioned)
-plans/*/log.jsonl
-plans/*/views/
-
-# Agent tooling and machine-local state never ships in the public repository:
-# hooks run code on a contributor's machine and the files carry local paths.
-/.agents/
-/.ai/
-/.claude/
-/.grok/
-/.mcp.json.example
-/.swissknife.json
-/AGENTS.md
-/CLAUDE.md
-/scripts/build-agent-docs.sh
-/storage/logs/
-
-# Local query-trace probes used while profiling; never committed.
-/tests/Performance/Scratch/
-plans/*/artifacts/**/*.jsonl
-
-# previous version of moved residue packages (not committed)
-# /old/
-
-# Owner-owned local audit is outside the versioned product and qualification source.
-/audits/2026-10-24-core-conformance.md
+*.bak
