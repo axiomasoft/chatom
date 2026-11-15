@@ -13,12 +13,12 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
@@ -131,7 +131,10 @@ it('REG-CH-001: nested send keeps an independent operation context', function ()
 
 /**
  * A space may not drop mandatory persist. Correct: composition is rejected
- * before any stage runs and nothing is written.
+ * before any stage runs and nothing is written. The core persist stage id is
+ * reserved, so a contribution that reuses it is refused by the plugin graph
+ * compiler (PLUGIN_DUPLICATE_CONTRIBUTION) — the earliest typed gate, before a
+ * pipeline is ever compiled for the operation.
  */
 it('REG-CH-004: replacing the mandatory persist stage is rejected before the command', function (): void {
     $sender = opctxActor('a11c0110-c004-4000-8000-000000000004');
@@ -153,7 +156,8 @@ it('REG-CH-004: replacing the mandatory persist stage is rejected before the com
     }
 
     expect(RegCh004RecordingPipe::$ran)->toBeFalse()
-        ->and($error)->toBeInstanceOf(InvalidPipelineException::class)
+        ->and($error)->toBeInstanceOf(InvalidPluginGraphException::class)
+        ->and($error?->getMessage())->toContain('PLUGIN_DUPLICATE_CONTRIBUTION stage core.persist-message')
         ->and(DB::connection('testing')->table('chatom_messages')->count())->toBe(0);
 });
 

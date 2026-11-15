@@ -16,9 +16,9 @@
       "obligation": "N02",
       "owner": "P06.2",
       "environment": "pgsql",
-      "expected": "known-red",
-      "fingerprint": "dispatched-without-fanout",
-      "promotion": "Crash after claim and before fan-out leaves the outbox pending or creates destination rows. Promote REG-N02 and remove this ledger row."
+      "expected": "green",
+      "fingerprint": null,
+      "promotion": "Crash after claim and before fan-out leaves the committed intent open with no destination rows; a retry fans out each destination exactly once. Promoted from known-red; the assertion stays in the regression catalog."
     },
     {
       "id": "REG-N03",
@@ -72,7 +72,7 @@
       "environment": "any",
       "expected": "green",
       "fingerprint": null,
-      "promotion": "A pipeline override without PersistMessage is rejected before any pipe runs."
+      "promotion": "A contribution that replaces the reserved core persist stage is rejected by the plugin graph compiler (InvalidPluginGraphException, PLUGIN_DUPLICATE_CONTRIBUTION) before any pipe runs and nothing is written."
     },
     {
       "id": "REG-CH-005",
