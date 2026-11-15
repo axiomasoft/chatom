@@ -90,7 +90,9 @@ describe("useExtensionAction", () => {
   });
 
   it("does NOT double-apply the actor's OWN echo but DOES apply another actor's", async () => {
-    const { fetch } = makeFetch([{ json: { data: { count: 4 } } }]);
+    // The server commits the action and reports the event id it broadcasts, so the
+    // own echo is classified exactly (a legacy reply without event_id forces recovery).
+    const { fetch } = makeFetch([{ json: { data: { count: 4 }, event_id: "extension.updated:mine" } }]);
     const { chat, transport } = makeChat(fetch, { userId: "u-me" });
     seedCounter(chat, 3);
     // The channel must be subscribed for the transport echo to reach the store.
@@ -118,14 +120,17 @@ describe("useExtensionAction", () => {
 
     // The actor's OWN echo (same key) — must be deduped, not re-applied.
     transport.emit(channelName("c"), "extension.updated", eventEnvelope("extension.updated", {
-      message_id: "m-1",
-      channel_id: "c",
-      instance_id: "ext-1",
-      type: "test.counter",
-      version: 9,
-      data: { count: 999 },
-      actor: { type: "user", id: "u-me" },
-      idempotency_key: "idmp-mine",
+      id: "extension.updated:mine",
+      data: {
+        message_id: "m-1",
+        channel_id: "c",
+        instance_id: "ext-1",
+        type: "test.counter",
+        version: 9,
+        data: { count: 999 },
+        actor: { type: "user", id: "u-me" },
+        idempotency_key: "idmp-mine",
+      },
     }));
     expect(extData(chat)).toEqual({ count: 4 });
 
