@@ -801,6 +801,8 @@ describe("concurrent actions on one instance", () => {
     await Promise.resolve();
     chat.setUser("actor-b");
     expect(store.isOwnExtensionAction("old-1")).toBe(false);
+    // The reset is a module-private hook, not part of the public ChatomStore surface.
+    expect("clearExtensionActionEchoes" in store).toBe(false);
     const current = channel.extensionAction("m-1", "ext-1", { actionId: "current", idempotencyKey: "new" });
     await expect(current.result).resolves.toEqual({ count: 7 });
     chat.setUser("actor-a");

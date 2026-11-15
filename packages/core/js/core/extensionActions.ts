@@ -18,7 +18,7 @@
  */
 
 import type { ChatomClient } from "./client.js";
-import type { ChatomStore } from "./store.js";
+import { clearExtensionActionEchoes, type ChatomStore } from "./store.js";
 import type { ChannelId, MessageExtension, MessageId } from "./types.js";
 
 /** A monotonic-ish idempotency-key generator (one per user-initiated attempt). */
@@ -180,7 +180,7 @@ export function invalidateExtensionActions(store: ChatomStore): void {
   generation?.cancellations.forEach((cancel) => { cancel(); });
   generation?.cancellations.clear();
   actionQueues.delete(store);
-  store.clearExtensionActionEchoes();
+  clearExtensionActionEchoes(store);
 }
 
 /**

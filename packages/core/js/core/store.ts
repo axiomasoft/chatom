@@ -150,6 +150,8 @@ interface ExtensionEchoTarget {
  * layers all funnel their changes through these mutators, so dedup/reconcile
  * logic lives in exactly one place.
  */
+let resetOwnActionEchoes: (store: ChatomStore) => void;
+
 export class ChatomStore {
   private readonly signal: Signal<NormalizedState>;
 
@@ -977,10 +979,14 @@ export class ChatomStore {
       this.ownActionEchoes.has(JSON.stringify([idempotencyKey, target.channelId, target.messageId, target.instanceId]));
   }
 
-  /** @internal Forget echo keys when the store changes acting user. */
-  clearExtensionActionEchoes(): void {
-    this.ownActionEchoes.clear();
-    this.ownActionEchoOrder.length = 0;
+  // Module-private reset hook: the echo keys are cleared only by the extension
+  // action layer when the acting user changes, so the reset is not a member of
+  // the public ChatomStore type. See clearExtensionActionEchoes() below.
+  static {
+    resetOwnActionEchoes = (store) => {
+      store.ownActionEchoes.clear();
+      store.ownActionEchoOrder.length = 0;
+    };
   }
 
   // -- members ---------------------------------------------------------------
@@ -1322,6 +1328,15 @@ function shallowArrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
     }
   }
   return true;
+}
+
+/**
+ * @internal Forget the store's locally initiated extension echo keys when its
+ * acting user changes. Deliberately a module function, not a ChatomStore
+ * member, and not re-exported from the package entrypoint.
+ */
+export function clearExtensionActionEchoes(store: ChatomStore): void {
+  resetOwnActionEchoes(store);
 }
 
 export function actorKey(actor: ActorRef | string): string {
