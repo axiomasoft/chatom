@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Add the receipt-only `POST messages/{message}/nodes/{instance}/actions/replay` route (`chatom.nodes.actions.replay`). It requires a client key, never runs domain work, and returns the current actor projection only for an existing committed receipt of the same actor and target. Action and replay responses gain an optional `event_id` with the committed outbox event, `null` for an unchanged action; older servers may omit it.
+
 - Preserve space isolation for cache-key escape prefixes. Serialize concurrent extension actions while retaining pending optimistic changes, and merge presence transitions into initial online snapshots.
 
 - Store delete-for-self as a private actor tombstone; preserve shared message content, revision and receipt retention. Apply the same visibility to history, lookup, search, recovery, pins, mentions, unread and idempotent replay. Add the append-only V2 `create_message_hides` step; V1 DDL is unchanged. Purge locks the channel before message and delivery rows.
