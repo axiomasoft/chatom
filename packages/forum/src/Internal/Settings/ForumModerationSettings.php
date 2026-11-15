@@ -8,7 +8,6 @@ final readonly class ForumModerationSettings
 {
     public function __construct(
         public int $defaultTrustLevel,
-        public ?int $newMemberTrustLevel,
     ) {}
 
 }

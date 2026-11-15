@@ -304,7 +304,6 @@ The `forum_topic` type appends one pre-publish pipe, `ContentLimitsPipe`, gated 
 // config/chatom-forum.php
 'moderation' => [
     'default_trust_level' => 100,     // high: existing/unseeded members post freely
-    'new_member_trust_level' => null, // RESERVED, not yet wired
     'content_limits' => [
         'below_trust_level' => 10,    // members below this are subject to the caps
         'max_links' => null,          // null = no cap (disabled)

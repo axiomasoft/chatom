@@ -315,7 +315,6 @@
             "chatom-forum.moderation.content_limits.max_links": null,
             "chatom-forum.moderation.content_limits.max_mentions": null,
             "chatom-forum.moderation.default_trust_level": 100,
-            "chatom-forum.moderation.new_member_trust_level": null,
             "chatom-forum.space": "forum"
         },
         "routes": [

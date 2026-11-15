@@ -1203,6 +1203,7 @@ This section is generated from the API transition map. It lists every supported 
 | `forum` | `chatom-forum.features` | added |  |
 | `forum` | `chatom-forum.http.profile` | added | `standard-ui` |
 | `forum` | `chatom-forum.models` | added |  |
+| `forum` | `chatom-forum.moderation.new_member_trust_level` | removed |  |
 | `webhooks` | `chatom-webhooks.enabled` | removed |  |
 | `webhooks` | `chatom-webhooks.max_redirects` | changed | `0` |
 
