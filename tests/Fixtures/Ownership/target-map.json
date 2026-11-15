@@ -367,7 +367,17 @@
                 "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup"
             ]
         },
-        "0": "D-review2026-11-14"
+        "0": "D-review2026-11-14",
+        "D-review2026-11-15": {
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged.",
+            "phase": "P4",
+            "types": [
+                "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
+                "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
+                "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
+                "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy"
+            ]
+        }
     },
     "types": [
         {
@@ -14673,6 +14683,50 @@
             "action": "new",
             "phase": "P4",
             "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Contracts/CommittedReceiptReader.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptGate.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptStrategy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
         }
     ]
 }

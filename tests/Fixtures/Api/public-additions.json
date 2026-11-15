@@ -2822,6 +2822,28 @@
             "compatibility": "additive",
             "compatibility_test": "packages/core/tests/Feature/OutboxWriterTest.php::counts only due unsettled events in the originating space backlog",
             "decision_reference": "docs/architecture/adr/0013-review-owner-read-ports.md#outbox-backlog-age"
+        },
+        {
+            "package": "core",
+            "symbol": "/platform/routes/chatom.nodes.actions.replay",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/platform/routes/chatom.nodes.actions.replay",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/routes/api.php",
+                "start_line": 63,
+                "end_line": 63
+            },
+            "category": "wire",
+            "caller": "packages/core/js/core/client.ts",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "/platform/routes/chatom.nodes.actions.replay: the action route runs or resumes the action; a client whose request crossed another actor's broadcast needs the current actor projection of an already committed action without any chance of running it again.",
+            "why_internal_is_insufficient": "The caller is the published JavaScript client across the HTTP boundary; an internal PHP service cannot be reached from it.",
+            "alternative_considered": "A replay flag on the action route was rejected because a replaceable receipt store that ignores it would run domain work; a general read-only action projection has no caller and no contract for handlers that cannot replay.",
+            "evolution_strategy": "Additive route and optional response field; older servers omit event_id and the client falls back to recovery. Changes to its body or refusals follow the established SemVer release decision.",
+            "compatibility": "additive",
+            "compatibility_test": "tests/Integration/ExtensionActionReviewFixesTest.php::returns the committed event id on action and replay without confusing actors",
+            "decision_reference": "docs/architecture/adr/0014-receipt-only-action-replay.md; docs/architecture/adr/0011-core-conformance-contract.md; boundary-enforcement#public-budget"
         }
     ]
 }

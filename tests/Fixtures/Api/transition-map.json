@@ -3036,6 +3036,13 @@
             "change": "changed",
             "to": "chatom:pipelines [options] [--] [<operation>]",
             "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
+        },
+        {
+            "package": "core",
+            "key": "route:POST messages/{message}/nodes/{instance}/actions/replay",
+            "change": "added",
+            "to": "chatom.nodes.actions.replay",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
         }
     ],
     "surfaces": [

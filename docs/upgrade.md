@@ -1174,6 +1174,7 @@ This section is generated from the API transition map. It lists every supported 
 | `core` | `route:GET channels/{channel}/search` | added | `chatom.channels.search` |
 | `core` | `route:POST channels/{channel}/typing/start` | added | `chatom.typing.start` |
 | `core` | `route:POST channels/{channel}/typing/stop` | added | `chatom.typing.stop` |
+| `core` | `route:POST messages/{message}/nodes/{instance}/actions/replay` | added | `chatom.nodes.actions.replay` |
 | `core` | `route:POST presence/heartbeat` | added | `chatom.presence.heartbeat` |
 | `presence` | `composer` | removed |  |
 | `presence` | `providers` | removed |  |

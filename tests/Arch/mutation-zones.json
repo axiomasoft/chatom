@@ -3407,6 +3407,13 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Operations/Internal/Contracts/CommittedReceiptReader.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "d3ecc371dba0a39d2eb9d5af2e418a3fe6466c06f6aed4d06f06d0d8614be1a8"
+        },
+        {
             "path": "packages/core/src/Operations/Internal/Contracts/IdempotencyReceiptStore.php",
             "package": "core",
             "zone": "consistency",
@@ -3484,6 +3491,27 @@
             "path": "packages/core/src/Operations/Internal/Pipeline/ContainerStageResolver.php",
             "package": "core",
             "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptCommand.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "e0967ecf49add43b64b4a76a9bc3e96c1300a6cd38ab87d7e0c5b10df1034c7b"
+        },
+        {
+            "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptGate.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "048c48192a79d442c43bfc369666c4cf74362cf7778b63a94350079c6cb5ad5c"
+        },
+        {
+            "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptStrategy.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "c5fbeb8def73aff7a85b428cdcfb9dccc370f6c3bc27785ea6daab8bdb89d121"
         },
         {
             "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/OperationCommand.php",
