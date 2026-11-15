@@ -130,7 +130,7 @@ Use an isolated test database and `RefreshDatabase` for fixtures. The first-part
 | `PipelineTesting::stage($app, $stage)` | Add a stage through the plugin graph, with the same checks as a plugin contribution. |
 | `DriverTesting::register($app, $type, $name, $factory)` | Install a test driver factory; runtime resolution still checks its contract. |
 | `SchemaFixtures` | Apply the real baseline to an isolated test space (`migrate()`, `table()`, `rollback()`). |
-| `StagedAttachment::forSend()` | Prepare attachment data for a send test; no bytes are written. |
+| `StagedAttachment::forChannel()` | Prepare attachment data for a send test; no bytes are written. |
 | `ContractSchema::assert()`, `assertFile()`, `assertNoUndeclared()` | Validate a payload against a JSON schema. |
 | `OpenApiResponse::assert($response, $operationId)` | Validate a real HTTP response against the OpenAPI document and record operation coverage. |
 

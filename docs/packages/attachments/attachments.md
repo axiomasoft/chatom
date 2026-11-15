@@ -81,17 +81,17 @@ Only the resolved `url`/locator, `type`, `size_bytes`, `name` and `meta` travel 
 1. **Resolve the channel** through the space-aware channel service (`Chatom::channels()->find()`); `404 channel_not_found` if it does not exist.
 2. **Authorize** — the actor needs `SendMessage`. A non-member gets `404 channel_not_found`. A member without the grant gets `403 action_not_allowed`.
 3. **Feature gate** — the channel's space must have the `attachments` feature enabled; otherwise `422 attachments.disabled`.
-4. **Hand off** to `AttachmentService::upload()`, which validates and stores, then return `AttachmentResource` with `201`.
+4. **Hand off** to `AttachmentService::uploadToChannel()`, which validates and stores, then return `AttachmentResource` with `201`.
 
 No Eloquent calls and no storage logic live in the controller.
 
-### `AttachmentService::upload()` — MIME → type, validation, storage
+### `AttachmentService::uploadToChannel()` — MIME → type, validation, storage
 
 ```php
 public function uploadToChannel(ChannelId $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
 ```
 
-`upload()` is the deprecated host adapter and delegates here. The actor is required. The method commits a staging row before any bytes are written, then stores the file and marks the row validated. It does four things:
+The deprecated host adapter `upload(Channel)` delegates here. The actor is required. The method commits a staging row before any bytes are written, then stores the file and marks the row validated. It does four things:
 
 **1. Infer the type from the file bytes.** The client-declared type is never trusted. `finfo` reads the real path; a missing path becomes `application/octet-stream`. A client `image/*` type whose bytes are not an image is rejected as `attachment_mime_spoofed`:
 
