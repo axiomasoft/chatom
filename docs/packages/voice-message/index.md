@@ -50,11 +50,11 @@ This is the same block as `chatom.image`, but for audio. See [the extension fram
 
 ### The `voice_message` node
 
-`VoiceMessageData` is a hand-rolled `final readonly` DTO — the package stays `illuminate/*`-only. The node holds only the index into the message's `attachments[]`:
+`VoiceMessageData` is a hand-rolled `final readonly` DTO. The node holds only the index into the message's `attachments[]`:
 
 ```json
-// a voice_message node in a message message-document
-{ "type": "extension", "attrs": { "ext": "chatom.voice-message", "instanceId": "v1", "version": 1, "data": { "attachmentIndex": 0 } } }
+// a chatom.voice-message node in a message document
+{ "type": "extension", "attrs": { "ext": "chatom.voice-message", "instanceId": "v1", "version": 1, "fallbackText": "Voice message", "data": { "attachmentIndex": 0 } } }
 ```
 
 | Field | Rules | Notes |
