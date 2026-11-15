@@ -13,19 +13,19 @@ declare(strict_types=1);
 return [
     'reads' => [
         'Chatom\\Agents\\Internal\\Services\\AgentReplyGuard::authorize' => 'P3.7 publication fence locks the trigger; AgentEligibility then checks the current owner-issued viewer visibility before any reply mutation (DurableAgentInvocationTest).',
+        'Chatom\\Agents\\Internal\\Services\\AgentReplyGuard::lockAhead' => 'Locks channel and trigger identity before the delivery lease; authorize checks visibility under those locks before any reply mutation.',
+        'Chatom\\Agents\\Internal\\Services\\AgentReplyGuard::lockReply' => 'Locks only the slot-owned reply identity; revise checks visibility and authored revision before editing, without exposing content.',
         'Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply::messages' => 'P3.7 factory for the reply revision fence; revise locks only its journaled message and rejects hidden, pending or manually edited content (DurableAgentReplySlotsTest).',
         'Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply::revise' => 'P3.7 locks the journaled draft to compare authored revision and reject withheld or manually edited content; Messages::edit reauthorizes the write and no row is exposed to a reader (DurableAgentReplySlotsTest).',
         // P2.6 confirmed F1: owner decisions and their exact downstream gates.
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::lockInChannel' => 'P2.2 owner lock: OperationHandles binds channel and message; MessageAccess decides visibility in Reauthorize.',
         'Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates::sumOwnedMetric' => 'P2.3 owner aggregate: joins only live messages in SqlMessageListing::streamStatuses() under validated channel/scope authority.',
-        'Chatom\\Messages\\Internal\\Reads\\SqlViewerMessages::history' => 'P2.1 viewer port: ChannelAccess checks channel access and DeleteAnyMessage admits moderators; all other readers use streamStatuses before pagination.',
         // Model, relation and storage definitions: no row is read here.
         'Chatom\\Attachments\\Models\\Attachment::message' => 'model: relation definition',
         'Chatom\\Messages\\Models\\Message::configuredModelClass' => 'model: resolves the configured model class',
         'Chatom\\Messages\\Models\\Message::getTable' => 'model: resolves the space table name',
-        'Chatom\\Poll\\Internal\\Models\\PollVote::newRelatedInstance' => 'model: binds the related message model to the schema space',
+        'Chatom\\Poll\\Internal\\Models\\BindsSchemaSpace::newRelatedInstance' => 'model: shared relation factory binds the related message model to the schema space',
         'Chatom\\Poll\\Models\\Internal\\PollExtension::message' => 'model: relation definition',
-        'Chatom\\Poll\\Models\\Internal\\PollExtension::newRelatedInstance' => 'model: binds the related message model to the schema space',
         'Chatom\\Spaces\\Space::storage' => 'metadata: the table map of the space',
         'Chatom\\Spaces\\Space::storageFingerprint' => 'metadata: fingerprint of the table map',
         'Chatom\\Spaces\\Space::storageIdentity' => 'metadata: identity of the table map',
@@ -33,6 +33,7 @@ return [
         // Factories: resolve the space-bound message model or table for the narrowed reads of their class.
         'Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository::message' => 'factory: totalUnreadForUser narrows',
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::query' => 'factory: getHistory, latestInChannel and countUnread narrow',
+        'Chatom\\Messages\\Internal\\Reads\\SqlViewerMessages::messageModel' => 'factory: history authorizes the channel and narrows status and private hides before paging.',
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::wellFormed' => 'factory: key format of the bound model',
         'Chatom\\Pins\\Internal\\Persistence\\EloquentPinRepository::message' => 'factory: lockPinTransition locks; the Authorize stage decides',
         'Chatom\\Pins\\Internal\\Views\\PinViewMapper::map' => 'reads the message relation only when the pin listing already loaded it (relationLoaded), through its narrowed with()',

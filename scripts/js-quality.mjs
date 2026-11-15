@@ -105,11 +105,51 @@ export function sourceFingerprint(owner) {
   return Object.fromEntries(runtimeSources(owner).map((path) => [relative(owner, path).replaceAll("\\", "/"), hash(readFileSync(path))]));
 }
 
+/** The package workspace used by ownerDirectory, including local semver peers and test-only workspace dependencies. */
+function coverageInputOwners(owner, repo) {
+  const workspace = new Map();
+  for (const entry of readdirSync(join(repo, "packages"), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const directory = resolve(repo, "packages", entry.name);
+    const path = join(directory, "package.json");
+    if (!existsSync(path)) continue;
+    const manifest = JSON.parse(readFileSync(path, "utf8"));
+    if (typeof manifest.name !== "string" || !manifest.name) throw new Error(`Missing workspace package name: ${path}`);
+    if (workspace.has(manifest.name)) throw new Error(`Duplicate workspace package: ${manifest.name}`);
+    workspace.set(manifest.name, { directory, manifest });
+  }
+  const current = [...workspace.values()].find((entry) => entry.directory === resolve(owner));
+  if (!current) throw new Error(`Missing coverage owner manifest: ${owner}`);
+  const visited = new Set();
+  const visit = (entry) => {
+    if (visited.has(entry.directory)) return;
+    // Peer and development dependency cycles are legal; include each reachable owner once.
+    visited.add(entry.directory);
+    for (const kind of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
+      const dependencies = entry.manifest[kind] ?? {};
+      if (typeof dependencies !== "object" || Array.isArray(dependencies)) throw new Error(`Invalid ${kind}: ${entry.directory}`);
+      for (const [name, version] of Object.entries(dependencies)) {
+        if (typeof version !== "string") throw new Error(`Invalid dependency version: ${entry.manifest.name} -> ${name}`);
+        const dependency = workspace.get(name);
+        if (dependency) visit(dependency);
+        else if (version.startsWith("workspace:")) throw new Error(`Missing workspace dependency: ${entry.manifest.name} -> ${name}`);
+      }
+    }
+  };
+  visit(current);
+  return [...visited];
+}
+
 export function inputFingerprint(owner, repo) {
-  const paths = [...walk(join(owner, "js")), ...readdirSync(owner).filter((name) => /(?:package\.json|\.config\.ts|tsconfig.*\.json)$/.test(name)).map((name) => join(owner, name))];
-  const lock = resolve(repo, "pnpm-lock.yaml");
-  if (existsSync(lock)) paths.push(lock);
-  return Object.fromEntries(paths.sort().map((path) => [relative(repo, path).replaceAll("\\", "/"), hash(readFileSync(path))]));
+  const paths = coverageInputOwners(owner, repo).flatMap((directory) => [
+    ...walk(join(directory, "js")),
+    ...readdirSync(directory).filter((name) => /^(?:package\.json|tsconfig.*\.json|.*\.(?:[cm]?js|[cm]?ts|tsx))$/.test(name)).map((name) => join(directory, name)),
+  ]);
+  for (const shared of ["pnpm-lock.yaml", "pnpm-workspace.yaml", "package.json", "scripts/js-quality.mjs"]) {
+    const path = resolve(repo, shared);
+    if (existsSync(path)) paths.push(path);
+  }
+  return Object.fromEntries([...new Set(paths)].sort().map((path) => [relative(repo, path).replaceAll("\\", "/"), hash(readFileSync(path))]));
 }
 
 export function mergeReports(owner, reports) {

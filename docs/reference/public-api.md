@@ -1473,6 +1473,19 @@ Methods:
 
 - `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $parent, ?\Chatom\Messages\Data\MessageId $threadRoot, ?\Chatom\Messages\Data\MessageId $replyTo, int $position, int $revision, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?\DateTimeImmutable $editedAt)`
 
+### `Chatom\Messages\Data\MessageStreamCursor` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \DateTimeImmutable $createdAt`
+- `readonly \Chatom\Messages\Data\MessageId $message`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageId $message, \DateTimeImmutable $createdAt)`
+
 ### `Chatom\Messages\Data\MessageTransitionResult` <Badge text="since 1.0" />
 
 final readonly class
@@ -4906,6 +4919,8 @@ interface
 Methods:
 
 - `counts(\Chatom\Spaces\Data\SpaceId $space, array $channels, \Chatom\Messages\Enums\MessageReadConsistency $consistency = Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?\Chatom\Messages\Data\MessageReadLockScope $locks = null): array`
+- `countsAfterCursors(\Chatom\Spaces\Data\SpaceId $space, array $cursors, ?\Chatom\Actors\Data\ActorRef $viewer = null): array`
+- `cursorAtOrdinal(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, int $ordinal): ?\Chatom\Messages\Data\MessageStreamCursor`
 - `ordinal(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Messages\Data\MessageId $message): ?int`
 - `sumOwnedMetric(\Illuminate\Database\Query\Builder $ownedRows, \Chatom\Spaces\Data\SpaceId $space, array $channels, \Chatom\Messages\Data\OwnedMessageMetric $metric, \Chatom\Messages\Enums\MessageReadConsistency $consistency = Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?\Chatom\Messages\Data\MessageReadLockScope $locks = null): array`
 - `visibleIds(\Chatom\Spaces\Data\SpaceId $space, array $references, \Chatom\Messages\Enums\MessageReadConsistency $consistency = Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?\Chatom\Messages\Data\MessageReadLockScope $locks = null): array`
@@ -5544,6 +5559,7 @@ Methods:
 - `__construct(\Chatom\Spaces\Contracts\SpaceTransactions $transactions, \Chatom\Spaces\Contracts\SpaceDefinitions $spaces)`
 - `completeLocked(\Chatom\Spaces\Space $space, array $row): \Chatom\Outbox\Data\OutboxStageResult`
 - `dispatch(\Chatom\Outbox\Enums\OutboxEvent $event, array $payload, ?string $space = null): void`
+- `pendingAgeSeconds(\Chatom\Spaces\Data\SpaceId $space): float`
 - `stage(\Chatom\Spaces\Space $space, string $event, string $eventId, array $payload, ?string $topic = null): \Chatom\Outbox\Data\OutboxStageResult`
 
 ### `Chatom\Plugins\Contracts\GraphView` <Badge text="since 1.0" />
@@ -6080,7 +6096,7 @@ Methods:
 - `idStrategy(string $strategy): \self`
 - `idStrategyKey(): string`
 - `isFrozen(): bool`
-- `materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection, ?string $defaultMemberModel = null): \self`
+- `materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection, ?string $defaultMemberModel = null, ?\self $aliasTarget = null): \self`
 - `memberModel(): ?string`
 - `members(string $model): \self`
 - `model(string $entity): string`

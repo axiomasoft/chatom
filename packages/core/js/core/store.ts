@@ -31,6 +31,7 @@ import {
   derive,
   type ReadableSignal,
   type Signal,
+  type Unsubscribe,
 } from "./signal.js";
 
 /**
@@ -137,22 +138,24 @@ const DEFAULT_CURSOR: ChannelCursor = Object.freeze({
 /** Max remembered own-action idempotency keys before the oldest is evicted. */
 const OWN_ECHO_CAP = 256;
 
+interface ExtensionEchoTarget {
+  channelId: ChannelId;
+  messageId: MessageId;
+  instanceId: string;
+}
+
 /**
  * The normalized store: a signal of {@link NormalizedState} plus typed,
  * idempotent mutators and granular selectors. Realtime, optimistic and REST
  * layers all funnel their changes through these mutators, so dedup/reconcile
  * logic lives in exactly one place.
  */
+let resetOwnActionEchoes: (store: ChatomStore) => void;
+
 export class ChatomStore {
   private readonly signal: Signal<NormalizedState>;
 
-  /**
-   * `idempotency_key`s of extension actions THIS client initiated optimistically.
-   * The realtime bridge consults it to skip the actor's OWN actor-tagged
-   * `extension.updated` echo (its local state already reflects the action via the
-   * optimistic apply + the REST projected-state reconcile); every OTHER actor's
-   * update is applied normally. A bounded ring keeps it from growing unbounded.
-   */
+  /** Bounded keys used to skip locally initiated extension echoes. */
   private readonly ownActionEchoes = new Set<string>();
   private readonly ownActionEchoOrder: string[] = [];
   private readonly unknownEventHandlers = new Set<(event: UnknownChatomEvent) => void>();
@@ -162,6 +165,7 @@ export class ChatomStore {
   private readonly lastChannelPosition = new Map<string, number>();
   private readonly recoveryByChannel = new Map<string, "current" | "gap">();
   private messageHydration: MessageHydrationRequest | null = null;
+  private readonly presenceSnapshots = new Map<ChannelId, Set<Map<UserId, boolean>>>();
 
   constructor(initial: NormalizedState = emptyState()) {
     this.signal = createSignal(initial);
@@ -320,6 +324,8 @@ export class ChatomStore {
 
   /** Remove a channel and all of its scoped state. */
   removeChannel(channelId: ChannelId): void {
+    this.presenceSnapshots.get(channelId)?.clear();
+    this.presenceSnapshots.delete(channelId);
     this.signal.update((s) => {
       const channels = omit(s.channels, channelId);
       return {
@@ -347,6 +353,7 @@ export class ChatomStore {
    * ordering by `created_at` then id; ties keep existing position.
    */
   upsertMessage(message: Message): void {
+    if (this.deletedMessages.has(this.messageKey(message.channel_id, message.id))) return;
     this.signal.update((s) => insertMessage(s, toStored(message)));
   }
 
@@ -358,6 +365,7 @@ export class ChatomStore {
     this.signal.update((s) => {
       let next = s;
       for (const message of messages) {
+        if (this.deletedMessages.has(this.messageKey(channelId, message.id))) continue;
         next = insertMessage(next, toStored(message), channelId);
       }
       return next;
@@ -392,6 +400,7 @@ export class ChatomStore {
         }
       }
 
+      if (this.deletedMessages.has(this.messageKey(channelId, server.id))) return next;
       return insertMessage(next, toStored(server), channelId);
     });
   }
@@ -602,9 +611,10 @@ export class ChatomStore {
       const previous = this.snapshot().messages[channelId]?.[row.id];
       const sameSender = previous !== undefined && actorKey(previous.sender) === actorKey(row.sender);
       byId[row.id] = {
-        nodes: [],
+        nodes: row.nodes ?? [],
         position: row.position,
-        viewer_state: null,
+        viewer_state: row.viewer_state ?? null,
+        ...(row.attachments !== undefined ? { attachments: row.attachments } : {}),
 
         id: row.id,
         channel_id: channelId,
@@ -623,7 +633,7 @@ export class ChatomStore {
         silent: row.silent,
         reply_to_id: row.reply_to_id,
         parent_id: row.parent_id,
-        reaction_summary: reactionCounts.get(row.id) ?? null,
+        reaction_summary: row.reaction_summary !== undefined ? row.reaction_summary : reactionCounts.get(row.id) ?? null,
         client_message_id: row.client_message_id,
         extra_data: row.extra_data,
         edited_at: row.edited_at,
@@ -632,6 +642,19 @@ export class ChatomStore {
         extra: null,
       };
       ids.push(row.id);
+    }
+    const previousMessages = this.snapshot().messages[channelId] ?? {};
+    const settledClientIds = new Set(Object.values(byId).map((message) => message.client_message_id).filter((id): id is string => id !== null));
+    const pendingIds: MessageId[] = [];
+    for (const [id, message] of Object.entries(previousMessages)) {
+      if (byId[id] !== undefined) {
+        continue;
+      }
+      if (message._local?.status === "pending" || message._local?.status === "failed") {
+        if (settledClientIds.has(message._local.clientMessageId)) continue;
+        byId[id] = message;
+        pendingIds.push(id);
+      }
     }
     const members: Record<UserId, ChannelMember> = {};
     for (const member of snapshot.members) {
@@ -644,7 +667,7 @@ export class ChatomStore {
         ? state.channelIds
         : [...state.channelIds, channelId],
       messages: { ...state.messages, [channelId]: byId },
-      messageIds: { ...state.messageIds, [channelId]: ids },
+      messageIds: { ...state.messageIds, [channelId]: [...pendingIds, ...ids] },
       members: { ...state.members, [channelId]: members },
       pins: {
         ...state.pins,
@@ -865,17 +888,9 @@ export class ChatomStore {
   // -- nodes ------------------------------------------------------------
 
   /**
-   * Apply an `extension.updated` broadcast (or reconcile a REST action's
-   * projected state) onto a message's resolved `nodes[]` companion. Locates
-   * the message by `messageId` within `channelId`, then the `nodes[]` entry
-   * by `instanceId`: replaces its `data` and bumps `version` (creating the entry
-   * if absent, so a stateful extension whose first state lands via the broadcast
-   * still shows). No-op if the message is unknown (history not yet loaded).
-   *
-   * Idempotent and structurally-shared — mirrors {@link applyReactionAdded}: the
-   * same payload applied twice converges to the same state, and unchanged parts
-   * keep their identity. `data` here is the AGGREGATE state the server computed,
-   * NOT a per-viewer projection.
+   * Replace an extension's data and version from a broadcast or action response.
+   * Broadcast data is shared; action data is the actor's projection. Creates a
+   * missing extension, ignores an unknown message, and shares unchanged state.
    */
   applyExtensionUpdated(patch: {
     channelId: ChannelId;
@@ -939,18 +954,16 @@ export class ChatomStore {
     });
   }
 
-  /**
-   * Record an action's `idempotencyKey` as locally-initiated, so the
-   * realtime bridge can skip the actor's OWN actor-tagged `extension.updated`
-   * echo. Bounded — the oldest keys are evicted past a cap so the set never grows
-   * without limit on a long-lived session.
-   */
-  markOwnExtensionAction(idempotencyKey: string): void {
-    if (this.ownActionEchoes.has(idempotencyKey)) {
+  /** Record a key for echo deduplication, evicting the oldest at the limit. */
+  markOwnExtensionAction(idempotencyKey: string, target?: ExtensionEchoTarget): void {
+    const token = JSON.stringify(target === undefined
+      ? [idempotencyKey]
+      : [idempotencyKey, target.channelId, target.messageId, target.instanceId]);
+    if (this.ownActionEchoes.has(token)) {
       return;
     }
-    this.ownActionEchoes.add(idempotencyKey);
-    this.ownActionEchoOrder.push(idempotencyKey);
+    this.ownActionEchoes.add(token);
+    this.ownActionEchoOrder.push(token);
     if (this.ownActionEchoOrder.length > OWN_ECHO_CAP) {
       const evicted = this.ownActionEchoOrder.shift();
       if (evicted !== undefined) {
@@ -959,13 +972,21 @@ export class ChatomStore {
     }
   }
 
-  /**
-   * True when `idempotencyKey` is the echo of an action THIS client initiated —
-   * the realtime bridge uses it to skip the actor's own `extension.updated`
-   * broadcast (its state already reflects the action via the REST reconcile).
-   */
-  isOwnExtensionAction(idempotencyKey: string): boolean {
-    return this.ownActionEchoes.has(idempotencyKey);
+  /** Check whether an extension echo carries a locally initiated key. */
+  isOwnExtensionAction(idempotencyKey: string, target?: ExtensionEchoTarget): boolean {
+    if (target === undefined) return this.ownActionEchoOrder.some((entry) => (JSON.parse(entry) as string[])[0] === idempotencyKey);
+    return this.ownActionEchoes.has(JSON.stringify([idempotencyKey])) ||
+      this.ownActionEchoes.has(JSON.stringify([idempotencyKey, target.channelId, target.messageId, target.instanceId]));
+  }
+
+  // Module-private reset hook: the echo keys are cleared only by the extension
+  // action layer when the acting user changes, so the reset is not a member of
+  // the public ChatomStore type. See clearExtensionActionEchoes() below.
+  static {
+    resetOwnActionEchoes = (store) => {
+      store.ownActionEchoes.clear();
+      store.ownActionEchoOrder.length = 0;
+    };
   }
 
   // -- members ---------------------------------------------------------------
@@ -1081,6 +1102,41 @@ export class ChatomStore {
 
   /** Replace a channel's online presence set. */
   setPresence(channelId: ChannelId, userIds: UserId[]): void {
+    this.presenceSnapshots.get(channelId)?.clear();
+    this.presenceSnapshots.delete(channelId);
+    this.replacePresence(channelId, userIds);
+  }
+
+  /** Apply and buffer a live presence transition. */
+  applyPresenceChange(channelId: ChannelId, userId: UserId, online: boolean): void {
+    for (const changes of this.presenceSnapshots.get(channelId) ?? []) changes.set(userId, online);
+    const current = this.presence(channelId).filter((id) => id !== userId);
+    this.replacePresence(channelId, online ? [...current, userId] : current);
+  }
+
+  /** Seed presence and replay buffered transitions. */
+  seedPresence(channelId: ChannelId, snapshot: Promise<readonly UserId[]>): Unsubscribe {
+    const pending = this.presenceSnapshots.get(channelId) ?? new Set<Map<UserId, boolean>>();
+    this.presenceSnapshots.set(channelId, pending);
+    const changes = new Map<UserId, boolean>();
+    pending.add(changes);
+    const cancel = () => {
+      if (!pending.delete(changes)) return;
+      if (pending.size === 0) this.presenceSnapshots.delete(channelId);
+    };
+    void snapshot.then((online) => {
+      if (!pending.has(changes)) return;
+      const merged = new Set(online);
+      for (const [id, present] of changes) {
+        if (present) merged.add(id); else merged.delete(id);
+      }
+      cancel();
+      this.replacePresence(channelId, [...merged]);
+    }).catch(cancel);
+    return cancel;
+  }
+
+  private replacePresence(channelId: ChannelId, userIds: UserId[]): void {
     this.signal.update((s) => ({
       ...s,
       presence: { ...s.presence, [channelId]: [...userIds] },
@@ -1272,6 +1328,15 @@ function shallowArrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
     }
   }
   return true;
+}
+
+/**
+ * @internal Forget the store's locally initiated extension echo keys when its
+ * acting user changes. Deliberately a module function, not a ChatomStore
+ * member, and not re-exported from the package entrypoint.
+ */
+export function clearExtensionActionEchoes(store: ChatomStore): void {
+  resetOwnActionEchoes(store);
 }
 
 export function actorKey(actor: ActorRef | string): string {

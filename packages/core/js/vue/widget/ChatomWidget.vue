@@ -20,7 +20,7 @@
  * launcher on close (the window unmounts, so restoration belongs here).
  */
 import { computed, inject, provide, ref } from "vue";
-import type { Channel, ChatomChat } from "@axiomasoft/chatom";
+import type { ActorRef, Channel, ChatomChat } from "@axiomasoft/chatom";
 import { chatomKey } from "../keys.js";
 import { useSelector } from "../reactivity.js";
 import type { MentionResolver } from "../components/mentions.js";
@@ -54,9 +54,9 @@ const props = withDefaults(
     /** Start opened (e.g. a dedicated /chat page with `variant="page"`). */
     defaultOpen?: boolean | undefined;
     /** Author id → display name. */
-    nameFor?: ((userId: string) => string | undefined) | undefined;
+    nameFor?: ((userId: string, actor: ActorRef) => string | undefined) | undefined;
     /** Author id → avatar url. */
-    avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+    avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
     /** `@mention` handle → actor resolver. */
     resolveMention?: MentionResolver | undefined;
   }>(),

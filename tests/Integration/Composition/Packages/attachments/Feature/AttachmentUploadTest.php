@@ -7,6 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
+use Chatom\Attachments\Internal\Plugin\AttachmentFileSource;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Attachments\Testing\StagedAttachment;
@@ -14,6 +15,7 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -22,7 +24,9 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -229,7 +233,9 @@ it('lets a member upload an image: 201 with the AttachmentResource shape', funct
 
     $stored = Attachment::query()->findOrFail($payload['id']);
     $this->disk->assertExists($stored->storage_key);
-    expect($stored->storage_key)->toBe("chatom/default/{$stored->channel_id}/{$stored->getKey()}")
+    expect($stored->storage_key)->toStartWith("chatom/default/{$stored->channel_id}/")
+        ->and(basename($stored->storage_key))->toMatch('/^[0-9a-f]{48}$/D')
+        ->not->toBe((string) $stored->getKey())
         ->and(Message::query()->count())->toBe(0);
 });
 
@@ -248,6 +254,63 @@ it('stores the binary under a space- and channel-namespaced prefix', function ()
     // pathFor(): chatom/{space}/{channel}/{uuid.ext} — default space, this channel.
     expect($path)->toStartWith("chatom/default/{$channel->getKey()}/");
 });
+
+it('lets the authoritative per-type limit exceed the default upload limit', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actor);
+    ChatomConfig::set('chatom-attachments.max_size', ['default' => 1, 'image' => 1_000_000]);
+
+    $this->postJson(attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')], attachmentHeaders($actor))->assertCreated();
+});
+
+it('bounds display names and keeps uploaded object keys opaque', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actor);
+    $this->postJson(attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->create(str_repeat('x', 300).'.txt', 1)], attachmentHeaders($actor))->assertCreated();
+    $row = Attachment::query()->sole();
+    expect(mb_strlen($row->name))->toBe(255)
+        ->and(basename($row->storage_key))->toMatch('/^[0-9a-f]{48}$/D');
+});
+
+it('rejects an archived channel on the attachment service path', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actor);
+    $channel->update(['archived_at' => now()]);
+
+    expect(fn () => app(AttachmentService::class)->uploadToChannel(ChannelId::from((string) $channel->getKey()),
+        UploadedFile::fake()->image('p.jpg'), actor: attachmentActor($actor)))
+        ->toThrow(ChannelArchivedException::class);
+    expect(Attachment::query()->count())->toBe(0);
+});
+
+it('keeps attachment indices in finalize order and rejects alternate token spellings', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actor);
+    $channelId = ChannelId::from((string) $channel->getKey());
+    $first = StagedAttachment::forChannel(new AttachmentData(MediaKind::Image, 'fixture/first.png', 12, 'first.png'), attachmentActor($actor), $channelId);
+    $second = StagedAttachment::forChannel(new AttachmentData(MediaKind::Image, 'fixture/second.png', 13, 'second.png'), attachmentActor($actor), $channelId);
+    $message = Message::query()->create([
+        'channel_id' => $channel->getKey(), 'position' => 1, 'position_source' => 'backfill',
+        'sender_type' => 'user', 'sender_id' => $actor, 'type' => MessageType::Regular, 'status' => MessageStatus::Sent, 'body' => 'files',
+    ]);
+    $store = app(EloquentAttachmentStoreRepository::class);
+    expect(fn () => $store->finalizeForMessage((string) $message->getKey(),
+        [new AttachmentData(MediaKind::Image, strtoupper($first->url), 12, 'first.png')], attachmentActor($actor), $channelId->value))
+        ->toThrow(MessageRejectedException::class);
+    $store->finalizeForMessage((string) $message->getKey(), [$second, $first], attachmentActor($actor), $channelId->value);
+    $files = app(AttachmentFileSource::class)->files(app(SpaceDefinitions::class)->default(), [(string) $message->getKey()]);
+    expect(array_map(static fn ($file): ?string => $file->name, $files[(string) $message->getKey()]))->toBe(['second.png', 'first.png']);
+});
+
+it('rejects malformed attachment metadata as validation failures', function (array $overrides): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actor);
+    $this->postJson(route('chatom.messages.store', ['channel' => $channel->getKey()]), [
+        'body' => 'files', 'attachments' => [[...['type' => 'image', 'url' => 'token', 'size_bytes' => 12], ...$overrides]],
+    ], attachmentHeaders($actor))->assertUnprocessable();
+})->with([[['type' => 'unknown']], [['size_bytes' => '12']]]);
 
 it('keeps hostile filenames out of storage paths and never overwrites another upload', function (): void {
     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
@@ -752,8 +815,8 @@ it('stores the disk-relative key and finalizes to the public url on an S3-like d
         attachmentHeaders($actorId),
     )->assertCreated()->json('data.id');
 
-    $key = "chatom/default/{$channel->getKey()}/{$id}";
     $stored = Attachment::query()->findOrFail($id);
+    $key = $stored->storage_key;
     $disk->assertExists($key);
     expect($stored->storage_key)->toBe($key);
 

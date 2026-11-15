@@ -105,8 +105,7 @@
             "value": "attachment_type_not_allowed",
             "case": "AttachmentTypeNotAllowed",
             "sites": [
-                "packages/attachments/src/Internal/Pipeline/ValidateAttachments.php",
-                "packages/attachments/src/Internal/Services/AttachmentService.php"
+                "packages/attachments/src/Internal/Support/AttachmentAllowance.php"
             ]
         },
         {
@@ -206,7 +205,7 @@
             "link_protocol_not_allowed:<scheme>",
             "max_depth_exceeded",
             "mention_invalid_target",
-            "mention_missing_user_id",
+            "mention_missing_actor_id",
             "mention_unknown_actor_type",
             "node_invalid_child",
             "node_invalid_content",

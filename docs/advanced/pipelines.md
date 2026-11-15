@@ -34,6 +34,7 @@ channel.archive  lock  core.lock-channel-transition  Chatom\Channels\Internal\Pi
 channel.archive  reauthorize  core.reauthorize-channel  Chatom\Channels\Internal\Pipeline\AuthorizeChannelMutation
 channel.archive  persist  core.persist-channel-archive  Chatom\Channels\Internal\Pipeline\PersistChannelArchive
 channel.archive  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+channel.archive  after_commit  broadcasting.publish-channel-archived  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
 channel.archive  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 channel.create  validate  core.validate-channel-type  Chatom\Channels\Internal\Pipeline\ValidateChannelType
 channel.create  persist  core.persist-channel  Chatom\Channels\Internal\Pipeline\PersistNewChannel
@@ -45,6 +46,7 @@ channel.delete  lock  core.lock-channel-transition  Chatom\Channels\Internal\Pip
 channel.delete  reauthorize  core.reauthorize-channel  Chatom\Channels\Internal\Pipeline\AuthorizeChannelMutation
 channel.delete  persist  core.persist-channel-delete  Chatom\Channels\Internal\Pipeline\PersistChannelDelete
 channel.delete  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+channel.delete  after_commit  broadcasting.publish-channel-deleted  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
 channel.delete  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 channel.open-direct  validate  core.validate-direct  Chatom\Channels\Internal\Pipeline\ValidateDirectSupported
 channel.open-direct  persist  core.persist-direct  Chatom\Channels\Internal\Pipeline\PersistDirectChannel
@@ -56,12 +58,14 @@ channel.unarchive  lock  core.lock-channel-transition  Chatom\Channels\Internal\
 channel.unarchive  reauthorize  core.reauthorize-channel  Chatom\Channels\Internal\Pipeline\AuthorizeChannelMutation
 channel.unarchive  persist  core.persist-channel-unarchive  Chatom\Channels\Internal\Pipeline\PersistChannelUnarchive
 channel.unarchive  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+channel.unarchive  after_commit  broadcasting.publish-channel-archived  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
 channel.unarchive  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 channel.update  authorize  core.authorize-channel  Chatom\Channels\Internal\Pipeline\AuthorizeChannelMutation
 channel.update  lock  core.lock-channel-transition  Chatom\Channels\Internal\Pipeline\LockChannelTransition
 channel.update  reauthorize  core.reauthorize-channel  Chatom\Channels\Internal\Pipeline\AuthorizeChannelMutation
 channel.update  persist  core.persist-channel-update  Chatom\Channels\Internal\Pipeline\PersistChannelUpdate
 channel.update  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+channel.update  after_commit  broadcasting.publish-channel-updated  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
 channel.update  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 member.add  authorize  core.authorize-membership  Chatom\Members\Internal\Pipeline\AuthorizeMembershipChange
 member.add  lock  core.lock-membership  Chatom\Members\Internal\Pipeline\LockMembership
@@ -75,6 +79,7 @@ member.change-role  lock  core.lock-membership  Chatom\Members\Internal\Pipeline
 member.change-role  reauthorize  core.reauthorize-membership  Chatom\Members\Internal\Pipeline\AuthorizeMembershipChange
 member.change-role  persist  core.persist-membership-change-role  Chatom\Members\Internal\Pipeline\PersistMembershipRole
 member.change-role  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+member.change-role  after_commit  broadcasting.publish-member-role-changed  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
 member.change-role  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 member.mute  authorize  core.authorize-membership  Chatom\Members\Internal\Pipeline\AuthorizeMembershipChange
 member.mute  lock  core.lock-membership  Chatom\Members\Internal\Pipeline\LockMembership
@@ -151,12 +156,14 @@ pin.add  lock  core.lock-pin  Chatom\Pins\Internal\Pipeline\LockPin
 pin.add  reauthorize  core.reauthorize-pin  Chatom\Pins\Internal\Pipeline\AuthorizePin
 pin.add  persist  core.persist-pin  Chatom\Pins\Internal\Pipeline\PersistPin
 pin.add  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+pin.add  after_commit  broadcasting.publish-pin-added  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
 pin.add  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 pin.remove  authorize  core.authorize-pin  Chatom\Pins\Internal\Pipeline\AuthorizePin
 pin.remove  lock  core.lock-pin  Chatom\Pins\Internal\Pipeline\LockPin
 pin.remove  reauthorize  core.reauthorize-pin  Chatom\Pins\Internal\Pipeline\AuthorizePin
 pin.remove  persist  core.persist-pin  Chatom\Pins\Internal\Pipeline\PersistUnpin
 pin.remove  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+pin.remove  after_commit  broadcasting.publish-pin-removed  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
 pin.remove  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
 reaction.add  authorize  core.authorize-reaction  Chatom\Reactions\Internal\Pipeline\AuthorizeReaction
 reaction.add  lock  core.lock-reaction  Chatom\Reactions\Internal\Pipeline\LockReaction

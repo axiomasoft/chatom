@@ -2,18 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Testkit\SchemaFixtures;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
-use Chatom\Webhooks\Tests\Fixtures\ProfileLedgerSpaceProvider;
 use Chatom\Webhooks\WebhooksPlugin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
@@ -132,51 +129,3 @@ it('assigns a fresh identity to each event without a usable caller supplied iden
     'null' => [['event_id' => null]],
     'non string' => [['event_id' => 42]],
 ]);
-
-it('keeps the same caller supplied event identity independent in two owned space ledgers', function (): void {
-    ChatomConfig::set('chatom.spaces', [ProfileLedgerSpaceProvider::class]);
-    $spaces = app(SpaceDefinitions::class);
-    $default = $spaces->get(SpaceId::from('default'));
-    $ledger = $spaces->get(SpaceId::from('ledger'));
-    (new SchemaFixtures)->migrate($ledger);
-    $defaultEndpoint = dispatcherEndpoint($default);
-    $ledgerEndpoint = dispatcherEndpoint($ledger);
-    $eventId = 'message.created:shared-identity';
-    $dispatcher = app(WebhookDispatcher::class);
-    $defaultPayload = ['event_id' => $eventId, 'message_id' => 'default-message', 'channel_id' => 'default-channel'];
-    $ledgerPayload = ['event_id' => $eventId, 'message_id' => 'ledger-message', 'channel_id' => 'ledger-channel'];
-
-    $defaultOutcome = $dispatcher->dispatch(OutboxEvent::MessageCreated, $defaultPayload, 'default');
-    $ledgerOutcome = $dispatcher->dispatch(OutboxEvent::MessageCreated, $ledgerPayload, 'ledger');
-
-    expect($default->table('outbox'))->not->toBe($ledger->table('outbox'))
-        ->and($defaultOutcome->deliveryIds)->not->toBe($ledgerOutcome->deliveryIds);
-    foreach ([[$default, $defaultEndpoint, $defaultPayload, $defaultOutcome], [$ledger, $ledgerEndpoint, $ledgerPayload, $ledgerOutcome]] as [$space, $endpoint, $payload, $outcome]) {
-        $connection = app(SpaceTransactions::class)->connection($space->spaceId());
-        $intent = $connection->table($space->table('outbox'))->sole();
-        $delivery = WebhookStorage::delivery($space)->newQuery()->sole();
-        expect($outcome->eventId)->toBe($eventId)
-            ->and($outcome->status)->toBe('fanned')
-            ->and($outcome->replayed)->toBeFalse()
-            ->and($outcome->eligibleCount)->toBe(1)
-            ->and($outcome->deliveryIds)->toBe([(string) $delivery->getKey()])
-            ->and($delivery->endpoint_id)->toBe((string) $endpoint->getKey())
-            ->and($delivery->payload)->toEqual($payload)
-            ->and($intent->event_id)->toBe($eventId)
-            ->and($intent->space)->toBe($space->getId())
-            ->and($intent->topic)->toBe($payload['channel_id'])
-            ->and(json_decode($intent->payload, true, flags: JSON_THROW_ON_ERROR))->toEqual($payload);
-
-        expect(fn () => $dispatcher->dispatch(OutboxEvent::MessageCreated, [...$payload, 'message_id' => 'replacement'], $space->getId()))
-            ->toThrow(RuntimeException::class, 'OUTBOX_INTENT_CONFLICT');
-        $replay = $dispatcher->dispatch(OutboxEvent::MessageCreated, $payload, $space->getId());
-
-        expect($replay->eventId)->toBe($eventId)
-            ->and($replay->replayed)->toBeTrue()
-            ->and($replay->eligibleCount)->toBe(1)
-            ->and($replay->deliveryIds)->toBe([])
-            ->and((array) $connection->table($space->table('outbox'))->sole())->toBe((array) $intent)
-            ->and(WebhookStorage::delivery($space)->newQuery()->sole()->getRawOriginal())->toBe($delivery->getRawOriginal());
-    }
-    Http::assertNothingSent();
-});

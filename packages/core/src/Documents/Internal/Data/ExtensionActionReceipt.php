@@ -17,5 +17,6 @@ final readonly class ExtensionActionReceipt
         public array $data,
         public array $viewerState,
         public ReceiptCode $receipt,
+        public ?string $eventId = null,
     ) {}
 }

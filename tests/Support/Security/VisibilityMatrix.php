@@ -115,7 +115,7 @@ function visibilityMatrixActor(string $id): Actor
  *
  * @return array{space: string, channel: string, target: string, slug: string|null, flag: string|null}
  */
-function visibilityMatrixWorld(string $space, string $status): array
+function visibilityMatrixWorld(string $space, string $status, bool $prepareReplay = false): array
 {
     $forum = $space === 'forum';
 
@@ -183,6 +183,13 @@ function visibilityMatrixWorld(string $space, string $status): array
         $slug = 'matrix-topic';
     } else {
         Pin::query()->create(['channel_id' => $channel->getKey(), 'message_id' => $target->getKey(), 'pinned_by_type' => 'user', 'pinned_by_id' => MATRIX_MODERATOR, 'pinned_at' => now()]);
+    }
+
+    if ($prepareReplay && ! $forum) {
+        foreach ([MATRIX_AUTHOR, MATRIX_MEMBER, MATRIX_MODERATOR] as $actor) {
+            test()->postJson(route('chatom.nodes.actions', ['message' => $target->getKey(), 'instance' => MATRIX_NODE]),
+                ['action_id' => 'increment', 'idempotency_key' => 'k-1'], ['X-Chatom-Actor' => $actor])->assertOk();
+        }
     }
 
     match ($status) {
@@ -267,6 +274,7 @@ function visibilityMatrixRoutes(): array
         'reactions.store' => ['call' => $ask('POST', 'reactions.store', ['message' => 'target'], ['emoji' => '🎉']), 'spaces' => $both, 'moderation' => false],
         'reactions.destroy' => ['call' => $ask('DELETE', 'reactions.destroy', ['message' => 'target'], ['emoji' => '👍']), 'spaces' => $both, 'moderation' => false],
         'nodes.actions' => ['call' => $ask('POST', 'nodes.actions', ['message' => 'target', 'instance' => MATRIX_NODE], ['action_id' => 'increment', 'idempotency_key' => 'k-1']), 'spaces' => ['default'], 'moderation' => false, 'succeeds' => true],
+        'nodes.actions.replay' => ['call' => $ask('POST', 'nodes.actions.replay', ['message' => 'target', 'instance' => MATRIX_NODE], ['action_id' => 'increment', 'idempotency_key' => 'k-1']), 'spaces' => ['default'], 'moderation' => false, 'succeeds' => true],
         'pins.store' => ['call' => $ask('POST', 'pins.store', ['message' => 'target']), 'spaces' => ['default'], 'moderation' => false],
         'pins.destroy' => ['call' => $ask('DELETE', 'pins.destroy', ['message' => 'target']), 'spaces' => ['default'], 'moderation' => false],
         'channels.pins' => ['call' => $ask('GET', 'channels.pins', ['channel' => 'channel']), 'spaces' => ['default'], 'moderation' => false],
@@ -397,7 +405,7 @@ function visibilityMatrixCases(): iterable
 function visibilityMatrixCheck(string $route, string $space, string $status): void
 {
     $definition = visibilityMatrixRoutes()[$route];
-    $world = visibilityMatrixWorld($space, $status);
+    $world = visibilityMatrixWorld($space, $status, prepareReplay: $route === 'nodes.actions.replay');
     $present = [];
     $absent = [];
 

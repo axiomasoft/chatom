@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\CodeQuality\Rector\Concat\DirnameDirConcatStringToDirectStringPathRector;
 use Rector\Config\RectorConfig;
-use Rector\DeadCode\Rector\FunctionLike\RemoveDeadReturnRector;
 use Rector\DeadCode\Rector\If_\RemoveDeadIfBlockRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
@@ -16,6 +15,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictReturns
 use RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector;
 use RectorLaravel\Rector\ClassMethod\MakeModelAttributesAndScopesProtectedRector;
 use RectorLaravel\Rector\ClassMethod\ScopeNamedClassMethodToScopeAttributedClassMethodRector;
+use RectorLaravel\Rector\FuncCall\UnlinkFuncCallToFileFacadeDeleteRector;
 use RectorLaravel\Set\LaravelLevelSetList;
 use RectorLaravel\Set\LaravelSetList;
 
@@ -47,8 +47,10 @@ return RectorConfig::configure()
         // PluginManifest::resourceRoot rejects '..' segments: `dirname(__DIR__).'/resources'` must not become `__DIR__.'/../resources'`.
         DirnameDirConcatStringToDirectStringPathRector::class,
         // The module provider keeps its explicit `if (! $this->active) { return; }` guard: the next statements are added per module.
-        RemoveDeadReturnRector::class => [__DIR__.'/packages/poll/src/PollServiceProvider.php'],
         RemoveDeadIfBlockRector::class => [__DIR__.'/packages/poll/src/PollServiceProvider.php'],
+        // Cache/bootstrap and subprocess cleanup also run without a Laravel application.
+        // File::delete() requires a facade root and suppresses native unlink failures.
+        UnlinkFuncCallToFileFacadeDeleteRector::class,
         // The testkit names module providers by string: the package must not import classes of modules that are not installed.
         StringClassNameToClassConstantRector::class => [__DIR__.'/packages/testkit/src/PackageTestCase.php'],
         ReadOnlyClassRector::class,

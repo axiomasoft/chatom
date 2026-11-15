@@ -26,4 +26,5 @@ enum SuppressionReason: string
     case RedirectDenied = 'redirect_denied';
     case RedirectLimit = 'redirect_limit';
     case PayloadTooLarge = 'payload_too_large';
+    case PayloadInvalid = 'payload_invalid';
 }

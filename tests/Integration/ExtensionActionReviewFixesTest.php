@@ -10,21 +10,25 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Internal\Services\ExtensionActionService;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -399,6 +403,101 @@ it('still gives a GRANTED member the normal 404 / 422 / 200 (existence is not hi
 // ===========================================================================
 // atomic idempotency + explicit store
 // ===========================================================================
+
+it('returns the committed event id on action and replay without confusing actors', function (): void {
+    $a = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $b = 'dc8f4435-2c64-e562-95f3-3e636b555252';
+    $channel = fixChannel([$a, $b]);
+    $message = fixSendCounter($channel, fixActor($a));
+    $spy = fixBroadcastSpy();
+    $input = ['action_id' => 'increment', 'idempotency_key' => 'same-key'];
+    $first = fixPost($message, 'cnt-1', $input, $a)->assertOk();
+    $second = fixPost($message, 'cnt-1', $input, $b)->assertOk();
+    $noop = fixPost($message, 'cnt-1', ['action_id' => 'noop', 'idempotency_key' => 'noop-key'], $a)->assertOk();
+    $repeat = fixPost($message, 'cnt-1', $input, $a)->assertOk();
+    $url = route('chatom.nodes.actions.replay', ['message' => $message->getKey(), 'instance' => 'cnt-1']);
+    $read = test()->postJson($url, $input, ['X-Chatom-Actor' => $a])->assertOk();
+    $outsider = 'a4d83582-544a-4ac9-8ec2-b63ad622584c';
+    fixPost($message, 'cnt-1', $input, $outsider)->assertNotFound()->assertJsonMissingPath('event_id');
+    test()->postJson($url, $input, ['X-Chatom-Actor' => $outsider])->assertNotFound()->assertJsonMissingPath('event_id');
+    $events = fixCallsFor($spy, 'extension.updated');
+
+    expect($events)->toHaveCount(2)
+        ->and($first->json('event_id'))->toBeString()->toBe($events[0]['payload']['id'])
+        ->and($second->json('event_id'))->toBeString()->toBe($events[1]['payload']['id'])
+        ->and($second->json('event_id'))->not->toBe($first->json('event_id'))
+        ->and($noop->json())->toHaveKey('event_id', null)
+        ->and($repeat->json('event_id'))->toBe($first->json('event_id'))
+        ->and($read->json('event_id'))->toBe($first->json('event_id'))
+        ->and(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(2);
+});
+
+it('projects only an existing committed action receipt without another action', function (): void {
+    $a = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $b = 'dc8f4435-2c64-e562-95f3-3e636b555252';
+    $channel = fixChannel([$a, $b]);
+    $message = fixSendCounter($channel, fixActor($a));
+    $spy = fixBroadcastSpy();
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'first'], $a)->assertOk();
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'second'], $b)->assertOk();
+
+    $service = app(ExtensionActionService::class);
+    $replay = fn (string $actor, string $key): array => $service->act(
+        message: $message, instanceId: 'cnt-1', actionId: 'increment', value: null,
+        actor: fixActor($actor), idempotencyKey: $key, receiptOnly: true,
+    );
+    expect($replay($a, 'first'))->toMatchArray(['count' => 2, 'voted' => true])
+        ->and(fn () => $replay($b, 'first'))->toThrow(ReceiptIntentException::class)
+        ->and(fn () => $replay($a, 'missing'))->toThrow(ReceiptIntentException::class)
+        ->and(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(2)
+        ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(2);
+});
+
+it('replays only a committed action over HTTP without accepting another actor or unknown key', function (): void {
+    $a = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $b = 'dc8f4435-2c64-e562-95f3-3e636b555252';
+    $channel = fixChannel([$a, $b]);
+    $message = fixSendCounter($channel, fixActor($a));
+    $spy = fixBroadcastSpy();
+    $input = ['action_id' => 'increment', 'idempotency_key' => 'first'];
+    $url = route('chatom.nodes.actions.replay', ['message' => $message->getKey(), 'instance' => 'cnt-1']);
+    test()->postJson($url, $input, ['X-Chatom-Actor' => $a])->assertStatus(409);
+    fixPost($message, 'cnt-1', $input, $a)->assertOk()->assertJsonPath('data.count', 1);
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'other'], $b)->assertOk();
+    test()->postJson($url, $input, ['X-Chatom-Actor' => $a])->assertOk()->assertJsonPath('data.count', 2)->assertJsonPath('data.voted', true);
+    test()->postJson($url, $input, ['X-Chatom-Actor' => $b])->assertStatus(409);
+    test()->postJson($url, [...$input, 'value' => 'different'], ['X-Chatom-Actor' => $a])->assertStatus(409);
+    ChannelMember::query()->where('channel_id', $channel->getKey())->where('actor_id', $a)->update(['left_at' => now()]);
+    test()->postJson($url, $input, ['X-Chatom-Actor' => $a])->assertNotFound();
+    expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(2)
+        ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(2);
+});
+
+it('does not turn a replay for another target into a new action or receipt', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = fixChannel([$actor]);
+    $first = fixSendCounter($channel, fixActor($actor), 'cnt-1');
+    $second = fixSendCounter($channel, fixActor($actor), 'cnt-1');
+    $spy = fixBroadcastSpy();
+    $input = ['action_id' => 'increment', 'idempotency_key' => 'same-key'];
+    fixPost($first, 'cnt-1', $input, $actor)->assertOk();
+    $table = app(SpaceRegistry::class)->get('default')->table('receipts');
+    $before = DB::table($table)->orderBy('client_key')->get()->toArray();
+
+    test()->postJson(
+        route('chatom.nodes.actions.replay', ['message' => $second->getKey(), 'instance' => 'cnt-1']),
+        $input,
+        ['X-Chatom-Actor' => $actor],
+    )->assertStatus(409);
+
+    expect(DB::table($table)->orderBy('client_key')->get()->toArray())->toEqual($before)
+        ->and(CounterExtension::query()->where('message_id', $second->getKey())->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(0)
+        ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(1);
+
+    fixPost($second, 'cnt-1', $input, $actor)->assertOk()->assertJsonPath('data.count', 1);
+    expect(DB::table($table)->count())->toBe(count($before) + 1)
+        ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(2);
+});
 
 it('does not double-apply a replayed idempotency key and fires ExtensionUpdated only once', function (): void {
     $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');

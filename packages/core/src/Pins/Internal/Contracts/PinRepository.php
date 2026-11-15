@@ -42,5 +42,6 @@ interface PinRepository
         ?string $cursor = null,
         int $limit = 50,
         ?string $space = null,
+        ?ActorRef $viewer = null,
     ): CursorPaginator;
 }

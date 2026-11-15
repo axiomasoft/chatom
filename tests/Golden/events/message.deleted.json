@@ -2,7 +2,7 @@
     "chatomactor": "user:<id:1>",
     "chatomorigin": "human",
     "chatomposition": 3,
-    "chatomrevision": 2,
+    "chatomrevision": 1,
     "chatomspace": "default",
     "data": {
         "channel_id": "<id:2>",
@@ -11,7 +11,7 @@
     },
     "datacontenttype": "application/json",
     "dataschema": "urn:chatom:event:chatom.message.deleted:1",
-    "id": "message.deleted:<id:3>:2",
+    "id": "message.deleted:<id:4>",
     "source": "chatom://laravel/spaces/default",
     "specversion": "1.0",
     "subject": "channels/<id:2>",

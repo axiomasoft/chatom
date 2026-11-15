@@ -1294,8 +1294,8 @@
                         "published_sha256": "2f72e15e3ca6df74bb34e9ee0e0d94f4860546e366ad4291dc0834c3326ef1ec"
                     },
                     "core": {
-                        "generated_sha256": "01b06ffa647161a545d6f2bf9350891883e950e37fe9c213f738f6f53e3803e4",
-                        "published_sha256": "01b06ffa647161a545d6f2bf9350891883e950e37fe9c213f738f6f53e3803e4"
+                        "generated_sha256": "c3fdc79030e8ef65b5342bfcae0757953f77ebd08c81d5f7d8ded2d2e72b5e76",
+                        "published_sha256": "c3fdc79030e8ef65b5342bfcae0757953f77ebd08c81d5f7d8ded2d2e72b5e76"
                     },
                     "forum": {
                         "generated_sha256": "ad8ba3000386ac05cb7839c937b7b02e70ec74875349a1b4ee524c7b87897c1e",
@@ -1341,6 +1341,7 @@
                     "chatom_members",
                     "chatom_mentions",
                     "chatom_messages",
+                    "chatom_message_hides",
                     "chatom_pins",
                     "chatom_reactions",
                     "chatom_receipts",
@@ -1704,6 +1705,12 @@
                                 "requires capability"
                             ],
                             "types": [
+                                "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                "Chatom\\Operations\\Pipeline\\StageDefinition",
                                 "Chatom\\Operations\\Pipeline\\StageDefinition",
                                 "Chatom\\Operations\\Pipeline\\StageDefinition",
                                 "Chatom\\Operations\\Pipeline\\StageDefinition",
@@ -2959,10 +2966,10 @@
                             "testing": 9
                         },
                         "candidate": {
-                            "api": 185,
+                            "api": 186,
                             "spi.call": 165,
                             "spi.implement": 76,
-                            "wire": 89,
+                            "wire": 90,
                             "testing": 9
                         }
                     },
@@ -7872,10 +7879,10 @@
                         "ChatomServiceProvider",
                         "ForumServiceProvider"
                     ],
-                    "cold_route_count": 42,
-                    "cold_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
-                    "cached_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
-                    "metadata_route_count": 42,
+                    "cold_route_count": 43,
+                    "cold_sha256": "2656864bea0e85d1b79b0e26a8b9f80bcd399d0bc3b6d189aacf2d78fd8b4b87",
+                    "cached_sha256": "2656864bea0e85d1b79b0e26a8b9f80bcd399d0bc3b6d189aacf2d78fd8b4b87",
+                    "metadata_route_count": 43,
                     "metadata_matches_first_provider_order": true,
                     "dispatch_status": 401,
                     "dispatch_body": "{\"type\":\"urn:chatom:problem:unauthenticated\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"No chatom actor could be resolved for this request.\",\"code\":\"unauthenticated\",\"instance\":\"\\/\"}"
@@ -7885,10 +7892,10 @@
                         "ForumServiceProvider",
                         "ChatomServiceProvider"
                     ],
-                    "cold_route_count": 42,
-                    "cold_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
-                    "cached_sha256": "064c480c00d8fd29679fd7c52321b36d30ea8ab26eb5d48a3fe41596a3ea30b6",
-                    "metadata_route_count": 42,
+                    "cold_route_count": 43,
+                    "cold_sha256": "2656864bea0e85d1b79b0e26a8b9f80bcd399d0bc3b6d189aacf2d78fd8b4b87",
+                    "cached_sha256": "2656864bea0e85d1b79b0e26a8b9f80bcd399d0bc3b6d189aacf2d78fd8b4b87",
+                    "metadata_route_count": 43,
                     "metadata_matches_first_provider_order": true,
                     "dispatch_status": 401,
                     "dispatch_body": "{\"type\":\"urn:chatom:problem:unauthenticated\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"No chatom actor could be resolved for this request.\",\"code\":\"unauthenticated\",\"instance\":\"\\/\"}"
@@ -7957,12 +7964,12 @@
                 "default": {
                     "core": true,
                     "forum": true,
-                    "chatom_routes": 42
+                    "chatom_routes": 43
                 },
                 "forum_group_disabled": {
                     "core": true,
                     "forum": false,
-                    "chatom_routes": 24
+                    "chatom_routes": 25
                 },
                 "core_disabled_headless": {
                     "core": false,
@@ -7977,7 +7984,7 @@
                 "forum_plugin_disabled": {
                     "core": true,
                     "forum": false,
-                    "chatom_routes": 24
+                    "chatom_routes": 25
                 },
                 "outcome": "accepted",
                 "diagnostic": ""
@@ -7997,8 +8004,8 @@
                     true,
                     []
                 ],
-                "baseline_count": 48,
-                "route_count": 48,
+                "baseline_count": 49,
+                "route_count": 49,
                 "route_names": [
                     "chatom.channels.archive",
                     "chatom.channels.attachments",
@@ -8038,6 +8045,7 @@
                     "chatom.messages.store",
                     "chatom.messages.update",
                     "chatom.nodes.actions",
+                    "chatom.nodes.actions.replay",
                     "chatom.pins.destroy",
                     "chatom.pins.store",
                     "chatom.presence.heartbeat",
@@ -8049,8 +8057,8 @@
                     "chatom.typing.start",
                     "chatom.typing.stop"
                 ],
-                "baseline_sha256": "f52bca1be493a921ee7efac75aa0713d012fabc3fb9b92fa4642a20f4d0ed08c",
-                "routes_sha256": "f52bca1be493a921ee7efac75aa0713d012fabc3fb9b92fa4642a20f4d0ed08c",
+                "baseline_sha256": "490974028d1de70bc9eecd727597478fdfc02a7aad89dbaa759260580b783a33",
+                "routes_sha256": "490974028d1de70bc9eecd727597478fdfc02a7aad89dbaa759260580b783a33",
                 "outcome": "accepted",
                 "diagnostic": ""
             }
@@ -8160,9 +8168,9 @@
             "assertions": {
                 "lock_enforced": true,
                 "lock_queries": [
-                    "select * from chatom_channels where chatom_channels.id = ? limit 1",
+                    "select * from chatom_channels where id = ? limit 1",
                     "select * from chatom_members where channel_id = ? and actor_type = ? and actor_id = ? and left_at is null limit 1",
-                    "select * from chatom_messages where chatom_messages.id = ? and channel_id = ? limit 1"
+                    "select * from chatom_messages where id = ? and channel_id = ? limit 1"
                 ],
                 "transition": {
                     "changed": true,
@@ -8855,7 +8863,7 @@
                             2
                         ]
                     ],
-                    "aggregate_queries": 4,
+                    "aggregate_queries": 6,
                     "aggregate_bindings_include_deleted": false,
                     "settled": [
                         {
@@ -8913,7 +8921,7 @@
                             2
                         ]
                     ],
-                    "aggregate_queries": 4,
+                    "aggregate_queries": 6,
                     "aggregate_bindings_include_deleted": false,
                     "settled": [
                         {
@@ -8971,7 +8979,7 @@
                             2
                         ]
                     ],
-                    "aggregate_queries": 4,
+                    "aggregate_queries": 6,
                     "aggregate_bindings_include_deleted": false,
                     "settled": [
                         {
@@ -9538,7 +9546,10 @@
                         "2026_10_24_000010_chatom_forum_core_create_agent_reply_slots",
                         "2026_10_24_000011_chatom_forum_core_create_agent_reply_changes",
                         "2026_10_24_000020_chatom_forum_core_add_notification_join_position",
-                        "2026_10_27_000416_chatom_forum_forum_create_search_projection_state"
+                        "2026_10_27_000416_chatom_forum_forum_create_search_projection_state",
+                        "2026_11_14_000001_chatom_forum_core_create_message_hides",
+                        "2026_11_14_000102_chatom_forum_attachments_add_attachment_position",
+                        "2026_11_14_000417_chatom_forum_forum_add_read_position"
                     ]
                 },
                 "reinstall": {
@@ -9580,7 +9591,10 @@
                         "2026_10_24_000010_chatom_forum_core_create_agent_reply_slots",
                         "2026_10_24_000011_chatom_forum_core_create_agent_reply_changes",
                         "2026_10_24_000020_chatom_forum_core_add_notification_join_position",
-                        "2026_10_27_000416_chatom_forum_forum_create_search_projection_state"
+                        "2026_10_27_000416_chatom_forum_forum_create_search_projection_state",
+                        "2026_11_14_000001_chatom_forum_core_create_message_hides",
+                        "2026_11_14_000102_chatom_forum_attachments_add_attachment_position",
+                        "2026_11_14_000417_chatom_forum_forum_add_read_position"
                     ],
                     "notes": [
                         {
@@ -9671,6 +9685,7 @@
                         "chatom_member_trust": "forum",
                         "chatom_members": "core",
                         "chatom_mentions": "core",
+                        "chatom_message_hides": "core",
                         "chatom_message_vote_stats": "forum",
                         "chatom_message_votes": "forum",
                         "chatom_messages": "core",
@@ -9711,6 +9726,7 @@
                         "crm_chat_member_trust": "forum",
                         "crm_chat_members": "core",
                         "crm_chat_mentions": "core",
+                        "crm_chat_message_hides": "core",
                         "crm_chat_message_vote_stats": "forum",
                         "crm_chat_message_votes": "forum",
                         "crm_chat_messages": "core",
@@ -9751,6 +9767,7 @@
                         "crm_chat_member_trust": "forum",
                         "crm_chat_members": "core",
                         "crm_chat_mentions": "core",
+                        "crm_chat_message_hides": "core",
                         "crm_chat_message_vote_stats": "forum",
                         "crm_chat_message_votes": "forum",
                         "crm_chat_messages": "core",
@@ -10461,9 +10478,9 @@
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
-                "fresh_steps": 52,
-                "core_only_steps": 26,
-                "upgraded_steps": 52,
+                "fresh_steps": 57,
+                "core_only_steps": 28,
+                "upgraded_steps": 57,
                 "fresh_tables": [
                     "fu_agent_reply_changes",
                     "fu_agent_reply_slots",
@@ -10479,6 +10496,7 @@
                     "fu_forum_member_trust",
                     "fu_forum_members",
                     "fu_forum_mentions",
+                    "fu_forum_message_hides",
                     "fu_forum_message_vote_stats",
                     "fu_forum_message_votes",
                     "fu_forum_messages",
@@ -10504,6 +10522,7 @@
                     "fu_forum_webhook_endpoints",
                     "fu_members",
                     "fu_mentions",
+                    "fu_message_hides",
                     "fu_messages",
                     "fu_outbox",
                     "fu_outbox_deliveries",
@@ -10531,6 +10550,7 @@
                     "fu_forum_member_trust",
                     "fu_forum_members",
                     "fu_forum_mentions",
+                    "fu_forum_message_hides",
                     "fu_forum_message_vote_stats",
                     "fu_forum_message_votes",
                     "fu_forum_messages",
@@ -10556,6 +10576,7 @@
                     "fu_forum_webhook_endpoints",
                     "fu_members",
                     "fu_mentions",
+                    "fu_message_hides",
                     "fu_messages",
                     "fu_outbox",
                     "fu_outbox_deliveries",
@@ -11432,8 +11453,8 @@
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
-                "graph_sha256": "9834c7e056a08662f495dadaef72ed9d2910245bfee06519b2667c389f62c5c4",
-                "core_graph_sha256": "cac74378641dca6918df66249315c2c70d4c6709d78661d50468cf9a4f55a5dc",
+                "graph_sha256": "cb726ecc9f1391e4d9932fb6595b80f8cdae560c6fd34eae9b6b0e837b091866",
+                "core_graph_sha256": "946bb4fe66f2ca289a9af1cc7ebaf021830bced381fb0fccd97e01494521e8e5",
                 "surface_sha256": "d168c0474ec30cfda7e113382df1c1c56c29fd90a0db2eb264b60cb644861fb4",
                 "forum_operations": [
                     "forum.accept-answer",
@@ -12343,6 +12364,8 @@
             "input": {
                 "datasets": [
                     "dataset \"a constant entry\"",
+                    "dataset \"a constant return\"",
+                    "dataset \"a dynamic return\"",
                     "dataset \"a require-dev owner is not required\"",
                     "dataset \"a spread entry\"",
                     "dataset \"an unregistered component\"",
@@ -12354,6 +12377,20 @@
             "diagnostic": "{\"findings\":[\"PKG-GRAPH-5 owner=poll packages/poll/src/Internal/InjectedComponent.php:1 dependsOn must list component ids as string literals\"]}\n{\"findings\":[\"PKG-GRAPH-5 owner=forum packages/forum/src/Internal/InjectedComponent.php:1 dependsOn component attachments is not owned by core, forum, or a required owner\"]}\n{\"findings\":[\"PKG-GRAPH-5 owner=poll packages/poll/src/Internal/InjectedComponent.php:1 dependsOn component ghost is not owned by core, poll, or a required owner\"]}\n{\"findings\":[\"PKG-GRAPH-5 owner=core packages/core/src/Schema/Internal/InjectedComponent.php:1 dependsOn component forum is not owned by core, core, or a required owner\"]}",
             "assertions": {
                 "dataset \"a constant entry\"": {
+                    "findings": [
+                        "PKG-GRAPH-5 owner=poll packages/poll/src/Internal/InjectedComponent.php:1 dependsOn must list component ids as string literals"
+                    ],
+                    "outcome": "rejected",
+                    "diagnostic": "{\"findings\":[\"PKG-GRAPH-5 owner=poll packages/poll/src/Internal/InjectedComponent.php:1 dependsOn must list component ids as string literals\"]}"
+                },
+                "dataset \"a constant return\"": {
+                    "findings": [
+                        "PKG-GRAPH-5 owner=poll packages/poll/src/Internal/InjectedComponent.php:1 dependsOn must list component ids as string literals"
+                    ],
+                    "outcome": "rejected",
+                    "diagnostic": "{\"findings\":[\"PKG-GRAPH-5 owner=poll packages/poll/src/Internal/InjectedComponent.php:1 dependsOn must list component ids as string literals\"]}"
+                },
+                "dataset \"a dynamic return\"": {
                     "findings": [
                         "PKG-GRAPH-5 owner=poll packages/poll/src/Internal/InjectedComponent.php:1 dependsOn must list component ids as string literals"
                     ],
@@ -12694,6 +12731,7 @@
                         "channel",
                         "topic",
                         "score",
+                        "message",
                         "message"
                     ],
                     "domain_locks": [
@@ -12702,6 +12740,7 @@
                         "message",
                         "topic",
                         "score",
+                        "message",
                         "message",
                         "topic"
                     ],
@@ -12715,6 +12754,7 @@
                         "channel",
                         "topic",
                         "score",
+                        "message",
                         "message"
                     ],
                     "domain_locks": [
@@ -12723,6 +12763,7 @@
                         "message",
                         "topic",
                         "score",
+                        "message",
                         "message",
                         "topic",
                         "message"
@@ -12737,6 +12778,7 @@
                         "channel",
                         "topic",
                         "score",
+                        "message",
                         "message"
                     ],
                     "domain_locks": [
@@ -12753,6 +12795,7 @@
                         "channel",
                         "topic",
                         "score",
+                        "message",
                         "message"
                     ],
                     "domain_locks": [

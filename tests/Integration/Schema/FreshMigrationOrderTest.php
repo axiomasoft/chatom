@@ -14,12 +14,12 @@ it('orders default baseline files before the forum companion steps', function ()
     $root = dirname(__DIR__, 3);
     $files = app('migrator')->getMigrationFiles(app('migrator')->paths());
     $default = array_filter($files, static fn (string $path): bool => str_starts_with($path, $root.'/packages/'));
-    // The four append-only durable delivery/agent/push steps follow the frozen sixteen-file baseline.
-    expect($default)->toHaveCount(20);
+    // Durable delivery/agent/push and the reviewed private-hide/file-order corrections append to V1.
+    expect($default)->toHaveCount(22);
     $expected = array_map(static fn ($step): string => $step->migration, app(CompiledSchema::class)->plan('default'));
     expect(array_keys($default))->toBe($expected);
     $forum = array_filter(app(CompiledSchema::class)->plan('forum'), static fn ($step): bool => $step->component === 'forum');
-    expect($forum)->toHaveCount(16); // The external search projection sequence is append-only as well.
+    expect($forum)->toHaveCount(17); // Search projection and durable read frontier append to V1.
     foreach ($forum as $step) {
         expect(substr($step->step, 11, 6))->toBeGreaterThan('000302');
     }

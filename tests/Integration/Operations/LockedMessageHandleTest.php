@@ -333,12 +333,20 @@ it('proves physical sorted multi-channel contention without a reverse-order dead
         DB::table($table)->insert(['id' => $id, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => 'reader', 'created_at' => now(), 'updated_at' => now()]);
     }
     $paths = $processes = [];
+    $payloadDirectory = null;
 
     try {
+        // Concurrent engines and workers must own separate payload directories.
+        $directory = sys_get_temp_dir().'/chatom-channel-locks-'.DB::getDriverName().'-'.getmypid().'-'.bin2hex(random_bytes(8));
+
+        if (! mkdir($directory, 0700)) {
+            throw new RuntimeException('Unable to create the channel-lock proof payload directory.');
+        }
+        $payloadDirectory = $directory;
         DB::beginTransaction();
         DB::table($table)->where('id', $ids[2])->lockForUpdate()->first();
         foreach (['A' => array_reverse($ids), 'B' => [$ids[1], $ids[2], $ids[0]]] as $name => $input) {
-            $path = getcwd().'/var/quality/P2.2-executor.1/lock-'.bin2hex(random_bytes(6)).'.json';
+            $path = $payloadDirectory.'/lock-'.bin2hex(random_bytes(6)).'.json';
             $paths[] = $path;
             file_put_contents($path, json_encode(['connection' => DB::connection()->getConfig(), 'prefix' => $prefix, 'table' => $table, 'mapped' => $mapped, 'strategy' => $strategy, 'ids' => $input, 'access' => $access], JSON_THROW_ON_ERROR));
             $process = new Process([PHP_BINARY, getcwd().'/tests/Support/Composition/bin/operation-lock-actor.php', $path], getcwd(), timeout: 20);
@@ -396,6 +404,10 @@ it('proves physical sorted multi-channel contention without a reverse-order dead
         }
         foreach ($paths as $path) {
             @unlink($path);
+        }
+
+        if ($payloadDirectory !== null) {
+            rmdir($payloadDirectory);
         }
         DB::purge('p22_probe');
         $fixtures->rollback($space);

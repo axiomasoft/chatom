@@ -6,11 +6,13 @@ namespace Chatom\Messages\Internal\Reads;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Internal\Persistence\MessageHides;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
@@ -33,7 +35,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  */
 final readonly class ReadVisibilityRule
 {
-    private function __construct(public bool $includesWithheld) {}
+    private function __construct(public bool $includesWithheld, private ?ActorRef $viewer = null, private ?SpaceId $space = null) {}
 
     /** What every member of a channel is shown: messages that are neither deleted nor withheld. */
     public static function stream(): self
@@ -49,7 +51,13 @@ final readonly class ReadVisibilityRule
             action: ChannelAction::DeleteAnyMessage,
             channel: ChannelId::from(Values::string($channel->getKey())),
             space: SpaceId::from($channel->chatomSpaceId()),
-        ));
+        ), viewer: resolve(ActorDirectory::class)->refOf($viewer), space: SpaceId::from($channel->chatomSpaceId()));
+    }
+
+    /** A viewer's ordinary stream, without granting moderation visibility. */
+    public static function forActor(ActorRef $viewer, SpaceId $space): self
+    {
+        return new self(includesWithheld: false, viewer: $viewer, space: $space);
     }
 
     /**
@@ -72,6 +80,10 @@ final readonly class ReadVisibilityRule
         $prefix = $table === null ? '' : $table.'.';
         $query->whereNull($prefix.'deleted_at');
 
+        if ($this->viewer instanceof ActorRef && $this->space instanceof SpaceId) {
+            resolve(MessageHides::class)->constrain($query, $this->space, $this->viewer, $prefix.'id');
+        }
+
         if (! $this->includesWithheld) {
             $query->whereIn($prefix.'status', self::streamStatuses());
         }
@@ -81,6 +93,11 @@ final readonly class ReadVisibilityRule
     public function shows(Message $message): bool
     {
         if ($message->trashed()) {
+            return false;
+        }
+
+        if ($this->viewer instanceof ActorRef && $this->space instanceof SpaceId
+            && resolve(MessageHides::class)->contains($this->space, Values::string($message->getKey()), $this->viewer)) {
             return false;
         }
 

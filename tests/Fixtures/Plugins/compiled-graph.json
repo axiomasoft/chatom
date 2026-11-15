@@ -161,6 +161,112 @@
                 {
                     "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
                     "a": {
+                        "id": "broadcasting.publish-channel-archived",
+                        "operations": {
+                            "@a": [
+                                "channel.archive",
+                                "channel.unarchive"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "dispatch"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-channel-deleted",
+                        "operations": {
+                            "@a": [
+                                "channel.delete"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "dispatch"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-channel-updated",
+                        "operations": {
+                            "@a": [
+                                "channel.update"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "dispatch"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
                         "id": "broadcasting.publish-extension-updated",
                         "operations": {
                             "@a": [
@@ -237,6 +343,41 @@
                         "operations": {
                             "@a": [
                                 "member.remove"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "dispatch"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-member-role-changed",
+                        "operations": {
+                            "@a": [
+                                "member.change-role"
                             ]
                         },
                         "phase": {
@@ -377,6 +518,76 @@
                         "operations": {
                             "@a": [
                                 "read.mark"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "dispatch"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-pin-added",
+                        "operations": {
+                            "@a": [
+                                "pin.add"
+                            ]
+                        },
+                        "phase": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                            "v": "after_commit"
+                        },
+                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                        "after": {
+                            "@a": []
+                        },
+                        "before": {
+                            "@a": [
+                                "core.dispatch-events"
+                            ]
+                        },
+                        "requires": null,
+                        "effects": {
+                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                            "v": "dispatch"
+                        },
+                        "channelTypes": {
+                            "@a": []
+                        },
+                        "spaces": {
+                            "@a": []
+                        }
+                    }
+                },
+                {
+                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "a": {
+                        "id": "broadcasting.publish-pin-removed",
+                        "operations": {
+                            "@a": [
+                                "pin.remove"
                             ]
                         },
                         "phase": {
@@ -1755,13 +1966,19 @@
             "@a": {
                 "attachments.persist": "chatom.attachments",
                 "attachments.validate": "chatom.attachments",
+                "broadcasting.publish-channel-archived": "chatom.broadcasting",
+                "broadcasting.publish-channel-deleted": "chatom.broadcasting",
+                "broadcasting.publish-channel-updated": "chatom.broadcasting",
                 "broadcasting.publish-extension-updated": "chatom.broadcasting",
                 "broadcasting.publish-member-added": "chatom.broadcasting",
                 "broadcasting.publish-member-removed": "chatom.broadcasting",
+                "broadcasting.publish-member-role-changed": "chatom.broadcasting",
                 "broadcasting.publish-message-created": "chatom.broadcasting",
                 "broadcasting.publish-message-deleted": "chatom.broadcasting",
                 "broadcasting.publish-message-updated": "chatom.broadcasting",
                 "broadcasting.publish-messages-read": "chatom.broadcasting",
+                "broadcasting.publish-pin-added": "chatom.broadcasting",
+                "broadcasting.publish-pin-removed": "chatom.broadcasting",
                 "broadcasting.publish-reaction-added": "chatom.broadcasting",
                 "broadcasting.publish-reaction-removed": "chatom.broadcasting",
                 "forum.authorize-accept-answer": "chatom.forum",
@@ -2533,6 +2750,7 @@
                         "endpoint_disabled",
                         "endpoint_revoked",
                         "event_unsubscribed",
+                        "payload_invalid",
                         "payload_too_large",
                         "port_denied",
                         "rebinding_denied",
@@ -3548,6 +3766,112 @@
                                 {
                                     "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
                                     "a": {
+                                        "id": "broadcasting.publish-channel-archived",
+                                        "operations": {
+                                            "@a": [
+                                                "channel.archive",
+                                                "channel.unarchive"
+                                            ]
+                                        },
+                                        "phase": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                                            "v": "after_commit"
+                                        },
+                                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                                        "after": {
+                                            "@a": []
+                                        },
+                                        "before": {
+                                            "@a": [
+                                                "core.dispatch-events"
+                                            ]
+                                        },
+                                        "requires": null,
+                                        "effects": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                                            "v": "dispatch"
+                                        },
+                                        "channelTypes": {
+                                            "@a": []
+                                        },
+                                        "spaces": {
+                                            "@a": []
+                                        }
+                                    }
+                                },
+                                {
+                                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                    "a": {
+                                        "id": "broadcasting.publish-channel-deleted",
+                                        "operations": {
+                                            "@a": [
+                                                "channel.delete"
+                                            ]
+                                        },
+                                        "phase": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                                            "v": "after_commit"
+                                        },
+                                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                                        "after": {
+                                            "@a": []
+                                        },
+                                        "before": {
+                                            "@a": [
+                                                "core.dispatch-events"
+                                            ]
+                                        },
+                                        "requires": null,
+                                        "effects": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                                            "v": "dispatch"
+                                        },
+                                        "channelTypes": {
+                                            "@a": []
+                                        },
+                                        "spaces": {
+                                            "@a": []
+                                        }
+                                    }
+                                },
+                                {
+                                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                    "a": {
+                                        "id": "broadcasting.publish-channel-updated",
+                                        "operations": {
+                                            "@a": [
+                                                "channel.update"
+                                            ]
+                                        },
+                                        "phase": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                                            "v": "after_commit"
+                                        },
+                                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                                        "after": {
+                                            "@a": []
+                                        },
+                                        "before": {
+                                            "@a": [
+                                                "core.dispatch-events"
+                                            ]
+                                        },
+                                        "requires": null,
+                                        "effects": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                                            "v": "dispatch"
+                                        },
+                                        "channelTypes": {
+                                            "@a": []
+                                        },
+                                        "spaces": {
+                                            "@a": []
+                                        }
+                                    }
+                                },
+                                {
+                                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                    "a": {
                                         "id": "broadcasting.publish-extension-updated",
                                         "operations": {
                                             "@a": [
@@ -3624,6 +3948,41 @@
                                         "operations": {
                                             "@a": [
                                                 "member.remove"
+                                            ]
+                                        },
+                                        "phase": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                                            "v": "after_commit"
+                                        },
+                                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                                        "after": {
+                                            "@a": []
+                                        },
+                                        "before": {
+                                            "@a": [
+                                                "core.dispatch-events"
+                                            ]
+                                        },
+                                        "requires": null,
+                                        "effects": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                                            "v": "dispatch"
+                                        },
+                                        "channelTypes": {
+                                            "@a": []
+                                        },
+                                        "spaces": {
+                                            "@a": []
+                                        }
+                                    }
+                                },
+                                {
+                                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                    "a": {
+                                        "id": "broadcasting.publish-member-role-changed",
+                                        "operations": {
+                                            "@a": [
+                                                "member.change-role"
                                             ]
                                         },
                                         "phase": {
@@ -3764,6 +4123,76 @@
                                         "operations": {
                                             "@a": [
                                                 "read.mark"
+                                            ]
+                                        },
+                                        "phase": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                                            "v": "after_commit"
+                                        },
+                                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                                        "after": {
+                                            "@a": []
+                                        },
+                                        "before": {
+                                            "@a": [
+                                                "core.dispatch-events"
+                                            ]
+                                        },
+                                        "requires": null,
+                                        "effects": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                                            "v": "dispatch"
+                                        },
+                                        "channelTypes": {
+                                            "@a": []
+                                        },
+                                        "spaces": {
+                                            "@a": []
+                                        }
+                                    }
+                                },
+                                {
+                                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                    "a": {
+                                        "id": "broadcasting.publish-pin-added",
+                                        "operations": {
+                                            "@a": [
+                                                "pin.add"
+                                            ]
+                                        },
+                                        "phase": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
+                                            "v": "after_commit"
+                                        },
+                                        "handler": "Chatom\\Broadcasting\\Internal\\Pipeline\\PublishMutation",
+                                        "after": {
+                                            "@a": []
+                                        },
+                                        "before": {
+                                            "@a": [
+                                                "core.dispatch-events"
+                                            ]
+                                        },
+                                        "requires": null,
+                                        "effects": {
+                                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
+                                            "v": "dispatch"
+                                        },
+                                        "channelTypes": {
+                                            "@a": []
+                                        },
+                                        "spaces": {
+                                            "@a": []
+                                        }
+                                    }
+                                },
+                                {
+                                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                                    "a": {
+                                        "id": "broadcasting.publish-pin-removed",
+                                        "operations": {
+                                            "@a": [
+                                                "pin.remove"
                                             ]
                                         },
                                         "phase": {
@@ -6246,7 +6675,8 @@
                                                 "rebinding_denied",
                                                 "redirect_denied",
                                                 "redirect_limit",
-                                                "payload_too_large"
+                                                "payload_too_large",
+                                                "payload_invalid"
                                             ]
                                         }
                                     ]

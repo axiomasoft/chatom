@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
+use Chatom\Outbox\Internal\Models\OutboxMessage;
+use Chatom\Outbox\Internal\OutboxRelay;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -43,6 +45,8 @@ function occSpy(bool $answer = true): OutboxConsumer
         /** @var list<array{level: int, connection: string, space_connection: string, space: string, event_id: string}> */
         public array $calls = [];
 
+        public ?string $failEventId = null;
+
         public function __construct(public bool $answer) {}
 
         public function key(): string
@@ -60,6 +64,10 @@ function occSpy(bool $answer = true): OutboxConsumer
                 'space' => $space->getId(),
                 'event_id' => $record->eventId,
             ];
+
+            if ($record->eventId === $this->failEventId) {
+                throw new RuntimeException('consumer page failure');
+            }
 
             return $this->answer;
         }
@@ -140,4 +148,25 @@ it('settles an event the consumer declines and fans one it takes', function (): 
 
     expect($declined->status)->toBe('settled')->and($declined->consumers)->not->toContain('contract.spy')
         ->and($taken->status)->toBe('fanned')->and($taken->consumers)->toContain('contract.spy');
+});
+
+it('rolls back the whole claimed page when a later consumer fails', function (): void {
+    $spy = occSpy();
+    $spy->failEventId = 'contract:page-second';
+    foreach (['contract:page-first', $spy->failEventId] as $eventId) {
+        OutboxMessage::query()->create([
+            'event_id' => $eventId,
+            'space' => 'default',
+            'event' => 'contract.page',
+            'payload' => [],
+            'available_at' => now()->subMinute(),
+            'status' => 'pending',
+            'attempts' => 0,
+        ]);
+    }
+
+    expect(fn () => app(OutboxRelay::class)->process(100))->toThrow(RuntimeException::class, 'consumer page failure')
+        ->and(array_column($spy->calls, 'event_id'))->toBe(['contract:page-first', 'contract:page-second'])
+        ->and(OutboxMessage::query()->whereIn('event_id', ['contract:page-first', 'contract:page-second'])->pluck('status')->all())->toBe(['pending', 'pending'])
+        ->and(OutboxMessage::query()->whereIn('event_id', ['contract:page-first', 'contract:page-second'])->whereNotNull('dispatched_at')->exists())->toBeFalse();
 });

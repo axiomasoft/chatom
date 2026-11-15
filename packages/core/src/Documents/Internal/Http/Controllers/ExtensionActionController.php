@@ -40,9 +40,20 @@ final class ExtensionActionController extends Controller
      */
     public function store(ExtensionActionRequest $request, string $message, string $instance): JsonResponse
     {
+        return $this->respond(request: $request, message: $message, instance: $instance, receiptOnly: false);
+    }
+
+    /** Re-project an existing committed action without running it again. */
+    public function replay(ExtensionActionRequest $request, string $message, string $instance): JsonResponse
+    {
+        return $this->respond(request: $request, message: $message, instance: $instance, receiptOnly: true);
+    }
+
+    private function respond(ExtensionActionRequest $request, string $message, string $instance, bool $receiptOnly): JsonResponse
+    {
         $model = $this->resolveMessage($request, $message);
 
-        $state = $this->actions->act(
+        $result = $this->actions->actWithReceipt(
             message: $model,
             instanceId: $instance,
             actionId: $request->actionId(),
@@ -50,9 +61,10 @@ final class ExtensionActionController extends Controller
             actor: $this->actor($request),
             idempotencyKey: $request->idempotencyKey(),
             space: $this->space($request),
+            receiptOnly: $receiptOnly,
         );
 
-        return new JsonResponse(data: ['data' => $state]);
+        return new JsonResponse(data: ['data' => $result->viewerState, 'event_id' => $result->eventId]);
     }
 
     private function resolveMessage(Request $request, string $id): Message

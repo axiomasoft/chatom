@@ -25,6 +25,7 @@ use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\WebhooksServiceProvider;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -39,8 +40,8 @@ use Illuminate\Support\Str;
  * then still run; the webhook secret still decrypts and signs; an idempotent operation writes the same receipt and
  * replays it without a new row; a new send works in the bigint space crm; and a package whose provider is no longer
  * registered, then registered again, over the populated database changes nothing and runs no step twice. The snapshot
- * predates the schema registry: RelocationInstallation::ADDED_AFTER_SNAPSHOT names the only part of the tree left out
- * of that comparison.
+ * predates the schema registry and the reviewed forward steps: historicalSnapshot() projects only their empty tables
+ * and NULL columns. Full current snapshots still cover every new field through provider removal and reinstall.
  *
  * A red case here is not fixed by capturing again: the move is undone or amended.
  */
@@ -155,6 +156,42 @@ function relocationReceipts(RelocationInstallation $installation, string $space)
 }
 
 /**
+ * The frozen accepted-P5.5 receipt case with the one later documented wire addition projected onto it: ADR 0014 adds
+ * an optional `event_id` to node action and replay responses, the committed outbox event of the action. The frozen
+ * receipt row already records that event as `delivery_intent_id`, so the expected id is derived from the baseline,
+ * never from the run under test, and the response must still match the baseline exactly otherwise.
+ *
+ * @param  array{response: array{status: int, body: mixed}, replay: array{status: int, body: mixed}, receipts: list<string>}|null  $accepted
+ * @return array<string, mixed>|null
+ */
+function relocationAcceptedReceiptCase(?array $accepted, string $owner): ?array
+{
+    if ($accepted === null || $owner !== 'poll') {
+        return $accepted;
+    }
+    $intents = [];
+    foreach ($accepted['receipts'] as $row) {
+        $receipt = json_decode($row, true, flags: JSON_THROW_ON_ERROR);
+
+        if (($receipt['operation'] ?? null) === 'extension.act') {
+            $intents[] = $receipt['delivery_intent_id'] ?? null;
+        }
+    }
+
+    if (count($intents) !== 1 || ! is_string($intents[0])) {
+        throw new RuntimeException('The accepted poll case must record exactly one committed node action.');
+    }
+    foreach (['response', 'replay'] as $side) {
+        if (! is_array($accepted[$side]['body']) || array_key_exists('event_id', $accepted[$side]['body'])) {
+            throw new RuntimeException("The accepted poll {$side} already carries event_id; drop this projection.");
+        }
+        $accepted[$side]['body']['event_id'] = $intents[0];
+    }
+
+    return $accepted;
+}
+
+/**
  * The idempotent operation of a module, as its client sends it: status and body of the response.
  *
  * @return array{space: string, call: Closure(): array{status: int, body: mixed}}
@@ -234,7 +271,7 @@ it('keeps the populated installation of the module through the relocation', func
         ->and($install['written'])->toBe(0)
         ->and(array_filter($install['states'], static fn (string $state): bool => $state !== 'applied'))->toBe([]);
 
-    $snapshot = $installation->snapshot();
+    $snapshot = $installation->historicalSnapshot();
 
     if (RelocationInstallation::capturing()) {
         RelocationInstallation::write('populated.json', $engine, RelocationInstallation::withoutAddedAfterSnapshot($snapshot));
@@ -303,7 +340,7 @@ it('keeps the populated installation of the module through the relocation', func
             $all[$engine][$owner] = $recorded;
             RelocationInstallation::write('receipts.json', null, $all);
         }
-        expect($recorded)->toBe(RelocationInstallation::read('receipts.json')[$engine][$owner] ?? null);
+        expect($recorded)->toBe(relocationAcceptedReceiptCase(RelocationInstallation::read('receipts.json')[$engine][$owner] ?? null, $owner));
     }
 
     // 6. A new operation on the bigint space crm: it changes the rows of crm only.
@@ -386,4 +423,43 @@ test('frozen relocation baselines refuse current-source recapture', function ():
     } finally {
         putenv('CHATOM_RELOCATION_CAPTURE');
     }
+});
+
+test('historical projection refuses to discard data in a forward step', function (string $addition, string $diagnostic): void {
+    $connection = DB::connection(RelocationInstallation::CONNECTION);
+    $compiled = $this->installation->compiled;
+
+    match ($addition) {
+        'attachment position' => $connection->table($compiled->space('default')->table('attachments'))->update(['position' => 0]),
+        'forum read frontier' => $connection->table($compiled->space('forum')->table('topic_user_state'))->insert([
+            'channel_id' => '00000000-0000-7000-8000-000000000101', 'member_type' => 'user', 'member_id' => '1',
+            'last_seen_message_id' => '00000000-0000-7000-8000-000000000102',
+        ]),
+        'private deletion marker' => $connection->table($compiled->space('default')->table('message_hides'))->insert([
+            'message_id' => 1, 'actor_type' => 'user', 'actor_id' => '1', 'created_at' => RELOCATION_AT,
+        ]),
+    };
+
+    expect(fn () => $this->installation->historicalSnapshot())->toThrow(RuntimeException::class, $diagnostic);
+})->with([
+    'attachment position' => ['attachment position', 'requires NULL [default.attachments.position]'],
+    'forum read frontier' => ['forum read frontier', 'requires NULL [forum.topic_user_state.last_seen_message_id]'],
+    'private deletion marker' => ['private deletion marker', 'requires an empty [default.message_hides]'],
+]);
+
+test('historical projection still compares unreviewed columns and current snapshots retain every forward field', function (): void {
+    $installation = $this->installation;
+    $full = $installation->snapshot();
+    $historical = $installation->historicalSnapshot();
+    expect($full['tables'])->toHaveKeys(['default.message_hides', 'crm.message_hides', 'forum.message_hides'])
+        ->and($historical['tables'])->not->toHaveKey('default.message_hides')
+        ->and($full['tables']['default.attachments']['ddl'])->not->toBe($historical['tables']['default.attachments']['ddl']);
+
+    $connection = DB::connection(RelocationInstallation::CONNECTION);
+    $connection->getSchemaBuilder()->table($installation->compiled->space('default')->table('attachments'), static function (Blueprint $table): void {
+        $table->string('unreviewed_column')->nullable();
+    });
+    $changed = $installation->historicalSnapshot();
+    expect($changed['tables']['default.attachments']['rows'])->not->toBe($historical['tables']['default.attachments']['rows'])
+        ->and($changed['tables']['default.attachments']['ddl'])->not->toBe($historical['tables']['default.attachments']['ddl']);
 });

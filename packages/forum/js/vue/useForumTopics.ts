@@ -71,6 +71,8 @@ export function createForumTopics(
   const hasMore = ref(false);
   const loading = ref(false);
   const error = ref<unknown>(null);
+  /** Bumped at each reload or page fetch so a slower response cannot overwrite a newer one. */
+  let epoch = 0;
 
   const filters = computed(() => ({
     sort: toValue(options.sort),
@@ -90,17 +92,26 @@ export function createForumTopics(
   }
 
   async function reload(): Promise<void> {
+    const generation = ++epoch;
     loading.value = true;
     error.value = null;
     try {
       const page = await client.listTopics(query(undefined));
+      if (generation !== epoch) {
+        return;
+      }
       topics.value = page.data;
       cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
     } catch (err: unknown) {
+      if (generation !== epoch) {
+        return;
+      }
       error.value = err;
     } finally {
-      loading.value = false;
+      if (generation === epoch) {
+        loading.value = false;
+      }
     }
   }
 
@@ -108,19 +119,28 @@ export function createForumTopics(
     if (cursor.value === null || loading.value) {
       return false;
     }
+    const generation = ++epoch;
     loading.value = true;
     error.value = null;
     try {
       const page = await client.listTopics(query(cursor.value));
+      if (generation !== epoch) {
+        return false;
+      }
       topics.value = [...topics.value, ...page.data];
       cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
       return page.data.length > 0;
     } catch (err: unknown) {
+      if (generation !== epoch) {
+        return false;
+      }
       error.value = err;
       return false;
     } finally {
-      loading.value = false;
+      if (generation === epoch) {
+        loading.value = false;
+      }
     }
   }
 

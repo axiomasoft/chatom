@@ -62,8 +62,9 @@ actor and emoji.
 
 ## Pins
 
-A pin is unique per channel and message. Pinning needs the `pin_message` grant: a non-member gets
-`403 not_a_member`, a member without the grant `403 action_not_allowed`. Listing pins only needs access to the
+A pin is unique per channel and message. Pinning needs the `pin_message` grant. Over REST a non-member gets
+`404 message_not_found` or `404 channel_not_found`; a member without the grant gets `403 action_not_allowed`.
+`Chatom::pins()` still throws `NotAMemberException` for a non-member. Listing pins only needs access to the
 channel.
 
 ```php
@@ -124,7 +125,7 @@ Rules:
 
 - Plain text such as `@42` or `@editor` is **not** parsed. Your editor turns a picked person into a `mention` node.
 - A mention names an actor by `actorType` and `actorId` (an `ActorRef`): the same id of two actor types is two mentions. Rows are recorded for `user` actors; a mention of another type (a bot) still triggers an agent through `MentionTrigger`.
-- A node stored with `userId` alone (before `actorType`/`actorId`) is read as a mention of a `user`, whatever default type a host configures, and is never rewritten. A client passes the same `ActorRef` to its mention callback (`(actor: ActorRef) => void`).
+- A node must carry both `actorType` and `actorId`; one without them names no actor and is rejected on write. A client passes the same `ActorRef` to its mention callback (`(actor: ActorRef) => void`).
 - Rows are unique per message and actor, so an idempotent resend does not duplicate them.
 
 ### Reading mentions

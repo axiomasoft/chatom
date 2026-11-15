@@ -36,14 +36,21 @@ export function useMessageActions(
   messageId: MaybeRefOrGetter<MessageId>,
   /** The author id of the message, to derive ownership. */
   senderId: MaybeRefOrGetter<string>,
+  /**
+   * The author type. The acting session is `user:` plus `effectiveUserId`.
+   * Without the type, an agent that reuses that id is treated as the user.
+   */
+  senderType?: MaybeRefOrGetter<string>,
 ): UseMessageActions {
   const chat = useChatom();
 
-  const isOwn = computed(
-    () =>
-      chat.effectiveUserId !== undefined &&
-      toValue(senderId) === chat.effectiveUserId,
-  );
+  const isOwn = computed(() => {
+    const me = chat.effectiveUserId;
+    if (me === undefined || toValue(senderId) !== me) {
+      return false;
+    }
+    return senderType === undefined || toValue(senderType) === "user";
+  });
 
   function handle() {
     return chat.channel(toValue(channelId));

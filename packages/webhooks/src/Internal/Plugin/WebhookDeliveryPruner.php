@@ -10,6 +10,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 
 /** Contribution registered through the plugin registrar. */
@@ -49,7 +50,7 @@ final class WebhookDeliveryPruner implements RetentionPruner
         }
 
         return $connection->table($table)
-            ->whereIn('status', ['delivered', 'dead'])
+            ->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Delivered, WebhookDeliveryStatus::Dead))
             ->where('created_at', '<', $cutoff)
             ->delete();
     }

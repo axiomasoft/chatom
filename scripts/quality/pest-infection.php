@@ -24,7 +24,11 @@ if (is_string($testDirectory) && $testDirectory !== '') {
     }
     $args[] = '--test-directory=tests';
 }
-$command = [PHP_BINARY, '-d', 'memory_limit=2G', '-d', 'pcov.enabled='.ini_get('pcov.enabled'), '-d', 'pcov.directory='.ini_get('pcov.directory'), '-d', 'auto_prepend_file='.__DIR__.'/mutation-autoload.php'];
+// Only the parallel coverage coordinator needs more memory than the normal Infection bridge.
+$parallelCoverage = in_array('--chatom-parallel-coverage', $args, true);
+$args = array_values(array_filter($args, static fn (string $arg): bool => $arg !== '--chatom-parallel-coverage'));
+$memory = $parallelCoverage ? '6G' : '2G';
+$command = [PHP_BINARY, '-d', 'memory_limit='.$memory, '-d', 'pcov.enabled='.ini_get('pcov.enabled'), '-d', 'pcov.directory='.ini_get('pcov.directory'), '-d', 'auto_prepend_file='.__DIR__.'/mutation-autoload.php'];
 // Preserve Infection's source interceptor when launching the actual test process.
 $prepend = ini_get('auto_prepend_file');
 

@@ -17,7 +17,7 @@ import { computed } from "vue";
 import type { ActorRef } from "@axiomasoft/chatom";
 
 const props = defineProps<{
-  /** The mentioned actor, resolved from `attrs.actorType`/`attrs.actorId` (or a legacy `userId`); absent when the node names none. */
+  /** The mentioned actor, resolved from `attrs.actorType`/`attrs.actorId`; absent when the node names none. */
   actor?: ActorRef | undefined;
   /** Optional display label; an absent or empty value falls back to `@` + the id of the actor. */
   label?: string | undefined;

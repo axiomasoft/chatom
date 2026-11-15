@@ -127,7 +127,7 @@ The poll package adds `message_instance_unique` on `polls` and `instance_option_
 
 ## Supported databases
 
-PostgreSQL 17 and MySQL 8.4 are the supported servers; SQLite runs the same steps for development and tests but cannot attest varchar lengths, so `chatom:schema:doctor` reports those columns as `unverified` there. CHECK constraints are not created on SQLite.
+PostgreSQL 18 is the primary server and MySQL 9.7 is supported. SQLite runs the same steps for development and tests but cannot attest varchar lengths, so `chatom:schema:doctor` reports those columns as `unverified` there. CHECK constraints are not created on SQLite.
 
 ## Generated schema
 
@@ -415,6 +415,7 @@ Primary key: `id`.
 | `storage_driver` | string(64) | yes | — |
 | `created_at` | dateTime | yes | — |
 | `updated_at` | dateTime | yes | — |
+| `position` | integer unsigned | yes | — |
 
 Primary key: `id`.
 
@@ -648,6 +649,25 @@ Primary key: `id`.
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
 | `chatom_agent_reply_changes_slot_id_fk` | `slot_id` | `chatom_agent_reply_slots`(`id`) | restrict |
+
+#### `chatom_message_hides` — component `core`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `message_id` | uuid | no | — |
+| `actor_type` | string(32) | no | — |
+| `actor_id` | string(64) | no | — |
+| `created_at` | dateTime | no | — |
+
+Primary key: —.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_message_hides_message_actor_unique` | `message_id`, `actor_type`, `actor_id` | yes |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_message_hides_message_id_fk` | `message_id` | `chatom_messages`(`id`) | cascade |
 
 ### Forum space (`chatom_forum_` tables owned by the `forum` component; the core tables repeat the default space)
 
@@ -888,6 +908,8 @@ Primary key: `message_id`.
 | `notification_level` | string(16) | no | `normal` |
 | `created_at` | dateTime | yes | — |
 | `updated_at` | dateTime | yes | — |
+| `last_seen_message_id` | uuid | yes | — |
+| `last_seen_created_at` | dateTime | yes | — |
 
 Primary key: `member_type`, `member_id`, `channel_id`.
 

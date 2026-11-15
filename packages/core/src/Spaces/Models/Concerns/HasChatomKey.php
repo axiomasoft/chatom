@@ -167,7 +167,10 @@ trait HasChatomKey
         $id = $this->chatomConnectionSpaceId();
 
         if (app()->bound(SpaceRegistry::class) && resolve(SpaceRegistry::class)->has($id)) {
-            return resolve(SpaceRegistry::class)->get($id)->aliasOfId() ?? $id;
+            $registry = resolve(SpaceRegistry::class);
+            while ($registry->get($id)->aliasOfId() !== null) {
+                $id = $registry->get($id)->aliasOfId();
+            }
         }
 
         return $id;

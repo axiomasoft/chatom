@@ -14,6 +14,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Data\WebhookEndpointId;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
@@ -107,7 +108,15 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $body = $this->body(delivery: $delivery, endpoint: $endpoint);
+        try {
+            $body = $this->body(delivery: $delivery, endpoint: $endpoint);
+        } catch (Throwable) {
+            // A stored payload that cannot be projected is not a transport attempt. Fence its
+            // terminal outcome now rather than repeatedly reclaiming the same poisoned payload.
+            $attempts->suppress(delivery: $delivery, token: $token, reason: 'payload_invalid');
+
+            return;
+        }
 
         if (strlen($body) > resolve(WebhookDeliveryPolicy::class)->maxBodyBytes) {
             $attempts->suppress(delivery: $delivery, token: $token, reason: 'payload_too_large');
@@ -343,16 +352,25 @@ final class DeliverWebhook implements ShouldQueue
         int $port,
         string $pin,
     ): Response {
-        return Http::timeout(resolve(WebhookDeliveryPolicy::class)->timeout)
-            ->withOptions([
-                'allow_redirects' => false,
-                'curl' => [
-                    CURLOPT_RESOLVE => [
-                        (str_contains($host, ':') ? '['.$host.']' : $host).':'.$port.':'
-                            .(str_contains($pin, ':') ? '['.$pin.']' : $pin),
-                    ],
+        $options = [
+            'allow_redirects' => false,
+            // An omitted proxy option falls through to HTTPS_PROXY. The proxy resolves the
+            // hostname itself, so CURLOPT_RESOLVE would no longer be the connection.
+            'proxy' => '',
+        ];
+
+        // A literal address is already the URL curl will open. CURLOPT_RESOLVE cannot
+        // express [ipv6]:port:[ipv6], and curl 8 rejects that entry before the POST.
+        if (filter_var($host, FILTER_VALIDATE_IP) === false) {
+            $options['curl'] = [
+                CURLOPT_RESOLVE => [
+                    $host.':'.$port.':'.(str_contains($pin, ':') ? '['.$pin.']' : $pin),
                 ],
-            ])
+            ];
+        }
+
+        return Http::timeout(resolve(WebhookDeliveryPolicy::class)->timeout)
+            ->withOptions($options)
             ->withHeaders($headers)
             ->withBody($body, 'application/cloudevents+json; charset=utf-8')
             ->post($url);
@@ -495,7 +513,7 @@ final class DeliverWebhook implements ShouldQueue
     {
         $delivery->refresh();
 
-        if ($delivery->status === 'dead') {
+        if ($delivery->status === WebhookDeliveryStatus::Dead->value) {
             $this->penalizeEndpoint(endpoint: $endpoint);
         }
     }
@@ -508,19 +526,16 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $failures = $current->failure_count + 1;
-
-        $current->forceFill([
-            'failure_count' => $failures,
-            'is_active' => $current->is_active
-                && $current->revoked_at === null
-                && $failures < resolve(WebhookDeliveryPolicy::class)->disableAfterFailures,
-        ])->save();
+        // Never write is_active true: a disable or revoke that landed after this read must stay off.
+        $current->newQuery()->whereKey($current->getKey())->increment('failure_count');
+        $current->newQuery()->whereKey($current->getKey())
+            ->where('failure_count', '>=', resolve(WebhookDeliveryPolicy::class)->disableAfterFailures)
+            ->update(['is_active' => false]);
     }
 
     private function isTerminal(WebhookDelivery $delivery): bool
     {
-        return in_array($delivery->status, ['delivered', 'dead', 'suppressed'], true);
+        return in_array($delivery->status, WebhookDeliveryStatus::values(WebhookDeliveryStatus::Delivered, WebhookDeliveryStatus::Dead, WebhookDeliveryStatus::Suppressed), true);
     }
 
     private function resolveDelivery(): ?WebhookDelivery

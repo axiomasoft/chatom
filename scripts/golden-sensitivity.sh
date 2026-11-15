@@ -7,7 +7,7 @@ trap 'php -r '\''$i=new RecursiveIteratorIterator(new RecursiveDirectoryIterator
 mkdir -p var/gate-sensitivity
 cp -a tests/Golden "$scratch/field"
 php -r '$p=$argv[1];$v=json_decode(file_get_contents($p),true,flags:JSON_THROW_ON_ERROR);$v["status"]=418;file_put_contents($p,json_encode($v,JSON_PRETTY_PRINT)."\n");' "$scratch/field/rest/chatom.channels.index.success.json"
-if CHATOM_GOLDEN_DIR="$scratch/field" php -d memory_limit=1G vendor/bin/pest tests/Golden/RestGoldenTest.php --colors=never > var/gate-sensitivity/golden-field.log 2>&1; then
+if CHATOM_GOLDEN_DIR="$scratch/field" php -d memory_limit=1G vendor/bin/pest tests/Golden/RestGoldenTest.php --filter='chatom\.channels\.index\.success' --colors=never > var/gate-sensitivity/golden-field.log 2>&1; then
   echo 'GATE-GOLDEN accepted changed status' >&2; exit 1
 fi
 grep -Eq '418|Failed asserting that two strings are identical' var/gate-sensitivity/golden-field.log

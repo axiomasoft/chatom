@@ -5,10 +5,9 @@
  * concern owned by the consumer/transport, not this composable.
  */
 
-import { computed, toValue, type MaybeRefOrGetter, type Ref } from "vue";
+import { computed, readonly, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 import type { ChannelId, UserId } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
-import { useSignal } from "../reactivity.js";
 
 /** What {@link usePresence} returns. */
 export interface UsePresence {
@@ -19,6 +18,19 @@ export interface UsePresence {
 export function usePresence(channelId: MaybeRefOrGetter<ChannelId>): UsePresence {
   const chat = useChatom();
   const id = computed(() => toValue(channelId));
-  const onlineUserIds = useSignal(chat.store.selectPresence(id.value));
-  return { onlineUserIds };
+  const onlineUserIds = shallowRef<readonly UserId[]>([]);
+
+  watch(id, (next, _previous, onCleanup) => {
+    const signal = chat.store.selectPresence(next);
+    onlineUserIds.value = signal.get();
+    onCleanup(signal.subscribe((value) => {
+      onlineUserIds.value = value;
+    }));
+    onCleanup(chat.store.seedPresence(next,
+      chat.client.presence.online(next, chat.effectiveSpace === undefined ? {} : { space: chat.effectiveSpace })
+        .then((snapshot) => snapshot.online.map((actor) => `${actor.type}:${actor.id}`)),
+    ));
+  }, { immediate: true });
+
+  return { onlineUserIds: readonly(onlineUserIds) };
 }

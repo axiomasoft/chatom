@@ -6,6 +6,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Exceptions\ReceiptIsolationException;
+use Chatom\Operations\Internal\Contracts\CommittedReceiptReader;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
@@ -66,6 +67,103 @@ function receiptRun(ReceiptIntent $intent, Closure $work, ?Space $space = null):
 {
     return receiptStore()->execute($space ?? receiptSpace(), $intent, $work);
 }
+
+it('reads only a matching committed receipt inside a transaction without changing receipts', function (): void {
+    $reader = receiptStore();
+    expect($reader)->toBeInstanceOf(CommittedReceiptReader::class);
+    assert($reader instanceof CommittedReceiptReader);
+
+    $created = receiptIntent('read-created');
+    $unchanged = receiptIntent('read-unchanged');
+    receiptRun($created, fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'm-1'));
+    receiptRun($unchanged, fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Unchanged, resourceType: 'message', resourceId: 'm-2'));
+    $before = DB::table(receiptSpace()->table('receipts'))->orderBy('client_key')->get()->toArray();
+
+    expect(fn () => $reader->readCommitted(receiptSpace(), $created))->toThrow(ReceiptIntentException::class);
+    DB::transaction(function () use ($reader, $created, $unchanged): void {
+        $otherActor = new ReceiptIntent(actor: ActorRef::of('user', 'actor-2'), operation: $created->operation, targetKey: $created->targetKey, clientKey: $created->clientKey, fingerprint: $created->fingerprint);
+        $otherTarget = new ReceiptIntent(actor: $created->actor, operation: $created->operation, targetKey: 'channel:2', clientKey: $created->clientKey, fingerprint: $created->fingerprint);
+        expect($reader->readCommitted(receiptSpace(), $created)->code)->toBe(ReceiptCode::Replayed)
+            ->and($reader->readCommitted(receiptSpace(), $unchanged)->code)->toBe(ReceiptCode::Unchanged)
+            ->and($reader->readCommitted(receiptSpace(), receiptIntent('read-created', 'different'))->code)->toBe(ReceiptCode::FingerprintMismatch)
+            ->and($reader->readCommitted(receiptSpace(), receiptIntent('read-created', 'same', 2))->code)->toBe(ReceiptCode::FingerprintVersion);
+        expect(fn () => $reader->readCommitted(receiptSpace(), receiptIntent('missing')))->toThrow(ReceiptIntentException::class);
+        expect(fn () => $reader->readCommitted(receiptSpace(), $otherActor))->toThrow(ReceiptIntentException::class);
+        expect(fn () => $reader->readCommitted(receiptSpace(), $otherTarget))->toThrow(ReceiptIntentException::class);
+    });
+
+    expect(DB::table(receiptSpace()->table('receipts'))->orderBy('client_key')->get()->toArray())->toEqual($before);
+});
+
+it('does not resume a rolled back or in flight receipt when reading committed receipts', function (): void {
+    $reader = receiptStore();
+    expect($reader)->toBeInstanceOf(CommittedReceiptReader::class);
+    assert($reader instanceof CommittedReceiptReader);
+
+    $rolledBack = receiptIntent('read-rolled-back');
+    receiptRun($rolledBack, function (): ReceiptCompletion {
+        throw new RuntimeException('test failure');
+    });
+    $inFlight = receiptIntent('read-in-flight');
+    receiptRun($inFlight, fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'm-3'));
+    DB::table(receiptSpace()->table('receipts'))->where('client_key', 'read-in-flight')->update(['state' => 'in_flight']);
+    $before = DB::table(receiptSpace()->table('receipts'))->orderBy('client_key')->get()->toArray();
+
+    DB::transaction(function () use ($reader, $rolledBack, $inFlight): void {
+        expect(fn () => $reader->readCommitted(receiptSpace(), $rolledBack))->toThrow(ReceiptIntentException::class);
+        expect(fn () => $reader->readCommitted(receiptSpace(), $inFlight))->toThrow(ReceiptIntentException::class);
+    });
+    expect(DB::table(receiptSpace()->table('receipts'))->orderBy('client_key')->get()->toArray())->toEqual($before);
+});
+
+it('does not read or create a receipt in another space with an identical key', function (): void {
+    $connectionName = receiptSpace()->connectionName();
+    $alpha = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('alpha')->connection($connectionName)->tablePrefix('alpha'))->get('alpha');
+    $beta = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('beta')->connection($connectionName)->tablePrefix('beta'))->get('beta');
+    (new SchemaFixtures)->table($alpha, 'receipts');
+    (new SchemaFixtures)->table($beta, 'receipts');
+    $intent = receiptIntent('same-space-key');
+    $reader = receiptStore();
+    expect($reader)->toBeInstanceOf(CommittedReceiptReader::class);
+    assert($reader instanceof CommittedReceiptReader);
+    receiptRun($intent, fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'alpha-row'), $alpha);
+
+    DB::transaction(function () use ($reader, $alpha, $beta, $intent): void {
+        expect($reader->readCommitted($alpha, $intent)->receipt?->resource_id)->toBe('alpha-row')
+            ->and(fn () => $reader->readCommitted($beta, $intent))->toThrow(ReceiptIntentException::class)
+            ->and(DB::table($beta->table('receipts'))->count())->toBe(0);
+    });
+
+    receiptRun($intent, fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'beta-row'), $beta);
+    DB::transaction(function () use ($reader, $alpha, $beta, $intent): void {
+        expect($reader->readCommitted($alpha, $intent)->receipt?->resource_id)->toBe('alpha-row')
+            ->and($reader->readCommitted($beta, $intent)->receipt?->resource_id)->toBe('beta-row')
+            ->and(DB::table($alpha->table('receipts'))->count())->toBe(1)
+            ->and(DB::table($beta->table('receipts'))->count())->toBe(1);
+    });
+});
+
+it('reads the committed receipt through the current locking view', function (): void {
+    $reader = receiptStore();
+    expect($reader)->toBeInstanceOf(CommittedReceiptReader::class);
+    assert($reader instanceof CommittedReceiptReader);
+    $intent = receiptIntent('read-current-view');
+    receiptRun($intent, fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'm-4'));
+    $table = receiptSpace()->table('receipts');
+    DB::table($table)->where('client_key', $intent->clientKey)->update(['state' => 'rolled_back']);
+    config(['database.connections.receipt_reader_other' => DB::connection()->getConfig()]);
+
+    DB::beginTransaction();
+
+    try {
+        expect(DB::table($table)->where('client_key', $intent->clientKey)->value('state'))->toBe('rolled_back');
+        DB::connection('receipt_reader_other')->table($table)->where('client_key', $intent->clientKey)->update(['state' => 'committed']);
+        expect($reader->readCommitted(receiptSpace(), $intent)->code)->toBe(ReceiptCode::Replayed);
+    } finally {
+        DB::rollBack();
+        DB::purge('receipt_reader_other');
+    }
+})->skip(fn (): bool => DB::getDriverName() === 'sqlite', 'The control needs independent server connections.');
 
 it('stores the named receipt key on the space connection', function (): void {
     $space = receiptSpace();

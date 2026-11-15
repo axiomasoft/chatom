@@ -60,6 +60,7 @@ Route::prefix($settings->prefix)
 
         // Interactive extension actions (server-authoritative round-trip)
         Route::post('messages/{message}/nodes/{instance}/actions', [ExtensionActionController::class, 'store'])->name('nodes.actions');
+        Route::post('messages/{message}/nodes/{instance}/actions/replay', [ExtensionActionController::class, 'replay'])->name('nodes.actions.replay');
 
         // Pins
         Route::post('messages/{message}/pin', [PinController::class, 'store'])->name('pins.store');

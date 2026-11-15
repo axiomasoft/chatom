@@ -57,7 +57,7 @@ final readonly class ImageData implements MessageNodePayload
     public function rules(): array
     {
         return [
-            'attachmentIndex' => ['required', 'integer', 'min:0'],
+            'attachmentIndex' => ['required', 'integer:strict', 'min:0'],
             'alt' => ['nullable', 'string', 'max:1024'],
         ];
     }

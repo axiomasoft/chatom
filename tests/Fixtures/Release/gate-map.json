@@ -29,7 +29,7 @@
         },
         "G4": {
             "title": "Расширение не обходит корректность",
-            "jobs": ["ci:test", "ci:test-postgres", "ci:test-mysql"],
+            "jobs": ["ci:test", "ci:test-postgres", "ci:test-mysql", "ci:packages-postgres", "ci:packages-mysql"],
             "local": ["scripts/t all"]
         },
         "G5": {

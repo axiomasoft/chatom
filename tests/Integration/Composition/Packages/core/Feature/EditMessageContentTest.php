@@ -145,7 +145,7 @@ it('edits with a structural content doc and updates content + the re-derived bod
         'content' => [
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'edited '],
-                ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8', 'label' => '@Bob']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8', 'label' => '@Bob']],
             ]],
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'line two'],

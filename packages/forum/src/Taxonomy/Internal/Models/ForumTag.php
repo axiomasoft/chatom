@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Taxonomy\Internal\Models;
 
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Internal\Enums\ForumTagType;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTaxonomyGraph;
@@ -41,6 +40,7 @@ final class ForumTag extends Model
         UsesForumSpace::getConnectionName insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Spaces\Models\Concerns\HasChatomKey;
     }
+    use WritesTaxonomyTree;
 
     protected string $forumTable = 'tags';
 
@@ -66,11 +66,7 @@ final class ForumTag extends Model
     protected static function booted(): void
     {
         self::saving(function (self $tag): void {
-            resolve(ForumTaxonomyGraph::class)->assertParent(
-                table: $tag->getTable(),
-                id: $tag->getKey() !== null ? StoredValue::string($tag->getKey()) : null,
-                parentId: $tag->parent_id !== null ? (string) $tag->parent_id : null,
-            );
+            resolve(ForumTaxonomyGraph::class)->assertParent($tag);
         });
     }
 

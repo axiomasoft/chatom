@@ -24,6 +24,7 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Online presence, EPHEMERAL by design: an actor's online state is a
@@ -64,7 +65,13 @@ final readonly class PresenceService
         $this->presence->touch($key, $this->settings->heartbeatTtl);
 
         if (! $wasOnline) {
-            $this->changed($actor, true, $this->lastSeen($actor));
+            try {
+                $this->changed($actor, true, $this->lastSeen($actor));
+            } catch (Throwable $error) {
+                $this->presence->forget($key);
+
+                throw $error;
+            }
         }
     }
 
@@ -83,7 +90,13 @@ final readonly class PresenceService
         $lastSeen = $this->lastSeen($actor);
         $this->presence->forget($key);
 
-        $this->changed($actor, false, $lastSeen);
+        try {
+            $this->changed($actor, false, $lastSeen);
+        } catch (Throwable $error) {
+            $this->presence->touch($key, $this->settings->heartbeatTtl);
+
+            throw $error;
+        }
     }
 
     /**

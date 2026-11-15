@@ -55,7 +55,7 @@ it('renders a mention as attrs.label when present', function (): void {
     expect(renderDoc([
         ['type' => 'paragraph', 'content' => [
             ['type' => 'text', 'text' => 'hi '],
-            ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
         ]],
     ]))->toBe('hi @Alice');
 });
@@ -63,7 +63,7 @@ it('renders a mention as attrs.label when present', function (): void {
 it('renders a mention as @userId when no label is present', function (): void {
     expect(renderDoc([
         ['type' => 'paragraph', 'content' => [
-            ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8']],
         ]],
     ]))->toBe('@9f9d51bc-70ef-21ca-5c14-f307980a29d8');
 });
@@ -121,7 +121,7 @@ it('renders a rich multi-block document end-to-end', function (): void {
     expect(renderDoc([
         ['type' => 'paragraph', 'content' => [
             ['type' => 'text', 'text' => 'hey '],
-            ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
             ['type' => 'text', 'text' => ' '],
             ['type' => 'emoji', 'attrs' => ['emoji' => '👋']],
         ]],

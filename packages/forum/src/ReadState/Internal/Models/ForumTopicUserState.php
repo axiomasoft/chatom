@@ -31,6 +31,8 @@ use Illuminate\Support\Carbon;
  * @property string $member_id
  * @property int|string $channel_id
  * @property int $last_seen_post_number
+ * @property int|string|null $last_seen_message_id
+ * @property string|null $last_seen_created_at
  * @property Carbon|null $last_read_at
  * @property string $notification_level
  * @property Carbon|null $created_at

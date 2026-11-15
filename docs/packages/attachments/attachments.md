@@ -12,13 +12,13 @@ title: Attachments API
 The upload is a **two-step round trip** by design: the binary never travels inside a message-send request. You upload the file first, get back a small metadata object, and then echo that object into `attachments[]` when you send the message.
 
 ```
-POST channels/{id}/attachments   ──▶  { type, url, size_bytes, name, meta }
+POST channels/{id}/attachments   ──▶  { type, url: <staging id>, size_bytes, name, meta, state }
                                           │
                                           ▼
-POST channels/{id}/messages      ◀──  attachments: [ { type, url, size_bytes, ... } ]
+POST channels/{id}/messages      ◀──  attachments: [ { type, url: <that id>, size_bytes, ... } ]
 ```
 
-This keeps message sends small and idempotent, lets the storage layer own the (collision-resistant) filename, and means the same validation rules apply at upload time and again at send time — an upload that succeeds cannot be rejected at send time for type or size.
+`url` is the staging row id, not a CDN address. Send looks that row up. An arbitrary URL is rejected, and a changed size on a real id is rejected too. Type and size are checked again at send against the stored row.
 
 ### Upload endpoint
 
@@ -34,7 +34,7 @@ Route name: `chatom.channels.attachments` → `AttachmentController@store`.
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `file` | file (required) | The upload. A cheap kilobyte ceiling is derived from `chatom-attachments.max_size.default` for the FormRequest `max:` rule; the authoritative per-type, space-aware check runs in the service. |
+| `file` | file (required) | The upload. The service applies the authoritative per-type, space-aware size limit and returns 413 when exceeded. A default size does not override a larger type or space allowance. |
 | `space` | string (optional) | Space selector carried on the request. Omit for the default space. |
 
 ::: code-group
@@ -60,10 +60,12 @@ $metadata = Http::withToken($token)
 {
   "data": {
     "type": "image",
-    "url": "https://cdn.test/chatom/default/01J.../9f1c....png",
+    "id": "019a7540-1234-7000-8000-000000000001",
+    "url": "019a7540-1234-7000-8000-000000000001",
+    "state": "validated",
     "size_bytes": 84213,
     "name": "photo.png",
-    "meta": {}
+    "meta": []
   }
 }
 ```
@@ -77,7 +79,7 @@ Only the resolved `url`/locator, `type`, `size_bytes`, `name` and `meta` travel 
 `AttachmentController@store` is intentionally thin. In order:
 
 1. **Resolve the channel** through the space-aware channel service (`Chatom::channels()->find()`); `404 channel_not_found` if it does not exist.
-2. **Authorize** — the actor must be able to *view* the channel (membership). A non-member gets `403 not_a_member`. Uploading is a write, but membership is the access gate.
+2. **Authorize** — the actor needs `SendMessage`. A non-member gets `404 channel_not_found`. A member without the grant gets `403 action_not_allowed`.
 3. **Feature gate** — the channel's space must have the `attachments` feature enabled; otherwise `422 attachments.disabled`.
 4. **Hand off** to `AttachmentService::upload()`, which validates and stores, then return `AttachmentResource` with `201`.
 
@@ -86,12 +88,12 @@ No Eloquent calls and no storage logic live in the controller.
 ### `AttachmentService::upload()` — MIME → type, validation, storage
 
 ```php
-public function upload(Channel $channel, UploadedFile $file, ?string $space = null): AttachmentData
+public function uploadToChannel(ChannelId $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
 ```
 
-The service is a read-only evaluator over space settings plus the storage driver — it persists no domain entity. It does four things:
+`upload()` is the deprecated host adapter and delegates here. The actor is required. The method commits a staging row before any bytes are written, then stores the file and marks the row validated. It does four things:
 
-**1. Infer the type from the file's MIME.** The client-declared type is never trusted at upload; the type is derived from `UploadedFile::getMimeType()`:
+**1. Infer the type from the file bytes.** The client-declared type is never trusted. `finfo` reads the real path; a missing path becomes `application/octet-stream`. A client `image/*` type whose bytes are not an image is rejected as `attachment_mime_spoofed`:
 
 | MIME prefix | `MediaKind` |
 |-------------|------------------|
@@ -106,15 +108,17 @@ The service is a read-only evaluator over space settings plus the storage driver
 
 **2. Assert the type is allowed.** Against the space's `attachments.allowed_types` list. An empty list (the default) allows all types. A disallowed type throws `MessageRejectedException` → `422 message_rejected` with reason `attachment_type_not_allowed`.
 
-**3. Assert the size is within the limit.** Against the per-type byte ceiling from `attachments.max_size`, falling back to the `default` key. A zero or unset limit means *unbounded*. An oversized file throws `AttachmentTooLargeException` → `413 attachments.too_large`, carrying both the limit and the actual size in the body.
+**3. Assert the size is within the limit.** Against the per-type byte ceiling from `attachments.max_size`, falling back to the `default` key. An absent per-type limit falls back to the configured default; only the explicit unsafe-unbounded setting removes the bound. An oversized file throws `AttachmentTooLargeException` → `413 attachments.too_large`, carrying both the limit and the actual size in the body.
 
-**4. Store the binary** via the space-aware `StorageDriver` under a per-space, per-channel path prefix:
+**4. Store the binary** under a per-space, per-channel prefix plus a random 192-bit suffix independent of the row id:
 
 ```
-chatom/{space-slug}/{channel-key}/{driver-chosen-filename}
+chatom/{space-segment}/{channel-key}/{random-suffix}
 ```
 
-The service supplies only the directory prefix; the driver appends its own collision-resistant filename. The returned `AttachmentData` carries `type`, `url`, `sizeBytes`, the original client name, and an empty `meta` array (width/height/duration/waveform are a consumer concern — populate `meta` yourself before sending if you want them persisted).
+The default space uses `default`; every other segment is the hexadecimal encoding of the exact space id, so case and punctuation cannot create collisions. Existing stored keys stay valid. Display names are capped at 255 characters. A send accepts at most 100 distinct attachment tokens; type must be a known media kind and `size_bytes` a JSON integer. Finalization preserves the send-list order so `attachmentIndex` keeps identifying the intended file.
+
+The client file name is metadata (`name`) and is not a path segment. The returned model is rendered by `AttachmentResource`. Width, height, duration and waveform stay in `meta` when a probe supplies them.
 
 ::: tip Same rules as the send pipeline
 The type/size checks here mirror the `ValidateAttachments` send-pipe — same config keys (`attachments.allowed_types`, `attachments.max_size`), same exceptions and error codes. That is the contract that makes the upload→send round trip safe: a validated upload won't be re-rejected for type or size when you send. See [Message pipeline](/advanced/extending#custom-send-pipeline-pipes).
@@ -126,10 +130,11 @@ The upload response is the exact shape you put into `attachments[]` on the messa
 
 | Field | Rule |
 |-------|------|
-| `attachments.*.type` | required, string |
-| `attachments.*.url` | required, string |
-| `attachments.*.size_bytes` | required, integer, `min:0` |
-| `attachments.*.name` | optional, nullable string |
+| `attachments` | optional array, at most 100 entries |
+| `attachments.*.type` | required, a known `MediaKind` value from the mapping above |
+| `attachments.*.url` | required, canonical staging token, distinct within the send |
+| `attachments.*.size_bytes` | required, JSON integer, `min:0` |
+| `attachments.*.name` | optional, nullable string, at most 255 characters |
 | `attachments.*.meta` | optional, array |
 
 A message may carry attachments **without** a body — `body` is `required_without:attachments`.
@@ -166,7 +171,7 @@ Built-in implementations:
 
 | Name | Class | Behaviour |
 |------|-------|-----------|
-| `flysystem` (default) | `FlysystemStorageDriver` | Writes to the configured disk via Laravel's `Storage` (Flysystem). Stores under a UUID filename that keeps the original extension — the client name is never used for the path. Returns `disk->url(...)`. `temporaryUrl()` signs a URL on disks that support it and degrades to the plain URL on those that don't (e.g. the local driver). |
+| `flysystem` (default) | `FlysystemStorageDriver` | Writes to the configured disk via Laravel's `Storage` (Flysystem). `store()` appends a UUID with no extension. `uploadToChannel()` passes the staging id as the final segment. The client name is never used for the path. Returns `disk->url(...)`. `temporaryUrl()` signs a URL on disks that support it and degrades to the plain URL on those that don't (e.g. the local driver). |
 | `null` | `NullStorageDriver` | Fail-fast placeholder: `store()` throws `StorageDriverUnavailableException` rather than persist a phantom locator. `delete()` is a no-op (`false`); `temporaryUrl()` is identity pass-through. |
 
 The active driver is `chatom.drivers.storage` (env `CHATOM_STORAGE`, default `flysystem`), overridable per space via `driver('storage', '<name>')`. The Flysystem disk is `chatom-attachments.disk` (env `CHATOM_ATTACHMENTS_DISK`), falling back to the application's default disk when unset — so the same code targets local, S3, or any Flysystem adapter.
@@ -174,17 +179,16 @@ The active driver is `chatom.drivers.storage` (env `CHATOM_STORAGE`, default `fl
 ### Attachment configuration
 
 ```php
-// config/chatom.php
+// config/chatom.php — the driver name only
 'drivers' => [
     'storage' => env('CHATOM_STORAGE', 'flysystem'), // flysystem|null
 ],
 
-'attachments' => [
-    'disk' => env('CHATOM_ATTACHMENTS_DISK'), // null = app default disk
-    'allowed_types' => [],                    // empty = allow all MediaKind values
-    'max_size' => [
-        'default' => 25 * 1024 * 1024,        // 25 MB; per-type keys override
-    ],
+// config/chatom-attachments.php — limits are not keys of config/chatom.php
+'disk' => env('CHATOM_ATTACHMENTS_DISK'), // null = app default disk
+'allowed_types' => [],                    // empty = allow all MediaKind values
+'max_size' => [
+    'default' => 25 * 1024 * 1024,        // 25 MB; per-type keys override
 ],
 ```
 

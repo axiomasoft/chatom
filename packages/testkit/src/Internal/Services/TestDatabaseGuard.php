@@ -84,6 +84,7 @@ final class TestDatabaseGuard
                 'driver' => 'sqlite',
                 'database' => ':memory:',
                 'prefix' => '',
+                'foreign_key_constraints' => true,
             ];
         }
 

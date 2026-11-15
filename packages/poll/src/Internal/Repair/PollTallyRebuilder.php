@@ -17,6 +17,7 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Collection;
@@ -43,26 +44,11 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
 
     public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
-        if ($space->getId() !== 'default') {
-            $ids = $scope->remainingIds();
-
-            return new RepairManifest(
-                projection: PollProjection::Tally,
-                spaceId: $space->getId(),
-                ids: $ids,
-                count: count($ids),
-                drifted: 0,
-                digest: RepairManifest::digestForScope($scope),
-                outcome: RepairOutcome::DryRun,
-                reason: 'wrong_space',
-            );
-        }
-
         $ids = $scope->remainingIds();
         $drifted = 0;
 
         foreach ($ids as $instanceId) {
-            $instance = PollExtension::query()->find($instanceId);
+            $instance = PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($space->getId()))->newQuery()->find($instanceId);
 
             if (! $instance instanceof PollExtension) {
                 $drifted++;
@@ -91,11 +77,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
 
     public function applyOne(Space $space, string $id): void
     {
-        if ($space->getId() !== 'default') {
-            throw RepairRefusedException::forMessage('wrong_space');
-        }
-
-        $query = PollExtension::query()->whereKey($id);
+        $query = PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($space->getId()))->newQuery()->whereKey($id);
         $query->getQuery()->lockForUpdate();
         $instance = $query->first();
 
@@ -123,7 +105,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         $total = $current['totalVotes'] ?? -1;
 
         if (! is_array($tallies) || count($tallies) !== count($expected['tallies'])
-            || ! is_scalar($total) || (int) $total !== $expected['totalVotes']) {
+            || ! $this->matchesCount($total, $expected['totalVotes'])) {
             return false;
         }
         foreach ($expected['tallies'] as $option => $count) {
@@ -131,19 +113,23 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
                 return false;
             }
             $value = $tallies[$option];
-            $matches = match (true) {
-                is_bool($value) => $value === ($count !== 0),
-                $value === null => $count === 0,
-                is_numeric($value) => ($value + 0) === $count || ($value + 0) === (float) $count,
-                default => false,
-            };
 
-            if (! $matches) {
+            if (! $this->matchesCount($value, $count, nullable: true)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private function matchesCount(mixed $value, int $count, bool $nullable = false): bool
+    {
+        return match (true) {
+            is_bool($value) => (int) $value === $count,
+            $value === null => $nullable && $count === 0,
+            is_numeric($value) => ($value + 0) === $count || ($value + 0) === (float) $count,
+            default => false,
+        };
     }
 
     /**
@@ -154,8 +140,8 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         /** @var int|string|null $key Eloquent primary key. */
         $key = $instance->getKey();
         /** @var Collection<string, int|numeric-string> $counts SQL COUNT result. */
-        $counts = PollVote::query()->toBase()
-            ->where('poll_instance_id', (string) $key)
+        $counts = PollVote::forSpace(resolve(SchemaSpaceResolver::class)->resolve($space->getId()))->newQuery()->toBase()
+            ->where('poll_instance_id', $instance->getKeyType() === 'int' ? (int) $key : (string) $key)
             ->selectRaw('option_id, COUNT(*) as aggregate')
             ->groupBy('option_id')
             ->pluck('aggregate', 'option_id');

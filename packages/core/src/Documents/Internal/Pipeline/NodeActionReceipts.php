@@ -16,10 +16,10 @@ use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Data\ReceiptResult;
-use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
+use Chatom\Operations\Internal\Pipeline\Contracts\CommittedReceiptStrategy;
 use Chatom\Operations\Pipeline\OperationContext;
 
-final readonly class NodeActionReceipts implements ReceiptStrategy
+final readonly class NodeActionReceipts implements CommittedReceiptStrategy
 {
     public function __construct(private NodeActions $nodes, private AuthorizeInteraction $authorization, private MessageRepository $messages) {}
 

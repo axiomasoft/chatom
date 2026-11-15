@@ -9,16 +9,24 @@
 #   EVENT_NAME   github.event_name
 #   QUALITY_ONLY 'true' when the manual run defers product qualification (jobs `if: !inputs.quality_only` are skipped)
 #   SKIP_JS      'true' when the manual run reuses qualified JS evidence
+#   CODEQL_REQUIRED workflow policy: public repositories always require CodeQL; private repositories opt in with
+#                CHATOM_CODEQL_ENABLED=true. Missing policy metadata defaults to required.
 #   GITHUB_REF   the ref of the run (set by the runner); on a tag (`v*` release, `candidate/*` qualification) the one
-#                job that may be skipped is `commits`, and a quality-only or JS-reusing manual run is refused
+#                PR-only skip is `commits`; the CodeQL repository policy still applies. Quality-only or JS reuse is refused.
 set -euo pipefail
 
 needs="${NEEDS_JSON:?NEEDS_JSON is required}"
 event="${EVENT_NAME:-}"
 quality_only="${QUALITY_ONLY:-false}"
 skip_js="${SKIP_JS:-false}"
+codeql_required="${CODEQL_REQUIRED:-true}"
 ref="${GITHUB_REF:-}"
 status=0
+
+case "$codeql_required" in
+    true|false) ;;
+    *) printf 'FAILED  %-34s invalid policy value: %s\n' CODEQL_REQUIRED "$codeql_required"; status=1 ;;
+esac
 
 # A tag qualifies the whole product: a manual run of a tag cannot defer product qualification or reuse JS evidence.
 if [[ "$ref" == refs/tags/* ]]; then
@@ -31,7 +39,7 @@ fi
 # Jobs that exist only on pull requests.
 pull_request_only=(commits)
 # Jobs the workflow skips when the manual run is quality-only.
-product=(test coverage consumer-install consumer-install-postgres laravel-reference-consumer typescript-reference-consumer test-postgres gate-sensitivity packages test-mysql security bc)
+product=(test coverage consumer-install consumer-install-postgres laravel-reference-consumer typescript-reference-consumer test-postgres packages-postgres packages-mysql gate-sensitivity packages test-mysql security bc)
 
 contains() {
     local needle="$1" item
@@ -55,6 +63,7 @@ while IFS=$'\t' read -r job result; do
     if contains "$job" "${pull_request_only[@]}" && [[ "$event" != pull_request ]]; then allowed_skip=1; fi
     if contains "$job" "${product[@]}" && [[ "$quality_only" == true ]]; then allowed_skip=1; fi
     if [[ "$job" == js && "$quality_only" == true && "$skip_js" == true ]]; then allowed_skip=1; fi
+    if [[ "$job" == codeql && "$codeql_required" == false ]]; then allowed_skip=1; fi
 
     if [[ "$result" == success ]] || [[ "$result" == skipped && "$allowed_skip" == 1 ]]; then
         printf 'ok      %-34s %s\n' "$job" "$result"

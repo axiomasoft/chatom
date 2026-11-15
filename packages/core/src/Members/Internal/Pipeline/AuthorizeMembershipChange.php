@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Internal\Pipeline;
 
+use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Internal\Data\MembershipInput;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
@@ -18,7 +19,7 @@ use Chatom\Operations\Pipeline\Stage;
 
 final readonly class AuthorizeMembershipChange implements Stage
 {
-    public function __construct(private ChannelRepository $channels, private ChannelPolicy $policy) {}
+    public function __construct(private ChannelRepository $channels, private ChannelPolicies $policies) {}
 
     public function handle(OperationContext $context): void
     {
@@ -27,15 +28,16 @@ final readonly class AuthorizeMembershipChange implements Stage
         $locked = $context->has(LockedMembership::class);
         $channel = $locked ? $context->get(LockedMembership::class)->context->channel : $this->channels->find(id: $input->channelId, space: $input->space);
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$input->channelId}].");
         }
+        $policy = $this->policies->forChannel($channel);
         $allowed = match ($context->operation()) {
-            'member.add' => $this->policy->addMember(caller: $input->caller, channel: $channel, target: $input->member, role: $input->role ?? MemberRole::Member),
-            'member.remove' => $this->policy->removeMember(caller: $input->caller, channel: $channel, target: $input->member),
+            'member.add' => $policy->addMember(caller: $input->caller, channel: $channel, target: $input->member, role: $input->role ?? MemberRole::Member),
+            'member.remove' => $policy->removeMember(caller: $input->caller, channel: $channel, target: $input->member),
             'member.change-role' => $input->role instanceof MemberRole
-                && $this->policy->changeMemberRole(caller: $input->caller, channel: $channel, target: $input->member, role: $input->role),
-            default => $this->policy->muteMember(caller: $input->caller, channel: $channel, target: $input->member),
+                && $policy->changeMemberRole(caller: $input->caller, channel: $channel, target: $input->member, role: $input->role),
+            default => $policy->muteMember(caller: $input->caller, channel: $channel, target: $input->member),
         };
 
         if ($allowed) {

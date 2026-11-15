@@ -65,7 +65,8 @@ final readonly class PersistCreateTopic implements Stage
 
         while (true) {
             try {
-                $context->put($this->open($context, $command, $this->availableSlug($base), $taxonomy));
+                $slug = $attempt === 1 ? $this->availableSlug($base) : $this->conflictSlug($base);
+                $context->put($this->open($context, $command, $slug, $taxonomy));
 
                 return;
             } catch (UniqueConstraintViolationException $exception) {
@@ -128,7 +129,7 @@ final readonly class PersistCreateTopic implements Stage
     {
         $base = Str::slug($title);
 
-        return $base === '' ? 'topic' : $base;
+        return $base === '' ? 'topic' : substr($base, 0, 255);
     }
 
     /**
@@ -141,10 +142,23 @@ final readonly class PersistCreateTopic implements Stage
         $suffix = 2;
 
         while ($this->topics->slugExists($slug)) {
-            $slug = "{$base}-{$suffix}";
+            $ending = '-'.$suffix;
+            $slug = substr($base, 0, 255 - strlen($ending)).$ending;
             $suffix++;
         }
 
         return $slug;
+    }
+
+    /**
+     * A concurrent create can observe the same base-N as this retry. A random suffix is free for each of them.
+     * The sequential probe still returns base, base-2, base-3 when it can see the committed row.
+     */
+    private function conflictSlug(string $base): string
+    {
+        $suffix = strtolower(Str::random(8));
+        $remainingLength = 255 - strlen($suffix) - 1;
+
+        return $remainingLength > 0 ? substr($base, 0, $remainingLength).'-'.$suffix : $suffix;
     }
 }

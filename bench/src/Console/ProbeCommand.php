@@ -59,7 +59,10 @@ final class ProbeCommand extends Command
         $databaseMs = 0.0;
         DB::listen(static function (QueryExecuted $query) use (&$statements, &$databaseMs): void {
             $statements++;
-            $databaseMs += $query->time;
+
+            if ($query->time !== null) {
+                $databaseMs += $query->time;
+            }
         });
         $samples = [];
 

@@ -20,10 +20,14 @@ use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Messages\Enums\MessageHistoryOrder;
 use Chatom\Messages\Enums\MessageReadVisibility;
+use Chatom\Messages\Internal\Persistence\MessageHides;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Data\Page;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\Cursor;
@@ -51,14 +55,10 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
         $scope = implode(':', ['viewer-message-history', hash('sha256', $space->storageFingerprint()), $query->space->value,
             (string) $query->viewer, $query->channel->value, $query->order->value]);
         $cursor = HistoryCursor::unwrap($query->cursor, $scope);
-        $class = $space->model('message');
-        $model = new $class;
-
-        if (! $model instanceof Message) {
-            throw new LogicException('The message model binding is invalid.');
-        }
+        $model = $this->messageModel($query->space);
         $this->storage->transactions->assertSame($query->space, $model);
-        $rows = $model->newQuery()->where('channel_id', $query->channel->value)->whereNull('deleted_at');
+        $rows = $model->newQuery()->where('channel_id', KeyShape::bind($space->idStrategyKey(), $query->channel->value))->whereNull('deleted_at');
+        resolve(MessageHides::class)->constrain($rows, $query->space, $query->viewer, $model->getTable().'.id');
 
         if (! $this->authorization->can($query->viewer, ChannelAction::DeleteAnyMessage, $query->channel, $query->space)) {
             $rows->whereIn('status', SqlMessageListing::streamStatuses());
@@ -88,10 +88,11 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
             return [];
         }
         $rows = $this->storage->query($space, 'messages', 'requested_message');
-        $rows->where(function (Builder $query) use ($references): void {
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+        $rows->where(function (Builder $query) use ($references, $strategy): void {
             foreach ($references as $reference) {
-                $query->orWhere(fn (Builder $pair) => $pair->where('requested_message.id', $reference->message->value)
-                    ->where('requested_message.channel_id', $reference->channel->value));
+                $query->orWhere(fn (Builder $pair) => $pair->where('requested_message.id', KeyShape::bind($strategy, $reference->message->value))
+                    ->where('requested_message.channel_id', KeyShape::bind($strategy, $reference->channel->value)));
             }
         });
         $this->channels->constrain($rows, $space, $viewer, new ChannelReference('requested_message'));
@@ -111,5 +112,16 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
         }
 
         return $result;
+    }
+
+    private function messageModel(SpaceId $space): Message
+    {
+        $model = SpaceBoundModel::make(resolve(SpaceRegistry::class), $this->storage->transactions, $space->value, 'message');
+
+        if (! $model instanceof Message) {
+            throw new LogicException('The message model binding is invalid.');
+        }
+
+        return $model;
     }
 }

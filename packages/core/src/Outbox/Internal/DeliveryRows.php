@@ -177,7 +177,7 @@ final readonly class DeliveryRows
             'source_event_id' => $sourceEventId, 'consumer_key' => $consumerKey,
             'destination_key' => $destinationKey, 'originating_space' => $space->value,
             'handler_version' => $version, 'payload' => $encoded, 'scope' => $scope,
-            'content_hash' => $hash, 'progress' => null, 'status' => 'pending', 'attempts' => 0,
+            'content_hash' => $hash, 'progress' => null, 'status' => DeliveryRowStatus::Pending->value, 'attempts' => 0,
             'available_at' => $clock, 'created_at' => $clock, 'updated_at' => $clock,
         ];
     }

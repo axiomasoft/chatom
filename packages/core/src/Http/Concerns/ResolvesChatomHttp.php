@@ -115,7 +115,8 @@ trait ResolvesChatomHttp
             : null;
 
         if (! $message instanceof Message || ! $channel instanceof Channel || ! $this->mayView($request, $channel)
-            || ! ($moderation ? MessageVisibility::forViewer($this->actor($request), $channel) : MessageVisibility::stream())->shows($message)) {
+            || ! ($moderation ? MessageVisibility::forViewer($this->actor($request), $channel)
+                : MessageVisibility::forActor(resolve(ActorDirectory::class)->refOf($this->actor($request)), SpaceId::from($channel->chatomSpaceId())))->shows($message)) {
             throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
         }
 

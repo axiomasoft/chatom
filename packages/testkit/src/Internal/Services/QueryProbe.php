@@ -105,6 +105,22 @@ final class QueryProbe
                 }
             }
 
+            foreach (['InitPlan', 'SubPlan'] as $nested) {
+                if (! isset($node[$nested]) || ! is_array($node[$nested])) {
+                    continue;
+                }
+                $children = $node[$nested];
+
+                if (isset($children[0]) && is_array($children[0])) {
+                    foreach ($children as $child) {
+                        $stack[] = $child;
+                    }
+
+                    continue;
+                }
+                $stack[] = $children;
+            }
+
             if (isset($node['Node Type']) && is_string($node['Node Type'])) {
                 $types[] = $node['Node Type'];
             }

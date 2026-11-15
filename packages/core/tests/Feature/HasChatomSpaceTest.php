@@ -44,9 +44,12 @@ function registerProbeSpace(?string $idStrategy = null): Space
 }
 
 afterEach(function (): void {
-    foreach (['receipts', 'mentions', 'pins', 'attachments', 'reactions', 'messages', 'members', 'channels'] as $entity) {
-        Schema::dropIfExists("probe_chat_{$entity}");
+    if (! Schema::hasTable('probe_chat_space_state')) {
+        return;
     }
+
+    // The owner reverses every declared step, including later tables with message foreign keys.
+    (new SchemaFixtures)->rollback(app(SpaceRegistry::class)->get('probe'));
 });
 
 // ---------------------------------------------------------------------------

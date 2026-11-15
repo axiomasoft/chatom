@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Http\Resources;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumTagResource;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Http\Resources\Concerns\CollectsCursorPages;
@@ -92,13 +93,13 @@ final class ForumTopicResource extends JsonResource
             'first_message_id' => $this->first_message_id !== null && ! $firstMasked ? (string) $this->first_message_id : null,
             'accepted_message_id' => $this->accepted_message_id !== null && ! $acceptedMasked ? (string) $this->accepted_message_id : null,
             'accepted_at' => $acceptedMasked ? null : $this->accepted_at?->toIso8601String(),
-            'accepted_by' => $this->accepted_by_member_id === null || $acceptedMasked ? null : ['type' => $this->accepted_by_member_type, 'id' => $this->accepted_by_member_id],
+            'accepted_by' => $this->accepted_by_member_id === null || $acceptedMasked ? null : ['type' => $this->accepted_by_member_type, 'id' => StoredValue::string($this->accepted_by_member_id)],
             'forum_mode' => $this->forum_mode,
             'sort_mode' => $this->sort_mode,
             'view_count' => $this->view_count,
             'pinned_at' => $this->pinned_at?->toIso8601String(),
             'closed_at' => $this->closed_at?->toIso8601String(),
-            'category_id' => $this->category_id,
+            'category_id' => $this->category_id === null ? null : (string) $this->category_id,
             'hot_score' => $this->hot_score,
             'top_score' => $this->top_score,
             'hot_rank_key' => $topic->hot_rank_key,

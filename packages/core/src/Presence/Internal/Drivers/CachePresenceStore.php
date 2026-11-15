@@ -7,7 +7,12 @@ namespace Chatom\Presence\Internal\Drivers;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Chatom\Realtime\Contracts\PresenceStore;
+use Closure;
+use Illuminate\Cache\Repository as CacheRepository;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository;
+use LogicException;
 
 /**
  * Cache-backed PresenceStore. TTL is delegated to the cache store via put/has,
@@ -93,41 +98,70 @@ final readonly class CachePresenceStore implements PresenceStore
      */
     private function liveIndex(): array
     {
-        $index = $this->index();
+        return $this->withIndex(function (): array {
+            $index = $this->index();
 
-        $live = array_values(array_filter(
-            $index,
-            fn (string $key): bool => $this->cache->has(key: $this->entryKey($key)),
-        ));
+            $live = array_values(array_filter(
+                $index,
+                fn (string $key): bool => $this->cache->has(key: $this->entryKey($key)),
+            ));
 
-        if (count($live) !== count($index)) {
-            $this->cache->forever(key: self::INDEX_KEY, value: $live);
-        }
+            if (count($live) !== count($index)) {
+                $this->cache->forever(key: self::INDEX_KEY, value: $live);
+            }
 
-        return $live;
+            return $live;
+        });
     }
 
     private function addToIndex(string $key): void
     {
-        $index = $this->index();
+        $this->withIndex(function () use ($key): void {
+            $index = $this->index();
 
-        if (in_array($key, $index, strict: true)) {
-            return;
-        }
+            if (in_array($key, $index, strict: true)) {
+                return;
+            }
 
-        $index[] = $key;
+            $index[] = $key;
 
-        $this->cache->forever(key: self::INDEX_KEY, value: $index);
+            $this->cache->forever(key: self::INDEX_KEY, value: $index);
+        });
     }
 
     private function removeFromIndex(string $key): void
     {
-        $index = array_values(array_filter(
-            $this->index(),
-            fn (string $indexed): bool => $indexed !== $key,
-        ));
+        $this->withIndex(function () use ($key): void {
+            $index = array_values(array_filter(
+                $this->index(),
+                fn (string $indexed): bool => $indexed !== $key,
+            ));
 
-        $this->cache->forever(key: self::INDEX_KEY, value: $index);
+            $this->cache->forever(key: self::INDEX_KEY, value: $index);
+        });
+    }
+
+    /** @template T
+     * @param  Closure(): T  $change
+     * @return T
+     */
+    private function withIndex(Closure $change): mixed
+    {
+        if ($this->cache instanceof CacheRepository && $this->cache->getStore() instanceof LockProvider) {
+            return $this->cache->getStore()->lock(self::INDEX_KEY.':lock', 5)->block(5, $change);
+        }
+
+        if (! method_exists($this->cache, 'lock')) {
+            return $change();
+        }
+
+        $lock = $this->cache->lock(self::INDEX_KEY.':lock', 5);
+
+        if (! $lock instanceof Lock) {
+            throw new LogicException('Presence index requires a cache lock.');
+        }
+
+        return $lock->block(5, $change);
     }
 
     /**

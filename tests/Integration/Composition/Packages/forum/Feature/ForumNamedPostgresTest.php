@@ -154,9 +154,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         ->and($readState->latestPostNumber((string) $channel->getKey()))->toBe(1)
         ->and($signal[(string) $channel->getKey()]->voteScore)->toBe(-1);
     app(ForumTaxonomyGraph::class)->assertParent(
-        (new ForumCategory)->getTable(),
-        null,
-        '62f815a4-1d74-4b62-aaf8-105f1746a3be',
+        new ForumCategory(['parent_id' => '62f815a4-1d74-4b62-aaf8-105f1746a3be']),
     );
 
     $competitor->beginTransaction();

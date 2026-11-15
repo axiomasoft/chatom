@@ -13,7 +13,7 @@ use Mockery\MockInterface;
 /**
  * Drives the real Redis presence store with NO live Redis: the injected Redis
  * Factory is a Mockery double whose connection() returns a command-spy, so we
- * assert the exact Redis commands the store issues — SET ... EX for touch, DEL
+ * assert the exact Redis commands the store issues — SETEX for touch, DEL
  * for forget, EXISTS for exists, GET for lastTouchedAt, KEYS for keys — all under
  * the fixed chatom:presence: namespace, without opening a socket.
  *
@@ -39,7 +39,7 @@ function presenceStoreOver(MockInterface $connection, ?string $expectedConnectio
     return new RedisPresenceStore(redis: $factory, connection: $expectedConnection);
 }
 
-it('touch issues a namespaced SET with an EX ttl carrying the touched-at timestamp', function (): void {
+it('touch issues a namespaced SETEX carrying the touched-at timestamp', function (): void {
     Carbon::setTestNow('2026-06-29 12:00:00');
 
     $expectedTimestamp = (string) CarbonImmutable::now()->getTimestamp();
@@ -47,7 +47,7 @@ it('touch issues a namespaced SET with an EX ttl carrying the touched-at timesta
     $connection = Mockery::mock(Connection::class);
     $connection->shouldReceive('command')
         ->once()
-        ->with('set', ['chatom:presence:presence:ch-1:u-1', $expectedTimestamp, 'EX', 30]);
+        ->with('setex', ['chatom:presence:presence:ch-1:u-1', 30, $expectedTimestamp]);
 
     presenceStoreOver($connection)->touch('presence:ch-1:u-1', 30);
 });
@@ -116,6 +116,16 @@ it('lastTouchedAt returns null when the key is absent', function (): void {
         ->once()
         ->with('get', ['chatom:presence:presence:ch-1:u-1'])
         ->andReturn(null);
+
+    expect(presenceStoreOver($connection)->lastTouchedAt('presence:ch-1:u-1'))->toBeNull();
+});
+
+it('lastTouchedAt treats a phpredis miss as absent', function (): void {
+    $connection = Mockery::mock(Connection::class);
+    $connection->shouldReceive('command')
+        ->once()
+        ->with('get', ['chatom:presence:presence:ch-1:u-1'])
+        ->andReturn(false);
 
     expect(presenceStoreOver($connection)->lastTouchedAt('presence:ch-1:u-1'))->toBeNull();
 });

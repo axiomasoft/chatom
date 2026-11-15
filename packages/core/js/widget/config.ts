@@ -17,6 +17,7 @@
 
 import type { Component } from "vue";
 import type {
+  ActorRef,
   AuthHeaders,
   ChatomPlugin,
   ChatomTransport,
@@ -93,9 +94,9 @@ export interface WidgetConfig {
    */
   plugins?: readonly ChatomPlugin<Component>[];
   /** Author id → display name. */
-  nameFor?: (userId: string) => string | undefined;
+  nameFor?: (userId: string, actor: ActorRef) => string | undefined;
   /** Author id → avatar url. */
-  avatarFor?: (userId: string) => string | null | undefined;
+  avatarFor?: (userId: string, actor: ActorRef) => string | null | undefined;
 }
 
 /** The set of attributes the custom element observes / maps to config. */

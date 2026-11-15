@@ -262,7 +262,7 @@ it('persists one mention row when the same keyed send is retried', function (): 
         sender: $sender,
         body: '',
         content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
-            ['type' => 'mention', 'attrs' => ['userId' => 'd46304e6-b54e-47f0-ba31-897fcb5d783a']],
+            ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 'd46304e6-b54e-47f0-ba31-897fcb5d783a']],
         ]]]]),
         clientMessageId: 'client-mention',
     );

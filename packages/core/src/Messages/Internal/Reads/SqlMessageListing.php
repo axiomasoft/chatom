@@ -19,6 +19,7 @@ use Chatom\Messages\Contracts\MessageListingScope;
 use Chatom\Messages\Data\MessageReference;
 use Chatom\Messages\Enums\MessageMatch;
 use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Internal\Persistence\MessageHides;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
@@ -38,6 +39,7 @@ final readonly class SqlMessageListing implements MessageListingScope
     public function constrain(Builder $ownedQuery, SpaceId $space, ActorRef $viewer, MessageReference $reference, MessageMatch $match = MessageMatch::Visible): void
     {
         $core = $this->base($ownedQuery, $space, $reference);
+        resolve(MessageHides::class)->constrain($core, $space, $viewer, 'chatom_visible_message.id');
         $this->channels->constrain($core, $space, $viewer, new ChannelReference('chatom_visible_message'));
 
         if ($match === MessageMatch::NotVisible) {

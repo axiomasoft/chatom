@@ -123,10 +123,10 @@ function pathActor(): Actor
 function attachmentServiceWith(array $spacesByLookupKey): array
 {
     ChatomConfig::set('chatom.drivers.storage', 'capture');
-    app()->instance(SpaceRegistry::class, new SpaceRegistry([
-        ...app(SpaceRegistry::class)->all(),
-        ...array_map(static fn (Space $space): Space => materializeSpaceFixture($space->tables(['channels' => app(SpaceRegistry::class)->default()->table('channels'), 'attachments' => app(SpaceRegistry::class)->default()->table('attachments')])), $spacesByLookupKey),
-    ]));
+    app()->instance(SpaceRegistry::class, new SpaceRegistry(array_replace(
+        app(SpaceRegistry::class)->all(),
+        array_map(static fn (Space $space): Space => materializeSpaceFixture($space->tables(['channels' => app(SpaceRegistry::class)->default()->table('channels'), 'attachments' => app(SpaceRegistry::class)->default()->table('attachments')])), $spacesByLookupKey),
+    )));
 
     $driver = capturingStorageDriver();
 
@@ -215,11 +215,11 @@ it('segments by the RESOLVED canonical id, not the raw request string', function
     $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'Marketing Space', pathActor());
 
     // The stored segment reflects the RESOLVED space's canonical id.
-    expect($driver->capturedPath)->toBe("chatom/sales/{$channel->getKey()}")
+    expect($driver->capturedPath)->toBe('chatom/'.bin2hex('sales')."/{$channel->getKey()}")
         ->and($driver->capturedPath)->not->toContain('marketing-space');
 });
 
-it('slugs a mixed-case/whitespace canonical id via spaceSegment', function (): void {
+it('encodes the exact mixed-case canonical id without slug collisions', function (): void {
     // Canonical id itself is not slug-clean; the segment is Str::slug(getId()).
     $space = (new Space)->id('Sales Team EU')->feature('attachments');
 
@@ -229,8 +229,20 @@ it('slugs a mixed-case/whitespace canonical id via spaceSegment', function (): v
 
     $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'whatever-raw', pathActor());
 
-    expect($driver->capturedPath)->toBe("chatom/sales-team-eu/{$channel->getKey()}");
+    expect($driver->capturedPath)->toBe('chatom/'.bin2hex('Sales Team EU')."/{$channel->getKey()}");
 });
+
+it('keeps raw ids distinct from the hex fallback of a colliding slug', function (string $id): void {
+    $spaces = [];
+    foreach (['A', 'a', '41'] as $name) {
+        $spaces[$name] = (new Space)->id($name)->feature('attachments');
+    }
+    [$service, $driver] = attachmentServiceWith($spaces);
+    $channel = attachmentChannel();
+    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), $id, pathActor());
+
+    expect($driver->capturedPath)->toBe('chatom/'.bin2hex($id).'/'.$channel->getKey());
+})->with(['A', 'a', '41']);
 
 // ===========================================================================
 // 3. Empty-id guard preserved — a space whose getId() is '' maps to 'default'

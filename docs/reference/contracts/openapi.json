@@ -1524,10 +1524,19 @@
                             "array",
                             "null"
                         ]
+                    },
+                    "event_id": {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
-                    "data"
+                    "data",
+                    "event_id"
                 ],
                 "type": "object"
             },
@@ -2062,19 +2071,6 @@
                 "properties": {
                     "attrs": {
                         "additionalProperties": true,
-                        "anyOf": [
-                            {
-                                "required": [
-                                    "actorType",
-                                    "actorId"
-                                ]
-                            },
-                            {
-                                "required": [
-                                    "userId"
-                                ]
-                            }
-                        ],
                         "properties": {
                             "actorId": {
                                 "description": "Id of the mentioned actor within its actor type.",
@@ -2083,19 +2079,18 @@
                                 "type": "string"
                             },
                             "actorType": {
-                                "description": "Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a \"user\".",
+                                "description": "Actor type of the mentioned actor.",
                                 "pattern": "^[a-z][a-z0-9_-]{0,31}$",
                                 "type": "string"
                             },
                             "label": {
                                 "type": "string"
-                            },
-                            "userId": {
-                                "deprecated": true,
-                                "description": "Legacy: the id of a mentioned actor of the type \"user\" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.",
-                                "type": "string"
                             }
                         },
+                        "required": [
+                            "actorType",
+                            "actorId"
+                        ],
                         "type": "object"
                     },
                     "type": {
@@ -2855,6 +2850,12 @@
                         "items": {
                             "additionalProperties": true,
                             "properties": {
+                                "attachments": {
+                                    "items": {
+                                        "$ref": "urn:chatom:schema:core:json-schema/attachment"
+                                    },
+                                    "type": "array"
+                                },
                                 "body": {
                                     "type": [
                                         "string",
@@ -2914,6 +2915,12 @@
                                     "minLength": 1,
                                     "type": "string"
                                 },
+                                "nodes": {
+                                    "items": {
+                                        "$ref": "urn:chatom:schema:core:json-schema/extension"
+                                    },
+                                    "type": "array"
+                                },
                                 "parent_id": {
                                     "type": [
                                         "string",
@@ -2922,6 +2929,19 @@
                                 },
                                 "position": {
                                     "type": "integer"
+                                },
+                                "reaction_summary": {
+                                    "anyOf": [
+                                        {
+                                            "additionalProperties": {
+                                                "type": "integer"
+                                            },
+                                            "type": "object"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
                                 },
                                 "reply_to_id": {
                                     "type": [
@@ -2982,6 +3002,13 @@
                                 "updated_at": {
                                     "type": [
                                         "string",
+                                        "null"
+                                    ]
+                                },
+                                "viewer_state": {
+                                    "additionalProperties": true,
+                                    "type": [
+                                        "object",
                                         "null"
                                     ]
                                 },
@@ -6646,6 +6673,87 @@
                             }
                         },
                         "description": "Action result"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "412": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "413": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "501": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/core__Error"
+                    }
+                }
+            }
+        },
+        "/messages/{message}/nodes/{instance}/actions/replay": {
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "message",
+                    "required": true,
+                    "schema": {
+                        "type": "string"
+                    }
+                },
+                {
+                    "in": "path",
+                    "name": "instance",
+                    "required": true,
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "post": {
+                "operationId": "chatom.nodes.actions.replay",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "urn:chatom:schema:core:json-schema/requests/nodes-actions"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "urn:chatom:schema:core:json-schema/action-result"
+                                }
+                            }
+                        },
+                        "description": "Current actor projection for an existing committed action"
                     },
                     "401": {
                         "$ref": "#/components/responses/core__Error"

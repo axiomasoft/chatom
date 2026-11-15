@@ -58,7 +58,7 @@ A member holds one role in a channel: `owner`, `moderator`, `member` or `guest` 
 
 ## 4. Grants
 
-What a role may do is a list of `Chatom\Channels\Enums\ChannelAction` values on the **channel type**: send, edit and delete messages, add or remove members, update the channel, pin, mute, react, interact with extension nodes and so on. The three built-in types — `messaging`, `team` and `support` — ship a matrix each. Override or add types in `config/chatom.php`:
+What a role may do is a list of `Chatom\Channels\Enums\ChannelAction` values on the **channel type**: send, edit and delete messages, add or remove members, update the channel, pin, mute, react, interact with extension nodes and so on. The four built-in types — `messaging`, `direct`, `team` and `support` — ship a matrix each. Override or add types in `config/chatom.php`:
 
 ```php class=illustrative
 'channel_types' => [
@@ -78,7 +78,7 @@ An entry for an existing type **replaces** that type wholesale; restate every gr
 
 | Entry point | Check |
 | --- | --- |
-| REST | The channel and message policies, using the same evaluator. A denial is `403` (`not_a_member` or `action_not_allowed`). |
+| REST | A channel or message the actor cannot view is `404` (`channel_not_found` or `message_not_found`). A visible channel without the grant is `403 action_not_allowed`. |
 | `message.send` | The pipeline authorizes the sender before the content is validated and again under the channel lock. |
 | Direct PHP service calls | Pipeline operations authorize the actor you pass. Pass the real acting `ActorRef`, never a stand-in. |
 

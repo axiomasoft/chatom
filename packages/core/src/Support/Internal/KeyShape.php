@@ -18,6 +18,19 @@ use Illuminate\Support\Str;
  */
 final class KeyShape
 {
+    /**
+     * Bind a canonical bigint decimal as an int so MySQL does not compare it as a double.
+     * A non-canonical spelling stays a string. Uuid and ulid stay strings.
+     */
+    public static function bind(string $strategy, string|int $id): string|int
+    {
+        if ($strategy !== IdStrategy::Bigint->value || is_int($id)) {
+            return $id;
+        }
+
+        return self::isBigint($id) ? (int) $id : $id;
+    }
+
     public static function accepts(string $strategy, string $id): bool
     {
         return match (IdStrategy::from($strategy)) {

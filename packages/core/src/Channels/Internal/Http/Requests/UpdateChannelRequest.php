@@ -15,11 +15,6 @@ final class UpdateChannelRequest extends ChatomFormRequest
 {
     use ReadsExpectedRevision;
 
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, mixed>
      */

@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, effectScope, h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
@@ -9,7 +10,7 @@ import { usePresence } from "../composables/usePresence.js";
 import { useTyping } from "../composables/useTyping.js";
 import { useSendMessage } from "../composables/useSendMessage.js";
 import { useReadReceipts } from "../composables/useReadReceipts.js";
-import { makeChat, makeFetch, serverMessage } from "./helpers.js";
+import { flush, makeChat, makeFetch, serverMessage } from "./helpers.js";
 
 const disposers: (() => void)[] = [];
 afterEach(() => { for (const dispose of disposers.splice(0)) dispose(); });
@@ -61,6 +62,37 @@ describe("theme lifecycle", () => {
 });
 
 describe("store composables", () => {
+  it("replays online and offline notices over the initial presence snapshot", async () => {
+    let resolve!: (response: Response) => void;
+    const response = new Promise<Response>((done) => { resolve = done; });
+    const { chat } = makeChat(() => response);
+    const wrapper = mountUnderChat(chat, defineComponent({ setup() {
+      const presence = usePresence("a");
+      return () => h("span", [...presence.onlineUserIds.value].sort().join(","));
+    } }));
+    chat.channel("a").applyEvent("presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "new" }, online: true }));
+    chat.channel("a").applyEvent("presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "left" }, online: false }));
+    resolve(new Response(JSON.stringify({ channel_id: "a", online: [{ type: "user", id: "existing" }, { type: "user", id: "left" }] })));
+    await flush();
+    expect(wrapper.text()).toBe("user:existing,user:new");
+  });
+  it("seeds online actors and ignores a stale presence response after switching channels", async () => {
+    let resolveFirst!: (response: Response) => void;
+    const first = new Promise<Response>((resolve) => { resolveFirst = resolve; });
+    const fetch: FetchLike = (url) => url.includes("/a/") ? first : Promise.resolve(new Response(JSON.stringify({ channel_id: "b", online: [{ type: "agent", id: "helper" }] })));
+    const { chat } = makeChat(fetch);
+    const id = ref("a");
+    const wrapper = mountUnderChat(chat, defineComponent({ setup() {
+      const presence = usePresence(id);
+      return () => h("span", presence.onlineUserIds.value.join(","));
+    } }));
+    id.value = "b"; await nextTick(); await flush();
+    expect(wrapper.text()).toBe("agent:helper");
+    resolveFirst(new Response(JSON.stringify({ channel_id: "a", online: [{ type: "user", id: "old" }] })));
+    await flush();
+    expect(wrapper.text()).toBe("agent:helper");
+    expect(chat.store.presence("a")).toEqual([]);
+  });
   it("totals only the acting viewer across channels without requiring member rosters", async () => {
     const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
     const wrapper = mountUnderChat(chat, defineComponent({ setup() {
@@ -87,7 +119,7 @@ describe("store composables", () => {
   });
 
   it("reacts to presence and typing changes and sends explicit typing commands", async () => {
-    const { fetch, calls } = makeFetch([{ status: 204 }, { status: 204 }]);
+    const { fetch, calls } = makeFetch([{ json: { channel_id: "a", online: [] } }, { status: 204 }, { status: 204 }]);
     const { chat } = makeChat(fetch);
     let typing: ReturnType<typeof useTyping> | undefined;
     const wrapper = mountUnderChat(chat, defineComponent({ setup() {
@@ -98,7 +130,7 @@ describe("store composables", () => {
     chat.store.setPresence("a", ["alice"]); chat.store.setTyping("a", "alice");
     await nextTick(); expect(wrapper.text()).toBe("alice:alice");
     await required(typing).start(); await required(typing).stop();
-    expect(calls.map((call) => new URL(call.url).pathname)).toEqual(["/api/v1/chatom/channels/a/typing/start", "/api/v1/chatom/channels/a/typing/stop"]);
+    expect(calls.map((call) => new URL(call.url).pathname)).toEqual(["/api/v1/chatom/channels/a/online", "/api/v1/chatom/channels/a/typing/start", "/api/v1/chatom/channels/a/typing/stop"]);
     chat.store.setPresence("a", []); chat.store.clearTyping("a", "alice");
     await nextTick(); expect(wrapper.text()).toBe(":");
   });

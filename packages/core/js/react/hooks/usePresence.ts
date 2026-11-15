@@ -5,7 +5,7 @@
  * concern owned by the consumer/transport, not this hook.
  */
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { ChannelId, UserId } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 import { useSignal } from "../useSignal.js";
@@ -21,5 +21,9 @@ export function usePresence(channelId: ChannelId): UsePresence {
   const onlineUserIds = useSignal(
     useMemo(() => chat.store.selectPresence(channelId), [chat, channelId]),
   );
+  useEffect(() => chat.store.seedPresence(channelId,
+    chat.client.presence.online(channelId, chat.effectiveSpace === undefined ? {} : { space: chat.effectiveSpace })
+      .then((snapshot) => snapshot.online.map((actor) => `${actor.type}:${actor.id}`)),
+  ), [chat, channelId]);
   return { onlineUserIds };
 }

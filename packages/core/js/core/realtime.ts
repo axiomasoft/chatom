@@ -13,7 +13,7 @@
  *   message.restored → requireRecovery (a fact of ids and status only: the message is read back)
  *   reaction.added   → applyReactionAdded
  *   reaction.removed → applyReactionRemoved
- *   extension.updated→ applyExtensionUpdated (skip own actor-tagged echo)
+ *   extension.updated→ applyExtensionUpdated (skip matching echo keys)
  *   member.added     → applyMemberAdded
  *   member.removed   → applyMemberRemoved
  *   message.read     → applyMessageRead
@@ -27,6 +27,7 @@
 
 import type { ChannelId, MessageDocument } from "./types.js";
 import { actorKey, type ChatomStore } from "./store.js";
+import { skipExtensionActionEvent } from "./extensionActions.js";
 import {
   channelName,
   type ChatomTransport,
@@ -103,7 +104,7 @@ export function applyEvent(
     case "chatom.message.restored": store.requireRecovery(channelId); return;
     case "chatom.reaction.added": onReaction(store, payload, "add"); return;
     case "chatom.reaction.removed": onReaction(store, payload, "remove"); return;
-    case "chatom.extension.updated": onExtensionUpdated(store, payload); return;
+    case "chatom.extension.updated": onExtensionUpdated(store, payload, event.id, event.chatomspace); return;
     case "chatom.member.added":
     case "chatom.member.role_changed": onMemberAdded(store, payload); return;
     case "chatom.member.removed": onMemberRemoved(store, payload); return;
@@ -113,8 +114,7 @@ export function applyEvent(
     case "chatom.typing.stopped": onTyping(store, payload, "stop"); return;
     case "chatom.presence.changed": {
       const actor = event.data.actor;
-      const current = store.presence(channelId).filter((key) => key !== actorKey(actor));
-      store.setPresence(channelId, event.data.online ? [...current, actorKey(actor)] : current);
+      store.applyPresenceChange(channelId, actorKey(actor), event.data.online);
       return;
     }
     case "chatom.channel.created":
@@ -266,7 +266,7 @@ function onMessageDeleted(
   store.removeMessage(
     payload.channel_id,
     payload.id,
-    typeof payload.revision === "number" ? payload.revision : undefined,
+    payload.scope !== "self" && typeof payload.revision === "number" ? payload.revision : undefined,
   );
 }
 
@@ -292,6 +292,8 @@ function onReaction(
 function onExtensionUpdated(
   store: ChatomStore,
   payload: Record<string, unknown>,
+  eventId: string,
+  space: string,
 ): void {
   if (
     !isString(payload.message_id) ||
@@ -302,13 +304,12 @@ function onExtensionUpdated(
     return;
   }
 
-  // Own-echo dedup: the optimistic actor already reflects this action (optimistic
-  // apply + REST projected-state reconcile), so skip its OWN actor-tagged echo —
-  // identified by the action's idempotency_key. Every OTHER actor's update (a
-  // different key, or no key) is applied so the aggregate stays live.
+  // Matching keys and targets may be local echoes; actor identity is not known here.
   if (
     typeof payload.idempotency_key === "string" &&
-    store.isOwnExtensionAction(payload.idempotency_key)
+    skipExtensionActionEvent(store, space, {
+      channelId: payload.channel_id, messageId: payload.message_id, instanceId: payload.instance_id,
+    }, payload.idempotency_key, eventId)
   ) {
     return;
   }
@@ -362,6 +363,8 @@ function onMessageRead(
   );
 }
 
+const typingTimers = new WeakMap<ChatomStore, Map<string, ReturnType<typeof setTimeout>>>();
+
 function onTyping(
   store: ChatomStore,
   payload: Record<string, unknown>,
@@ -370,11 +373,34 @@ function onTyping(
   if (!isString(payload.channel_id) || !isActorRef(payload.actor)) {
     return;
   }
-  if (mode === "start") {
-    store.setTyping(payload.channel_id, actorKey(payload.actor));
-  } else {
-    store.clearTyping(payload.channel_id, actorKey(payload.actor));
+  const channelId = payload.channel_id;
+  const actor = actorKey(payload.actor);
+  const timers = typingTimers.get(store) ?? new Map<string, ReturnType<typeof setTimeout>>();
+  typingTimers.set(store, timers);
+  const timerKey = `${channelId}\0${actor}`;
+  const pending = timers.get(timerKey);
+  if (pending !== undefined) {
+    clearTimeout(pending);
+    timers.delete(timerKey);
   }
+  if (mode === "stop") {
+    store.clearTyping(channelId, actor);
+    return;
+  }
+  store.setTyping(channelId, actor);
+  // The server does not broadcast typing.stopped when the key expires.
+  const ttl = typeof payload.ttl_seconds === "number" && Number.isFinite(payload.ttl_seconds) && payload.ttl_seconds > 0
+    ? payload.ttl_seconds
+    : 5;
+  const handle = setTimeout(() => {
+    timers.delete(timerKey);
+    store.clearTyping(channelId, actor);
+  }, ttl * 1000);
+  const serverTimer: unknown = handle;
+  if (typeof serverTimer === "object" && serverTimer !== null && "unref" in serverTimer && typeof serverTimer.unref === "function") {
+    (serverTimer as { unref: () => void }).unref();
+  }
+  timers.set(timerKey, handle);
 }
 
 // -- coercion / guards --------------------------------------------------------

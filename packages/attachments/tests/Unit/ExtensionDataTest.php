@@ -139,6 +139,7 @@ it('requires a non-negative integer attachmentIndex on ImageData', function (mix
 })->with([
     'zero' => [0, false],
     'positive' => [3, false],
+    'numeric string' => ['3', true],
     'negative' => [-1, true],
     'string' => ['x', true],
 ]);

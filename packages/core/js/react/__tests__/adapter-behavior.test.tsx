@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import type { ChatomChat } from "@axiomasoft/chatom";
+import type { ChatomChat, FetchLike } from "@axiomasoft/chatom";
 import { ChatomProvider } from "../context.js";
 import { useChannel } from "../hooks/useChannel.js";
 import { usePresence } from "../hooks/usePresence.js";
@@ -11,8 +12,10 @@ import { useTyping } from "../hooks/useTyping.js";
 import { useSelector } from "../useSignal.js";
 import { Avatar } from "../components/Avatar.js";
 import { ChannelView } from "../components/ChannelView.js";
+import { MessageInput } from "../components/MessageInput.js";
+import { MessageList } from "../components/MessageList.js";
 import { TypingIndicator } from "../components/TypingIndicator.js";
-import { channelRecord, makeChat, makeFetch, recovery } from "./helpers.js";
+import { channelRecord, makeChat, makeFetch, recovery, serverMessage } from "./helpers.js";
 
 afterEach(cleanup);
 function wrap(chat: ChatomChat) {
@@ -22,6 +25,36 @@ function wrap(chat: ChatomChat) {
 }
 
 describe("reactive adapter hooks", () => {
+  it("replays online and offline notices over the initial presence snapshot", async () => {
+    let resolve!: (response: Response) => void;
+    const response = new Promise<Response>((done) => { resolve = done; });
+    const { chat } = makeChat(() => response);
+    const { result } = renderHook(() => usePresence("a"), { wrapper: wrap(chat) });
+    act(() => {
+      chat.channel("a").applyEvent("presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "new" }, online: true }));
+      // The offline actor is not in the local store yet; the notice still supersedes the snapshot.
+      chat.channel("a").applyEvent("presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "left" }, online: false }));
+    });
+    await act(async () => {
+      resolve(new Response(JSON.stringify({ channel_id: "a", online: [{ type: "user", id: "existing" }, { type: "user", id: "left" }] })));
+      await response;
+    });
+    expect([...result.current.onlineUserIds].sort()).toEqual(["user:existing", "user:new"]);
+    chat.disconnect();
+  });
+  it("seeds online actors and ignores an older channel's presence response", async () => {
+    let resolveFirst!: (response: Response) => void;
+    const first = new Promise<Response>((resolve) => { resolveFirst = resolve; });
+    const fetch: FetchLike = (url) => url.includes("/a/") ? first : Promise.resolve(new Response(JSON.stringify({ channel_id: "b", online: [{ type: "agent", id: "helper" }] })));
+    const { chat } = makeChat(fetch);
+    const { result, rerender } = renderHook(({ id }) => usePresence(id), { initialProps: { id: "a" }, wrapper: wrap(chat) });
+    rerender({ id: "b" });
+    await waitFor(() => { expect(result.current.onlineUserIds).toEqual(["agent:helper"]); });
+    await act(async () => { resolveFirst(new Response(JSON.stringify({ channel_id: "a", online: [{ type: "user", id: "old" }] }))); await first; });
+    expect(result.current.onlineUserIds).toEqual(["agent:helper"]);
+    expect(chat.store.presence("a")).toEqual([]);
+    chat.disconnect();
+  });
   it("keeps channel metadata and member rosters bound to the selected channel", () => {
     const { chat } = makeChat(makeFetch([]).fetch);
     const { result, rerender } = renderHook(({ id }) => useChannel(id), {
@@ -44,7 +77,7 @@ describe("reactive adapter hooks", () => {
   });
 
   it("switches presence and typing subscriptions and sends start/stop commands", async () => {
-    const { fetch, calls } = makeFetch([{ status: 204 }, { status: 204 }]);
+    const { fetch, calls } = makeFetch([{ json: { channel_id: "a", online: [] } }, { json: { channel_id: "b", online: [] } }, { status: 204 }, { status: 204 }]);
     const { chat } = makeChat(fetch);
     const { result, rerender } = renderHook(({ id }) => ({ presence: usePresence(id), typing: useTyping(id) }), {
       initialProps: { id: "a" }, wrapper: wrap(chat),
@@ -62,6 +95,7 @@ describe("reactive adapter hooks", () => {
     expect(result.current.typing.typingUserIds).toEqual(["bob"]);
     await act(async () => { await result.current.typing.start(); await result.current.typing.stop(); });
     expect(calls.map((call) => [new URL(call.url).pathname, call.method])).toEqual([
+      ["/api/v1/chatom/channels/a/online", "GET"], ["/api/v1/chatom/channels/b/online", "GET"],
       ["/api/v1/chatom/channels/b/typing/start", "POST"], ["/api/v1/chatom/channels/b/typing/stop", "POST"],
     ]);
     chat.disconnect();
@@ -97,6 +131,23 @@ describe("reactive adapter hooks", () => {
 });
 
 describe("reaction ownership", () => {
+  it("seeds ownership from viewer state and resets it when the selected message changes", async () => {
+    const { fetch, calls } = makeFetch([{ status: 204 }]);
+    const { chat } = makeChat(fetch);
+    chat.store.upsertMessages("a", [
+      serverMessage({ id: "m1", channel_id: "a", viewer_state: { own_reactions: ["👍"] } }),
+      serverMessage({ id: "m2", channel_id: "a", viewer_state: { own_reactions: ["❤️"] } }),
+    ]);
+    const { result, rerender } = renderHook(({ id }) => useReactions("a", id), { initialProps: { id: "m1" }, wrapper: wrap(chat) });
+    expect(result.current.hasMine("👍")).toBe(true);
+    await act(async () => { await result.current.toggle("👍"); });
+    expect(calls[0]?.method).toBe("DELETE");
+    rerender({ id: "m2" });
+    expect([...result.current.mine]).toEqual(["❤️"]);
+    act(() => { chat.store.upsertMessage(serverMessage({ id: "m2", channel_id: "a", viewer_state: { own_reactions: [] } })); });
+    expect(result.current.mine.size).toBe(0);
+    chat.disconnect();
+  });
   it("adds, removes, and rolls back both failed optimistic directions", async () => {
     const { fetch, calls } = makeFetch([
       { status: 204 }, { status: 500, json: { message: "remove failed" } },
@@ -122,6 +173,58 @@ describe("reaction ownership", () => {
 });
 
 describe("adapter components", () => {
+  it("passes the actor type to display resolvers while retaining the id as their first argument", async () => {
+    const messages = [
+      serverMessage({ id: "person", sender: { type: "user", id: "42" } }),
+      serverMessage({ id: "bot", sender: { type: "agent", id: "42" } }),
+    ];
+    const { chat } = makeChat(makeFetch([{ json: recovery(messages) }]).fetch);
+    const view = render(<MessageList channelId="c" nameFor={(id, actor) => `${actor.type}:${id}`} />, { wrapper: wrap(chat) });
+    await waitFor(() => {
+      expect(view.container.textContent).toContain("user:42");
+      expect(view.container.textContent).toContain("agent:42");
+    });
+    chat.disconnect();
+  });
+  it("refreshes typing while keystrokes continue and stops when the composer leaves", () => {
+    vi.useFakeTimers();
+    const { chat } = makeChat(makeFetch([]).fetch, { userId: "me" });
+    const typing = vi.fn();
+    const stopped = vi.fn();
+    try {
+      const view = render(<MessageInput channelId="c" onTyping={typing} onTypingStop={stopped} />, { wrapper: wrap(chat) });
+      const textarea = view.getByRole("textbox");
+      fireEvent.change(textarea, { target: { value: "x" } });
+      for (let count = 0; count < 8; count += 1) {
+        act(() => { vi.advanceTimersByTime(1000); });
+        fireEvent.change(textarea, { target: { value: `x${String(count)}` } });
+      }
+      expect(typing).toHaveBeenCalledTimes(3);
+      view.unmount();
+      expect(stopped).toHaveBeenCalledOnce();
+      act(() => { vi.advanceTimersByTime(8000); });
+      expect(typing).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+      chat.disconnect();
+    }
+  });
+
+  it("anchors older history to the reader's latest scroll position", async () => {
+    const { chat } = makeChat(makeFetch([{ json: recovery([serverMessage({ id: "newest", position: 2 })]) }]).fetch);
+    const view = render(<MessageList channelId="c" />, { wrapper: wrap(chat) });
+    await waitFor(() => { expect(view.container.querySelectorAll('[data-testid="message"]')).toHaveLength(1); });
+    const scroller = view.getByTestId("message-list");
+    let height = 1000;
+    Object.defineProperty(scroller, "scrollHeight", { get: () => height, configurable: true });
+    Object.defineProperty(scroller, "clientHeight", { value: 200, configurable: true });
+    scroller.scrollTop = 200;
+    fireEvent.scroll(scroller);
+    height = 1400;
+    act(() => { chat.store.upsertMessages("c", [serverMessage({ id: "older", position: 1, created_at: "2026-06-29T10:00:00.000Z" })]); });
+    expect(scroller.scrollTop).toBe(600);
+    chat.disconnect();
+  });
   it("falls back from failed avatar images and tries a replacement image", () => {
     const view = render(<Avatar id="alice" name=" Alice " src="/bad.png" size="sm" />);
     const image = screen.getByRole("img");

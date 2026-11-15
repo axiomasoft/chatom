@@ -87,7 +87,7 @@ final class DocumentValidator
      * (alphanumerics plus dot, underscore, hyphen). Anything else is rejected, so
      * the id is safe as a composite-key segment and a stable resolver lookup.
      */
-    private const string INSTANCE_ID_PATTERN = '/^[A-Za-z0-9._-]+$/';
+    private const string INSTANCE_ID_PATTERN = '/^[A-Za-z0-9._-]+$/D';
 
     /**
      * Running count of nodes visited in the current validation walk, checked
@@ -376,15 +376,15 @@ final class DocumentValidator
 
         if (! MentionTarget::names($attrs)) {
             $this->reject(
-                detail: 'mention_missing_user_id',
-                message: 'A mention node requires attrs.actorType and attrs.actorId (a legacy node: attrs.userId).',
+                detail: 'mention_missing_actor_id',
+                message: 'A mention node requires attrs.actorType and attrs.actorId.',
             );
         }
 
         if (! MentionTarget::of($attrs) instanceof ActorRef) {
             $this->reject(
                 detail: 'mention_invalid_target',
-                message: 'A mention node needs an attrs.actorId of 1..64 bytes with a lowercase attrs.actorType (a legacy attrs.userId alone is a user).',
+                message: 'A mention node needs an attrs.actorId of 1..64 bytes with a lowercase attrs.actorType.',
             );
         }
     }
@@ -487,7 +487,7 @@ final class DocumentValidator
             $this->reject(detail: 'extension_missing_version', message: 'An extension node requires an integer attrs.version.');
         }
 
-        if (array_key_exists('data', $attrs) && ! is_array($attrs['data'])) {
+        if (array_key_exists('data', $attrs) && ! self::isJsonObject($attrs['data'])) {
             $this->reject(detail: 'extension_invalid_data', message: 'An extension node attrs.data must be an object.');
         }
 
@@ -500,7 +500,7 @@ final class DocumentValidator
             );
         }
 
-        if (array_key_exists('source', $attrs) && ! is_array($attrs['source'])) {
+        if (array_key_exists('source', $attrs) && ! self::isJsonObject($attrs['source'])) {
             $this->reject(detail: 'extension_invalid_source', message: 'An extension node attrs.source must be an object.');
         }
 
@@ -698,6 +698,14 @@ final class DocumentValidator
         }
 
         return $children;
+    }
+
+    /**
+     * JSON objects decode to associative arrays. An empty array is `{}`. A non-empty list is a JSON array.
+     */
+    private static function isJsonObject(mixed $value): bool
+    {
+        return is_array($value) && (! array_is_list($value) || $value === []);
     }
 
     private function reject(string $detail, string $message): never

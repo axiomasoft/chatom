@@ -64,6 +64,32 @@ it("dispatches votes through the channel action API and disables pending control
   });
   chat.disconnect();
 });
+it("does not dispatch a vote when the poll is closed", () => {
+  const fetch = vi.fn<FetchLike>(
+    () => Promise.resolve(new Response("{}", { status: 200 })),
+  );
+  const chat = new ChatomChat({
+    client: new ChatomClient({ baseUrl: "https://test.invalid", fetch }),
+    transport: new FakeTransport(),
+  });
+  const view = render(
+    <ChatomProvider chat={chat}>
+      <PollRenderer
+        node={node}
+        state={{ tallies: { a: 1 }, totalVotes: 1, closed: true }}
+        channelId="c"
+        messageId="m"
+      />
+    </ChatomProvider>,
+  );
+
+  expect(view.getByTestId("poll-closed").textContent).toBe("Closed");
+  const control = view.getByRole("radio");
+  expect(control.hasAttribute("disabled")).toBe(true);
+  fireEvent.click(control);
+  expect(fetch).not.toHaveBeenCalled();
+  chat.disconnect();
+});
 it("surfaces failed votes without changing the selection", async () => {
 
   const chat = new ChatomChat({

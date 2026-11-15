@@ -44,7 +44,7 @@ it('every route has golden coverage', function (): void {
             }
         }
     }
-    expect($names)->toHaveCount(48);
+    expect($names)->toHaveCount(49);
     expect(array_values(array_unique(array_column($manifest['rest']['cases'], 'route'))))->toEqualCanonicalizing($names);
 });
 
@@ -99,6 +99,11 @@ it('preserves the REST contract', function (array $case): void {
             break;
         case 'chatom.nodes.actions': $parameters['message'] = $world->poll;
             $body = ['action_id' => 'vote', 'value' => 'A', 'idempotency_key' => 'golden-vote'];
+
+            break;
+        case 'chatom.nodes.actions.replay': $parameters['message'] = $world->poll;
+            $body = ['action_id' => 'vote', 'value' => 'A', 'idempotency_key' => 'golden-vote'];
+            $world->request('chatom.nodes.actions', $parameters, $body)->assertSuccessful();
 
             break;
         case 'chatom.pins.destroy': $parameters['message'] = $world->messages[1];

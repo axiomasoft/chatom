@@ -36,6 +36,11 @@ Go through the `Chatom\Facades\Chatom` facade with typed commands:
 Every write is idempotent through its receipt key and runs authorization in core; do not check membership by hand
 before calling it.
 
+For interactive nodes, `POST messages/{message}/nodes/{instance}/actions/replay` accepts the original action body
+and returns the current actor projection only for a matching committed receipt. It rechecks access and cannot start
+a new action. The TypeScript SDK uses this when another update crosses an in-flight action. The response's optional
+`event_id` identifies the committed action's shared event, or is null for an unchanged action; older servers may omit it.
+
 ## Spaces and configuration
 
 Data is partitioned by space; the default space needs no setup. Declare more spaces by registering a

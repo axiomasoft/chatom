@@ -12,15 +12,15 @@ use Chatom\Members\Enums\MemberRole;
 | ChannelTypePresets::definitions() — typed source of truth
 |--------------------------------------------------------------------------
 |
-| The end-to-end grant matrices of the three defaults are already pinned by
+| The end-to-end grant matrices of the four defaults are already pinned by
 | ChannelTypesTest through channelTypesFixture. Here we pin the NEW
 | seams: the typed presets map itself and the registry merge semantics over it.
 */
 
-it('exposes exactly the three built-in types as ChannelTypeDefinition instances', function (): void {
+it('exposes the four built-in types as ChannelTypeDefinition instances', function (): void {
     $definitions = ChannelTypePresets::definitions();
 
-    expect(array_keys($definitions))->toBe(['messaging', 'team', 'support'])
+    expect(array_keys($definitions))->toBe(['messaging', 'direct', 'team', 'support'])
         ->and($definitions['messaging'])->toBeInstanceOf(ChannelTypeDefinition::class)
         ->and($definitions['team'])->toBeInstanceOf(ChannelTypeDefinition::class)
         ->and($definitions['support'])->toBeInstanceOf(ChannelTypeDefinition::class);
@@ -76,11 +76,11 @@ it('resolves allows() through the enum on a typed support preset', function (): 
 |--------------------------------------------------------------------------
 */
 
-it('yields exactly the three typed defaults for an empty config', function (): void {
+it('yields the four typed defaults for an empty config', function (): void {
     $registry = channelTypesFixture([]);
     $presets = ChannelTypePresets::definitions();
 
-    expect(array_keys($registry->all()))->toBe(['messaging', 'team', 'support']);
+    expect(array_keys($registry->all()))->toBe(['messaging', 'direct', 'team', 'support']);
 
     foreach ($presets as $type => $definition) {
         expect($registry->get($type)->grants)->toBe($definition->grants)
@@ -131,7 +131,7 @@ it('leaves untouched types as their typed defaults during a per-type override', 
         ->and($registry->get('support')->slowModeSeconds)->toBe($presets['support']->slowModeSeconds);
 });
 
-it('adds a custom config-only type alongside the three typed defaults', function (): void {
+it('adds a custom config-only type alongside the four typed defaults', function (): void {
     $registry = channelTypesFixture([
         'vip' => [
             'slow_mode_seconds' => 3,
@@ -145,9 +145,9 @@ it('adds a custom config-only type alongside the three typed defaults', function
         ->and($registry->get('vip')->slowModeSeconds)->toBe(3)
         ->and($registry->get('vip')->allows(MemberRole::Owner, ChannelAction::SendMessage))->toBeTrue()
         ->and($registry->get('vip')->allows(MemberRole::Owner, ChannelAction::PinMessage))->toBeFalse()
-        // the three typed defaults remain present and untouched
+        // the four typed defaults remain present and untouched
         ->and($registry->has('messaging'))->toBeTrue()
         ->and($registry->has('team'))->toBeTrue()
         ->and($registry->has('support'))->toBeTrue()
-        ->and(array_keys($registry->all()))->toBe(['messaging', 'team', 'support', 'vip']);
+        ->and(array_keys($registry->all()))->toBe(['messaging', 'direct', 'team', 'support', 'vip']);
 });

@@ -46,7 +46,16 @@
                 "updated_at": "<ts>",
                 "viewer_state": null
             }
-        ]
+        ],
+        "links": {
+            "next": null,
+            "prev": null
+        },
+        "meta": {
+            "cursor": null,
+            "next_cursor": null,
+            "prev_cursor": null
+        }
     },
     "headers": {
         "content-type": "application/json"

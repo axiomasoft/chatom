@@ -9,7 +9,8 @@
             },
             "totalVotes": 1,
             "voted": "A"
-        }
+        },
+        "event_id": "extension.updated:<id:1>"
     },
     "headers": {
         "content-type": "application/json"

@@ -12,11 +12,6 @@ final class ChannelRevisionRequest extends ChatomFormRequest
 {
     use ReadsExpectedRevision;
 
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /** @return array<string, mixed> */
     public function rules(): array
     {

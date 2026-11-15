@@ -252,7 +252,7 @@ it('accepts a structured message-document and returns it on the MessageResource'
                 ['type' => 'text', 'text' => 'hello there'],
             ]],
             ['type' => 'paragraph', 'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8', 'label' => '@Bob']],
+                ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8', 'label' => '@Bob']],
             ]],
         ],
     ];

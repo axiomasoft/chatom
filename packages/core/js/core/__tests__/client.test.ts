@@ -211,6 +211,15 @@ describe("reactions.add", () => {
 });
 
 describe("search", () => {
+  it("exposes a search page's opaque continuation cursor without changing the flat method", async () => {
+    const hits = [{ id: "01M", body: "needle" }];
+    const { chat, fake } = client([{ json: { data: hits, meta: { next_cursor: "next-signed" } } }]);
+    const page = await chat.channels.searchPage("01J", { q: "needle", cursor: "previous-signed", space: "staff" });
+    expect(page.data).toEqual(hits);
+    expect(page.meta.next_cursor).toBe("next-signed");
+    expect(new URL(fake.last().url).searchParams.get("cursor")).toBe("previous-signed");
+    expect(new URL(fake.last().url).searchParams.get("space")).toBe("staff");
+  });
   it("GETs hits with q + limit and returns a flat array", async () => {
     const hits = [{ id: "01M", body: "needle" }];
     const { chat, fake } = client([{ json: hits }]);

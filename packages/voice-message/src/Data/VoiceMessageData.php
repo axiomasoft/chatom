@@ -58,7 +58,7 @@ readonly class VoiceMessageData implements MessageNodePayload
     public function rules(): array
     {
         return [
-            'attachmentIndex' => ['required', 'integer', 'min:0'],
+            'attachmentIndex' => ['required', 'integer:strict', 'min:0'],
         ];
     }
 }

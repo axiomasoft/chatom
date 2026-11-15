@@ -14,11 +14,6 @@ use Chatom\Http\Requests\ChatomFormRequest;
  */
 final class AcceptAnswerRequest extends ChatomFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, mixed>
      */

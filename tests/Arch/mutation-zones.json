@@ -191,6 +191,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/attachments/src/Internal/Schema/Steps/V2/AddAttachmentPosition.php",
+            "package": "attachments",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/attachments/src/Internal/Sections/AttachmentsSection.php",
             "package": "attachments",
             "zone": "general"
@@ -207,6 +212,11 @@
         },
         {
             "path": "packages/attachments/src/Internal/Settings/AttachmentSettings.php",
+            "package": "attachments",
+            "zone": "general"
+        },
+        {
+            "path": "packages/attachments/src/Internal/Support/AttachmentAllowance.php",
             "package": "attachments",
             "zone": "general"
         },
@@ -990,7 +1000,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "315ba8c37eac26e54ea857e6ead0d2b506f7cac63e490be603f44f64b14b84b0"
+            "sha256": "8d9b8302f54fe4f6425c89c621c836bf5d71a04b585c06006e496e57c2209ec8"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -2672,6 +2682,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Data/MessageStreamCursor.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Data/MessageTransitionResult.php",
             "package": "core",
             "zone": "general"
@@ -2830,14 +2845,14 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "f779d4fb6dceba2e293b9e7d4a465e81d47c90f57af9ca0988d0e205736db86d"
+            "sha256": "ffde17bcb3427f016cae237f717eef28fafc15a3cfac3547f7c748217743191a"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "d54adb47eda32fe3ac975006d97fdbca3675965c5e64b35480491247c0312006"
+            "sha256": "23d43ce4e7c4a7c4545ef82154187ea8a76d487ed255be0f58412168f16540e2"
         },
         {
             "path": "packages/core/src/Messages/Internal/Data/ContentRejection.php",
@@ -2937,6 +2952,11 @@
         },
         {
             "path": "packages/core/src/Messages/Internal/Persistence/MessageBatchReader.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Persistence/MessageHides.php",
             "package": "core",
             "zone": "general"
         },
@@ -3387,6 +3407,13 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Operations/Internal/Contracts/CommittedReceiptReader.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "d3ecc371dba0a39d2eb9d5af2e418a3fe6466c06f6aed4d06f06d0d8614be1a8"
+        },
+        {
             "path": "packages/core/src/Operations/Internal/Contracts/IdempotencyReceiptStore.php",
             "package": "core",
             "zone": "consistency",
@@ -3464,6 +3491,27 @@
             "path": "packages/core/src/Operations/Internal/Pipeline/ContainerStageResolver.php",
             "package": "core",
             "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptCommand.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "e0967ecf49add43b64b4a76a9bc3e96c1300a6cd38ab87d7e0c5b10df1034c7b"
+        },
+        {
+            "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptGate.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "048c48192a79d442c43bfc369666c4cf74362cf7778b63a94350079c6cb5ad5c"
+        },
+        {
+            "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptStrategy.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "c5fbeb8def73aff7a85b428cdcfb9dccc370f6c3bc27785ea6daab8bdb89d121"
         },
         {
             "path": "packages/core/src/Operations/Internal/Pipeline/Contracts/OperationCommand.php",
@@ -3823,6 +3871,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Outbox/Internal/DeliveryRowStatus.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Outbox/Internal/DeliveryRows.php",
             "package": "core",
             "zone": "consistency"
@@ -3849,6 +3902,11 @@
         },
         {
             "path": "packages/core/src/Outbox/Internal/OutboxRelay.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/OutboxRowStatus.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -3919,7 +3977,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "954f40cbdaba6a880a917842ab9b28dbce9d8004a498aeab8ed3ea16db3f96df"
+            "sha256": "bd15a2fc58587894b977c99a4498a0e98c9da291c3f734b9a567f0455c0dfbdd"
         },
         {
             "path": "packages/core/src/Pins/Internal/Data/PinInput.php",
@@ -5018,6 +5076,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Schema/Internal/Steps/V2/CreateMessageHides.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Schema/Migrations/StepMigration.php",
             "package": "core",
             "zone": "consistency"
@@ -5243,6 +5306,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Spaces/Internal/Persistence/SpaceBoundModel.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Spaces/Internal/ScopeResolver.php",
             "package": "core",
             "zone": "general"
@@ -5414,6 +5482,11 @@
         },
         {
             "path": "packages/core/src/Support/Internal/ReadonlyValues.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Support/Internal/SqliteUniqueColumns.php",
             "package": "core",
             "zone": "general"
         },
@@ -5830,6 +5903,11 @@
         },
         {
             "path": "packages/forum/src/Internal/Schema/Steps/V1/CycleGuard.php",
+            "package": "forum",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/forum/src/Internal/Schema/Steps/V2/AddReadPosition.php",
             "package": "forum",
             "zone": "consistency"
         },
@@ -6356,6 +6434,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Taxonomy/Internal/Models/WritesTaxonomyTree.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Taxonomy/Internal/Persistence/ForumCategoryReadRepository.php",
             "package": "forum",
             "zone": "general"
@@ -6601,6 +6684,11 @@
         },
         {
             "path": "packages/poll/src/Internal/Handlers/PollHandler.php",
+            "package": "poll",
+            "zone": "general"
+        },
+        {
+            "path": "packages/poll/src/Internal/Models/BindsSchemaSpace.php",
             "package": "poll",
             "zone": "general"
         },
@@ -7079,7 +7167,12 @@
             "package": "webhooks",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "6b62af3c5ce8e9ca3691aa8789a06e610eff0b3fc9efa0bdd629579e2594ecba"
+            "sha256": "74e21bfc32ad978fa5c402d8684955140fc886ff14461bf34b03673edc8446da"
+        },
+        {
+            "path": "packages/webhooks/src/Enums/Internal/WebhookDeliveryStatus.php",
+            "package": "webhooks",
+            "zone": "general"
         },
         {
             "path": "packages/webhooks/src/Enums/WebhookEvent.php",
@@ -7298,6 +7391,11 @@
         },
         {
             "path": "packages/webhooks/src/Internal/Support/StoredValue.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Models/Internal/Concerns/FollowsSpaceKeys.php",
             "package": "webhooks",
             "zone": "general"
         },

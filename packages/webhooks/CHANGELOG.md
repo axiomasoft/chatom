@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Preserve fanout integrity failures, fence invalid payload attempts, and report pending outbox age through the core owner port. Keep pinned delivery independent of ambient proxies and refuse additional nonpublic address ranges.
+
 - Recheck the current endpoint revision, subscription, scope and disable/revocation state after DNS and signing-store IO, immediately before each HTTP request including redirects. Suppress stale deliveries through the existing ledger without sending their payloads.
 
 - Veto purge for claimable `retryable` and `failed` work as well as pending/leased work. Lock only matching message deliveries during the veto and erase stages, keeping unrelated deliveries independent and preventing redrive between veto and cleanup.

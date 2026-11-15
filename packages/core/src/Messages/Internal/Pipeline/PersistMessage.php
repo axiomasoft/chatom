@@ -7,6 +7,7 @@ namespace Chatom\Messages\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Channels\Models\Channel;
+use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Internal\Compatibility\LegacyHostMessageFacts;
@@ -98,7 +99,7 @@ final readonly class PersistMessage implements Stage
                 'thread_root_id' => $data->parentId === null ? null : $data->threadRootId,
                 'client_message_id' => $data->clientMessageId,
                 'silent' => $data->silent,
-                'extra_data' => $data->extraData === [] ? null : $data->extraData,
+                'extra_data' => $data->extraData === [] ? null : ImmutableJson::object($data->extraData),
             ],
             space: $data->space,
             lockedChannel: $channel,

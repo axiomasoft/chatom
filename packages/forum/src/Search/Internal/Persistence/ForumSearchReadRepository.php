@@ -22,6 +22,7 @@ use Chatom\Messages\Enums\MessageMatch;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
 
@@ -52,17 +53,25 @@ final readonly class ForumSearchReadRepository
      */
     public function paginate(ForumSearchQuery $query, ?string $cursor, int $limit): CursorPaginator
     {
-        $builder = $this->baseQuery($query);
-
         $document = (new ForumSearchDocument)->getTable();
-
-        $page = $builder
+        $builder = $this->baseQuery($query)
             ->orderByDesc("{$document}.created_at")
-            ->orderByDesc("{$document}.message_id")
-            ->cursorPaginate(perPage: $limit, cursor: $cursor);
-        $this->projectCurrent(array_values($page->items()), $query);
+            ->orderByDesc("{$document}.message_id");
+        $initial = $cursor === null ? null : Cursor::fromEncoded($cursor);
+        $next = $cursor;
+        $items = [];
+        do {
+            $page = (clone $builder)->cursorPaginate(perPage: $limit + 1, cursor: $next);
+            $visible = $this->projectCurrent(array_values($page->items()), $query);
 
-        return $page;
+            if ($initial?->pointsToPreviousItems() === true) {
+                $visible = array_reverse($visible);
+            }
+            array_push($items, ...$visible);
+            $next = $initial?->pointsToPreviousItems() === true ? $page->previousCursor()?->encode() : $page->nextCursor()?->encode();
+        } while (count($items) <= $limit && $next !== null);
+
+        return new CursorPaginator($items, $limit, $initial, $page->getOptions());
     }
 
     /**
@@ -78,20 +87,23 @@ final readonly class ForumSearchReadRepository
     {
         $document = (new ForumSearchDocument)->getTable();
 
-        /** @var Collection<int, ForumSearchDocument> $results */
-        $results = $this->baseQuery($query)
+        $builder = $this->baseQuery($query)
             ->orderByRaw(
                 "ts_rank(search_vector, plainto_tsquery('simple', ?)) DESC",
                 [$query->term],
             )
             ->orderByDesc("{$document}.created_at")
-            ->orderByDesc("{$document}.message_id")
-            ->limit(min(100, $limit))
-            ->get();
+            ->orderByDesc("{$document}.message_id");
+        $limit = min(100, max(1, $limit));
+        $offset = 0;
+        $items = [];
+        do {
+            $batch = (clone $builder)->offset($offset)->limit($limit)->get();
+            array_push($items, ...$this->projectCurrent(array_values($batch->all()), $query));
+            $offset += $batch->count();
+        } while (count($items) < $limit && $batch->count() === $limit);
 
-        $this->projectCurrent(array_values($results->all()), $query);
-
-        return $results;
+        return new Collection(array_slice($items, 0, $limit));
     }
 
     /**
@@ -274,11 +286,12 @@ final readonly class ForumSearchReadRepository
 
     /** Current content and viewer-safe accepted badge; the search index is never a content authority.
      * @param  list<ForumSearchDocument>  $rows
+     * @return list<ForumSearchDocument>
      */
-    private function projectCurrent(array $rows, ForumSearchQuery $query): void
+    private function projectCurrent(array $rows, ForumSearchQuery $query): array
     {
         if ($rows === []) {
-            return;
+            return [];
         }
         $space = SpaceId::from($this->forumSettings->space);
         $snapshots = $this->messages->findMany($space, array_map(static fn ($row): MessageId => MessageId::from((string) $row->message_id), $rows));
@@ -295,20 +308,26 @@ final readonly class ForumSearchReadRepository
             }
         }
         $visible = $this->viewers->visibilityOf($space, $query->viewer, $pointers);
+        $current = [];
         foreach ($rows as $row) {
             $snapshot = $byId[(string) $row->message_id] ?? null;
-            $row->setAttribute('body_text', ($visible[(string) $row->message_id] ?? null) === MessageReadVisibility::Visible ? ($snapshot->body ?? '') : '');
 
-            if ($snapshot !== null) {
-                $row->setAttribute('author_type', $snapshot->sender->type);
-                $row->setAttribute('author_id', $snapshot->sender->id);
+            if ($snapshot === null || ($visible[(string) $row->message_id] ?? null) !== MessageReadVisibility::Visible) {
+                continue;
             }
+            $row->setAttribute('body_text', $snapshot->body);
+
+            $row->setAttribute('author_type', $snapshot->sender->type);
+            $row->setAttribute('author_id', $snapshot->sender->id);
             $pointer = $row->getAttribute('topic_accepted_message_id');
 
             if ($pointer !== null && ($visible[StoredValue::string($pointer)] ?? null) !== MessageReadVisibility::Visible) {
                 $row->setAttribute('topic_accepted_message_id', null);
             }
+            $current[] = $row;
         }
+
+        return $current;
     }
 
     /**

@@ -27,9 +27,9 @@ const props = defineProps<{
   /** The channel whose history to render. */
   channelId: string;
   /** Map an author id → display name for the default message row. */
-  nameFor?: ((userId: string) => string | undefined) | undefined;
+  nameFor?: ((userId: string, actor: ActorRef) => string | undefined) | undefined;
   /** Map an author id → avatar url for the default message row. */
-  avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+  avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
   /** Handle → actor resolver passed to the message body for `@mention` chips. */
   resolveMention?: MentionResolver | undefined;
 }>();
@@ -120,9 +120,10 @@ const rows = computed<Row[]>(() => {
     }
     prevDay = day;
 
-    const own = me !== undefined && message.sender.id === me;
-    const grouped = message.sender.id === prevSender;
-    prevSender = message.sender.id;
+    const senderKey = `${message.sender.type}:${message.sender.id}`;
+    const own = me !== undefined && message.sender.type === "user" && message.sender.id === me;
+    const grouped = senderKey === prevSender;
+    prevSender = senderKey;
 
     out.push({ kind: "message", message, own, grouped });
   }
@@ -134,12 +135,24 @@ const isEmpty = computed(() => messages.value.length === 0 && !loading.value);
 const scroller = ref<HTMLElement | null>(null);
 
 watch(
-  () => messages.value.length,
-  async () => {
-    await nextTick();
+  () => [messages.value.length, messages.value[0]?.id] as const,
+  async ([, newest], previous) => {
     const el = scroller.value;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
+    const beforeHeight = el?.scrollHeight ?? 0;
+    const beforeTop = el?.scrollTop ?? 0;
+    const nearBottom = el === null || beforeHeight - beforeTop - el.clientHeight < 80;
+    await nextTick();
+    const node = scroller.value;
+    if (node === null) {
+      return;
+    }
+    const newestChanged = newest !== previous[1];
+    if (newestChanged && nearBottom) {
+      node.scrollTop = node.scrollHeight;
+      return;
+    }
+    if (!newestChanged) {
+      node.scrollTop = beforeTop + node.scrollHeight - beforeHeight;
     }
   },
 );
@@ -208,8 +221,8 @@ function required<T>(value: T | null | undefined): T {
           :message="row.message"
           :own="row.own"
           :grouped="row.grouped"
-          :author-name="nameFor?.(row.message.sender.id)"
-          :author-avatar="avatarFor?.(row.message.sender.id) ?? null"
+          :author-name="nameFor?.(row.message.sender.id, row.message.sender)"
+          :author-avatar="avatarFor?.(row.message.sender.id, row.message.sender) ?? null"
           :resolve-mention="resolveMention"
           @retry="emit('retry', $event)"
           @mention-click="emit('mention-click', $event)"

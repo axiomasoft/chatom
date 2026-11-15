@@ -147,7 +147,7 @@ The built-in policies are:
 
 | Policy | Rule |
 | --- | --- |
-| `MentionTrigger` | The message mentions the agent with a structured `mention` node: `attrs.actorType` and `attrs.actorId` are the agent's `ActorRef`, so `bot:1` and `user:1` are different mentions (a legacy node with `userId` alone is a `user`). Plain text such as `@bot:1` is not a mention |
+| `MentionTrigger` | The message mentions the agent with a structured `mention` node: `attrs.actorType` and `attrs.actorId` are the agent's `ActorRef`, so `bot:1` and `user:1` are different mentions. Plain text such as `@bot:1` is not a mention |
 | `TextMentionTrigger` | Explicit opt-in for text: the typed handle `@bot:1` appears as a whole token — not part of a longer id (`@bot:10`, `@bot:1-x`), not preceded by a word character (`mail@bot:1`), and not inside a code span, a fenced block or a quoted (`>`) line |
 | `DirectChannelTrigger` | Channel type is `direct` |
 | `ChannelTypeTrigger` | Channel type matches the configured constructor argument |

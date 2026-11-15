@@ -1056,6 +1056,12 @@ final class WriteOwnership
             }
         }
 
+        foreach ($types as $type) {
+            if (isset($this->classes[$type])) {
+                return ['k' => 'typed', 'class' => $type, 't' => $this->unresolved('typed receiver '.$type)];
+            }
+        }
+
         return null;
     }
 
@@ -1161,7 +1167,13 @@ final class WriteOwnership
             return $bindings[0];
         }
 
-        return $bindings[0] == $bindings[1] ? $bindings[0] : ['k' => $bindings[0]['k'], 't' => $this->unresolved('conditional target')];
+        foreach ($bindings as $binding) {
+            if ($binding !== $bindings[0]) {
+                return ['k' => $bindings[0]['k'], 't' => $this->unresolved('conditional target')];
+            }
+        }
+
+        return $bindings[0];
     }
 
     /** @return list<string> */
@@ -1206,7 +1218,11 @@ final class WriteOwnership
 
         if ($class === 'Illuminate\\Support\\Facades\\DB') {
             if ($method !== 'table') {
-                return $method === 'connection' ? ['k' => 'connection', 't' => $this->unresolved('connection without a table')] : null;
+                return match ($method) {
+                    'connection' => ['k' => 'connection', 't' => $this->unresolved('connection without a table')],
+                    'query' => ['k' => 'builder', 't' => $this->unresolved('query without a table')],
+                    default => null,
+                };
             }
 
             return ['k' => 'builder', 't' => $this->origin($this->nameTarget($this->args($call)[0]->value ?? null, $env, $self), $call, 'table')];
@@ -1357,14 +1373,22 @@ final class WriteOwnership
         }
 
         switch ($receiver['k']) {
+            case 'typed':
+                return $this->returnBinding($receiver['class'], $method);
+
             case 'connection':
                 return match ($method) {
+                    'query' => ['k' => 'builder', 't' => $this->unresolved('query without a table')],
                     'table' => ['k' => 'builder', 't' => $this->origin($this->nameTarget($this->args($call)[0]->value ?? null, $env, $self), $call, 'table')],
                     'getSchemaBuilder' => ['k' => 'schema', 't' => $this->unresolved('schema builder')],
                     default => null,
                 };
 
             case 'builder':
+                if ($method === 'from') {
+                    return ['k' => 'builder', 't' => $this->origin($this->nameTarget($this->args($call)[0]->value ?? null, $env, $self), $call, 'table')];
+                }
+
                 if (in_array($method, self::BUILDER_ONE, true)) {
                     return ['k' => 'model', 't' => $receiver['t']];
                 }
@@ -1411,6 +1435,84 @@ final class WriteOwnership
     }
 
     /**
+     * Resolve a scalar table-name helper using its actual arguments and literal defaults.
+     * The return expression must itself resolve; a helper name is never permission to use a table.
+     *
+     * @param  array<string, ?array<string, mixed>>  $env
+     * @return ?array<string, mixed>
+     */
+    private function returnedName(Node\Expr\MethodCall|Node\Expr\StaticCall $call, array $env, ?string $self): ?array
+    {
+        $collecting = $this->collectReads;
+        $this->collectReads = false;
+
+        try {
+            return $this->inferReturnedName($call, $env, $self);
+        } finally {
+            $this->collectReads = $collecting;
+        }
+    }
+
+    /**
+     * @param  array<string, ?array<string, mixed>>  $env
+     * @return ?array<string, mixed>
+     */
+    private function inferReturnedName(Node\Expr\MethodCall|Node\Expr\StaticCall $call, array $env, ?string $self): ?array
+    {
+        if (! $call->name instanceof Node\Identifier) {
+            return null;
+        }
+        $method = $call->name->toString();
+        $receiver = $call instanceof Node\Expr\MethodCall ? $this->bind($call->var, $env, $self) : null;
+        $class = $call instanceof Node\Expr\StaticCall
+            ? ($call->class instanceof Node\Name ? $this->className($call->class, $self) : null)
+            : (($call->var instanceof Node\Expr\Variable && $call->var->name === 'this') ? $self : ($receiver['class'] ?? null));
+        $key = 'name:'.$class.'::'.$method;
+
+        if ($class === null || isset($this->inferring[$key])) {
+            return null;
+        }
+        $declaration = $this->classes[$class]['methods'][$method] ?? null;
+
+        if (! $declaration instanceof Node\Stmt\ClassMethod || $declaration->stmts === null) {
+            return null;
+        }
+        $this->inferring[$key] = true;
+        $locals = [];
+        $arguments = $this->args($call);
+        foreach ($declaration->params as $index => $parameter) {
+            if (! $parameter->var instanceof Node\Expr\Variable || ! is_string($parameter->var->name)) {
+                continue;
+            }
+            $argument = null;
+            foreach ($arguments as $position => $candidate) {
+                if (($candidate->name?->toString() ?? '') === $parameter->var->name || ($candidate->name === null && $position === $index)) {
+                    $argument = $candidate->value;
+
+                    break;
+                }
+            }
+            $locals[$parameter->var->name] = $argument !== null
+                ? ($this->bind($argument, $env, $self) ?? $this->nameBinding($argument, $env, $self))
+                : ($parameter->default === null ? null : $this->nameBinding($parameter->default, [], $class));
+        }
+        $targets = [];
+        foreach ($this->find($declaration->stmts, Node\Stmt\Return_::class) as $return) {
+            $target = $return->expr === null ? null : $this->name($return->expr, $locals, $class);
+
+            if ($target === null) {
+                unset($this->inferring[$key]);
+
+                return null;
+            }
+            $targets[] = ['k' => 'name', 't' => $target];
+        }
+        unset($this->inferring[$key]);
+
+        return $this->merge($targets)['t'] ?? null;
+    }
+
+    /**
      * @param  array<string, ?array<string, mixed>>  $env
      * @return ?array<string, mixed> `['logical' => …]`, `['physical' => …]` or an unresolved target; null when not a name
      */
@@ -1427,8 +1529,9 @@ final class WriteOwnership
 
                     if ($argument !== null) {
                         $inner = $this->constant($argument, $self);
+                        $bound = $this->name($argument, $env, $self);
 
-                        return $inner !== null ? ['logical' => $inner] : $this->unresolved('dynamic space table');
+                        return $inner !== null ? ['logical' => $inner] : ($bound ?? $this->unresolved('dynamic space table'));
                     }
                 }
 
@@ -1438,7 +1541,10 @@ final class WriteOwnership
                     return $receiver !== null && in_array($receiver['k'], ['model', 'builder', 'modelclass'], true) ? $receiver['t'] : null;
                 }
 
-                return null;
+                return $this->returnedName($expr, $env, $self);
+
+            case $expr instanceof Node\Expr\StaticCall:
+                return $this->returnedName($expr, $env, $self);
 
             case $expr instanceof Node\Expr\ClassConstFetch:
             case $expr instanceof Node\Expr\BinaryOp\Concat:
@@ -1710,11 +1816,13 @@ final class WriteOwnership
 
         if (in_array($method, ['from', 'join', 'leftJoin', 'rightJoin', 'crossJoin', 'joinSub', 'fromSub'], true) && $first !== null) {
             $literal = $this->constant($first, $self);
+            $target = $literal === null ? $this->name($first, $env, $self) : $this->literalTarget(preg_split('/\s+as\s+/i', trim($literal))[0]);
 
-            if ($literal !== null) {
-                $table = preg_split('/\s+as\s+/i', trim($literal))[0];
-                $receiver = $call instanceof Node\Expr\StaticCall ? null : $this->bind($call->var, $env, $self);
-                $this->emitRead('table', $call, [...$this->literalTarget($table), 'o' => $receiver['t']['o'] ?? null], $receiver['t']['o'] ?? null);
+            // A subquery is traversed separately. A named join is a read even when the
+            // outer builder writes; `from` is the builder's target and shares its origin.
+            if ($target !== null) {
+                $origin = $method === 'from' ? spl_object_id($call) : null;
+                $this->emitRead('table', $call, [...$target, 'o' => $origin], $origin);
             }
 
             return;

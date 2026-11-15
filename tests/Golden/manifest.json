@@ -169,6 +169,16 @@
             {
                 "case": "success",
                 "method": "POST",
+                "route": "chatom.nodes.actions.replay"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.nodes.actions.replay"
+            },
+            {
+                "case": "success",
+                "method": "POST",
                 "route": "chatom.pins.store"
             },
             {

@@ -17,8 +17,24 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Operations\Enums\ReceiptCode;
+use Chatom\Operations\Exceptions\PipelineViolationException;
+use Chatom\Operations\Exceptions\ReceiptIntentException;
+use Chatom\Operations\Internal\Contracts\CommittedReceiptReader;
+use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
+use Chatom\Operations\Internal\Data\ReceiptCompletion;
+use Chatom\Operations\Internal\Data\ReceiptIntent;
+use Chatom\Operations\Internal\Data\ReceiptResult;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Operations\Internal\Pipeline\Contracts\CommittedReceiptGate;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
+use Chatom\Operations\Internal\Pipeline\ReceiptOutcome;
+use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Spaces\Space;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Composition\PortRows;
 use Chatom\Tests\Fixtures\Documents\ActionOwner;
@@ -30,6 +46,24 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 uses(DatabaseMigrations::class);
+
+final class UnmarkedReceiptStrategy implements ReceiptStrategy
+{
+    public function intent(OperationContext $context): ?ReceiptIntent
+    {
+        return null;
+    }
+
+    public function completion(OperationContext $context): ReceiptCompletion
+    {
+        throw new LogicException('Unexpected completion.');
+    }
+
+    public function replay(OperationContext $context, ReceiptResult $result): void
+    {
+        throw new LogicException('Unexpected replay.');
+    }
+}
 
 it('persists and reconciles owner rows through the authorized core document Project lifecycle', function (): void {
     $channel = PortRows::channel();
@@ -79,6 +113,92 @@ function runOwnedAction(NodeActionInput $input, array $overrides = []): RunningO
     ], $overrides), $input, NodeActionReceipts::class, 'node.act');
 }
 
+it('does not allow normalization to change the committed receipt mode', function (bool $initial): void {
+    $input = ownedActionInput('a');
+    $make = fn (bool $receiptOnly): NodeActionInput => new NodeActionInput(
+        messageId: $input->messageId, channelId: $input->channelId, space: $input->space,
+        instanceId: $input->instanceId, actionId: $input->actionId, value: $input->value,
+        actor: $input->actor, idempotencyKey: $input->idempotencyKey, receiptOnly: $receiptOnly,
+    );
+    expect(fn () => runOwnedAction($make($initial), [
+        'validate' => fn ($context) => $context->replaceCommand($make(! $initial)),
+    ]))->toThrow(PipelineViolationException::class, 'PIPELINE_IDENTITY_CHANGED');
+    expect(ActionOwner::$mutations)->toBe(0);
+})->with([false, true]);
+
+it('fails closed before domain work when committed receipt support is missing or bypassed', function (string $case): void {
+    $input = ownedActionInput('a');
+    $replay = new NodeActionInput(
+        messageId: $input->messageId, channelId: $input->channelId, space: $input->space,
+        instanceId: $input->instanceId, actionId: $input->actionId, value: $input->value,
+        actor: $input->actor, idempotencyKey: $case === 'no-key' ? null : $input->idempotencyKey, receiptOnly: true,
+    );
+
+    if ($case === 'unmarked-gate') {
+        app()->instance(ReceiptGate::class, new class implements ReceiptGate
+        {
+            public function execute(ReceiptStrategy $policy, OperationContext $context, Closure $work): ReceiptOutcome
+            {
+                $work();
+
+                return ReceiptOutcome::ran();
+            }
+        });
+    } elseif (in_array($case, ['gate-calls-work', 'gate-claims-ran'], true)) {
+        app()->instance(ReceiptGate::class, new class($case === 'gate-calls-work') implements CommittedReceiptGate
+        {
+            public function __construct(private bool $callWork) {}
+
+            public function execute(ReceiptStrategy $policy, OperationContext $context, Closure $work): ReceiptOutcome
+            {
+                if ($this->callWork) {
+                    $work();
+                }
+
+                return ReceiptOutcome::ran();
+            }
+        });
+    } elseif ($case === 'unsupported-store') {
+        $delegate = app(IdempotencyReceiptStore::class);
+        app()->instance(IdempotencyReceiptStore::class, new class($delegate) implements IdempotencyReceiptStore
+        {
+            public function __construct(private IdempotencyReceiptStore $delegate) {}
+
+            public function execute(Space $space, ReceiptIntent $intent, Closure $work, ?string $isolation = null): ReceiptResult
+            {
+                return $this->delegate->execute($space, $intent, $work, $isolation);
+            }
+        });
+    } elseif (in_array($case, ['reader-created', 'reader-without-row', 'reader-uncommitted-row'], true)) {
+        app()->instance(IdempotencyReceiptStore::class, new class($case) implements CommittedReceiptReader, IdempotencyReceiptStore
+        {
+            public function __construct(private string $case) {}
+
+            public function execute(Space $space, ReceiptIntent $intent, Closure $work, ?string $isolation = null): ReceiptResult
+            {
+                throw new LogicException('Unexpected receipt claim.');
+            }
+
+            public function readCommitted(Space $space, ReceiptIntent $intent): ReceiptResult
+            {
+                $row = $this->case === 'reader-uncommitted-row' ? new IdempotencyReceipt(['state' => 'rolled_back']) : null;
+
+                return new ReceiptResult(code: $this->case === 'reader-created' ? ReceiptCode::Created : ReceiptCode::Replayed, receipt: $row);
+            }
+        });
+    }
+
+    $receipts = IdempotencyReceipt::query()->count();
+    $run = match ($case) {
+        'no-policy' => fn () => HandleOperation::run([], $replay, null, 'node.act'),
+        'unmarked-strategy' => fn () => HandleOperation::run([], $replay, UnmarkedReceiptStrategy::class, 'node.act'),
+        default => fn () => runOwnedAction($replay),
+    };
+    expect($run)->toThrow(ReceiptIntentException::class)
+        ->and(ActionOwner::$mutations)->toBe(0)
+        ->and(IdempotencyReceipt::query()->count())->toBe($receipts);
+})->with(['no-key', 'no-policy', 'unmarked-strategy', 'unmarked-gate', 'gate-calls-work', 'gate-claims-ran', 'unsupported-store', 'reader-created', 'reader-without-row', 'reader-uncommitted-row']);
+
 it('passes exact JSON action values and stable action IDs through the authorized owner seam', function (mixed $value, string $action): void {
     $input = ownedActionInput($value, $action);
     $run = runOwnedAction($input);
@@ -110,6 +230,23 @@ it('replays the committed receipt through current read-only projection without a
     }
     expect(ActionOwner::$mutations)->toBe(1)->and(ActionOwner::$projections)->toBe(1)
         ->and($run->get(NodeActionOutcome::class)->state)->toBe(['instanceId' => $input->instanceId, 'current' => 42])
+        ->and($run->has(OutboxIntents::class))->toBeFalse();
+});
+
+it('reads an owned committed action projection through receipt-only mode', function (): void {
+    $input = ownedActionInput('a');
+    runOwnedAction($input);
+    DB::table('p22_owned_nodes')->where('message_id', $input->messageId)->update(['data' => '{"current":42}']);
+    $replay = new NodeActionInput(
+        messageId: $input->messageId, channelId: $input->channelId, space: $input->space,
+        instanceId: $input->instanceId, actionId: $input->actionId, value: $input->value,
+        actor: $input->actor, idempotencyKey: $input->idempotencyKey, receiptOnly: true,
+    );
+    $run = runOwnedAction($replay);
+    expect($run->get(NodeActionOutcome::class)->state)->toMatchArray(['instanceId' => $input->instanceId, 'current' => 42])
+        ->and($run->get(ReceiptVerdict::class)->ranNow)->toBeFalse()
+        ->and(ActionOwner::$mutations)->toBe(1)
+        ->and(ActionOwner::$projections)->toBe(1)
         ->and($run->has(OutboxIntents::class))->toBeFalse();
 });
 

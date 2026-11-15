@@ -12,14 +12,13 @@
  *       `{ question: string, options: [{ id, label }], allowMultiselect: boolean }`
  *   - AGGREGATE STATE (live) comes from the resolved `nodes[]` companion via
  *     `useExtensionState(instanceId)` and the `extension.updated` broadcast:
- *       `{ tallies: { <optionId>: number }, totalVotes: number }`  (NO per-viewer
- *     `voted` on the broadcast/read — that is a documented backend limitation).
+ *       `{ tallies: { <optionId>: number }, totalVotes: number, closed?: true }`
+ *     (the shared broadcast carries no per-viewer selection).
  *   - VOTE goes through `useExtensionAction(instanceId).act('vote', payload)`:
  *       single-select → `act('vote', optionId)`, multiselect → `act('vote', [ids])`.
- *     The REST response is `{ instanceId, tallies, totalVotes, voted }` and
- *     `act()` resolves with that `data`; `voted` is the ACTOR's OWN vote, known
- *     only AFTER they vote this session — we hold it in local `votedIds` for the
- *     session (the fresh read carries no `voted`).
+ *     A closed poll does not send a vote. The REST response is `{ instanceId, tallies, totalVotes, closed, voted }` and
+ *     `act()` resolves with that `data`; viewer_state.poll[instanceId].option_ids
+ *     seeds the actor's selection on a fresh read or recovery.
  *
  * INTERACTION: click an option → OPTIMISTIC tally bump (and local `votedIds`
  * update) so the bar moves instantly → POST → reconcile from the projected
@@ -31,9 +30,9 @@
  * tokens. Never throws on a malformed/missing `data`: a poll with no question or
  * no options degrades to an empty, inert card.
  */
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import type { ChatomExtensionNode } from "@axiomasoft/chatom";
-import { useExtensionState, useExtensionAction } from "@axiomasoft/chatom/vue";
+import { useChatom, useSignal, useExtensionState, useExtensionAction } from "@axiomasoft/chatom/vue";
 
 import type { PollOption } from "../generated/index.js";
 
@@ -136,6 +135,9 @@ function tallyOf(optionId: string): number {
   return tallies.value[optionId] ?? 0;
 }
 
+/** Action `close` stores this on the aggregate. Absence means the poll is still open. */
+const closed = computed<boolean>(() => aggregate.value.closed === true);
+
 /** The bar fill percentage (0–100) for an option, guarding a zero total. */
 function percentOf(optionId: string): number {
   const total = totalVotes.value;
@@ -145,9 +147,21 @@ function percentOf(optionId: string): number {
   return Math.round((tallyOf(optionId) / total) * 100);
 }
 
-// The ACTOR's OWN vote, held for THIS SESSION only — the fresh read/broadcast
-// carries no per-viewer `voted`, so we learn it solely from the REST response.
+// Own selections come from the viewer projection; broadcasts remain shared aggregates.
 const votedIds = ref<readonly string[]>([]);
+const snapshot = useSignal(useChatom().store.state);
+const selection = computed(() => {
+  const poll = snapshot.value.messages[props.channelId ?? ""]?.[props.messageId ?? ""]?.viewer_state?.poll;
+  const overlay = isRecord(poll) ? poll[instanceId.value] : undefined;
+  return isRecord(overlay) ? overlay.option_ids : undefined;
+});
+watch([() => props.channelId, () => props.messageId, instanceId, selection], () => {
+  votedIds.value = normalizeVoted(selection.value);
+}, { immediate: true });
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 function hasVoted(optionId: string): boolean {
   return votedIds.value.includes(optionId);
@@ -213,7 +227,7 @@ function optimisticTallies(
 }
 
 async function vote(optionId: string): Promise<void> {
-  if (pending.value || instanceId.value === "") {
+  if (pending.value || closed.value || instanceId.value === "") {
     return;
   }
   const previous = votedIds.value;
@@ -221,8 +235,8 @@ async function vote(optionId: string): Promise<void> {
   // Optimistically reflect the selection locally so the highlight + bars move at once.
   votedIds.value = next;
 
-  // The wire `value` shape: single id (single-select) or an id array (multiselect).
-  const value: string | string[] = allowMultiselect.value ? next : optionId;
+  // Multiselect toggles each posted id. Send only the clicked option, not the whole set.
+  const value: string | string[] = allowMultiselect.value ? [optionId] : optionId;
 
   try {
     const data = await act("vote", value, (cur) =>
@@ -266,6 +280,13 @@ const totalLabel = computed<string>(() => {
     >
       {{ question }}
     </p>
+    <p
+      v-if="closed"
+      class="chatom-poll__closed"
+      data-testid="poll-closed"
+    >
+      Closed
+    </p>
 
     <ul
       class="chatom-poll__options"
@@ -286,7 +307,7 @@ const totalLabel = computed<string>(() => {
           :aria-label="ariaLabelFor(option)"
           :data-testid="`poll-option-${option.id}`"
           :data-option-id="option.id"
-          :disabled="pending"
+          :disabled="pending || closed"
           @click="vote(option.id)"
         >
           <span

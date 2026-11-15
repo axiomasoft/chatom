@@ -50,15 +50,16 @@ final readonly class SearchProjectionWriter
     public function stage(SpaceId $space, string $sourceId, array $payload): void
     {
         $definition = $this->definition() ?? throw new InvalidArgumentException('SEARCH_PROJECTION_SINK_REQUIRED');
-        // A body-free internal process fact; never fabricates a public message mutation.
-        $this->outbox->stage($this->spaces->get($space), 'search.projection.changed', $sourceId, [
-            'document_id' => $payload['document_id'], 'generation' => $payload['generation'],
-            'revision' => $payload['revision'], 'kind' => $payload['kind'],
-        ]);
+        // Delivery staging throws before it inserts when no transaction is open. Do that
+        // before the outbox write, which would otherwise commit on its own and leave no delivery.
         $this->deliveries->stage($space, DeliverySource::event($sourceId), 'core.search', $definition->destinationId, [
             ...$payload, 'version' => 1, 'schema_version' => $definition->schemaVersion,
             'destination_revision' => $definition->schemaVersion.':'.Values::integer($payload['generation'] ?? null),
             'audience_policy' => 'forum-stream-v1',
+        ]);
+        $this->outbox->stage($this->spaces->get($space), 'search.projection.changed', $sourceId, [
+            'document_id' => $payload['document_id'], 'generation' => $payload['generation'],
+            'revision' => $payload['revision'], 'kind' => $payload['kind'],
         ]);
     }
 }

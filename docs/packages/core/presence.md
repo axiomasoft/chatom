@@ -99,7 +99,7 @@ It returns the channel's active members whose cursor reached **at or past** the 
 
 ### REST — read receipts
 
-Both endpoints are **view-authorized**: the actor must pass the channel's `view` policy (otherwise a `403 not_a_member`). An unknown channel id yields `404 channel_not_found`.
+Both endpoints are **view-authorized**: a channel the actor cannot view, and an unknown channel id, both yield `404 channel_not_found`.
 
 #### `POST channels/{channel}/read` — mark read
 

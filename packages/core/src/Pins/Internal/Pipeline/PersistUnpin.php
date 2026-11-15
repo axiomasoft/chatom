@@ -39,7 +39,7 @@ final readonly class PersistUnpin implements Stage
 
             return;
         }
-        OutboxIntents::of($context)->add(event: OutboxEvent::MessageUnpinned, eventId: 'message.unpinned:'.$input->messageId, payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId], topic: $input->channelId);
+        OutboxIntents::of($context)->add(event: OutboxEvent::MessageUnpinned, eventId: 'message.unpinned:'.$context->operationId(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId], topic: $input->channelId);
         PendingEvents::of($context)->add(fn (): MessageUnpinned => new MessageUnpinned(space: $context->space(), channel: ChannelId::from($input->channelId), message: MessageId::from($input->messageId), actor: $context->actor()));
     }
 }

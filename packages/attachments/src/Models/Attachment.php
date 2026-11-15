@@ -98,6 +98,7 @@ abstract class Attachment extends Model
         return [
             'type' => MediaKind::class,
             'size_bytes' => 'integer',
+            'position' => 'integer',
             'meta' => 'array',
             'state' => MediaState::class,
         ];

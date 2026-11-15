@@ -13,6 +13,12 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- A `mention` node names its actor only by `attrs.actorType` and `attrs.actorId`; the former `userId` attribute is no longer read, and a node without both is rejected (`mention_missing_actor_id`).
+
+- Support only the current Node LTS, 26, for the TypeScript packages and tooling: `engines.node` is `>=26`, `@types/node` follows it and CI runs one Node 26 lane.
+
+- Correct actor-scoped self-deletion, recovery projections, attachment ordering, forum unread cursors and cache-key isolation. Serialize extension actions, reconcile initial presence and finish bounded media-probe cleanup. Repair parallel server CI selection and current Larastan installation; see `Analysis/acceptance.md` for validation evidence and review dispositions.
+
 - Recheck webhook endpoint authority after DNS/signing IO and before redirect requests. Prepare push dependencies before current membership/message checks. Fence stale JavaScript recovery/history responses and preserve complete optimistic requests across retries, including rich content and delivery options.
 
 - Bring internal PHP 8.4 implementation code into the adopted Rector/Pint rules while preserving existing public contracts and agent refusal diagnostics.

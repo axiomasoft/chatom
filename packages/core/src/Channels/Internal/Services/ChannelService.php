@@ -209,11 +209,13 @@ final readonly class ChannelService
                 ['channel_id' => Values::string($channel->getKey()), 'member_id' => $actor->getChatomId(), 'action' => 'remove'], $result->code->value);
         }
 
-        $this->finishMembershipMutation(
-            channel: $channel,
-            result: $result,
-            onCreated: static function (): void {},
-        );
+        if ($result->member instanceof ChannelMember || $result->code !== MembershipTransitionCode::Unchanged) {
+            $this->finishMembershipMutation(
+                channel: $channel,
+                result: $result,
+                onCreated: static function (): void {},
+            );
+        }
     }
 
     /**

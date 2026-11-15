@@ -77,7 +77,9 @@ final readonly class TriggerAgents implements Stage
                 $policy = Values::makeAs($this->container, $definition->trigger, TriggerPolicy::class);
 
                 if ($policy->shouldTrigger($trigger)) {
-                    dispatch(new RunAgentHandler($trigger));
+                    // This stage already runs after the space commit. A second afterCommit()
+                    // waits on whatever transaction is open on another connection.
+                    dispatch(new RunAgentHandler($trigger)->beforeCommit());
                 }
             }
             $cursor = $members->nextCursor()?->encode();

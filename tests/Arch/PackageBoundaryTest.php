@@ -106,7 +106,7 @@ test('every production manifest requirement has an owned executable or runtime c
     $inventory = json_decode((string) file_get_contents($root.'/tests/Fixtures/Architecture/dependency-necessity.json'), true, flags: JSON_THROW_ON_ERROR);
     expect(ConformanceProofControl::observeFindings(FeatureDependencyOwnership::inventoryProblems($root), $proofObservations, 'attempt-1'))->toBe([])
         ->and(array_keys($inventory['packages']))->toBe(['attachments', 'core', 'forum', 'poll', 'voice-message', 'webhooks'])
-        ->and(array_sum(array_map('count', $inventory['packages'])))->toBe(77);
+        ->and(array_sum(array_map('count', $inventory['packages'])))->toBe(78);
     ConformanceProofControl::verifyFindings('tests/Arch/PackageBoundaryTest.php::every production manifest requirement has an owned executable or runtime contract necessity witness', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 

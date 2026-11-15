@@ -179,15 +179,31 @@ def self_check(root: Path, pest: str, data: dict) -> None:
         _, original_failures = evaluate(root, str(fixture), data)
         if original_failures:
             raise SystemExit("self-check aborted: controlled baseline already red")
-        mutated = Path(tmp) / "known-failures.json"
-        clone = json.loads(json.dumps(data))
-        target = next(row for row in clone["scenarios"] if row["expected"] == "known-red")
+        known_red = [row["id"] for row in data["scenarios"] if row["expected"] == "known-red"]
+        if known_red:
+            mutated = Path(tmp) / "known-failures.json"
+            clone = json.loads(json.dumps(data))
+            target = next(row for row in clone["scenarios"] if row["id"] == known_red[0])
+            target["fingerprint"] = "this-fingerprint-must-not-match-" + target["id"]
+            mutated.write_text(json.dumps(clone, indent=2) + "\n")
+            _, failures = evaluate(root, str(fixture), load_ledger(mutated))
+            if failures == 0:
+                raise SystemExit("self-check failed: mutated fingerprint was still accepted")
+            print("self-check: mutated fingerprint made the runner red")
+        else:
+            print("self-check: no known-red scenario left; fingerprint mutation not applicable")
+        # A green scenario recorded as known-red must not be accepted silently (UNEXPECTED_PASS).
+        # This control holds even when every obligation is green.
+        demoted = json.loads(json.dumps(data))
+        target = next(row for row in demoted["scenarios"] if row["expected"] == "green")
+        target["expected"] = "known-red"
         target["fingerprint"] = "this-fingerprint-must-not-match-" + target["id"]
-        mutated.write_text(json.dumps(clone, indent=2) + "\n")
-        _, failures = evaluate(root, str(fixture), load_ledger(mutated))
+        demoted_path = Path(tmp) / "demoted.json"
+        demoted_path.write_text(json.dumps(demoted, indent=2) + "\n")
+        _, failures = evaluate(root, str(fixture), load_ledger(demoted_path))
         if failures == 0:
-            raise SystemExit("self-check failed: mutated fingerprint was still accepted")
-        print("self-check: mutated fingerprint made the runner red")
+            raise SystemExit("self-check failed: a green scenario recorded as known-red was accepted")
+        print("self-check: a passing scenario recorded as known-red made the runner red")
         removed = json.loads(json.dumps(data))
         removed["scenarios"] = [row for row in removed["scenarios"] if row["id"] != target["id"]]
         removed_path = Path(tmp) / "removed.json"

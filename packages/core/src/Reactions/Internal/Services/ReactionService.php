@@ -6,6 +6,7 @@ namespace Chatom\Reactions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
@@ -89,11 +90,9 @@ final readonly class ReactionService
 
         $counts = $this->reactions->summaryFor(messageId: $messageId, space: $space);
 
-        $mine = $for instanceof Actor
-            ? $this->reactions->forMessage(messageId: $messageId, space: $space)
-                ->where('actor_type', resolve(ActorDirectory::class)->refOf($for)->type)->where('actor_id', $for->getChatomId())
-                ->pluck('emoji')
-                ->all()
+        $actor = $for instanceof Actor ? resolve(ActorDirectory::class)->refOf($for) : null;
+        $mine = $actor instanceof ActorRef
+            ? ($this->reactions->ownReactionsForViewer(messageIds: [$messageId], userId: $actor, space: $space)[$messageId] ?? [])
             : [];
 
         return collect($counts)->map(fn (int $count, string $emoji): array => [

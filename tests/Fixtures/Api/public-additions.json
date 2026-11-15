@@ -2727,6 +2727,123 @@
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/AgenToolsChatom/TranscriptTest.php",
             "decision_reference": "docs/concepts/documents-and-nodes.md#owner-only-references"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Data\\MessageStreamCursor",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Data\\MessageStreamCursor",
+            "members": [
+                "methods/__construct",
+                "properties/createdAt",
+                "properties/message"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Data/MessageStreamCursor.php",
+                "start_line": 12,
+                "end_line": 15
+            },
+            "category": "api",
+            "caller": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Forum stores an immutable created-at/message-id watermark so hiding or deleting an earlier post cannot move the unread boundary. An ordinal or MessageId alone cannot preserve that boundary after the row leaves the visible stream.",
+            "why_internal_is_insufficient": "The independent Forum package must construct or call this value through the core owner API; reading core messages or message_hides tables or importing SqlStreamAggregates would violate the adopted package boundary.",
+            "alternative_considered": "Persist the visible ordinal and subtract it from counts(), or let Forum inspect foreign core tables. The ordinal fails the hide/delete regression and foreign-table access violates ADR 0011.",
+            "evolution_strategy": "Additive core owner read port and immutable cursor value. MessageStreamAggregates is SpiKind::Call; hosts are not required to implement it. Existing Implement interfaces, method defaults and frozen API baselines remain unchanged.",
+            "compatibility": "additive",
+            "compatibility_test": "tests/Integration/Composition/Packages/forum/Feature/ForumReadStateTest.php::keeps later posts unread when a read post is hidden or deleted",
+            "compatibility_test_support": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+            "decision_reference": "docs/architecture/adr/0013-review-owner-read-ports.md#stream-watermarks"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Contracts\\MessageStreamAggregates::cursorAtOrdinal",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessageStreamAggregates/methods/cursorAtOrdinal",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Contracts/MessageStreamAggregates.php",
+                "start_line": 32,
+                "end_line": 32
+            },
+            "category": "spi.call",
+            "caller": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Forum accepts its existing one-based post-number mark-read input. Resolving that ordinal to an immutable created-at/message-id watermark requires the core owner visibility and key ordering, which the existing ordinal() reverse lookup does not provide.",
+            "why_internal_is_insufficient": "The independent Forum package must construct or call this value through the core owner API; reading core messages or message_hides tables or importing SqlStreamAggregates would violate the adopted package boundary.",
+            "alternative_considered": "Persist the visible ordinal and subtract it from counts(), or let Forum inspect foreign core tables. The ordinal fails the hide/delete regression and foreign-table access violates ADR 0011.",
+            "evolution_strategy": "Additive core owner read port and immutable cursor value. MessageStreamAggregates is SpiKind::Call; hosts are not required to implement it. Existing Implement interfaces, method defaults and frozen API baselines remain unchanged.",
+            "compatibility": "additive",
+            "compatibility_test": "tests/Integration/Composition/Packages/forum/Feature/ForumReadStateTest.php::keeps later posts unread when a read post is hidden or deleted",
+            "compatibility_test_support": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+            "decision_reference": "docs/architecture/adr/0013-review-owner-read-ports.md#stream-watermarks"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Contracts\\MessageStreamAggregates::countsAfterCursors",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessageStreamAggregates/methods/countsAfterCursors",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Contracts/MessageStreamAggregates.php",
+                "start_line": 40,
+                "end_line": 40
+            },
+            "category": "spi.call",
+            "caller": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Forum batches unread counts after persisted immutable cursors. Subtracting a saved visible ordinal from a changing visible total loses unread posts when an earlier post is hidden or deleted; counts() has no cursor or actor-scoped-hide filter.",
+            "why_internal_is_insufficient": "The independent Forum package must construct or call this value through the core owner API; reading core messages or message_hides tables or importing SqlStreamAggregates would violate the adopted package boundary.",
+            "alternative_considered": "Persist the visible ordinal and subtract it from counts(), or let Forum inspect foreign core tables. The ordinal fails the hide/delete regression and foreign-table access violates ADR 0011.",
+            "evolution_strategy": "Additive core owner read port and immutable cursor value. MessageStreamAggregates is SpiKind::Call; hosts are not required to implement it. Existing Implement interfaces, method defaults and frozen API baselines remain unchanged.",
+            "compatibility": "additive",
+            "compatibility_test": "tests/Integration/Composition/Packages/forum/Feature/ForumReadStateTest.php::excludes a personal hide from unread without changing another readers count",
+            "compatibility_test_support": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+            "decision_reference": "docs/architecture/adr/0013-review-owner-read-ports.md#stream-watermarks"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Outbox\\OutboxWriter::pendingAgeSeconds",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Outbox\\OutboxWriter/methods/pendingAgeSeconds",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Outbox/OutboxWriter.php",
+                "start_line": 50,
+                "end_line": 66
+            },
+            "category": "spi.call",
+            "caller": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Webhook diagnosis must retain its documented outbox_age_seconds field. Existing OutboxWriter methods stage or settle events and cannot report the oldest due unsettled event attributed to an originating space.",
+            "why_internal_is_insufficient": "The independent webhooks package cannot query core outbox tables or import DeliveryStorage/DeliveryClock/RelayDoctor. The core owner must apply status, due-time and alias-space attribution rules.",
+            "alternative_considered": "Keep the direct foreign-table minimum query or remove the doctor field. The first violates ADR 0011 and the second breaks the existing diagnosis and SIG-OUTBOX-AGE contract.",
+            "evolution_strategy": "One additive method on the final SpiKind::Call OutboxWriter; no new Implement method or storage exposure. Existing dispatch/stage/settlement signatures remain unchanged.",
+            "compatibility": "additive",
+            "compatibility_test": "packages/core/tests/Feature/OutboxWriterTest.php::counts only due unsettled events in the originating space backlog",
+            "decision_reference": "docs/architecture/adr/0013-review-owner-read-ports.md#outbox-backlog-age"
+        },
+        {
+            "package": "core",
+            "symbol": "/platform/routes/chatom.nodes.actions.replay",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/platform/routes/chatom.nodes.actions.replay",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/routes/api.php",
+                "start_line": 63,
+                "end_line": 63
+            },
+            "category": "wire",
+            "caller": "packages/core/js/core/client.ts",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "/platform/routes/chatom.nodes.actions.replay: the action route runs or resumes the action; a client whose request crossed another actor's broadcast needs the current actor projection of an already committed action without any chance of running it again.",
+            "why_internal_is_insufficient": "The caller is the published JavaScript client across the HTTP boundary; an internal PHP service cannot be reached from it.",
+            "alternative_considered": "A replay flag on the action route was rejected because a replaceable receipt store that ignores it would run domain work; a general read-only action projection has no caller and no contract for handlers that cannot replay.",
+            "evolution_strategy": "Additive route and optional response field; older servers omit event_id and the client falls back to recovery. Changes to its body or refusals follow the established SemVer release decision.",
+            "compatibility": "additive",
+            "compatibility_test": "tests/Integration/ExtensionActionReviewFixesTest.php::returns the committed event id on action and replay without confusing actors",
+            "decision_reference": "docs/architecture/adr/0014-receipt-only-action-replay.md; docs/architecture/adr/0011-core-conformance-contract.md; boundary-enforcement#public-budget"
         }
     ]
 }

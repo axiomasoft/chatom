@@ -15,6 +15,7 @@ use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryStorage;
+use Chatom\Outbox\Internal\OutboxRowStatus;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -23,6 +24,8 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
+use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -41,6 +44,25 @@ final readonly class OutboxWriter implements OutboundEventSink
             ? $payload['event_id'] : (string) Str::uuid7();
         $topic = isset($payload['channel_id']) ? Values::string($payload['channel_id']) : null;
         $this->stage($this->spaces->get(SpaceId::from($space ?? 'default')), $event->value, $eventId, $payload, $topic);
+    }
+
+    /** Age of the oldest due event in this originating space; aliases share storage, not backlog attribution. */
+    public function pendingAgeSeconds(SpaceId $space): float
+    {
+        $connection = $this->transactions->connection($space);
+        $table = DeliveryStorage::table($this->spaces, $space, 'outbox');
+
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return 0.0;
+        }
+        $now = DeliveryClock::read($connection);
+        $oldest = $connection->table($table)->where('space', $space->value)
+            ->whereIn('status', OutboxRowStatus::values(OutboxRowStatus::Open, OutboxRowStatus::Pending))
+            ->where('available_at', '<=', $now->format('Y-m-d H:i:s'))->min('available_at');
+
+        return is_string($oldest) && $oldest !== ''
+            ? (float) max(0, $now->getTimestamp() - new DateTimeImmutable($oldest, new DateTimeZone('UTC'))->getTimestamp())
+            : 0.0;
     }
 
     /** @param array<string, mixed> $payload */
@@ -84,7 +106,7 @@ final readonly class OutboxWriter implements OutboundEventSink
             'event' => $event,
             'payload' => $encoded,
             'available_at' => DeliveryClock::now($connection),
-            'status' => 'open',
+            'status' => OutboxRowStatus::Open->value,
             'attempts' => 0,
             'created_at' => DeliveryClock::now($connection),
             'updated_at' => DeliveryClock::now($connection),
@@ -117,7 +139,7 @@ final readonly class OutboxWriter implements OutboundEventSink
                 $worked[] = $consumer->key();
             }
         }
-        $status = $worked === [] ? 'settled' : 'fanned';
+        $status = ($worked === [] ? OutboxRowStatus::Settled : OutboxRowStatus::Fanned)->value;
         $connection->table($table)->where('event_id', $eventId)->update([
             'status' => $status, 'dispatched_at' => DeliveryClock::now($connection), 'updated_at' => DeliveryClock::now($connection),
         ]);
@@ -157,7 +179,7 @@ final readonly class OutboxWriter implements OutboundEventSink
             throw new RuntimeException('OUTBOX_INTENT_CONFLICT');
         }
 
-        if (! in_array(Values::string($row->status), ['open', 'pending'], true)) {
+        if (! in_array(Values::string($row->status), OutboxRowStatus::values(OutboxRowStatus::Open, OutboxRowStatus::Pending), true)) {
             return Values::string($row->status);
         }
 

@@ -12,7 +12,7 @@ use Chatom\Attributes\SpiKind;
 
 /**
  * Triggers an agent the message mentions with a structured `mention` node: the node's target is an ActorRef, so a bot
- * and a user with the same id are different mentions. A node stored with the legacy `userId` alone names a `user`.
+ * and a user with the same id are different mentions.
  * Plain text such as `@bot:1` is not a mention here; {@see TextMentionTrigger} is the explicit opt-in for it.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

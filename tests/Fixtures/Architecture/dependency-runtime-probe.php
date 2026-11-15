@@ -76,6 +76,10 @@ try {
             $factory->fake(static function ($request, array $options) use ($factory, &$pins) {
                 $pins = $options['curl'][CURLOPT_RESOLVE] ?? [];
 
+                if (($options['proxy'] ?? null) !== '') {
+                    throw new RuntimeException('Probe error: webhook delivery followed an ambient proxy');
+                }
+
                 return $factory->response('', 204);
             });
             $job = (new ReflectionClass($caller))->newInstanceWithoutConstructor();

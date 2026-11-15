@@ -494,10 +494,19 @@ final class Space
         string $defaultIdStrategy,
         string $defaultConnection,
         ?string $defaultMemberModel = null,
+        ?self $aliasTarget = null,
     ): self {
         $this->assertKnownModelKeys(array_keys($this->modelMap), array_keys($models));
         $copy = clone $this;
         $copy->ownsTables = $this->hasOwnTables();
+
+        if ($aliasTarget instanceof Space) {
+            $copy->modelMap += $aliasTarget->modelMap;
+            $copy->connection ??= $aliasTarget->connection;
+            $copy->idStrategy ??= $aliasTarget->idStrategy;
+            $copy->tableMap += $aliasTarget->tableMap;
+            $copy->tablePrefix ??= $aliasTarget->tablePrefix;
+        }
         $copy->tableOverrides = $this->id === 'default' ? [...$tableNames, ...$this->tableOverrides()] : $this->tableOverrides();
 
         if ($this->id === 'default') {

@@ -15,7 +15,7 @@
  * falls back to the default base component.
  */
 import { computed, type Component } from "vue";
-import type { StoredMessage } from "@axiomasoft/chatom";
+import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../composables/useChannel.js";
 import { useSendMessage } from "../composables/useSendMessage.js";
@@ -30,16 +30,16 @@ const props = defineProps<{
   /** The channel to render. */
   channelId: string;
   /** Map an author id → display name for message rows. */
-  nameFor?: ((userId: string) => string | undefined) | undefined;
+  nameFor?: ((userId: string, actor: ActorRef) => string | undefined) | undefined;
   /** Map an author id → avatar url for message rows. */
-  avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+  avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
   /** Handle → actor resolver for `@mention` chips in message bodies. */
   resolveMention?: MentionResolver | undefined;
 }>();
 
 const { channel, members } = useChannel(() => props.channelId);
 const { retry } = useSendMessage(() => props.channelId);
-const { start: startTyping } = useTyping(() => props.channelId);
+const { start: startTyping, stop: stopTyping } = useTyping(() => props.channelId);
 
 // Registry-resolved sub-components: a consumer can swap the composer,
 // the typing indicator or the avatar globally without touching this container.
@@ -64,7 +64,11 @@ function onRetry(localId: string): void {
 }
 
 function onTyping(): void {
-  void startTyping();
+  void startTyping().catch(() => { /* Typing is best effort. */ });
+}
+
+function onTypingStop(): void {
+  void stopTyping().catch(() => { /* The server TTL also clears typing. */ });
 }
 </script>
 
@@ -133,8 +137,10 @@ function onTyping(): void {
     >
       <component
         :is="InputComponent"
+        :key="channelId"
         :channel-id="channelId"
         @typing="onTyping"
+        @typing-stop="onTypingStop"
       />
     </slot>
   </div>

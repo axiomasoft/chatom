@@ -44,7 +44,7 @@ final readonly class AttachmentData
         $name = $attributes['name'] ?? null;
         $meta = $attributes['meta'] ?? [];
 
-        if ((! $type instanceof MediaKind && ! is_string($type) && ! is_int($type))
+        if ((! $type instanceof MediaKind && ! is_string($type))
             || ! is_string($url) || ! is_int($size)
             || ($name !== null && ! is_string($name)) || ! is_array($meta)) {
             throw new TypeError('Invalid attachment metadata types.');

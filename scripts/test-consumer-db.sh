@@ -13,7 +13,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONSUMER_DB_PGSQL_IMAGE="${CONSUMER_DB_PGSQL_IMAGE:-postgres:18}"
-CONSUMER_DB_MYSQL_IMAGE="${CONSUMER_DB_MYSQL_IMAGE:-mysql:8.4}"
+CONSUMER_DB_MYSQL_IMAGE="${CONSUMER_DB_MYSQL_IMAGE:-mysql:9.7}"
 CONSUMER_DB_CONTAINER="${CONSUMER_DB_CONTAINER:-}"
 CONSUMER_DB_NETWORK="${CONSUMER_DB_NETWORK:-}"
 CONSUMER_DB_SENTINEL="${CONSUMER_DB_SENTINEL:-}"
@@ -153,7 +153,7 @@ consumer_db_ready_probe() {
   fi
   local engine="${1:?}" container="${2:?}" database="${3:?}" user="${4:?}"
   if [[ "$1" == "pgsql" ]]; then
-    consumer_db_docker exec "$2" pg_isready -U "$4" -d "$3" >/dev/null 2>&1
+    consumer_db_docker exec "$2" pg_isready -h 127.0.0.1 -U "$4" -d "$3" >/dev/null 2>&1
     return
   fi
   # The root password is the container's own env value, passed only as this process's exec argument.
@@ -185,6 +185,21 @@ consumer_db_assert_auth() {
     return
   fi
   php "$ROOT/scripts/consumer-matrix-rows.php" --db-auth
+}
+
+consumer_db_wait_auth() {
+  local attempts="${CONSUMER_DB_AUTH_ATTEMPTS:-30}" pause="${CONSUMER_DB_AUTH_SLEEP:-1}" i
+  [[ "$attempts" =~ ^[1-9][0-9]*$ ]] || { printf 'invalid authentication attempt limit\n' >&2; return 1; }
+  for ((i = 1; i <= attempts; i++)); do
+    if consumer_db_assert_auth 2>/dev/null; then
+      return 0
+    fi
+    if ((i < attempts)) && [[ "$pause" != "0" ]]; then
+      sleep "$pause"
+    fi
+  done
+  printf 'isolated database authentication failed after %s attempts\n' "$attempts" >&2
+  return 1
 }
 
 consumer_db_cleanup() {
@@ -297,7 +312,7 @@ consumer_db_main() {
   consumer_db_write_sentinel "$engine" "$port" "$database"
   export CONSUMER_DB_CONTAINER CONSUMER_DB_NETWORK CONSUMER_DB_SENTINEL
   consumer_db_require_connection "$engine"
-  consumer_db_assert_auth
+  consumer_db_wait_auth
   export CONSUMER_DB_WRAPPER=1 CONSUMER_ROW_ID="$row"
   bash "$ROOT/scripts/test-consumer-install.sh"
 }

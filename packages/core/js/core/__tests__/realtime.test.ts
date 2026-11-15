@@ -480,3 +480,85 @@ describe("FakeTransport — connection state & reconnect", () => {
     expect(states).toEqual(["open", "closed", "connecting", "open"]);
   });
 });
+
+describe("typing expiry is isolated per store", () => {
+  it("does not let another chat cancel an actor's expiry", () => {
+    vi.useFakeTimers();
+    try {
+      const first = new ChatomStore();
+      const second = new ChatomStore();
+      const typing = eventEnvelope("typing.started", { channel_id: "c", actor: { type: "user", id: "42" }, ttl_seconds: 5 });
+      applyEvent(first, "c", "typing.started", typing);
+      vi.advanceTimersByTime(1000);
+      applyEvent(second, "c", "typing.started", typing);
+      vi.advanceTimersByTime(4000);
+      expect(first.typing("c")).toEqual([]);
+      expect(second.typing("c")).toEqual(["user:42"]);
+      vi.advanceTimersByTime(1000);
+      expect(second.typing("c")).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+
+describe("presence snapshots", () => {
+  it("keeps a new read subscribed after an old read is cancelled and then fails", async () => {
+    const store = new ChatomStore();
+    let rejectOld!: (error: Error) => void;
+    const old = new Promise<string[]>((_resolve, reject) => { rejectOld = reject; });
+    const cancelOld = store.seedPresence("c", old);
+    cancelOld();
+    let resolve!: (ids: string[]) => void;
+    const current = new Promise<string[]>((done) => { resolve = done; });
+    store.seedPresence("c", current);
+    rejectOld(new Error("late network failure"));
+    await Promise.resolve();
+    await Promise.resolve();
+    cancelOld();
+    applyEvent(store, "c", "presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "new" }, online: true }));
+    resolve(["user:existing"]);
+    await current;
+    expect([...store.presence("c")].sort()).toEqual(["user:existing", "user:new"]);
+  });
+
+  it("keeps an explicit full replacement when an older seed resolves", async () => {
+    const store = new ChatomStore();
+    let resolve!: (ids: string[]) => void;
+    const read = new Promise<string[]>((done) => { resolve = done; });
+    store.seedPresence("c", read);
+    store.setPresence("c", []);
+    resolve(["user:stale"]);
+    await read;
+    expect(store.presence("c")).toEqual([]);
+  });
+
+  it("does not restore presence after the channel was cleared", async () => {
+    const store = new ChatomStore();
+    let resolve!: (ids: string[]) => void;
+    const read = new Promise<string[]>((done) => { resolve = done; });
+    store.seedPresence("c", read);
+    store.removeChannel("c");
+    resolve(["user:old"]);
+    await read;
+    expect(store.presence("c")).toEqual([]);
+  });
+
+  it("keeps live actors when the seed fails and applies the last transition per actor", async () => {
+    const store = new ChatomStore();
+    store.seedPresence("c", Promise.reject(new Error("offline")));
+    applyEvent(store, "c", "presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "live" }, online: true }));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(store.presence("c")).toEqual(["user:live"]);
+    let resolve!: (ids: string[]) => void;
+    const read = new Promise<string[]>((done) => { resolve = done; });
+    store.seedPresence("c", read);
+    applyEvent(store, "c", "presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "flip" }, online: true }));
+    applyEvent(store, "c", "presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "flip" }, online: false }));
+    resolve(["user:flip", "user:existing"]);
+    await read;
+    expect(store.presence("c")).toEqual(["user:existing"]);
+  });
+});

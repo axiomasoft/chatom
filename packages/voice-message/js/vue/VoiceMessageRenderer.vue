@@ -202,13 +202,31 @@ function teardownAudio(): void {
   el.pause();
 }
 
+/** http(s) and a same-origin path. Rejects javascript:, data:, and protocol-relative URLs. */
+function playableVoiceUrl(url: string): string | undefined {
+  const trimmed = url.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return trimmed;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 /** Create the audio element for the resolved attachment url, wiring listeners. */
 function ensureAudio(): HTMLAudioElement | null {
   if (audio.value) {
     return audio.value;
   }
-  const url = attachment.value?.url;
-  if (typeof url !== "string" || url.length === 0) {
+  const raw = attachment.value?.url;
+  const url = typeof raw === "string" ? playableVoiceUrl(raw) : undefined;
+  if (url === undefined) {
     return null;
   }
   const el = new Audio(url);

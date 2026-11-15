@@ -44,10 +44,12 @@ final readonly class AdvanceReadWatermark implements Stage
         if ($target instanceof Message) {
             $target = $this->messages->lockCurrent($target, shared: true);
         }
+        $position = $target instanceof Message ? $target->getAttribute('position') : null;
         $result = $member instanceof ChannelMember && $target instanceof Message
+            && $position !== null
             && MessageVisibility::stream()->shows($target)
             && Values::string($target->getAttribute('channel_id')) === $input->channelId
-            ? $this->channels->advanceReadWatermark(member: $member, targetPosition: Values::integer($target->getAttribute('position')), lastReadMessageId: Values::string($target->getKey()), readAt: now(), space: $input->space)
+            ? $this->channels->advanceReadWatermark(member: $member, targetPosition: Values::integer($position), lastReadMessageId: Values::string($target->getKey()), readAt: now(), space: $input->space)
             : ReadWatermarkAdvanceResult::rejected();
         $context->put(new TransitionOutcome($result));
 

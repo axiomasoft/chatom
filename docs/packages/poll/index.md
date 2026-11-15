@@ -85,16 +85,19 @@ Two options sharing an `id` would silently merge their tally counts, so a cross-
 :::
 
 ::: tip The config is frozen; only the aggregate is stored
-The poll **config** (question / options / `allowMultiselect`) lives only in the frozen document node — never in the instance child row. The child row's `data` column is strictly the **aggregate** `{ tallies, totalVotes }`. The handler reads the option allowlist and the multiselect flag from the node, and recomputes the aggregate onto the row. Editing the question after the fact is out of scope in this slice.
+The poll **config** (question / options / `allowMultiselect`) lives only in the frozen document node — never in the instance child row. The child row's `data` column is the **aggregate** `{ tallies, totalVotes }` plus `closed: true` after action `close`. The handler reads the option allowlist and the multiselect flag from the node, and recomputes the tallies onto the row. Editing the question after the fact is out of scope in this slice.
 :::
 
 ## Voting
 
 ```
 POST {prefix}/messages/{message}/nodes/{instance}/actions   → chatom.nodes.actions
+POST {prefix}/messages/{message}/nodes/{instance}/actions/replay   → chatom.nodes.actions.replay
 ```
 
-The core interactive-extension endpoint (`ExtensionActionController`). It resolves the message space-aware, then delegates the whole transition to `ExtensionActionService`, which **gates the actor** (channel membership **plus the `InteractWithExtension` grant**) and routes a `vote` to `PollHandler` inside one `DB::transaction`. A denied actor gets a **uniform `403`** raised *before* the instance is resolved (no info leak); an unknown node/child row is `404`; a non-interactive kind is `422`.
+The core interactive-extension endpoint (`ExtensionActionController`). It resolves the message space-aware, then delegates the whole transition to `ExtensionActionService`, which **gates the actor** (channel membership **plus the `InteractWithExtension` grant**) and routes a `vote` to `PollHandler` inside one `DB::transaction`. An actor who cannot view the message gets `404 message_not_found`, including when the instance exists. A member without the grant gets `403 action_not_allowed`. A non-interactive kind is `422`.
+
+The replay endpoint accepts the same body and returns the current actor projection for an existing committed receipt. It rechecks access and does not cast another vote. A missing receipt or a different actor, node version, action or value cannot start a new action. The SDK uses this endpoint when another update crosses an in-flight action; if confirmation fails, it marks the channel for recovery and a subscribed chat attempts a fresh snapshot. Later broadcasts replace node data with the shared aggregate. A snapshot may not reproduce custom actor-only fields returned solely by an action; a node handler should expose durable viewer-specific state through the viewer projection.
 
 **Body** (`ExtensionActionRequest`):
 
@@ -143,11 +146,14 @@ The response body **is** the source of truth for the actor's own view — the sh
     "tallies": { "tabs": 3, "spaces": 9 },
     "totalVotes": 12,
     "voted": "spaces"
-  }
+  },
+  "event_id": "extension.updated:019..."
 }
 ```
 
 `voted` is a **single option id** (single-select), a **list of ids** (multiselect), or **`null`** when the actor has not voted. The `tallies` map is **zero-filled** over every declared option in declaration order, so an option with no votes is still present (a stable render order).
+
+`event_id` identifies the shared `extension.updated` event created by the committed action; it is `null` when the action made no change. A replay returns the original event ID. Older servers may omit the field.
 
 ## Live tally & broadcast
 
@@ -203,6 +209,8 @@ Whether *this viewer* voted — and for which options — is **viewer-specific s
 - **Keyed by `(messageId, instanceId)`.** A document-node `instanceId` is unique only *within* a message, so keying by `instanceId` alone would fabricate one message's vote onto another that reuses the node id. Both dimensions are matched.
 - **Sparse.** An instance the viewer never voted on is **omitted** (absence = not voted), so a cached shared message resource never carries one viewer's ballot.
 
+A standalone `projectForViewer` batch may span spaces when its message ids are distinct. Reusing a message id from different spaces is rejected because the public result map has no space dimension. Regular history pages belong to one space.
+
 The shared `tallies`/`totalVotes` ride the message's canonical `data`; the overlay carries **only** `{ voted, option_ids }`. See [Per-viewer projection](/concepts/per-viewer-projection#per-extension-state).
 
 ## Schema
@@ -238,7 +246,7 @@ Poll models use `forSpace()` to retain the table, connection and key strategy of
 
 This slice ships the vote round-trip and the live tally. Deliberately **out of scope** for now:
 
-- **No poll closing / expiry.** A poll never locks — there is no "closed" state, no deadline, no result-freeze. Any member with the `InteractWithExtension` grant can vote (or re-vote) indefinitely.
+- **No deadline.** Action `close` sets `data.closed`. Any member with `InteractWithExtension` — the same grant as voting — may close. A later vote is rejected. Closing again changes nothing. There is no expiry and no separate result-freeze.
 - **No anonymity.** Every ballot records the voter's `actor_type` + `actor_id` in `chatom_poll_votes`, and the per-viewer projection returns each viewer's own `voted` state. There is no anonymous-poll mode that withholds authorship.
 - **No question edit.** The poll config is frozen into the document node at send; there is no endpoint to edit the question or the option set after the fact.
 

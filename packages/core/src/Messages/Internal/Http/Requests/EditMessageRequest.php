@@ -23,11 +23,6 @@ final class EditMessageRequest extends ChatomFormRequest
 {
     use ReadsExpectedRevision;
 
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, mixed>
      */

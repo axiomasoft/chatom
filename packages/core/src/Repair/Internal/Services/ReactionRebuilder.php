@@ -11,6 +11,7 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
         $drifted = 0;
 
         foreach ($ids as $id) {
-            $stored = $connection->table($messages)->where('id', $id)->value('reaction_summary');
+            $stored = $connection->table($messages)->where('id', KeyShape::bind($space->idStrategyKey(), $id))->value('reaction_summary');
             $expected = $this->summary($space, $id);
             $storedList = $this->decode($stored);
 
@@ -69,13 +70,14 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
     {
         $connection = $this->transactions->connection($space->spaceId());
         $messages = $space->table('messages');
+        $id = KeyShape::bind($space->idStrategyKey(), $id);
         $locked = $connection->table($messages)->where('id', $id)->lockForUpdate()->first();
 
         if ($locked === null) {
             throw RepairRefusedException::forMessage('unknown_id');
         }
 
-        $summary = $this->summary($space, $id);
+        $summary = $this->summary($space, (string) $id);
 
         $connection->table($messages)->where('id', $id)->update([
             'reaction_summary' => $summary === [] ? null : json_encode($summary, JSON_THROW_ON_ERROR),
@@ -91,7 +93,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
 
         return Values::integers($this->transactions->connection($space->spaceId())
             ->table($reactions)
-            ->where('message_id', $messageId)
+            ->where('message_id', KeyShape::bind($space->idStrategyKey(), $messageId))
             ->select('emoji', DB::raw('count(*) as aggregate'))
             ->groupBy('emoji')
             ->pluck('aggregate', 'emoji')
@@ -99,26 +101,31 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
     }
 
     /**
-     * @return array<string, int>
+     * @return array<array-key, int>|null null means malformed, including a lossy count.
      */
-    private function decode(mixed $stored): array
+    private function decode(mixed $stored): ?array
     {
         if ($stored === null || $stored === '') {
             return [];
         }
 
-        if (is_array($stored)) {
-            return Values::integers($stored);
+        $decoded = is_string($stored) ? json_decode($stored, true) : $stored;
+
+        if (! is_array($decoded)) {
+            return null;
+        }
+        $counts = [];
+        foreach ($decoded as $emoji => $count) {
+            if (is_int($count) && $count >= 0) {
+                $counts[$emoji] = $count;
+            } elseif (is_string($count) && preg_match('/\A(?:0|[1-9][0-9]*)\z/', $count) === 1
+                && ($integer = filter_var($count, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]])) !== false) {
+                $counts[$emoji] = $integer;
+            } else {
+                return null;
+            }
         }
 
-        if (! is_string($stored)) {
-            return [];
-        }
-
-        $decoded = json_decode($stored, true);
-
-        return is_array($decoded)
-            ? Values::integers($decoded)
-            : [];
+        return $counts;
     }
 }

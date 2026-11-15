@@ -7,6 +7,8 @@ namespace Chatom\Forum\Internal\Pipeline;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Services\ForumSearchProjector;
 use Chatom\Messages\Data\MessageView;
+use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Pipeline\MessageMutation;
 use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -21,6 +23,10 @@ final readonly class ProjectSearchDocument implements Stage
     public function handle(OperationContext $context): void
     {
         if ($context->space()->value !== $this->settings->space) {
+            return;
+        }
+
+        if ($context->has(MessageMutation::class) && $context->get(MessageMutation::class)->deleteScope === DeleteScope::SelfOnly) {
             return;
         }
 

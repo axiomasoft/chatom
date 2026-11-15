@@ -53,7 +53,7 @@ final readonly class DeliveryLeases
 
         return ConnectionWork::run($connection, function () use ($space, $limit, $tenant, $connection, $definitions, $allOrigins, $origins): array {
             $this->tenants->verify($tenant);
-            $query = $this->rows($space, $allOrigins)->where('status', 'pending')->whereNull('cancel_requested_at')
+            $query = $this->rows($space, $allOrigins)->where('status', DeliveryRowStatus::Pending->value)->whereNull('cancel_requested_at')
                 ->where('available_at', '<=', DeliveryClock::now($connection))
                 ->where($this->compatible(...));
 
@@ -65,17 +65,17 @@ final readonly class DeliveryLeases
             $claims = [];
             foreach ($query->get() as $row) {
                 $definition = $definitions[Values::string($row->consumer_key)];
-                $base = $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', 'pending')->whereNull('cancel_requested_at');
+                $base = $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', DeliveryRowStatus::Pending->value)->whereNull('cancel_requested_at');
 
                 if (Values::integer($row->attempts) >= $definition->maxAttempts) {
-                    $base->update($this->terminal($connection, 'dead', 'DELIVERY_ATTEMPTS_EXHAUSTED'));
+                    $base->update($this->terminal($connection, DeliveryRowStatus::Dead, 'DELIVERY_ATTEMPTS_EXHAUSTED'));
 
                     continue;
                 }
                 $token = (string) Str::uuid7();
 
                 if ($base->update([
-                    'status' => 'leased', 'lease_token' => $token,
+                    'status' => DeliveryRowStatus::Leased->value, 'lease_token' => $token,
                     'leased_until' => DeliveryClock::offset($connection, $definition->leaseSeconds),
                     'attempts' => Values::integer($row->attempts) + 1, 'updated_at' => DeliveryClock::now($connection),
                 ]) !== 1) {
@@ -97,9 +97,9 @@ final readonly class DeliveryLeases
                         throw new LogicException('DELIVERY_SCOPE_INVALID');
                     }
                 } catch (Throwable) {
-                    $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', 'leased')->where('lease_token', $token)
+                    $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', DeliveryRowStatus::Leased->value)->where('lease_token', $token)
                         ->where('leased_until', '>', DeliveryClock::now($connection))
-                        ->update($this->terminal($connection, 'dead', 'DELIVERY_SCOPE_OR_PAYLOAD_INVALID'));
+                        ->update($this->terminal($connection, DeliveryRowStatus::Dead, 'DELIVERY_SCOPE_OR_PAYLOAD_INVALID'));
 
                     continue;
                 }
@@ -118,7 +118,7 @@ final readonly class DeliveryLeases
 
         return ConnectionWork::run($connection, function () use ($space, $limit, $tenant, $connection, $allOrigins): int {
             $this->tenants->verify($tenant);
-            $query = $this->rows($space, $allOrigins)->where('status', 'leased')->where('leased_until', '<=', DeliveryClock::now($connection))
+            $query = $this->rows($space, $allOrigins)->where('status', DeliveryRowStatus::Leased->value)->where('leased_until', '<=', DeliveryClock::now($connection))
                 ->orderBy('leased_until')->orderBy('id')->limit(max(0, $limit));
             self::lock($query, $connection);
             $count = 0;
@@ -127,10 +127,10 @@ final readonly class DeliveryLeases
                 $cancelled = $row->cancel_requested_at !== null;
                 $dead = ! $cancelled && $definition !== null && Values::integer($row->attempts) >= $definition->maxAttempts;
                 $changes = $cancelled || $dead
-                    ? $this->terminal($connection, $cancelled ? 'cancelled' : 'dead', $cancelled ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_ATTEMPTS_EXHAUSTED')
-                    : ['status' => 'pending', 'lease_token' => null, 'leased_until' => null, 'available_at' => DeliveryClock::now($connection),
+                    ? $this->terminal($connection, $cancelled ? DeliveryRowStatus::Cancelled : DeliveryRowStatus::Dead, $cancelled ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_ATTEMPTS_EXHAUSTED')
+                    : ['status' => DeliveryRowStatus::Pending->value, 'lease_token' => null, 'leased_until' => null, 'available_at' => DeliveryClock::now($connection),
                         'last_error_code' => 'DELIVERY_LEASE_EXPIRED', 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)];
-                $count += $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', 'leased')
+                $count += $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', DeliveryRowStatus::Leased->value)
                     ->where('lease_token', $row->lease_token)->where('leased_until', '<=', DeliveryClock::now($connection))->update($changes);
             }
 
@@ -142,7 +142,7 @@ final readonly class DeliveryLeases
     public function parkUnsupported(SpaceId $space, int $limit = 100, int $graceSeconds = 3600, bool $allOrigins = false): int
     {
         $connection = $this->transactions->connection($space);
-        $query = $this->rows($space, $allOrigins)->where('status', 'pending')->where('created_at', '<=', DeliveryClock::offset($connection, -max(1, $graceSeconds)))
+        $query = $this->rows($space, $allOrigins)->where('status', DeliveryRowStatus::Pending->value)->where('created_at', '<=', DeliveryClock::offset($connection, -max(1, $graceSeconds)))
             ->whereNot($this->compatible(...))->orderBy('id')->limit(max(0, $limit));
         $count = 0;
         foreach ($query->get() as $row) {
@@ -150,8 +150,8 @@ final readonly class DeliveryLeases
                 continue;
             }
             $code = isset($this->plugins->graph()->deliveries[Values::string($row->consumer_key)]) ? 'DELIVERY_PAYLOAD_VERSION_UNSUPPORTED' : 'DELIVERY_HANDLER_UNAVAILABLE';
-            $count += $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', 'pending')->where('handler_version', $row->handler_version)
-                ->whereNull('cancel_requested_at')->update($this->terminal($connection, 'dead', $code));
+            $count += $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', DeliveryRowStatus::Pending->value)->where('handler_version', $row->handler_version)
+                ->whereNull('cancel_requested_at')->update($this->terminal($connection, DeliveryRowStatus::Dead, $code));
         }
 
         return $count;
@@ -208,14 +208,14 @@ final readonly class DeliveryLeases
             }
 
             if ($row->cancel_requested_at !== null) {
-                $changes = $this->terminal($connection, 'cancelled', $dispatched ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_CANCELLED_BEFORE_SEND');
+                $changes = $this->terminal($connection, DeliveryRowStatus::Cancelled, $dispatched ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_CANCELLED_BEFORE_SEND');
             } elseif ($result->outcome === DeliveryOutcome::Continued) {
                 $changes = $this->retry($connection, $claim, Values::integer($row->attempts), 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS');
             } else {
                 $changes = match ($result->outcome) {
-                    DeliveryOutcome::Succeeded => $this->terminal($connection, 'succeeded', null),
-                    DeliveryOutcome::Cancelled => $this->terminal($connection, 'cancelled', $result->reason),
-                    DeliveryOutcome::PermanentFailure => $this->terminal($connection, 'dead', $result->errorCode),
+                    DeliveryOutcome::Succeeded => $this->terminal($connection, DeliveryRowStatus::Succeeded, null),
+                    DeliveryOutcome::Cancelled => $this->terminal($connection, DeliveryRowStatus::Cancelled, $result->reason),
+                    DeliveryOutcome::PermanentFailure => $this->terminal($connection, DeliveryRowStatus::Dead, $result->errorCode),
                     default => $this->retry($connection, $claim, Values::integer($row->attempts), $result->errorCode ?? 'DELIVERY_HANDLER_EXCEPTION', $result),
                 };
             }
@@ -277,13 +277,13 @@ final readonly class DeliveryLeases
         $connection = $this->transactions->connection($claim->record->space);
 
         return $this->rows($claim->record->space)->where('delivery_id', $claim->record->deliveryId->value)
-            ->where('status', 'leased')->where('lease_token', $claim->token)->where('leased_until', '>', DeliveryClock::now($connection));
+            ->where('status', DeliveryRowStatus::Leased->value)->where('lease_token', $claim->token)->where('leased_until', '>', DeliveryClock::now($connection));
     }
 
     /** @return array<string, mixed> */
-    private function terminal(Connection $connection, string $status, ?string $code): array
+    private function terminal(Connection $connection, DeliveryRowStatus $status, ?string $code): array
     {
-        return ['status' => $status, 'lease_token' => null, 'leased_until' => null, 'last_error_code' => $code,
+        return ['status' => $status->value, 'lease_token' => null, 'leased_until' => null, 'last_error_code' => $code,
             'last_error_summary' => null, 'completed_at' => DeliveryClock::now($connection), 'updated_at' => DeliveryClock::now($connection)];
     }
 
@@ -291,7 +291,7 @@ final readonly class DeliveryLeases
     private function retry(Connection $connection, DeliveryClaim $claim, int $attempts, string $code, ?DeliveryResult $result = null): array
     {
         if ($attempts >= $claim->definition->maxAttempts) {
-            return $this->terminal($connection, 'dead', $code);
+            return $this->terminal($connection, DeliveryRowStatus::Dead, $code);
         }
         $delay = min(3600, 2 ** min(12, max(1, $attempts))) + random_int(0, 5);
         $available = DeliveryClock::read($connection)->modify('+'.$delay.' seconds');
@@ -300,7 +300,7 @@ final readonly class DeliveryLeases
             $available = $result->availableAt;
         }
 
-        return ['status' => 'pending', 'lease_token' => null, 'leased_until' => null,
+        return ['status' => DeliveryRowStatus::Pending->value, 'lease_token' => null, 'leased_until' => null,
             'available_at' => $available->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
             'last_error_code' => $code, 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)];
     }

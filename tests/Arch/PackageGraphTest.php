@@ -240,6 +240,8 @@ test('package graph limits schema component dependencies to core and required ow
     'core names a module component' => ['packages/core/src/Schema/Internal/InjectedComponent.php', "['forum']", 'core', 'dependsOn component forum'],
     'a require-dev owner is not required' => ['packages/forum/src/Internal/InjectedComponent.php', "['core', 'attachments']", 'forum', 'dependsOn component attachments'],
     'an unregistered component' => ['packages/poll/src/Internal/InjectedComponent.php', "['core', 'ghost']", 'poll', 'dependsOn component ghost'],
+    'a dynamic return' => ['packages/poll/src/Internal/InjectedComponent.php', '$this->dependencies', 'poll', 'string literals'],
+    'a constant return' => ['packages/poll/src/Internal/InjectedComponent.php', 'self::DEPENDENCIES', 'poll', 'string literals'],
     'a constant entry' => ['packages/poll/src/Internal/InjectedComponent.php', '[self::OTHER]', 'poll', 'string literals'],
     'a spread entry' => ['packages/poll/src/Internal/InjectedComponent.php', "[...['forum']]", 'poll', 'string literals'],
 ]);

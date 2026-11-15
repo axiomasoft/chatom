@@ -45,7 +45,8 @@ $work->exec('set application_name = '.$work->quote($appName));
 $coord->exec('set application_name = '.$coord->quote($appName.'-coord'));
 $work->exec('set statement_timeout = '.$statementTimeoutMs);
 $work->exec('set lock_timeout = '.$lockTimeoutMs);
-$work->exec('set idle_in_transaction_session_timeout = '.$statementTimeoutMs);
+// A barrier wait is idle inside the open transaction. The statement timeout must not kill that wait.
+$work->exec('set idle_in_transaction_session_timeout = 0');
 $coord->exec('set statement_timeout = '.($statementTimeoutMs + 2000));
 $coord->exec('set lock_timeout = '.$lockTimeoutMs);
 

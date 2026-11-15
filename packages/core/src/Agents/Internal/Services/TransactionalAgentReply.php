@@ -59,6 +59,7 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
         self::validateKey($changeKey);
 
         return $this->transactions->run($this->invocation->space, function () use ($slot, $changeKey, $content): MessageId {
+            $this->guard->lockAhead();
             $this->guard->fence();
             $row = $this->slot($slot)->lockForUpdate()->first();
 
@@ -71,6 +72,7 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
             if ($change !== null && $change->state === 'committed') {
                 return $messageId;
             }
+            $this->guard->lockReply($messageId->value);
             $this->guard->authorize();
             // Lock the message before comparing authored revision, including against host/manual edits.
             $current = $this->messages()->where('id', $messageId->value)->whereNull('deleted_at')->lockForUpdate()->first(['revision', 'status']);
@@ -113,6 +115,7 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
         self::validateKey($slot);
 
         return $this->transactions->run($this->invocation->space, function () use ($slot, $content, $kind): MessageId {
+            $this->guard->lockAhead();
             $this->guard->fence();
             $row = $this->slot($slot)->lockForUpdate()->first();
 

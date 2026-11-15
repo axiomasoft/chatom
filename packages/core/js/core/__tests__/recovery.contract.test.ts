@@ -45,6 +45,16 @@ function setup() {
 }
 
 describe("CE recovery contract using the PHP event fixture", () => {
+  it("retains resolved nodes, attachment ordinals, viewer ownership and counts from recovery", () => {
+    const store = new ChatomStore();
+    const replacement = snapshot(17);
+    const nodes = [{ instanceId: "poll-1", type: "chatom.poll", version: 1, data: { totalVotes: 3 }, status: "ok" as const, reason: null, fallbackText: "[Poll]" }];
+    const attachments = [{ type: "audio" as const, url: "https://cdn.test/voice-message.ogg", size_bytes: 12, name: "voice-message.ogg", meta: null, index: 1 }];
+    const viewer = { own_reactions: ["👍"], poll: { "poll-1": { voted: ["a"] } } };
+    replacement.messages = [{ ...MinimalMessage, channel_id: channel, position: 17, revision: 4, visible: true, deleted: false, nodes, attachments, viewer_state: viewer, reaction_summary: { "👍": 2 } }];
+    store.replaceRecoverySnapshot(channel, replacement);
+    expect(store.messages(channel)[0]).toMatchObject({ nodes, attachments, viewer_state: viewer, reaction_summary: { "👍": 2 } });
+  });
   it("retains message positions from an authoritative replacement", () => {
     const store = new ChatomStore();
     const replacement = snapshot(17);

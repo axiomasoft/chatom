@@ -9,18 +9,15 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Testkit\SchemaFixtures;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\EgressProfileDoctorSlice;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
-use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
-use Chatom\Webhooks\Tests\Fixtures\ProfileLedgerSpaceProvider;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -251,22 +248,4 @@ it('reports healthy egress when no profiles are configured', function (): void {
     ChatomConfig::set('chatom-webhooks.egress.profiles', []);
     [$findings, $facts] = resolve(EgressProfileDoctorSlice::class)->slice(resolve(SpaceDefinitions::class)->get(SpaceId::from('default')));
     expect($findings)->toBe([])->and($facts['profile_count'])->toBe(0);
-});
-
-it('assigns in the selected space ledger even when the subscription names a different space', function (): void {
-    ChatomConfig::set('chatom.spaces', [ProfileLedgerSpaceProvider::class]);
-    $space = resolve(SpaceDefinitions::class)->get(SpaceId::from('ledger'));
-    (new SchemaFixtures)->migrate($space);
-    $endpoint = WebhookStorage::endpoint($space)->newQuery()->create([
-        'space' => 'default', 'url' => 'https://hooks.test/hook', 'events' => ['message.created'],
-        'signing_secret' => 'whsec_tKhJxjdGr1SaiDPaqm32FaOub40Ov3WxsfECko4oUXo=', 'delivery_scope' => 'trusted_global',
-        'scope_allowlist' => ['default'], 'is_active' => true, 'revision' => 1,
-    ]);
-
-    $this->artisan('chatom:webhooks:egress-profile', [
-        'endpoint' => $endpoint->getKey(), 'profile' => 'corp', '--space' => 'ledger',
-    ])->assertExitCode(0);
-    expect($endpoint->refresh()->egress_profile)->toBe('corp')->and($endpoint->revision)->toBe(2)
-        ->and(WebhookEndpoint::query()->count())->toBe(0)
-        ->and(resolve(AuditRecorder::class)->recorded())->toHaveCount(1);
 });

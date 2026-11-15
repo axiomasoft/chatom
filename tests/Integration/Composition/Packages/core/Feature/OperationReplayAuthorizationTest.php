@@ -124,9 +124,9 @@ it('withholds the body after delete-for-self and delete-for-everyone', function 
         ->and($replay->body)->toBeNull()
         ->and($replay->content)->toBeNull()
         ->and($stored)->not->toBeNull()
-        ->and($stored->body)->toBeNull()
-        ->and($stored->deleted_at)->not->toBeNull()
-        ->and(IdempotencyReceipt::query()->value('retention'))->toBe('resource_deleted')
+        ->and($stored->body)->toBe($scope === DeleteScope::SelfOnly ? 'deleted-body' : null)
+        ->and($stored->deleted_at === null)->toBe($scope === DeleteScope::SelfOnly)
+        ->and(IdempotencyReceipt::query()->value('retention'))->toBe($scope === DeleteScope::SelfOnly ? 'active' : 'resource_deleted')
         ->and(Message::withTrashed()->count())->toBe(1);
 })->with([
     DeleteScope::SelfOnly,

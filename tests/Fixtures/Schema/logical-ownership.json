@@ -12,6 +12,7 @@
         "member_trust": "forum",
         "members": "core",
         "mentions": "core",
+        "message_hides": "core",
         "message_vote_stats": "forum",
         "message_votes": "forum",
         "messages": "core",

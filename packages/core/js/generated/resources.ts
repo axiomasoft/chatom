@@ -98,56 +98,16 @@ export interface ChatomLinkNode {
 }
 
 export interface ChatomMentionNode {
-  attrs: (
-    | {
-        /**
-         * Id of the mentioned actor within its actor type.
-         */
-        actorId: string;
-        /**
-         * Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a "user".
-         */
-        actorType: string;
-        label?: string;
-        /**
-         * @deprecated
-         * Legacy: the id of a mentioned actor of the type "user" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.
-         */
-        userId?: string;
-        [k: string]: unknown;
-      }
-    | {
-        /**
-         * Id of the mentioned actor within its actor type.
-         */
-        actorId?: string;
-        /**
-         * Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a "user".
-         */
-        actorType?: string;
-        label?: string;
-        /**
-         * @deprecated
-         * Legacy: the id of a mentioned actor of the type "user" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.
-         */
-        userId: string;
-        [k: string]: unknown;
-      }
-  ) & {
+  attrs: {
     /**
      * Id of the mentioned actor within its actor type.
      */
-    actorId?: string;
+    actorId: string;
     /**
-     * Actor type of the mentioned actor. Required with actorId; with the legacy userId alone the actor is a "user".
+     * Actor type of the mentioned actor.
      */
-    actorType?: string;
+    actorType: string;
     label?: string;
-    /**
-     * @deprecated
-     * Legacy: the id of a mentioned actor of the type "user" (or of an explicit actorType). Read as such, never rewritten; new documents carry actorType and actorId.
-     */
-    userId?: string;
     [k: string]: unknown;
   };
   type: "mention";
@@ -271,6 +231,7 @@ export interface ExtensionActionResult {
       }
     | unknown[]
     | null;
+  event_id: string | null;
 }
 
 export interface Mention {
@@ -433,6 +394,7 @@ export interface RecoverySnapshot {
     [k: string]: unknown;
   }[];
   messages: {
+    attachments?: Attachment[];
     body: string | null;
     channel_id: string;
     client_message_id: string | null;
@@ -447,8 +409,12 @@ export interface RecoverySnapshot {
       | unknown[]
       | null;
     id: string;
+    nodes?: MessageExtension[];
     parent_id: string | null;
     position: number;
+    reaction_summary?: {
+      [k: string]: number;
+    } | null;
     reply_to_id: string | null;
     revision: number;
     sender: ActorRef | null;
@@ -463,6 +429,9 @@ export interface RecoverySnapshot {
      */
     type: "regular" | "system" | "ephemeral" | "error" | "deleted" | null;
     updated_at: string | null;
+    viewer_state?: {
+      [k: string]: unknown;
+    } | null;
     visible: boolean;
     [k: string]: unknown;
   }[];

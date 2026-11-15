@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 use Chatom\Support\Internal\KeyShape;
 
+it('binds bigint keys exactly without normalizing a noncanonical spelling', function (): void {
+    expect(KeyShape::bind('bigint', '9007199254740993'))->toBe(9007199254740993)
+        ->and(KeyShape::bind('bigint', '+1'))->toBe('+1')
+        ->and(KeyShape::bind('bigint', ' 1'))->toBe(' 1')
+        ->and(KeyShape::bind('bigint', '01'))->toBe('01')
+        ->and(KeyShape::bind('uuid7', '1'))->toBe('1');
+});
+
 it('accepts only the canonical, in-range spelling of a bigint key', function (string $id, bool $accepted): void {
     expect(KeyShape::accepts('bigint', $id))->toBe($accepted);
 })->with([

@@ -14,6 +14,7 @@ use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Events\Exceptions\UnknownEventException;
+use Chatom\Spaces\Data\SpaceId;
 use LogicException;
 
 final readonly class ContainerEventEnvelopeFactory implements EventEnvelopeFactory
@@ -37,6 +38,7 @@ final readonly class ContainerEventEnvelopeFactory implements EventEnvelopeFacto
         bool $shared = true,
     ): EventEnvelope {
         $family = $wireKey instanceof EventFamily ? $wireKey : $this->families->requireWire($wireKey);
+        $spaceId = SpaceId::from($space)->value;
 
         if ($shared && $family->audience === EventAudience::Process) {
             throw UnknownEventException::forWireKey($family->wireKey);
@@ -58,13 +60,13 @@ final readonly class ContainerEventEnvelopeFactory implements EventEnvelopeFacto
         return new EventEnvelope(
             specversion: '1.0',
             id: $id,
-            source: 'chatom://'.$this->wire->appId.'/spaces/'.rawurlencode($space),
+            source: 'chatom://'.$this->wire->appId.'/spaces/'.rawurlencode($spaceId),
             type: $family->type(),
             time: CarbonImmutable::parse($time ?? 'now', 'UTC')->utc()->format('Y-m-d\\TH:i:s.v\\Z'),
             datacontenttype: 'application/json',
             dataschema: $family->dataschema(),
             subject: $subject,
-            chatomspace: $space,
+            chatomspace: $spaceId,
             chatomactor: $actor instanceof ActorRef ? (string) $actor : null,
             chatomorigin: $actor instanceof ActorRef ? $this->actors->kindOf($actor)->value : 'system',
             chatomrevision: $revision,

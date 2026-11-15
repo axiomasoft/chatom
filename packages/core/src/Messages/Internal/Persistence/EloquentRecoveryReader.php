@@ -5,23 +5,28 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Persistence;
 
 use BackedEnum;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
+use Chatom\Messages\Internal\Reads\ViewerStateProjector;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -41,7 +46,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         private SpaceTransactions $transactions, private SpaceRegistry $spaces, private PaginationLimits $pagination,
         private ActorDirectory $actors) {}
 
-    public function read(string $spaceId, string $channelId, ActorRef $actorId, int $messageLimit): array
+    public function read(string $spaceId, string $channelId, ActorRef $actorId, int $messageLimit, ?Actor $viewer = null): array
     {
         if (! $this->spaces->has($spaceId)) {
             return $this->emptyRead($spaceId);
@@ -50,14 +55,16 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $space = $this->spaces->get($spaceId);
 
         return $this->transactions->run($space->spaceId(),
-            fn (): array => $this->readSpace($space, $channelId, $actorId, $messageLimit),
+            fn (): array => $this->readSpace($space, $channelId, $actorId, $messageLimit, $viewer),
         );
     }
 
     /** @return RecoveryRead */
-    private function readSpace(Space $space, string $channelId, ActorRef $actorId, int $messageLimit): array
+    private function readSpace(Space $space, string $channelId, ActorRef $actorId, int $messageLimit, ?Actor $viewer): array
     {
         $spaceId = $space->getId();
+        $channelId = (string) KeyShape::bind($space->idStrategyKey(), $channelId);
+        $boundChannel = KeyShape::bind($space->idStrategyKey(), $channelId);
         $empty = $this->emptyRead($spaceId);
         $channelModel = $this->model($space, 'channel', 'channels');
         $memberModel = $this->model($space, 'member', 'members');
@@ -72,7 +79,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         }
 
         $connection = $this->transactions->connection($space->spaceId());
-        $channelRow = $connection->table($space->table('channels'))->where('id', $channelId)->first();
+        $channelRow = $connection->table($space->table('channels'))->where('id', $boundChannel)->first();
 
         /** @var Channel|null $channel */
         $channel = $channelRow === null ? null : $channelModel->newFromBuilder(Values::record((array) $channelRow), $space->connectionName());
@@ -82,7 +89,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         }
 
         $members = $space->featureEnabled('members')
-            ? $connection->table($space->table('members'))->where('channel_id', $channelId)->get()->map(
+            ? $connection->table($space->table('members'))->where('channel_id', $boundChannel)->get()->map(
                 fn (object $row): ChannelMember => $memberModel->newFromBuilder(Values::record((array) $row), $space->connectionName()),
             )
             : new Collection;
@@ -98,7 +105,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
         $limit = max(1, min($messageLimit, $this->pagination->maxLimit));
         $messages = $connection->table($space->table('messages'))
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $boundChannel)
             ->orderByDesc('position')
             ->limit($limit + 1)
             ->get()->map(
@@ -115,20 +122,24 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $visibleIds = [];
         $projectedMessages = [];
         $high = 0;
+        $hidden = $connection->table($space->table('message_hides'))
+            ->whereIn('message_id', $messages->map(fn (Message $message): string|int => KeyShape::bind($space->idStrategyKey(), Values::string($message->getKey())))->all())
+            ->where('actor_type', $actorId->type)->where('actor_id', $actorId->id)->pluck('message_id')->mapWithKeys(fn ($id): array => [Values::string($id) => true])->all();
+        $visibleMessages = [];
 
         foreach ($messages as $message) {
             $high = max($high, $message->position);
-            $row = $this->messageRow($message);
+            $row = $this->messageRow($message, isset($hidden[Values::string($message->getKey())]));
             $projectedMessages[] = $row;
 
             if ($row['visible'] === true) {
                 $visibleIds[] = Values::string($message->getKey());
+                $visibleMessages[] = $message;
             }
         }
-
         $reactions = $visibleIds === [] || ! $space->featureEnabled('reactions')
             ? []
-            : $connection->table($space->table('reactions'))->whereIn('message_id', $visibleIds)->get()->map(
+            : $connection->table($space->table('reactions'))->whereIn('message_id', array_map(fn (string $id): string|int => KeyShape::bind($space->idStrategyKey(), $id), $visibleIds))->get()->map(
                 fn (object $row): array => [
                     'id' => Values::string($row->id),
                     'message_id' => Values::string($row->message_id),
@@ -137,10 +148,37 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
                 ],
             )->values()->all();
 
-        $shown = $connection->table($space->table('messages'))->select($messageModel->getKeyName())->where('channel_id', $channelId);
+        $ownReactions = [];
+        foreach ($reactions as $reaction) {
+            if ($reaction['reactor']['type'] === $actorId->type && $reaction['reactor']['id'] === $actorId->id) {
+                $ownReactions[$reaction['message_id']][] = $reaction['emoji'];
+            }
+        }
+        $views = resolve(MessageViewMapper::class)->mapMany($visibleMessages, $space);
+        $viewerState = $viewer instanceof Actor ? resolve(ViewerStateProjector::class)->forPage($visibleMessages, $viewer, $spaceId, $channelId, $ownReactions) : [];
+        foreach ($projectedMessages as &$row) {
+            $id = Values::string($row['id']);
+            $view = $views[$id] ?? null;
+            $row['nodes'] = $view === null ? [] : array_map(static fn (ResolvedExtension $node): array => $node->toArray(), $view->nodes);
+            $row['viewer_state'] = $viewerState[$id] ?? null;
+
+            if ($view !== null) {
+                $row['content'] = $view->content->toArray();
+                $row['body'] = $view->body;
+                $row['reaction_summary'] = $view->reactionSummary;
+
+                if ($view->attachments !== null) {
+                    $row['attachments'] = array_map(static fn ($file): array => $file->toArray(), $view->attachments);
+                }
+            }
+        }
+        unset($row);
+
+        $shown = $connection->table($space->table('messages'))->select($messageModel->getKeyName())->where('channel_id', $boundChannel);
         MessageVisibility::stream()->constrain($shown);
+        resolve(MessageHides::class)->constrain($shown, $space->spaceId(), $actorId, $space->table('messages').'.id');
         $pins = $space->featureEnabled('pins')
-            ? $connection->table($space->table('pins'))->where('channel_id', $channelId)
+            ? $connection->table($space->table('pins'))->where('channel_id', $boundChannel)
                 // A pin of a deleted, pending or hidden message is absent, as from the channel's pins list.
                 ->whereIn('message_id', $shown)
                 ->get()->map(
@@ -234,12 +272,12 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
     /**
      * @return array<string, mixed>
      */
-    private function messageRow(Message $message): array
+    private function messageRow(Message $message, bool $hiddenForViewer = false): array
     {
-        $deleted = $message->trashed();
+        $deleted = $message->trashed() || $hiddenForViewer;
         $rawStatus = $message->getAttribute('status');
         $status = $rawStatus instanceof MessageStatus ? $rawStatus : MessageStatus::tryFrom(Values::string($rawStatus));
-        $visible = MessageVisibility::stream()->shows($message);
+        $visible = ! $hiddenForViewer && MessageVisibility::stream()->shows($message);
         $sender = ActorRef::of(Values::string($message->sender_type), Values::string($message->sender_id));
 
         // A deleted, pending or hidden row is a tombstone: nothing it carried beyond its place in the stream — not its

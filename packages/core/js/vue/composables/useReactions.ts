@@ -7,15 +7,11 @@
  * owns the two write actions plus a `toggle` that adds-or-removes the acting
  * user's own reaction.
  *
- * "Which emojis are mine" is not in the wire `Message` (the core ships only
- * aggregate counts), so we track the acting user's own reactions LOCALLY here:
- * `toggle` flips the local `mine` set optimistically and issues the matching
- * REST call. The broadcast then drives the count for everyone — so we never
- * double-count our own optimistic bump (the count comes only from the server
- * event, the local set only decides add-vs-remove and the "mine" highlight).
+ * The server's viewer_state.own_reactions seeds ownership. Local changes remain
+ * optimistic until a fresh projection arrives; switching messages resets the set.
  */
 
-import { reactive, toValue, type MaybeRefOrGetter } from "vue";
+import { onScopeDispose, reactive, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import type { ChannelId, MessageId } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
 
@@ -43,47 +39,46 @@ export function useReactions(
 ): UseReactions {
   const chat = useChatom();
 
-  // Reactive set of the acting user's own reactions for this message instance.
   const mine = reactive(new Set<string>());
+  const source = shallowRef<unknown>();
+  let generation = 0;
+  let pending = new Set<string>();
+  const sync = () => {
+    const own = chat.store.snapshot().messages[toValue(channelId)]?.[toValue(messageId)]?.viewer_state?.own_reactions;
+    source.value = own;
+  };
+  watch([() => toValue(channelId), () => toValue(messageId), source], () => {
+    generation += 1;
+    pending = new Set();
+    mine.clear();
+    const own = chat.store.snapshot().messages[toValue(channelId)]?.[toValue(messageId)]?.viewer_state?.own_reactions;
+    if (Array.isArray(own)) for (const emoji of own) if (typeof emoji === "string") mine.add(emoji);
+  }, { immediate: true, flush: "sync" });
+  watch(() => [toValue(channelId), toValue(messageId)], sync, { immediate: true, flush: "sync" });
+  onScopeDispose(chat.store.subscribe(sync));
 
-  function handle() {
-    return chat.channel(toValue(channelId));
-  }
-
-  async function add(emoji: string): Promise<void> {
-    await handle().react(toValue(messageId), emoji);
-  }
-
-  async function remove(emoji: string): Promise<void> {
-    await handle().unreact(toValue(messageId), emoji);
-  }
-
-  async function toggle(emoji: string): Promise<void> {
+  async function change(emoji: string, present: boolean): Promise<void> {
+    if (pending.has(emoji)) return;
+    const active = pending;
+    active.add(emoji);
+    const current = generation;
     const had = mine.has(emoji);
-    // Optimistic flip of the "mine" highlight; the count follows the broadcast.
-    if (had) {
-      mine.delete(emoji);
-    } else {
-      mine.add(emoji);
-    }
+    const handle = chat.channel(toValue(channelId));
+    const id = toValue(messageId);
+    if (present) mine.add(emoji); else mine.delete(emoji);
     try {
-      await (had ? remove(emoji) : add(emoji));
+      await (present ? handle.react(id, emoji) : handle.unreact(id, emoji));
     } catch (error) {
-      // Revert the optimistic flip on failure.
-      if (had) {
-        mine.add(emoji);
-      } else {
-        mine.delete(emoji);
+      if (current === generation) {
+        if (had) mine.add(emoji); else mine.delete(emoji);
       }
       throw error;
+    } finally {
+      active.delete(emoji);
     }
   }
-
-  return {
-    add,
-    remove,
-    toggle,
-    hasMine: (emoji: string) => mine.has(emoji),
-    mine: mine,
-  };
+  const add = (emoji: string) => change(emoji, true);
+  const remove = (emoji: string) => change(emoji, false);
+  const toggle = (emoji: string) => change(emoji, !mine.has(emoji));
+  return { add, remove, toggle, hasMine: (emoji: string) => mine.has(emoji), mine };
 }

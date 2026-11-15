@@ -10,6 +10,7 @@ use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
 use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
 use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
+use Closure;
 use finfo;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
@@ -128,6 +129,23 @@ final class FfprobeMediaProbe implements MediaProbe
         return substr(str_replace($path, '<input>', trim($reason)), 0, 200);
     }
 
+    /** @return Closure(string, string): void */
+    private function boundedOutput(int $maxOutputBytes, string $reason, bool &$acceptingOutput): Closure
+    {
+        $outputBytes = 0;
+
+        return static function (string $type, string $buffer) use (&$outputBytes, &$acceptingOutput, $maxOutputBytes, $reason): void {
+            if (! $acceptingOutput) {
+                return;
+            }
+            $outputBytes += strlen($buffer);
+
+            if ($outputBytes > $maxOutputBytes) {
+                throw new RuntimeException($reason);
+            }
+        };
+    }
+
     /**
      * Run ffprobe against the file and return the measured facts, or throw when the
      * binary is missing or the probe fails / yields no usable duration.
@@ -152,18 +170,16 @@ final class FfprobeMediaProbe implements MediaProbe
         ]);
         $process->setTimeout($this->timeoutSeconds());
 
-        $outputBytes = 0;
+        $acceptingOutput = true;
 
         try {
-            $process->run(static function (string $type, string $buffer) use (&$outputBytes): void {
-                $outputBytes += strlen($buffer);
-
-                if ($outputBytes > self::MAX_PROBE_OUTPUT_BYTES) {
-                    throw new RuntimeException('probe output exceeded its byte limit');
-                }
-            });
+            $process->run($this->boundedOutput(self::MAX_PROBE_OUTPUT_BYTES, 'probe output exceeded its byte limit', $acceptingOutput));
         } catch (Throwable $exception) {
             throw MediaProbeUnavailableException::probeFailed(reason: $this->failureReason($exception->getMessage(), $path));
+        } finally {
+            // stop() reads pending output; cleanup must not invoke the failed limit again.
+            $acceptingOutput = false;
+            $process->stop(0);
         }
 
         if (! $process->isSuccessful()) {
@@ -193,7 +209,13 @@ final class FfprobeMediaProbe implements MediaProbe
             throw MediaProbeUnavailableException::probeFailed(reason: 'no duration in ffprobe output');
         }
 
-        $meta = ['duration_ms' => (int) round((float) $duration * 1000)];
+        $milliseconds = round((float) $duration * 1000);
+
+        if ((float) $duration < 0 || ! is_finite($milliseconds) || $milliseconds < 0 || $milliseconds >= (float) PHP_INT_MAX) {
+            throw MediaProbeUnavailableException::probeFailed(reason: 'invalid duration in ffprobe output');
+        }
+
+        $meta = ['duration_ms' => (int) $milliseconds];
 
         $codec = $this->firstCodec(decoded: is_array($decoded) ? $decoded : []);
 
@@ -258,19 +280,16 @@ final class FfprobeMediaProbe implements MediaProbe
         ]);
         $process->setTimeout($this->timeoutSeconds());
 
-        $outputBytes = 0;
         $maxOutputBytes = $maxSeconds * self::WAVEFORM_SAMPLE_RATE * 2 + 8192;
+        $acceptingOutput = true;
 
         try {
-            $process->run(static function (string $type, string $buffer) use (&$outputBytes, $maxOutputBytes): void {
-                $outputBytes += strlen($buffer);
-
-                if ($outputBytes > $maxOutputBytes) {
-                    throw new RuntimeException('waveform output exceeded its byte limit');
-                }
-            });
+            $process->run($this->boundedOutput($maxOutputBytes, 'waveform output exceeded its byte limit', $acceptingOutput));
         } catch (Throwable) {
             return [];
+        } finally {
+            $acceptingOutput = false;
+            $process->stop(0);
         }
 
         if (! $process->isSuccessful()) {
@@ -303,28 +322,25 @@ final class FfprobeMediaProbe implements MediaProbe
     {
         $bucketCount = $this->waveform->peaks;
 
-        // ffmpeg emits s16 LITTLE-endian (`-f s16le`); unpack('v*') reads unsigned
-        // 16-bit LE explicitly (host-independent — 's*' would be host byte order and
-        // silently byte-swap peaks on a big-endian host). 1-indexed, so array_values
-        // reseats to a 0-based list before chunking.
-        /** @var array<int, int>|false $samples */
-        $samples = unpack('v*', $pcm);
+        $bytes = strlen($pcm);
 
-        if ($samples === false || $samples === []) {
+        if ($bytes === 0 || $bytes % 2 !== 0) {
             return [];
         }
 
-        $samples = array_values($samples);
-        $sampleCount = count($samples);
+        $sampleCount = intdiv($bytes, 2);
         $bucketCount = min($bucketCount, $sampleCount);
         $bucketSize = max(1, (int) ceil($sampleCount / $bucketCount));
 
         $peaks = [];
 
-        foreach (array_chunk($samples, $bucketSize) as $bucket) {
+        // Walk the bounded PCM buffer directly: unpacking it into a PHP array
+        // multiplies memory by tens of bytes for each two-byte sample.
+        for ($start = 0; $start < $sampleCount; $start += $bucketSize) {
             $peak = 0;
 
-            foreach ($bucket as $sample) {
+            for ($offset = $start * 2, $end = min($sampleCount, $start + $bucketSize) * 2; $offset < $end; $offset += 2) {
+                $sample = ord($pcm[$offset]) | (ord($pcm[$offset + 1]) << 8);
                 // Map the unsigned 16-bit LE value back to its signed magnitude:
                 // v in 0..32767 is 0..+32767; v in 32768..65535 is -32768..-1, whose
                 // absolute amplitude is 65536 - v. peak = the larger deviation.

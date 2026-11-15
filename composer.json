@@ -24,7 +24,7 @@
         "pestphp/pest": "^5.0",
         "orchestra/testbench": "^11.3",
         "phpstan/phpstan": "^2.2.14",
-        "larastan/larastan": "^3.12",
+        "larastan/larastan": "^3.15",
         "opis/json-schema": "2.3.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
         "nette/neon": "^3.4",
@@ -222,7 +222,7 @@
         "test:packages": "bash scripts/test-packages.sh",
         "test:coverage": [
             "Composer\\Config::disableProcessTimeout",
-            "@php -d memory_limit=2G scripts/test-coverage.php"
+            "@php -d memory_limit=6G scripts/test-coverage.php"
         ],
         "test:ownership": "vendor/bin/pest tests/Arch/OwnershipGateTest.php",
         "test:support-matrix": "@php scripts/support-matrix-gate.php",
@@ -256,6 +256,7 @@
             "node scripts/js-quality.mjs hygiene"
         ],
         "quality:php": [
+            "Composer\\Config::disableProcessTimeout",
             "@lint:check",
             "@analyse",
             "@refactor:check",

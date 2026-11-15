@@ -100,7 +100,7 @@ curl -X DELETE 'https://app.test/api/v1/chatom/messages/{message}?scope=everyone
 
 | Situation | REST | Meaning |
 | --- | --- | --- |
-| Not a member of the channel | `403 not_a_member` | Show the channel as unavailable. |
+| Not a member of the channel | `404 channel_not_found` | Same body as a missing channel. Show it as unavailable. |
 | Role lacks the grant | `403 action_not_allowed` | Hide or disable the action. |
 | Message not found | `404 message_not_found` | It was purged or never existed. |
 | Stale revision | `412 stale_revision` | Refetch and retry. |

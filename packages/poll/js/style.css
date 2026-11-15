@@ -120,7 +120,8 @@
   white-space: nowrap;
 }
 
-.chatom-poll__total {
+.chatom-poll__total,
+.chatom-poll__closed {
   margin: 0;
   color: var(--chatom-color-text-muted, #666);
   font-size: var(--chatom-font-size-xs, 0.75rem);

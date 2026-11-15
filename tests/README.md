@@ -4,6 +4,11 @@ Two kinds of suites: the root suite in `tests/` (Pest, Testbench, all packages b
 package in `packages/<package>/tests` (own `vendor/`, own `composer test`). `scripts/t` is the one entry point
 (`CONTRIBUTING.md`, "Running tests").
 
+The full root suite includes the live npm-publication conformance proof. Prepare the client outputs with
+`pnpm install --frozen-lockfile` and `pnpm build` before `scripts/t all`; the owning PHP package suites do not need
+those outputs. CI builds the clients once in lint and gives the same-SHA artifact to the full SQLite and coverage
+jobs. The server selection excludes this publication proof.
+
 ## Zones
 
 `tests/zones.json` is the single map from source paths to the tests that cover them. Three things read it, through
@@ -132,10 +137,15 @@ not run on a part of the seeds.
 
 | Run | What | Why |
 | --- | --- | --- |
-| Pull request | SQLite on PHP 8.4/8.5 x Laravel 13; PostgreSQL 17/18 and MySQL 8.4/9.7 with the full root suite (4 parallel workers, data on tmpfs, one database per worker) and every package suite; quality, consumer and security jobs | the evidence before a merge |
+| Pull request | SQLite on PHP 8.4/8.5 x Laravel 13, 4 workers, full root suite; PostgreSQL 18 and MySQL 9.7 run `scripts/ci-server-suite.php` (tests that boot that connection, 4 workers, tmpfs, one database per worker) beside one job per package on each engine; quality, consumer and security jobs | the evidence before a merge |
 | `ci-gate` | one job that needs every other job of the workflow and checks how each ended | one status to require; a job that silently stops running cannot turn it green |
 | Weekly schedule, `v*` tag | the same workflow with `CHATOM_FULL_SEEDS=1`; a red schedule opens or updates one issue | depth that adds no wait to a pull request; the release is proven on the exact tagged commit |
 | Local | `scripts/t --changed`, `scripts/t all` | feedback, and the evidence for a plan |
 
 `scripts/t --changed` never replaces the pull-request run: the zones are chosen from file ownership and imports, and the
 server engines run the whole suite there.
+
+The testkit excludes ParaTest 7.28.0: its [`SuiteLoader::$tests`](https://github.com/brianium/paratest/blob/cac9f8cd1a5904c7584f82804b2a2d7f0c25d9b8/src/WrapperRunner/SuiteLoader.php)
+contains grouped filename arrays, while Pest 5.3.5's [`WrapperRunner::getTestFiles`](https://github.com/pestphp/pest/blob/e7a1b483f094a5f8e9371bb6be8c70a5d98a9333/src/Plugins/Parallel/Paratest/WrapperRunner.php)
+requires each value to be a string. Fresh installs therefore failed before running parallel tests. The shared constraint
+applies to package and consumer suites through the testkit; later upstream versions remain eligible for CI qualification.

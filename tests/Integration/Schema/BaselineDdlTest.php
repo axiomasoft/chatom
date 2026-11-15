@@ -17,10 +17,12 @@ it('produces the frozen baseline DDL', function (string $driver): void {
     expect($actual)->toBe(file_get_contents($golden));
 })->with(['sqlite', 'pgsql', 'mysql']);
 
-it('has no step after V1 before the first release', function (string $driver): void {
+it('appends the reviewed corrections without altering the frozen V1 DDL', function (string $driver): void {
     $baseline = SchemaDdl::pretend($driver);
 
-    expect(SchemaDdl::pretend($driver, baselineOnly: false))->toBe($baseline)
+    expect(SchemaDdl::pretend($driver, baselineOnly: false))->toStartWith($baseline)
+        ->toContain('message_hides')
+        ->toContain('last_seen_created_at')
         ->and($baseline)->toContain('chatom_forum_search_projection_state')
         ->and($baseline)->toContain('egress_profile')
         ->and($baseline)->not->toContain('allow_private_network')

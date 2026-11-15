@@ -48,7 +48,8 @@ final readonly class ForumFlagReadRepository
             ->select("{$flagsTable}.*")
             ->open();
 
-        // Take the reference's SQL type from the owning topic. A derived bound string is not a UUID on PostgreSQL.
+        // The topic provides a typed channel reference; core's correlated
+        // predicate limits flags to that channel and the viewer's visibility.
         $source = ForumFlag::query()->select($flagsTable.'.*')
             ->crossJoinSub(ForumTopic::query()->select('channel_id')->whereKey($channelId), 'forum_flag_topic')
             ->addSelect('forum_flag_topic.channel_id')->toBase();

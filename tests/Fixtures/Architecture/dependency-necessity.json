@@ -10,12 +10,6 @@
                 "path": "packages/attachments/composer.json",
                 "kind": "platform"
             },
-            "ext-ctype": {
-                "constraint": "*",
-                "path": "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
-                "kind": "function",
-                "symbol": "ctype_digit"
-            },
             "ext-fileinfo": {
                 "constraint": "*",
                 "path": "packages/attachments/src/Internal/Services/AttachmentService.php",
@@ -76,6 +70,12 @@
                 "kind": "static",
                 "symbol": "Illuminate\\Support\\Facades\\Route"
             },
+            "illuminate/validation": {
+                "constraint": "^13.0",
+                "path": "packages/attachments/src/Internal/Plugin/AttachmentMessageContribution.php",
+                "kind": "static",
+                "symbol": "Illuminate\\Validation\\Rule"
+            },
             "nesbot/carbon": {
                 "constraint": "^3.0",
                 "path": "packages/attachments/src/Internal/Drivers/FlysystemStorageDriver.php",
@@ -94,6 +94,12 @@
                 "constraint": "^8.4",
                 "path": "packages/core/composer.json",
                 "kind": "platform"
+            },
+            "illuminate/cache": {
+                "constraint": "^13.0",
+                "path": "packages/core/src/Presence/Internal/Drivers/CachePresenceStore.php",
+                "kind": "instanceof",
+                "symbol": "Illuminate\\Cache\\Repository"
             },
             "illuminate/console": {
                 "constraint": "^13.0",

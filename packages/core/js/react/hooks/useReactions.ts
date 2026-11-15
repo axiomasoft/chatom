@@ -7,17 +7,14 @@
  * the two write actions plus a `toggle` that adds-or-removes the acting user's
  * own reaction.
  *
- * "Which emojis are mine" is not in the wire `Message` (the core ships only
- * aggregate counts), so we track the acting user's own reactions LOCALLY here:
- * `toggle` flips the local `mine` set optimistically and issues the matching
- * REST call. The broadcast then drives the count for everyone — so we never
- * double-count our own optimistic bump (the count comes only from the server
- * event; the local set only decides add-vs-remove and the "mine" highlight).
+ * The server's viewer_state.own_reactions seeds ownership. Local changes remain
+ * optimistic until a fresh projection arrives; switching messages resets the set.
  */
 
 import { useCallback, useMemo, useState } from "react";
 import type { ChannelId, MessageId } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
+import { useSelector } from "../useSignal.js";
 
 /** What {@link useReactions} returns. */
 export interface UseReactions {
@@ -44,48 +41,45 @@ export function useReactions(
   const chat = useChatom();
   const handle = useMemo(() => chat.channel(channelId), [chat, channelId]);
 
-  // The acting user's own reactions for this message instance. A new Set on each
-  // change so React re-renders (Sets are mutated in place otherwise).
-  const [mine, setMine] = useState<ReadonlySet<string>>(() => new Set());
+  const source = useSelector(chat.store.state, useCallback(
+    (state) => state.messages[channelId]?.[messageId]?.viewer_state,
+    [channelId, messageId],
+  ));
+  const scope = useMemo(() => {
+    const own = source?.own_reactions;
+    return { chat, channelId, messageId, mine: new Set(Array.isArray(own) ? own.filter((emoji): emoji is string => typeof emoji === "string") : []), pending: new Set<string>() };
+  }, [chat, channelId, messageId, source]);
+  const [local, setLocal] = useState<{ scope: typeof scope; mine: ReadonlySet<string> } | null>(null);
+  const mine = local?.scope === scope ? local.mine : scope.mine;
 
-  const add = useCallback(
-    (emoji: string) => handle.react(messageId, emoji),
-    [handle, messageId],
-  );
-  const remove = useCallback(
-    (emoji: string) => handle.unreact(messageId, emoji),
-    [handle, messageId],
-  );
-
-  const toggle = useCallback(
-    async (emoji: string): Promise<void> => {
-      const had = mine.has(emoji);
-      // Optimistic flip of the "mine" highlight; the count follows the broadcast.
-      const next = new Set(mine);
-      if (had) {
-        next.delete(emoji);
-      } else {
-        next.add(emoji);
-      }
-      setMine(next);
-      try {
-        await (had ? remove(emoji) : add(emoji));
-      } catch (error) {
-        // Revert the optimistic flip on failure.
-        const reverted = new Set(next);
-        if (had) {
-          reverted.add(emoji);
-        } else {
-          reverted.delete(emoji);
-        }
-        setMine(reverted);
-        throw error;
-      }
-    },
-    [mine, add, remove],
-  );
-
+  const change = useCallback(async (emoji: string, present: boolean): Promise<void> => {
+    if (scope.pending.has(emoji)) return;
+    scope.pending.add(emoji);
+    const had = mine.has(emoji);
+    const update = (present: boolean) => { setLocal((previous) => {
+      const next = new Set(previous?.scope === scope ? previous.mine : mine);
+      if (present) next.add(emoji); else next.delete(emoji);
+      return { scope, mine: next };
+    }); };
+    update(present);
+    try {
+      await (present ? handle.react(messageId, emoji) : handle.unreact(messageId, emoji));
+    } catch (error) {
+      // A stale request cannot replace the ownership state of a different message.
+      setLocal((previous) => {
+        if (previous?.scope !== scope) return previous;
+        const reverted = new Set(previous.mine);
+        if (had) reverted.add(emoji); else reverted.delete(emoji);
+        return { scope, mine: reverted };
+      });
+      throw error;
+    } finally {
+      scope.pending.delete(emoji);
+    }
+  }, [scope, mine, handle, messageId]);
+  const add = useCallback((emoji: string) => change(emoji, true), [change]);
+  const remove = useCallback((emoji: string) => change(emoji, false), [change]);
+  const toggle = useCallback((emoji: string) => change(emoji, !mine.has(emoji)), [change, mine]);
   const hasMine = useCallback((emoji: string) => mine.has(emoji), [mine]);
-
   return { add, remove, toggle, hasMine, mine };
 }

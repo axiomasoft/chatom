@@ -15,7 +15,9 @@ use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\KeyShape;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -38,11 +40,12 @@ final readonly class EloquentMentionRepository implements MentionRepository
     public function storeForMessage(string $messageId, array $userIds, ?string $space = null): void
     {
         $model = $this->query(space: $space);
+        $messageKey = KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $messageId);
 
         foreach (array_unique($userIds) as $userId) {
             $model->newQuery()->firstOrCreate(
                 attributes: [
-                    'message_id' => $messageId,
+                    'message_id' => $messageKey,
                     'actor_type' => $userId->type, 'actor_id' => $userId->id,
                 ],
                 values: [
@@ -95,15 +98,22 @@ final readonly class EloquentMentionRepository implements MentionRepository
         /** @var class-string<Message> $messageClass */
         $messageClass = $resolved->model('message');
         $message = new $messageClass;
+        $message->setTable($resolved->table('messages'));
 
         $visible = $message->newQuery()->select($message->getKeyName());
-        MessageVisibility::stream()->constrain($visible);
+        MessageVisibility::forActor($userId, SpaceId::from($space ?? 'default'))->constrain($visible);
         resolve(ChannelListingScope::class)->constrain(
             $visible->getQuery(), SpaceId::from($space ?? 'default'), $userId,
             new ChannelReference($message->getTable()),
         );
 
-        if ($channelIds !== null) {
+        if (is_array($channelIds)) {
+            $strategy = $resolved->idStrategyKey();
+            $visible->whereIn('channel_id', array_map(
+                static fn (string $id): string|int => KeyShape::bind($strategy, $id),
+                $channelIds,
+            ));
+        } elseif ($channelIds instanceof Builder) {
             $visible->whereIn('channel_id', $channelIds);
         }
 
@@ -112,12 +122,8 @@ final readonly class EloquentMentionRepository implements MentionRepository
 
     private function query(?string $space): Mention
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Mention> $class */
-        $class = $resolved->model('mention');
-        $mention = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $mention);
+        $mention = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'mention');
+        assert($mention instanceof Mention);
 
         return $mention;
     }

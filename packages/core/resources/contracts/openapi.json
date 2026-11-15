@@ -1238,6 +1238,87 @@
         }
       ]
     },
+    "/messages/{message}/nodes/{instance}/actions/replay": {
+      "post": {
+        "operationId": "chatom.nodes.actions.replay",
+        "responses": {
+          "200": {
+            "description": "Current actor projection for an existing committed action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "urn:chatom:schema:core:json-schema/action-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "405": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "412": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "urn:chatom:schema:core:json-schema/requests/nodes-actions"
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "message",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "instance",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
     "/messages/{message}/pin": {
       "post": {
         "operationId": "chatom.pins.store",

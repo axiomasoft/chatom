@@ -5,10 +5,10 @@
  * `chatom.poll` extension node via `@axiomasoft/chatom/vue`'s ChatomContent), applies an
  * optimistic vote, highlights the accepted answer; the composer submits.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { defineComponent, h, nextTick, type Component } from "vue";
 import { mount } from "@vue/test-utils";
-import type { MessageDocument } from "@axiomasoft/chatom";
+import { ChatomChat, ChatomClient, type MessageDocument } from "@axiomasoft/chatom";
 import { ChatProvider } from "@axiomasoft/chatom/vue";
 import { pollExtensions } from "@axiomasoft/chatom-poll/vue";
 import { provideExtensions } from "@axiomasoft/chatom/vue";
@@ -187,20 +187,15 @@ describe("ForumTopicView", () => {
     });
     const { fetch } = makeFetch([{ json: topicView(t, [op, answer]) }]);
 
-    // The poll renderer needs @axiomasoft/chatom/vue's ChatProvider + provideExtensions.
-    const chatStub = {
-      channel: () => ({
-        messages: { get: () => [], subscribe: () => () => { /* No operation is required for this lifecycle callback. */ } },
-        cursor: { get: () => ({ hasMore: false }), subscribe: () => () => { /* No operation is required for this lifecycle callback. */ } },
-      }),
-    } as never;
+    // The poll renderer consumes the same facade and viewer store as a chat UI.
+    const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: "https://app.test/api/v1/chatom", fetch }) });
 
     const wrapper = mount(
       defineComponent({
         setup() {
           provideExtensions(pollExtensions);
           return () =>
-            h(ChatProvider as Component, { chat: chatStub } as never, {
+            h(ChatProvider as Component, { chat }, {
               default: () =>
                 h(
                   ForumProvider as Component,
@@ -217,6 +212,7 @@ describe("ForumTopicView", () => {
         },
       }),
     );
+    onTestFinished(() => { wrapper.unmount(); chat.disconnect(); });
     await flush();
     await nextTick();
 

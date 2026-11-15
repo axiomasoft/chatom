@@ -16,7 +16,11 @@ use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\KeyShape;
+use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -45,20 +49,21 @@ final readonly class EloquentPinRepository implements PinRepository
         $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
 
         $member = $this->member(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->where('actor_type', $pinnedBy->type)->where('actor_id', $pinnedBy->id)
             ->lockForUpdate()
             ->first();
 
-        $message = $this->message(space: $space)->newQuery()
-            ->whereKey($messageId)
-            ->where('channel_id', $channelId)
+        $model = $this->message(space: $space);
+        $message = $model->newQuery()
+            ->where($model->getKeyName(), $this->bindKey($space, $messageId))
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->lockForUpdate()
             ->first();
 
         $pin = $this->query(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
-            ->where('message_id', $messageId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('message_id', $this->bindKey($space, $messageId))
             ->lockForUpdate()
             ->first();
 
@@ -88,8 +93,8 @@ final readonly class EloquentPinRepository implements PinRepository
 
         $pin = $this->query(space: $context->space);
         $pin->fill([
-            'channel_id' => Values::string($context->channel->getKey()),
-            'message_id' => Values::string($context->message->getKey()),
+            'channel_id' => $this->bindKey($context->space, Values::string($context->channel->getKey())),
+            'message_id' => $this->bindKey($context->space, Values::string($context->message->getKey())),
             'pinned_by_type' => $context->pinnedBy->type, 'pinned_by_id' => $context->pinnedBy->id,
             'pinned_at' => now(),
         ]);
@@ -102,8 +107,8 @@ final readonly class EloquentPinRepository implements PinRepository
             }
 
             $existing = $this->query(space: $context->space)->newQuery()
-                ->where('channel_id', Values::string($context->channel->getKey()))
-                ->where('message_id', Values::string($context->message->getKey()))
+                ->where('channel_id', $this->bindKey($context->space, Values::string($context->channel->getKey())))
+                ->where('message_id', $this->bindKey($context->space, Values::string($context->message->getKey())))
                 ->first();
 
             return PinTransitionResult::unchanged($existing);
@@ -132,18 +137,17 @@ final readonly class EloquentPinRepository implements PinRepository
         ?string $cursor = null,
         int $limit = 50,
         ?string $space = null,
+        ?ActorRef $viewer = null,
     ): CursorPaginator {
         $limit = min($limit, $this->pagination->maxLimit);
 
         $model = $this->query(space: $space);
-        /** @var class-string<Message> $messageClass */
-        $messageClass = $this->spaces->get($space ?? 'default')->model('message');
-        $message = new $messageClass;
-        $shown = $message->newQuery()->select($message->getKeyName())->where('channel_id', $channelId);
-        MessageVisibility::stream()->constrain($shown);
+        $message = $this->message($space);
+        $shown = $message->newQuery()->select($message->getKeyName())->where('channel_id', $this->bindKey($space, $channelId));
+        ($viewer instanceof ActorRef ? MessageVisibility::forActor($viewer, SpaceId::from($space ?? 'default')) : MessageVisibility::stream())->constrain($shown);
 
         return $model->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             // A pin of a deleted, pending or hidden message is absent, as the message is from history.
             ->whereIn('message_id', $shown)
             ->with('message')
@@ -157,7 +161,7 @@ final readonly class EloquentPinRepository implements PinRepository
 
     private function isPinIdentity(UniqueConstraintViolationException $exception): bool
     {
-        $columns = $this->uniqueViolationColumns($exception);
+        $columns = SqliteUniqueColumns::from($exception);
 
         if ($columns !== []) {
             sort($columns);
@@ -165,69 +169,38 @@ final readonly class EloquentPinRepository implements PinRepository
             return $columns === ['channel_id', 'message_id'];
         }
 
-        $message = strtolower($exception->getMessage());
+        $message = strtolower($exception->getPrevious()?->getMessage() ?? $exception->getMessage());
 
-        return str_contains($message, 'channel_id') && str_contains($message, 'message_id');
+        return str_contains($message, 'channel_message_unique')
+            || (str_contains($message, 'channel_id') && str_contains($message, 'message_id'));
     }
 
-    /**
-     * @return list<string>
-     */
-    private function uniqueViolationColumns(UniqueConstraintViolationException $exception): array
+    /** A fresh model of the space's bound pin class. */
+    private function bindKey(?string $space, string|int $id): string|int
     {
-        $message = $exception->getPrevious()?->getMessage() ?? $exception->getMessage();
-
-        if (preg_match('#UNIQUE constraint failed: (.+?)(?:\s+\(Connection:|$)#is', $message, $matches) !== 1) {
-            return [];
-        }
-
-        return array_map(
-            static function (string $column): string {
-                $parts = explode('.', trim($column));
-
-                return trim($parts[count($parts) - 1]);
-            },
-            explode(',', $matches[1]),
-        );
+        return KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
     }
 
-    /**
-     * A fresh model instance of the space's bound pin class. Resolving the class
-     * through the space registry (not a hardcoded::class) is what makes every
-     * operation honour the per-space table/model map.
-     */
     private function query(?string $space): Pin
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Pin> $class */
-        $class = $resolved->model('pin');
-        $pin = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $pin);
+        $pin = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'pin');
+        assert($pin instanceof Pin);
 
         return $pin;
     }
 
     private function member(?string $space): ChannelMember
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<ChannelMember> $class */
-        $class = $resolved->model('member');
-        $member = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $member);
+        $member = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'member');
+        assert($member instanceof ChannelMember);
 
         return $member;
     }
 
     private function message(?string $space): Message
     {
-        $resolved = $this->spaces->get($space ?? 'default');
-
-        /** @var class-string<Message> $class */
-        $class = $resolved->model('message');
-        $message = new $class;
-        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
+        $message = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'message');
+        assert($message instanceof Message);
 
         return $message;
     }

@@ -226,6 +226,9 @@ it('rejects a raw foreign table read, join, sub-select, aliased resolver and sha
         'foreign-core-join' => ['table', 'physical:chatom_channels'],
         'aliased-table-resolver' => ['table', 'logical:messages'],
         'foreign-shared-lock' => ['table', 'physical:chatom_channels'],
+        'typed-space-connection' => ['table', 'logical:messages'],
+        'space-resolved-join' => ['table', 'logical:channels'],
+        'helper-space-table' => ['table', 'logical:messages'],
     ];
 
     foreach ($cases as $case => [$kind, $target]) {

@@ -13,8 +13,10 @@ use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\KeyShape;
 
 /**
  * Channel-scoped message search, a thin read-only evaluator over the configured SearchDriver. The driver answers
@@ -90,12 +92,15 @@ final readonly class SearchService
         /** @var class-string<Message> $class */
         $class = $space->model('message');
         $model = new $class;
+        $model->setTable($space->table('messages'));
+        resolve(SpaceTransactions::class)->assertSame($space->spaceId(), $model);
         $ids = array_values(array_filter($ids, $model->acceptsChatomKey(...)));
 
         if ($ids === []) {
             return [];
         }
-        $query = $model->newQuery()->whereKey($ids)->where('channel_id', $channelId);
+        $bound = array_map(fn (string $id): string|int => KeyShape::bind($space->idStrategyKey(), $id), $ids);
+        $query = $model->newQuery()->whereIn($model->getKeyName(), $bound)->where('channel_id', KeyShape::bind($space->idStrategyKey(), $channelId));
         $visibility->constrain($query);
         $present = [];
 

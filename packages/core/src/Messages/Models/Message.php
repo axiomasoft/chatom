@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Models;
 
+use BackedEnum;
 use Chatom\Attributes\Spi;
 use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Models\Channel;
@@ -37,6 +38,7 @@ use Illuminate\Support\Carbon;
  * @property MessageStatus $status
  * @property bool $silent
  * @property int $position
+ * @property BackedEnum $position_source
  * @property int $revision
  * @property string|null $client_message_id
  * @property array<string, mixed>|null $reaction_summary

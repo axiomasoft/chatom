@@ -1,8 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { ChatomChat, ChatomClient, FakeTransport, type FetchLike } from "@axiomasoft/chatom";
 import { ChatomProvider, type NodeProps } from "@axiomasoft/chatom/react";
 import { PollRenderer } from "../index.js";
+import { MinimalMessage } from "../../../../core/js/generated/fixtures.js";
 
 afterEach(cleanup);
 const node: NodeProps["node"] = {
@@ -16,6 +17,17 @@ function create(fetch: FetchLike, props: Partial<NodeProps> = {}) {
 function response(voted?: unknown): Response {
   return new Response(JSON.stringify({ data: { instanceId: "poll", voted } }), { status: 200, headers: { "Content-Type": "application/json" } });
 }
+
+it("seeds a returning viewer's ballot and clears it when a fresh projection has no ballot", () => {
+  const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: "https://test.invalid", fetch: vi.fn<FetchLike>() }) });
+  const message = { ...MinimalMessage, id: "m", channel_id: "c", viewer_state: { poll: { poll: { voted: true, option_ids: ["a"] } } } };
+  chat.store.upsertMessage(message);
+  const view = render(<ChatomProvider chat={chat}><PollRenderer node={node} channelId="c" messageId="m" state={{ options: [{ id: "a" }], totalVotes: 1, tallies: { a: 1 } }} /></ChatomProvider>);
+  expect(view.getByRole("radio").getAttribute("aria-checked")).toBe("true");
+  act(() => { chat.store.upsertMessage({ ...message, viewer_state: null }); });
+  expect(view.getByRole("radio").getAttribute("aria-checked")).toBe("false");
+  chat.disconnect();
+});
 
 it("toggles multiselect ballots, reconciles array responses and falls back to the submitted ballot", async () => {
   const fetch = vi.fn<FetchLike>().mockResolvedValueOnce(response(["a", 1])).mockResolvedValueOnce(response()).mockResolvedValueOnce(response());
@@ -31,8 +43,8 @@ it("toggles multiselect ballots, reconciles array responses and falls back to th
   expect(second.getAttribute("aria-checked")).toBe("true");
   expect(fetch.mock.calls.map(([, init]) => JSON.parse(typeof init?.body === "string" ? init.body : "") as unknown)).toMatchObject([
     { action_id: "vote", value: ["a"] },
-    { action_id: "vote", value: ["a", "b"] },
     { action_id: "vote", value: ["b"] },
+    { action_id: "vote", value: ["a"] },
   ]);
   chat.disconnect();
 });

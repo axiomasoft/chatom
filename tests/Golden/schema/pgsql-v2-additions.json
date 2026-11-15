@@ -1,0 +1,174 @@
+{
+    "columns": [
+        {
+            "column_default": "",
+            "column_name": "position",
+            "data_type": "integer",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "position",
+            "data_type": "integer",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_seen_created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_seen_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_message_hides"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_message_hides"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_message_hides"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_message_hides"
+        }
+    ],
+    "constraints": [
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "columns": "message_id,actor_type,actor_id",
+            "constraint_name": "chatom_forum_message_hides_message_actor_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_message_hides_message_id_fk",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_message_hides"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_message_hides"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_message_hides"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_message_hides"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_message_hides"
+        },
+        {
+            "columns": "message_id,actor_type,actor_id",
+            "constraint_name": "chatom_message_hides_message_actor_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_message_hides"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_message_hides_message_id_fk",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_message_hides"
+        }
+    ],
+    "indexes": [
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_message_hides_message_actor_unique ON public.chatom_forum_message_hides USING btree (message_id, actor_type, actor_id)",
+            "indexname": "chatom_forum_message_hides_message_actor_unique",
+            "tablename": "chatom_forum_message_hides"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_message_hides_message_actor_unique ON public.chatom_message_hides USING btree (message_id, actor_type, actor_id)",
+            "indexname": "chatom_message_hides_message_actor_unique",
+            "tablename": "chatom_message_hides"
+        }
+    ]
+}

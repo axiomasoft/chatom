@@ -7,16 +7,18 @@ namespace Chatom\Webhooks\Internal\Plugin;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
+use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
+use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Illuminate\Console\Scheduling\Schedule;
 
 /** Webhook delivery backlog: counts by status, outbox age, deliveries that gave up, and whether the relay is scheduled. */
 final readonly class WebhookBacklogDoctorSlice implements HealthCheck
 {
-    public function __construct(private Signals $signals, private SpaceTransactions $transactions) {}
+    public function __construct(private Signals $signals, private SpaceTransactions $transactions, private OutboxWriter $outbox) {}
 
     public function code(): string
     {
@@ -28,7 +30,6 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
         $connection = $this->transactions->connection(SpaceId::from($space->getId()));
         $schema = $connection->getSchemaBuilder();
         $deliveries = $space->table('webhook_deliveries');
-        $outbox = $space->table('outbox');
 
         if (! $schema->hasTable($deliveries)) {
             return [[new DoctorFinding(
@@ -42,28 +43,17 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
 
         $now = now();
         $due = $connection->table($deliveries)
-            ->whereIn('status', ['pending', 'retryable', 'failed'])
+            ->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed))
             ->where('next_retry_at', '<=', $now)
             ->count();
         $leased = $connection->table($deliveries)
-            ->where('status', 'leased')
+            ->where('status', WebhookDeliveryStatus::Leased->value)
             ->where('lease_expires_at', '>', $now)
             ->count();
-        $dead = $connection->table($deliveries)->where('status', 'dead')->count();
-        $suppressed = $connection->table($deliveries)->where('status', 'suppressed')->count();
+        $dead = $connection->table($deliveries)->where('status', WebhookDeliveryStatus::Dead->value)->count();
+        $suppressed = $connection->table($deliveries)->where('status', WebhookDeliveryStatus::Suppressed->value)->count();
 
-        $age = 0.0;
-
-        if ($schema->hasTable($outbox)) {
-            $oldest = $connection->table($outbox)
-                ->whereIn('status', ['open', 'pending'])
-                ->where('available_at', '<=', $now)
-                ->min('available_at');
-
-            if (is_string($oldest) && $oldest !== '') {
-                $age = $now->diffInSeconds($oldest);
-            }
-        }
+        $age = $this->outbox->pendingAgeSeconds($space->spaceId());
 
         $this->signals->outboxAge(seconds: $age, due: $due);
 

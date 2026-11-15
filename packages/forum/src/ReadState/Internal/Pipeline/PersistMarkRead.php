@@ -36,15 +36,18 @@ final readonly class PersistMarkRead implements Stage
         $actor = $this->actors->refOf($command->reader);
         $before = $this->reads->watermarksFor($actor, [$channelId])[$channelId] ?? 0;
 
+        $postNumber = $this->resolvePostNumber(command: $command, channelId: $channelId);
+        $unreadBefore = $this->reads->unreadCountsFor($actor, [$channelId])[$channelId] ?? 0;
         $state = $this->store->advanceWatermark(
             memberId: $this->actors->refOf($command->reader),
             channelId: $channelId,
-            postNumber: $this->resolvePostNumber(command: $command, channelId: $channelId),
+            postNumber: $postNumber,
             readAt: Date::now(),
+            cursor: $this->reads->cursorAtPostNumber($channelId, $postNumber),
         );
         $context->put($state);
 
-        if ($state->last_seen_post_number <= $before) {
+        if ($state->last_seen_post_number <= $before && ($this->reads->unreadCountsFor($actor, [$channelId])[$channelId] ?? 0) >= $unreadBefore) {
             $context->markUnchanged();
 
             return;

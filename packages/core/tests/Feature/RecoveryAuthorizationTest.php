@@ -66,7 +66,10 @@ it('returns the same canonical messages to two devices and a private read mark t
         new RecoveryRequest(channelId: (string) $channel->getKey()),
     );
 
-    expect($left['messages'])->toBe($right['messages'])
+    $shared = static fn (array $rows): array => array_map(static fn (array $row): array => array_diff_key($row, ['viewer_state' => true]), $rows);
+    expect($shared($left['messages']))->toBe($shared($right['messages']))
+        ->and($left['messages'][0]['viewer_state']['capabilities']['can_edit'])->toBeTrue()
+        ->and($right['messages'][0]['viewer_state']['capabilities']['can_edit'])->toBeFalse()
         ->and($left['viewer']['last_read_position'])->toBe(1)
         ->and($right['viewer']['last_read_position'])->toBeNull()
         ->and($left['checkpoint'])->not->toBe($left['viewer']['last_read_position']);

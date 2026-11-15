@@ -54,7 +54,8 @@ interface MessageRepository
 
     /**
      * The message for a channel and client key, optionally limited to one sender.
-     * A null sender keeps the previous channel-wide lookup.
+     * A null sender keeps the previous channel-wide lookup. A soft-deleted row still
+     * occupies the client key, so it is included.
      */
     public function findByClientMessageId(
         string $channelId,
@@ -121,7 +122,7 @@ interface MessageRepository
      *
      * @return CursorPaginator<int, Message>
      */
-    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): CursorPaginator;
+    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null, ?ActorRef $viewer = null): CursorPaginator;
 
     /**
      * The most recent non-deleted message in a channel, or null when empty. Used

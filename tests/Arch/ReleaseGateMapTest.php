@@ -9,13 +9,15 @@ const RELEASE_GATE_MAP = __DIR__.'/../Fixtures/Release/gate-map.json';
 const RELEASE_GATE_TAG_PATTERNS = ['v*', 'candidate/*'];
 // Jobs of ci.yml that no gate of the map stands for: the PR-only commit check, the aggregator itself and the issue reporter.
 const RELEASE_GATE_UNMAPPED_CI_JOBS = ['commits', 'ci-gate', 'scheduled-failure'];
+const RELEASE_GATE_CODEQL_IF = "!github.event.repository.private || vars.CHATOM_CODEQL_ENABLED == 'true'";
 
 /**
  * `if:` expressions of a mapped job that still run on a push of a `v*` or `candidate/*` tag, per workflow. An expression
  * outside this list may skip the job on a tag, so the map refuses it.
  *
  * - ci: the quality_only/skip_js ones read inputs of a manual run, which scripts/ci-gate.sh refuses on a tag ref; the aggregator
- *   runs `always()` so that it judges the result of every job it needs.
+ *   runs `always()` so that it judges the result of every job it needs. The exact CodeQL repository policy is accepted
+ *   separately for that job alone; it cannot make another mapped job optional.
  * - quality: the planner plans the full security and consistency zones on a tag, so `has_scope` is true; `infrastructure_only` is a dispatch input.
  * - bench: the smoke job runs on every push (a tag), as well as on pull requests and the A/A dispatch.
  */
@@ -178,7 +180,10 @@ function releaseGateViolations(array $map, array $workflows, string $gateScript)
                 $violations[] = "gate-script-unknown-job: {$gate} {$reference}";
             }
 
-            if (isset($definition['if']) && ! in_array(releaseGateNormalize((string) $definition['if']), RELEASE_GATE_TAG_SAFE_IF[$name] ?? [], true)) {
+            $condition = isset($definition['if']) ? releaseGateNormalize((string) $definition['if']) : null;
+            $codeqlPolicy = $name === 'ci' && $job === 'codeql' && $condition === RELEASE_GATE_CODEQL_IF;
+
+            if ($condition !== null && ! $codeqlPolicy && ! in_array($condition, RELEASE_GATE_TAG_SAFE_IF[$name] ?? [], true)) {
                 $violations[] = "job-skipped-on-tag: {$gate} {$reference} has `if: ".releaseGateNormalize((string) $definition['if']).'`';
             }
         }
@@ -318,6 +323,16 @@ it('catches each violation on a changed copy of the map', function (callable $ch
 
         return [$map, $workflows];
     }, 'job-skipped-on-tag'],
+    'CodeQL policy cannot skip another required job' => [static function (array $map, array $workflows): array {
+        $workflows['ci']['jobs']['security']['if'] = RELEASE_GATE_CODEQL_IF;
+
+        return [$map, $workflows];
+    }, 'job-skipped-on-tag'],
+    'CodeQL cannot opt out on public repositories' => [static function (array $map, array $workflows): array {
+        $workflows['ci']['jobs']['codeql']['if'] = "vars.CHATOM_CODEQL_ENABLED == 'true'";
+
+        return [$map, $workflows];
+    }, 'job-skipped-on-tag'],
     'local command without a script' => [static function (array $map, array $workflows): array {
         $map['gates']['G12']['local'][] = 'bash scripts/no-such-script.sh';
 
@@ -354,10 +369,23 @@ it('lets a release tag skip only the pull-request commit check in the aggregator
     }
 });
 
+it('limits the private CodeQL tag exception to that job and the PR commit check', function (): void {
+    $tag = ['EVENT_NAME' => 'push', 'GITHUB_REF' => 'refs/tags/candidate/1.0.0-1', 'CODEQL_REQUIRED' => 'false'];
+    $results = [...releaseGateAllSuccess(), 'commits' => 'skipped', 'codeql' => 'skipped'];
+
+    [$exit, $output] = releaseGateRun($results, $tag);
+    expect($exit)->toBe(0, $output);
+
+    foreach (array_diff(array_keys($results), ['commits', 'codeql']) as $job) {
+        [$exit, $output] = releaseGateRun([$job => 'skipped'] + $results, $tag);
+        expect($exit)->toBe(1, "{$job} skipped on a private tag: {$output}");
+    }
+});
+
 it('refuses a quality-only run on a tag ref, with or without reused JS evidence', function (bool $skipJs): void {
     $results = releaseGateAllSuccess();
     // What a quality-only dispatch skips: every product job (and the JS clients when their evidence is reused).
-    $skipped = ['commits', 'test', 'coverage', 'consumer-install', 'consumer-install-postgres', 'laravel-reference-consumer', 'typescript-reference-consumer', 'test-postgres', 'gate-sensitivity', 'packages', 'test-mysql', 'security'];
+    $skipped = ['commits', 'test', 'coverage', 'consumer-install', 'consumer-install-postgres', 'laravel-reference-consumer', 'typescript-reference-consumer', 'test-postgres', 'packages-postgres', 'packages-mysql', 'gate-sensitivity', 'packages', 'test-mysql', 'security'];
 
     foreach ($skipJs ? [...$skipped, 'js'] : $skipped as $job) {
         $results[$job] = 'skipped';

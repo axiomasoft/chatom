@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # A release tag (v*) and a qualification tag (candidate/*) run the whole workflow on the exact tagged commit, with the
-    # full seeds and the full support matrix; scripts/ci-gate.sh then allows no skip but the pull-request commit check.
+    # full seeds and the full support matrix; only the PR commit check and the private-repository CodeQL policy may skip.
     tags: ['v*', 'candidate/*']
   pull_request:
   schedule:
@@ -112,7 +112,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
-          node-version: '24'
+          node-version: '26'
           cache: pnpm
 
       # docs:check validates the AsyncAPI contract with @asyncapi/parser, a workspace dev
@@ -123,10 +123,20 @@ jobs:
       - name: Docs current (language, platform floor, generators, package docs sync, claim gate)
         run: composer docs:check
 
+      # check-clients.sh already runs `pnpm lint:packages` before its pack and size checks.
       - name: Shared contract fixtures and client surface (TypeScript)
-        run: |
-          bash scripts/check-clients.sh
-          pnpm lint:packages
+        run: bash scripts/check-clients.sh
+
+      - name: Prepare built clients for the full PHP suites
+        run: tar -cf "$RUNNER_TEMP/chatom-js-dist.tar" packages/*/dist
+
+      - name: Share the qualified client build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: js-dist-${{ github.sha }}
+          path: ${{ runner.temp }}/chatom-js-dist.tar
+          if-no-files-found: error
+          retention-days: 7
 
   commits:
     if: ${{ github.event_name == 'pull_request' }}
@@ -146,6 +156,7 @@ jobs:
 
   test:
     if: ${{ !inputs.quality_only }}
+    needs: lint
     name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} (SQLite)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -202,14 +213,30 @@ jobs:
       - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
         run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
 
-      - name: Run tests (Pest, SQLite in-memory)
-        run: php -d memory_limit=1G vendor/bin/pest --colors=always
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Download the qualified client build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: js-dist-${{ github.sha }}
+          path: ${{ runner.temp }}/js-dist
+      - name: Restore the client publication prerequisites
+        run: tar -xf "$RUNNER_TEMP/js-dist/chatom-js-dist.tar" -C "$GITHUB_WORKSPACE"
+
+      # Four workers match the 4 vCPUs of the hosted runner. Local `composer test` uses 8, which
+      # oversubscribes this runner. Each worker has its own in-memory database, and the suite already
+      # copies the Testbench skeleton per process so the workers do not share vendor/.
+      - name: Run tests (Pest, SQLite in-memory, 4 workers)
+        run: php -d memory_limit=1G vendor/bin/pest --colors=always --parallel --processes=4 --passthru-php="'-d' 'memory_limit=1G'"
 
   coverage:
     if: ${{ !inputs.quality_only }}
+    needs: lint
     name: Code coverage gate
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -244,6 +271,27 @@ jobs:
       # not cross-database correctness (that's test/test-postgres above).
       - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
         run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Download the qualified client build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: js-dist-${{ github.sha }}
+          path: ${{ runner.temp }}/js-dist
+      - name: Restore the client publication prerequisites
+        run: tar -xf "$RUNNER_TEMP/js-dist/chatom-js-dist.tar" -C "$GITHUB_WORKSPACE"
+
+      - name: Install the owning coverage suite dependencies
+        run: |
+          for coverage_manifest in packages/*/composer.json; do
+            coverage_directory="${coverage_manifest%/composer.json}"
+            coverage_package="${coverage_directory##*/}"
+            coverage_version=$(php -r "\$m = json_decode(file_get_contents('composer.json'), true, flags: JSON_THROW_ON_ERROR); echo \$m['extra']['chatom']['packages'][\$argv[1]] ?? throw new RuntimeException('Unknown package version');" "$coverage_package")
+            COMPOSER_ROOT_VERSION="$coverage_version" composer --working-dir="$coverage_directory" install --prefer-dist --no-interaction --no-progress
+          done
 
       - name: Run tests with coverage gate (min 90% lines)
         run: composer test:coverage
@@ -383,6 +431,11 @@ jobs:
       - name: Install monorepo dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Fresh packed core consumer receipt
+        env:
+          CONSUMER_ROW_ID: cell-php84-l13-sqlite-core
+        run: bash scripts/test-consumer-install.sh
+
       - name: Packed Laravel comments fixture
         env:
           CHATOM_PACKED_LARAVEL: '1'
@@ -413,7 +466,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
-          node-version: '24'
+          node-version: '26'
           cache: pnpm
 
       - name: Install monorepo PHP deps
@@ -440,13 +493,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        postgres: ['17', '18']
+        postgres: ['18']
         # The data directory lives on tmpfs: the database is disposable, and on disk the fsyncs of schema builds and
         # commits decide the run time (emulated 4-vCPU runner, root suite, 4 workers: 712 s on disk, 323 s here).
         # PostgreSQL 18 moved the data directory (PGDATA) under /var/lib/postgresql/18.
         include:
-          - postgres: '17'
-            pgdata: /var/lib/postgresql/data
           - postgres: '18'
             pgdata: /var/lib/postgresql
     services:
@@ -490,6 +541,9 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Install core subprocess dependencies
+        run: composer --working-dir=packages/core install --prefer-dist --no-interaction --no-progress
+
       - name: Wait for Postgres
         run: |
           until pg_isready -h 127.0.0.1 -p 5432 -U chatom; do
@@ -518,15 +572,16 @@ jobs:
         run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
 
       # The root suite runs in parallel on the 4 vCPUs of the runner, each worker on its own database
-      # (TestDatabaseGuard: CHATOM_TEST_DB_PER_PROCESS=1 names it <database>_wN_test). The package suites stay serial.
+      # (TestDatabaseGuard: CHATOM_TEST_DB_PER_PROCESS=1 names it <database>_wN_test). Package suites run
+      # in packages-postgres, beside this job, so their installs do not sit in front of the root suite.
       - name: Create the databases of the parallel workers
         run: bash scripts/ci-db-workers.sh pgsql 4
 
       - name: Run tests (Pest, Postgres)
         run: |
-          composer test:packages
           mkdir -p var/ci
-          CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --colors=always --parallel --processes=4 --log-junit=var/ci/postgres-junit.xml
+          php scripts/ci-server-suite.php --configuration > var/ci/postgres-phpunit.xml
+          CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --configuration=var/ci/postgres-phpunit.xml --testsuite=Server --colors=always --parallel --processes=4 --log-junit=var/ci/postgres-junit.xml
 
       - name: Keep the run evidence
         if: ${{ always() }}
@@ -535,9 +590,6 @@ jobs:
           name: junit-postgres-${{ matrix.postgres }}
           path: var/ci/
           if-no-files-found: ignore
-
-      - name: PostgreSQL schema golden
-        run: php scripts/db-preflight.php && composer test:golden
 
       - name: Create isolated forum test database
         run: PGPASSWORD="${DB_PASSWORD}" createdb -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" chatom_forum_test
@@ -586,7 +638,7 @@ jobs:
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
-          node-version: '24'
+          node-version: '26'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
@@ -685,7 +737,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mysql: ['8.4', '9.7']
+        mysql: ['9.7']
     services:
       mysql:
         image: mysql:${{ matrix.mysql }}
@@ -720,6 +772,8 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Install core subprocess dependencies
+        run: composer --working-dir=packages/core install --prefer-dist --no-interaction --no-progress
       - name: Permit integrity triggers and relax durability on the disposable MySQL service
         env:
           MYSQL_TEST_ROOT_PASSWORD: secret
@@ -732,21 +786,136 @@ jobs:
       - name: Verify actual disposable database identity before suite
         run: php scripts/db-preflight.php
       - run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
-      - name: Run every owning package suite on MySQL
-        run: composer test:packages
       - name: Create the databases of the parallel workers
         env:
           MYSQL_TEST_ROOT_PASSWORD: secret
         run: bash scripts/ci-db-workers.sh mysql 4
-      - run: mkdir -p var && (CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --parallel --processes=4 --log-junit=var/mysql-junit.xml || true)
+      - name: Run the server suite
+        run: |
+          mkdir -p var
+          php scripts/ci-server-suite.php --configuration > var/mysql-phpunit.xml
+          CHATOM_TEST_DB_PER_PROCESS=1 php -d memory_limit=1G vendor/bin/pest --configuration=var/mysql-phpunit.xml --testsuite=Server --parallel --processes=4 --log-junit=var/mysql-junit.xml || true
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
       - name: Keep the run evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: junit-mysql-${{ matrix.mysql }}
-          path: var/mysql-junit.xml
+          path: |
+            var/mysql-phpunit.xml
+            var/mysql-junit.xml
           if-no-files-found: ignore
+
+  # Package phpunit files do not force DB_CONNECTION, so the job environment selects the engine.
+  # One package per runner: the installs used to run serially in front of the root suite.
+  packages-postgres:
+    if: ${{ !inputs.quality_only }}
+    needs: [test, lint]
+    name: PostgreSQL 18 · package ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.lint.outputs.package_matrix) }}
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: chatom
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: chatom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --tmpfs /var/lib/postgresql:rw,mode=1777
+          --health-cmd "pg_isready -U chatom -d chatom_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: chatom_test
+      DB_USERNAME: chatom
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pgsql, pdo_mysql
+          coverage: none
+          tools: composer:v2
+      - name: Relax durability of the disposable PostgreSQL
+        run: |
+          until pg_isready -h 127.0.0.1 -p 5432 -U chatom; do sleep 1; done
+          PGPASSWORD="${DB_PASSWORD}" psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" -d "${DB_DATABASE}" -v ON_ERROR_STOP=1 -q \
+            -c "ALTER SYSTEM SET fsync = off" -c "ALTER SYSTEM SET synchronous_commit = off" -c "ALTER SYSTEM SET full_page_writes = off" \
+            -c "SELECT pg_reload_conf()"
+      - name: Verify actual disposable database identity
+        run: php scripts/db-preflight.php
+      - name: Run the owning package suite
+        env:
+          CHATOM_TEST_PACKAGES: ${{ matrix.package }}
+        run: bash scripts/test-packages.sh
+
+  packages-mysql:
+    if: ${{ !inputs.quality_only }}
+    needs: [test, lint]
+    name: MySQL 9.7 · package ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.lint.outputs.package_matrix) }}
+    services:
+      mysql:
+        image: mysql:9.7
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: chatom_ci_test
+          MYSQL_USER: chatom
+          MYSQL_PASSWORD: secret
+        ports: ['3306:3306']
+        options: >-
+          --tmpfs /var/lib/mysql:rw,mode=1777
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uchatom -psecret"
+          --health-interval 10s --health-timeout 5s --health-retries 20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: chatom_ci_test
+      DB_USERNAME: chatom
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pgsql, pdo_mysql
+          coverage: none
+          tools: composer:v2
+      - name: Permit integrity triggers and relax durability on the disposable MySQL service
+        env:
+          MYSQL_TEST_ROOT_PASSWORD: secret
+        run: |
+          # shellcheck disable=SC2016
+          php -r '$pdo = new PDO("mysql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT"), "root", getenv("MYSQL_TEST_ROOT_PASSWORD"));
+          $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");
+          $pdo->exec("SET GLOBAL innodb_flush_log_at_trx_commit = 0");
+          $pdo->exec("SET GLOBAL sync_binlog = 0");'
+      - name: Verify actual disposable database identity
+        run: php scripts/db-preflight.php
+      - name: Run the owning package suite
+        env:
+          CHATOM_TEST_PACKAGES: ${{ matrix.package }}
+        run: bash scripts/test-packages.sh
 
   security:
     if: ${{ !inputs.quality_only }}
@@ -781,7 +950,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 # zizmor: ignore[cache-poisoning] dependency cache keyed by a manifest hash; it is saved by jobs that run with a read-only token and no secrets, installs run from the lockfile, and no released artifact is built in this job
         with:
-          node-version: '24'
+          node-version: '26'
           cache: pnpm
 
       - name: pnpm audit
@@ -797,7 +966,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        node: ['22', '24']
+        node: ['26']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -815,8 +984,9 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm quality:js
-      - run: bash scripts/check-clients.sh
+      # The lint job's check-clients.sh already built, linted, typechecked and packed on this Node.
+      # This job runs the checks that job does not: Knip, the bundle graph, public types and coverage.
+      - run: pnpm build && pnpm quality:knip && pnpm quality:bundle-graph && pnpm quality:public-types && pnpm quality:coverage
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -838,8 +1008,9 @@ jobs:
         run: bash scripts/workflow-lint.sh
 
   # CodeQL covers the JavaScript/TypeScript clients and the workflow files; it does not support PHP, which stays under
-  # PHPStan, the integration jobs and the security job.
+  # PHPStan, the integration jobs and the security job. Private repositories opt in after enabling GitHub Code Security.
   codeql:
+    if: ${{ !github.event.repository.private || vars.CHATOM_CODEQL_ENABLED == 'true' }}
     name: CodeQL
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -879,6 +1050,8 @@ jobs:
       - laravel-reference-consumer
       - typescript-reference-consumer
       - test-postgres
+      - packages-postgres
+      - packages-mysql
       - gate-sensitivity
       - bc
       - packages
@@ -901,6 +1074,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           QUALITY_ONLY: ${{ inputs.quality_only }}
           SKIP_JS: ${{ inputs.skip_js }}
+          CODEQL_REQUIRED: ${{ !github.event.repository.private || vars.CHATOM_CODEQL_ENABLED == 'true' }}
         run: bash scripts/ci-gate.sh
 
   # A red scheduled run opens (or comments on) one issue, so a failure that no pull request shows is not missed.

@@ -16,7 +16,7 @@ chatom ships its user interface as one npm package, `@axiomasoft/chatom`. It has
 | `@axiomasoft/chatom/react` | React hooks and base components. | Your app uses React. |
 | `@axiomasoft/chatom/widget` | A self-contained `<chatom-widget>` element. | You want a chat on a page with no build step. |
 
-The package is ESM-only and needs Node 22 or 24 for tooling. Install it once:
+The package is ESM-only and needs Node 26 for tooling. Install it once:
 
 ```sh
 npm install @axiomasoft/chatom
@@ -41,6 +41,8 @@ chat.connect();
 ```
 
 Without a `transport` the chat works over REST only: it loads and sends, but nothing arrives live. Pass `transport: new LaravelEchoTransport(echo)` to add realtime. The client keeps a normalized store, applies incoming events to it, sends optimistically with a `client_message_id`, and reconciles after a reconnect. `auth` can be a record or a function that returns headers, so a token can be refreshed.
+
+`setUser()` changes the UI actor identifier and private subscription; it does not change HTTP credentials or clear data already in the store. When switching accounts, disconnect the old chat and create a new client and chat with a fresh store for the new credentials. Keep the old store and its in-flight requests separate from the new session.
 
 You can already use `chat` without any UI kit:
 
@@ -105,6 +107,12 @@ export function Chat() {
 ```
 
 The React kit ships no CSS of its own; it reuses the stylesheet of the Vue kit, which you import once. Hooks (`useChannels`, `useChannel`, `useMessages`, `useSendMessage` and the rest) mirror the Vue composables.
+
+Author resolvers receive both `nameFor(id, actor)` and `avatarFor(id, actor)`, where `actor` is the full `{ type, id }` identity. Existing resolvers that take only `id` still work. Use the second argument when users and agents can share an id.
+
+`channels.watch()` loads every channel page. For paginated search, call `client.channels.searchPage(channelId, { q, cursor })` and pass `page.meta.next_cursor` into the next request. `client.search()` and `client.channels.search()` retain their array results. Reaction controls seed their selection from `viewer_state.own_reactions`; presence controls fetch the current online actors and follow live changes.
+
+The built-in plain-text edit preserves document nodes and text marks when a change stays within text. Editing a mention, an extension fallback or a block boundary requires a rich-text editor; the plain editor rejects that change before sending a request. Hosts with a rich editor can supply an updated `content` document through `client.messages.edit()`.
 
 ## 4. Message content and plugin nodes
 

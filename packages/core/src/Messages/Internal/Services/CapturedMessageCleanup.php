@@ -6,7 +6,9 @@ namespace Chatom\Messages\Internal\Services;
 
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Outbox\Internal\DeliveryClock;
+use Chatom\Outbox\Internal\DeliveryRowStatus;
 use Chatom\Outbox\Internal\DeliveryStorage;
+use Chatom\Outbox\Internal\OutboxRowStatus;
 use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -38,7 +40,7 @@ final readonly class CapturedMessageCleanup
                 $events[] = Values::string($row->event_id);
                 $connection->table($owner->table('outbox'))->where('id', $row->id)->update([
                     'payload' => json_encode(['id' => $message->id->value, 'channel_id' => $message->channel->value, 'purged' => true], JSON_THROW_ON_ERROR),
-                    'status' => 'settled', 'updated_at' => DeliveryClock::now($connection),
+                    'status' => OutboxRowStatus::Settled->value, 'updated_at' => DeliveryClock::now($connection),
                 ]);
             }
         });
@@ -60,10 +62,10 @@ final readonly class CapturedMessageCleanup
                         if ($row->consumer_key === 'core.agent' && is_string($payload['invocation_key'] ?? null)) {
                             $invocations[] = $payload['invocation_key'];
                         }
-                        $possible = $row->attempts > 0 || in_array($row->status, ['leased', 'succeeded'], true);
+                        $possible = $row->attempts > 0 || in_array($row->status, DeliveryRowStatus::values(DeliveryRowStatus::Leased, DeliveryRowStatus::Succeeded), true);
                         $connection->table($owner->table('outbox_deliveries'))->where('id', $row->id)->update([
                             'payload' => '{}', 'progress' => null,
-                            'status' => $row->status === 'succeeded' ? 'succeeded' : 'cancelled',
+                            'status' => $row->status === DeliveryRowStatus::Succeeded->value ? DeliveryRowStatus::Succeeded->value : DeliveryRowStatus::Cancelled->value,
                             'cancel_requested_at' => DeliveryClock::now($connection), 'cancel_reason' => 'RESOURCE_PURGED',
                             'last_error_code' => $possible ? 'RESOURCE_PURGED_AFTER_DISPATCH_POSSIBLE' : 'RESOURCE_PURGED',
                             'lease_token' => null, 'leased_until' => null, 'updated_at' => DeliveryClock::now($connection),

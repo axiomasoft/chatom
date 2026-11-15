@@ -124,6 +124,27 @@ function seed(chat: ChatomChat, aggregate: Record<string, unknown>): void {
 }
 
 describe("PollRenderer (chatom.poll) — render", () => {
+  it("seeds a returning viewer's ballot and clears it when a fresh projection has no ballot", async () => {
+    const config = pollConfig([{ id: "pizza", label: "Pizza" }]);
+    const { chat } = makeChat(makeFetch([]).fetch, { userId: "u-me" });
+    const message = serverMessage({
+      id: MESSAGE,
+      nodes: [pollExtension(INSTANCE, { tallies: { pizza: 1 }, totalVotes: 1 })],
+      viewer_state: { poll: { [INSTANCE]: { voted: true, option_ids: ["pizza"] } } },
+    });
+    chat.store.upsertMessage(message);
+    const Host = defineComponent({ setup() {
+      provideExtensions(pollExtensions);
+      return () => h(ChatomContent, { doc: pollDoc(config), nodes: message.nodes, channelId: CHANNEL, messageId: MESSAGE });
+    } });
+    const wrapper = mount(defineComponent({ setup: () => () => h(ChatProvider, { chat }, { default: () => h(Host) }) }));
+    expect(wrapper.find('[data-testid="poll-option-pizza"]').attributes("aria-checked")).toBe("true");
+    chat.store.upsertMessage({ ...message, viewer_state: null });
+    await nextTick();
+    expect(wrapper.find('[data-testid="poll-option-pizza"]').attributes("aria-checked")).toBe("false");
+    wrapper.unmount();
+    chat.disconnect();
+  });
   it("renders the question, each option, and tally bars from config + aggregate", () => {
     const config = pollConfig([
       { id: "pizza", label: "Pizza" },
@@ -365,9 +386,8 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     // BOTH selected — multiselect.
     expect(a().attributes("aria-checked")).toBe("true");
     expect(b().attributes("aria-checked")).toBe("true");
-    // The second vote sent the full id array.
+    // The second vote toggles only the clicked option. The server toggles each posted id.
     expect(required(calls.filter((c) => c.method === "POST")[1]).body.value).toEqual([
-      "a",
       "b",
     ]);
 
@@ -378,7 +398,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     expect(a().attributes("aria-checked")).toBe("false");
     expect(b().attributes("aria-checked")).toBe("true");
     expect(required(calls.filter((c) => c.method === "POST")[2]).body.value).toEqual([
-      "b",
+      "a",
     ]);
   });
 });
@@ -415,6 +435,22 @@ describe("PollRenderer (chatom.poll) — graceful degradation", () => {
     const options = wrapper.findAll(".chatom-poll__option");
     expect(options).toHaveLength(1);
     expect(wrapper.find('[data-testid="poll-option-ok"]').exists()).toBe(true);
+  });
+
+  it("does not send a vote when the aggregate is closed", async () => {
+    const config = pollConfig([{ id: "pizza", label: "Pizza" }]);
+    const recorded = makeFetch([]);
+    const { chat } = makeChat(recorded.fetch, { userId: "u-me" });
+    seed(chat, { tallies: { pizza: 1 }, totalVotes: 1, closed: true });
+    const wrapper = mountPoll(chat, pollDoc(config));
+
+    expect(wrapper.find('[data-testid="poll-closed"]').text()).toBe("Closed");
+    const option = wrapper.find('[data-testid="poll-option-pizza"]');
+    expect(option.attributes("disabled")).toBe("");
+    await option.trigger("click");
+    await flushAll();
+
+    expect(recorded.calls.filter((call) => call.method === "POST")).toEqual([]);
   });
 
   it("tolerates a non-object tallies aggregate (treats it as empty)", () => {

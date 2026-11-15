@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Internal\Data\DeleteMessageInput;
 use Chatom\Operations\Internal\Services\ReceiptRetention;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -18,6 +19,10 @@ final readonly class MarkDeletedRetention implements Stage
     {
         $input = $context->command();
         assert($input instanceof DeleteMessageInput);
+
+        if ($input->scope === DeleteScope::SelfOnly) {
+            return;
+        }
         $this->retention->mark(space: $this->spaces->get($context->space()), resourceType: 'message', resourceId: $input->messageId, retention: 'resource_deleted');
     }
 }

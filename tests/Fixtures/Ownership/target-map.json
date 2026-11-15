@@ -42,6 +42,11 @@
             "Chatom\\Spaces\\Concerns\\CapturesTenantContext",
             "Chatom\\Broadcasting\\Internal\\Services\\RealtimeOutboxFanout"
         ],
+        "D35": [
+            "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
+            "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
+            "Chatom\\Outbox\\Internal\\OutboxRowStatus"
+        ],
         "D34": [
             "Chatom\\Webhooks\\Internal\\Console\\RegisterEndpointCommand",
             "Chatom\\Webhooks\\Internal\\Console\\ListEndpointsCommand",
@@ -360,6 +365,17 @@
                 "Chatom\\Messages\\Contracts\\MessageContentData",
                 "Chatom\\Documents\\Internal\\Services\\PublicDocumentProjection",
                 "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup"
+            ]
+        },
+        "0": "D-review2026-11-14",
+        "D-review2026-11-15": {
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged.",
+            "phase": "P4",
+            "types": [
+                "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
+                "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
+                "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
+                "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy"
             ]
         }
     },
@@ -14516,6 +14532,201 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Enums/Internal/WebhookDeliveryStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryRowStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Outbox\\Internal\\OutboxRowStatus",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\OutboxRowStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/OutboxRowStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Internal\\Schema\\Steps\\V2\\AddAttachmentPosition",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Internal\\Schema\\Steps\\V2\\AddAttachmentPosition",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Internal/Schema/Steps/V2/AddAttachmentPosition.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Internal\\Support\\AttachmentAllowance",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Internal\\Support\\AttachmentAllowance",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Internal/Support/AttachmentAllowance.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V2/AddReadPosition.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\WritesTaxonomyTree",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\WritesTaxonomyTree",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Models/WritesTaxonomyTree.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Data\\MessageStreamCursor",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\MessageStreamCursor",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/MessageStreamCursor.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Persistence\\MessageHides",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Persistence\\MessageHides",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Persistence/MessageHides.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Internal\\Models\\BindsSchemaSpace",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Internal\\Models\\BindsSchemaSpace",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Internal/Models/BindsSchemaSpace.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\CreateMessageHides",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V2\\CreateMessageHides",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V2/CreateMessageHides.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Spaces\\Internal\\Persistence\\SpaceBoundModel",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\Internal\\Persistence\\SpaceBoundModel",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Internal/Persistence/SpaceBoundModel.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Support\\Internal\\SqliteUniqueColumns",
+            "owner": "core",
+            "target": "Chatom\\Support\\Internal\\SqliteUniqueColumns",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Support/Internal/SqliteUniqueColumns.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Models\\Internal\\Concerns\\FollowsSpaceKeys",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Models\\Internal\\Concerns\\FollowsSpaceKeys",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Models/Internal/Concerns/FollowsSpaceKeys.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Contracts/CommittedReceiptReader.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptGate.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptStrategy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
         }
     ]
 }

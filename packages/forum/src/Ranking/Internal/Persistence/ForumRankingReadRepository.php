@@ -119,9 +119,21 @@ final readonly class ForumRankingReadRepository
         $scores = $this->messages->sumOwnedMetric($stats->newQuery()->getQuery(), $this->space(), $ids,
             new OwnedMessageMetric($stats->getTable(), 'message_id', 'score'), $consistency, $scope);
         $counts = $this->messages->counts($this->space(), $ids, $consistency, $scope);
+        $roots = [];
+        foreach (ForumTopic::query()->whereIn('channel_id', array_map(static fn (ChannelId $id): string => $id->value, $ids))->get(['channel_id', 'first_message_id']) as $topic) {
+            if ($topic->first_message_id !== null) {
+                $roots[] = new MessageReferenceId(ChannelId::from((string) $topic->channel_id), MessageId::from((string) $topic->first_message_id));
+            }
+        }
+        $visibleRoots = $roots === [] ? [] : array_fill_keys(array_map(static fn (MessageId $id): string => $id->value,
+            $this->messages->visibleIds($this->space(), $roots, $consistency, $scope)), true);
+        $rootCounts = [];
+        foreach ($roots as $root) {
+            $rootCounts[$root->channel->value] = isset($visibleRoots[$root->message->value]) ? 1 : 0;
+        }
         $signals = [];
         foreach ($ids as $id) {
-            $signals[$id->value] = new TopicSignal($scores[$id->value] ?? 0, max(($counts[$id->value] ?? 0) - 1, 0));
+            $signals[$id->value] = new TopicSignal($scores[$id->value] ?? 0, max(($counts[$id->value] ?? 0) - ($rootCounts[$id->value] ?? 0), 0));
         }
 
         return $signals;

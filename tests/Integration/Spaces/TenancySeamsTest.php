@@ -9,6 +9,7 @@ use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Internal\Jobs\RunAgentHandler;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Diagnostics\Internal\Services\AboutReport;
 use Chatom\Diagnostics\Internal\Services\DoctorReportBuilder;
@@ -28,6 +29,8 @@ use Chatom\Spaces\Exceptions\TenantContextMismatchException;
 use Chatom\Spaces\Internal\InputSpaceSelector;
 use Chatom\Spaces\Internal\NullTenantContext;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Tests\Fixtures\Tenancy\HeaderSpaceSelector;
@@ -120,6 +123,22 @@ it('keeps the cache keys of two tenants with the same space and channel apart, a
         ->and($central)->toBe("chatom:slowmode:central:{$digest}:default:c-1:user:1")
         ->and(inTenant('a.b', $key))->toBe('chatom:slowmode:'.TenantKey::from('a.b')->segment().":{$digest}:default:c-1:user:1")
         ->and(TenantKey::from('a.b')->segment())->not->toContain('.');
+});
+
+it('keeps typing state separate for space names containing delimiters and the encoding prefix', function (): void {
+    $spaces = new SpaceRegistry([
+        'a' => new Space(id: SpaceId::from('a')->value),
+        'a:b' => new Space(id: SpaceId::from('a:b')->value),
+        '~YTpi' => new Space(id: SpaceId::from('~YTpi')->value),
+    ]);
+    $scopes = new ScopeResolver($spaces, app(RuntimeDefinitions::class), new NullTenantContext);
+    $presence = app(PresenceStore::class);
+    $typing = $scopes->cacheKey('typing', 'a:b', '1').':user:reader';
+    $presence->touch($typing, 30);
+
+    expect($presence->keys($scopes->cacheKey('typing', 'a:b', '1').':*'))->toBe([$typing])
+        ->and($presence->keys($scopes->cacheKey('typing', '~YTpi', '1').':*'))->toBe([])
+        ->and($presence->keys($scopes->cacheKey('typing', 'a', 'b:1').':*'))->toBe([]);
 });
 
 it('keeps a tenant named central and a tenant with a colon apart from the central context and from each other', function (): void {

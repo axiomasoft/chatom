@@ -94,6 +94,7 @@ export interface DeleteMessageOptions {
 /** Options for `search`. */
 export interface SearchOptions {
   q: string;
+  cursor?: string;
   limit?: number;
   space?: string;
   signal?: AbortSignal;
@@ -299,21 +300,30 @@ class ChannelsApi extends BaseApi {
     );
   }
 
-  /** `GET channels/{id}/search` — flat message hits (not paginated). */
+  /** `GET channels/{id}/search` — message hits, preserving the original array API. */
   search(channelId: ChannelId, options: SearchOptions): Promise<Message[]> {
-    return resource<Message[]>(
-      this.http,
-      "GET",
-      `/channels/${enc(channelId)}/search`,
-      {
-        query: {
-          q: options.q,
-          limit: options.limit,
-          space: this.resolveSpace(options.space),
-        },
-        ...sig(options.signal),
+    return resource<Message[]>(this.http, "GET", `/channels/${enc(channelId)}/search`, {
+      query: {
+        q: options.q,
+        cursor: options.cursor,
+        limit: options.limit,
+        space: this.resolveSpace(options.space),
       },
-    );
+      ...sig(options.signal),
+    });
+  }
+
+  /** Search hits with the opaque continuation cursor for the next page. */
+  searchPage(channelId: ChannelId, options: SearchOptions): Promise<CursorPage<Message>> {
+    return this.http.request<CursorPage<Message>>("GET", `/channels/${enc(channelId)}/search`, {
+      query: {
+        q: options.q,
+        cursor: options.cursor,
+        limit: options.limit,
+        space: this.resolveSpace(options.space),
+      },
+      ...sig(options.signal),
+    });
   }
 }
 
@@ -440,12 +450,8 @@ class ReactionsApi extends BaseApi {
 
 class ExtensionsApi extends BaseApi {
   /**
-   * `POST messages/{message}/nodes/{instance}/actions` — dispatch a
-   * user-initiated action to a stateful extension instance. The server authorizes
-   * + mutates its child row idempotently (keyed by `idempotency_key`) and returns
-   * `{ data }`: the ACTOR's projected instance state (source of truth for the
-   * optimistic reconcile). The wire body is snake_case (`action_id`,
-   * `idempotency_key`); the typed input is camelCase.
+   * Dispatch an idempotent action and return the actor's projected state.
+   * Camel-case input is mapped to the snake-case wire body.
    */
   action(
     messageId: MessageId,
@@ -453,9 +459,29 @@ class ExtensionsApi extends BaseApi {
     input: ExtensionActionInput,
     options: SpaceOptions = {},
   ): Promise<ExtensionActionResult> {
+    return this.sendAction(messageId, instanceId, input, options, false);
+  }
+
+  /** Read the current actor projection for an existing committed action. */
+  replay(
+    messageId: MessageId,
+    instanceId: string,
+    input: ExtensionActionInput,
+    options: SpaceOptions = {},
+  ): Promise<ExtensionActionResult> {
+    return this.sendAction(messageId, instanceId, input, options, true);
+  }
+
+  private sendAction(
+    messageId: MessageId,
+    instanceId: string,
+    input: ExtensionActionInput,
+    options: SpaceOptions,
+    receiptOnly: boolean,
+  ): Promise<ExtensionActionResult> {
     return this.http.request<ExtensionActionResult>(
       "POST",
-      `/messages/${enc(messageId)}/nodes/${enc(instanceId)}/actions`,
+      `/messages/${enc(messageId)}/nodes/${enc(instanceId)}/actions${receiptOnly ? "/replay" : ""}`,
       {
         body: {
           action_id: input.actionId,

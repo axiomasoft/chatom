@@ -35,8 +35,8 @@ it('keeps facade @method lines identical to the manager public proxies', functio
 
 it('reads mention node ids as typed actor references with string ids', function (): void {
     $document = MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
-        ['type' => 'mention', 'attrs' => ['userId' => 42]],
-        ['type' => 'mention', 'attrs' => ['userId' => '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49', 'actorType' => 'bot']],
+        ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => 42]],
+        ['type' => 'mention', 'attrs' => ['actorId' => '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49', 'actorType' => 'bot']],
     ]]]]);
 
     expect($document->mentions())->toEqual([ActorRef::of(ActorRef::USER, '42'), ActorRef::of('bot', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')]);

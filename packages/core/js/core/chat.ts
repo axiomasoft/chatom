@@ -36,10 +36,12 @@ import {
 } from "./store.js";
 import {
   channelName,
+  userChannelName,
   NullTransport,
   type ChatomTransport,
   type Unsubscribe,
 } from "./transport.js";
+import { editDocumentText } from "./documentEdit.js";
 import { KNOWN_EVENT_TYPES, type ChatomEvent } from "../generated/events.js";
 import { MessageHydrator } from "./hydration.js";
 import { applyEvent, isChatomEnvelope } from "./realtime.js";
@@ -53,6 +55,7 @@ import {
 } from "./optimistic.js";
 import {
   dispatchExtensionAction,
+  invalidateExtensionActions,
   type ExtensionActionDispatch,
   type ExtensionActionOptions,
 } from "./extensionActions.js";
@@ -113,7 +116,7 @@ function currentHistoryRead(chat: ChatomChat, channelId: ChannelId): () => boole
   const isCurrentWatch = currentRead(chat, channelId);
   const channels = historyVersions.get(chat) ?? new Map<ChannelId, object>();
   historyVersions.set(chat, channels);
-  const version = channels.get(channelId) ?? {};
+  const version = {};
   channels.set(channelId, version);
   return () =>
     isCurrentWatch() &&
@@ -139,10 +142,16 @@ export class ChatomChat {
   private readonly generateId: ClientMessageIdFactory | undefined;
   private readonly backoff: BackoffScheduler;
   private userId: UserId | undefined;
+  private actorVersion = 0;
+  private actorTransitions = 0;
 
   /** Channels we hold a live realtime subscription for → its teardown. */
   private readonly channelSubs = new Map<ChannelId, Unsubscribe>();
+
+  /** Open watch() calls per channel. The Echo subscription stays until the last one releases. */
+  private readonly channelWatchers = new Map<ChannelId, number>();
   private readonly lifecycleSubs: Unsubscribe[] = [];
+  private userSubscription: Unsubscribe | null = null;
   private readonly recoveryRequests = new Map<ChannelId, Promise<void>>();
   private readonly recoveryBuffers = new Map<
     ChannelId,
@@ -174,16 +183,43 @@ export class ChatomChat {
     };
   }
 
-  /** Set/replace the acting actor identifier (e.g. after async auth resolution). */
+  /** Set the actor identifier; pending extension actions reject when the actor changes. Already-sent requests may still commit. */
   setUser(userId: UserId): void {
-    this.userId = userId;
+    if (this.userId === userId) return;
+    this.actorTransitions += 1;
+    try {
+      this.actorVersion += 1;
+      for (const channelId of this.recoveryBuffers.keys()) this.store.requireRecovery(channelId);
+      this.recoveryRequests.clear();
+      this.recoveryBuffers.clear();
+      invalidateExtensionActions(this.store);
+      this.userSubscription?.();
+      this.userSubscription = null;
+      this.userId = userId;
+      if (this.lifecycleSubs.length > 0 || this.channelSubs.size > 0) this.subscribeUser();
+    } finally {
+      this.actorTransitions -= 1;
+      if (this.actorTransitions === 0) {
+        const actorVersion = this.actorVersion;
+        void Promise.resolve().then(() => {
+          if (this.actorVersion !== actorVersion) return;
+          for (const channelId of this.channelSubs.keys()) {
+            if (this.store.recovery(channelId) === "gap") {
+              void this.recoverChannel(channelId).catch(() => { /* Leave the gap for a later retry. */ });
+            }
+          }
+        });
+      }
+    }
   }
 
   /**
    * Open the transport and arm authoritative recovery for watched channels.
    */
   connect(): void {
+    if (this.lifecycleSubs.length > 0) return;
     this.detachHydrator ??= this.hydrator.attach();
+    this.subscribeUser();
     this.lifecycleSubs.push(
       this.transport.onReconnect(() => {
         this.backoff.reset();
@@ -201,6 +237,9 @@ export class ChatomChat {
       unsub();
     }
     this.channelSubs.clear();
+    this.channelWatchers.clear();
+    this.userSubscription?.();
+    this.userSubscription = null;
     this.recoveryBuffers.clear();
     this.recoveryRequests.clear();
     for (const unsub of this.lifecycleSubs) {
@@ -246,6 +285,23 @@ export class ChatomChat {
   }
 
   /** @internal */
+  get currentActorVersion(): number {
+    return this.actorVersion;
+  }
+
+  /** @internal Recover gaps detected after an action has left the realtime callback. */
+  recoverActionGap(channelId: ChannelId, actorVersion: number): void {
+    if (this.actorTransitions > 0 || this.actorVersion !== actorVersion || !this.channelSubs.has(channelId)) return;
+    const isCurrent = currentRead(this, channelId);
+    const alreadyRecovering = this.recoveryRequests.has(channelId);
+    void this.recoverChannel(channelId).then(() => {
+      if (!alreadyRecovering || !isCurrent() || this.actorVersion !== actorVersion || !this.channelSubs.has(channelId)) return;
+      this.store.requireRecovery(channelId);
+      return this.recoverChannel(channelId);
+    }).catch(() => { /* Leave the gap for a later retry. */ });
+  }
+
+  /** @internal */
   get idFactory(): ClientMessageIdFactory | undefined {
     return this.generateId;
   }
@@ -259,6 +315,7 @@ export class ChatomChat {
     if (this.channelSubs.has(channelId)) {
       return;
     }
+    this.subscribeUser();
     this.channelSubs.set(
       channelId,
       this.transport.subscribe(
@@ -280,14 +337,41 @@ export class ChatomChat {
     );
   }
 
+  /**
+   * Count one live watch. A second watch shares the subscription the first one opened.
+   * @internal
+   */
+  acquireChannelWatch(channelId: ChannelId): void {
+    this.channelWatchers.set(channelId, (this.channelWatchers.get(channelId) ?? 0) + 1);
+    this.ensureChannelSubscription(channelId);
+  }
+
+  /**
+   * Release one watch. The subscription drops when no watch remains.
+   * @internal
+   */
+  releaseChannelWatch(channelId: ChannelId): void {
+    const count = this.channelWatchers.get(channelId) ?? 0;
+    if (count > 1) {
+      this.channelWatchers.set(channelId, count - 1);
+      return;
+    }
+    this.channelWatchers.delete(channelId);
+    this.releaseChannelSubscription(channelId);
+  }
+
   /** Drop a channel's realtime subscription. @internal */
   releaseChannelSubscription(channelId: ChannelId): void {
     const unsub = this.channelSubs.get(channelId);
     if (unsub) {
+      const discardedRecovery = this.recoveryBuffers.has(channelId);
       this.channelSubs.delete(channelId);
+      this.recoveryRequests.delete(channelId);
+      this.recoveryBuffers.delete(channelId);
       readVersions.get(this)?.delete(channelId);
       historyVersions.get(this)?.delete(channelId);
       unsub();
+      if (discardedRecovery) this.store.requireRecovery(channelId);
     }
   }
 
@@ -295,14 +379,50 @@ export class ChatomChat {
     channels: ReadableSignal<Channel[]>;
     unsubscribe: Unsubscribe;
   }> {
-    const page = await this.client.channels.list({
-      ...(this.space !== undefined ? { space: this.space } : {}),
-    });
-    this.store.upsertChannels(page.data);
+    const generation = currentRead(this, "");
+    let cursor: string | undefined;
+    const seen = new Set<string>();
+    do {
+      const page = await this.client.channels.list({
+        ...(this.space !== undefined ? { space: this.space } : {}),
+        ...(cursor !== undefined ? { cursor } : {}),
+      });
+      if (!generation()) break;
+      this.store.upsertChannels(page.data);
+      cursor = page.meta.next_cursor ?? undefined;
+      if (cursor !== undefined) {
+        if (seen.has(cursor)) throw new Error("Channel pagination repeated a cursor.");
+        seen.add(cursor);
+      }
+    } while (cursor !== undefined);
     return {
       channels: this.store.selectChannels(),
       unsubscribe: () => { /* No operation is required for this lifecycle callback. */ },
     };
+  }
+
+  /** Viewer-scoped facts (including delete-for-self) arrive on the actor's private channel. */
+  private subscribeUser(): void {
+    if (this.userSubscription !== null || this.userId === undefined) return;
+    this.userSubscription = this.transport.subscribe(
+      userChannelName({ type: "user", id: this.userId }, this.tenant),
+      (event, payload) => {
+        if (!isChatomEnvelope(payload) || payload.chatomspace !== (this.space ?? "default")) return;
+        const data = payload.data;
+        if (typeof data !== "object" || data === null || !("channel_id" in data) || typeof data.channel_id !== "string") return;
+        const channelId = data.channel_id;
+        if (!this.channelSubs.has(channelId)) return;
+        const buffer = this.recoveryBuffers.get(channelId);
+        if (buffer) {
+          buffer.push({ event, payload });
+          return;
+        }
+        applyEvent(this.store, channelId, event, payload, this.onNotice);
+        if (this.store.recovery(channelId) === "gap") {
+          void this.recoverChannel(channelId).catch(() => { /* Retain the gap until the next refresh. */ });
+        }
+      },
+    );
   }
 
   /** Replace each watched channel from a membership-checked snapshot. */
@@ -319,9 +439,12 @@ export class ChatomChat {
 
   /** @internal Subscribe first, then buffer notices while fetching replacement. */
   recoverChannel(channelId: ChannelId): Promise<void> {
+    if (this.actorTransitions > 0) return Promise.reject(new Error("Actor change in progress."));
     const current = this.recoveryRequests.get(channelId);
     if (current) return current;
-    const isCurrent = currentRead(this, channelId);
+    const isCurrentRead = currentRead(this, channelId);
+    const actorVersion = this.actorVersion;
+    const isCurrent = () => isCurrentRead() && this.actorVersion === actorVersion;
     const buffer: { event: string; payload: unknown }[] = [];
     this.recoveryBuffers.set(channelId, buffer);
     let completed = false;
@@ -342,6 +465,7 @@ export class ChatomChat {
         readVersions.get(this)?.delete(channelId);
         this.recoveryRequests.delete(channelId);
         this.recoveryBuffers.delete(channelId);
+        this.channelWatchers.delete(channelId);
         this.releaseChannelSubscription(channelId);
       }
       this.store.replaceRecoverySnapshot(channelId, snapshot);
@@ -434,16 +558,21 @@ export class ChannelHandle {
     unsubscribe: Unsubscribe;
   }> {
     const isCurrent = currentRead(this.chat, this.id);
-    this.chat.ensureChannelSubscription(this.id);
+    this.chat.acquireChannelWatch(this.id);
     try {
       await this.chat.recoverChannel(this.id);
     } catch (error) {
-      if (isCurrent()) this.chat.releaseChannelSubscription(this.id);
+      if (isCurrent()) this.chat.releaseChannelWatch(this.id);
       throw error;
     }
+    let released = false;
     return {
       messages: this.messages,
-      unsubscribe: () => { if (isCurrent()) this.chat.releaseChannelSubscription(this.id); },
+      unsubscribe: () => {
+        if (released) return;
+        released = true;
+        if (isCurrent()) this.chat.releaseChannelWatch(this.id);
+      },
     };
   }
 
@@ -563,17 +692,15 @@ export class ChannelHandle {
   }
 
   /**
-   * Dispatch an interactive action. Applies optimistically
-   * to the message's resolved `nodes[]` entry, POSTs to the action endpoint,
-   * reconciles from the actor's projected state, and reverts on failure. The
-   * actor's own `extension.updated` echo is deduped by `idempotencyKey`. Returns
-   * a handle whose `result` settles with the projected `data`.
+   * Dispatch an optimistic action and reconcile its actor projection. A crossed
+   * update triggers receipt-only replay; failed confirmation marks recovery.
    */
   extensionAction(
     messageId: MessageId,
     instanceId: string,
     options: ExtensionActionOptions,
   ): ExtensionActionDispatch {
+    const actorVersion = this.chat.currentActorVersion;
     return dispatchExtensionAction(
       this.chat.client,
       this.chat.store,
@@ -587,6 +714,8 @@ export class ChannelHandle {
           ? { space: this.chat.effectiveSpace }
           : {}),
       },
+      () => { this.chat.recoverActionGap(this.id, actorVersion); },
+      () => this.chat.currentActorVersion === actorVersion,
     );
   }
 
@@ -602,9 +731,16 @@ export class ChannelHandle {
 
   /** Edit a message (REST; store reflects the `message.updated` broadcast). */
   async edit(messageId: MessageId, body: string): Promise<Message> {
+    const message = this.chat.store.snapshot().messages[this.id]?.[messageId];
+    const content = message?.content;
     return this.chat.client.messages.edit(
       messageId,
-      { body, revision: this.messageRevision(messageId) },
+      {
+        ...(content === undefined || content === null
+          ? { body }
+          : { content: editDocumentText(content, message?.body ?? "", body) }),
+        revision: this.messageRevision(messageId),
+      },
       this.spaceOpts(),
     );
   }

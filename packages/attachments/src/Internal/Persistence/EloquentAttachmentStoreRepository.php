@@ -18,7 +18,6 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Str;
 
 /**
  * Eloquent-backed attachment store, resolved space-aware. The model class
@@ -56,7 +55,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         $model = $this->query(space: $space);
 
         if ($attachments === []) {
-            $model->newQuery()->where('message_id', $messageId)->delete();
+            $model->newQuery()->where('message_id', $model->getKeyType() === 'int' ? (int) $messageId : $messageId)->delete();
 
             return;
         }
@@ -66,16 +65,17 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         }
 
         $identity = $this->actors->refOf($actor);
-        $strategy = $this->spaces->get(SpaceId::from($space ?? 'default'))->idStrategyKey();
         $kept = [];
+        $tokens = [];
 
-        foreach ($attachments as $attachment) {
-            if (! $this->validToken($attachment->url, $strategy)) {
+        foreach ($attachments as $position => $attachment) {
+            if (! $model->acceptsChatomKey($attachment->url) || isset($tokens[$attachment->url])) {
                 throw new MessageRejectedException(reason: RejectionCode::AttachmentNotValidated);
             }
+            $tokens[$attachment->url] = true;
 
             $staged = $model->newQuery()
-                ->whereKey($attachment->url)
+                ->whereKey($model->getKeyType() === 'int' ? (int) $attachment->url : $attachment->url)
                 ->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())
                 ->first();
 
@@ -99,14 +99,16 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
                     'state' => MediaState::Finalized,
                     'url' => $this->publicLocator($staged, $space),
                 ]);
-                $staged->save();
             }
 
-            $kept[] = StoredValue::string($staged->getKey());
+            $staged->setAttribute('position', $position);
+            $staged->save();
+
+            $kept[] = $staged->getKey();
         }
 
         $model->newQuery()
-            ->where('message_id', $messageId)
+            ->where('message_id', $model->getKeyType() === 'int' ? (int) $messageId : $messageId)
             ->tap(static fn (Builder $query) => $query->getQuery()->whereNotIn($model->getKeyName(), $kept))
             ->delete();
     }
@@ -128,18 +130,6 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         $driver = resolve(ChatManager::class)->storageDriver($name);
 
         return $driver instanceof AddressableStorageDriver ? $driver->locator($key) : $key;
-    }
-
-    private function validToken(string $token, string $strategy): bool
-    {
-        return match ($strategy) {
-            'uuid7' => Str::isUuid($token),
-            'ulid' => Str::isUlid($token),
-            'bigint' => ctype_digit($token)
-                && strlen($token) <= 19
-                && (strlen($token) < 19 || strcmp($token, '9223372036854775807') <= 0),
-            default => false,
-        };
     }
 
     /**

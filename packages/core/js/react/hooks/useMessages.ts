@@ -12,7 +12,7 @@
  * the new channel; the previous channel's realtime subscription is released.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChannelId, StoredMessage, Unsubscribe } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 import { useSignal } from "../useSignal.js";
@@ -84,16 +84,30 @@ export function useMessages(channelId: ChannelId): UseMessages {
     };
   }, [handle]);
 
+  const loadGeneration = useRef(0);
+  const activeHandle = useRef<typeof handle | null>(handle);
+  useLayoutEffect(() => {
+    activeHandle.current = handle;
+    return () => { activeHandle.current = null; };
+  }, [handle]);
+
   const loadMore = useCallback(async (): Promise<boolean> => {
+    const generation = ++loadGeneration.current;
+    const started = handle;
     setLoading(true);
     setError(null);
     try {
-      return await handle.loadMore();
+      const more = await started.loadMore();
+      return generation === loadGeneration.current && activeHandle.current === started ? more : false;
     } catch (err: unknown) {
-      setError(err);
+      if (generation === loadGeneration.current && activeHandle.current === started) {
+        setError(err);
+      }
       return false;
     } finally {
-      setLoading(false);
+      if (generation === loadGeneration.current && activeHandle.current === started) {
+        setLoading(false);
+      }
     }
   }, [handle]);
 

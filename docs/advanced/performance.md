@@ -56,7 +56,7 @@ The data model page has a **Query to index** table. It maps each hot query — c
 When you add your own query on chatom tables, for example a report over messages of a space:
 
 1. Look for an index that already serves it in the table above.
-2. Run `EXPLAIN` on the real database, with realistic row counts. SQLite cannot show the plans of the supported servers (PostgreSQL 17 and MySQL 8.4).
+2. Run `EXPLAIN` on the real database, with realistic row counts. SQLite cannot show the plans of the supported servers (PostgreSQL 18 and MySQL 9.7).
 3. If you need a new index, add it in your own follow-up migration on the space's table. Adding an index is an allowed, non-breaking change; changing a key is not.
 
 `php artisan chatom:doctor` reports missing or drifted indexes of the compiled schema, and `chatom:schema:doctor` compares the live schema with the expected one.

@@ -321,6 +321,15 @@ it('disambiguates duplicate titles into unique slugs', function (): void {
     expect(ForumTopic::query()->count())->toBe(2);
 });
 
+it('keeps a derived and disambiguated slug inside its SQL column bound', function (string $title): void {
+    $first = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', $title)->assertCreated();
+    $second = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', $title)->assertCreated();
+
+    expect(strlen($first->json('data.slug')))->toBeLessThanOrEqual(255)
+        ->and(strlen($second->json('data.slug')))->toBeLessThanOrEqual(255)
+        ->and($second->json('data.slug'))->toEndWith('-2');
+})->with([str_repeat('a', 255), str_repeat('щ', 100)]);
+
 // ===========================================================================
 // AC2 — GET returns the topic + flat post list with WORKING cursor pagination
 // (the previously-deferred regression: posts.meta.next_cursor must be present)

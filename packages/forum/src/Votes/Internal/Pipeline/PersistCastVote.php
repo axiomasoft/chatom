@@ -59,14 +59,15 @@ final readonly class PersistCastVote implements Stage
         $memberId = $this->actors->refOf($command->voter);
         $channelId = $command->channel->id->value;
 
-        $this->store->lockStats($messageId);
-
+        // The channel lock already serializes casts. An unchanged ballot must not create a zero stat row.
         if ($this->reads->myVote(messageId: $messageId, memberId: $memberId) === $value) {
             $context->markUnchanged();
             $context->put($this->project(tally: $this->reads->tally($messageId), messageId: $messageId, memberId: $memberId));
 
             return;
         }
+
+        $this->store->lockStats($messageId);
 
         $this->writeBallot(messageId: $messageId, memberId: $memberId, value: $value);
 

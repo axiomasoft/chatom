@@ -45,6 +45,7 @@ final class SchemaFixtures
     {
         $database = resolve('db');
         $storage = resolve(StorageSettings::class);
+        $declaredPrefix = $space->tablePrefixValue();
         $space = $space->materialize($storage->tables, $storage->models, resolve(IdStrategySettings::class)->default->value, $database->getDefaultConnection());
         // The space transaction port fails closed on an undeclared connection (UnknownSpaceConnectionException).
         $connection = resolve(SpaceTransactions::class)->connection($space->spaceId());
@@ -70,7 +71,16 @@ final class SchemaFixtures
         }
         $prefix = $space->tablePrefixValue();
         $prefix ??= str_ends_with($space->table('channels'), '_channels') ? substr($space->table('channels'), 0, -9) : 'chatom';
-        $target = new SchemaSpace($space->getId(), $space->getId() === 'default', $name, $connection->getTablePrefix(), IdStrategy::from($space->idStrategyKey()), $prefix, $space->tableOverrides());
+        $overrides = $space->tableOverrides();
+
+        // A partial table map and no prefix still materializes the other entities from the global names.
+        // The schema compiler would otherwise prefix them from the channels segment and create a second set.
+        if ($declaredPrefix === null && $space->getId() !== 'default') {
+            foreach (array_keys($storage->tables) as $logical) {
+                $overrides[$logical] = $space->table($logical);
+            }
+        }
+        $target = new SchemaSpace($space->getId(), $space->getId() === 'default', $name, $connection->getTablePrefix(), IdStrategy::from($space->idStrategyKey()), $prefix, $overrides);
 
         return [$target, $configuration];
     }

@@ -25,7 +25,8 @@ final class CursorResourceCollection extends AnonymousResourceCollection
     {
         // Laravel's mapInto passes the collection key as a second constructor
         // argument. Resource constructors reserve that position for viewer state.
-        $wrap = static fn (mixed $item): JsonResource => $item instanceof $collects ? $item : new $collects($item);
+        // Collection::map passes the key. One parameter makes PHP throw, and Arr::map retries.
+        $wrap = static fn (mixed $item, mixed $key): JsonResource => $item instanceof $collects ? $item : new $collects($item);
 
         if ($resource instanceof CursorPaginator) {
             $resource = new ProjectedCursorPaginator($resource, $resource->getCollection()->map($wrap));

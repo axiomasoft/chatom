@@ -25,7 +25,7 @@ for ((n = 1; n <= workers; n++)); do
             PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d "$DB_DATABASE" -v ON_ERROR_STOP=1 -qc "CREATE DATABASE \"${name}\""
             ;;
         mysql)
-            MYSQL_PWD="${MYSQL_TEST_ROOT_PASSWORD:?}" mysql -h "$DB_HOST" -P "$DB_PORT" -uroot -e "CREATE DATABASE \`${name}\`; GRANT ALL ON \`${name}\`.* TO '${DB_USERNAME}'@'%'"
+            MYSQL_PWD="${MYSQL_TEST_ROOT_PASSWORD:?}" mysql -h "$DB_HOST" -P "$DB_PORT" -uroot -e "CREATE DATABASE \`${name}\`; GRANT ALL ON \`${name//_/\\_}\`.* TO '${DB_USERNAME}'@'%'; GRANT ALL ON \`${name//_/\\_}\\_test\\_%\`.* TO '${DB_USERNAME}'@'%'"
             ;;
         *)
             printf 'unknown engine: %s\n' "$engine" >&2

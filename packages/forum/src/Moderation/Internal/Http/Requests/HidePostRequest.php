@@ -15,11 +15,6 @@ use Chatom\Http\Requests\ChatomFormRequest;
  */
 final class HidePostRequest extends ChatomFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, mixed>
      */
@@ -27,7 +22,7 @@ final class HidePostRequest extends ChatomFormRequest
     {
         return [
             'revision' => ['required', 'integer', 'min:1'],
-            'reason_code' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'reason_code' => ['sometimes', 'nullable', 'string', 'max:64'],
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ];
     }

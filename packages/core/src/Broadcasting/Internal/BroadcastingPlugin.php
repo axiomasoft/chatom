@@ -53,8 +53,16 @@ final class BroadcastingPlugin implements Plugin
             'reaction.add' => 'reaction-added', 'reaction.remove' => 'reaction-removed',
             'node.act' => 'extension-updated', 'member.add' => 'member-added',
             'member.remove' => 'member-removed', 'read.mark' => 'messages-read',
+            'member.change-role' => 'member-role-changed',
+            'pin.add' => 'pin-added', 'pin.remove' => 'pin-removed',
+            'channel.update' => 'channel-updated', 'channel.archive' => 'channel-archived',
+            'channel.delete' => 'channel-deleted',
         ] as $operation => $event) {
-            $operations = $operation === 'member.add' ? [$operation, 'channel.create', 'channel.open-direct'] : [$operation];
+            $operations = match ($operation) {
+                'member.add' => [$operation, 'channel.create', 'channel.open-direct'],
+                'channel.archive' => [$operation, 'channel.unarchive'],
+                default => [$operation],
+            };
             $stages[] = StageDefinition::make('broadcasting.publish-'.$event)->for(...$operations)->in(Phase::AfterCommit)
                 ->effects(Effects::Dispatch)->before(CoreStages::DISPATCH_EVENTS)->handledBy(PublishMutation::class);
         }

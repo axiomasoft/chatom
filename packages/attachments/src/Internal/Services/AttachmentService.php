@@ -8,8 +8,8 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
-use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+use Chatom\Attachments\Internal\Support\AttachmentAllowance;
 use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\Authorizer;
@@ -17,6 +17,7 @@ use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
@@ -63,7 +64,7 @@ final readonly class AttachmentService
      * Validate the upload against the channel's space settings, store the binary
      * via the (space-aware) StorageDriver and return its metadata. The type is
      * inferred from the file's MIME; the stored path is namespaced per space and
-     * channel, with the staging row's opaque ID as its final segment.
+     * channel, with a random opaque suffix independent of its row id.
      */
     /** @deprecated Host-only model adapter. First-party callers use uploadToChannel. */
     public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
@@ -88,8 +89,14 @@ final readonly class AttachmentService
 
         $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, $channel, $spaceId);
 
-        if (resolve(ChannelSnapshotReader::class)->find($spaceId, $channel) === null) {
+        $snapshot = resolve(ChannelSnapshotReader::class)->find($spaceId, $channel);
+
+        if ($snapshot === null) {
             throw ChannelNotFoundException::forMessage('Unknown attachment channel.');
+        }
+
+        if ($snapshot->archivedAt !== null) {
+            throw ChannelArchivedException::forMessage('Attachment channel is archived.', ['channel_id' => $channel->value]);
         }
         $prefix = $this->pathFor(channel: $channel, space: $resolved);
         $serverMime = $this->serverMime(file: $file);
@@ -98,8 +105,7 @@ final readonly class AttachmentService
         $type = $this->typeFromMime(mime: $serverMime);
         $sizeBytes = (int) $file->getSize();
 
-        $this->assertTypeAllowed(type: $type, space: $resolved);
-        $this->assertWithinSizeLimit(type: $type, sizeBytes: $sizeBytes, space: $resolved);
+        AttachmentAllowance::assert($this->settings, $type->value, $sizeBytes, $resolved);
 
         $driverName = $resolved->driverOverride('storage') ?? $this->drivers->storage;
         $driver = $this->manager->storageDriver($driverName);
@@ -137,7 +143,7 @@ final readonly class AttachmentService
         $row->save();
 
         $token = StoredValue::string($row->getKey());
-        $key = $prefix.'/'.$token;
+        $key = $prefix.'/'.bin2hex(random_bytes(24));
         $row->fill(['url' => $token, 'storage_key' => $key]);
         $row->save();
 
@@ -227,48 +233,15 @@ final readonly class AttachmentService
     }
 
     /**
-     * Reject a type outside the space's allow-list (empty list = allow all). Same
-     * code (attachment_type_not_allowed) the send pipe raises.
-     */
-    private function assertTypeAllowed(MediaKind $type, Space $space): void
-    {
-        /** @var array<int, string> $allowed */
-        $allowed = $this->settings->allowedTypesFor($space->settingValue('attachments.allowed_types'), $space->getId());
-
-        if ($allowed !== [] && ! in_array($type->value, $allowed, strict: true)) {
-            throw new MessageRejectedException(reason: RejectionCode::AttachmentTypeNotAllowed);
-        }
-    }
-
-    /**
-     * Reject an oversized upload against the per-type ceiling (explicit unsafe flag lifts the bound).
-     * Same exception the send pipe raises, carrying both limits for the 413 body.
-     */
-    private function assertWithinSizeLimit(MediaKind $type, int $sizeBytes, Space $space): void
-    {
-        $maxBytes = $this->maxBytes(type: $type->value, space: $space);
-
-        if ($maxBytes !== null && $sizeBytes > $maxBytes) {
-            throw new AttachmentTooLargeException(maxBytes: $maxBytes, actualBytes: $sizeBytes);
-        }
-    }
-
-    /**
-     * The per-type byte ceiling, falling back to the global default. Only the explicit unsafe flag removes the bound (mirrors ValidateAttachments).
-     */
-    private function maxBytes(string $type, Space $space): ?int
-    {
-        return $this->settings->maxSizeFor($space->settingValue('attachments.max_size'), $type, $space->getId());
-    }
-
-    /**
      * The storage directory prefix for an upload: namespaced per space and channel
-     * so binaries stay separable. The caller appends the opaque staging row ID.
+     * so binaries stay separable. The caller appends a random opaque suffix.
      */
     private function pathFor(ChannelId $channel, Space $space): string
     {
-        $slug = Str::slug($space->getId());
-        $segment = $slug !== '' && $slug !== '0' ? $slug : 'default';
+        $id = $space->getId();
+        // Hex encodes the exact space id injectively. Slugs and fallback slugs
+        // can collide (A/a, punctuation, or a raw id equal to another's hex).
+        $segment = $id === 'default' || $id === '' ? 'default' : bin2hex($id);
         $channelId = $channel->value;
         foreach ([$segment, $channelId] as $key) {
             if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
@@ -287,6 +260,6 @@ final readonly class AttachmentService
         $name = str_replace(['\\', "\0"], '/', $file->getClientOriginalName());
         $base = basename($name);
 
-        return in_array($base, ['', '.', '..'], true) ? 'upload' : $base;
+        return in_array($base, ['', '.', '..'], true) ? 'upload' : Str::substr($base, 0, 255);
     }
 }

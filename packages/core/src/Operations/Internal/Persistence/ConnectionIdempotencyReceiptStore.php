@@ -9,6 +9,7 @@ use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Exceptions\ReceiptIsolationException;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
+use Chatom\Operations\Internal\Contracts\CommittedReceiptReader;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
@@ -18,6 +19,7 @@ use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Schema\Internal\Services\SchemaNames;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Database\Connection;
@@ -37,7 +39,7 @@ use Throwable;
  * PDO. Any other integrity error is rethrown and is not a replay. `25P02` is
  * not an outcome.
  */
-final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyReceiptStore
+final readonly class ConnectionIdempotencyReceiptStore implements CommittedReceiptReader, IdempotencyReceiptStore
 {
     private const string SAVEPOINT = 'chatom_receipt';
 
@@ -59,6 +61,32 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     public function __construct(
         private SpaceTransactions $transactions,
     ) {}
+
+    public function readCommitted(Space $space, ReceiptIntent $intent): ReceiptResult
+    {
+        $connection = $this->transactions->connection($space->spaceId());
+
+        if ($connection->transactionLevel() === 0) {
+            throw ReceiptIntentException::forMessage('A committed receipt read requires the caller transaction.');
+        }
+
+        $row = $this->keyQuery(connection: $connection, space: $space, intent: $intent)
+            ->useWritePdo()
+            ->lockForUpdate()
+            ->first();
+
+        if (! $row instanceof stdClass || $row->state !== 'committed') {
+            throw ReceiptIntentException::forMessage('A committed receipt is required for replay.');
+        }
+
+        $result = $this->classifyWinner(connection: $connection, space: $space, intent: $intent, winner: $row);
+
+        if (! $result instanceof ReceiptResult) {
+            throw ReceiptIntentException::forMessage('A committed receipt cannot be resumed.');
+        }
+
+        return $result;
+    }
 
     public function execute(
         Space $space,
@@ -517,27 +545,19 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     {
         $message = $exception->getPrevious()?->getMessage() ?? $exception->getMessage();
         $index = null;
-        $columns = [];
 
         if (preg_match('#unique constraint "([^"]+)"#i', $message, $matches) === 1) {
             $index = $matches[1];
         }
 
-        if (preg_match("#for key ['`]([^'`]+)['`]#i", $message, $matches) === 1) {
+        // MySQL names the index here. PostgreSQL already captured its constraint above;
+        // a value in DETAIL can also contain "for key", and must not replace that name.
+        if ($index === null && preg_match("#for key ['`]([^'`]+)['`]#i", $message, $matches) === 1) {
             $parts = explode('.', $matches[1]);
             $index = $parts[count($parts) - 1];
         }
 
-        if (preg_match('#UNIQUE constraint failed: (.+?)(?:\s+\(Connection:|$)#is', $message, $matches) === 1) {
-            $columns = array_map(
-                static function (string $column): string {
-                    $parts = explode('.', trim($column));
-
-                    return trim($parts[count($parts) - 1]);
-                },
-                explode(',', $matches[1]),
-            );
-        }
+        $columns = SqliteUniqueColumns::from($exception);
 
         return [$index, $columns];
     }

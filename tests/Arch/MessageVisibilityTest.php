@@ -199,6 +199,23 @@ function messageVisibilityTouches(ClassMethod $method, NodeFinder $finder, array
             return true;
         }
 
+        // The shared owner-local factory returns the configured Message for this
+        // literal entity, just as model('message') did before extraction.
+        if ($node instanceof StaticCall && $node->class instanceof Name
+            && $node->class->toString() === 'Chatom\\Spaces\\Internal\\Persistence\\SpaceBoundModel'
+            && $node->name instanceof Node\Identifier && $node->name->toString() === 'make') {
+            $entity = $node->getArgs()[3]->value ?? null;
+            foreach ($node->getArgs() as $argument) {
+                if ($argument->name?->toString() === 'entity') {
+                    $entity = $argument->value;
+                }
+            }
+
+            if ($entity instanceof String_ && $entity->value === 'message') {
+                return true;
+            }
+        }
+
         if ($node->isFirstClassCallable()) {
             continue;
         }
@@ -503,6 +520,30 @@ it('reads every messages table through MessageVisibility or an explained excepti
     $allowlist = require __DIR__.'/message-visibility-allowlist.php';
 
     expect(messageVisibilityViolations(messageVisibilityScan(messageVisibilitySources()), $allowlist))->toBe([]);
+});
+
+it('detects an unnarrowed read through the extracted space-bound model factory', function (): void {
+    $path = tempnam(sys_get_temp_dir(), 'chatom-visibility-factory-');
+
+    try {
+        file_put_contents($path, <<<'PHP'
+<?php
+class BoundFactoryReadProbe
+{
+    public function read(): void
+    {
+        $model = \Chatom\Spaces\Internal\Persistence\SpaceBoundModel::make(entity: 'message', spaces: $spaces, transactions: $transactions, space: 'default');
+        $model->newQuery()->get();
+    }
+}
+PHP);
+        $scan = messageVisibilityScan([$path]);
+        expect($scan['BoundFactoryReadProbe::read']['touches'])->toBeTrue()
+            ->and($scan['BoundFactoryReadProbe::read']['narrowed'])->toBeFalse()
+            ->and(messageVisibilityViolations($scan, ['reads' => [], 'status' => [], 'decided' => [], 'lookups' => []]))->toHaveCount(1);
+    } finally {
+        unlink($path);
+    }
 });
 
 it('detects an unnarrowed read, an ungated lookup, a status decision and a stale exception', function (): void {

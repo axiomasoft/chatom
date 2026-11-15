@@ -72,7 +72,7 @@ function matrixStructuralKinds(CompiledSchema $compiled, string $space): array
     $connection = DB::connection($compiled->space($space)?->connection);
     $version = $connection->getServerVersion();
     $provable = ($connection->getDriverName() === 'pgsql' && (str_starts_with($version, '17.') || str_starts_with($version, '18.')))
-        || ($connection->getDriverName() === 'mysql' && str_starts_with($version, '8.4.'));
+        || ($connection->getDriverName() === 'mysql' && (str_starts_with($version, '8.4.') || str_starts_with($version, '9.7.')));
 
     return array_values(array_unique($provable ? $kinds : array_filter($kinds, static fn (string $kind): bool => ! str_ends_with($kind, '-unverified'))));
 }

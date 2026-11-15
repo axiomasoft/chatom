@@ -15,11 +15,13 @@ use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Data\FindSpace;
 use Chatom\Spaces\Data\SpaceId;
+use DateTimeImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as HttpController;
@@ -94,8 +96,14 @@ final class AttachmentController extends HttpController
         $space = SpaceId::from($this->space($request) ?? 'default');
         $channel = ChannelId::from($id);
 
-        if (! $this->channels->find($space, $channel) instanceof ChannelSnapshot || ! $this->access->view($space, $channel, $this->actors->refOf($this->actor($request)))) {
+        $snapshot = $this->channels->find($space, $channel);
+
+        if (! $snapshot instanceof ChannelSnapshot || ! $this->access->view($space, $channel, $this->actors->refOf($this->actor($request)))) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
+        }
+
+        if ($snapshot->archivedAt instanceof DateTimeImmutable) {
+            throw ChannelArchivedException::forMessage("Chatom channel [{$id}] is archived.", ['channel_id' => $id]);
         }
 
         return $channel;

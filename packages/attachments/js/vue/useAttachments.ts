@@ -16,9 +16,11 @@
 
 import {
   computed,
+  onScopeDispose,
   readonly,
   ref,
   toValue,
+  watch,
   type MaybeRefOrGetter,
   type Ref,
 } from "vue";
@@ -68,17 +70,28 @@ export function useAttachments(
   const staged = ref<StagedAttachment[]>([]);
   const uploading = ref(false);
   const error = ref<unknown>(null);
+  let generation = 0;
+  let activeUploads = 0;
+  let disposed = false;
 
   async function upload(file: File): Promise<void> {
+    if (disposed) return;
+    const current = generation;
+    activeUploads += 1;
     uploading.value = true;
     error.value = null;
+    const channel = toValue(channelId);
     const previewUrl = URL.createObjectURL(file);
     try {
       const attachment = await files.upload(
-        toValue(channelId),
+        channel,
         file,
         { filename: file.name },
       );
+      if (generation !== current || toValue(channelId) !== channel) {
+        URL.revokeObjectURL(previewUrl);
+        return;
+      }
       const input: MessageAttachmentInput = {
         type: attachment.type,
         url: attachment.url,
@@ -94,10 +107,14 @@ export function useAttachments(
       ];
     } catch (err: unknown) {
       URL.revokeObjectURL(previewUrl);
+      if (generation !== current) return;
       error.value = err;
       throw err;
     } finally {
-      uploading.value = false;
+      if (generation === current) {
+        activeUploads -= 1;
+        uploading.value = activeUploads > 0;
+      }
     }
   }
 
@@ -111,11 +128,22 @@ export function useAttachments(
   }
 
   function clear(): void {
+    generation += 1;
+    activeUploads = 0;
+    uploading.value = false;
+    error.value = null;
     for (const item of staged.value) {
       URL.revokeObjectURL(item.previewUrl);
     }
     staged.value = [];
   }
+
+  watch(() => toValue(channelId), (next, previous) => {
+    if (next !== previous) {
+      clear();
+    }
+  }, { flush: "sync" });
+  onScopeDispose(() => { disposed = true; clear(); });
 
   return {
     staged: readonly(staged) as Readonly<Ref<readonly StagedAttachment[]>>,

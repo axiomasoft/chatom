@@ -46,7 +46,7 @@ it('validates successful live responses for every operation and finalizes covera
     $request('chatom.channels.show', $channelParameters);
     $channel = $request('chatom.channels.update', $channelParameters, ['name' => 'updated', 'revision' => $channel['revision']])->json('data');
     $request('chatom.channels.members.store', $channelParameters, ['user_id' => $friend]);
-    $sent = $request('chatom.messages.store', $channelParameters, ['content' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hello '], ['type' => 'mention', 'attrs' => ['userId' => (string) $friend]]]]]]])->json('data');
+    $sent = $request('chatom.messages.store', $channelParameters, ['content' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hello '], ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => (string) $friend]]]]]]])->json('data');
     $messageParameters = ['message' => $sent['id']];
     $request('chatom.messages.show', $messageParameters);
     $request('chatom.messages.index', $channelParameters);
@@ -74,6 +74,7 @@ it('validates successful live responses for every operation and finalizes covera
         'type' => 'extension', 'attrs' => ['ext' => CounterExtensionFixture::SLUG, 'instanceId' => 'counter', 'version' => 1, 'fallbackText' => '[counter]', 'data' => ['label' => 'Votes', 'count' => 0]],
     ]]]])->json('data');
     $request('chatom.nodes.actions', ['message' => $counter['id'], 'instance' => 'counter'], ['action_id' => 'increment', 'idempotency_key' => 'conformance']);
+    $request('chatom.nodes.actions.replay', ['message' => $counter['id'], 'instance' => 'counter'], ['action_id' => 'increment', 'idempotency_key' => 'conformance']);
 
     ForumCategory::query()->create(['slug' => 'contracts', 'title' => 'Contracts', 'position' => 0, 'config' => []]);
     ForumTag::query()->create(['slug' => 'contracts', 'title' => 'Contracts', 'type' => 'facet', 'is_restricted' => false]);

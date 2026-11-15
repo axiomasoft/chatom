@@ -48,7 +48,7 @@ export type MockEmit = <T extends MockEventType>(
   type: T,
   data: MockEventData<T>,
   actor?: ActorRef,
-) => void;
+) => string; // the emitted envelope id, which a committed action reply reports as event_id
 
 /** Core recovery deliberately omits feature-owned projections. */
 export function mockRecovery(
