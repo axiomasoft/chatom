@@ -17,7 +17,7 @@ Release notes live with each package:
 
 - Support only the current Node LTS, 26, for the TypeScript packages and tooling: `engines.node` is `>=26`, `@types/node` follows it and CI runs one Node 26 lane.
 
-- Correct actor-scoped self-deletion, recovery projections, attachment ordering, forum unread cursors and cache-key isolation. Serialize extension actions, reconcile initial presence and finish bounded media-probe cleanup. Repair parallel server CI selection and current Larastan installation; see `Analysis/acceptance.md` for validation evidence and review dispositions.
+- Correct actor-scoped self-deletion, recovery projections, attachment ordering, forum unread cursors and cache-key isolation. Serialize extension actions, reconcile initial presence and finish bounded media-probe cleanup. Repair parallel server CI selection and current Larastan installation; validation evidence and review dispositions are in pull request #24.
 
 - Recheck webhook endpoint authority after DNS/signing IO and before redirect requests. Prepare push dependencies before current membership/message checks. Fence stale JavaScript recovery/history responses and preserve complete optimistic requests across retries, including rich content and delivery options.
 

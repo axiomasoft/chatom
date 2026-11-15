@@ -300,8 +300,7 @@
                 "CONTRIBUTING.md",
                 "SECURITY.md",
                 "SUPPORT.md",
-                "CODE_OF_CONDUCT.md",
-                "Analysis"
+                "CODE_OF_CONDUCT.md"
             ],
             "tests": [
                 "tests/Arch"

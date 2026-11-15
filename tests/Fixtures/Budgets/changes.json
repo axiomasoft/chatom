@@ -4431,7 +4431,7 @@
                 "Chatom\\Telemetry\\Signals": "@core/src/Telemetry/Signals.php"
             },
             "rationale": "Owner read ports, typed compiler contributions and durable delivery handlers are loaded by the selected core/Forum contract. Preserve the exact owner paths and set. Since the reviewed 678474f4 candidate: CommittedReceiptReader and CommittedReceiptGate (receipt-only action replay, ADR 0014), ViewerStateProjector and LegacyHostReadAdapters (replace Messages\\ViewerProjection, removed), PublicDocumentProjection, the CreateMessageHides schema step and Spaces\\Data\\SpaceId; Forum adds its AddReadPosition schema step. Exact owner paths and set are preserved.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -4442,7 +4442,7 @@
             "before": 250,
             "after": 370,
             "rationale": "Measured additional owner ports and typed durable integration handlers; no framework classes are counted. Since the reviewed 678474f4 candidate: net +6 core owner classes (7 added, ViewerProjection removed); Forum profile +7 with AddReadPosition. No framework classes are counted.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -4490,7 +4490,7 @@
                 "chatom:schema:uninstall"
             ],
             "rationale": "The accepted durable delivery state machine adds its bounded operator command. Since the reviewed 678474f4 candidate: unchanged; chatom:outbox was already recorded for 678474f4.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5115,7 +5115,7 @@
                 }
             ],
             "rationale": "Accepted typed route groups, durable push modes, delivery destinations and operator controls require explicit configuration schema. Since the reviewed 678474f4 candidate: unchanged; the added keys were already recorded for 678474f4.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5205,7 +5205,7 @@
                 "telemetryLabels": 0
             },
             "rationale": "Typed plugin declarations, durable delivery/event/search/audit contributions and Forum projections replace implicit runtime assembly. Since the reviewed 678474f4 candidate: stages and stageOwners grow by six realtime broadcast stages (member role change, pin add/remove, channel update/archive/delete; 554f0bf3) so those committed mutations publish like the existing ones.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5216,7 +5216,7 @@
             "before": 7180,
             "after": 22030,
             "rationale": "The compiled graph now retains typed contribution ownership, availability, durable destinations and cache-safe validation inputs. Since the reviewed 678474f4 candidate: +6607 bytes, exactly the six added broadcast stage definitions and their owners.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5227,7 +5227,7 @@
             "before": "fc0b74e583dda52a8036dd2146db272e02f421238d262e49d436a8ef92b6e809",
             "after": "7db3e9b252b36cbc848c18dbb636a0cb5b54c5ab8298f6b73671c92fa7863c89",
             "rationale": "Exact canonical graph content records accepted contribution type, owner and value changes, rather than accepting equal-size replacement. Since the reviewed 678474f4 candidate: canonical graph content changes by the six broadcast stage definitions; no other contribution changed.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5278,7 +5278,7 @@
                 ]
             },
             "rationale": "The selected durable-intent contract requires local delivery state, push fanout and agent reply slots before commit. Since the reviewed 678474f4 candidate: core adds message_hides (per-viewer hide state, CreateMessageHides V2) used by the viewer read projection.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5289,7 +5289,7 @@
             "before": 986045,
             "after": 1060620,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: client replay (nodes.replay), extension-action echo classification by committed event id with bounded echo history, and the documentEdit entry; most growth is in shipped source maps. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5300,7 +5300,7 @@
             "before": 242,
             "after": 244,
             "rationale": "Two declaration files for the documentEdit module (documentEdit.d.ts and its map) emitted for the public document edit helpers; no other file added or removed.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5311,7 +5311,7 @@
             "before": 3765729,
             "after": 4031297,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: client replay (nodes.replay), extension-action echo classification by committed event id with bounded echo history, and the documentEdit entry; about three quarters of the growth is shipped source maps. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5322,7 +5322,7 @@
             "before": 816449,
             "after": 1068231,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: 19 added core files (committed-receipt replay contracts, viewer read projection and visibility rule, message hides persistence and schema step, outbox/delivery row status enums, captured message cleanup, space-bound model, SQLite unique columns) plus edits of existing owners. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5333,7 +5333,7 @@
             "before": 885,
             "after": 1130,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: +19 core files (committed-receipt replay contracts, viewer read projection and visibility rule, message hides persistence and schema step, outbox/delivery row status enums, captured message cleanup, space-bound model, SQLite unique columns).",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5344,7 +5344,7 @@
             "before": 2210201,
             "after": 2907983,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: 19 added core files (committed-receipt replay contracts, viewer read projection and visibility rule, message hides persistence and schema step, outbox/delivery row status enums, captured message cleanup, space-bound model, SQLite unique columns) plus edits of existing owners. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5355,7 +5355,7 @@
             "before": 816449,
             "after": 1068231,
             "rationale": "Sum of actual installed PHP core and Forum archive compressed_bytes; npm remains a separate axis. Growth belongs to the already accepted owner-port/durable-integration implementation. Since the reviewed 678474f4 candidate: sum of the measured core and Forum archive deltas above; npm remains a separate axis.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5366,7 +5366,7 @@
             "before": 885,
             "after": 1130,
             "rationale": "Sum of actual installed PHP core and Forum archive files; npm remains a separate axis. Growth belongs to the already accepted owner-port/durable-integration implementation. Since the reviewed 678474f4 candidate: sum of the measured core and Forum archive deltas above; npm remains a separate axis.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5377,7 +5377,7 @@
             "before": 2210201,
             "after": 2907983,
             "rationale": "Sum of actual installed PHP core and Forum archive unpacked_bytes; npm remains a separate axis. Growth belongs to the already accepted owner-port/durable-integration implementation. Since the reviewed 678474f4 candidate: sum of the measured core and Forum archive deltas above; npm remains a separate axis.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5388,7 +5388,7 @@
             "before": 24,
             "after": 25,
             "rationale": "One route: POST chatom.nodes.actions.replay, the receipt-only action replay (ADR 0014, CHANGELOG, upgrade guide).",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5760,7 +5760,7 @@
                 ]
             ],
             "rationale": "Adds chatom.nodes.actions.replay (POST api/v1/chatom/messages/{message}/nodes/{instance}/actions/replay): returns the committed receipt of an earlier action and never re-executes it (ADR 0014).",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -5823,7 +5823,7 @@
                 }
             },
             "rationale": "Exact runtime constraints of the accepted PHP 8.4/Laravel 13 implementation and its existing dependency-free drivers. Since the reviewed 678474f4 candidate: core declares illuminate/cache ^13.0 and widens opis/json-schema from 2.3.0 to ^2.3 (2bd42783, dependencies the packages already used); Forum declares ext-filter, which its subscription read repository calls (filter_var).",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -6686,7 +6686,7 @@
                 "Chatom\\Telemetry\\Signals": "@core/src/Telemetry/Signals.php"
             },
             "rationale": "Owner read ports, typed compiler contributions and durable delivery handlers are loaded by the selected core/Forum contract. Preserve the exact owner paths and set. Since the reviewed 678474f4 candidate: CommittedReceiptReader and CommittedReceiptGate (receipt-only action replay, ADR 0014), ViewerStateProjector and LegacyHostReadAdapters (replace Messages\\ViewerProjection, removed), PublicDocumentProjection, the CreateMessageHides schema step and Spaces\\Data\\SpaceId; Forum adds its AddReadPosition schema step. Exact owner paths and set are preserved.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -6697,7 +6697,7 @@
             "before": 319,
             "after": 531,
             "rationale": "Measured additional owner ports and typed durable integration handlers; no framework classes are counted. Since the reviewed 678474f4 candidate: net +6 core owner classes (7 added, ViewerProjection removed); Forum profile +7 with AddReadPosition. No framework classes are counted.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -6747,7 +6747,7 @@
                 "chatom:schema:uninstall"
             ],
             "rationale": "The accepted durable delivery state machine adds its bounded operator command. Since the reviewed 678474f4 candidate: unchanged; chatom:outbox was already recorded for 678474f4.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7594,7 +7594,7 @@
                 }
             ],
             "rationale": "Accepted typed route groups, durable push modes, delivery destinations and operator controls require explicit configuration schema. Since the reviewed 678474f4 candidate: unchanged; the added keys were already recorded for 678474f4.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7684,7 +7684,7 @@
                 "telemetryLabels": 0
             },
             "rationale": "Typed plugin declarations, durable delivery/event/search/audit contributions and Forum projections replace implicit runtime assembly. Since the reviewed 678474f4 candidate: stages and stageOwners grow by six realtime broadcast stages (member role change, pin add/remove, channel update/archive/delete; 554f0bf3) so those committed mutations publish like the existing ones.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7695,7 +7695,7 @@
             "before": 26590,
             "after": 96393,
             "rationale": "The compiled graph now retains typed contribution ownership, availability, durable destinations and cache-safe validation inputs. Since the reviewed 678474f4 candidate: +6607 bytes, exactly the six added broadcast stage definitions and their owners.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7706,7 +7706,7 @@
             "before": "d9fbe6a9056c82e3448a5c24226388ada63af2d047e9c28647a3fdd229b0efca",
             "after": "27c83c52baca0d7fe5da3512338893a209ecc251012c96060832f3aae1f9585a",
             "rationale": "Exact canonical graph content records accepted contribution type, owner and value changes, rather than accepting equal-size replacement. Since the reviewed 678474f4 candidate: canonical graph content changes by the six broadcast stage definitions; no other contribution changed.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7792,7 +7792,7 @@
                 ]
             },
             "rationale": "The selected durable-intent contract requires local delivery state, push fanout and agent reply slots before commit. Since the reviewed 678474f4 candidate: core adds message_hides (per-viewer hide state, CreateMessageHides V2) used by the viewer read projection.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7803,7 +7803,7 @@
             "before": 986045,
             "after": 1060620,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: client replay (nodes.replay), extension-action echo classification by committed event id with bounded echo history, and the documentEdit entry; most growth is in shipped source maps. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7814,7 +7814,7 @@
             "before": 242,
             "after": 244,
             "rationale": "Two declaration files for the documentEdit module (documentEdit.d.ts and its map) emitted for the public document edit helpers; no other file added or removed.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7825,7 +7825,7 @@
             "before": 3765729,
             "after": 4031297,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: client replay (nodes.replay), extension-action echo classification by committed event id with bounded echo history, and the documentEdit entry; about three quarters of the growth is shipped source maps. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7836,7 +7836,7 @@
             "before": 816449,
             "after": 1068231,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: 19 added core files (committed-receipt replay contracts, viewer read projection and visibility rule, message hides persistence and schema step, outbox/delivery row status enums, captured message cleanup, space-bound model, SQLite unique columns) plus edits of existing owners. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7847,7 +7847,7 @@
             "before": 885,
             "after": 1130,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: +19 core files (committed-receipt replay contracts, viewer read projection and visibility rule, message hides persistence and schema step, outbox/delivery row status enums, captured message cleanup, space-bound model, SQLite unique columns).",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7858,7 +7858,7 @@
             "before": 2210201,
             "after": 2907983,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: 19 added core files (committed-receipt replay contracts, viewer read projection and visibility rule, message hides persistence and schema step, outbox/delivery row status enums, captured message cleanup, space-bound model, SQLite unique columns) plus edits of existing owners. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7869,7 +7869,7 @@
             "before": 242790,
             "after": 277809,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: Forum adds AddReadPosition (schema step) and WritesTaxonomyTree (model concern) plus edits of existing owners. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7880,7 +7880,7 @@
             "before": 213,
             "after": 264,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: +2 Forum files: AddReadPosition schema step and WritesTaxonomyTree model concern.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7891,7 +7891,7 @@
             "before": 597460,
             "after": 671115,
             "rationale": "Measured package content for accepted owner ports, durable intent/worker code and typed plugin assembly. No guessed margin. Since the reviewed 678474f4 candidate: Forum adds AddReadPosition (schema step) and WritesTaxonomyTree (model concern) plus edits of existing owners. Measured, no margin.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7902,7 +7902,7 @@
             "before": 1059239,
             "after": 1346040,
             "rationale": "Sum of actual installed PHP core and Forum archive compressed_bytes; npm remains a separate axis. Growth belongs to the already accepted owner-port/durable-integration implementation. Since the reviewed 678474f4 candidate: sum of the measured core and Forum archive deltas above; npm remains a separate axis.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7913,7 +7913,7 @@
             "before": 1098,
             "after": 1394,
             "rationale": "Sum of actual installed PHP core and Forum archive files; npm remains a separate axis. Growth belongs to the already accepted owner-port/durable-integration implementation. Since the reviewed 678474f4 candidate: sum of the measured core and Forum archive deltas above; npm remains a separate axis.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7924,7 +7924,7 @@
             "before": 2807661,
             "after": 3579098,
             "rationale": "Sum of actual installed PHP core and Forum archive unpacked_bytes; npm remains a separate axis. Growth belongs to the already accepted owner-port/durable-integration implementation. Since the reviewed 678474f4 candidate: sum of the measured core and Forum archive deltas above; npm remains a separate axis.",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -7935,7 +7935,7 @@
             "before": 42,
             "after": 43,
             "rationale": "One route: POST chatom.nodes.actions.replay, the receipt-only action replay (ADR 0014, CHANGELOG, upgrade guide).",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -8573,7 +8573,7 @@
                 ]
             ],
             "rationale": "Adds chatom.nodes.actions.replay (POST api/v1/chatom/messages/{message}/nodes/{instance}/actions/replay): returns the committed receipt of an earlier action and never re-executes it (ADR 0014).",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         },
         {
@@ -8669,7 +8669,7 @@
                 }
             },
             "rationale": "Exact runtime constraints of the accepted PHP 8.4/Laravel 13 implementation and its existing dependency-free drivers. Since the reviewed 678474f4 candidate: core declares illuminate/cache ^13.0 and widens opis/json-schema from 2.3.0 to ^2.3 (2bd42783, dependencies the packages already used); Forum declares ext-filter, which its subscription read repository calls (filter_var).",
-            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in Analysis/acceptance.md (package budget section).",
+            "review_evidence": "Fresh release archives of 8c47f32a (scripts/release/build-archives.sh) captured with measure-package-budgets.php --capture; per-axis diff against the audit base and against the reviewed 678474f4 records is summarised in axiomasoft/chatom pull request #24 (package budget section).",
             "review_scope": "Release qualification: exact base/candidate receipts and this named delta are inputs to the required independent review; the executor does not claim that review has run."
         }
     ]
