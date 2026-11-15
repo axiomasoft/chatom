@@ -49,26 +49,33 @@ plans/*/views/
 plans/*/artifacts/**/*.jsonl
 
 # --- Agent tooling and owner notes ---
-# Hooks run code on a contributor's machine and these files carry local paths;
-# review notes and audits are owner-local, not package source.
-/.agents/
-/.ai/
-/.claude/
+# Agent and tool configuration, state and logs never belong in the repository, at any
+# depth (including packages/*): hooks run code on a contributor's machine and these
+# files carry local paths.
+.agents/
+.ai/
+.claude/
 .codex/
 .cursor/
-/.grok/
-/.serena/
-/.swissknife/
-/.swissknifeman/
-/.mcp.json
-/.mcp.json.bak
-/.mcp.json.example
-/.swissknife.json
-/.swissknife.json.bak
-/AGENTS.md
-/CLAUDE.md
-/CLAUDE.md.bak
-/docs/.claude/
+.gemini/
+.grok/
+.serena/
+.windsurf/
+.aider*
+.continue/
+.swissknife/
+.swissknifeman/
+.swissknife*.json
+.swissknife*.json.bak
+.skm*/
+.mcp.json
+.mcp.json.*
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+CLAUDE.md.bak
+GEMINI.md
+*.last
 /scripts/build-agent-docs.sh
 /packages/task
 /Analysis/

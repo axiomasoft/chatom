@@ -216,7 +216,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "af5f9da9e7a9f267a40d838b754028873d76d4d0fe485f646ad22530f11e59b7",
+    "digest": "6de57d8647202133afbed3b8378aad73bedab51e1d8375e94f1f826862bd771b",
     "invariants": [
         {
             "implementation_owners": [
@@ -2792,7 +2792,7 @@
                     "tests/Integration/Security/StoredIdentityConventionTest.php::stores protocol source aliases but refuses new package deployment and class identities through the actual owner writer"
                 ]
             },
-            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. Owners P2.5 and P5.1 are complete. V5.json runs FrozenIdentitiesTest: live first-party schema/writers and protocol aliases pass; actual Poll writer/schema overlays reject FQCN, package and deployment identities/columns. V3.json runs StoredIdentityConventionTest on SQLite/PostgreSQL/MySQL (1171 passed/3644 assertions per engine, zero skips): real owner writes retain protocol source aliases, invalid new identities fail without row changes, and existing legacy pointers remain unchanged through health diagnosis and an owner action. The retained external-host compatibility selector is separately covered by P2.5 V5: .swissknifeman/orch-artifacts/cnd-20261027T015055Z-13327a/P2.5/evidence/V5.json, scripts/t all tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php, exit 0; recorded head 1e26a421bedfac28af4af92d77a4d16e911070a1 with dirty digest 8db24eb05da46f350f2c0b35bc5ef51f09c022ab2a8217025022aa8043c41861, accepted in a3a60440c6dcd88ad98b31cfb0c42ef738608180. That compatibility test is unchanged through the reviewed source.",
+            "verification_notes": "P5.5 F1 correction against reviewed source 2d71f1d30cfe2275c448b34b322768f6286e635a. P5.1 V1-V5 receipts in plans/2026.10.24-№1-CHATOM-CORE-CONFORMANCE/artifacts/registrations/P5.1/checks/ bind clean SHA 229b47584642377bea63194421bbab836ad86aa4; all exit 0 and all log SHA-256 values match. Owners P2.5 and P5.1 are complete. V5.json runs FrozenIdentitiesTest: live first-party schema/writers and protocol aliases pass; actual Poll writer/schema overlays reject FQCN, package and deployment identities/columns. V3.json runs StoredIdentityConventionTest on SQLite/PostgreSQL/MySQL (1171 passed/3644 assertions per engine, zero skips): real owner writes retain protocol source aliases, invalid new identities fail without row changes, and existing legacy pointers remain unchanged through health diagnosis and an owner action. The retained external-host compatibility selector is separately covered by P2.5 V5: scripts/t all tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php, exit 0; recorded head 1e26a421bedfac28af4af92d77a4d16e911070a1 with dirty digest 8db24eb05da46f350f2c0b35bc5ef51f09c022ab2a8217025022aa8043c41861, accepted in a3a60440c6dcd88ad98b31cfb0c42ef738608180. That compatibility test is unchanged through the reviewed source.",
             "implementation_owners": [
                 "P2.5",
                 "P5.1"
