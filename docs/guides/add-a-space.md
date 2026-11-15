@@ -30,7 +30,7 @@ A [space](/concepts/spaces) is an isolated chat inside your application, with it
 3. Review the provider. It is your file. Its `space()` method configures the space with the `Space` builder: `idStrategy()`, `tablePrefix()`, `models()`, `connection()`, `channelType()`, `channelTypes()`, `features()`, `drivers()` and `policies()`.
 
    ::: tip Model map keys
-   The `models()` map is keyed by singular entity: `channel`, `member`, `message`, `reaction`, `pin` and `mention` (plus `attachment` with chatom-attachments). Table names stay plural (`<prefix>_channels`). An unknown key, such as the plural `channels`, fails the space definition with `InvalidConfigurationException` instead of being ignored.
+   The `models()` map is keyed by singular entity: `channel`, `member`, `message`, `reaction`, `pin` and `mention` (plus `attachment` with chatom-attachments, and `webhook_endpoint` and `webhook_delivery` with chatom-webhooks). Table names stay plural (`<prefix>_channels`). An unknown key, such as the plural `channels`, fails the space definition with `InvalidConfigurationException` instead of being ignored.
    :::
 
 4. Write the migrations for the space and run them.
