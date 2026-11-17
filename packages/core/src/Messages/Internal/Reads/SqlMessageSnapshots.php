@@ -10,7 +10,9 @@ use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class SqlMessageSnapshots implements MessageSnapshotReader
 {
     public function __construct(private ReadStorage $storage) {}

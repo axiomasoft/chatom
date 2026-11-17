@@ -6,7 +6,9 @@ namespace Chatom\ReadState\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MarkReadInput implements OperationCommand
 {
     public function __construct(public string $channelId, public string $space, public Actor $reader, public ?string $upToMessageId = null) {}

@@ -9,7 +9,9 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistMentions implements Stage
 {
     public function __construct(

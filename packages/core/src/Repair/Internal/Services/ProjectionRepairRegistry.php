@@ -7,11 +7,13 @@ namespace Chatom\Repair\Internal\Services;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Projection value → rebuilder: core rebuilders plus those of the enabled plugins. It is also the list of projections
  * chatom:repair accepts and SIG-PROJ-DRIFT may label.
  */
+#[Internal]
 final class ProjectionRepairRegistry
 {
     /**

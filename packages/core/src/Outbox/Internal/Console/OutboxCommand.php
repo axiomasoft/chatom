@@ -15,6 +15,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -28,6 +29,7 @@ use Throwable;
  * @phpstan-type Report array{action: string, space: string, apply: bool, writes: bool, rows: list<StatusRow|RedriveRow>}
  * @phpstan-type PublicRow array{delivery_id: string, event_id: ?string, consumer: string, destination_hash: string, attempt: int, status: string, lease: string, error_code: ?string, safe_action: string, handler_version: int, scope_stale: bool, outcome?: string, eligible?: bool, reason?: ?string}|MissingRow
  */
+#[Internal]
 final class OutboxCommand extends Command
 {
     protected $signature = 'chatom:outbox

@@ -17,6 +17,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller as HttpController;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for typing indicators (ephemeral): start/stop touch the
@@ -24,6 +25,7 @@ use Illuminate\Routing\Controller as HttpController;
  * driver (Null = silent). Channel lookup goes through the service; no Eloquent
  * calls here.
  */
+#[Internal]
 final class TypingController extends HttpController
 {
     use ResolvesChatomHttp;

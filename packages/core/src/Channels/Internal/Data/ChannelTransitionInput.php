@@ -6,7 +6,9 @@ namespace Chatom\Channels\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ChannelTransitionInput implements OperationCommand
 {
     /** @param array<string, mixed> $attributes */

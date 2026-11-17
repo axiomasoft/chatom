@@ -6,6 +6,7 @@ namespace Chatom\Support\Internal\Models\Concerns;
 
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
 /**
  * Casts the optional `extra_data` jsonb escape-hatch  to a mutable
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin Model
  */
+#[Internal]
 trait HasExtraData
 {
     /**

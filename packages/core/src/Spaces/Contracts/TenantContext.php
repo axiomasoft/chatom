@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Data\TenantKey;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The host's tenancy library seen by chatom: which tenant the running request or job belongs to. Chatom uses it in cache

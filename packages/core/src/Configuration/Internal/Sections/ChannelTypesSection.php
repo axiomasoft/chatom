@@ -6,9 +6,11 @@ namespace Chatom\Configuration\Internal\Sections;
 
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class ChannelTypesSection implements ConfigSection
 {
     public function key(): string

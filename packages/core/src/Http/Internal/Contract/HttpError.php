@@ -7,11 +7,13 @@ namespace Chatom\Http\Internal\Contract;
 use Chatom\Errors\Enums\ErrorCode;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
+use Packman\Attributes\Internal;
 
 /**
  * Package JSON error responses. Used by the exception renderer and by HTTP-only
  * contract rejections (limits, cursors, If-Match) that are not domain exceptions.
  */
+#[Internal]
 final class HttpError
 {
     /**

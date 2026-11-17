@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /** Closed actor-kind metric label. Raw actor ids never become labels. */
+#[Internal]
 enum MetricActorKind: string
 {
     case Human = 'human';

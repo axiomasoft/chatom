@@ -23,6 +23,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -30,6 +31,7 @@ use Throwable;
  * Scan is write-free. Apply needs the manifest digest. Both dry-run and apply refuse an empty id
  * range (`empty_range`): a repair covers an explicit, finite set of ids.
  */
+#[Internal]
 final readonly class RepairService
 {
     /** Most ids one scan page carries; a larger limit is cut to it. */

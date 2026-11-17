@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Search\Data\SearchProjectionMutation;
 use Chatom\Search\Enums\ProjectionWriteResult;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Atomically fence retired index generations and compare document revisions at the

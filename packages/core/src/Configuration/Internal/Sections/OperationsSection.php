@@ -6,12 +6,14 @@ namespace Chatom\Configuration\Internal\Sections;
 
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Audit\Internal\LegacyHostAuditAdapter;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Internal\NullSignalRecorder;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class OperationsSection implements ConfigSection
 {
     public function key(): string

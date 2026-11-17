@@ -9,7 +9,9 @@ use Chatom\Http\Internal\Resources\Concerns\SendsRevisionTag;
 use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class ChannelResource extends JsonResource
 {
     use CollectsCursorPages;

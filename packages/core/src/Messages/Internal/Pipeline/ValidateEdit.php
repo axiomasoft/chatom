@@ -12,7 +12,9 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ValidateEdit implements Stage
 {
     public function __construct(private DocumentValidator $validator, private PlainTextRenderer $renderer) {}

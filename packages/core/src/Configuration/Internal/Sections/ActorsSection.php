@@ -6,12 +6,14 @@ namespace Chatom\Configuration\Internal\Sections;
 
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Internal\Providers\EloquentUserProvider;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class ActorsSection implements ConfigSection
 {
     public function key(): string

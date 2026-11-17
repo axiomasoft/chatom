@@ -19,7 +19,9 @@ use Chatom\ReadState\Data\MarkRead;
 use Chatom\ReadState\Data\ReadBy;
 use Chatom\ReadState\Data\TotalUnread;
 use Chatom\ReadState\Data\UnreadCount;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ReadStateApi implements ReadState
 {
     public function __construct(

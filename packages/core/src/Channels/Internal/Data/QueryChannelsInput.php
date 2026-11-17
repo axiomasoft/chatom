@@ -6,10 +6,12 @@ namespace Chatom\Channels\Internal\Data;
 
 use Chatom\Members\Models\ChannelMember;
 use Illuminate\Database\Eloquent\Builder;
+use Packman\Attributes\Internal;
 
 /**
  * Criteria for a cursor-paginated channel listing.
  */
+#[Internal]
 final readonly class QueryChannelsInput
 {
     /**

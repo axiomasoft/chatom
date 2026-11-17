@@ -14,8 +14,10 @@ use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /** Current owner state only. No captured grant or recipient roster is trusted. */
+#[Internal]
 final readonly class BroadcastPrivacy
 {
     public function __construct(private ReadStorage $storage, private ChannelAccess $access,

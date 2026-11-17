@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Data\ScanPage;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Optional capability of a ProjectionRebuilder: lists the ids the projection covers, one bounded page at a time,

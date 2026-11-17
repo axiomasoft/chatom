@@ -6,11 +6,13 @@ namespace Chatom\Schema\Internal\Services;
 
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\ConfigurationUrlParser;
+use Packman\Attributes\Internal;
 
 /**
  * Which physical database (and PostgreSQL schema) a Laravel connection writes to. Two connection names with the
  * same identity are the same storage: their tables can collide. Pure — takes the connection's config array.
  */
+#[Internal]
 final class ConnectionIdentity
 {
     /** @param  array<string, mixed>  $config  config('database.connections.<name>') */

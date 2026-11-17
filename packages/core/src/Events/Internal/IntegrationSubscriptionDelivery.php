@@ -18,7 +18,9 @@ use Chatom\Outbox\Enums\DeliveryOutcome;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class IntegrationSubscriptionDelivery implements DeliveryHandler
 {
     public function __construct(private PluginContributions $plugins, private EventFamilyRegistry $families,

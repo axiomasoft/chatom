@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Schema\Internal\Services;
 
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Deterministic names: database identifiers, space slugs, step ids and migration names. Pure; frozen — a released
  * migration was generated with these rules, so changing any of them is a MAJOR change.
  */
+#[Internal]
 final class SchemaNames
 {
     /** PostgreSQL keeps 63 bytes of an identifier (NAMEDATALEN - 1); MySQL allows 64 characters. */

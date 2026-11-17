@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Data\ReceiptReplay;
 use Chatom\Operations\Data\ReceiptRequest;
 use Chatom\Operations\Data\ReceiptResource;
 use Chatom\Operations\Pipeline\OperationContext;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Idempotency of a plugin operation whose command may carry a client key. Core stores the receipt in the space

@@ -9,10 +9,12 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
+use Packman\Attributes\Internal;
 
 /**
  * Rows locked for one pin command (channel, membership, message, pin key).
  */
+#[Internal]
 final readonly class PinTransitionContext
 {
     public function __construct(

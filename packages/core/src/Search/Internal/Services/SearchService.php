@@ -17,6 +17,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\KeyShape;
+use Packman\Attributes\Internal;
 
 /**
  * Channel-scoped message search, a thin read-only evaluator over the configured SearchDriver. The driver answers
@@ -26,6 +27,7 @@ use Chatom\Support\Internal\KeyShape;
  * a deleted one), whatever an index still holds. No persistence and no Request here; the limit is clamped to the
  * configured maximum like the other read endpoints, and an empty query yields an empty result.
  */
+#[Internal]
 final readonly class SearchService
 {
     /** How many times the configured maximum of ids one search may examine, refilling a page short of withheld hits. */

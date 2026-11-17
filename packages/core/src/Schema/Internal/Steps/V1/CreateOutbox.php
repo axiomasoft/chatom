@@ -7,12 +7,14 @@ namespace Chatom\Schema\Internal\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * Transactional outbox of the space, on the space connection. `space` is data — the id of the space that emitted the
  * event (an alias writes its own id into its owner's outbox) — not a discriminator. Status has no default and no CHECK:
  * the writer always sets it and the set is owned by the outbox code, not by a PHP enum.
  */
+#[Internal]
 final class CreateOutbox implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

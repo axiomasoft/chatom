@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
-use Chatom\Configuration\Contracts\ConfigSection;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigSection;
+use Packman\Config\Data\CompileContext;
 
 /**
  * Stage 1 of compilation: every registered section over its config subtree, then the closed-schema check
  * and the production guard. Pure — no container, no framework config — so it is unit-tested directly.
  * All problems of all sections are thrown together in one InvalidConfigurationException.
  */
+#[Internal]
 final class SectionCompiler
 {
     /**

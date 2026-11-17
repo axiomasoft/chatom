@@ -10,11 +10,13 @@ use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
+use Packman\Attributes\Internal;
 
 /**
  * Compiles schema components against schema spaces. Pure (no container, no database): the caller passes component
  * instances, the spaces and the identity of every connection they use. Reports every problem at once.
  */
+#[Internal]
 final class SchemaCompiler
 {
     /**

@@ -21,7 +21,9 @@ use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AuthorizeSender implements Stage
 {
     public function __construct(

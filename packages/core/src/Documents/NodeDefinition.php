@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Documents;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeCodec;
@@ -15,6 +13,8 @@ use Chatom\Documents\Enums\NodeKind;
 use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A versioned document node a plugin contributes with PluginRegistrar::node(): scalars, enums and class names only,

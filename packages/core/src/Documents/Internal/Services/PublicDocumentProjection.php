@@ -10,8 +10,10 @@ use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Support\Internal\Values;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Shared projection only; never writes a projected document back to storage. */
+#[Internal]
 final readonly class PublicDocumentProjection
 {
     public function __construct(private NodeRegistry $nodes) {}

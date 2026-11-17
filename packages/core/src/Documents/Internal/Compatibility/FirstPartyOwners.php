@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Compatibility;
 
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 
 /** Protocol owner IDs, checked against package manifests by the architecture controls. */
+#[Internal]
 final class FirstPartyOwners
 {
     /** @return list<string> */

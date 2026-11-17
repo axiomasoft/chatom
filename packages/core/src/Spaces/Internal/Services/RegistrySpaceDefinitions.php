@@ -9,7 +9,9 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class RegistrySpaceDefinitions implements SpaceDefinitions
 {
     public function __construct(private Container $app) {}

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * One page of a projection scan: the ids in stable order, the cursor of the next page (null on the last one) and the

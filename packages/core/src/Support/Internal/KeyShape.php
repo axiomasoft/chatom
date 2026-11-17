@@ -6,6 +6,7 @@ namespace Chatom\Support\Internal;
 
 use Chatom\Schema\Enums\IdStrategy;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /**
  * Whether a lookup value is the canonical spelling of a primary key of an id strategy. A value that cannot be a key is
@@ -16,6 +17,7 @@ use Illuminate\Support\Str;
  * channels) and uppercase ulid (`Str::ulid()`). The other case is not a key either: PostgreSQL's uuid type and MySQL's
  * case-insensitive collations would find the row, SQLite would not.
  */
+#[Internal]
 final class KeyShape
 {
     /**

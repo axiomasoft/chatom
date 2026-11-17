@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Data\MessageDocument;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Optional read-only send/edit pipeline capability for owner validation, including edits removing owned content. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

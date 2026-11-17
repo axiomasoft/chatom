@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Data\SchemaSpace;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The schema a package contributes to every space it applies to: an append-only, ordered list of immutable steps.

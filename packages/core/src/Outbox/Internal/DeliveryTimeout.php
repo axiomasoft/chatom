@@ -6,9 +6,11 @@ namespace Chatom\Outbox\Internal;
 
 use Chatom\Outbox\Data\DeliveryResult;
 use Closure;
+use Packman\Attributes\Internal;
 use RuntimeException;
 
 /** CLI workers interrupt PHP handlers; transports must also configure their own socket timeouts. */
+#[Internal]
 final class DeliveryTimeout
 {
     public static function assertAvailable(): void

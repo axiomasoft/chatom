@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Documents\Contracts;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Read-only actor projection for a committed action.

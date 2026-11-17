@@ -12,7 +12,9 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistDirectChannel implements Stage
 {
     public function __construct(private ChannelRepository $channels, private ChannelCreation $creation, private DirectChannels $direct) {}

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Testing;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Compatible view of registry objects returned by the shipped fixture helpers. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

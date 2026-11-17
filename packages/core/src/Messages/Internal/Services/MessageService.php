@@ -40,9 +40,11 @@ use Chatom\Telemetry\Enums\MetricOperation;
 use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /** Runs message commands and returns their domain results. */
+#[Internal]
 final readonly class MessageService
 {
     public function __construct(

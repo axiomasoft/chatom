@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
+use Packman\Attributes\Api;
 
 /**
  * Raised when a compiled space (or other frozen definition) is mutated. The

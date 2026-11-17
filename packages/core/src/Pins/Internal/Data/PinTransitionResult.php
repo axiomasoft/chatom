@@ -6,10 +6,12 @@ namespace Chatom\Pins\Internal\Data;
 
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
+use Packman\Attributes\Internal;
 
 /**
  * Typed outcome of one pin command after locks are held.
  */
+#[Internal]
 final readonly class PinTransitionResult
 {
     public function __construct(

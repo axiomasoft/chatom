@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Declarative identity. The registrar supplies the owner; compilation never constructs the handler. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

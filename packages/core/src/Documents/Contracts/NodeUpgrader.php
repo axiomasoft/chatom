@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * One step of a node's version history: upgrades the `data` of version from() to version from() + 1. Instantiated with

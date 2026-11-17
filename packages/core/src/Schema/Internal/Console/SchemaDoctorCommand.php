@@ -8,12 +8,14 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaDoctor;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /**
  * Compares each space's actual schema with the schema its applied steps produce. Read-only.
  * Exit 1 on any finding, including definitions the database cannot report (SQLite); the summary separates the two.
  * Warnings (a component whose package is not registered, a table override nobody uses) are listed but never fail it.
  */
+#[Internal]
 final class SchemaDoctorCommand extends Command
 {
     protected $signature = 'chatom:schema:doctor {--space= : Only this space} {--json : Machine-readable output}';

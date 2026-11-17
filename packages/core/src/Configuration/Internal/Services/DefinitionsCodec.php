@@ -7,6 +7,7 @@ namespace Chatom\Configuration\Internal\Services;
 use BackedEnum;
 use Closure;
 use LogicException;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 use ReflectionProperty;
 
@@ -16,6 +17,7 @@ use ReflectionProperty;
  * exactly; anything else (closures, resources, derived state) is refused at optimize time, never silently
  * dropped. The output is var_export-able and opcache-friendly.
  */
+#[Internal]
 final class DefinitionsCodec
 {
     private const string OBJECT = '@c';

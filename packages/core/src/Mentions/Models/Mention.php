@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Mentions\Models;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
@@ -13,6 +11,8 @@ use Chatom\Spaces\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A record that an actor was mentioned in a message.

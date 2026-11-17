@@ -32,6 +32,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -40,6 +41,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * channel policy (SpacePolicyResolver), and every response is a Resource. No
  * Eloquent calls live here.
  */
+#[Internal]
 final class ChannelController extends Controller
 {
     /**

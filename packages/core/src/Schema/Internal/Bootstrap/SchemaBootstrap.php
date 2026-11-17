@@ -14,10 +14,12 @@ use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;
+use Packman\Attributes\Internal;
 
 /**
  * Lazy schema factories and the booted migration-path filter. The provider still calls loadMigrationsFrom.
  */
+#[Internal]
 final class SchemaBootstrap
 {
     public static function register(Application $app): void

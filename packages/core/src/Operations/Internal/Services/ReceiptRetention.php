@@ -7,6 +7,7 @@ namespace Chatom\Operations\Internal\Services;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Moves committed receipt rows between retention states.
@@ -14,6 +15,7 @@ use InvalidArgumentException;
  * In-flight and rolled-back rows are left alone. A purged row is not moved
  * back to deleted. The key is never removed here.
  */
+#[Internal]
 final readonly class ReceiptRetention
 {
     public function __construct(private SpaceTransactions $transactions) {}

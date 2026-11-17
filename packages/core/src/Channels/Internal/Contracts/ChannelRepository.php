@@ -16,6 +16,7 @@ use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 use stdClass;
 
 /**
@@ -24,6 +25,7 @@ use stdClass;
  * space map. The optional $space argument selects the space; null resolves the
  * default space through the central SpaceRegistry.
  */
+#[Internal]
 interface ChannelRepository
 {
     /**

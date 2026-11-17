@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Migrations;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Services\SchemaNames;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Container\Container;
 use Illuminate\Database\Migrations\Migration;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Base of every generated chatom migration: one (space × component × step). The file only names them; the schema lives

@@ -6,11 +6,13 @@ namespace Chatom\Agents\Internal\Services;
 
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Packman\Attributes\Internal;
 
 /**
  * Binds a handler invocation onto an immutable trigger. The tenant segment is read here and passed in;
  * the trigger constructor never resolves the container.
  */
+#[Internal]
 final readonly class AgentInvocationFactory
 {
     public function __construct(private ScopeResolver $scopes) {}

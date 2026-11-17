@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Data;
 
-use Chatom\Attributes\Api;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Spaces\Data\SpaceId;
 use DateTimeImmutable;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final readonly class ChannelView

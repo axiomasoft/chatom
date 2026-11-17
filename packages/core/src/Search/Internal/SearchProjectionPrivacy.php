@@ -10,8 +10,10 @@ use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /** Recheck current owner state; captured documents grant no authority to publish. */
+#[Internal]
 final readonly class SearchProjectionPrivacy
 {
     public function __construct(private ReadStorage $storage, private ChannelTypeRegistry $types) {}

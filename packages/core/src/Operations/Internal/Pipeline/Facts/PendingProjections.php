@@ -6,7 +6,9 @@ namespace Chatom\Operations\Internal\Pipeline\Facts;
 
 use Chatom\Operations\Pipeline\OperationContext;
 use Closure;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class PendingProjections
 {
     /** @var list<Closure(): object> */

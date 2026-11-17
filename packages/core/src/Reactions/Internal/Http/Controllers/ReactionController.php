@@ -14,6 +14,7 @@ use Chatom\Reactions\Internal\Views\ReactionEntryViewMapper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -22,6 +23,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * through the read repository, responses through ReactionResource. No Eloquent
  * calls and no re-implemented authorization here.
  */
+#[Internal]
 final class ReactionController extends Controller
 {
     public function __construct(

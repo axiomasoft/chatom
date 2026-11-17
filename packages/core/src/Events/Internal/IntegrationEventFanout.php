@@ -10,7 +10,9 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class IntegrationEventFanout implements OutboxConsumer
 {
     public function __construct(private PluginContributions $plugins, private DeliveryWriter $deliveries) {}

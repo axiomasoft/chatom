@@ -6,8 +6,6 @@ namespace Chatom\Authorization\Policies;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
@@ -16,6 +14,8 @@ use Chatom\Members\Data\MemberView;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Channel-level authorization for the HTTP access layer. The decision reuses the
@@ -74,15 +74,15 @@ readonly class ChannelPolicy
         $callerRole = $this->roleOf($caller, $channel);
 
         if ($this->same($caller, $target)) {
-            return $callerRole instanceof MemberRole && self::rank($role) <= self::rank($callerRole);
+            return $callerRole instanceof MemberRole && $this->rank($role) <= $this->rank($callerRole);
         }
 
         if (! $this->allows($caller, $channel, ChannelAction::AddMembers)) {
             return false;
         }
 
-        return self::rank($role) <= self::rank(MemberRole::Member)
-            || ($callerRole instanceof MemberRole && $callerRole->isPrivileged() && self::rank($role) <= self::rank($callerRole));
+        return $this->rank($role) <= $this->rank(MemberRole::Member)
+            || ($callerRole instanceof MemberRole && $callerRole->isPrivileged() && $this->rank($role) <= $this->rank($callerRole));
     }
 
     /**
@@ -114,7 +114,7 @@ readonly class ChannelPolicy
         }
 
         if ($this->same($caller, $target)) {
-            return self::rank($role) <= self::rank($callerRole);
+            return $this->rank($role) <= $this->rank($callerRole);
         }
 
         if (! $callerRole->isPrivileged() || ! $this->allows($caller, $channel, ChannelAction::AddMembers)) {
@@ -128,8 +128,8 @@ readonly class ChannelPolicy
         $targetRole = $this->roleOf($target, $channel);
 
         return $targetRole instanceof MemberRole
-            && self::rank($targetRole) < self::rank($callerRole)
-            && self::rank($role) <= self::rank($callerRole);
+            && $this->rank($targetRole) < $this->rank($callerRole)
+            && $this->rank($role) <= $this->rank($callerRole);
     }
 
     /**
@@ -198,10 +198,10 @@ readonly class ChannelPolicy
         $targetRole = $this->roleOf($target, $channel);
 
         return ! $targetRole instanceof MemberRole
-            || ($callerRole instanceof MemberRole && self::rank($targetRole) < self::rank($callerRole));
+            || ($callerRole instanceof MemberRole && $this->rank($targetRole) < $this->rank($callerRole));
     }
 
-    private static function rank(MemberRole $role): int
+    private function rank(MemberRole $role): int
     {
         return match ($role) {
             MemberRole::Owner => 3,

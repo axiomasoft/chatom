@@ -21,6 +21,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Read-only evaluator that builds the unified resolved nodes[] companion for
@@ -38,6 +39,7 @@ use LogicException;
  * them by (message_id, instance_id) in memory — so a 50-message history page costs
  * one extra query per stateful kind it actually shows, and none for plain messages.
  */
+#[Internal]
 final readonly class MessageExtensionResolver
 {
     private NodeVersioning $versioning;

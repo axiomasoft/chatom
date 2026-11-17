@@ -7,7 +7,9 @@ namespace Chatom\Reactions\Internal\Http\Resources;
 use Chatom\Reactions\Data\ReactionEntryView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class ReactionResource extends JsonResource
 {
     public function __construct(ReactionEntryView $resource)

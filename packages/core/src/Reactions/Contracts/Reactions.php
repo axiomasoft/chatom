@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Contracts;
 
-use Chatom\Attributes\Api;
 use Chatom\Reactions\Data\AddReaction;
 use Chatom\Reactions\Data\ReactionSummary;
 use Chatom\Reactions\Data\ReactionView;
 use Chatom\Reactions\Data\RemoveReaction;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 interface Reactions

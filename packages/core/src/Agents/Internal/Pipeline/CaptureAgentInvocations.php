@@ -27,8 +27,10 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
 /** Selected recipients and trigger input commit with message.send; no execution or queue dependency. */
+#[Internal]
 final readonly class CaptureAgentInvocations
 {
     public function __construct(private PluginContributions $plugins, private ChannelRepository $channels,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A24 outcomes for AUD-REPAIR / AUD-REDRIVE.

@@ -32,10 +32,12 @@ use Chatom\Search\Data\SearchProjectionDefinition;
 use Chatom\Search\Internal\SearchPlugin;
 use Chatom\Search\Internal\SearchProjectionDelivery;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 use Throwable;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
+#[Internal]
 final readonly class DeliveryCompiler
 {
     /** Reserved now; owning core effect modules add their actual definitions when implemented. */
@@ -69,7 +71,7 @@ final readonly class DeliveryCompiler
         }
 
         if ($agentVersions !== []) {
-            $supported = array_values(array_unique(array_filter([...$agentSupported, ...$agentVersions], self::positiveVersion(...))));
+            $supported = array_values(array_unique(array_filter([...$agentSupported, ...$agentVersions], $this->positiveVersion(...))));
             $deliveries['core.agent'] = new DeliveryDefinition('core.agent', AgentDelivery::class, max(1, ...$agentVersions), $supported === [] ? [1] : $supported);
             $deliveryOwners['core.agent'] = 'core';
         }
@@ -255,7 +257,7 @@ final readonly class DeliveryCompiler
         ];
     }
 
-    private static function positiveVersion(mixed $version): bool
+    private function positiveVersion(mixed $version): bool
     {
         return is_int($version) && $version > 0;
     }

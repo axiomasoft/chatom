@@ -43,6 +43,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Packman\Attributes\Internal;
 use RuntimeException;
 
 /**
@@ -57,6 +58,7 @@ use RuntimeException;
  * there is exactly one canonical DM per pair. Direct channels are frozen (no
  * membership churn).
  */
+#[Internal]
 final readonly class ChannelService
 {
     public function __construct(

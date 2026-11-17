@@ -12,7 +12,9 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Operations\Data\MessageTransition;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class LockMessage implements Stage
 {
     public function __construct(private MessageRepository $messages) {}

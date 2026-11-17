@@ -31,8 +31,10 @@ use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 use stdClass;
 
+#[Internal]
 final readonly class PushDelivery implements DeliveryHandler
 {
     public function __construct(private DeliveryClaim $claim, private DeliveryLeases $leases, private PushDestination $destination,
@@ -51,7 +53,7 @@ final readonly class PushDelivery implements DeliveryHandler
         $p = $delivery->payload;
         $actor = PushPayload::actor($p['recipient'] ?? null);
         $sender = PushPayload::actor($p['sender'] ?? null);
-        $position = self::joinPosition($p['notification_join_position'] ?? null);
+        $position = $this->joinPosition($p['notification_join_position'] ?? null);
 
         if ($position === null || $delivery->destinationKey !== PushIdentity::recipient(Values::string($p['driver']), $actor, $position)) {
             return DeliveryResult::permanentFailure('PUSH_RECIPIENT_IDENTITY_INVALID');
@@ -135,7 +137,7 @@ final readonly class PushDelivery implements DeliveryHandler
             && Values::integer($seat->notification_join_position) === $position && $position < $payload['message_position'];
     }
 
-    private static function joinPosition(mixed $value): ?int
+    private function joinPosition(mixed $value): ?int
     {
         // Retain compatibility with existing integer payloads; new rows use exact decimal strings.
         if (is_int($value)) {

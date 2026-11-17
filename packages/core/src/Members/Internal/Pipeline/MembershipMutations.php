@@ -24,8 +24,10 @@ use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Enums\OutboxEvent;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 
 /** Membership transitions preserve their repository outcomes and creation-only facts. */
+#[Internal]
 final readonly class MembershipMutations
 {
     public function __construct(private ChannelRepository $channels, private MemberViewMapper $views) {}

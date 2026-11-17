@@ -10,7 +10,9 @@ use Chatom\Operations\Internal\Services\ReceiptRetention;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MarkDeletedRetention implements Stage
 {
     public function __construct(private ReceiptRetention $retention, private SpaceDefinitions $spaces) {}

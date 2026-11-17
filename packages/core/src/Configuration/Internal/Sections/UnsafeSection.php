@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Sections;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Settings\UnsafeSettings;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
 /**
  * The key is consumed here for the schema and the closed-key check; the compiler reads the same value
  * through CompileContext::$allowUnsafe (DefinitionsLoader) because the guard runs after all sections.
  */
+#[Internal]
 final class UnsafeSection implements ConfigSection
 {
     public function key(): string

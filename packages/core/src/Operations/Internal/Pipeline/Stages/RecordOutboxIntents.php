@@ -14,11 +14,13 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Packman\Attributes\Internal;
 
 /**
  * core.record-outbox (Record, Db): writes every collected intent into the space outbox in the operation's
  * transaction. Outbox consumers run when the intent is staged, as before.
  */
+#[Internal]
 final readonly class RecordOutboxIntents implements Stage
 {
     public function __construct(private SpaceDefinitions $spaces, private RecordOperationAudit $audit, private CaptureAgentInvocations $agents) {}

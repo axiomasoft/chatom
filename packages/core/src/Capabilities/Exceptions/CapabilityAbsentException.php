@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * The compiled space generation does not offer this optional capability.

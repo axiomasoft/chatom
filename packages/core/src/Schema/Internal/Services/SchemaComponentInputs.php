@@ -7,9 +7,11 @@ namespace Chatom\Schema\Internal\Services;
 use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Schema\Contracts\SchemaComponent;
 use LogicException;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 
 /** Pure cache-input identity; it does not hold factories or evaluate appliesTo(). */
+#[Internal]
 final class SchemaComponentInputs
 {
     /**

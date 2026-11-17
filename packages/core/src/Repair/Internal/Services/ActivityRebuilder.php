@@ -15,10 +15,12 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-ACTIVITY: last_message_id/at from the greatest remaining commit position.
  */
+#[Internal]
 final readonly class ActivityRebuilder implements ProjectionRebuilder
 {
     public function __construct(private SpaceTransactions $transactions) {}

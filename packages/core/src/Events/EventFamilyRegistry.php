@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\Exceptions\UnknownEventException;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * One row per event family; wire keys remain stable across delivery transports.

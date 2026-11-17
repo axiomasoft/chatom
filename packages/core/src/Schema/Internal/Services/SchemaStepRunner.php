@@ -16,6 +16,7 @@ use Chatom\Schema\SpaceSchema;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionResolverInterface;
+use Packman\Attributes\Internal;
 
 /**
  * Runs one planned step for StepMigration and replays steps for doctor/repair/status. The migrator has already
@@ -28,6 +29,7 @@ use Illuminate\Database\ConnectionResolverInterface;
  *
  * @phpstan-type RegistryRow array{migration: string, space: string, connection: string, component: string, step: string, depends_on: list<string>, tables: list<string>}
  */
+#[Internal]
 final readonly class SchemaStepRunner
 {
     /** The step that creates space_state; every later step checks the space against it. */
@@ -296,8 +298,8 @@ final readonly class SchemaStepRunner
                 'connection' => Values::string($row->connection),
                 'component' => Values::string($row->component),
                 'step' => Values::string($row->step),
-                'depends_on' => self::list($row->depends_on),
-                'tables' => self::list($row->tables),
+                'depends_on' => $this->list($row->depends_on),
+                'tables' => $this->list($row->tables),
             ];
         }
 
@@ -339,7 +341,7 @@ final readonly class SchemaStepRunner
     }
 
     /** @return list<string> */
-    private static function list(mixed $json): array
+    private function list(mixed $json): array
     {
         $decoded = is_string($json) ? json_decode($json, true) : $json;
 

@@ -10,7 +10,9 @@ use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class BroadcastWakeup
 {
     public function __construct(private SpaceTransactions $transactions, private DeliveryRelay $relay,

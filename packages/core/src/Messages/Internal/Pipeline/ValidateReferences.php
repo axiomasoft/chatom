@@ -17,6 +17,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * A reply or thread parent must be a message of the same channel that the sender is shown: MessageVisibility for
@@ -32,6 +33,7 @@ use Chatom\Support\Internal\Values;
  * before the parent is looked up). The stage derives the thread root from the parent it validated and carries it on
  * the command: root = parent's root, or the parent itself when it is top-level. reply_to is independent of threads.
  */
+#[Internal]
 final readonly class ValidateReferences implements Stage
 {
     public function __construct(

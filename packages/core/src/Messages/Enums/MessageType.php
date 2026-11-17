@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * The kind (genus) of a message — its role in the channel, not its media.

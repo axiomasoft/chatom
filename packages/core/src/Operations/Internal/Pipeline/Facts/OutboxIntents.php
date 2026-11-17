@@ -6,11 +6,13 @@ namespace Chatom\Operations\Internal\Pipeline\Facts;
 
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Packman\Attributes\Internal;
 
 /**
  * Outbox intents an operation's Persist/Project stages produced; written by core.record-outbox.
  * Mutable collector (one per run): stages call OutboxIntents::of($context)->add(...).
  */
+#[Internal]
 final class OutboxIntents
 {
     /** The run's collector, created on first use. */

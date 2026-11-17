@@ -22,9 +22,11 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
 use LogicException;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /** All worker mutations use the owning DB's UTC second clock and current lease token. */
+#[Internal]
 final readonly class DeliveryLeases
 {
     public function __construct(
@@ -61,7 +63,7 @@ final readonly class DeliveryLeases
                 $query->orderByRaw('CASE WHEN originating_space = ? THEN 0 ELSE 1 END', [$origins[0] ?? $space->value]);
             }
             $query->oldest('available_at')->orderBy('id')->limit($limit);
-            self::lock($query, $connection);
+            $this->lock($query, $connection);
             $claims = [];
             foreach ($query->get() as $row) {
                 $definition = $definitions[Values::string($row->consumer_key)];
@@ -87,7 +89,7 @@ final readonly class DeliveryLeases
                         DeliveryId::from(Values::string($row->delivery_id)), new DeliverySource(DeliverySourceKind::from(Values::string($row->source_kind)), Values::string($row->source_id)),
                         $row->source_event_id === null ? null : Values::string($row->source_event_id), SpaceId::from(Values::string($row->originating_space)), Values::string($row->consumer_key), Values::string($row->destination_key),
                         Values::integer($row->handler_version), Values::integer($row->attempts) + 1,
-                        self::json($row->payload), self::json($row->scope), $row->progress === null ? null : self::json($row->progress),
+                        $this->json($row->payload), $this->json($row->scope), $row->progress === null ? null : $this->json($row->progress),
                     );
 
                     if (! $this->spaces->has($record->space)
@@ -120,7 +122,7 @@ final readonly class DeliveryLeases
             $this->tenants->verify($tenant);
             $query = $this->rows($space, $allOrigins)->where('status', DeliveryRowStatus::Leased->value)->where('leased_until', '<=', DeliveryClock::now($connection))
                 ->orderBy('leased_until')->orderBy('id')->limit(max(0, $limit));
-            self::lock($query, $connection);
+            $this->lock($query, $connection);
             $count = 0;
             foreach ($query->get() as $row) {
                 $definition = $this->plugins->graph()->deliveries[Values::string($row->consumer_key)] ?? null;
@@ -322,7 +324,7 @@ final readonly class DeliveryLeases
     }
 
     /** @return array<string, mixed> */
-    private static function json(mixed $value): array
+    private function json(mixed $value): array
     {
         $decoded = is_string($value) ? json_decode($value, true, flags: JSON_THROW_ON_ERROR) : $value;
 
@@ -333,7 +335,7 @@ final readonly class DeliveryLeases
         return Values::record($decoded);
     }
 
-    private static function lock(Builder $query, Connection $connection): void
+    private function lock(Builder $query, Connection $connection): void
     {
         if (in_array($connection->getDriverName(), ['pgsql', 'mysql'], true)) {
             $query->lock('FOR UPDATE SKIP LOCKED');

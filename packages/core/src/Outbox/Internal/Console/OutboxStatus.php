@@ -14,6 +14,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 use stdClass;
 
 /**
@@ -24,6 +25,7 @@ use stdClass;
  * @phpstan-type MissingRow array{delivery_id: string, outcome: 'missing', eligible: false, reason: 'missing', safe_action: 'inspect'}
  * @phpstan-type RedriveRow PlannedRow|MissingRow
  */
+#[Internal]
 final readonly class OutboxStatus
 {
     public const int LIMIT_CAP = 500;

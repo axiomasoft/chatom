@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Capabilities\Contracts\CapabilityEvaluator;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A plugin capability: the key of space features and channel type flags, its compile-time state evaluator and

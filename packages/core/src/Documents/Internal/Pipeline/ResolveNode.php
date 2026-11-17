@@ -8,7 +8,9 @@ use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ResolveNode implements Stage
 {
     public function __construct(private NodeActions $nodes, private SpaceTransactions $transactions) {}

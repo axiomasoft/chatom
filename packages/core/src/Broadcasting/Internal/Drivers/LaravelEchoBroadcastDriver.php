@@ -10,6 +10,7 @@ use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Broadcasting\AnonymousEvent;
 use Illuminate\Support\Facades\Broadcast;
+use Packman\Attributes\Internal;
 
 /**
  * Realtime fan-out over Laravel's broadcasting stack (Echo + Reverb/Pusher/Ably).
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Broadcast;
  * never owns the auth callbacks (D-headless). The actual connection (reverb,
  * pusher, redis-via-Echo) is the application's broadcasting config, not ours.
  */
+#[Internal]
 final readonly class LaravelEchoBroadcastDriver implements BroadcastDriver
 {
     public function __construct(private ChannelNamer $names) {}

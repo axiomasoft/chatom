@@ -20,6 +20,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
 /**
  * The per-viewer projection READ-path hook (Part A, plan OQ#4). Given a page of
@@ -41,6 +42,7 @@ use Illuminate\Contracts\Container\Container;
  * instance ids of its kind. A 50-message page costs one reaction query plus one
  * query per distinct stateful kind on the page — never one per message or per node.
  */
+#[Internal]
 final readonly class ViewerStateProjector
 {
     public function __construct(

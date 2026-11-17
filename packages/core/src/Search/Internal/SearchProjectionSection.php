@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Internal;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class SearchProjectionSection implements ConfigSection
 {
     public function key(): string

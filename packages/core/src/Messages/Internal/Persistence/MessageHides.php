@@ -14,8 +14,10 @@ use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
+use Packman\Attributes\Internal;
 
 /** Per-actor tombstones, written under the existing channel/message lock. */
+#[Internal]
 final readonly class MessageHides
 {
     public function __construct(private ReadStorage $storage) {}

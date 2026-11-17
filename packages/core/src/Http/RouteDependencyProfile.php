@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Http;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Implemented by an owner's compiled config settings to explicitly choose custom HTTP. */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]

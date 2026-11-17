@@ -6,10 +6,12 @@ namespace Chatom\Telemetry\Internal\Services;
 
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
+use Packman\Attributes\Internal;
 
 /**
  * In-process adapter for tests. One allowed adapter beside the no-op default.
  */
+#[Internal]
 final class RecordingSignalRecorder implements SignalRecorder
 {
     /**

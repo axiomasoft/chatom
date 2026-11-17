@@ -16,8 +16,10 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;
+use Packman\Attributes\Internal;
 
 /** Exposes the transport-neutral, membership-checked replacement snapshot. */
+#[Internal]
 final class RecoveryController extends Controller
 {
     public function __construct(

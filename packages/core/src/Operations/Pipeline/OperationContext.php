@@ -6,10 +6,10 @@ namespace Chatom\Operations\Pipeline;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * What a stage sees of one running operation: fixed facts (operation, space, connection, actor) plus a

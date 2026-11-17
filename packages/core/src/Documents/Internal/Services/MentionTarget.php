@@ -6,11 +6,13 @@ namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Errors\Exceptions\InvalidCommandException;
+use Packman\Attributes\Internal;
 
 /**
  * The actor a `mention` node names by its `actorType` and `actorId` attrs. Every reader (the validator, the plain-text
  * renderer, the structured mention extractor) resolves the target through here.
  */
+#[Internal]
 final class MentionTarget
 {
     /**

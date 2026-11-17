@@ -9,7 +9,9 @@ use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ValidateChannelType implements Stage
 {
     public function __construct(private SpaceRegistry $spaces) {}

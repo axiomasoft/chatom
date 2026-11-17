@@ -14,12 +14,14 @@ use Chatom\Spaces\Internal\Data\RestoredScope;
 use Chatom\Spaces\Internal\Services\ScopeRehydrator;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Packman\Attributes\Internal;
 
 /**
  * Reloads a serialized scope on a worker and re-authorizes the actor against the
  * channel at execution. The payload is scalar IDs plus the
  * definition digest plus the tenant it was dispatched in — never Request, Container, or live models.
  */
+#[Internal]
 final class ReauthorizeScopedWork implements ShouldQueue
 {
     use CapturesTenantContext;

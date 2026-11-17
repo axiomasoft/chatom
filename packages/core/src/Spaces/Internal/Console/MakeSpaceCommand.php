@@ -20,6 +20,7 @@ use Chatom\Spaces\Space;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 
 /**
@@ -33,6 +34,7 @@ use ReflectionClass;
  * provider FQCN in config('chatom.spaces') and running chatom:schema:sync --space=
  * are deliberate next steps printed at the end.
  */
+#[Internal]
 final class MakeSpaceCommand extends Command
 {
     protected $signature = 'chatom:make-space

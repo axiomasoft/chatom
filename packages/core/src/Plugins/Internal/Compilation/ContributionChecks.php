@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
-use Chatom\Attributes\Spi;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Internal;
+use Packman\Attributes\Spi;
 use ReflectionClass;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
+#[Internal]
 final class ContributionChecks
 {
     /** @var array<string, array<string, string>> */

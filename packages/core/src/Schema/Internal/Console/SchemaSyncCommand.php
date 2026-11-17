@@ -12,6 +12,7 @@ use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /**
  * Writes missing thin migrations of every space, including external default-space components (never overwrites).
@@ -20,6 +21,7 @@ use Illuminate\Support\Str;
  * registry rows of steps that are in the migrations journal but were applied before the registry existed; that is the
  * only part that reads the database, and the installer defers it with withoutRegistry() while it prepares offline.
  */
+#[Internal]
 final class SchemaSyncCommand extends Command
 {
     protected $signature = 'chatom:schema:sync

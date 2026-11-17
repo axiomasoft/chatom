@@ -23,7 +23,9 @@ use Chatom\ReadState\Internal\Data\MarkReadInput;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use Chatom\ReadState\Pipeline\ReadMutation;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AdvanceReadWatermark implements Stage
 {
     public function __construct(private ChannelRepository $channels, private MessageRepository $messages) {}

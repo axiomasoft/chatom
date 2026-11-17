@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
-use Chatom\Configuration\Contracts\ConfigSection;
 use Illuminate\Contracts\Foundation\Application;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigSection;
+use Packman\Config\Laravel\ConfigSectionRegistration;
 
 /**
  * Registers sections in ServiceProvider::register(): tags the section for the loader and binds its
@@ -15,6 +17,7 @@ use InvalidArgumentException;
  * Core sections are tagged here; plugin sections come from the compiled plugin graph and only get their settings
  * binding (bindSettings()).
  */
+#[Internal]
 final class SectionRegistrar
 {
     public const string TAG = 'chatom.config-sections';
@@ -38,6 +41,7 @@ final class SectionRegistrar
             if (! is_a($class, ConfigSection::class, true)) {
                 throw new InvalidArgumentException("{$class} is not a ConfigSection.");
             }
+            ConfigSectionRegistration::register($app, $class);
             $settings = (new $class)->settingsClass();
             $app->tag([$class], self::TAG);
             $app->bind($settings, static fn (Application $app): object => $app->make(RuntimeDefinitions::class)->get($settings));

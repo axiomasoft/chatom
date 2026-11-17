@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Compiled capability posture for one space. Derived from the snapshot

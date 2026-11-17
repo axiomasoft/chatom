@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Services\SpaceStorage;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A space value object built fluently (Filament-style mutable builder, NOT

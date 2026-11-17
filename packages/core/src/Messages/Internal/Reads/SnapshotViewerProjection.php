@@ -13,7 +13,9 @@ use Chatom\Messages\Data\ViewerMessageState;
 use Chatom\Messages\Internal\Persistence\MessageBatchReader;
 use Chatom\Spaces\Data\SpaceId;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class SnapshotViewerProjection implements MessageViewerProjection
 {
     public function __construct(private ReadStorage $storage, private MessageBatchReader $batch, private ActorDirectory $actors, private ViewerStateProjector $projection) {}

@@ -18,6 +18,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Packman\Attributes\Internal;
 
 /**
  * The one rule of which messages a reader is shown, inside a channel the channel policy already lets that reader view.
@@ -33,6 +34,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * decides the moderator exception for one reader in one channel, or decided(), for a decision already taken on rows
  * locked by a Reauthorize stage.
  */
+#[Internal]
 final readonly class ReadVisibilityRule
 {
     private function __construct(public bool $includesWithheld, private ?ActorRef $viewer = null, private ?SpaceId $space = null) {}
@@ -85,7 +87,7 @@ final readonly class ReadVisibilityRule
         }
 
         if (! $this->includesWithheld) {
-            $query->whereIn($prefix.'status', self::streamStatuses());
+            $query->whereIn($prefix.'status', $this->streamStatuses());
         }
     }
 
@@ -108,7 +110,7 @@ final readonly class ReadVisibilityRule
     }
 
     /** @return list<string> */
-    private static function streamStatuses(): array
+    private function streamStatuses(): array
     {
         $statuses = [];
 

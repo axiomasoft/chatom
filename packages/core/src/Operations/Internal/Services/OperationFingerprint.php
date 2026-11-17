@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Internal\Services;
 
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Versioned SHA-256 of a canonical JSON intent (version 1).
@@ -13,6 +14,7 @@ use InvalidArgumentException;
  * caller's order. A missing field stays missing; JSON null stays present.
  * Strings are not trimmed and are not Unicode-normalized.
  */
+#[Internal]
 final readonly class OperationFingerprint
 {
     private function __construct(

@@ -6,8 +6,10 @@ namespace Chatom\Documents\Internal;
 
 use Chatom\Support\Internal\Values;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** Copies JSON values without retaining PHP references or mutable objects. */
+#[Internal]
 final class ImmutableJson
 {
     /** @return ($value is array ? array<array-key, mixed> : scalar|null) */

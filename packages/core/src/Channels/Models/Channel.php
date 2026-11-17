@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Models;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
@@ -17,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A channel container on the default space: its type, settings and the

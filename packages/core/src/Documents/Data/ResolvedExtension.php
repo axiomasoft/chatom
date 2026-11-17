@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
-use Chatom\Attributes\Api;
 use Chatom\Documents\Internal\ImmutableJson;
+use Packman\Attributes\Api;
 
 /**
  * One resolved extension instance for the read surface: the document

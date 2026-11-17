@@ -10,7 +10,9 @@ use Chatom\Schema\Exceptions\SchemaStateException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class CompiledSchemaSpaceResolver implements SchemaSpaceResolver
 {
     public function __construct(private Container $container) {}

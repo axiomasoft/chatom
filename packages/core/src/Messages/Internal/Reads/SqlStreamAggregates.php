@@ -30,8 +30,10 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Attributes\Internal;
 use stdClass;
 
+#[Internal]
 final readonly class SqlStreamAggregates implements MessageStreamAggregates
 {
     public function __construct(private ReadStorage $storage, private MessageReadLocks $locks, private CompiledSchema $schema, private PluginContributions $plugins, private Container $app) {}

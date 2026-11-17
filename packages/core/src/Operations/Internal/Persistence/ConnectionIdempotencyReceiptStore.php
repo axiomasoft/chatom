@@ -26,6 +26,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Packman\Attributes\Internal;
 use stdClass;
 use Throwable;
 
@@ -39,6 +40,7 @@ use Throwable;
  * PDO. Any other integrity error is rethrown and is not a replay. `25P02` is
  * not an outcome.
  */
+#[Internal]
 final readonly class ConnectionIdempotencyReceiptStore implements CommittedReceiptReader, IdempotencyReceiptStore
 {
     private const string SAVEPOINT = 'chatom_receipt';

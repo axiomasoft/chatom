@@ -34,6 +34,7 @@ use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
+use Packman\Attributes\Internal;
 use stdClass;
 
 /**
@@ -42,6 +43,7 @@ use stdClass;
  * and member model classes come from the space's model map. Opens no
  * transactions and dispatches no events.
  */
+#[Internal]
 final readonly class EloquentChannelRepository implements ChannelRepository
 {
     public function __construct(

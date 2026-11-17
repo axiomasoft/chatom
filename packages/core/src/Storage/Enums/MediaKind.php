@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Storage\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * The closed set of file kinds a message can carry. The values are the strings stored in `attachments.type`.

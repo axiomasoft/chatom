@@ -10,10 +10,12 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Data\CapabilityDiagnostic;
 use Chatom\Diagnostics\Enums\Severity;
+use Packman\Attributes\Internal;
 
 /**
  * No-I/O configuration/readiness diagnostics from the compiled snapshot.
  */
+#[Internal]
 final class ConfigurationDiagnostics
 {
     /**

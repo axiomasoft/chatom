@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Data\MessageTransition;
 use Chatom\Operations\Data\MessageTransitionOutcome;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 /** @deprecated Host-only model compatibility. First-party code uses MessageTransitionsV2. */

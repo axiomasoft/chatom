@@ -10,9 +10,11 @@ use DateTimeZone;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Connection;
 use LogicException;
+use Packman\Attributes\Internal;
 use stdClass;
 
 /** Owning database UTC clock, second precision (the SpaceSchema::time contract). */
+#[Internal]
 final class DeliveryClock
 {
     public static function now(Connection $connection): Expression

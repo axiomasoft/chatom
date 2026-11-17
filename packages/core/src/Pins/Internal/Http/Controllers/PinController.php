@@ -20,6 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -29,6 +30,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * lookups through the read repository/service, responses through PinResource. No
  * Eloquent calls and no re-implemented authorization here.
  */
+#[Internal]
 final class PinController extends Controller
 {
     public function __construct(

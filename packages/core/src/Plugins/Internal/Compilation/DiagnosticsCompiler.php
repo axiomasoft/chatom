@@ -11,8 +11,10 @@ use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
+use Packman\Attributes\Internal;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
+#[Internal]
 final readonly class DiagnosticsCompiler
 {
     public function __construct(private ContributionChecks $checks) {}

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Attributes\Api;
 use LogicException;
+use Packman\Attributes\Api;
 
 /** Server-issued identity; authority is retained only in the active operation registry. */
 #[Api(since: '1.0')]

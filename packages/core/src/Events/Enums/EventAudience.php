@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Events\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Who may receive the bytes. An integration endpoint has no viewer.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Internal\ImmutableJson;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** An immutable fact proposal. Audience and recipients are derived from its registered family. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

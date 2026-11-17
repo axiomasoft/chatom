@@ -7,7 +7,9 @@ namespace Chatom\Messages\Internal\Persistence;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MessageBatchReader
 {
     public function __construct(private SpaceTransactions $transactions) {}

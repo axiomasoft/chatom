@@ -13,6 +13,7 @@ use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Support\Internal\Values;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for read receipts (cursor model): markRead advances the
@@ -20,6 +21,7 @@ use Illuminate\Http\Request;
  * lookups go through the service, message lookups through the read repository.
  * No Eloquent calls here.
  */
+#[Internal]
 final class ReadReceiptController extends Controller
 {
     public function __construct(

@@ -34,12 +34,14 @@ use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 use LogicException;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
  * Builds the `chatom:doctor` report for one space: configuration, connection, schema, indexes, member-count drift,
  * scheduled maintenance, then every plugin health check. Reads only; findings never carry secrets or row ids.
  */
+#[Internal]
 final readonly class DoctorReportBuilder
 {
     public function __construct(

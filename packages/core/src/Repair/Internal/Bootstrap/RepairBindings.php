@@ -16,8 +16,10 @@ use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Core PRJ-* rebuilders (tagged); plugin rebuilders come from the plugin graph. */
+#[Internal]
 final class RepairBindings
 {
     public static function register(Application $app): void

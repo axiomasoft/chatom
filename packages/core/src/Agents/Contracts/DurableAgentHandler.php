@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Agents\Contracts;
 
 use Chatom\Agents\Data\AgentInvocation;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Opt-in at-least-once handler. External effects MUST use invocation.idempotencyKey

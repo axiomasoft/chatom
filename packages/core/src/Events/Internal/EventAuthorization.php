@@ -16,8 +16,10 @@ use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Generator;
+use Packman\Attributes\Internal;
 
 /** Current authorization only; a captured actor is identity, never a retained grant. */
+#[Internal]
 final readonly class EventAuthorization
 {
     public function __construct(private ChannelAccess $access, private ReadStorage $storage, private TenantContext $tenants) {}

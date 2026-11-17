@@ -6,7 +6,9 @@ namespace Chatom\Support\Internal\Views;
 
 use Chatom\Support\Data\Page;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class PageMapper
 {
     /**

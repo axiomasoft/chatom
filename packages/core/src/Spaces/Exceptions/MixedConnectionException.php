@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * Raised when an atomic write would use a different physical connection than

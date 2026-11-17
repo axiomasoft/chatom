@@ -7,6 +7,7 @@ namespace Chatom\Broadcasting\Internal\Services;
 use Chatom\Broadcasting\Internal\Settings\BroadcastingSettings;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\Log;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -15,6 +16,7 @@ use Throwable;
  * the client to hydrate through GET /messages/{message}. Required fields never change; an
  * envelope that still exceeds the budget is published in its minimal form and logged.
  */
+#[Internal]
 final readonly class PayloadBudget
 {
     public function __construct(private Container $container) {}

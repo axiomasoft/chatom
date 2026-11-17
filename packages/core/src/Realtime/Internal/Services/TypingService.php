@@ -21,6 +21,7 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /**
  * Typing indicators, EPHEMERAL by design: state is a short-TTL key in the
@@ -31,6 +32,7 @@ use Illuminate\Support\Str;
  * Key shape: "typing:{digest}:{spaceId}:{channelId}:{userId}". Overlapping
  * channel ids on two spaces never share a live typing key.
  */
+#[Internal]
 final readonly class TypingService
 {
     public function __construct(

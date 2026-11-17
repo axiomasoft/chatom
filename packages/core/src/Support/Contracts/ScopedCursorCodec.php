@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Support\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Authenticated, readable pagination envelopes. Callers supply the complete audience/filter

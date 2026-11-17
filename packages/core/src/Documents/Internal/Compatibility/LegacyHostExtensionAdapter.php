@@ -21,8 +21,10 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** The only bridge invoking external-host model-valued action and replay contracts. */
+#[Internal]
 final readonly class LegacyHostExtensionAdapter
 {
     public function __construct(private LegacyHostNodeStateAdapter $states) {}

@@ -9,6 +9,7 @@ use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
+use Packman\Attributes\Internal;
 
 /**
  * The frozen channel names: the default space keeps `chatom.channel.{id}`, any other space publishes on
@@ -17,6 +18,7 @@ use Chatom\Spaces\Data\TenantKey;
  * pattern as `[^.]+`, so a dynamic segment outside `^[A-Za-z0-9_:@-]+$` is written as `~` + unpadded base64url of its
  * bytes; uuid7, ulid, bigint ids and `type:id` stay as they are. The JS client mirrors this namer.
  */
+#[Internal]
 final readonly class DefaultChannelNamer implements ChannelNamer
 {
     private const string DEFAULT_SPACE = 'default';

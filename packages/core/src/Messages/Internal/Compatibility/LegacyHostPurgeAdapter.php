@@ -12,8 +12,10 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Adapts external-host purge hooks to the value-only owner protocol. */
+#[Internal]
 final readonly class LegacyHostPurgeAdapter implements MessagePurgeMemberV2
 {
     public function __construct(private MessagePurgeMember $legacy) {}

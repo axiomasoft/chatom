@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Messages\Contracts;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Enums\MessageType;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Read-only message data exposed to application-defined send pipeline stages.

@@ -8,8 +8,10 @@ use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider;
+use Packman\Attributes\Internal;
 
 /** Framework transaction lifecycle hooks only; domain work belongs to operation stages. */
+#[Internal]
 final class TransactionEventsServiceProvider extends EventServiceProvider
 {
     protected $listen = [

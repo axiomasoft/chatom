@@ -13,6 +13,7 @@ use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Cache-backed PresenceStore. TTL is delegated to the cache store via put/has,
@@ -32,6 +33,7 @@ use LogicException;
  * directly. Suitable for presence/typing where a missed enumeration only delays
  * a heartbeat, never corrupts state.
  */
+#[Internal]
 final readonly class CachePresenceStore implements PresenceStore
 {
     private const string INDEX_KEY = 'chatom:presence:index';

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Agents\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Produces an agent's reply to an incoming message. Implementations live

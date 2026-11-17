@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * Raised when a node definition of the legacy registration bridge is malformed (an out-of-set storage, reference

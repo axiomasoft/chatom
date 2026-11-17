@@ -7,6 +7,7 @@ namespace Chatom\Documents\Internal\Http\Resources;
 use Chatom\Documents\Data\ResolvedExtension;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
 /**
  * The API shape of one resolved extension instance, parallel to
@@ -18,6 +19,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin ResolvedExtension
  */
+#[Internal]
 final class ExtensionResource extends JsonResource
 {
     /**

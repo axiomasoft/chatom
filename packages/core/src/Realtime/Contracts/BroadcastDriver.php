@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Realtime\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Transport-agnostic realtime fan-out. Swappable per environment: Null for

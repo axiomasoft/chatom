@@ -17,6 +17,7 @@ use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 use SplObjectStorage;
 use UnitEnum;
 
@@ -24,6 +25,7 @@ use UnitEnum;
  * The runner's own context object: the OperationContext stages see, plus the bookkeeping only the runner
  * calls (enter/finish). One instance per run; never shared, never bound in the container.
  */
+#[Internal]
 final class RunningOperation implements OperationContext
 {
     private Phase $phase = Phase::Prepare;

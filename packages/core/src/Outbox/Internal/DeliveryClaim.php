@@ -7,8 +7,10 @@ namespace Chatom\Outbox\Internal;
 use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Outbox\Data\DeliveryRecord;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 
 /** Internal fencing authority, never exposed in the transport record. */
+#[Internal]
 final readonly class DeliveryClaim
 {
     public function __construct(

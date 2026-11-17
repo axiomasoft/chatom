@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Http\Internal\Contract;
 
 use Chatom\Errors\Enums\ErrorCode;
+use Packman\Attributes\Internal;
 
 /**
  * Strong ETag spelling of the domain expected revision (RFC 9110).
  * One clock: `If-Match: "3"` is revision 3. `*` is rejected — it would skip
  * the observed-revision rule.
  */
+#[Internal]
 final class EntityTag
 {
     public static function format(int $revision): string

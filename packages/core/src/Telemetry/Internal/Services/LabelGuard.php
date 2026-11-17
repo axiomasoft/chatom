@@ -16,11 +16,13 @@ use Chatom\Telemetry\Internal\Enums\MetricDeliveryError;
 use Chatom\Telemetry\Internal\Enums\MetricDeliveryStatus;
 use Chatom\Telemetry\Internal\Enums\MetricLease;
 use Chatom\Telemetry\Internal\Enums\MetricPhase;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
  * Drops deny labels and coerces remaining values onto closed enums.
  */
+#[Internal]
 final class LabelGuard
 {
     /**

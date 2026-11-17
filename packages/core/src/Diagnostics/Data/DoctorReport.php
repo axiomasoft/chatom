@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Diagnostics\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Read-only doctor report. Never mutates state.

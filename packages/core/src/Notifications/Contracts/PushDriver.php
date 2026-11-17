@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Notifications\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Notifications\Data\PushNotificationData;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Delivers push notifications to offline recipients. Null by default; FCM/APNs

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Members\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Api;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Data\MessageId;
 use DateTimeImmutable;
+use Packman\Attributes\Api;
 
 /** $revision is the optimistic-lock token ChangeMemberRole::$expectedRevision takes. */
 #[Api(since: '1.0')]

@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Packman\Attributes\Internal;
 
 /**
  * Version 1 of the normalized message.send intent.
@@ -18,6 +19,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
  * an empty contributed payload without changing intent. Mention order is the
  * caller's order. The document must already be the validated canonical form.
  */
+#[Internal]
 final readonly class MessageSendFingerprint
 {
     public static function version1(SendMessageInput $data, string $spaceId): OperationFingerprint

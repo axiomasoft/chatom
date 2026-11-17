@@ -8,8 +8,10 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Internal;
 
 /** Deprecated external-host lifecycle. Owner stores are dispatched only by OperationNodeStates. */
+#[Internal]
 final readonly class ExtensionChildWriter
 {
     public const string MORPH_ALIAS = LegacyHostNodeStateAdapter::MORPH_ALIAS;

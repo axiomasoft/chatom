@@ -11,11 +11,13 @@ use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
 /**
  * One transport-neutral snapshot. It does not paginate history, move the
  * private read mark, or promise replay from a checkpoint.
  */
+#[Internal]
 final readonly class RecoveryService
 {
     public const int SCHEMA = 1;

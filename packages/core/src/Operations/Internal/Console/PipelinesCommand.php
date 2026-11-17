@@ -8,10 +8,12 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Operations\Internal\Pipeline\CompiledPipeline;
 use Chatom\Operations\Internal\Pipeline\CompiledStage;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /**
  * Prints the compiled stage graph: `php artisan chatom:pipelines [operation]`.
  */
+#[Internal]
 final class PipelinesCommand extends Command
 {
     protected $signature = 'chatom:pipelines {operation? : e.g. message.send} {--json : Print compiled operations as JSON}';

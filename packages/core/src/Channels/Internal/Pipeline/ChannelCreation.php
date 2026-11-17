@@ -23,9 +23,11 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 use RuntimeException;
 
 /** Shared bootstrap of a channel roster and its creation facts. */
+#[Internal]
 final readonly class ChannelCreation
 {
     public function __construct(private ChannelRepository $channels, private ChannelViewMapper $channelViews, private MemberViewMapper $memberViews, private SpaceRegistry $spaces) {}

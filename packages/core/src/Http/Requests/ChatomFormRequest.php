@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Http\Internal\Contract\HttpError;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Package FormRequests share the `{error, message, errors}` validation body so

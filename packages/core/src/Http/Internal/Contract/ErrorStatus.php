@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Http\Internal\Contract;
 
 use Chatom\Errors\Enums\ErrorCategory;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response;
 
 /** The sole mapping from transport-neutral failure categories to HTTP status. */
+#[Internal]
 final class ErrorStatus
 {
     public static function http(ErrorCategory $category): int

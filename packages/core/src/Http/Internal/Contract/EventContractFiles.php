@@ -6,9 +6,11 @@ namespace Chatom\Http\Internal\Contract;
 
 use Chatom\Events\EventFamily;
 use Chatom\Plugins\Internal\PluginContributions;
+use Packman\Attributes\Internal;
 use RuntimeException;
 
 /** Schemas belong to the resource root of the plugin registering the event family. */
+#[Internal]
 final class EventContractFiles
 {
     public static function directory(): string

@@ -24,9 +24,11 @@ use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
+#[Internal]
 final readonly class ContentCompiler
 {
     public function __construct(private ContributionChecks $checks) {}
@@ -73,7 +75,7 @@ final readonly class ContentCompiler
                     }
 
                     if ($definition->handlerKey === null || $definition->handlerKey === '' || strlen($definition->handlerKey) > 128 || preg_match('//u', $definition->handlerKey) !== 1
-                        || ! self::validAgentVersions($definition->supportedVersions, $definition->version)) {
+                        || ! $this->validAgentVersions($definition->supportedVersions, $definition->version)) {
                         $this->checks->problems[] = "DURABLE_AGENT_DEFINITION_INVALID {$id} {$definition->actorType}";
                     }
                 }
@@ -353,7 +355,7 @@ final readonly class ContentCompiler
         }
     }
 
-    private static function validAgentVersions(mixed $versions, int $producer): bool
+    private function validAgentVersions(mixed $versions, int $producer): bool
     {
         return $producer > 0 && is_array($versions) && array_is_list($versions)
             && in_array($producer, $versions, true) && count(array_unique($versions, SORT_REGULAR)) === count($versions)

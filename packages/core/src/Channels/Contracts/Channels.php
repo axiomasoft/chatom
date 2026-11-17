@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Contracts;
 
-use Chatom\Attributes\Api;
 use Chatom\Channels\Data\ArchiveChannel;
 use Chatom\Channels\Data\ChannelView;
 use Chatom\Channels\Data\CreateChannel;
@@ -15,6 +14,7 @@ use Chatom\Channels\Data\QueryChannels;
 use Chatom\Channels\Data\UnarchiveChannel;
 use Chatom\Channels\Data\UpdateChannel;
 use Chatom\Support\Data\Page;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 interface Channels

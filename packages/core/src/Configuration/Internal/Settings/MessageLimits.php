@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Settings;
 
+use Packman\Attributes\Internal;
+
 /**
  * Message document bounds. A bound is never 0-means-off: `unbounded` (unsafe, explicit) is the only way
  * to lift them, and the accessors below are the only place that interprets it.
  */
+#[Internal]
 final readonly class MessageLimits
 {
     public function __construct(

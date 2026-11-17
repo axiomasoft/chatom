@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Enums\RepairOutcome;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Write-free dry-run receipt. Bodies and row contents are never included.

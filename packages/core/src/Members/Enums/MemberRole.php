@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Role of a member within a channel. Concrete grants per role come from the

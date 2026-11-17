@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Authorization\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Members\Data\MemberView;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Call SPI authority carrying the exact host-implementable action; retained only in the active registry. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

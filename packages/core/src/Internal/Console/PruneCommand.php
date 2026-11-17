@@ -12,6 +12,7 @@ use Chatom\Spaces\Space;
 use Illuminate\Console\Command;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * Prunes settled companion plumbing: dispatched outbox rows and terminal
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * window. Pending/failed work and active rows are always kept — only fully
  * settled history is reclaimed. Run on a daily schedule.
  */
+#[Internal]
 final class PruneCommand extends Command
 {
     public function __construct(private readonly SpaceTransactions $transactions)

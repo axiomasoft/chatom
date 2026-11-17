@@ -6,8 +6,8 @@ namespace Chatom\Agents\Testing;
 
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Internal\Jobs\RunAgentHandler;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class AgentJobs

@@ -12,6 +12,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Support\Internal\KeyShape;
 use Illuminate\Database\Eloquent\Builder;
+use Packman\Attributes\Internal;
 
 /**
  * Zero-infrastructure search backed by the messages table itself: the database is the index, so {@see search()} runs
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Builder;
  * PostgreSQL ignore the escaping done by {@see escapeLike()}, dropping legitimate `_`/`%` matches) and a `LOWER(...)`
  * wrapper for case-insensitivity that holds on every supported database.
  */
+#[Internal]
 final readonly class DatabaseSearchDriver implements SearchDriver
 {
     public function __construct(private SpaceDefinitions $spaces) {}

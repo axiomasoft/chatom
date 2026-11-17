@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Realtime\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Api;
 use Chatom\Realtime\Data\Heartbeat;
 use Chatom\Realtime\Data\MarkOffline;
 use Chatom\Realtime\Data\OnlineIn;
@@ -14,6 +13,7 @@ use Chatom\Realtime\Data\StartTyping;
 use Chatom\Realtime\Data\StopTyping;
 use Chatom\Realtime\Data\TypingIn;
 use DateTimeImmutable;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 interface Realtime

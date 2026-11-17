@@ -9,12 +9,14 @@ use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Models\Reaction;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Read/store access to message reactions, resolved space-aware: the
  * concrete model and physical table come from the space's model/table map. Opens
  * no transactions and dispatches no events — the ReactionService orchestrates.
  */
+#[Internal]
 interface ReactionRepository
 {
     /**

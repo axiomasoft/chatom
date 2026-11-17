@@ -12,10 +12,12 @@ use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-PUBLIC-READ: display is derived from the mark row. Apply writes nothing.
  */
+#[Internal]
 final readonly class PublicReadRebuilder implements ProjectionRebuilder
 {
     public function __construct(private SpaceTransactions $transactions) {}

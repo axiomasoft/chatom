@@ -12,7 +12,9 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ValidateLength implements Stage
 {
     public function __construct(

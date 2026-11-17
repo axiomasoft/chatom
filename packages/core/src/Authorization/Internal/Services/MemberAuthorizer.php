@@ -16,7 +16,9 @@ use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MemberAuthorizer implements Authorizer
 {
     public function __construct(

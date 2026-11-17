@@ -16,8 +16,10 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** The permanent, exact external-host bridge. Constructing a model here grants no general SQL permission. */
+#[Internal]
 final readonly class LegacyHostNodeStateAdapter
 {
     public const string MORPH_ALIAS = '/^[a-z][a-z0-9_.:-]{0,63}$/D';

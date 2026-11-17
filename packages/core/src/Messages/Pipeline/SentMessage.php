@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Pipeline;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The persisted result of message.send, available from Persist onward.

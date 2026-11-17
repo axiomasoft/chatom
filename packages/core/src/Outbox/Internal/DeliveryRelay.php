@@ -16,9 +16,11 @@ use Chatom\Telemetry\Internal\NullSignalRecorder;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /** At-least-once transport. A lost acknowledgement can repeat the same idempotency key. */
+#[Internal]
 final readonly class DeliveryRelay
 {
     public function __construct(

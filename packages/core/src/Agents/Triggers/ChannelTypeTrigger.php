@@ -6,8 +6,8 @@ namespace Chatom\Agents\Triggers;
 
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Bind this policy with the channel type your application selects. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

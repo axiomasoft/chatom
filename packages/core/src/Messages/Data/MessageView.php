@@ -6,7 +6,6 @@ namespace Chatom\Messages\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Attributes\Api;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
@@ -16,6 +15,7 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Reactions\Data\ReactionView;
 use Chatom\Storage\Data\FileReference;
 use DateTimeImmutable;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final readonly class MessageView

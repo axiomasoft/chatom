@@ -10,7 +10,9 @@ use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistNewChannel implements Stage
 {
     public function __construct(private ChannelRepository $channels, private ChannelCreation $creation) {}

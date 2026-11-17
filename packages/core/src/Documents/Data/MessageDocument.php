@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Documents\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Api;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Documents\Internal\Services\MentionTarget;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Packman\Attributes\Api;
 
 /**
  * The canonical chatom message body: a ProseMirror/TipTap-compatible JSON

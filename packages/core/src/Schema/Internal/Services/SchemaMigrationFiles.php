@@ -8,12 +8,14 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\PlannedStep;
 use Chatom\Schema\Internal\Enums\MigrationFileStatus;
 use Illuminate\Filesystem\Filesystem;
+use Packman\Attributes\Internal;
 
 /**
  * Thin migration files. First-party default-space files are committed in the packages; missing files, including
  * external components of the default space, are written into the application by chatom:schema:sync. Content is a pure function of
  * the planned step, so --check can compare byte for byte. Existing files are never overwritten.
  */
+#[Internal]
 final readonly class SchemaMigrationFiles
 {
     public function __construct(private Filesystem $files) {}

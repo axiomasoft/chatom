@@ -13,32 +13,38 @@ use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Outbox\Data\OutboxConsumerDefinition;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\Enums\DriverKind;
-use Chatom\Plugins\PluginManifest;
-use Chatom\Plugins\PluginRegistrar;
+use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Plugins\Contracts\DriverFactory;
+use Packman\Attributes\Internal;
+use Packman\Extensions\Concerns\Composition\ContributesToSlots;
+use Packman\Extensions\Contracts\Composition\WithSlots;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar;
 
 /** Durable broadcast consumer and transports; core registers it always, the host picks a driver by name. */
-final class BroadcastingPlugin implements Plugin
+#[Internal]
+final class BroadcastingPlugin implements ExtensionPlugin, WithSlots
 {
+    use ContributesToSlots;
+
     public const string ID = 'chatom.broadcasting';
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: self::ID);
+        return new PluginManifest(id: self::ID, requires: ['chatom.core']);
     }
 
-    public function register(PluginRegistrar $registrar): void
-    {
-        $registrar
-            ->driver(DriverKind::Broadcast, 'echo', EchoDriverFactory::class)
-            ->driver(DriverKind::Broadcast, 'redis', RedisDriverFactory::class)
-            ->outboxConsumerDefinition(new OutboxConsumerDefinition('realtime', RealtimeOutboxFanout::class));
+    public function register(PluginRegistrar $registrar): void {}
 
-        foreach (self::stages() as $stage) {
-            $registrar->stage($stage);
-        }
+    /** @return list<array{slot: class-string, id: string, implementation: class-string, priority?: int, key?: string|null}> */
+    public function slotContributions(): array
+    {
+        return [
+            ['slot' => DriverFactory::class, 'id' => 'broadcast.echo', 'implementation' => EchoDriverFactory::class, 'key' => 'broadcast.echo'],
+            ['slot' => DriverFactory::class, 'id' => 'broadcast.redis', 'implementation' => RedisDriverFactory::class, 'key' => 'broadcast.redis'],
+            ['slot' => OutboxConsumer::class, 'id' => 'realtime', 'implementation' => RealtimeOutboxFanout::class, 'key' => 'realtime'],
+        ];
     }
 
     /** @return list<StageDefinition> */

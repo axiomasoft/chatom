@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Events\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Authorization policy, independent of the legacy wire audience classification. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

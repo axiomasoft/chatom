@@ -11,7 +11,9 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\MessageId;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MemberViewMapper
 {
     public function map(ChannelMember $member): MemberView

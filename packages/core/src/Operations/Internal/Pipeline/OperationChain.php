@@ -11,12 +11,14 @@ use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Packman\Attributes\Internal;
 
 /**
  * An operation and its mandatory core stages (a core operation, or the envelope of a plugin operation). Within one phase the listed order is the fixed core chain;
  * contributed stages are placed around it but can never remove or reorder it. Terminal core stages are the closing
  * run of their phase: no contributed stage runs between or after them.
  */
+#[Internal]
 final readonly class OperationChain
 {
     /**

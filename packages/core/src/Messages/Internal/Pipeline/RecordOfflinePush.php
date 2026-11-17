@@ -13,7 +13,9 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\DeliveryWriter;
 use LogicException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class RecordOfflinePush implements Stage
 {
     public function __construct(private DeliveryWriter $deliveries) {}

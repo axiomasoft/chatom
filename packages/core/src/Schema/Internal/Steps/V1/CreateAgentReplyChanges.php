@@ -7,7 +7,9 @@ namespace Chatom\Schema\Internal\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class CreateAgentReplyChanges implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

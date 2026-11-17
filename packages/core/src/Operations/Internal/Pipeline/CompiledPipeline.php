@@ -7,7 +7,9 @@ namespace Chatom\Operations\Internal\Pipeline;
 use Chatom\Operations\Contracts\ReceiptPolicy as PublicReceiptPolicy;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Pipeline\Phase;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class CompiledPipeline
 {
     /**

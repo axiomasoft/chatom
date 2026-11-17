@@ -33,7 +33,9 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\Cursor;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class SqlViewerMessages implements ViewerMessageReader
 {
     public function __construct(

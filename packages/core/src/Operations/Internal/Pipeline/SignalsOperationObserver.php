@@ -10,8 +10,10 @@ use Chatom\Telemetry\Enums\MetricOperation;
 use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Packman\Attributes\Internal;
 use Throwable;
 
+#[Internal]
 final readonly class SignalsOperationObserver implements OperationObserver
 {
     public function __construct(

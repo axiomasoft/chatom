@@ -17,8 +17,10 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Query\Builder;
+use Packman\Attributes\Internal;
 use ReflectionMethod;
 
+#[Internal]
 final readonly class SqlChannelListing implements ChannelListingScope
 {
     public function __construct(private ReadStorage $storage, private Container $app) {}

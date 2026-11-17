@@ -23,6 +23,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Reactions with a denormalised summary on the message. Authorization is NOT
@@ -33,6 +34,7 @@ use Illuminate\Support\Collection;
  * transition, so reads never need to aggregate the rows; `chatom:repair`
  * (PRJ-REACTION) rebuilds drift.
  */
+#[Internal]
 final readonly class ReactionService
 {
     public function __construct(

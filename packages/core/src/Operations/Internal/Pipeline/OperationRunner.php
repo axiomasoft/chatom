@@ -24,6 +24,7 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\TenantContext;
 use Closure;
 use LogicException;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -36,6 +37,7 @@ use Throwable;
  * Project and Record are skipped when Persist marked the operation unchanged; AfterCommit is skipped for
  * unchanged and replayed operations, so a retry with the same client key has no second side effect.
  */
+#[Internal]
 final readonly class OperationRunner
 {
     private const array BEFORE_TRANSACTION = [Phase::Prepare, Phase::Authorize, Phase::Validate];
@@ -50,6 +52,7 @@ final readonly class OperationRunner
         /** @var Closure(Closure(): mixed): mixed runs Reauthorize in a decision frame: every seat read is locked and current (SenderAuthorization::deciding) */
         private Closure $currentReads,
         private ?OperationHandles $handles = null,
+        /** @var (Closure(RunningOperation): void)|null */
         private ?Closure $complete = null,
         private ?TenantContext $tenants = null,
     ) {}

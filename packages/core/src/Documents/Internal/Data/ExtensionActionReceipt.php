@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Data;
 
 use Chatom\Operations\Enums\ReceiptCode;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ExtensionActionReceipt
 {
     /**

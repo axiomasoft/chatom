@@ -23,7 +23,9 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AuthorizeInteraction implements Stage
 {
     public function __construct(private ChannelRepository $channels, private SenderAuthorization $authorization) {}

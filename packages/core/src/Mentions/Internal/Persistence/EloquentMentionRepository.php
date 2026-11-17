@@ -22,6 +22,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Cursor;
+use Packman\Attributes\Internal;
 
 /**
  * Eloquent-backed mention read/store, resolved space-aware. The model
@@ -29,6 +30,7 @@ use Illuminate\Pagination\Cursor;
  * schema. Opens no transactions and dispatches no events — the write runs inside
  * the send pipeline's surrounding transaction.
  */
+#[Internal]
 final readonly class EloquentMentionRepository implements MentionRepository
 {
     public function __construct(

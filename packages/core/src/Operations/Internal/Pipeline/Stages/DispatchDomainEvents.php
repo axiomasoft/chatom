@@ -8,11 +8,13 @@ use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Contracts\Events\Dispatcher;
+use Packman\Attributes\Internal;
 
 /**
  * core.dispatch-events (AfterCommit): announces the operation's domain events to application listeners.
  * Runs after commit, so a failing listener is reported and never rolls the operation back.
  */
+#[Internal]
 final readonly class DispatchDomainEvents implements Stage
 {
     public function __construct(private Dispatcher $events) {}

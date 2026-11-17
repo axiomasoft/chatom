@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * One PRJ-* owner. Dry-run writes nothing. Apply writes only that projection.

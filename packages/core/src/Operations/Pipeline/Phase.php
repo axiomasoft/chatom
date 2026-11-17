@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Pipeline;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The fixed skeleton every operation runs through, in declaration order. Lock..Record run inside one space

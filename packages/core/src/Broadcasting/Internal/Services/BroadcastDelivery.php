@@ -15,7 +15,9 @@ use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class BroadcastDelivery implements DeliveryHandler
 {
     public function __construct(private ChatManager $manager, private SpaceDefinitions $spaces,

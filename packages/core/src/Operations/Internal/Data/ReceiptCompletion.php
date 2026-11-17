@@ -6,11 +6,13 @@ namespace Chatom\Operations\Internal\Data;
 
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
+use Packman\Attributes\Internal;
 
 /**
  * What the domain callback bound on a successful attempt. `created` and
  * `unchanged` are the only committed outcomes.
  */
+#[Internal]
 final readonly class ReceiptCompletion
 {
     public function __construct(

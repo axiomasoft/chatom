@@ -19,7 +19,9 @@ use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Illuminate\Support\Facades\RateLimiter;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class EnforceRateLimit implements Stage
 {
     public function __construct(

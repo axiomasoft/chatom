@@ -7,7 +7,9 @@ namespace Chatom\Operations\Internal\Pipeline;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class CompiledStage
 {
     /**

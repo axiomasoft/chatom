@@ -11,8 +11,10 @@ use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Internal;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
+#[Internal]
 final readonly class OperationsStagesCompiler
 {
     public function __construct(private ContributionChecks $checks) {}

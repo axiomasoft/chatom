@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Pipeline;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * One step of an operation. The runner calls every applicable stage in compiled order; a stage cannot skip

@@ -11,6 +11,7 @@ use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Http\Internal\Contract\HttpError;
 use Closure;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
  * EloquentUserProvider. On a protected route an unresolved actor is a hard 401 — the
  * access layer never falls through to a null sender.
  */
+#[Internal]
 final readonly class ResolveChatomUser
 {
     public const string ATTRIBUTE = 'chatom_user';

@@ -7,11 +7,13 @@ namespace Chatom\Operations\Internal\Data;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
+use Packman\Attributes\Internal;
 
 /**
  * One caller attempt. The fingerprint is not part of the unique key.
  * An empty caller key is not a receipt.
  */
+#[Internal]
 final readonly class ReceiptIntent
 {
     public function __construct(

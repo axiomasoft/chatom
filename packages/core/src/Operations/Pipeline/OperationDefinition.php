@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Pipeline;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Contracts\ReceiptPolicy;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A plugin operation: an id "<plugin-segment>.<verb>", its command class and an optional idempotency policy. Its

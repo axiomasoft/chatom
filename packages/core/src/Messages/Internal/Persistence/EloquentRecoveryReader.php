@@ -32,6 +32,7 @@ use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * @phpstan-import-type RecoveryRead from RecoveryReader
@@ -40,6 +41,7 @@ use LogicException;
  * as tombstones without body. Hidden moderation rows omit content. The history
  * continuation is the oldest included position, not a read mark or checkpoint.
  */
+#[Internal]
 final readonly class EloquentRecoveryReader implements RecoveryReader
 {
     public function __construct(

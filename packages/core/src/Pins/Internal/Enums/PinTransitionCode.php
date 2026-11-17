@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /**
  * Domain outcome of one pin transition (transition-contract).
  */
+#[Internal]
 enum PinTransitionCode: string
 {
     case Created = 'created';

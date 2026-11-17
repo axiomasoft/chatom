@@ -6,6 +6,7 @@ namespace Chatom\Spaces\Internal;
 
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /**
  * The built-in default space: shared-schema chatom_* tables (no prefix), the
@@ -13,6 +14,7 @@ use Chatom\Spaces\Space;
  * Every install ships with this space registered so the core works out of the
  * box.
  */
+#[Internal]
 final class DefaultSpaceProvider extends ChatSpaceProvider
 {
     public function space(Space $space): Space

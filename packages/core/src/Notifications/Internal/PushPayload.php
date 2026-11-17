@@ -9,7 +9,9 @@ use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\TenantContext;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class PushPayload
 {
     public static function verify(DeliveryRecord $delivery, TenantContext $tenants): void

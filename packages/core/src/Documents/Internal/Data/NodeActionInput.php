@@ -7,7 +7,9 @@ namespace Chatom\Documents\Internal\Data;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Operations\Internal\Pipeline\Contracts\CommittedReceiptCommand;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class NodeActionInput implements CommittedReceiptCommand, OperationCommand
 {
     /** @param scalar|array<array-key, mixed>|null $value */

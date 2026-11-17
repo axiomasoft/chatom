@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Contracts;
 
-use Chatom\Attributes\Api;
 use Chatom\Members\Data\AddMember;
 use Chatom\Members\Data\ChangeMemberRole;
 use Chatom\Members\Data\FindMember;
@@ -14,6 +13,7 @@ use Chatom\Members\Data\MuteMember;
 use Chatom\Members\Data\RemoveMember;
 use Chatom\Members\Data\UnmuteMember;
 use Chatom\Support\Data\Page;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 interface Members

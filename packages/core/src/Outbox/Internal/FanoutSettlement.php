@@ -13,8 +13,10 @@ use DateTimeZone;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Grammar;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** One CAS for the fixed internal fanout protocol, including failures and cancellation races. */
+#[Internal]
 final readonly class FanoutSettlement implements Expression
 {
     public function __construct(private DeliveryRecord $record, private DeliveryResult $result, private int $maxAttempts,

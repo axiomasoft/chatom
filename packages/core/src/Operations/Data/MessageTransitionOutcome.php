@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class MessageTransitionOutcome

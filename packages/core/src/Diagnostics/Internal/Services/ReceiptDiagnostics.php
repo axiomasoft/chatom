@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Diagnostics\Internal\Services;
 
 use Chatom\Operations\Internal\Services\FingerprintVersions;
+use Packman\Attributes\Internal;
 
 /**
  * Privacy-safe receipt diagnostics.
@@ -12,6 +13,7 @@ use Chatom\Operations\Internal\Services\FingerprintVersions;
  * Labels are a closed set. Client keys, actor ids, fingerprints and message
  * bodies are not accepted as labels.
  */
+#[Internal]
 final class ReceiptDiagnostics
 {
     /**

@@ -8,7 +8,9 @@ use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Models\Channel;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ResolvingChannelPolicies implements ChannelPolicies
 {
     public function __construct(private SpacePolicyResolver $policies) {}

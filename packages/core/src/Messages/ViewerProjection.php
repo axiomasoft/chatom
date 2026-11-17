@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Messages;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Internal\Reads\ViewerStateProjector as OwnerProjection;
 use Chatom\Messages\Models\Message;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** @deprecated 1.0 MessageViewerProjection. Host-only compatibility; unreleased announcement, no removal scheduled. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

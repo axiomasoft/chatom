@@ -6,8 +6,6 @@ namespace Chatom\Configuration\Internal\Services;
 
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Configuration\Contracts\ConfigSection;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Operations\Pipeline\Stage;
@@ -23,6 +21,9 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConfigurationUrlParser;
 use Illuminate\Support\Arr;
 use LogicException;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigSection;
+use Packman\Config\Data\CompileContext;
 use ReflectionClass;
 use ReflectionNamedType;
 
@@ -31,6 +32,7 @@ use ReflectionNamedType;
  * Collects the registered sections, the config roots they read and the CompileContext, then either
  * hydrates the fingerprint-matching cache or compiles.
  */
+#[Internal]
 final readonly class DefinitionsLoader
 {
     public function __construct(
@@ -215,10 +217,10 @@ final readonly class DefinitionsLoader
             connections: is_array($connections) ? array_map(strval(...), array_keys($connections)) : [],
             userModelFallback: is_string($model = $config->get('auth.providers.users.model')) ? $model : null,
             allowUnsafe: filter_var($config->get('chatom.unsafe.allow_in_production', false), FILTER_VALIDATE_BOOL),
-            stages: $graph->stages,
             connectionIdentities: $identities,
             connectionPrefixes: $prefixes,
             appName: Values::string($config->get('app.name', 'Laravel')),
+            extras: ['stages' => $graph->stages],
         );
 
         return [$sections, $roots, $context];

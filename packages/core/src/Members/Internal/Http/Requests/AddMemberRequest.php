@@ -8,11 +8,13 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Members\Enums\MemberRole;
 use Illuminate\Validation\Rules\Enum;
+use Packman\Attributes\Internal;
 
 /**
  * Validates adding a member to a channel: the target actor and their initial role. The target is an ActorRef
  * (`member: {type, id}`); `user_id` is the shorthand for an actor of the default type `user`, and the two are exclusive.
  */
+#[Internal]
 final class AddMemberRequest extends ChatomFormRequest
 {
     /**

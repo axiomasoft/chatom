@@ -18,6 +18,7 @@ use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Carbon;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Read-only evaluator of "may this actor do this action in this channel" — the
@@ -31,6 +32,7 @@ use LogicException;
  * — checking only the grant would let reactions through on a type that disabled
  * them, and checking only the flag would ignore the role matrix.
  */
+#[Internal]
 final class SenderAuthorization
 {
     /**
@@ -70,7 +72,7 @@ final class SenderAuthorization
     public function lockedMemberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
     {
         $frame = array_key_last($this->frames) ?? throw new LogicException('A locked seat read needs an open decision frame (Reauthorize or a receipt replay).');
-        $key = self::frameKey($space, $channelId, $userId->type, $userId->id);
+        $key = $this->frameKey($space, $channelId, $userId->type, $userId->id);
 
         foreach (array_reverse($this->frames) as $held) {
             if (array_key_exists($key, $held)) {
@@ -110,8 +112,8 @@ final class SenderAuthorization
      */
     public function withLockedSeat(string $space, string $channel, ActorRef $actor, ?ChannelMember $member, Closure $work, ?Channel $lockedChannel = null): mixed
     {
-        $this->channelFrames[] = $lockedChannel instanceof Channel ? [self::frameKey($space, $channel) => $lockedChannel] : [];
-        $this->frames[] = [self::frameKey($space, $channel, $actor->type, $actor->id) => $member];
+        $this->channelFrames[] = $lockedChannel instanceof Channel ? [$this->frameKey($space, $channel) => $lockedChannel] : [];
+        $this->frames[] = [$this->frameKey($space, $channel, $actor->type, $actor->id) => $member];
 
         try {
             return $work();
@@ -124,7 +126,7 @@ final class SenderAuthorization
     /**
      * One frame key for a null space and the default space. JSON parts cannot alias each other the way a pipe can.
      */
-    private static function frameKey(?string $space, string $channel, ?string $type = null, ?string $id = null): string
+    private function frameKey(?string $space, string $channel, ?string $type = null, ?string $id = null): string
     {
         $parts = [$space ?? 'default', $channel];
 
@@ -139,7 +141,7 @@ final class SenderAuthorization
     /** Reuse only a channel held by the live decision frame; ordinary reads remain fresh. */
     public function channelOf(string $channel, ?string $space = null): ?Channel
     {
-        $key = self::frameKey($space, $channel);
+        $key = $this->frameKey($space, $channel);
         foreach (array_reverse($this->channelFrames) as $held) {
             if (isset($held[$key])) {
                 return $held[$key];

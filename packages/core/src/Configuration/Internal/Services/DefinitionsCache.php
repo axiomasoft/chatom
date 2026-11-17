@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Support\Internal\Values;
 use Composer\InstalledVersions;
 use JsonException;
 use LogicException;
+use Packman\Attributes\Internal;
+use Packman\Config\Data\CompileContext;
 use ReflectionClass;
 use Throwable;
 
@@ -20,6 +21,7 @@ use Throwable;
  * as without a cache), so a forgotten `chatom:optimize` after a config change or package update never serves
  * stale settings.
  */
+#[Internal]
 final readonly class DefinitionsCache
 {
     public const int FORMAT = 7;

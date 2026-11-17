@@ -12,6 +12,7 @@ use Chatom\Documents\Exceptions\UnknownExtensionException;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Documents\Testing\NodeRegistryView;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -20,6 +21,7 @@ use Throwable;
  *
  * @internal
  */
+#[Internal]
 final readonly class NodeRegistry implements NodeRegistryView
 {
     /**

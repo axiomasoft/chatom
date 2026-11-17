@@ -17,10 +17,12 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
 /**
  * Pure compile-time capability map. No database or network.
  */
+#[Internal]
 final class CapabilityCompiler
 {
     public static function assertMessageFiles(SpaceRegistry $spaces, CompiledPluginGraph $plugins): void

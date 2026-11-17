@@ -7,8 +7,10 @@ namespace Chatom\Schema\Internal\Components;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Steps\V1;
+use Packman\Attributes\Internal;
 
 /** Registry of applied schema steps: application-wide, so it lives in the default space only. */
+#[Internal]
 final class RegistrySchemaComponent implements SchemaComponent
 {
     public function id(): string

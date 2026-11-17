@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Runtime-only transport: resolve current authorized secrets here, never persist credentials.

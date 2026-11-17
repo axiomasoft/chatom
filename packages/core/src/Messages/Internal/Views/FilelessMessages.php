@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Views;
 
 use Chatom\Messages\Models\Message;
+use Packman\Attributes\Internal;
 use WeakMap;
 
 /**
@@ -13,6 +14,7 @@ use WeakMap;
  *
  * @internal
  */
+#[Internal]
 final class FilelessMessages
 {
     /** @var WeakMap<Message, true> */

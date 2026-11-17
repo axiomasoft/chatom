@@ -43,8 +43,10 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Resolves a registered node's stored state and its handler projections. */
+#[Internal]
 final readonly class NodeActions
 {
     public function __construct(private NodeRegistry $nodes, private Container $container, private MessageRepository $messages) {}

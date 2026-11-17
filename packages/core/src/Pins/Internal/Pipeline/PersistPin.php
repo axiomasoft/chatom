@@ -17,7 +17,9 @@ use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Internal\Views\PinViewMapper;
 use Chatom\Pins\Models\Pin;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistPin implements Stage
 {
     public function __construct(private PinRepository $pins, private PinViewMapper $views) {}

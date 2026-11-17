@@ -6,12 +6,14 @@ namespace Chatom\Operations\Internal\Pipeline\Contracts;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
+use Packman\Attributes\Internal;
 
 /**
  * An internal command that runs through an operation pipeline. The target space and the identity are fixed for the
  * whole run: a normalized copy that names another space, actor, channel, target or receipt key is a pipeline
  * violation (PIPELINE_IDENTITY_CHANGED).
  */
+#[Internal]
 interface OperationCommand
 {
     /** Space id the command targets; null = the default space. */

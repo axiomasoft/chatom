@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Diagnostics\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** How serious a doctor finding is. Only an error fails `chatom:doctor`. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

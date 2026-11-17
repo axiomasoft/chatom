@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Repair\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Finite space + projection + id range. Apply is refused when ids are empty.

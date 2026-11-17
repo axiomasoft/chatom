@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Outbox\Data\DeliveryId;
 use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\Exceptions\DeliveryIntentConflict;
@@ -17,12 +15,14 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Durable staging only: no handler resolution, transport, queue or filesystem work. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class DeliveryWriter
 {
-    public function __construct(
+    private function __construct(
         private SpaceTransactions $transactions,
         private SpaceDefinitions $spaces,
         private PluginContributions $contributions,

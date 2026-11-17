@@ -1,0 +1,62 @@
+{
+    "schema_version": 1,
+    "name": "axiomasoft/chatom-monorepo",
+    "profile": "modular-platform",
+    "php": ">=8.4 <8.6",
+    "phpstan_level": "max",
+    "provider_max_lines": 80,
+    "packages": [
+        {
+            "name": "axiomasoft/chatom",
+            "path": "packages/core",
+            "namespace": "Chatom\\",
+            "profile": "laravel-package",
+            "layer": "L1",
+            "type": "kernel",
+            "owns": [
+                "Actors",
+                "Agents",
+                "Audit",
+                "Authorization",
+                "Broadcasting",
+                "Capabilities",
+                "Channels",
+                "Configuration",
+                "Diagnostics",
+                "Documents",
+                "Errors",
+                "Events",
+                "Facades",
+                "Http",
+                "Internal",
+                "Laravel",
+                "Members",
+                "Mentions",
+                "Messages",
+                "Notifications",
+                "Operations",
+                "Outbox",
+                "Pins",
+                "Plugins",
+                "Presence",
+                "Reactions",
+                "ReadState",
+                "Realtime",
+                "Repair",
+                "Retention",
+                "Schema",
+                "Search",
+                "Spaces",
+                "Storage",
+                "Support",
+                "Telemetry"
+            ]
+        }
+    ],
+    "gates": {
+        "strict_ownership": true,
+        "provider_size_limit": 80,
+        "error_urn_prefix": "urn:packman:problem:",
+        "disallow_internal_cross_imports": true
+    }
+}

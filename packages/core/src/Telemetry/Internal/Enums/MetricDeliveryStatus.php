@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /** Closed delivery-state label. The legacy `delivered` status normalizes to succeeded. */
+#[Internal]
 enum MetricDeliveryStatus: string
 {
     case Pending = 'pending';

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /** Closed delivery error label. Operator JSON may still show the stored diagnostic token. */
+#[Internal]
 enum MetricDeliveryError: string
 {
     case None = 'none';

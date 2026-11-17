@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Enums\ReceiptCode;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The result of Operations::run(): created (committed a change), unchanged (idempotent no-op) or replayed (an

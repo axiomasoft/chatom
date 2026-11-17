@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Storage\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Internal\ImmutableJson;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** The server-authoritative facts a media probe found about an upload (e.g. `duration_ms` of a voice-message file). */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

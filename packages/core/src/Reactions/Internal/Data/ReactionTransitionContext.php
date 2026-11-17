@@ -9,10 +9,12 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Models\Reaction;
+use Packman\Attributes\Internal;
 
 /**
  * Rows locked for one reaction command (channel, membership, message, reaction key).
  */
+#[Internal]
 final readonly class ReactionTransitionContext
 {
     public function __construct(

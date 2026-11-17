@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Events\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * A wire key that is not in the registry. Callers ignore additive unknowns.

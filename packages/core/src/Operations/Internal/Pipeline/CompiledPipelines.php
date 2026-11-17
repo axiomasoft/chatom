@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Operations\Internal\Pipeline;
 
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * All compiled operation pipelines; a promoted field of RuntimeDefinitions, so it is built once at boot
  * or read back from the chatom:optimize cache.
  */
+#[Internal]
 final readonly class CompiledPipelines
 {
     /** @param  array<string, CompiledPipeline>  $pipelines  keyed by operation id, sorted */

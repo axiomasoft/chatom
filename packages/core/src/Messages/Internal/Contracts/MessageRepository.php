@@ -11,6 +11,7 @@ use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
 /**
  * Read/store access to messages, resolved space-aware: the concrete
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * This is the swap seam for extreme scale (a ScyllaDB store on the SaaS) — the
  * core never touches Eloquent for messages except through here.
  */
+#[Internal]
 interface MessageRepository
 {
     /**

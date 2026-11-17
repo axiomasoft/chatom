@@ -6,7 +6,9 @@ namespace Chatom\Notifications\Internal;
 
 use Chatom\Actors\Data\ActorRef;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class PushIdentity
 {
     /** @param non-empty-list<string> $fields */

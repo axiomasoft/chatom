@@ -9,12 +9,14 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaDoctor;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /**
  * Drops one component's tables in one space by running its steps' down() in reverse and removing their journal rows.
  * Destroys data: refused in production without --force, asks for confirmation interactively, refused while another
  * component of the space that depends on it is applied or listed in the schema registry.
  */
+#[Internal]
 final class SchemaUninstallCommand extends Command
 {
     protected $signature = 'chatom:schema:uninstall {--space= : Space id} {--component= : Component id} {--force : Required in production and non-interactive runs}';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Errors\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /** Stable core error codes. Adding a code is MINOR; removing or renaming one is MAJOR. */
 #[Api(since: '1.0')]

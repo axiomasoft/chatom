@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Messages\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Data\Page;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface ViewerMessageReader

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Packman\Attributes\Internal;
 use UnexpectedValueException;
 
 /** Finite V1 CHECK, search-projection and receipt-digest grammar; no arbitrary SQL equivalence. */
+#[Internal]
 final class SchemaExpression
 {
     private int $position = 0;

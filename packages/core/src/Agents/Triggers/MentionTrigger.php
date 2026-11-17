@@ -7,8 +7,8 @@ namespace Chatom\Agents\Triggers;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Triggers an agent the message mentions with a structured `mention` node: the node's target is an ActorRef, so a bot

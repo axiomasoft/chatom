@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Closed operation labels for SIG-SEND-OUTCOME (ReceiptDiagnostics).

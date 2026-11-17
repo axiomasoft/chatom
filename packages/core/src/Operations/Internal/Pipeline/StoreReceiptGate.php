@@ -20,10 +20,12 @@ use Chatom\Operations\Internal\ReceiptChannelReads;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Closure;
+use Packman\Attributes\Internal;
 
 /**
  * One receipt implementation for every idempotent operation. Runs inside the space transaction, after Lock.
  */
+#[Internal]
 final readonly class StoreReceiptGate implements CommittedReceiptGate
 {
     public function __construct(

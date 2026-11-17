@@ -8,8 +8,10 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Contracts\SchemaWriter;
 use Chatom\Schema\SpaceSchema;
 use Closure;
+use Packman\Attributes\Internal;
 
 /** The only way to build a SpaceSchema (its constructor is private: steps receive one, they never make one). */
+#[Internal]
 final class SpaceSchemaFactory
 {
     /**

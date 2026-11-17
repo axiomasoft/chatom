@@ -14,8 +14,10 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** @phpstan-import-type Authority from TransactionEpochs */
+#[Internal]
 final readonly class TransactionReadLocks implements MessageReadLocks
 {
     public function __construct(private ReadStorage $storage, private TransactionEpochs $epochs, private OperationHandles $handles) {}

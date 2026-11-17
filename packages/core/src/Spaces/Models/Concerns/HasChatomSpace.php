@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Models\Concerns;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use UnexpectedValueException;
 
 /**

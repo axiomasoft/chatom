@@ -10,6 +10,7 @@ use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\UploadedFile;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * The probes plugins registered, one per MediaKind, resolved lazily when an upload of that kind arrives.
@@ -18,6 +19,7 @@ use LogicException;
  *
  * @internal
  */
+#[Internal]
 final readonly class MediaProbes implements MediaProbe
 {
     /** @param array<string, class-string<MediaProbe>> $map kind value => probe class */

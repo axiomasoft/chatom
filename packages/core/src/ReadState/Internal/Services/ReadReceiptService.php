@@ -19,6 +19,7 @@ use Chatom\ReadState\Internal\Data\MarkReadInput;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Read-state as a cursor, not a row per message. A member carries one
@@ -26,6 +27,7 @@ use Illuminate\Support\Collection;
  * advances the watermark atomically. Unread and readBy compare commit positions,
  * never wall-clock timestamps.
  */
+#[Internal]
 final readonly class ReadReceiptService
 {
     public function __construct(

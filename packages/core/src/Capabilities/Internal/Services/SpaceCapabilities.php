@@ -6,12 +6,14 @@ namespace Chatom\Capabilities\Internal\Services;
 
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
+use Packman\Attributes\Internal;
 
 /**
  * Immutable capability map for one compiled space id, keyed by core Capability value or plugin capability id.
  *
  * @phpstan-type CapabilityMap array<string, CapabilityState>
  */
+#[Internal]
 final readonly class SpaceCapabilities
 {
     /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Errors\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
+use Packman\Attributes\Api;
 
 /** A command/query DTO rejected its own arguments (constructor invariant). */
 #[Api(since: '1.0')]

@@ -7,9 +7,11 @@ namespace Chatom\Http\Internal\Contract;
 use Chatom\Support\Internal\Values;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response;
 
 /** RFC 9457 HTTP representation of a transport-neutral failure. */
+#[Internal]
 final class Problem
 {
     /** @param array<string, mixed> $extra

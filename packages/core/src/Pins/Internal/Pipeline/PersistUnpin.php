@@ -16,7 +16,9 @@ use Chatom\Pins\Events\MessageUnpinned;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Data\PinInput;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistUnpin implements Stage
 {
     public function __construct(private PinRepository $pins) {}

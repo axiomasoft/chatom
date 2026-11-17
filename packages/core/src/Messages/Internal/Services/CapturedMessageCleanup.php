@@ -16,8 +16,10 @@ use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Query\Builder;
+use Packman\Attributes\Internal;
 
 /** Content erasure at the authorized purge boundary; identity/hash tombstones are deliberately retained. */
+#[Internal]
 final readonly class CapturedMessageCleanup
 {
     public function __construct(private SpaceTransactions $transactions, private SpaceDefinitions $spaces, private TenantContext $tenants) {}

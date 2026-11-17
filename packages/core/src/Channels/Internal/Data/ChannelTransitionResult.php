@@ -6,7 +6,9 @@ namespace Chatom\Channels\Internal\Data;
 
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Models\Channel;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ChannelTransitionResult
 {
     public function __construct(

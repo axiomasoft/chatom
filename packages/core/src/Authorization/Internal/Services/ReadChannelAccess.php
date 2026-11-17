@@ -29,7 +29,9 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
 use Closure;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ReadChannelAccess implements ChannelAccess
 {
     public function __construct(

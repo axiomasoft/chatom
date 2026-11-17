@@ -1,7 +1,18 @@
 includes:
-    - phpstan.strict.neon
-    - phpstan-baseline.neon
+    - vendor/axiomasoft/packman-devtools/config/phpstan-base.neon
+    - phpstan.rules.neon
     - phpstan.host.neon.php
+    - phpstan-baseline.neon
 
 parameters:
-    ignoreErrors: []
+    tmpDir: build/phpstan
+    paths:
+        - packages/core/src
+        - packages/core/database
+        - packages/core/routes
+    ignoreErrors:
+        -
+            identifier: trait.unused
+            paths:
+                - packages/core/src/Http/Resources/Concerns/FormatsTimestamps.php
+                - packages/core/src/Spaces/Models/Concerns/HasChatomSpace.php

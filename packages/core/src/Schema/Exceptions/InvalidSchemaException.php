@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Errors\Internal\CompileErrorMessage;
+use Packman\Attributes\Api;
 
 /**
  * Schema components and spaces cannot be compiled together. Thrown at boot (or chatom:optimize) with every problem

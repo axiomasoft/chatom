@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Telemetry\Enums\SignalName;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Transport-neutral optional telemetry (E-SIGNAL). The default is no-op.

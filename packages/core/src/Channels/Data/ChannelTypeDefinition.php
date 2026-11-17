@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Contracts\GrantableAction;
-use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Members\Enums\MemberRole;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Config\Contracts\ConfigReader;
 
 /**
  * Behaviour-and-policy value object for a channel type. Holds ONLY

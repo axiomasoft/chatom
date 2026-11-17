@@ -14,9 +14,11 @@ use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 use LogicException;
+use Packman\Attributes\Internal;
 use ReflectionProperty;
 
 /** Atomic route collection merge for trusted declaration files; not a PHP side-effect sandbox. */
+#[Internal]
 final class RouteContributionLoader
 {
     /** @param list<CompiledRouteContribution> $groups
@@ -35,7 +37,7 @@ final class RouteContributionLoader
         $priority = $router->middlewarePriority;
         $router->setRoutes($capture);
         $container = Container::getInstance();
-        $containerPolicy = self::containerPolicy($container);
+        $containerPolicy = $this->containerPolicy($container);
 
         try {
             foreach ($groups as $group) {
@@ -61,7 +63,7 @@ final class RouteContributionLoader
                 }
             }
 
-            if ($router->getRoutes() !== $capture || $aliases !== $router->getMiddleware() || $middlewareGroups !== $router->getMiddlewareGroups() || $priority !== $router->middlewarePriority || $containerPolicy !== self::containerPolicy($container)) {
+            if ($router->getRoutes() !== $capture || $aliases !== $router->getMiddleware() || $middlewareGroups !== $router->getMiddlewareGroups() || $priority !== $router->middlewarePriority || $containerPolicy !== $this->containerPolicy($container)) {
                 throw new LogicException('HTTP_DECLARATION_ONLY: route files may only declare routes, not mutate container/global router policy');
             }
             $seen = $original->getRoutes();
@@ -75,8 +77,8 @@ final class RouteContributionLoader
 
                     if (($name !== null && $name === $other->getName())
                         || (array_intersect(Values::strings($route->methods()), Values::strings($other->methods())) !== []
-                            && self::overlaps($route->uri(), $other->uri(), '/')
-                            && ($route->getDomain() === null || $other->getDomain() === null || self::overlaps($route->getDomain(), $other->getDomain(), '.')))) {
+                            && $this->overlaps($route->uri(), $other->uri(), '/')
+                            && ($route->getDomain() === null || $other->getDomain() === null || $this->overlaps($route->getDomain(), $other->getDomain(), '.')))) {
                         throw new LogicException('HTTP_ROUTE_COLLISION: '.self::label($other).' vs '.self::label($route));
                     }
                 }
@@ -93,7 +95,7 @@ final class RouteContributionLoader
     }
 
     /** @return array<string, mixed> */
-    private static function containerPolicy(Container $container): array
+    private function containerPolicy(Container $container): array
     {
         $policy = ['bindings' => $container->getBindings(), 'contextual' => $container->contextual];
         // Laravel exposes no read-only instance/alias catalogue. Compare registration identity, not mutable
@@ -142,7 +144,7 @@ final class RouteContributionLoader
     }
 
     /** @param non-empty-string $separator */
-    private static function overlaps(string $a, string $b, string $separator): bool
+    private function overlaps(string $a, string $b, string $separator): bool
     {
         if ($a === $b) {
             return true;

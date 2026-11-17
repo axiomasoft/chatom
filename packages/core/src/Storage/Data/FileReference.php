@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Storage\Data;
 
-use Chatom\Attributes\Api;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Storage\Enums\MediaKind;
+use Packman\Attributes\Api;
 
 /** A file of a message as the core knows it: what a file provider hands to MessageView hydration. */
 #[Api(since: '1.0')]

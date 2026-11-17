@@ -20,7 +20,9 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class RunAgentHandler implements AgentJob, ShouldBeUnique, ShouldQueue
 {
     use CapturesTenantContext;

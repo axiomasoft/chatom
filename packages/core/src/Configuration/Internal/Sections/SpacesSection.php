@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Sections;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class SpacesSection implements ConfigSection
 {
     public function key(): string

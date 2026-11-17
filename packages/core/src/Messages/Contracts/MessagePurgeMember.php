@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Coordinates plugin-owned cleanup when a message is purged.

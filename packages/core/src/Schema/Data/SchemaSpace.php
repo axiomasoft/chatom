@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Enums\IdStrategy;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The storage decisions of one space that shape its schema — and nothing else. Built at compile time from the

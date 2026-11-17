@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Contracts\GrantableAction;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The actions core grants within a channel. The matrix of which MemberRole may perform which action is declared per

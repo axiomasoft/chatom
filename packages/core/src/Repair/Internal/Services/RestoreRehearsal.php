@@ -9,10 +9,12 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Connection;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * REC-RESTORE inventory on a disposable connection.
  */
+#[Internal]
 final readonly class RestoreRehearsal
 {
     public function __construct(private SpaceTransactions $transactions) {}

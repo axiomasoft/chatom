@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Outbox\Enums\DeliverySourceKind;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class DeliverySource

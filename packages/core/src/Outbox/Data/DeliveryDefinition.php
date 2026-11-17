@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Outbox\Contracts\DeliveryHandler;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Declarative payload support and operational policy; never constructs the handler. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
@@ -30,7 +30,7 @@ final readonly class DeliveryDefinition
             throw new InvalidArgumentException('DELIVERY_KEY_INVALID');
         }
 
-        self::validateVersions($supportedVersions, $version);
+        $this->validateVersions($supportedVersions, $version);
 
         if ($version < 1 || $maxAttempts < 1 || $timeoutSeconds < 1 || $leaseSeconds - $timeoutSeconds < 10) {
             throw new InvalidArgumentException('DELIVERY_POLICY_INVALID');
@@ -38,7 +38,7 @@ final readonly class DeliveryDefinition
     }
 
     /** Also validate native PHP calls and decoded configuration before trusting their declared list shape. */
-    private static function validateVersions(mixed $versions, int $producer): void
+    private function validateVersions(mixed $versions, int $producer): void
     {
         if (! is_array($versions) || ! array_is_list($versions) || $versions === []
             || count(array_unique($versions, SORT_REGULAR)) !== count($versions)

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Models\Concerns;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Schema\Enums\IdStrategy;
@@ -15,6 +13,8 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Config-driven primary key for default-space models.

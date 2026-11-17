@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Pipeline;
 
+use Packman\Attributes\Internal;
+
+#[Internal]
 final readonly class NodeActionOutcome
 {
     /** @param array<string, mixed> $state

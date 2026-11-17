@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Packman\Attributes\Internal;
+
 /**
  * Every physical table is owned by exactly one (space, component). Shared-table storage is not supported: a space
  * that needs another space's rows is an alias of it and owns no tables. Pure; compared case-insensitively because
  * MySQL on case-insensitive file systems folds table names.
  */
+#[Internal]
 final class StorageCollisionDetector
 {
     /**

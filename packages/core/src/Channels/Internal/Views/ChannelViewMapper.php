@@ -13,7 +13,9 @@ use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class ChannelViewMapper
 {
     public function map(Channel $channel, Space $space): ChannelView

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Repair\Contracts;
 
 use BackedEnum;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A derived value chatom can verify and rebuild (PRJ-*), implemented by string-backed enums: core's ProjectionCode

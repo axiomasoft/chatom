@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Contributes send rules, payload objects and view fields of a plugin to messages. The view fields come in one batch

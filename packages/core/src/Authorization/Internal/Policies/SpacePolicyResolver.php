@@ -11,6 +11,7 @@ use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Space;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Resolves the policy to use for a given channel/message: a space may swap in its
@@ -21,6 +22,7 @@ use InvalidArgumentException;
  * The override class extends the matching default policy, so the return type holds
  * covariantly. Controllers resolve the policy from the already-loaded model.
  */
+#[Internal]
 final readonly class SpacePolicyResolver
 {
     public function __construct(

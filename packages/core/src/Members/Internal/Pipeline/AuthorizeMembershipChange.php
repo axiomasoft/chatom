@@ -16,7 +16,9 @@ use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AuthorizeMembershipChange implements Stage
 {
     public function __construct(private ChannelRepository $channels, private ChannelPolicies $policies) {}

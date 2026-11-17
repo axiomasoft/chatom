@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Exceptions\InvalidCommandException;
+use Packman\Attributes\Api;
 use Stringable;
 
 #[Api(since: '1.0')]

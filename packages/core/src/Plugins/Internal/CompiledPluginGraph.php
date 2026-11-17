@@ -8,8 +8,6 @@ use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Audit\Data\AuditSinkDefinition;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
-use Chatom\Configuration\Contracts\ConfigSection;
-use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventSubscription;
@@ -28,6 +26,9 @@ use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigSection;
+use Packman\Config\Contracts\SettingsLookup;
 
 /**
  * The compiled plugin graph: the merged contributions of the enabled plugins in topological order (ties by id).
@@ -39,6 +40,7 @@ use LogicException;
  *
  * @phpstan-import-type Declarations from \Chatom\Plugins\PluginRegistrar
  */
+#[Internal]
 final readonly class CompiledPluginGraph implements GraphView
 {
     /**

@@ -15,6 +15,7 @@ use Chatom\Messages\Internal\Data\ContentRejection;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
 use Illuminate\Support\Facades\Validator;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -49,6 +50,7 @@ use Throwable;
  * carry current versions of registered nodes; an edit upgrades outdated nodes
  * through their upgrade chain and may carry an unknown node only unchanged.
  */
+#[Internal]
 final class DocumentValidator
 {
     /**
@@ -487,7 +489,7 @@ final class DocumentValidator
             $this->reject(detail: 'extension_missing_version', message: 'An extension node requires an integer attrs.version.');
         }
 
-        if (array_key_exists('data', $attrs) && ! self::isJsonObject($attrs['data'])) {
+        if (array_key_exists('data', $attrs) && ! $this->isJsonObject($attrs['data'])) {
             $this->reject(detail: 'extension_invalid_data', message: 'An extension node attrs.data must be an object.');
         }
 
@@ -500,7 +502,7 @@ final class DocumentValidator
             );
         }
 
-        if (array_key_exists('source', $attrs) && ! self::isJsonObject($attrs['source'])) {
+        if (array_key_exists('source', $attrs) && ! $this->isJsonObject($attrs['source'])) {
             $this->reject(detail: 'extension_invalid_source', message: 'An extension node attrs.source must be an object.');
         }
 
@@ -703,7 +705,7 @@ final class DocumentValidator
     /**
      * JSON objects decode to associative arrays. An empty array is `{}`. A non-empty list is a JSON array.
      */
-    private static function isJsonObject(mixed $value): bool
+    private function isJsonObject(mixed $value): bool
     {
         return is_array($value) && (! array_is_list($value) || $value === []);
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Internal\Routing;
 
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\DefinitionsCodec;
@@ -15,8 +14,11 @@ use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Illuminate\Routing\CompiledRouteCollection;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigSection;
 
 /** Effective config generation. No env/file reads during dispatch. */
+#[Internal]
 final class HttpRoutePolicy
 {
     /** @param array<class-string, object> $compiledSettings */

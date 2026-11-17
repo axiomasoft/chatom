@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Messages\Contracts\RejectionReason;
+use Packman\Attributes\Api;
 
 /**
  * Raised by a validation stage to abort the send pipeline. The reason's code is the machine-readable `reason`

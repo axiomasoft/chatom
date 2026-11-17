@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Errors\Internal\CompileErrorMessage;
+use Packman\Attributes\Api;
 
 /**
  * Raised when configuration cannot be compiled into a runtime snapshot: unknown

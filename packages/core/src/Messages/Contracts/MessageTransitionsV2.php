@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Messages\Data\LockedMessage;
@@ -13,6 +11,8 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageTransitionResult;
 use Chatom\Messages\Data\TransitionMessageStatus;
 use Chatom\Operations\Pipeline\OperationContext;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface MessageTransitionsV2

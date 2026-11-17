@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Audit;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use DateTimeImmutable;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Legacy host convenience API. Calls the configured recorder synchronously once per call.

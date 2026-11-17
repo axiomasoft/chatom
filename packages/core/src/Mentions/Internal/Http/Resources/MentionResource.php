@@ -10,7 +10,9 @@ use Chatom\Messages\Http\Resources\MessageResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\MissingValue;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class MentionResource extends JsonResource
 {
     use CollectsCursorPages;

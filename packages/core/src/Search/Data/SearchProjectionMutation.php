@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Search\Enums\ProjectionMutationKind;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
 use Chatom\Support\Internal\CanonicalJson;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SearchProjectionMutation

@@ -16,8 +16,10 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\ReadState\Contracts\ReadState;
 use Chatom\ReadState\Data\UnreadCount;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Packman\Attributes\Internal;
 
 /** Captures delivery input in Record; no transport or queue work. */
+#[Internal]
 final readonly class RealtimePublisher
 {
     public function __construct(

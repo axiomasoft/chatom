@@ -9,7 +9,9 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Data\ReactionInput;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class LockReaction implements Stage
 {
     public function __construct(private ReactionRepository $reactions) {}

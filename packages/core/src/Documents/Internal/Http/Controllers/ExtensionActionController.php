@@ -11,6 +11,7 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for the interactive-action round-trip,
@@ -24,6 +25,7 @@ use Illuminate\Http\Request;
  * `voted` bit); the shared broadcast (extension.updated, actor-tagged) syncs every
  * other client and fires only on a real transition.
  */
+#[Internal]
 final class ExtensionActionController extends Controller
 {
     public function __construct(

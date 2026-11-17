@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Schema\Contracts\SchemaComponent;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigSection;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
+#[Internal]
 final readonly class ConfigSchemaCompiler
 {
     public function __construct(private ContributionChecks $checks) {}

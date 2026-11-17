@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Diagnostics\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** A plugin health check: one `chatom:doctor` slice of findings and facts for a space.
  */

@@ -7,9 +7,11 @@ namespace Chatom\Events\Internal;
 use Chatom\Events\EventFamily;
 use InvalidArgumentException;
 use Opis\JsonSchema\Validator;
+use Packman\Attributes\Internal;
 use stdClass;
 
 /** The same published JSON Schema is compiled at boot and enforced before an intent exists. */
+#[Internal]
 final class EventSchema
 {
     public static function compile(string $json, EventFamily $family): void

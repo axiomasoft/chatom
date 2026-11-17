@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Agents\Contracts;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Marks an actor as an agent. The handler key selects the AgentHandler;

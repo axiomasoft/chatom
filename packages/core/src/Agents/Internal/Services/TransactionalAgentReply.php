@@ -24,8 +24,10 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** First successful transaction chooses content and result; later proposals are intentionally ignored. */
+#[Internal]
 final readonly class TransactionalAgentReply implements DurableAgentReply
 {
     public function __construct(private AgentInvocation $invocation, private AgentReplyGuard $guard,
@@ -43,7 +45,7 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
 
     public function completed(string $slot): ?MessageId
     {
-        self::validateKey($slot);
+        $this->validateKey($slot);
 
         return $this->transactions->run($this->invocation->space, function () use ($slot): ?MessageId {
             $this->guard->fence();
@@ -55,8 +57,8 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
 
     public function revise(string $slot, string $changeKey, MessageDocument $content): MessageId
     {
-        self::validateKey($slot);
-        self::validateKey($changeKey);
+        $this->validateKey($slot);
+        $this->validateKey($changeKey);
 
         return $this->transactions->run($this->invocation->space, function () use ($slot, $changeKey, $content): MessageId {
             $this->guard->lockAhead();
@@ -112,7 +114,7 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
 
     private function create(string $slot, MessageDocument $content, string $kind): MessageId
     {
-        self::validateKey($slot);
+        $this->validateKey($slot);
 
         return $this->transactions->run($this->invocation->space, function () use ($slot, $content, $kind): MessageId {
             $this->guard->lockAhead();
@@ -201,7 +203,7 @@ final readonly class TransactionalAgentReply implements DurableAgentReply
         return DeliveryClock::now($this->transactions->connection($this->invocation->space));
     }
 
-    private static function validateKey(string $key): void
+    private function validateKey(string $key): void
     {
         if (preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/D', $key) !== 1) {
             throw new InvalidArgumentException('AGENT_REPLY_KEY_INVALID');

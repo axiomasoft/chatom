@@ -27,7 +27,9 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistMessage implements Stage
 {
     public function __construct(

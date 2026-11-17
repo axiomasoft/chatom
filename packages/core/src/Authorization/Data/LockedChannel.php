@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Authorization\Data;
 
-use Chatom\Attributes\Api;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Spaces\Data\SpaceId;
 use LogicException;
+use Packman\Attributes\Api;
 
 /** Server-issued identity; authority is retained only in the active operation registry. */
 #[Api(since: '1.0')]

@@ -6,8 +6,10 @@ namespace Chatom\Diagnostics\Internal\Console;
 
 use Chatom\Diagnostics\Internal\Services\AboutReport;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /** Read-only "what is installed and enabled" report; the class name avoids a clash with Laravel's AboutCommand. */
+#[Internal]
 final class ChatomAboutCommand extends Command
 {
     protected $signature = 'chatom:about {--json : Print the report as JSON}';

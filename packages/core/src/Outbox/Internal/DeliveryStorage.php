@@ -8,8 +8,10 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Physical ledger belongs to the storage owner; the row keeps the original alias space. */
+#[Internal]
 final class DeliveryStorage
 {
     public static function table(SpaceDefinitions $spaces, SpaceId $space, string $logical = 'outbox_deliveries'): string

@@ -29,11 +29,13 @@ use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * The one read path of core consumers to plugin contributions: class names come from the compiled graph of the
  * current RuntimeDefinitions, instances from the container (resolved per call, as tagged services were).
  */
+#[Internal]
 final readonly class PluginContributions
 {
     /** Names of the core fields of a message on the wire: a contributor key or field may not take one. */

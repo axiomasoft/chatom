@@ -7,10 +7,12 @@ namespace Chatom\Members\Internal\Data;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
+use Packman\Attributes\Internal;
 
 /**
  * Typed outcome of one membership command after locks are held.
  */
+#[Internal]
 final readonly class MembershipTransitionResult
 {
     public function __construct(

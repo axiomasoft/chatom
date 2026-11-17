@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\QueryException;
+use Packman\Attributes\Api;
 use Throwable;
 
 /**

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /**
  * Domain outcome of one membership transition (transition-contract).
  * HTTP mapping is owned by a later item; these strings are stable product codes.
  */
+#[Internal]
 enum MembershipTransitionCode: string
 {
     case Created = 'created';

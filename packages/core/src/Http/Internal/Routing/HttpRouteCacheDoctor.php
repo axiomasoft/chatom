@@ -8,7 +8,9 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
 use Illuminate\Routing\Router;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class HttpRouteCacheDoctor
 {
     /** @return list<DoctorFinding> */

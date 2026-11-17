@@ -6,10 +6,13 @@ namespace Chatom\Authorization\Internal\Services;
 
 use Illuminate\Database\Query\Builder;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Installed PHP adapters are trusted; validation confines their changes to the predicate. */
+#[Internal]
 final class ListingPredicate
 {
+    /** @param  callable(Builder): void  $constrain */
     public static function apply(Builder $core, callable $constrain): void
     {
         $predicate = $core->forNestedWhere();

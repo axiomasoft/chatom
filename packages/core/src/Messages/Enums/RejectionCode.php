@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Enums;
 
-use Chatom\Attributes\Api;
 use Chatom\Messages\Contracts\RejectionReason;
+use Packman\Attributes\Api;
 
 /**
  * The core rejection reasons. The values are frozen machine strings of the message_rejected problem; the file

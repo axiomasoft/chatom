@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * A direct (1:1) channel was requested on a space whose id strategy is not in the

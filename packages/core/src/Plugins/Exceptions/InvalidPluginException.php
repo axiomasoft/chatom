@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Errors\Internal\CompileErrorMessage;
+use Packman\Attributes\Api;
 
 /**
  * One plugin is malformed: not a Plugin class, a constructor with required arguments, or an invalid manifest.

@@ -9,6 +9,7 @@ use Carbon\CarbonInterface;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Redis\Connections\Connection;
+use Packman\Attributes\Internal;
 
 /**
  * Redis-backed PresenceStore for multi-process / multi-server deployments, where
@@ -34,6 +35,7 @@ use Illuminate\Redis\Connections\Connection;
  * scan() wrapper has divergent cursor semantics between the phpredis and predis
  * clients, which a single implementation cannot paper over cleanly.
  */
+#[Internal]
 final readonly class RedisPresenceStore implements PresenceStore
 {
     private const string PREFIX = 'chatom:presence:';

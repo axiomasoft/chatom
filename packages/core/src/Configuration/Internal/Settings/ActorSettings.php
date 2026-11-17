@@ -6,7 +6,9 @@ namespace Chatom\Configuration\Internal\Settings;
 
 use Chatom\Actors\Contracts\ActorProvider;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ActorSettings
 {
     /**

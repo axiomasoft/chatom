@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Internal;
 
+use Packman\Attributes\Internal;
+
 /**
  * Stored delivery-row status. Distinct from {@see DeliveryOutcome}, which is the handler result
  * that this row status is derived from. The database value is the backed string.
  */
+#[Internal]
 enum DeliveryRowStatus: string
 {
     case Pending = 'pending';

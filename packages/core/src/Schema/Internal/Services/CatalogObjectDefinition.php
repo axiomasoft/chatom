@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Packman\Attributes\Internal;
+
 /** Structural proof of V1's zero-argument PL/pgSQL trigger functions and ordinary row triggers. */
+#[Internal]
 final class CatalogObjectDefinition
 {
     /** @return array<string, mixed>|null */

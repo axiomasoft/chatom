@@ -6,6 +6,7 @@ namespace Chatom\Messages\Internal\Contracts;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
+use Packman\Attributes\Internal;
 
 /**
  * Current-rights read of one channel scope on the space connection.
@@ -28,6 +29,7 @@ use Chatom\Actors\Data\ActorRef;
  *     high_position: int
  * }
  */
+#[Internal]
 interface RecoveryReader
 {
     /**

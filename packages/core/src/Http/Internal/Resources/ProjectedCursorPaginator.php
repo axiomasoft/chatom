@@ -7,6 +7,7 @@ namespace Chatom\Http\Internal\Resources;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Preserve source cursor coordinates when its rows become immutable views.
@@ -16,6 +17,7 @@ use Illuminate\Support\Collection;
  *
  * @extends CursorPaginator<TKey, T>
  */
+#[Internal]
 final class ProjectedCursorPaginator extends CursorPaginator
 {
     private readonly ?Cursor $next;

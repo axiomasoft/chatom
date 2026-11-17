@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\HealthCheckDefinition;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
@@ -24,8 +23,11 @@ use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigSection;
 
 /** Closed identity catalogue; family compilers retain their own type and semantic validation. */
+#[Internal]
 final class ContributionCatalogue
 {
     /** @return list<string> */

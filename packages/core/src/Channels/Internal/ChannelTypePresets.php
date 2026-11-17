@@ -7,6 +7,7 @@ namespace Chatom\Channels\Internal;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Members\Enums\MemberRole;
+use Packman\Attributes\Internal;
 
 /**
  * Typed source of truth for the default channel-type presets. The
@@ -24,6 +25,7 @@ use Chatom\Members\Enums\MemberRole;
  * strategy or extends ChatManager with a new driver, so an enum there would
  * wrongly close an extension point. Hence no IdStrategyType / DriverType enum.
  */
+#[Internal]
 final class ChannelTypePresets
 {
     /**

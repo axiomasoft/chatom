@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
-use Chatom\Attributes\Api;
 use Chatom\Documents\Internal\ImmutableJson;
 use InvalidArgumentException;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final readonly class NodeStateSnapshot

@@ -17,6 +17,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-THREAD-ROOT: messages.thread_root_id of a reply, derived from its parent chain (the top-level ancestor, through
@@ -27,6 +28,7 @@ use Chatom\Telemetry\Enums\ProjectionCode;
  *
  * A scan lists the replies by id (keyset) up to the highest reply id seen when the scan began; the cursor carries both.
  */
+#[Internal]
 final readonly class ThreadRootRebuilder implements EnumeratesProjectionTargets, ProjectionRebuilder
 {
     public function __construct(

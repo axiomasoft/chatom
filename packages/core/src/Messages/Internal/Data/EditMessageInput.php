@@ -10,6 +10,7 @@ use Chatom\Messages\Contracts\MessageContentData;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * Command describing an edit to an existing message.
@@ -22,6 +23,7 @@ use Chatom\Support\Internal\Values;
  * uses, then updates BOTH `content` and `body` atomically so the canonical doc
  * never desyncs from the derived plaintext.
  */
+#[Internal]
 final readonly class EditMessageInput implements MessageContentData, OperationCommand
 {
     /**

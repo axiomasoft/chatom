@@ -22,6 +22,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -32,6 +33,7 @@ use Throwable;
 /**
  * RFC 9457 rendering for chatom routes. Registration stays lazy via afterResolving.
  */
+#[Internal]
 final class ChatomExceptionRenderer
 {
     public static function register(Application $app): void

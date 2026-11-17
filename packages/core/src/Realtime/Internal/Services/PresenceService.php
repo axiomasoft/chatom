@@ -24,6 +24,7 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -38,6 +39,7 @@ use Throwable;
  * transition (offline -> online on the first heartbeat, online -> offline on
  * markOffline), not on every refreshing heartbeat.
  */
+#[Internal]
 final readonly class PresenceService
 {
     public function __construct(

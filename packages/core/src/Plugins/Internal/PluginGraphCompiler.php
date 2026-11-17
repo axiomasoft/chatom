@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal;
 
+use Chatom\Broadcasting\Internal\BroadcastingPlugin;
 use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
 use Chatom\Documents\Internal\LinkCardCodec;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Http\RouteContribution;
+use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
+use Chatom\Plugins\Contracts\DriverFactory;
 use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\Compilation\CapabilitiesDriversCompiler;
@@ -27,6 +33,10 @@ use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigSection;
+use Packman\Extensions\ExtensionInspector;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use ReflectionClass;
 
 /**
@@ -44,6 +54,7 @@ use ReflectionClass;
  * @phpstan-import-type Declarations from PluginRegistrar
  * @phpstan-import-type NormalizedDeclarations from PluginRegistrar
  */
+#[Internal]
 final class PluginGraphCompiler
 {
     /** Core contributions compiled into every graph; not a plugin. @var list<class-string<SchemaComponent>> */
@@ -205,10 +216,14 @@ final class PluginGraphCompiler
 
         foreach ($plugins as $class) {
             $plugin = $this->instantiate($class);
-            $manifest = $plugin->manifest();
-            $registrar = new PluginRegistrar($manifest->id);
-            $plugin->register($registrar);
-            $declarations = $registrar->declarations();
+            if ($plugin instanceof ExtensionPlugin) {
+                [$manifest, $declarations] = $this->compileExtensionPlugin($plugin);
+            } else {
+                $manifest = $plugin->manifest();
+                $registrar = new PluginRegistrar($manifest->id);
+                $plugin->register($registrar);
+                $declarations = $registrar->declarations();
+            }
 
             if (isset($declarations['routeGroups'])) {
                 usort($declarations['routeGroups'], static fn (RouteContribution $a, RouteContribution $b): int => $a->id <=> $b->id);
@@ -260,9 +275,9 @@ final class PluginGraphCompiler
     }
 
     /** @param class-string $class */
-    private function instantiate(string $class): Plugin
+    private function instantiate(string $class): ExtensionPlugin|Plugin
     {
-        if (! is_a($class, Plugin::class, true)) {
+        if (! is_a($class, ExtensionPlugin::class, true) && ! is_a($class, Plugin::class, true)) {
             throw InvalidPluginException::notAPlugin($class);
         }
         $reflection = new ReflectionClass($class);
@@ -272,5 +287,41 @@ final class PluginGraphCompiler
         }
 
         return new $class;
+    }
+
+    /**
+     * @return array{0: PluginManifest, 1: Declarations}
+     */
+    private function compileExtensionPlugin(ExtensionPlugin $plugin): array
+    {
+        $pm = $plugin->manifest();
+        $manifest = new PluginManifest($pm->id, $pm->resourceRoot, $pm->databases);
+        $profile = ExtensionInspector::inspect($plugin);
+        $registrar = new PluginRegistrar($manifest->id);
+
+        foreach ($profile->slotContributions as $entry) {
+            if ($entry['slot'] === DriverFactory::class && is_a($entry['implementation'], DriverFactory::class, true)) {
+                [$kind, $name] = array_pad(explode('.', $entry['id'], 2), 2, '');
+                $registrar->driver(DriverKind::from($kind), $name, $entry['implementation']);
+            } elseif ($entry['slot'] === OutboxConsumer::class && is_a($entry['implementation'], OutboxConsumer::class, true)) {
+                $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(
+                    $entry['key'] ?? $entry['id'],
+                    $entry['implementation'],
+                ));
+            }
+        }
+
+        if ($plugin instanceof BroadcastingPlugin) {
+            foreach (BroadcastingPlugin::stages() as $stage) {
+                $registrar->stage($stage);
+            }
+        }
+
+        if ($profile->hasConfiguration && $profile->configSectionClass !== null && is_a($profile->configSectionClass, ConfigSection::class, true)) {
+            $section = new ($profile->configSectionClass)();
+            $registrar->configDefinitions(new ConfigSectionDefinition($section->key(), $profile->configSectionClass));
+        }
+
+        return [$manifest, $registrar->declarations()];
     }
 }

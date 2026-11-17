@@ -14,6 +14,7 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Plugins\Internal\PluginContributions;
 use Closure;
 use Illuminate\Validation\Rules\Enum;
+use Packman\Attributes\Internal;
 
 /**
  * Validates a send-message payload before it reaches MessageController. The
@@ -25,6 +26,7 @@ use Illuminate\Validation\Rules\Enum;
  * `body` string (plain-text shorthand, wrapped into a single-paragraph document). At
  * least one content channel — content, body or a registered contribution — must be present.
  */
+#[Internal]
 final class SendMessageRequest extends ChatomFormRequest
 {
     /**
@@ -70,6 +72,8 @@ final class SendMessageRequest extends ChatomFormRequest
      * (the ValidateContent/DocumentValidator byte bound is the authoritative
      * server-side guard; this is the early, cheap rejection). Disabling it
      * requires the explicit unsafe switch.
+     *
+     * @return Closure(string, mixed, Closure(string): void): void
      */
     private function contentSizeRule(): Closure
     {

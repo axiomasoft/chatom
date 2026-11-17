@@ -11,7 +11,9 @@ use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PushDestination
 {
     public function __construct(private PushSettings $settings, private DriverSettings $drivers, private SpaceDefinitions $spaces, private ChatManager $manager) {}

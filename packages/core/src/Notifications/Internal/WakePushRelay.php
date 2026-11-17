@@ -8,8 +8,10 @@ use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Spaces\Concerns\CapturesTenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Packman\Attributes\Internal;
 
 /** Optional acceleration. Tenant-aware periodic polling is the recovery mechanism. */
+#[Internal]
 final class WakePushRelay implements ShouldQueue
 {
     use CapturesTenantContext;

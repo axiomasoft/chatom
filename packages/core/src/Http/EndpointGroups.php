@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Http;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Stable HTTP adapter identity, independent of endpoint URLs. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

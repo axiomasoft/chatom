@@ -14,11 +14,13 @@ use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 use Chatom\Operations\Pipeline\OperationContext;
+use Packman\Attributes\Internal;
 
 /**
  * Adapts a plugin's public ReceiptPolicy  to the receipt gate: the intent is hashed with the
  * version 1 fingerprint over the operation id and the plugin's intent; the outcome follows changed().
  */
+#[Internal]
 final readonly class PluginReceiptStrategy implements ReceiptStrategy
 {
     public function __construct(private PublicReceiptPolicy $policy) {}

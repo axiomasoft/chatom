@@ -8,11 +8,13 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Facade;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Forgets every resolved chatom instance so the next resolution recompiles from the current config.
  * Only for tests and tooling (including the installer) that deliberately change config after boot.
  */
+#[Internal]
 final readonly class DefinitionsReset
 {
     public function __construct(private Application $app) {}

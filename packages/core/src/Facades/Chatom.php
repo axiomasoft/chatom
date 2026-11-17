@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Facades;
 
-use Chatom\Attributes\Api;
 use Chatom\Channels\Contracts\Channels;
 use Chatom\Documents\Contracts\Documents;
 use Chatom\Members\Contracts\Members;
@@ -16,6 +15,7 @@ use Chatom\ReadState\Contracts\ReadState;
 use Chatom\Realtime\Contracts\Realtime;
 use Chatom\Spaces\Contracts\Spaces;
 use Illuminate\Support\Facades\Facade;
+use Packman\Attributes\Api;
 
 /**
  * @method static Spaces spaces()

@@ -10,9 +10,11 @@ use Chatom\Http\EndpointGroups;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Router;
 use LogicException;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** Runs at RouteMatched, before any priority-sorted route middleware or controller can execute. */
+#[Internal]
 final readonly class RouteGroupGuard
 {
     public function __construct(private Router $router, private RuntimeDefinitions $definitions) {}

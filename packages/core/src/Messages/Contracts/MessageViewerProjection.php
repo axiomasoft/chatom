@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Messages\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Data\ViewerMessageState;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface MessageViewerProjection

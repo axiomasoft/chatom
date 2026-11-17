@@ -11,6 +11,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * Wakes delivery rows that the domain transaction already fanned out, and
@@ -19,6 +20,7 @@ use Chatom\Support\Internal\Values;
  * Claim and destination inserts commit together. Jobs run only after commit.
  * SKIP LOCKED on PostgreSQL keeps workers from blocking; it is not an order.
  */
+#[Internal]
 final readonly class OutboxRelay
 {
     public function __construct(

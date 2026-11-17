@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Internal\Routing;
 
+use Packman\Attributes\Internal;
+
+#[Internal]
 final readonly class CompiledRouteContribution
 {
     /** @param list<string> $middleware

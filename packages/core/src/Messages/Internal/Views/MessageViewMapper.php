@@ -28,7 +28,9 @@ use Chatom\Storage\Data\FileReference;
 use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MessageViewMapper
 {
     /** Set on a message whose content a replay frame withheld: its files are not read back either. */

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Errors\Enums\ErrorCode;
+use Packman\Attributes\Api;
 
 /**
  * Raised when two space ids resolve to the same physical tables without an

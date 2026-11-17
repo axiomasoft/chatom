@@ -9,6 +9,7 @@ use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Documents\Internal\Data\NodeStanding;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * The version policy of stored extension nodes: a node of an older version is upgraded lazily through its
@@ -17,6 +18,7 @@ use Chatom\Support\Internal\Values;
  *
  * @internal
  */
+#[Internal]
 final readonly class NodeVersioning
 {
     public function __construct(private NodeRegistry $nodes) {}

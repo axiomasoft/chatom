@@ -6,9 +6,11 @@ namespace Chatom\Http\Internal\Contract;
 
 use Chatom\Plugins\Internal\PluginContributions;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Packman\Attributes\Internal;
 use RuntimeException;
 
 /** On-disk contracts are resolved through the resource root their owning plugin declares. */
+#[Internal]
 final class ContractFiles
 {
     public static function directory(string $owner = 'core'): string

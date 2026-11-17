@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Cursor;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Eloquent-backed message store/read, resolved space-aware. The model
@@ -38,6 +39,7 @@ use LogicException;
  * in the right schema. Opens no transactions and dispatches no events — that is
  * the Action/Service layer's job.
  */
+#[Internal]
 final readonly class EloquentMessageRepository implements MessageRepository
 {
     /**

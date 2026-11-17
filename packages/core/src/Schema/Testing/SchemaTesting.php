@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Testing;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\Data\SchemaSpace;
@@ -26,6 +24,8 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Migrations\DatabaseMigrationRepository;
 use Illuminate\Filesystem\Filesystem;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Retains the schema compiler, runner and doctor used by package fixtures. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
@@ -129,7 +129,7 @@ final class SchemaTesting
             $components[] = new class($id, $baseline->components[$id]) implements SchemaComponent
             {
                 /** @param array{tables: list<string>, depends_on: list<string>, steps: array<string, class-string<SchemaStep>>, retired?: array<string, string>} $definition */
-                public function __construct(private string $name, private array $definition) {}
+                public function __construct(private readonly string $name, private array $definition) {}
 
                 public function id(): string
                 {

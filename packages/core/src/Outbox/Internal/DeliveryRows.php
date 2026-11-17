@@ -19,9 +19,11 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Attributes\Internal;
 use stdClass;
 
 /** Internal canonical row preparation and bounded push bulk staging; no transport. */
+#[Internal]
 final readonly class DeliveryRows
 {
     public function __construct(

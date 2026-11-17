@@ -6,13 +6,13 @@ namespace Chatom\Agents\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Internal\Services\InvocationKeys;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AgentTrigger

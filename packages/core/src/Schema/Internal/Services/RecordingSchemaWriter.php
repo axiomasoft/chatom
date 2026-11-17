@@ -13,11 +13,13 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\ColumnDefinition;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Replays steps into an ExpectedSchema without executing anything: Blueprints are built against the space connection
  * only to read their columns and commands. The connection is never written to (backfill() is skipped).
  */
+#[Internal]
 final readonly class RecordingSchemaWriter implements SchemaWriter
 {
     public ExpectedSchema $schema;
@@ -80,6 +82,7 @@ final readonly class RecordingSchemaWriter implements SchemaWriter
         unset($this->schema->tables[$this->connection->getTablePrefix().$object->table]['objects'][$object->name]);
     }
 
+    /** @param  Closure(Connection): void  $work */
     public function backfill(Closure $work): void {}
 
     private function apply(string $name, Blueprint $blueprint): void

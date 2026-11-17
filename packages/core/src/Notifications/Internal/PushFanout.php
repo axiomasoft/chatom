@@ -21,8 +21,10 @@ use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Support\Internal\Values;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Exactly one bounded raw page per claim; children and advancing checkpoint share the transaction. */
+#[Internal]
 final readonly class PushFanout implements DeliveryHandler
 {
     public function __construct(private DeliveryClaim $claim, private SpaceTransactions $transactions,

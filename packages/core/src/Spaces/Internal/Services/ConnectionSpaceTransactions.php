@@ -16,12 +16,14 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Builder;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
  * The only space transaction boundary: every write runs on the space's named connection.
  * database.default is never read or changed.
  */
+#[Internal]
 final readonly class ConnectionSpaceTransactions implements OperationTransactions, SpaceTransactions
 {
     public function __construct(
@@ -34,11 +36,13 @@ final readonly class ConnectionSpaceTransactions implements OperationTransaction
         return $this->transaction($this->connectionName($space), $work);
     }
 
+    /** @param  Closure(): void  $callback */
     public function afterCommit(SpaceId $space, Closure $callback): void
     {
         $this->afterCommitOnConnection($this->connectionName($space), $callback);
     }
 
+    /** @param  Closure(): void  $callback */
     public function afterCommitOnConnection(string $connection, Closure $callback): void
     {
         $this->assertDeclared($connection);

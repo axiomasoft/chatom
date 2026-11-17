@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Testing;
 
-use Chatom\Attributes\Api;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\CompileJournal;
 use Chatom\Configuration\Internal\Services\DefinitionsCodec;
@@ -18,6 +16,9 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 use Illuminate\Foundation\Auth\User;
 use LogicException;
+use Packman\Attributes\Api;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Data\CompileContext;
 
 /**
  * Change chatom configuration inside a test after the application booted. chatom compiles its config
@@ -92,6 +93,7 @@ final class ChatomConfig
     }
 
     /**
+     * @param  callable(ConfigReader): object  $factory
      * @param  array<string, mixed>  $values
      */
     public static function compileFixture(callable $factory, array $values): object

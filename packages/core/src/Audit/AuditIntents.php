@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Audit;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
@@ -21,12 +19,14 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Required first-party audit. Success promises local intent; a remote destination row is eventual. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AuditIntents
 {
-    public function __construct(
+    private function __construct(
         private AuditSettings $settings,
         private SpaceTransactions $transactions,
         private DeliveryWriter $deliveries,

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Channels\Internal\Data;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 /**
  * Command describing a channel to create. The channel type is a key into the
  * channel-type registry (kept as a string, not an enum).
  */
-use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class CreateChannelInput implements OperationCommand
 {
     /**

@@ -21,7 +21,9 @@ use Chatom\Reactions\Internal\Data\ReactionInput;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AuthorizeReaction implements Stage
 {
     public function __construct(private ChannelRepository $channels, private MessageRepository $messages, private SenderAuthorization $authorization) {}

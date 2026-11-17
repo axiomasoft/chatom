@@ -11,8 +11,10 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Query\Builder;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Internal fanout checkpoint storage. Payload, scope and content hash are never rewritten. */
+#[Internal]
 final readonly class DeliveryProgress
 {
     public function __construct(private SpaceTransactions $transactions, private SpaceDefinitions $spaces) {}

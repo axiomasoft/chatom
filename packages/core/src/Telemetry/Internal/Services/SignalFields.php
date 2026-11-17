@@ -6,11 +6,13 @@ namespace Chatom\Telemetry\Internal\Services;
 
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Enums\MetricDeliveryError;
+use Packman\Attributes\Internal;
 
 /**
  * Stable operation and delivery records. Metric labels stay on the closed sets;
  * tenant, user and message ids are trace-only.
  */
+#[Internal]
 final class SignalFields
 {
     /**

@@ -30,7 +30,9 @@ use Chatom\Spaces\Space;
 use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\Values;
 use Chatom\Support\Internal\Views\PageMapper;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MessagesApi implements Messages
 {
     public function __construct(

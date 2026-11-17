@@ -16,7 +16,9 @@ use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ApplyNodeAction implements Stage
 {
     public function __construct(private NodeActions $nodes) {}

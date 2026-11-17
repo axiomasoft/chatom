@@ -7,12 +7,14 @@ namespace Chatom\Messages\Internal\Services;
 use Chatom\Messages\Contracts\RejectionReason;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Internal\Data\ContentRejection;
+use Packman\Attributes\Internal;
 
 /**
  * Which rejection reasons may reach a caller. Core reasons always may; any other reason must carry a code
  * "<plugin id>.<reason>" of an enabled plugin that no core code already uses, so two owners never publish the same
  * machine string and an unowned string never reaches the wire.
  */
+#[Internal]
 final readonly class RejectionReasons
 {
     private const string REASON = '/^[a-z0-9]+(?:[_.:-][a-z0-9]+)*$/';

@@ -7,6 +7,7 @@ namespace Chatom\Schema\Internal\Services;
 use Chatom\Schema\Internal\Data\ExpectedSchema;
 use Chatom\Schema\Internal\Data\SchemaFinding;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * Expected (recorded steps) vs actual (introspection) for one space. Pure; the input `actual` is what SchemaInspector
@@ -18,6 +19,7 @@ use Chatom\Support\Internal\Values;
  * @phpstan-import-type ActualTable from SchemaInspector
  * @phpstan-import-type ForeignKey from SchemaInspector
  */
+#[Internal]
 final class SchemaComparator
 {
     /**

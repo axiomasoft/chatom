@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Broadcasting\Internal\Sections;
 
 use Chatom\Broadcasting\Internal\Settings\BroadcastingSettings;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class BroadcastingSection implements ConfigSection
 {
     public function key(): string

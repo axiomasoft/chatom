@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Documents\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Api;
 use Chatom\Messages\Data\MessageReadLockScope;
 use Chatom\Messages\Data\MessageSnapshot;
 use InvalidArgumentException;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final readonly class NodeActionReadContext

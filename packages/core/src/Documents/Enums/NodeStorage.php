@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Where the state of a document node lives. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

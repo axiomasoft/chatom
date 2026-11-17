@@ -7,12 +7,14 @@ namespace Chatom\Realtime\Internal\Drivers;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Chatom\Realtime\Contracts\PresenceStore;
+use Packman\Attributes\Internal;
 
 /**
  * In-memory PresenceStore for tests and single-process use. State lives only for
  * the lifetime of the instance, so nothing leaks between requests. Expiry is
  * evaluated lazily on read: a key past its TTL reports as absent and is pruned.
  */
+#[Internal]
 final class ArrayPresenceStore implements PresenceStore
 {
     /**

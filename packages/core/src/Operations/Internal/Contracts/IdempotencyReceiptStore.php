@@ -10,11 +10,13 @@ use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
 use Closure;
+use Packman\Attributes\Internal;
 
 /**
  * Connection-bound claim, finalize and replay for one receipt.
  * The store joins the caller's space transaction when one is already open.
  */
+#[Internal]
 interface IdempotencyReceiptStore
 {
     /**

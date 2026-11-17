@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Events\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamily;
 use Chatom\Events\Exceptions\UnknownEventException;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Assembles the CloudEvents envelope of one event: the family comes from the wire key, the source from the wire

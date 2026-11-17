@@ -16,7 +16,9 @@ use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
 use LogicException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MentionViewMapper
 {
     public function __construct(

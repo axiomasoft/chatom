@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Search;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Internal\Reads\ReadStorage;
@@ -14,12 +12,14 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Current authoritative repair input. Locks channel before message; returns no ORM/query objects. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SearchProjectionSource
 {
-    public function __construct(private ReadStorage $storage, private SpaceTransactions $transactions) {}
+    private function __construct(private ReadStorage $storage, private SpaceTransactions $transactions) {}
 
     public function find(SpaceId $space, MessageId $id): ?MessageSnapshot
     {

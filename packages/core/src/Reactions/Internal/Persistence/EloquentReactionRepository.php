@@ -21,12 +21,14 @@ use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Eloquent-backed reaction store/read, resolved space-aware. The model
  * class comes from the space's model map, so rows always land in the right
  * schema. Opens no transactions and dispatches no events.
  */
+#[Internal]
 final readonly class EloquentReactionRepository implements ReactionRepository
 {
     public function __construct(

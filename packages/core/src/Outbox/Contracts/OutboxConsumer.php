@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Records durable work inside the space transaction; side effects run after commit.

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Configuration\Internal\Sections;
 
 use Chatom\Channels\Internal\Models\DefaultChannel;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Members\Internal\Models\DefaultChannelMember;
 use Chatom\Mentions\Internal\Models\DefaultMention;
@@ -16,7 +14,11 @@ use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Pins\Internal\Models\DefaultPin;
 use Chatom\Reactions\Internal\Models\DefaultReaction;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class StorageSection implements ConfigSection
 {
     public function key(): string

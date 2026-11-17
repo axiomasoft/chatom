@@ -7,12 +7,14 @@ namespace Chatom\Outbox\Internal\Console;
 use Chatom\Outbox\Internal\OutboxRelay;
 use Chatom\Outbox\Internal\RelayTenant;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /**
  * Drains the transactional outbox and completes still-open intents. Module-agnostic: every registered
  * OutboxConsumer fans out inside the claim transaction, so the command knows nothing about them. Idempotent;
  * schedule it withoutOverlapping() or run it as a worker.
  */
+#[Internal]
 final class RelayCommand extends Command
 {
     protected $signature = 'chatom:relay {--limit= : Max outbox rows to drain this tick}

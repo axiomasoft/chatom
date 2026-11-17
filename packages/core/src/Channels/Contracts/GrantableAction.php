@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Channels\Contracts;
 
 use BackedEnum;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * An action a channel type can grant to a member role. Implemented by string-backed enums: core's ChannelAction and

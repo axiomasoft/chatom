@@ -10,7 +10,9 @@ use Chatom\Documents\Internal\Services\OperationNodeStates;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ReconcileNodes implements Stage
 {
     public function __construct(private ExtensionChildWriter $writer) {}

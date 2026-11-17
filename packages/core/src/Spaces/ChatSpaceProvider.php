@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
-use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Config\Contracts\SettingsLookup;
 
 /**
  * Base class for a chat space provider. A consumer subclasses this and

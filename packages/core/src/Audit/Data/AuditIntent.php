@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Audit\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Events\EventId;
 use Chatom\Spaces\Data\SpaceId;
 use DateTimeImmutable;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class AuditIntent

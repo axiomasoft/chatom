@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
  * Result of the receipt-scoped part of one operation. A failure of the work is deferred: the rolled-back
  * receipt row must commit with the transaction, and only then is the cause rethrown to the caller.
  */
+#[Internal]
 final readonly class ReceiptOutcome
 {
     private function __construct(

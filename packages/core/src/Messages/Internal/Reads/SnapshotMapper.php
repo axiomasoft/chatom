@@ -16,8 +16,10 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Packman\Attributes\Internal;
 use UnexpectedValueException;
 
+#[Internal]
 final class SnapshotMapper
 {
     /** @param array<string, mixed> $row */

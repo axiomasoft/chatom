@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Support\Data;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * @template-covariant T of object

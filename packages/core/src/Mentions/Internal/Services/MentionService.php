@@ -12,6 +12,7 @@ use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Packman\Attributes\Internal;
 
 /**
  * The mentions-inbox read: an actor's own mentions, newest first. A thin
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  * the inbox is the actor's own data, so there is no separate grant to check
  * beyond the caller having resolved the actor at all.
  */
+#[Internal]
 final readonly class MentionService
 {
     public function __construct(

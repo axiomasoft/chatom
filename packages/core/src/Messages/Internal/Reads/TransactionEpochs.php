@@ -16,6 +16,7 @@ use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use LogicException;
+use Packman\Attributes\Internal;
 use PDO;
 use WeakMap;
 
@@ -25,6 +26,7 @@ use WeakMap;
  * @phpstan-type Epoch array{generation: int, frames: array<int, int>}
  * @phpstan-type Authority array{connection: Connection, pdo: PDO, space: SpaceId, generation: int, level: positive-int, frame: int, snapshots: list<ChannelSnapshot>, deleted: list<ChannelId>, operation: ?object}
  */
+#[Internal]
 final class TransactionEpochs
 {
     /** @var WeakMap<Connection, Epoch> */

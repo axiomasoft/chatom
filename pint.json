@@ -1,37 +1,50 @@
 {
     "preset": "laravel",
-    "exclude": [
-        "artifacts",
-        "var",
-        "tests/Arch/__snapshots__",
-        "plans",
-        "tests/Arch/fixtures",
-        "tests/Fixtures/Quality/old-parity/synthetic",
-        "fixtures/config"
-    ],
     "rules": {
-        "blank_line_before_statement": {
-            "statements": [
-                "break",
-                "continue",
-                "declare",
-                "if",
-                "return",
-                "throw",
-                "try"
-            ]
+        "declare_strict_types": true,
+        "final_class": false,
+        "fully_qualified_strict_types": {
+            "import_symbols": true
         },
         "global_namespace_import": {
-            "import_classes": true
+            "import_classes": true,
+            "import_constants": true,
+            "import_functions": true
         },
-        "trailing_comma_in_multiline": {
-            "elements": [
-                "arguments",
-                "arrays",
-                "match",
-                "parameters"
-            ]
+        "no_unused_imports": true,
+        "ordered_imports": {
+            "imports_order": [
+                "class",
+                "function",
+                "const"
+            ],
+            "sort_algorithm": "alpha"
         },
-        "declare_strict_types": true
-    }
+        "single_line_empty_body": true,
+        "strict_comparison": true,
+        "strict_param": true,
+        "yoda_style": false
+    },
+    "exclude": [
+        "apps",
+        "bench",
+        "build",
+        "coverage",
+        "docs/node_modules",
+        "examples",
+        "node_modules",
+        "packages/attachments",
+        "packages/core/node_modules",
+        "packages/core/vendor",
+        "packages/forum",
+        "packages/poll",
+        "packages/testkit",
+        "packages/voice-message",
+        "packages/webhooks",
+        "scripts",
+        "tests",
+        "tools",
+        "var",
+        "vendor"
+    ]
 }

@@ -14,7 +14,9 @@ use Chatom\Reactions\Data\AddReaction;
 use Chatom\Reactions\Data\ReactionSummary;
 use Chatom\Reactions\Data\RemoveReaction;
 use Chatom\Reactions\Internal\Views\ReactionViewMapper;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ReactionsApi implements Reactions
 {
     public function __construct(

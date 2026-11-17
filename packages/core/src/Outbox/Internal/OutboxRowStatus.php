@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Internal;
 
+use Packman\Attributes\Internal;
+
 /**
  * Stored outbox-event status. `open` and `pending` are still claimable.
  * `fanned` and `settled` are terminal for that event id. The database value is the backed string.
  */
+#[Internal]
 enum OutboxRowStatus: string
 {
     case Open = 'open';

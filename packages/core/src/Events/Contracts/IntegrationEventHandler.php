@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Events\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Events\EventDelivery;
 use Chatom\Outbox\Data\DeliveryResult;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface IntegrationEventHandler

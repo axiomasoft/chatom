@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Messages\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Api;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final readonly class EditMessage

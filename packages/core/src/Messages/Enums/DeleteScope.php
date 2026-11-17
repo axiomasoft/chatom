@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Scope of a message deletion: hide it only for the actor, or remove it for

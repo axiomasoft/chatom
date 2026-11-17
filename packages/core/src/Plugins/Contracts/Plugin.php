@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A chatom plugin: pure declarations, no I/O, no container lookups, no closures. Core instantiates the class with

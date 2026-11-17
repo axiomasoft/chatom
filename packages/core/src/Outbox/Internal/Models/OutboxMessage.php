@@ -8,6 +8,7 @@ use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * A transactional-outbox row: a domain event durably staged for dispatch to
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 class OutboxMessage extends Model
 {
     use HasChatomKey;

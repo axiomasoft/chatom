@@ -13,7 +13,9 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class InvocationPayload
 {
     public static function destination(AgentInvocation $invocation): string

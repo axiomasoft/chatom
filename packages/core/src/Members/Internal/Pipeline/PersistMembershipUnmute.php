@@ -6,7 +6,9 @@ namespace Chatom\Members\Internal\Pipeline;
 
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistMembershipUnmute implements Stage
 {
     public function __construct(private MembershipMutations $mutations) {}

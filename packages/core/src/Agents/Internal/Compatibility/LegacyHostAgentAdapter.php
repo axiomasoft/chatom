@@ -12,8 +12,10 @@ use Chatom\Messages\Contracts\Messages;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Explicit host-only deprecated ABI bridge; it never stages or executes required work. */
+#[Internal]
 final readonly class LegacyHostAgentAdapter
 {
     public function __construct(private Container $container, private Messages $messages) {}

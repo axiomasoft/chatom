@@ -16,9 +16,11 @@ use Chatom\Notifications\Internal\PushFanout;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /** Current-process readiness only. Process inventory and graceful drain require release-owner evidence. */
+#[Internal]
 final readonly class PushReadiness
 {
     public const string CUTOVER = 'Set CHATOM_PUSH_DELIVERY_MODE=legacy_after_commit and rebuild caches before rollout; apply ledger/progress and member-watermark schema; deploy watermark-aware writers; drain every old web/queue/scheduled/CLI writer and open transaction; verify artifact inventory; set durable, rebuild caches/restart and drain new-code legacy requests; run strict doctor and a configured push probe. Record fleet/drain evidence externally. See docs/upgrade.md.';

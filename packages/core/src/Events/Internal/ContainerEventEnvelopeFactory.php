@@ -16,7 +16,9 @@ use Chatom\Events\EventFamilyRegistry;
 use Chatom\Events\Exceptions\UnknownEventException;
 use Chatom\Spaces\Data\SpaceId;
 use LogicException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ContainerEventEnvelopeFactory implements EventEnvelopeFactory
 {
     public function __construct(

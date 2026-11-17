@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Explicit local transactional participation in exact restricted facts. No outbound audience or transport grant.
  * Registered through the existing class-only outboxConsumer SPI; true still means durable local work exists.

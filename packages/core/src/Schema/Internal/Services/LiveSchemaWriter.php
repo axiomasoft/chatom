@@ -8,8 +8,10 @@ use Chatom\Schema\Internal\Contracts\SchemaWriter;
 use Chatom\Schema\Internal\Data\SchemaObject;
 use Closure;
 use Illuminate\Database\Connection;
+use Packman\Attributes\Internal;
 
 /** Executes a step's DDL on the space connection (inside the migration's transaction on PostgreSQL). */
+#[Internal]
 final readonly class LiveSchemaWriter implements SchemaWriter
 {
     public function __construct(private Connection $connection)
@@ -79,6 +81,7 @@ final readonly class LiveSchemaWriter implements SchemaWriter
         }
     }
 
+    /** @param  Closure(Connection): void  $work */
     public function backfill(Closure $work): void
     {
         $work($this->connection);

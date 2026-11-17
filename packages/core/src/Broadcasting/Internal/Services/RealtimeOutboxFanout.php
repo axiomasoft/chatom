@@ -10,8 +10,10 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /** Only new Record snapshots are obligations; historical hints are never reconstructed. */
+#[Internal]
 final readonly class RealtimeOutboxFanout implements OutboxConsumer
 {
     public function __construct(private DeliveryWriter $deliveries) {}

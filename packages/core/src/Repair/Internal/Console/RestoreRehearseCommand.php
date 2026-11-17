@@ -9,10 +9,12 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * REC-RESTORE inventory. Refuses the space connection. Never runs down().
  */
+#[Internal]
 final class RestoreRehearseCommand extends Command
 {
     protected $signature = 'chatom:restore-rehearse

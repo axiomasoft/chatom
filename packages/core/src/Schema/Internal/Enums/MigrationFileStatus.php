@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /** Outcome of chatom:schema:sync for one migration file. The values are the --json report vocabulary. */
+#[Internal]
 enum MigrationFileStatus: string
 {
     /** The file exists with exactly the generated content. */

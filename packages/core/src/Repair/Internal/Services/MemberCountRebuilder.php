@@ -13,10 +13,12 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-MEMBER-COUNT: recount active seats. Catch-up is the live count.
  */
+#[Internal]
 final readonly class MemberCountRebuilder implements ProjectionRebuilder
 {
     public function __construct(private SpaceTransactions $transactions) {}

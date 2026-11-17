@@ -8,11 +8,13 @@ use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Http\Internal\Contract\EntityTag;
 use Chatom\Http\Internal\Contract\HttpError;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * Merge `If-Match` into the body `revision` field so HTTP and the domain share
  * one expected-revision clock.
  */
+#[Internal]
 trait ReadsExpectedRevision
 {
     protected function prepareForValidation(): void

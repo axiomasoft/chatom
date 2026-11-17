@@ -7,7 +7,9 @@ namespace Chatom\Messages\Internal\Services;
 use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class RepositoryMessageLookup implements MessageLookup
 {
     public function __construct(private MessageRepository $messages) {}

@@ -12,8 +12,10 @@ use Chatom\Messages\Internal\Services\RepositoryMessageLookup;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
 /** Retained host model APIs delegate to owner implementations; first-party readers use owned contracts. */
+#[Internal]
 final class LegacyHostReadAdapters
 {
     public static function register(Container $container): void

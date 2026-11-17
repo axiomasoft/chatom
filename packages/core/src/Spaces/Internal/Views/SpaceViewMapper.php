@@ -9,7 +9,9 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\SpaceView;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class SpaceViewMapper
 {
     public function __construct(private PluginContributions $plugins) {}

@@ -9,7 +9,9 @@ use Chatom\Mentions\Contracts\Mentions;
 use Chatom\Mentions\Data\ListMentions;
 use Chatom\Mentions\Internal\Views\MentionViewMapper;
 use Chatom\Support\Data\Page;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MentionsApi implements Mentions
 {
     public function __construct(

@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Plugins;
 
 use Chatom\Agents\Data\AgentDefinition;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Audit\Data\AuditSinkDefinition;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelTypeDefinition;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\HealthCheckDefinition;
 use Chatom\Documents\NodeDefinition;
@@ -48,6 +45,9 @@ use Chatom\Storage\Contracts\MessageFileSource;
 use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Config\Contracts\ConfigSection;
 
 /**
  * Collects one plugin's declarations. Every argument is a class-string, a scalar or a readonly value object, so the

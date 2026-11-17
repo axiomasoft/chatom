@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Actors\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Anything that can take part in a chat: a user, a bot, a guest. The application implements the three methods on

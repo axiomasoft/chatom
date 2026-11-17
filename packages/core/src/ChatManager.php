@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Messages\Contracts\SearchDriver;
@@ -24,6 +22,8 @@ use Chatom\Storage\Internal\Drivers\NullStorageDriver;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Driver registry for chatom's swappable infrastructure, following

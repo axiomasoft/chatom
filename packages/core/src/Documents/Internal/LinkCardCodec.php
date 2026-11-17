@@ -8,8 +8,10 @@ use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Data\LinkCardData;
 use Chatom\Documents\Exceptions\NodePayloadException;
+use Packman\Attributes\Internal;
 
 /** Codec of the built-in `chatom.link-card` node. */
+#[Internal]
 final class LinkCardCodec implements NodeCodec
 {
     public function decode(array $data): MessageNodePayload

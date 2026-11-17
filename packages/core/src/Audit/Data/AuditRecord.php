@@ -7,10 +7,10 @@ namespace Chatom\Audit\Data;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Audit\Enums\AuditAction;
 use DateTimeImmutable;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Privacy-safe A24 row. Target keys are a closed allow list.

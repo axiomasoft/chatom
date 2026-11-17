@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Notifications\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Internal\ImmutableJson;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Payload handed to a PushDriver for delivery to one or many recipients.

@@ -16,9 +16,12 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use LogicException;
+use Packman\Attributes\Internal;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use ReflectionClass;
 
 /** Also runs on DefinitionsCodec decode; cached data cannot skip the graph's structural checks. */
+#[Internal]
 final class GraphValidator
 {
     public static function assertValid(CompiledPluginGraph $graph): void
@@ -137,7 +140,7 @@ final class GraphValidator
         foreach ($graph->registrations as $owner => $declarations) {
             $class = $graph->pluginClasses[$owner];
 
-            if (! is_a($class, Plugin::class, true)) {
+            if (! is_a($class, ExtensionPlugin::class, true) && ! is_a($class, Plugin::class, true)) {
                 throw new LogicException('PLUGIN_CACHE_GRAPH_INVALID: declaring plugin');
             }
             $checks->registerOwner($owner, $class);

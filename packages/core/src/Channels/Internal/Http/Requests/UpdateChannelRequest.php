@@ -6,11 +6,13 @@ namespace Chatom\Channels\Internal\Http\Requests;
 
 use Chatom\Http\Internal\Requests\Concerns\ReadsExpectedRevision;
 use Chatom\Http\Requests\ChatomFormRequest;
+use Packman\Attributes\Internal;
 
 /**
  * Validates a partial channel update. Only the mutable presentation attributes
  * are accepted; structural columns (type, id, ownership) are not editable here.
  */
+#[Internal]
 final class UpdateChannelRequest extends ChatomFormRequest
 {
     use ReadsExpectedRevision;

@@ -8,12 +8,14 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Encryption\Encrypter;
 use JsonException;
+use Packman\Attributes\Internal;
 
 /**
  * Opaque, HMAC-bound history cursor. The Laravel seek token stays inside the
  * envelope; clients only echo the outer string. Anything that is not a valid
  * signed envelope for the list scope is rejected.
  */
+#[Internal]
 final class HistoryCursor
 {
     public const int VERSION = 1;

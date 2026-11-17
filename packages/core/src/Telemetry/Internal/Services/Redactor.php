@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Telemetry\Internal\Services;
 
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * Strips bodies, secrets, tokens, URLs, fingerprints, and private viewer
  * projections from nested log/trace/exception context.
  */
+#[Internal]
 final class Redactor
 {
     /**

@@ -21,6 +21,7 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -29,6 +30,7 @@ use Throwable;
  * (a concurrent edit wins and is counted as a conflict); a node whose upgrade or decode fails leaves its message
  * untouched and the command exits 1.
  */
+#[Internal]
 final class UpgradeNodesCommand extends Command
 {
     protected $signature = 'chatom:nodes:upgrade

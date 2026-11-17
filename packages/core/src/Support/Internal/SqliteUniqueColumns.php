@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Support\Internal;
 
 use Illuminate\Database\UniqueConstraintViolationException;
+use Packman\Attributes\Internal;
 
 /** Column names from a SQLite unique-constraint message. Other drivers return an empty list. */
+#[Internal]
 final class SqliteUniqueColumns
 {
     /**

@@ -9,11 +9,13 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 
 /**
  * Builds a pure audit value from an actor the directory has already described. Time is captured here,
  * not in the value constructor.
  */
+#[Internal]
 final readonly class AuditRecordFactory
 {
     public function __construct(private ActorDirectory $actors) {}

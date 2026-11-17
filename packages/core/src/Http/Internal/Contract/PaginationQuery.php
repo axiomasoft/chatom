@@ -7,11 +7,13 @@ namespace Chatom\Http\Internal\Contract;
 use Chatom\Configuration\Data\PaginationLimits;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 
 /**
  * Integer page size in `1..configured max`. Zero, negatives, floats, arrays and
  * numeric strings with leading zeros are rejected, never coerced.
  */
+#[Internal]
 final class PaginationQuery
 {
     public static function limit(Request $request): ?int

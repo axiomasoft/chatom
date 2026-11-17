@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Search;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Outbox\OutboxWriter;
@@ -17,12 +15,14 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Local intent only: never constructs a destination adapter. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class SearchProjectionWriter
 {
-    public function __construct(private SearchProjectionSettings $settings, private PluginContributions $plugins,
+    private function __construct(private SearchProjectionSettings $settings, private PluginContributions $plugins,
         private DeliveryWriter $deliveries, private OutboxWriter $outbox, private SpaceDefinitions $spaces,
         private SearchProjectionPrivacy $privacy) {}
 

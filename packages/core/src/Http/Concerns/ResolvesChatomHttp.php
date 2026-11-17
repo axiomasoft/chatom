@@ -7,8 +7,6 @@ namespace Chatom\Http\Concerns;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
@@ -33,6 +31,8 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use ReflectionMethod;
 
 /**

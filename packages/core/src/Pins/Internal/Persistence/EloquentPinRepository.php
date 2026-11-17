@@ -25,12 +25,14 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Pagination\Cursor;
+use Packman\Attributes\Internal;
 
 /**
  * Eloquent-backed pin store/read, resolved space-aware. The model class
  * comes from the space's model map, so rows always land in the right schema. Opens
  * no transactions and dispatches no events.
  */
+#[Internal]
 final readonly class EloquentPinRepository implements PinRepository
 {
     public function __construct(

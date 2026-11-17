@@ -11,6 +11,7 @@ use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Telemetry\Enums\ProjectionCode;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 
 /** Lowers explicit identities to the existing family compiler inputs without resolving handlers. */
@@ -18,6 +19,7 @@ use ReflectionClass;
  * @phpstan-import-type NormalizedDeclarations from \Chatom\Plugins\PluginRegistrar
  * @phpstan-import-type IdentityClaims from \Chatom\Plugins\Internal\CompiledPluginGraph
  */
+#[Internal]
 final readonly class IdentityCompiler
 {
     public function __construct(private ContributionChecks $checks) {}

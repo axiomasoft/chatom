@@ -26,7 +26,9 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Outbox\Enums\OutboxEvent;
 use LogicException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class OperationMessageTransitions implements MessageTransitionsV2
 {
     public function __construct(private OperationHandles $handles, private TransactionEpochs $epochs, private MessageRepository $messages) {}

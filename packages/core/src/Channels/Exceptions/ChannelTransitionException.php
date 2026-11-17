@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use LogicException;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final class ChannelTransitionException extends ChatomException

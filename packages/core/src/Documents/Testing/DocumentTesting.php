@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Testing;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\NodeRegistry;
@@ -13,6 +11,8 @@ use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Production document validation and registry wiring for package fixtures. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

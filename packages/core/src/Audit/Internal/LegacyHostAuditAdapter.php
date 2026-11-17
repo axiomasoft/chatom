@@ -10,8 +10,10 @@ use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
 /** Keeps the configured synchronous host recorder ABI out of required audit producers. */
+#[Internal]
 final class LegacyHostAuditAdapter
 {
     /** @return class-string<AuditRecorder> */

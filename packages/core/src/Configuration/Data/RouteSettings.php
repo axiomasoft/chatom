@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Http\Enums\EndpointGroup;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Compiled route-group settings shared with companion route files. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

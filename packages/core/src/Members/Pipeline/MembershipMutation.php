@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Pipeline;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Members\Enums\MemberRole;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class MembershipMutation

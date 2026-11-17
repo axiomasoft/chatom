@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Schema\Internal\Services;
 
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /** Full physical type, with a deliberately finite mapping. Unknown parameters never prove repair safe. */
+#[Internal]
 final class ColumnShape
 {
     /** @param  array<string, mixed>  $column */

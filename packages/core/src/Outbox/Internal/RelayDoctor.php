@@ -14,8 +14,10 @@ use Chatom\Telemetry\Signals;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\Query\Builder;
+use Packman\Attributes\Internal;
 
 /** A tenant's own heartbeat is required; a healthy central poller proves nothing about it. */
+#[Internal]
 final readonly class RelayDoctor
 {
     public function __construct(

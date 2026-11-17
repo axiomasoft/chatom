@@ -13,8 +13,10 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
 /** No continuing-moderator check: the configured system sink owns historical audit access. */
+#[Internal]
 final readonly class AuditDelivery implements DeliveryHandler
 {
     public function __construct(private AuditSettings $settings, private PluginContributions $plugins, private TenantContext $tenants) {}

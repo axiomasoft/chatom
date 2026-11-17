@@ -12,7 +12,6 @@ use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Enums\ChannelAction;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\PushSettings;
@@ -48,12 +47,15 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
+use Packman\Config\Data\CompileContext;
 
 /**
  * Pure config → RuntimeDefinitions compiler. No database, no network,
  * no closures: the input is the `chatom` config array (config-cache safe) plus
  * provider FQCNs already listed there.
  */
+#[Internal]
 final class ConfigurationCompiler
 {
     /** Core fallback of each driver type (DriversSection defaults): a plugin default driver replaces only these. */
@@ -123,7 +125,7 @@ final class ConfigurationCompiler
         );
         $contributed = [
             StageDefinition::make('agents.trigger')->for('message.send')->in(Phase::AfterCommit)->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::Dispatch)->handledBy(TriggerAgents::class),
-            ...$context->stages,
+            ...self::contextStages($context),
         ];
         foreach ($spaces->all() as $space) {
             array_push($contributed, ...$space->stages());
@@ -551,5 +553,20 @@ final class ConfigurationCompiler
         ksort($value);
 
         return $value;
+    }
+
+    /** @return list<StageDefinition> */
+    private static function contextStages(CompileContext $context): array
+    {
+        $stages = $context->extras['stages'] ?? [];
+
+        if (! is_array($stages)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $stages,
+            static fn (mixed $stage): bool => $stage instanceof StageDefinition,
+        ));
     }
 }

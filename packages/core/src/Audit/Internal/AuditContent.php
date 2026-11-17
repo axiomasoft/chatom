@@ -13,8 +13,10 @@ use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** One canonical capture before persistence; delivery decodes the saved record without re-sanitizing it. */
+#[Internal]
 final class AuditContent
 {
     public static function capture(AuditIntent $intent): AuditRecord

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Optional HTTP endpoint groups of the core adapters. A group's routes load only when `chatom.route.endpoints`

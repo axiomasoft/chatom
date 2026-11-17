@@ -25,7 +25,9 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\Views\PageMapper;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ChannelsApi implements Channels
 {
     public function __construct(

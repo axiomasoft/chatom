@@ -23,7 +23,9 @@ use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class SendMessageReceipts implements ReceiptStrategy
 {
     public function __construct(

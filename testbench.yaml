@@ -1,11 +1,5 @@
-# Larastan boots this Testbench application to resolve model, container and config types. The companion models take
-# their space and settings from the compiled definitions, so the Chatom providers must be registered for the analysis.
-dont-discover:
-  - '*'
 providers:
+  - Packman\PackmanServiceProvider
+  - Packman\Plugins\Laravel\PluginsServiceProvider
+  - Packman\Schema\Laravel\SchemaServiceProvider
   - Chatom\ChatomServiceProvider
-  - Chatom\Attachments\AttachmentsServiceProvider
-  - Chatom\Forum\ForumServiceProvider
-  - Chatom\Poll\PollServiceProvider
-  - Chatom\VoiceMessage\VoiceMessageServiceProvider
-  - Chatom\Webhooks\WebhooksServiceProvider

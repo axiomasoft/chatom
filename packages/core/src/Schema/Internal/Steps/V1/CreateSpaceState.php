@@ -10,8 +10,10 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /** One row per space: the storage decisions frozen at its first migrate (id strategy, prefix, overrides). */
+#[Internal]
 final class CreateSpaceState implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

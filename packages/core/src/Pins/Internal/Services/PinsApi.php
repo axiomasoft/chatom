@@ -16,7 +16,9 @@ use Chatom\Pins\Data\PinView;
 use Chatom\Pins\Data\UnpinMessage;
 use Chatom\Pins\Internal\Views\PinViewMapper;
 use Chatom\Support\Data\Page;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PinsApi implements Pins
 {
     public function __construct(

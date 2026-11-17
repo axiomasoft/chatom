@@ -8,12 +8,14 @@ use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Diagnostics\Internal\Services\DoctorReportBuilder;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /**
  * Checks one space: configuration, connection, schema, indexes, member-count drift, scheduled maintenance and every
  * plugin health check. Reads only and never prints secrets. Exits 1 when it finds at least one error, so it can guard
  * a deployment; `--json` prints the same report for tools.
  */
+#[Internal]
 final class DoctorCommand extends Command
 {
     protected $signature = 'chatom:doctor

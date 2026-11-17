@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Spaces\Internal\Data;
 
 use Chatom\Spaces\Exceptions\StaleScopeException;
+use Packman\Attributes\Internal;
 
 /**
  * Serializable space/actor/operation scope. Jobs and queued listeners
  * carry these scalars, then reload authoritative objects. Never holds Request,
  * Container, or live models.
  */
+#[Internal]
 final readonly class ScopeIdentity
 {
     public function __construct(

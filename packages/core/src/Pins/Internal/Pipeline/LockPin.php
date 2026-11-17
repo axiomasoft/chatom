@@ -9,7 +9,9 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Data\PinInput;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class LockPin implements Stage
 {
     public function __construct(private PinRepository $pins) {}

@@ -17,7 +17,9 @@ use Chatom\Messages\Internal\Reads\TransactionEpochs;
 use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class LockedMessageAccess implements MessageAccess
 {
     public function __construct(private OperationHandles $handles, private TransactionEpochs $epochs, private Authorizer $authorization, private SenderAuthorization $seats) {}

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Reactions\Internal\Views;
 
 use Chatom\Reactions\Data\ReactionView;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class ReactionViewMapper
 {
     /**

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface ChannelSnapshotReader

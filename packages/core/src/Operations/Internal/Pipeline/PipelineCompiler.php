@@ -9,12 +9,14 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Packman\Attributes\Internal;
 
 /**
  * Builds one pipeline per operation from the core chain and the contributed stages. Pure (no container,
  * no config), deterministic (Kahn's algorithm, ties broken by stage id), and it reports every problem of
  * every definition in one InvalidPipelineException.
  */
+#[Internal]
 final class PipelineCompiler
 {
     private const string OPERATION_ID = '/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/';

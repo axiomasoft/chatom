@@ -9,8 +9,10 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** Owner-local queries, never returned by the public ports. */
+#[Internal]
 final readonly class ReadStorage
 {
     public function __construct(public SpaceDefinitions $spaces, public SpaceTransactions $transactions) {}

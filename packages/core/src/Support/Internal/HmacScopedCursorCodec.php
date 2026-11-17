@@ -6,7 +6,9 @@ namespace Chatom\Support\Internal;
 
 use Chatom\Http\Internal\Contract\HistoryCursor;
 use Chatom\Support\Contracts\ScopedCursorCodec;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class HmacScopedCursorCodec implements ScopedCursorCodec
 {
     public function encode(string $scope, string $seek): string

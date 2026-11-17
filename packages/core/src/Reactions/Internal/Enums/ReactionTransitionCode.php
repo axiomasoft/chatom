@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /**
  * Domain outcome of one reaction transition (transition-contract).
  */
+#[Internal]
 enum ReactionTransitionCode: string
 {
     case Created = 'created';

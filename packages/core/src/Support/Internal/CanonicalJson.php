@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Support\Internal;
 
+use Packman\Attributes\Internal;
+
 /**
  * A decoded JSON value with every object's keys sorted, lists kept in order. MySQL's JSON type stores object keys in
  * its own order, so two documents are the same when their canonical forms are identical.
  */
+#[Internal]
 final class CanonicalJson
 {
     /**

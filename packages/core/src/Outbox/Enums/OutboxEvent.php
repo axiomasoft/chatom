@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Domain events staged for durable consumers. The backing value is the wire

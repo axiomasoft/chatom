@@ -18,7 +18,9 @@ use Chatom\Realtime\Data\StartTyping;
 use Chatom\Realtime\Data\StopTyping;
 use Chatom\Realtime\Data\TypingIn;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class RealtimeApi implements Realtime
 {
     public function __construct(

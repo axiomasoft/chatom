@@ -27,6 +27,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 
 /**
  * Pinning a message in a channel. Authorization is not re-implemented here:
@@ -37,6 +38,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
  * idempotent on the channel+message unique key, and the pinned/unpinned facts are
  * dispatched only after the write commits.
  */
+#[Internal]
 final readonly class PinService
 {
     public function __construct(

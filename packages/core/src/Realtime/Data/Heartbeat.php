@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Realtime\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final readonly class Heartbeat

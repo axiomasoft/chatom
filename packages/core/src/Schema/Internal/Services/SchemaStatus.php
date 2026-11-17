@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Schema\Internal\Services;
 
 use Chatom\Schema\Internal\Data\CompiledSchema;
+use Packman\Attributes\Internal;
 
 /**
  * Journal/file state of every expected migration plus the registered-but-gone and the orphans. Pure: the caller passes
@@ -19,6 +20,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
  *
  * @phpstan-import-type RegistryRow from SchemaStepRunner
  */
+#[Internal]
 final class SchemaStatus
 {
     public const string CHATOM_MIGRATION = '/^\d{4}_\d{2}_\d{2}_\d{6}_chatom_/';
@@ -59,7 +61,7 @@ final class SchemaStatus
         }
 
         if ($space === null) {
-            $retired = self::retired($schema);
+            $retired = $this->retired($schema);
             $names = array_unique([...$journal, ...array_keys($files)]);
             sort($names);
 
@@ -85,7 +87,7 @@ final class SchemaStatus
     }
 
     /** @return array<string, true> migration names of the retired steps of the components that apply to each space */
-    private static function retired(CompiledSchema $schema): array
+    private function retired(CompiledSchema $schema): array
     {
         $retired = [];
 

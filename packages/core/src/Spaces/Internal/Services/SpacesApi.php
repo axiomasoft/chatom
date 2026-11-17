@@ -9,7 +9,9 @@ use Chatom\Spaces\Data\FindSpace;
 use Chatom\Spaces\Data\SpaceView;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Internal\Views\SpaceViewMapper;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class SpacesApi implements Spaces
 {
     public function __construct(

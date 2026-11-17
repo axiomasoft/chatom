@@ -9,12 +9,14 @@ use Chatom\Pins\Internal\Data\PinTransitionContext;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Models\Pin;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 
 /**
  * Read/store access to channel pins, resolved space-aware: the concrete
  * model and physical table come from the space's model map. Opens no
  * transactions and dispatches no events — the PinService orchestrates.
  */
+#[Internal]
 interface PinRepository
 {
     /**

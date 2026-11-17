@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Audit\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Ramsey\Uuid\Uuid;
 use Stringable;
 

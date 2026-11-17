@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Support\Internal;
 
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 
 /** Keeps contributor payload lists without retaining a mutable object. */
+#[Internal]
 final class ReadonlyValues
 {
     /**

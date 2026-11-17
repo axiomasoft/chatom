@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Packman\Attributes\Internal;
+
 /** SQL tokens preserve quoted values and identifiers; whitespace alone may vary. */
+#[Internal]
 final class SqlTokens
 {
     /** @return list<string>|null */

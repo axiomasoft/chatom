@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Concerns;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\TenantKey;
 use Chatom\Spaces\Exceptions\TenantContextMismatchException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A queued job keeps the tenant it was dispatched in and refuses to run in another one. Call

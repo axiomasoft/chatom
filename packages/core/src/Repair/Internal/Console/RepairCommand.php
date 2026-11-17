@@ -14,12 +14,14 @@ use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Repair\Internal\Services\ProjectionRepairRegistry;
 use Chatom\Repair\Internal\Services\RepairService;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /**
  * Checks (dry-run, the default) or rebuilds one projection for an explicit list of channel or message ids. A run
  * without ids is refused: a silent "0 checked" would read as "no drift". `--scan` is the way to discover ids: one
  * bounded, write-free page of them with its manifest and digest, never an apply.
  */
+#[Internal]
 final class RepairCommand extends Command
 {
     protected $signature = 'chatom:repair

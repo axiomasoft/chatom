@@ -7,6 +7,7 @@ namespace Chatom\Storage\Internal\Drivers;
 use Chatom\Storage\Contracts\StorageDriver;
 use Chatom\Storage\Exceptions\StorageDriverUnavailableException;
 use Illuminate\Http\UploadedFile;
+use Packman\Attributes\Internal;
 
 /**
  * Fail-fast placeholder for the storage layer. Persisting a fake locator
@@ -15,6 +16,7 @@ use Illuminate\Http\UploadedFile;
  * and {@see temporaryUrl()} is an identity pass-through so a previously stored
  * locator stays addressable even when binaries are unavailable.
  */
+#[Internal]
 final class NullStorageDriver implements StorageDriver
 {
     public function store(UploadedFile $file, string $path): string

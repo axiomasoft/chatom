@@ -28,6 +28,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -36,6 +37,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * side), authorization through the space's policies (SpacePolicyResolver),
  * responses through MessageResource. No Eloquent calls live here.
  */
+#[Internal]
 final class MessageController extends Controller
 {
     public function __construct(

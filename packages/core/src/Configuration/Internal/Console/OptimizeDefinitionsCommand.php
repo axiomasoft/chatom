@@ -10,10 +10,12 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Foundation\Application as ApplicationContract;
 use Illuminate\Foundation\Application;
+use Packman\Attributes\Internal;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /** Registered with ServiceProvider::optimizes(), so `php artisan optimize` runs it after config:cache. */
 #[AsCommand(name: 'chatom:optimize')]
+#[Internal]
 final class OptimizeDefinitionsCommand extends Command
 {
     protected $signature = 'chatom:optimize';

@@ -19,12 +19,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller as HttpController;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for presence (ephemeral): heartbeat refreshes the actor's
  * online key through PresenceService; online lists the channel members currently
  * online. Channel lookup goes through the service; no Eloquent calls here.
  */
+#[Internal]
 final class PresenceController extends HttpController
 {
     use ResolvesChatomHttp;

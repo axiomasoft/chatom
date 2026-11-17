@@ -6,10 +6,12 @@ namespace Chatom\Support\Internal;
 
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 use Stringable;
 use UnexpectedValueException;
 
 /** Validates untyped framework values before they enter typed core data. */
+#[Internal]
 final class Values
 {
     /** @return array<string, int> */

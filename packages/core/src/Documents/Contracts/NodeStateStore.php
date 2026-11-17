@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Data\NodeStateKey;
 use Chatom\Documents\Data\NodeStateReadBatch;
 use Chatom\Documents\Data\NodeStateReconciliation;
 use Chatom\Documents\Data\NodeStateSnapshot;
 use Chatom\Documents\Data\NodeStateWrite;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 interface NodeStateStore

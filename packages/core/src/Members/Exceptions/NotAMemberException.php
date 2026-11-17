@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * The actor holds no active seat in the channel, or may not view it (`403 not_a_member`). A member whose action is

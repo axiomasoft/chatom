@@ -12,8 +12,10 @@ use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Support\Internal\KeyShape;
+use Packman\Attributes\Internal;
 
 /** Channel and trigger locks come before the delivery lease, matching edit and purge. */
+#[Internal]
 final readonly class AgentReplyGuard
 {
     public function __construct(private DeliveryClaim $claim, private AgentInvocation $invocation,

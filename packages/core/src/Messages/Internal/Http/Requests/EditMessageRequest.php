@@ -10,6 +10,7 @@ use Chatom\Http\Internal\Requests\Concerns\ReadsExpectedRevision;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Closure;
+use Packman\Attributes\Internal;
 
 /**
  * Validates a message-edit payload and maps it to the EditMessageInput command.
@@ -19,6 +20,7 @@ use Closure;
  * or a plain `body` string (plain-text shorthand, wrapped into a
  * single-paragraph document). At least one of `content` or `body` must be present.
  */
+#[Internal]
 final class EditMessageRequest extends ChatomFormRequest
 {
     use ReadsExpectedRevision;
@@ -84,6 +86,8 @@ final class EditMessageRequest extends ChatomFormRequest
      * HTTP edge so an oversized edit is turned away before it reaches the service
      * (the DocumentValidator byte bound is the authoritative server-side guard).
      * Only the explicit unsafe switch disables the bound.
+     *
+     * @return Closure(string, mixed, Closure(string): void): void
      */
     private function contentSizeRule(): Closure
     {

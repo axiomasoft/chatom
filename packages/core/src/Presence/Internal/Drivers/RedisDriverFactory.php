@@ -7,8 +7,10 @@ namespace Chatom\Presence\Internal\Drivers;
 use Chatom\Plugins\Contracts\DriverFactory;
 use Chatom\Plugins\Enums\DriverKind;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
 /** Builds the `redis` presence driver. */
+#[Internal]
 final class RedisDriverFactory implements DriverFactory
 {
     public function make(Container $container, DriverKind $kind, string $name): object

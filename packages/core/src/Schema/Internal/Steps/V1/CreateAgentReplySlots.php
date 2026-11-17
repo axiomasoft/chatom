@@ -7,8 +7,10 @@ namespace Chatom\Schema\Internal\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /** Retain outcomes through the delivery redrive horizon, including dead invocations. */
+#[Internal]
 final class CreateAgentReplySlots implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

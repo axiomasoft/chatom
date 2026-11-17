@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Optional, pure codec capability. Shared surfaces have no viewer grant: return only attributes safe for every

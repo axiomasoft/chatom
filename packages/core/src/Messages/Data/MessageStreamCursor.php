@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Attributes\Api;
 use DateTimeImmutable;
 use DateTimeZone;
+use Packman\Attributes\Api;
 
 /** A durable watermark in the stream's created-at/id order, including a subsequently removed post. */
 #[Api(since: '1.0')]

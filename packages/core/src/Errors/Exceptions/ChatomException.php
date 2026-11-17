@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Errors\Exceptions;
 
-use Chatom\Attributes\Api;
+use Chatom\Errors\Enums\ChatomErrorCode;
 use Chatom\Errors\Enums\ErrorCategory;
 use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Errors\Internal\LegacyWireErrorCode;
 use InvalidArgumentException;
-use RuntimeException;
+use Packman\Attributes\Api;
+use Packman\Errors\Data\ErrorDescriptor;
+use Packman\Errors\Exceptions\CodedException;
 use Throwable;
 
 /**
@@ -17,7 +20,7 @@ use Throwable;
  * context() carries identifiers and limits only — never secrets or payloads.
  */
 #[Api(since: '1.0')]
-abstract class ChatomException extends RuntimeException
+abstract class ChatomException extends CodedException
 {
     private const string CODE = '/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)?$/';
 
@@ -68,5 +71,17 @@ abstract class ChatomException extends RuntimeException
     final public function is(ErrorCode $code): bool
     {
         return $this->errorCode === $code->value;
+    }
+
+    public function errorDescriptor(): ErrorDescriptor
+    {
+        $code = ChatomErrorCode::tryFromWire($this->errorCode);
+
+        return new ErrorDescriptor(
+            code: $code ?? new LegacyWireErrorCode($this->errorCode),
+            category: ChatomErrorCode::mapCategory($this->category),
+            retryable: $code?->retryable() ?? false,
+            details: $this->context,
+        );
     }
 }

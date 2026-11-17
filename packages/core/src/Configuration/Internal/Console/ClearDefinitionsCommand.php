@@ -6,10 +6,12 @@ namespace Chatom\Configuration\Internal\Console;
 
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /** Registered with ServiceProvider::optimizes(), so `php artisan optimize:clear` runs it. */
 #[AsCommand(name: 'chatom:clear')]
+#[Internal]
 final class ClearDefinitionsCommand extends Command
 {
     protected $signature = 'chatom:clear';

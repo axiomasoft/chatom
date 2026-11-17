@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Storage\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * Raised when an stored binary cannot be stored because no real storage

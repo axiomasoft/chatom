@@ -10,12 +10,14 @@ use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * The immutable result of compiling all configuration: one typed settings object per registered section,
  * plus the registries derived from them and the compiled plugin graph. Built once per application (or hydrated from bootstrap/cache),
  * never mutated, safe to share across requests and jobs.
  */
+#[Internal]
 final readonly class RuntimeDefinitions
 {
     /**

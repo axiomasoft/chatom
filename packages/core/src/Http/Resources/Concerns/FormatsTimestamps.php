@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources\Concerns;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Formats a model timestamp attribute as ISO-8601, reading it through

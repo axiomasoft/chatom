@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Data\CompileContext;
 
+#[Internal]
 final readonly class JournalingConfigReader implements ConfigReader
 {
     private const string SECRET = '/(secret|password|token|key)$/i';

@@ -17,8 +17,10 @@ use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\TenantContext;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 
 /** Runs in core Record on every public and compatibility channel/membership mutation path. */
+#[Internal]
 final readonly class RecordOperationAudit
 {
     public function __construct(private AuditIntents $audits, private TenantContext $tenants, private ActorDirectory $actors) {}

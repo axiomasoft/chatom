@@ -6,6 +6,7 @@ namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Data\MessageDocument;
+use Packman\Attributes\Internal;
 
 /**
  * Derives the plaintext projection of a chatom document — the value stored in
@@ -24,6 +25,7 @@ use Chatom\Documents\Data\MessageDocument;
  * Stateless and dependency-free — the ValidateContent pipe constructs it
  * directly.
  */
+#[Internal]
 final class PlainTextRenderer
 {
     public function render(MessageDocument $document): string

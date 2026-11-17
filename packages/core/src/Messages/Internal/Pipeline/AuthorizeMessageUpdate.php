@@ -20,7 +20,9 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AuthorizeMessageUpdate implements Stage
 {
     public function __construct(private MessageRepository $messages, private SpacePolicyResolver $policies, private SenderAuthorization $authorization) {}

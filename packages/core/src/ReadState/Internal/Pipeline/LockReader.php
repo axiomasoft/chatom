@@ -9,7 +9,9 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\ReadState\Internal\Data\MarkReadInput;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class LockReader implements Stage
 {
     public function __construct(private ChannelRepository $channels) {}

@@ -25,8 +25,10 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Validation\ValidationException;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Core document lifecycle is the sole delegator to owner mutation stores. */
+#[Internal]
 final readonly class OperationNodeStates
 {
     public function __construct(private NodeRegistry $nodes, private TransactionEpochs $epochs, private OperationHandles $handles, private MessageReadLocks $locks, private Container $container) {}

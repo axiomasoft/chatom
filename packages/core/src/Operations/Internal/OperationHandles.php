@@ -25,6 +25,7 @@ use Chatom\Operations\Pipeline\Phase;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
+use Packman\Attributes\Internal;
 use WeakMap;
 
 /** The dispatcher owns registry lifetime; public handles hold values only.
@@ -32,12 +33,13 @@ use WeakMap;
  * @phpstan-type ChannelEntry array{context: OperationContext, scope: MessageReadLockScope, row: Channel, member: ?ChannelMember, locked?: LockedChannel}
  * @phpstan-type MessageEntry array{context: OperationContext, scope: MessageReadLockScope, row: Message, member: ?ChannelMember, locked: LockedChannel}
  */
+#[Internal]
 final class OperationHandles
 {
     /** @var WeakMap<object, HandleEntry> */
     private WeakMap $handles;
 
-    public function __construct(private ReadStorage $storage, private TransactionEpochs $epochs, private Container $container)
+    public function __construct(private readonly ReadStorage $storage, private readonly TransactionEpochs $epochs, private readonly Container $container)
     {
         $this->handles = new WeakMap;
     }
@@ -200,7 +202,7 @@ final class OperationHandles
         }
         $snapshots = [];
         foreach ($channels as $channel) {
-            self::requireChannel($channel);
+            $this->requireChannel($channel);
             $this->channel($context, $channel);
             $snapshots[$channel->snapshot->id->value] = $channel->snapshot;
         }
@@ -209,7 +211,7 @@ final class OperationHandles
         return $this->epochs->issue($this->storage->transactions->connection($context->space()), $context->space(), array_values($snapshots));
     }
 
-    private static function requireChannel(mixed $channel): void
+    private function requireChannel(mixed $channel): void
     {
         if (! $channel instanceof LockedChannel) {
             throw new LogicException('Expected a server-issued channel handle.');

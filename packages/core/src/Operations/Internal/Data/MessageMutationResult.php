@@ -6,10 +6,12 @@ namespace Chatom\Operations\Internal\Data;
 
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Models\Message;
+use Packman\Attributes\Internal;
 
 /**
  * Typed outcome of one message command after locks are held.
  */
+#[Internal]
 final readonly class MessageMutationResult
 {
     public function __construct(

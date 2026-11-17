@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Key type of a space's own rows. A closed set: the column shape of each case is frozen in SpaceSchema, so a

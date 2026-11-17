@@ -12,6 +12,7 @@ use Chatom\Mentions\Internal\Views\MentionViewMapper;
 use Chatom\Mentions\Models\Mention;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for the mentions-inbox: the acting Actor's own
@@ -20,6 +21,7 @@ use Illuminate\Pagination\CursorPaginator;
  * actor (actor_id = the actor), so there is no extra grant beyond the chatom.user
  * middleware having resolved the actor (it 401s otherwise).
  */
+#[Internal]
 final class MentionController extends Controller
 {
     public function __construct(

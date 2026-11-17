@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Stringable;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]

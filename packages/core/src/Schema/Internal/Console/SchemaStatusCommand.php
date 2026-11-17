@@ -10,12 +10,14 @@ use Chatom\Schema\Internal\Data\PlannedStep;
 use Chatom\Schema\Internal\Services\SchemaStatus;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /**
  * space × component × step table: applied | pending | missing-file | applied-without-file | unregistered | orphaned, refined with
  * table presence (missing-object: applied but a created table is absent; unexpected-object: pending but present).
  * Exit 1 when anything but applied, pending or unregistered is found.
  */
+#[Internal]
 final class SchemaStatusCommand extends Command
 {
     protected $signature = 'chatom:schema:status {--space= : Only this space} {--json : Machine-readable output}';

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Actors\Contracts;
 
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Illuminate\Http\Request;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Resolves the acting Actor for headless setups, where chatom does not own

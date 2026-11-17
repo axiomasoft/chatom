@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Realtime\Contracts;
 
 use Carbon\CarbonInterface;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Ephemeral, TTL-based store for presence and typing state. Backed by

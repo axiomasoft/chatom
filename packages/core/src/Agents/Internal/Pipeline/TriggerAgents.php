@@ -23,7 +23,9 @@ use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Illuminate\Contracts\Container\Container;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class TriggerAgents implements Stage
 {
     public function __construct(

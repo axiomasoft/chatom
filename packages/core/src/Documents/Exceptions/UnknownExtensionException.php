@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * Raised when a slug is requested from the node registry that was never

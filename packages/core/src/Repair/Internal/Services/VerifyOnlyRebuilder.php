@@ -11,10 +11,12 @@ use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-* rows that doctor may checksum but apply must refuse.
  */
+#[Internal]
 final readonly class VerifyOnlyRebuilder implements ProjectionRebuilder
 {
     public function __construct(

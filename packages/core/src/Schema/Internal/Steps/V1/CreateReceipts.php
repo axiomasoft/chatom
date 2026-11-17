@@ -7,6 +7,7 @@ namespace Chatom\Schema\Internal\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * Idempotency receipts. The receipt store recognises a duplicate by the violated constraint's name, which is
@@ -15,6 +16,7 @@ use Illuminate\Database\Schema\Blueprint;
  * 'Case', 'case' and 'case ' stay distinct receipts, as on PostgreSQL and SQLite. The store filters by the original
  * columns and the digest together.
  */
+#[Internal]
 final class CreateReceipts implements SchemaStep
 {
     private const array KEY_COLUMNS = ['actor_type', 'actor_id', 'operation', 'target_key', 'client_key'];

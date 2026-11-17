@@ -7,8 +7,10 @@ namespace Chatom\Schema\Internal\Steps\V2;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /** Private deletion never changes the shared message or its revision. */
+#[Internal]
 final class CreateMessageHides implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

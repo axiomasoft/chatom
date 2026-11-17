@@ -24,7 +24,9 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistMessageDelete implements Stage
 {
     public function __construct(private MessageRepository $messages, private MessageViewMapper $views, private SpaceDefinitions $spaces, private ActorDirectory $actors) {}

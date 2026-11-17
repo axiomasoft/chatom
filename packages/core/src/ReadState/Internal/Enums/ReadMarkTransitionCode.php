@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\ReadState\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /**
  * Domain outcome of one read.mark transition (transition-contract).
  */
+#[Internal]
 enum ReadMarkTransitionCode: string
 {
     case Created = 'created';

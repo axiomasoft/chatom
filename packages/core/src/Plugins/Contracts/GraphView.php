@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Plugins\Contracts;
 
 use Chatom\Agents\Data\AgentDefinition;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
-use Chatom\Configuration\Contracts\ConfigSection;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Config\Contracts\ConfigSection;
 
 /** Read access to the retained compiled graph for package contract tests. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

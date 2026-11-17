@@ -18,7 +18,9 @@ use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\TenantContext;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AgentEligibility
 {
     public function __construct(private ActorDirectory $actors, private Authorizer $authorization,

@@ -7,8 +7,10 @@ namespace Chatom\Spaces\Internal;
 use Chatom\Spaces\Contracts\SpaceSelector;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 
 /** The `space` input of the request (query or body); absent or empty is the default space. */
+#[Internal]
 final readonly class InputSpaceSelector implements SpaceSelector
 {
     public function select(Request $request): ?string

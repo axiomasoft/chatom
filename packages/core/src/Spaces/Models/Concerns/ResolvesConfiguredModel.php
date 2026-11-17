@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Models\Concerns;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Static Eloquent entry points on an abstract base resolve the configured

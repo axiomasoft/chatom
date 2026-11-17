@@ -26,7 +26,9 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\Values;
 use Chatom\Support\Internal\Views\PageMapper;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class MembersApi implements Members
 {
     public function __construct(

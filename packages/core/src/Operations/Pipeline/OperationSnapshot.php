@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Operations\Pipeline;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Immutable facts for one mutating operation. Nested sends get a new

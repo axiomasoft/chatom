@@ -8,10 +8,12 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
 use Chatom\Capabilities\Internal\Services\SpaceCapabilities;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Packman\Attributes\Internal;
 
 /**
  * Compiled capability posture for every space in the current generation.
  */
+#[Internal]
 final readonly class CapabilityRegistry
 {
     /**

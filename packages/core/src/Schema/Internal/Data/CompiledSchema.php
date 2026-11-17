@@ -7,11 +7,13 @@ namespace Chatom\Schema\Internal\Data;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Services\SchemaNames;
+use Packman\Attributes\Internal;
 
 /**
  * Result of SchemaCompiler: plain data (scalars, arrays, enums, readonly VOs) so it lives in the definitions cache.
  * Components are in dependency order (Kahn, ties by id); every list is deterministic.
  */
+#[Internal]
 final readonly class CompiledSchema
 {
     /**

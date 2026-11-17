@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Http\Internal\Contract\HistoryCursor;
 use Chatom\Http\Internal\Resources\ProjectedCursorPaginator;
 use Illuminate\Http\Request;
@@ -13,6 +11,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class CursorResourceCollection extends AnonymousResourceCollection

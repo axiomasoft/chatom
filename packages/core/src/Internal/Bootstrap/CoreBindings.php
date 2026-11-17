@@ -10,6 +10,7 @@ use Chatom\Actors\Internal\Providers\EloquentUserProvider;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Audit\AuditIntents;
 use Chatom\Audit\Contracts\AuditIds;
+use Chatom\Audit\Internal\AuditSettings;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Audit\Internal\LegacyHostAuditAdapter;
 use Chatom\Audit\Internal\Services\AuditIdFactory;
@@ -71,6 +72,7 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
 use Chatom\Messages\Internal\Persistence\EloquentRecoveryReader;
+use Chatom\Messages\Internal\Reads\ReadStorage;
 use Chatom\Messages\Internal\Reads\SnapshotViewerProjection;
 use Chatom\Messages\Internal\Reads\SqlMessageListing;
 use Chatom\Messages\Internal\Reads\SqlMessageSnapshots;
@@ -94,6 +96,7 @@ use Chatom\Operations\Internal\Persistence\ConnectionIdempotencyReceiptStore;
 use Chatom\Operations\Internal\ReceiptChannelReads;
 use Chatom\Operations\Internal\Services\PipelineOperations;
 use Chatom\Outbox\Contracts\OutboundEventSink;
+use Chatom\Outbox\DeliveryWriter;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Internal\Contracts\PinRepository;
@@ -117,6 +120,10 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Internal\Bootstrap\SchemaBootstrap;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\CompiledSchemaSpaceResolver;
+use Chatom\Search\Internal\SearchProjectionPrivacy;
+use Chatom\Search\Internal\SearchProjectionSettings;
+use Chatom\Search\SearchProjectionSource;
+use Chatom\Search\SearchProjectionWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Contracts\SpaceSelector;
@@ -138,11 +145,14 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use LogicException;
+use Packman\Attributes\Internal;
+use ReflectionClass;
 use WeakMap;
 
 /**
  * Explicit composition root for register(). No reflection discovery and no work inside the closures.
  */
+#[Internal]
 final class CoreBindings
 {
     public static function register(Application $app): void
@@ -302,7 +312,43 @@ final class CoreBindings
             ->give(static fn (Application $app): string => ($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->table('audit_records'));
         $app->singleton(Signals::class);
         // Audit producers capture the current tenant context; resolve them anew for each consumer.
-        $app->bind(AuditIntents::class);
+        $app->bind(DeliveryWriter::class, static fn (Application $app): DeliveryWriter => self::constructHidden(
+            DeliveryWriter::class,
+            [
+                $app->make(SpaceTransactions::class),
+                $app->make(SpaceDefinitions::class),
+                $app->make(PluginContributions::class),
+                $app->make(TenantContext::class),
+            ],
+        ));
+        $app->bind(SearchProjectionSource::class, static fn (Application $app): SearchProjectionSource => self::constructHidden(
+            SearchProjectionSource::class,
+            [
+                $app->make(ReadStorage::class),
+                $app->make(SpaceTransactions::class),
+            ],
+        ));
+        $app->bind(SearchProjectionWriter::class, static fn (Application $app): SearchProjectionWriter => self::constructHidden(
+            SearchProjectionWriter::class,
+            [
+                $app->make(SearchProjectionSettings::class),
+                $app->make(PluginContributions::class),
+                $app->make(DeliveryWriter::class),
+                $app->make(OutboxWriter::class),
+                $app->make(SpaceDefinitions::class),
+                $app->make(SearchProjectionPrivacy::class),
+            ],
+        ));
+        $app->bind(AuditIntents::class, static fn (Application $app): AuditIntents => self::constructHidden(
+            AuditIntents::class,
+            [
+                $app->make(AuditSettings::class),
+                $app->make(SpaceTransactions::class),
+                $app->make(DeliveryWriter::class),
+                $app->make(PluginContributions::class),
+                $app->make(TenantContext::class),
+            ],
+        ));
         $app->bind(AuditIds::class, AuditIdFactory::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
@@ -338,5 +384,23 @@ final class CoreBindings
         $app->alias(Chatom::class, 'chatom');
 
         RepairBindings::register($app);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $class
+     * @param  list<mixed>  $arguments
+     * @return T
+     */
+    private static function constructHidden(string $class, array $arguments): object
+    {
+        $reflection = new ReflectionClass($class);
+        $constructor = $reflection->getConstructor()
+            ?? throw new LogicException("Missing constructor for {$class}.");
+        $instance = $reflection->newInstanceWithoutConstructor();
+        $constructor->invokeArgs($instance, $arguments);
+
+        return $instance;
     }
 }

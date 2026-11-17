@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Exceptions\NodePayloadException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Turns the `data` of a node into its typed payload and back. A codec is instantiated with `new` (no container, no

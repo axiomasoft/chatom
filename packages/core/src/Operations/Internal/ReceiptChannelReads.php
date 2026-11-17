@@ -11,8 +11,10 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
 use Closure;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Owner-only current-read frame for receipt resources that did not exist when Lock ran. */
+#[Internal]
 final class ReceiptChannelReads
 {
     /** @var list<OperationContext> */

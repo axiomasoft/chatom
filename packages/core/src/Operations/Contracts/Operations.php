@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Operations\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Operations\Data\OperationResult;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Throwable;
 
 /**

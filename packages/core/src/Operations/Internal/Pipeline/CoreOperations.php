@@ -66,7 +66,9 @@ use Chatom\Reactions\Internal\Pipeline\PersistReactionAdd;
 use Chatom\Reactions\Internal\Pipeline\PersistReactionRemove;
 use Chatom\ReadState\Internal\Pipeline\AdvanceReadWatermark;
 use Chatom\ReadState\Internal\Pipeline\LockReader;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class CoreOperations
 {
     /** @return list<OperationChain> */

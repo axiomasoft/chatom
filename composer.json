@@ -10,7 +10,10 @@
         }
     ],
     "require": {
-        "php": "^8.4",
+        "php": ">=8.4 <8.6",
+        "axiomasoft/packman": "^0.1",
+        "axiomasoft/packman-plugins": "^0.1",
+        "axiomasoft/packman-schema": "^0.1",
         "axiomasoft/chatom": "^1.0@RC",
         "axiomasoft/chatom-attachments": "^1.0",
         "axiomasoft/chatom-forum": "^1.0",
@@ -19,13 +22,15 @@
         "axiomasoft/chatom-webhooks": "^1.0"
     },
     "require-dev": {
+        "axiomasoft/packman-devtools": "^0.1",
+        "axiomasoft/packman-testkit": "^0.1",
         "laravel/pint": "^1.18",
-        "rector/rector": "^2.0",
-        "pestphp/pest": "^5.0",
+        "rector/rector": "^2.6",
+        "pestphp/pest": "^5.2",
         "orchestra/testbench": "^11.3",
         "phpstan/phpstan": "^2.2.14 <2.3.6",
         "larastan/larastan": "^3.15",
-        "opis/json-schema": "2.3.0",
+        "opis/json-schema": "^2.4",
         "pestphp/pest-plugin-type-coverage": "^5.0",
         "nette/neon": "^3.4",
         "axiomasoft/chatom-testkit": "1.0.0",
@@ -35,7 +40,7 @@
         "phpstan/phpstan-strict-rules": "~2.0.12",
         "phpstan/phpstan-deprecation-rules": "^2.0.5",
         "tomasvotruba/type-coverage": "^2.3",
-        "driftingly/rector-laravel": "^2.6.2",
+        "driftingly/rector-laravel": "^2.7",
         "infection/infection": "^0.35.6"
     },
     "autoload-dev": {
@@ -62,6 +67,21 @@
         ]
     },
     "repositories": [
+        {
+            "type": "path",
+            "url": "../packman/packages/*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/packman": "0.1.x-dev",
+                    "axiomasoft/packman-plugins": "0.1.x-dev",
+                    "axiomasoft/packman-schema": "0.1.x-dev",
+                    "axiomasoft/packman-panels": "0.1.x-dev",
+                    "axiomasoft/packman-testkit": "0.1.x-dev",
+                    "axiomasoft/packman-devtools": "0.1.x-dev"
+                }
+            }
+        },
         {
             "type": "path",
             "url": "examples/*",
@@ -139,9 +159,11 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "config": {
+        "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "infection/extension-installer": true
+            "infection/extension-installer": true,
+            "phpstan/extension-installer": true
         },
         "audit": {
             "ignore-abandoned": {
@@ -157,6 +179,12 @@
             "@composer --working-dir=tools/bc-check install --no-interaction --no-progress --quiet",
             "@php -d memory_limit=1G vendor/bin/pest --parallel --processes=8 --passthru-php=\"'-d' 'memory_limit=1G'\""
         ],
+        "test:pg": "DB_CONNECTION=pgsql DB_HOST=${PGSQL_HOST:-127.0.0.1} DB_PORT=${PGSQL_PORT:-54329} DB_DATABASE=${PGSQL_DATABASE:-chatom_test} DB_USERNAME=${PGSQL_USERNAME:-skm} DB_PASSWORD=${PGSQL_PASSWORD:-skm_dev} PGSQL_HOST=${PGSQL_HOST:-127.0.0.1} PGSQL_PORT=${PGSQL_PORT:-54329} PGSQL_DATABASE=${PGSQL_DATABASE:-chatom_test} PGSQL_USERNAME=${PGSQL_USERNAME:-skm} PGSQL_PASSWORD=${PGSQL_PASSWORD:-skm_dev} php -d memory_limit=1G vendor/bin/pest",
+        "gate": "@php vendor/bin/packman gate",
+        "php-api": "@php vendor/bin/packman php-api",
+        "error-codes": "@php vendor/bin/packman error-codes",
+        "config-schema": "@php vendor/bin/packman config-schema",
+        "ai:sync": "@php vendor/bin/packman ai:sync",
         "test:unit": "CHATOM_TEST_SUITE=Unit bash scripts/test-packages.sh",
         "test:feature": "CHATOM_TEST_SUITE=Feature bash scripts/test-packages.sh",
         "test:arch": "@php -d memory_limit=1G vendor/bin/pest --testsuite=Arch",

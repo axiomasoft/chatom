@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Agents\Internal\Services;
 
 use Chatom\Agents\Contracts\AgentTrigger;
+use Packman\Attributes\Internal;
 
 /** Canonical invocation digest. Callers supply the tenant segment; this method does not read the container or the clock. */
+#[Internal]
 final class InvocationKeys
 {
     private function __construct() {}

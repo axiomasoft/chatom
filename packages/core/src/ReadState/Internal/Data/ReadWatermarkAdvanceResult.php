@@ -6,10 +6,12 @@ namespace Chatom\ReadState\Internal\Data;
 
 use Chatom\Members\Models\ChannelMember;
 use Chatom\ReadState\Internal\Enums\ReadMarkTransitionCode;
+use Packman\Attributes\Internal;
 
 /**
  * Typed outcome of advancing a membership read watermark.
  */
+#[Internal]
 final readonly class ReadWatermarkAdvanceResult
 {
     public function __construct(

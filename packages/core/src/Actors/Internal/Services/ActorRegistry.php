@@ -13,7 +13,9 @@ use Chatom\Actors\Exceptions\ActorNotFoundException;
 use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ActorRegistry implements ActorDirectory
 {
     /** @var array<string, ActorProvider> */

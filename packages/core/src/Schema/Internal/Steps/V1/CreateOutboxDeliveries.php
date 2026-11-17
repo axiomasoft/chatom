@@ -7,8 +7,10 @@ namespace Chatom\Schema\Internal\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /** The delivery ledger is independent of the existing event ledger and destination-owned ledgers. */
+#[Internal]
 final class CreateOutboxDeliveries implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

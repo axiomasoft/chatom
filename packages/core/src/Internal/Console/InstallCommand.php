@@ -14,6 +14,7 @@ use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Support\Internal\Values;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Packman\Attributes\Internal;
 
 /**
  * First-run installer for chatom: publishes the config, synchronizes non-default-space
@@ -22,6 +23,7 @@ use Illuminate\Filesystem\Filesystem;
  * friendly — every step is a published-artifact or an Artisan call, no schema
  * logic lives here.
  */
+#[Internal]
 final class InstallCommand extends Command
 {
     protected $signature = 'chatom:install {--force : Overwrite published files}';

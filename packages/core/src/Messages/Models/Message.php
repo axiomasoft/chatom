@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Messages\Models;
 
 use BackedEnum;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Enums\MessageStatus;
@@ -22,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A message posted to a channel: its kind, body, acceptance status and the

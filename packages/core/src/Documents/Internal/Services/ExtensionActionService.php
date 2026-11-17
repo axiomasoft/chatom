@@ -21,8 +21,10 @@ use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\MetricOperation;
 use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Signals;
+use Packman\Attributes\Internal;
 
 /** The node-action entry point; authorization, locking, receipts and facts run as stages. */
+#[Internal]
 final readonly class ExtensionActionService
 {
     public function __construct(private OperationRunner $runner, private OperationStarts $starts, private SpaceRegistry $spaces, private ScopeResolver $scopes, private Signals $signals) {}

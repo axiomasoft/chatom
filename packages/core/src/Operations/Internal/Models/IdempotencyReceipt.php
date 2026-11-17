@@ -7,6 +7,7 @@ namespace Chatom\Operations\Internal\Models;
 use Chatom\Configuration\Data\StorageSettings;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
 /**
  * One durable receipt row on the space connection. Identity is the
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $retention
  * @property int $attempt
  */
+#[Internal]
 class IdempotencyReceipt extends Model
 {
     protected $guarded = [];

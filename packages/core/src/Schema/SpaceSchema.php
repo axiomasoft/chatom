@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Schema;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Contracts\SchemaWriter;
@@ -17,6 +15,8 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\ColumnDefinition;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Everything a schema step may use: the space's naming, key shapes and a DDL sink. The column shapes produced here are
@@ -256,7 +256,11 @@ final class SpaceSchema
         $this->writer->dropObject(new SchemaObject($kind, $name, $this->space->table($logical), '', '', $down));
     }
 
-    /** Data work that must not run when the step is only being recorded. @param  Closure(Connection): void  $work */
+    /**
+     * Data work that must not run when the step is only being recorded.
+     *
+     * @param  Closure(Connection): void  $work
+     */
     public function backfill(Closure $work): void
     {
         $this->writer->backfill($work);

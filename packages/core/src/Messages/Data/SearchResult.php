@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** The ids a search driver found, best first, and the cursor of the next page (null at the end). */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

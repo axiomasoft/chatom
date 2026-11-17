@@ -10,12 +10,14 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\ExpectedSchema;
 use Chatom\Schema\Internal\Data\PlannedStep;
 use Chatom\Schema\Internal\Data\SchemaFinding;
+use Packman\Attributes\Internal;
 
 /**
  * doctor (inspect), repair (record one step / accept a changed definition) and uninstall (plan the downs of one
  * component). Read-only except the journal row / space_state row the commands write after a successful check;
  * nothing here drops, alters or renames a database object on its own.
  */
+#[Internal]
 final readonly class SchemaDoctor
 {
     /** A registry row whose component is not in the compiled graph (warning). */

@@ -6,11 +6,13 @@ namespace Chatom\Channels\Internal\Http\Requests;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Http\Requests\ChatomFormRequest;
+use Packman\Attributes\Internal;
 
 /**
  * Validates a create-channel payload. The creator is the resolved actor (request
  * attribute), not a body field, so it cannot be spoofed.
  */
+#[Internal]
 final class CreateChannelRequest extends ChatomFormRequest
 {
     /**

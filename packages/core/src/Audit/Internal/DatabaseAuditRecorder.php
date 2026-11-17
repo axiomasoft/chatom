@@ -20,11 +20,13 @@ use DateTimeZone;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Durable A24 trail on the application connection. Target keys are allow-listed;
  * bodies, secrets, and viewer projections never persist.
  */
+#[Internal]
 final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentAuditSink
 {
     /**

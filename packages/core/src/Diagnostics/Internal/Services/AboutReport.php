@@ -8,8 +8,10 @@ use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Composer\InstalledVersions;
+use Packman\Attributes\Internal;
 
 /** Read-only snapshot of what chatom runs with: packages, plugins, spaces, capabilities, the current tenant and the definitions cache. */
+#[Internal]
 final readonly class AboutReport
 {
     public function __construct(private RuntimeDefinitions $definitions, private DefinitionsLoader $loader, private TenantContext $tenants) {}

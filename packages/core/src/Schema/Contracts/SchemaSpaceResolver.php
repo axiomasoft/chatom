@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Data\SchemaSpace;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The compiled schema space (connection, table prefix, id strategy, table names) that stores a space's rows. An

@@ -17,6 +17,7 @@ use Chatom\Search\Internal\Services\SearchService;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as HttpController;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for channel-scoped message search: resolves the channel
@@ -26,6 +27,7 @@ use Illuminate\Routing\Controller as HttpController;
  * and no re-implemented authorization here; an empty query just yields an empty
  * result set (the service/driver enforce that).
  */
+#[Internal]
 final class SearchController extends HttpController
 {
     use ResolvesChatomHttp;

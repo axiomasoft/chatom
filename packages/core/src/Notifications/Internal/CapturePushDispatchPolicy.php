@@ -14,7 +14,9 @@ use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class CapturePushDispatchPolicy implements Stage
 {
     public function __construct(private PushSettings $settings, private DriverSettings $drivers, private SpaceDefinitions $spaces, private ChatManager $manager) {}

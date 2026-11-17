@@ -11,7 +11,9 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\ChannelTransitionInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AuthorizeChannelMutation implements Stage
 {
     public function __construct(private ChannelRepository $channels, private SpacePolicyResolver $policies) {}

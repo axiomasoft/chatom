@@ -20,7 +20,9 @@ use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Reactions\Pipeline\ReactionMutation;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistReactionAdd implements Stage
 {
     public function __construct(private ReactionRepository $reactions) {}

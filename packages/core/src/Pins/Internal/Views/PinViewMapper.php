@@ -15,7 +15,9 @@ use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PinViewMapper
 {
     public function __construct(

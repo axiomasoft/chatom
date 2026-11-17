@@ -16,11 +16,13 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Runs plugin operations through the shared OperationRunner. Core operations keep their domain APIs (their
  * commands are internal), so only operations declared by an enabled plugin are accepted here.
  */
+#[Internal]
 final readonly class PipelineOperations implements Operations
 {
     public function __construct(

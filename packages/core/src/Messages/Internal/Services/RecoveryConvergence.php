@@ -6,11 +6,13 @@ namespace Chatom\Messages\Internal\Services;
 
 use Chatom\Messages\Internal\Data\RecoveryNotice;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * Applies a snapshot, then only notices whose revision or position is newer
  * than that snapshot. Arrival order and duplicates do not restore older state.
  */
+#[Internal]
 final class RecoveryConvergence
 {
     /**

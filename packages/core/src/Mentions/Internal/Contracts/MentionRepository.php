@@ -10,6 +10,7 @@ use Chatom\Mentions\Models\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
 /**
  * Read/store access to an actor's mentions (mentions inbox), resolved
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * the write runs inside the send pipeline's surrounding transaction, so the
  * mention rows commit together with their message.
  */
+#[Internal]
 interface MentionRepository
 {
     /**

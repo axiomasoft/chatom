@@ -23,7 +23,9 @@ use Chatom\Pins\Internal\Data\PinInput;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AuthorizePin implements Stage
 {
     public function __construct(private ChannelRepository $channels, private MessageRepository $messages, private SenderAuthorization $authorization) {}

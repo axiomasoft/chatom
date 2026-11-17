@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Events\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Events\EventId;
 use Chatom\Events\IntegrationEvent;
 use Chatom\Operations\Pipeline\OperationContext;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface IntegrationEvents

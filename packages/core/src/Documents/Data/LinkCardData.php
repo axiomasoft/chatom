@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\MessageNodePayload;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Inline, render-only payload for the `chatom.link-card` built-in: a frozen URL

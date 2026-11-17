@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Optional product capabilities whose read/write paths must stay absent-safe.

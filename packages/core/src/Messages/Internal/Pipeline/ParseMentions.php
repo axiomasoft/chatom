@@ -12,11 +12,13 @@ use Chatom\Messages\Internal\Data\ContentRejection;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
 /**
  * Takes the mentioned actors from the document's `mention` nodes (never from `@name` text) and refuses a mention of
  * an actor type no provider owns, so a stored mention always resolves.
  */
+#[Internal]
 final readonly class ParseMentions implements Stage
 {
     public function __construct(private ActorDirectory $actors) {}

@@ -11,7 +11,9 @@ use Chatom\Actors\Enums\ActorKind;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class EloquentUserProvider implements ActorProvider
 {
     public function __construct(private AuthFactory $auth, private ActorSettings $settings) {}

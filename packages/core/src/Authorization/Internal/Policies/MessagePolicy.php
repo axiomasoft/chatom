@@ -14,6 +14,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Support\Internal\Values;
+use Packman\Attributes\Internal;
 
 /**
  * Message-level authorization for the HTTP access layer: edit own, delete own vs
@@ -29,6 +30,7 @@ use Chatom\Support\Internal\Values;
  * subclass must itself be `readonly` (PHP only lets a readonly class be extended
  * by another readonly class).
  */
+#[Internal]
 readonly class MessagePolicy
 {
     public function __construct(

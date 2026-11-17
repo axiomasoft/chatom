@@ -10,8 +10,10 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Cache\Repository;
+use Packman\Attributes\Internal;
 
 /** Host cache persists round-robin position and tenant/space-specific polling coverage. */
+#[Internal]
 final readonly class RelayHeartbeat
 {
     public function __construct(private Repository $cache, private RelayTenant $tenants, private SpaceDefinitions $spaces, private PluginContributions $plugins) {}

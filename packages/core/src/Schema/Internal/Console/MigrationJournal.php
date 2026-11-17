@@ -6,8 +6,10 @@ namespace Chatom\Schema\Internal\Console;
 
 use Illuminate\Database\Migrations\MigrationRepositoryInterface;
 use Illuminate\Database\Migrations\Migrator;
+use Packman\Attributes\Internal;
 
 /** The Laravel migrations journal and the migration files the migrator sees — the only execution truth. */
+#[Internal]
 final readonly class MigrationJournal
 {
     public function __construct(

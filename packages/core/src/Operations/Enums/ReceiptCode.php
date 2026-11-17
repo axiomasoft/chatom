@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Product codes for one receipt attempt. These are stable strings, not

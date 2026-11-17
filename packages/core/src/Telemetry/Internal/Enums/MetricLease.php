@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /** Lease observation. The lease token itself is never a label or a trace field. */
+#[Internal]
 enum MetricLease: string
 {
     case None = 'none';

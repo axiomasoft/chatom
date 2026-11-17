@@ -6,10 +6,12 @@ namespace Chatom\Reactions\Internal\Data;
 
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
+use Packman\Attributes\Internal;
 
 /**
  * Typed outcome of one reaction command after locks are held.
  */
+#[Internal]
 final readonly class ReactionTransitionResult
 {
     public function __construct(

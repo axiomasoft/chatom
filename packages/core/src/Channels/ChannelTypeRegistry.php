@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Channels;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Channels\Internal\ChannelTypePresets;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Immutable registry of channel-type definitions, built from typed

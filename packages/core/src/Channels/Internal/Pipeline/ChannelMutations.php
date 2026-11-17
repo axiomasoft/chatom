@@ -17,8 +17,10 @@ use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Packman\Attributes\Internal;
 
 /** Channel transition persistence and the facts shared by its four intents. */
+#[Internal]
 final readonly class ChannelMutations
 {
     public function __construct(private ChannelRepository $channels, private ChannelViewMapper $views, private SpaceRegistry $spaces) {}

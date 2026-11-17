@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * Apply refused before mutation (wrong space, verify-only, digest, identity).

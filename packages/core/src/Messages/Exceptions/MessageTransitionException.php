@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use LogicException;
+use Packman\Attributes\Api;
 
 /**
  * Raised when a message command is rejected under lock.

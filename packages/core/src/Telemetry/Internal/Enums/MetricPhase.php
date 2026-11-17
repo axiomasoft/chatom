@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Internal\Enums;
 
+use Packman\Attributes\Internal;
+
 /** Pipeline phases plus the operator inspect/apply actions. */
+#[Internal]
 enum MetricPhase: string
 {
     case Prepare = 'prepare';

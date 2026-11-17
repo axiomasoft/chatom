@@ -11,6 +11,7 @@ use Chatom\Spaces\Exceptions\StaleScopeException;
 use Chatom\Spaces\Internal\Data\RestoredScope;
 use Chatom\Spaces\Internal\Data\ScopeIdentity;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -18,6 +19,7 @@ use Throwable;
  * resolves space and actor from authoritative registries — never from Request
  * or leftover container bindings.
  */
+#[Internal]
 final readonly class ScopeRehydrator
 {
     public function __construct(

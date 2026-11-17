@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Api;
 
 /** Read an explicit bounded set; absent ids are omitted, request order is retained. */
 #[Api(since: '1.0')]

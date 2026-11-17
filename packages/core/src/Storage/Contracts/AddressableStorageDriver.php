@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Storage\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Illuminate\Http\UploadedFile;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * A driver that can reserve a durable locator before writing bytes. Uploads

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Messages\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageReadLockScope;
@@ -16,6 +14,8 @@ use Chatom\Messages\Data\OwnedMessageMetric;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Query\Builder;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface MessageStreamAggregates

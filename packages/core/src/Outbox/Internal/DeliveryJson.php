@@ -7,8 +7,10 @@ namespace Chatom\Outbox\Internal;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Support\Internal\CanonicalJson;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** Canonical immutable JSON; object order is independent of each database's JSON storage. */
+#[Internal]
 final class DeliveryJson
 {
     /** @param array<string, mixed> $value */

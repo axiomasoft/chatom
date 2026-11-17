@@ -6,7 +6,9 @@ namespace Chatom\Channels\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class OpenDirectInput implements OperationCommand
 {
     public function __construct(public Actor $first, public Actor $second, public string $space) {}

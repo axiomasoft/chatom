@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Pipeline;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Stable core stage IDs for StageDefinition::after() and before(). An anchor must exist in the same operation and phase.

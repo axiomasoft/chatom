@@ -7,6 +7,7 @@ namespace Chatom\Documents\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
+use Packman\Attributes\Internal;
 
 /**
  * Version 1 of the normalized extension.act intent.
@@ -15,6 +16,7 @@ use Chatom\Operations\Internal\Services\OperationFingerprint;
  * Action and value are fingerprint-only, so the same client key with a
  * different action or value conflicts. The client key is not in the digest.
  */
+#[Internal]
 final readonly class ExtensionActionFingerprint
 {
     public static function version1(

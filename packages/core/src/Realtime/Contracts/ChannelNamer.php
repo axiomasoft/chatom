@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Realtime\Contracts;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Names the realtime channels a broadcast driver publishes on. Hosts authorize the same names in routes/channels.php,

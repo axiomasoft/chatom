@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Events\Internal\IntegrationEventFanout;
 use Chatom\Outbox\Contracts\OutboundEventSink;
@@ -27,6 +25,8 @@ use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Support\Str;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use RuntimeException;
 
 /** Stages and consumes events atomically on the space connection.

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Schema\SpaceSchema;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * One immutable schema change of one component, applied to one space.

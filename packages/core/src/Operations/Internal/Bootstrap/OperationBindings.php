@@ -26,10 +26,12 @@ use Chatom\Spaces\Contracts\TenantContext;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Receipt gate, operation runner and the shared decision frame. Closures bind only; nothing runs at register.
  */
+#[Internal]
 final class OperationBindings
 {
     public static function register(Application $app): void

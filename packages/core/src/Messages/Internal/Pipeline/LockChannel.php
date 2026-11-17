@@ -10,7 +10,9 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class LockChannel implements Stage
 {
     public function handle(OperationContext $context): void

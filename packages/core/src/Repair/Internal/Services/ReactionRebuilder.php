@@ -15,10 +15,12 @@ use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Support\Facades\DB;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-REACTION: regroup reaction rows by emoji onto messages.reaction_summary.
  */
+#[Internal]
 final readonly class ReactionRebuilder implements ProjectionRebuilder
 {
     public function __construct(private SpaceTransactions $transactions) {}

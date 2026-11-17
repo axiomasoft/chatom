@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Identity of a plugin and where its resources live. Versions are not declared here: Composer is the version
@@ -39,7 +39,7 @@ final readonly class PluginManifest
             $problems[] = "PLUGIN_INVALID_ID [{$id}] must be dot-separated lowercase kebab-case segments, e.g. 'acme.badge'";
         }
 
-        if ($resourceRoot !== null && (preg_match('#^(?:/|[A-Za-z]:[\\\\/])#', $resourceRoot) !== 1 || in_array('..', self::segments($resourceRoot), true))) {
+        if ($resourceRoot !== null && (preg_match('#^(?:/|[A-Za-z]:[\\\\/])#', $resourceRoot) !== 1 || in_array('..', $this->segments($resourceRoot), true))) {
             $problems[] = "PLUGIN_INVALID_RESOURCE_ROOT [{$id}] resourceRoot must be an absolute path without '..' segments";
         }
 
@@ -55,7 +55,7 @@ final readonly class PluginManifest
     }
 
     /** @return list<string> */
-    private static function segments(string $path): array
+    private function segments(string $path): array
     {
         $segments = preg_split('#[\\\\/]#', $path);
 

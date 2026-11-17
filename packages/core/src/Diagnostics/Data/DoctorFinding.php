@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Diagnostics\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Diagnostics\Enums\Severity;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * One `chatom:doctor` finding: a stable code, how serious it is, the slice that found it, what is wrong and how to

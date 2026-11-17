@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Exceptions;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** A NodeCodec cannot decode the data of a node: a machine-readable reason and the failing field path. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

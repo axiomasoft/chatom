@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Data;
 
+use Packman\Attributes\Internal;
+
 /**
  * The schema the recorded steps would produce, keyed by database table name (connection prefix included).
  * Column types are Blueprint types ('uuid', 'string', 'unsignedBigInteger' …); TypeMap maps them per driver.
@@ -19,6 +21,7 @@ namespace Chatom\Schema\Internal\Data;
  *     objects: array<string, array{kind: string, definition: string}>
  * }
  */
+#[Internal]
 final class ExpectedSchema
 {
     /** @var array<string, Table> */

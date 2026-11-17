@@ -25,8 +25,10 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Attributes\Internal;
 use WeakMap;
 
+#[Internal]
 final class IntegrationEventRecorder implements IntegrationEvents
 {
     /** @var WeakMap<OperationContext, array<string, EventId>> */

@@ -19,7 +19,9 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class NotifyOfflineMembers implements Stage
 {
     public function __construct(

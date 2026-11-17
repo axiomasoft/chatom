@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Attributes\Api;
 use LogicException;
+use Packman\Attributes\Api;
 
 /** Opaque authority identity. It contains no service, connection, model or query. */
 #[Api(since: '1.0')]

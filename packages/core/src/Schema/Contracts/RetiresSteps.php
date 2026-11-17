@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Optional for a SchemaComponent: step ids that only unreleased builds had and that were folded into or renamed

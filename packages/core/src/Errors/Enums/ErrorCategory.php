@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Errors\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Transport-agnostic class of a failure. The HTTP layer owns the one category -> status map

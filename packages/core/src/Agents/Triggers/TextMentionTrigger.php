@@ -6,8 +6,8 @@ namespace Chatom\Agents\Triggers;
 
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Explicit opt-in: triggers an agent whose typed handle `@type:id` appears in the text of the message.

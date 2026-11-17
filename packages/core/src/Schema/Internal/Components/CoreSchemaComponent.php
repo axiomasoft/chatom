@@ -9,8 +9,10 @@ use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Steps\V1;
 use Chatom\Schema\Internal\Steps\V2;
+use Packman\Attributes\Internal;
 
 /** Core tables of every space. The step list is append-only. */
+#[Internal]
 final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
 {
     /**

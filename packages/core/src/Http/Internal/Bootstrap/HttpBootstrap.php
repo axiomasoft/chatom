@@ -21,11 +21,13 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Events\RouteMatched;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
+use Packman\Attributes\Internal;
 
 /**
  * HTTP boot only: middleware alias, route loading and the Gate fallback policies.
  * Per-space authorization stays in the domain; this does not add a separate policy provider.
  */
+#[Internal]
 final class HttpBootstrap
 {
     /** @param Closure(string): void $loadRoutesFrom */

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Storage\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Http\UploadedFile;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Analyses an upload of one MediaKind. A plugin registers it with PluginRegistrar::mediaProbe(); at most one probe

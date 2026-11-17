@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom;
 
-use Chatom\Attributes\Api;
 use Chatom\Channels\Contracts\Channels;
 use Chatom\Documents\Contracts\Documents;
 use Chatom\Members\Contracts\Members;
@@ -15,6 +14,7 @@ use Chatom\Reactions\Contracts\Reactions;
 use Chatom\ReadState\Contracts\ReadState;
 use Chatom\Realtime\Contracts\Realtime;
 use Chatom\Spaces\Contracts\Spaces;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final readonly class Chatom

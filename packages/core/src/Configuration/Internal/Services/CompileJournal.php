@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
+use Packman\Attributes\Internal;
+
 /**
  * Everything one compilation learned besides the settings objects: problems, the keys that were read
  * (for the closed-schema check), the schema of every read key (for the generated reference) and the
  * unsafe settings that are switched on.
  */
+#[Internal]
 final class CompileJournal
 {
     /** @var array<string, string> path => message (first problem per path wins) */

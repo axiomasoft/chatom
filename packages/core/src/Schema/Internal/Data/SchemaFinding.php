@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Data;
 
+use Packman\Attributes\Internal;
+
 /** One difference between the expected and the actual schema of a space. */
+#[Internal]
 final readonly class SchemaFinding
 {
     public const array KINDS = [

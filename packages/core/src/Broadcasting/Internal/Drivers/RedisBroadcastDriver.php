@@ -11,6 +11,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Contracts\Redis\Factory;
 use Illuminate\Redis\Connections\Connection;
 use Illuminate\Redis\Connections\PhpRedisConnection;
+use Packman\Attributes\Internal;
 
 /**
  * Realtime fan-out by publishing to Redis pub/sub. A WebSocket gateway
@@ -25,6 +26,7 @@ use Illuminate\Redis\Connections\PhpRedisConnection;
  * {@see ChannelNamer} plus `private-`/`presence-` prefixes) so the two broadcast
  * drivers are interchangeable behind the same Echo client.
  */
+#[Internal]
 final readonly class RedisBroadcastDriver implements BroadcastDriver
 {
     public function __construct(

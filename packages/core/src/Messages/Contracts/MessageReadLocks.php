@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Messages\Data\MessageReadLockScope;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 interface MessageReadLocks

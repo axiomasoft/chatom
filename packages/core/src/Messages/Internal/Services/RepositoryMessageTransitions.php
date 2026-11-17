@@ -9,7 +9,9 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Operations\Data\MessageTransition;
 use Chatom\Operations\Data\MessageTransitionOutcome;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class RepositoryMessageTransitions implements MessageTransitions
 {
     public function __construct(private MessageRepository $messages) {}

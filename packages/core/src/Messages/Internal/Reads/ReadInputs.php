@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Reads;
 
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class ReadInputs
 {
     /**

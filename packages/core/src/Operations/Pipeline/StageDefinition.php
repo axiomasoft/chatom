@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Pipeline;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Declaration of one stage: scalars and class names only, so it survives the definitions cache. Nothing is

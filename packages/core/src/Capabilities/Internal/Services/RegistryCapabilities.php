@@ -8,7 +8,9 @@ use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class RegistryCapabilities implements Capabilities
 {
     public function __construct(private CapabilityRegistry $capabilities) {}

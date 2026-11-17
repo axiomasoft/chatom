@@ -14,11 +14,13 @@ use Chatom\Spaces\Internal\Data\ScopeIdentity;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 
 /**
  * One space-resolution path for HTTP and PHP. Unknown space ids never
  * fall back to `default`. An omitted selector names the default space explicitly.
  */
+#[Internal]
 final readonly class ScopeResolver
 {
     /** The tenant segment of a key built outside any tenant: never an empty segment. */

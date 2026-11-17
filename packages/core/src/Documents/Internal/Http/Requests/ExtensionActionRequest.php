@@ -6,6 +6,7 @@ namespace Chatom\Documents\Internal\Http\Requests;
 
 use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * Validates an action payload. The actor and the target come
@@ -15,6 +16,7 @@ use Illuminate\Validation\ValidationException;
  * `idempotency_key` so a retried action never double-applies (the server dedups on
  * it; the optimistic UI reconciles its own echo by it).
  */
+#[Internal]
 final class ExtensionActionRequest extends ChatomFormRequest
 {
     /**

@@ -8,11 +8,13 @@ use Chatom\Schema\Exceptions\SchemaStateException;
 use Chatom\Schema\Internal\Services\SchemaDoctor;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /**
  * Non-destructive only: records one step in the journal when its objects match exactly, or rewrites space_state when
  * the database matches a changed definition. Refuses (exit 1) with the differences otherwise.
  */
+#[Internal]
 final class SchemaRepairCommand extends Command
 {
     protected $signature = 'chatom:schema:repair {--space= : Space id} {--component= : Component id} {--step= : Step id} {--accept-definition : Accept the current space definition}';

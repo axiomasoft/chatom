@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Services\SignalFields;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Thin helper around the optional recorder. Callers never pass deny labels.

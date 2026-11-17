@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The projections core verifies and rebuilds (PRJ-*). Plugins add theirs as their own Projection enum.

@@ -7,11 +7,13 @@ namespace Chatom\Schema\Internal\Services;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /**
  * Compiled spaces → schema spaces. Aliases are skipped (they write into their owner's tables; the compiler's collision
  * check still covers the owner). Called in the compile stage, never at request time.
  */
+#[Internal]
 final class SchemaSpaces
 {
     public const string DEFAULT_PREFIX = 'chatom';

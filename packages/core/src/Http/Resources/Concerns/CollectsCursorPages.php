@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources\Concerns;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use UnexpectedValueException;
 
 /**

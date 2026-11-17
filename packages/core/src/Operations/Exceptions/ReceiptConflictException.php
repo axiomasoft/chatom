@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Operations\Enums\ReceiptCode;
 use LogicException;
+use Packman\Attributes\Api;
 
 /**
  * The caller key already committed a different intent. Nothing was written.

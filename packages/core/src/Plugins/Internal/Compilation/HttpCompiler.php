@@ -9,10 +9,12 @@ use Chatom\Http\RouteContribution;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar
  * @phpstan-import-type Declarations from PluginRegistrar
  */
+#[Internal]
 final readonly class HttpCompiler
 {
     public function __construct(private ContributionChecks $checks) {}

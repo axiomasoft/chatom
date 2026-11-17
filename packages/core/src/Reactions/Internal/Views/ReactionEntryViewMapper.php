@@ -11,7 +11,9 @@ use Chatom\Reactions\Models\Reaction;
 use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ReactionEntryViewMapper
 {
     public function map(Reaction $reaction): ReactionEntryView

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Agents\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Data\MessageId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Minimal accepted trigger; possession does not authorize publication. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

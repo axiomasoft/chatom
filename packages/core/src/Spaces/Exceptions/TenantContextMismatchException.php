@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Spaces\Data\TenantKey;
+use Packman\Attributes\Api;
 
 /**
  * A queued chatom job runs in another tenant than the one it was dispatched in, or with no tenant when it had one. The

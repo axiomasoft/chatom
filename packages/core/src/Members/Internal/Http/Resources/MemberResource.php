@@ -8,7 +8,9 @@ use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Members\Data\MemberView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class MemberResource extends JsonResource
 {
     use CollectsCursorPages;

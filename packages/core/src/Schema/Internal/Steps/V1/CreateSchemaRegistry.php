@@ -7,11 +7,13 @@ namespace Chatom\Schema\Internal\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * One row per applied (space × component × step) migration, with the facts a migration name cannot give back: the
  * original space id, its connection, the component and step ids, the component's dependencies and tables.
  */
+#[Internal]
 final class CreateSchemaRegistry implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

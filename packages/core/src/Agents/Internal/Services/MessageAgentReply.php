@@ -14,7 +14,9 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Support\Internal\CanonicalJson;
 use LogicException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class MessageAgentReply implements AgentReply
 {
     private int $sequence = 0;

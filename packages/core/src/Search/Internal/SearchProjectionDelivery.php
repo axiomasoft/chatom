@@ -21,7 +21,9 @@ use Chatom\Spaces\Data\TenantKey;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class SearchProjectionDelivery implements DeliveryHandler
 {
     public function __construct(private PluginContributions $plugins, private Container $container,

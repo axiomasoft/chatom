@@ -14,8 +14,10 @@ use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Support\Internal\Values;
 use Illuminate\Support\Str;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Explicit operator actions; immutable delivery bytes and external identity never change. */
+#[Internal]
 final readonly class DeliveryOperator
 {
     public function __construct(

@@ -6,8 +6,10 @@ namespace Chatom\Spaces\Internal\Services;
 
 use Closure;
 use Illuminate\Database\ConnectionInterface;
+use Packman\Attributes\Internal;
 
 /** Execute local atomic work on an already resolved owner connection, preserving its retry budget. */
+#[Internal]
 final class ConnectionWork
 {
     /**

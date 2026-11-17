@@ -7,10 +7,12 @@ namespace Chatom\Operations\Internal\Pipeline;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Internal;
 
 /**
  * Everything the runner needs to start one operation; built by the calling service.
  */
+#[Internal]
 final readonly class OperationStart
 {
     /**

@@ -11,6 +11,7 @@ use Chatom\Messages\Contracts\MessageContentData;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+use Packman\Attributes\Internal;
 
 /**
  * Command describing a message to send. The single input shape for the send
@@ -21,6 +22,7 @@ use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
  * server-derived plaintext projection — a caller may still pass a plain string
  * (back-compat) and the pipeline wraps it into a single-paragraph document.
  */
+#[Internal]
 final readonly class SendMessageInput implements MessageContentData, MessagePipeData, OperationCommand
 {
     /**

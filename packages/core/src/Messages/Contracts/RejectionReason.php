@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * Why a message was rejected. Core reasons are the cases of RejectionCode; a plugin declares its own string-backed

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Sections;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
 /** Each key is read once; the reader enforces the configured numeric bounds. */
+#[Internal]
 final class MessagesSection implements ConfigSection
 {
     public function key(): string

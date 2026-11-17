@@ -18,6 +18,7 @@ use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Current visibility for a committed message.send replay.
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Collection;
  * (pending, hidden), is a content-free frame: a replay never shows what a read
  * of the message would refuse. This method does not write.
  */
+#[Internal]
 final readonly class MessageReplayGuard
 {
     public function __construct(

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
 
 /**
  * Raised when an actor may not react to a message: they are not an active member,

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Testing;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\NodeDefinition;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Compatible view of registry objects returned by the shipped fixture helpers. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

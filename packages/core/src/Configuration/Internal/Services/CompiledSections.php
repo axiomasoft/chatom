@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
-use Chatom\Configuration\Contracts\SettingsLookup;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\SettingsLookup;
 
+#[Internal]
 final readonly class CompiledSections implements SettingsLookup
 {
     /**

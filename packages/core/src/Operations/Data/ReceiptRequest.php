@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Internal\ImmutableJson;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The idempotency key of one plugin operation run. The receipt is unique per (space, actor, operation, target key,

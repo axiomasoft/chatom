@@ -10,9 +10,11 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Spaces\ChatSpaceProvider;
+use Packman\Attributes\Internal;
 use ReflectionEnum;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
+#[Internal]
 final readonly class ChannelsCompiler
 {
     public function __construct(private ContributionChecks $checks) {}

@@ -7,7 +7,9 @@ namespace Chatom\Channels\Internal\Pipeline;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ValidateDirectSupported implements Stage
 {
     public function __construct(private DirectChannels $direct, private SpaceRegistry $spaces) {}

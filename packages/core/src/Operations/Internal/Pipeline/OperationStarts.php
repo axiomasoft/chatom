@@ -11,7 +11,9 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class OperationStarts
 {
     public function __construct(private ActorDirectory $actors, private CapabilityRegistry $capabilities) {}

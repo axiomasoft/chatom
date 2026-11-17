@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Testing;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 
 /** Uses the production compiler and cache without replacing their graph objects. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class PluginTesting
 {
-    /** @param list<class-string<Plugin>> $plugins */
+    /** @param list<class-string<ExtensionPlugin|Plugin>> $plugins */
     public static function compile(array $plugins): GraphView
     {
         return (new PluginGraphCompiler)->compile($plugins);

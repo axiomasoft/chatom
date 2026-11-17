@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\Enums\EventRecipientPolicy;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * One event family, one wire key, one schema. Schema version is not an entity revision. Privacy belongs to the

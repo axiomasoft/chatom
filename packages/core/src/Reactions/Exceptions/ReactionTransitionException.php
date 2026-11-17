@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use LogicException;
+use Packman\Attributes\Api;
 
 /**
  * Raised when a reaction command is rejected under lock.

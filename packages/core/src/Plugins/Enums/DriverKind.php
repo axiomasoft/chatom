@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /** The infrastructure ports a plugin may supply a named driver for; the values are the `chatom.drivers.<kind>` keys. */
 #[Api(since: '1.0')]

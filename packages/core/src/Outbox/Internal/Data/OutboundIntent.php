@@ -7,8 +7,10 @@ namespace Chatom\Outbox\Internal\Data;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /** Stages a core event through the optional delivery contract. */
+#[Internal]
 final class OutboundIntent
 {
     /**

@@ -18,7 +18,9 @@ use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Data\ReactionInput;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Pipeline\ReactionMutation;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class PersistReactionRemove implements Stage
 {
     public function __construct(private ReactionRepository $reactions) {}

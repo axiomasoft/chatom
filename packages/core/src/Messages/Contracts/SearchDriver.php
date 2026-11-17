@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Messages\Data\SearchQuery;
 use Chatom\Messages\Data\SearchResult;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Full-text search over message bodies of one channel in one space. The driver answers with ids only and does not
