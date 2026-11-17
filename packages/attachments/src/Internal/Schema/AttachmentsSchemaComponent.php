@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Schema;
 
+use Packman\Attributes\Internal;
 use Chatom\Attachments\Internal\Schema\Steps\V1;
 use Chatom\Attachments\Internal\Schema\Steps\V2;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 
 /** Attachment rows of every space. */
+#[Internal]
 final class AttachmentsSchemaComponent implements SchemaComponent
 {
     public function id(): string

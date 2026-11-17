@@ -19,9 +19,11 @@ use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 use SensitiveParameter;
 
 /** Adapts the typed public contract to the internal endpoint audience. */
+#[Internal]
 final readonly class WebhookEndpointsApi implements WebhookEndpoints
 {
     private const string DEFAULT_SPACE = 'default';

@@ -9,8 +9,10 @@ use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Operations\Pipeline\OperationContext;
+use Packman\Attributes\Internal;
 
 /** Core owns policy, membership, grants and current locked authorization. */
+#[Internal]
 final readonly class ForumVoteAuthorization
 {
     public function __construct(private ForumActorGuard $guard) {}

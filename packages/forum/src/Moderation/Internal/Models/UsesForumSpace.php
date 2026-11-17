@@ -9,7 +9,9 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
+#[Internal]
 trait UsesForumSpace
 {
     public function getConnectionName(): ?string

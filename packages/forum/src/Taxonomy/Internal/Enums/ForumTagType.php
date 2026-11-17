@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Taxonomy\Internal\Enums;
 
+
+use Packman\Attributes\Internal;
 /**
  * The semantic kind of a forum tag. Tags are cross-cutting facets/workflow — NOT a
  * security boundary (the CATEGORY is, per the category-first model). The type is a
@@ -17,6 +19,7 @@ namespace Chatom\Forum\Taxonomy\Internal\Enums;
  *   - workflow:        a moderation/lifecycle state (solved, needs-review, …).
  *   - audience:        targets a reader segment (beginners, maintainers, …).
  */
+#[Internal]
 enum ForumTagType: string
 {
     case Facet = 'facet';

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 use Chatom\Forum\Topics\Internal\Services\ForumReadInput;
 use Chatom\Spaces\Data\SpaceId;
 

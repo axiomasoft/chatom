@@ -7,6 +7,7 @@ namespace Chatom\Forum\Taxonomy\Internal\Models;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
 /**
  * The applied-tags pivot binding a topic (by its channel_id) to a tag, with
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumTopicTag extends Model
 {
     use UsesForumSpace;

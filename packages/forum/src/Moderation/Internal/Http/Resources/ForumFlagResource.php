@@ -10,6 +10,7 @@ use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
 /**
  * The API shape of a forum flag. Read-only transformation of an already-loaded
@@ -19,6 +20,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin ForumFlag
  */
+#[Internal]
 final class ForumFlagResource extends JsonResource
 {
     use CollectsCursorPages;

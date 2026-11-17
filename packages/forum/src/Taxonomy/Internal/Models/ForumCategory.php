@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * A forum category — the security/visibility/IA boundary of the taxonomy
@@ -33,6 +34,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumCategory extends Model
 {
     use HasChatomKey, UsesForumSpace {

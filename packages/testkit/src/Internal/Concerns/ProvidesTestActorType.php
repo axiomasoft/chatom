@@ -6,8 +6,10 @@ namespace Chatom\Testkit\Internal\Concerns;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Enums\ActorKind;
+use Packman\Attributes\Internal;
 
 /** Shared typed-provider behavior for package test doubles. */
+#[Internal]
 trait ProvidesTestActorType
 {
     abstract public function resolveById(string|int $id): ?Actor;

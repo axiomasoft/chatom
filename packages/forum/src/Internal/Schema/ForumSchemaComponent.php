@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Schema;
 
+use Packman\Attributes\Internal;
 use Chatom\Forum\Internal\Schema\Steps\V1;
 use Chatom\Forum\Internal\Schema\Steps\V2\AddReadPosition;
 use Chatom\Forum\Search\Internal\Schema\V1\CreateSearchProjectionState;
@@ -14,9 +15,10 @@ use Chatom\Schema\Data\SchemaSpace;
  * Forum tables exist only in the forum space (chatom-forum.space). Logical names carry no `forum_` prefix: the forum
  * space's own table prefix (default `chatom_{space}`) already scopes them — `chatom_forum_topics`.
  */
-final class ForumSchemaComponent implements SchemaComponent
+#[Internal]
+final readonly class ForumSchemaComponent implements SchemaComponent
 {
-    public function __construct(private readonly string $forumSpace) {}
+    public function __construct(private string $forumSpace) {}
 
     public function id(): string
     {

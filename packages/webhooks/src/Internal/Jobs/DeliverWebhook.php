@@ -33,6 +33,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\Response;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Http;
+use Packman\Attributes\Internal;
 use Throwable;
 use TypeError;
 
@@ -41,6 +42,7 @@ use TypeError;
  * is suppressed. Transport failure stays retryable. The relay owns retries.
  * The job carries ids and the tenant it was dispatched in, never a model.
  */
+#[Internal]
 final class DeliverWebhook implements ShouldQueue
 {
     use CapturesTenantContext;

@@ -24,6 +24,7 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /**
  * forum.create-topic / Persist: opens a forum topic atomically inside the operation's space transaction. It creates a
@@ -36,6 +37,7 @@ use Illuminate\Support\Str;
  * race is caught and retried with a freshly derived slug. Each attempt runs in its own savepoint, so a unique
  * violation never poisons the operation's transaction.
  */
+#[Internal]
 final readonly class PersistCreateTopic implements Stage
 {
     /**

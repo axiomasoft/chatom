@@ -9,6 +9,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Facade;
 use LogicException;
 use Packman\Attributes\Internal;
+use Packman\Config\Contracts\SettingsLookup;
 
 /**
  * Forgets every resolved chatom instance so the next resolution recompiles from the current config.
@@ -31,7 +32,7 @@ final readonly class DefinitionsReset
     public function reset(): void
     {
         foreach (array_keys($this->container()->getBindings()) as $abstract) {
-            if (str_starts_with($abstract, 'Chatom\\') || $abstract === 'chatom') {
+            if ($abstract === SettingsLookup::class || str_starts_with($abstract, 'Chatom\\') || $abstract === 'chatom') {
                 $this->container()->forgetInstance($abstract);
             }
         }

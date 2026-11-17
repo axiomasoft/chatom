@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Plugin;
 
+use Packman\Attributes\Internal;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
@@ -16,6 +17,7 @@ use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Illuminate\Database\Query\Builder;
 
 /** Contribution registered through the plugin registrar. */
+#[Internal]
 final class WebhookPurgeGuard implements MessagePurgeMemberV2
 {
     public function blocksPurge(SpaceId $space, MessageId $message): bool

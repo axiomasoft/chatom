@@ -18,10 +18,12 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-FORUM-RANK: recompute rank keys from stored scores. Does not invent scores.
  */
+#[Internal]
 final readonly class ForumRankRebuilder implements ProjectionRebuilder
 {
     public function __construct(private ForumSettings $forumSettings) {}

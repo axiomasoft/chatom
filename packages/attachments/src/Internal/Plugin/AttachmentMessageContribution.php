@@ -11,9 +11,11 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Validation\Rule;
+use Packman\Attributes\Internal;
 use TypeError;
 
 /** @internal */
+#[Internal]
 final readonly class AttachmentMessageContribution implements MessageContributor, MessageViewContributor
 {
     public function key(): string

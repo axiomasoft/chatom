@@ -10,7 +10,9 @@ use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Storage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AttachmentsSignedUrlCheck implements HealthCheck
 {
     public function __construct(private AttachmentSettings $settings) {}

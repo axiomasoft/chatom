@@ -14,6 +14,7 @@ use Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Messages\Data\MessageSnapshot;
 use Illuminate\Http\JsonResponse;
+use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
 
 /**
@@ -25,6 +26,7 @@ use Illuminate\Routing\Controller as HttpController;
  * through the space-aware MessageRepository and the channel through the channel
  * service.
  */
+#[Internal]
 final class ForumVoteController extends HttpController
 {
     use ResolvesChatomHttp, ResolvesForumSpace {

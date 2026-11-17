@@ -16,12 +16,14 @@ use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Authorize for forum.flag-post, forum.hide-post, forum.restore-post and forum.resolve-flag. Flagging asks for channel
  * membership only; hide, restore and resolve ask for membership plus the DeleteAnyMessage grant. A denied actor is a 403
  * and nothing is written. Runs again in Reauthorize on the locked channel row and seat (ForumActorGuard).
  */
+#[Internal]
 final readonly class AuthorizeModeration implements Stage
 {
     public function __construct(

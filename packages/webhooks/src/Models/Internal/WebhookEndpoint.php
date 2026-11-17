@@ -10,6 +10,7 @@ use Chatom\Webhooks\Models\Internal\Concerns\FollowsSpaceKeys;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * A subscriber endpoint receiving signed webhook deliveries for the events it
@@ -37,6 +38,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 class WebhookEndpoint extends Model
 {
     use FollowsSpaceKeys, HasChatomKey {

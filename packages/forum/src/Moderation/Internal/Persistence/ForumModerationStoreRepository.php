@@ -6,6 +6,7 @@ namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the append-only moderator audit store. Opens no transactions and
@@ -16,6 +17,7 @@ use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
  * updates or deletes one. Each hide/restore/resolve accretes exactly one row recording
  * the status transition (prev_status -> new_status) and who acted.
  */
+#[Internal]
 final readonly class ForumModerationStoreRepository
 {
     /**

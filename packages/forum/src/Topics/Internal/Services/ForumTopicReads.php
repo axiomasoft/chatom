@@ -24,8 +24,10 @@ use Chatom\Support\Data\Page;
 use DateTimeImmutable;
 use Illuminate\Pagination\CursorPaginator;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** One read path for HTTP adapters and independently resolved public ports. ORM stays inside Forum. */
+#[Internal]
 final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReader
 {
     public function __construct(

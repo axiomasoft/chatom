@@ -15,8 +15,10 @@ use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Data\CommandDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Data\RebuilderDefinition;
+use Packman\Attributes\Internal;
 
 /** Rerank stages, the rank rebuilder and the rerank command. */
+#[Internal]
 final class ForumRankingContribution
 {
     public static function register(PluginRegistrar $registrar): void

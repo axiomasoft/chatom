@@ -23,6 +23,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * Pins every forum controller to the forum's OWN chatom space (config('chatom-forum.space'),
@@ -39,6 +40,7 @@ use Illuminate\Validation\ValidationException;
  * requires its own space, and sharing the default messenger space is unsupported in v1
  * (ForumSpaceProvider throws ForumSpaceMisconfiguredException fail-fast).
  */
+#[Internal]
 trait ResolvesForumSpace
 {
     /**

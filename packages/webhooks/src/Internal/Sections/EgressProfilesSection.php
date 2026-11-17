@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Sections;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Webhooks\Internal\Services\EgressNetwork;
 use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class EgressProfilesSection implements ConfigSection
 {
     public function key(): string

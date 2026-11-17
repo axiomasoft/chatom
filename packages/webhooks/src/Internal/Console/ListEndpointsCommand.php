@@ -9,8 +9,10 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /** One keyset page of the endpoints of a space; the signing secret is never read into the output. */
+#[Internal]
 final class ListEndpointsCommand extends Command
 {
     private const int LIMIT_CAP = 100;

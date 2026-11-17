@@ -18,6 +18,7 @@ use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionReadReposit
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
@@ -32,6 +33,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * read/write is scoped to the acting member — a member only ever touches their OWN
  * subscriptions. No Eloquent calls live here.
  */
+#[Internal]
 final class ForumSubscriptionController extends HttpController
 {
     use ResolvesChatomHttp, ResolvesForumSpace {

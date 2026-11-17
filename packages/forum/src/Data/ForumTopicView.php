@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Data;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Data\MessageId;
 use DateTimeImmutable;
@@ -30,10 +30,10 @@ final readonly class ForumTopicView
         public DateTimeImmutable $updatedAt,
         public ForumTopicViewerState $viewerState,
     ) {
-        self::validateTags($tagIds);
+        $this->validateTags($tagIds);
     }
 
-    private static function validateTags(mixed $tagIds): void
+    private function validateTags(mixed $tagIds): void
     {
         if (! is_array($tagIds) || ! array_is_list($tagIds) || array_any($tagIds, static fn (mixed $id): bool => ! is_string($id))) {
             throw new InvalidArgumentException('Forum topic tag IDs must be a list of strings.');

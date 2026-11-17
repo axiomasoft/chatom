@@ -10,11 +10,13 @@ use Chatom\Operations\Contracts\Operations;
 use Chatom\Operations\Data\OperationResult;
 use Chatom\Spaces\Data\SpaceId;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Runs a forum operation in the forum's own space on behalf of the acting Actor — the single entry the forum
  * controllers use for every write.
  */
+#[Internal]
 final readonly class ForumOperations
 {
     public function __construct(

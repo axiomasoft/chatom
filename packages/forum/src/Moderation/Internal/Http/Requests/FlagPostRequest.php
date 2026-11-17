@@ -6,12 +6,14 @@ namespace Chatom\Forum\Moderation\Internal\Http\Requests;
 
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Http\Requests\ChatomFormRequest;
+use Packman\Attributes\Internal;
 
 /**
  * Validates the flag-a-post payload before it reaches ForumModerationController::flag.
  * The reporter is resolved from the request attribute (the chatom.actor provider), not
  * the body; the body carries only the free-text report reason.
  */
+#[Internal]
 final class FlagPostRequest extends ChatomFormRequest
 {
     /**

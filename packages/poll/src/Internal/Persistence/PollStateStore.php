@@ -22,8 +22,10 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Illuminate\Validation\ValidationException;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Owns Poll rows. Core supplies message/channel identity and holds channel authority before delegation. */
+#[Internal]
 final readonly class PollStateStore implements NodeStateStore
 {
     public function __construct(private SchemaSpaceResolver $spaces, private MessageReadLocks $locks) {}

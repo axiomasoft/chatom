@@ -10,9 +10,11 @@ use Chatom\Plugins\Plugins;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 
 /** Test declarations become ordinary, immutable plugin classes, including their namespace and cache key. */
+#[Internal]
 final class FixturePlugins
 {
     /**

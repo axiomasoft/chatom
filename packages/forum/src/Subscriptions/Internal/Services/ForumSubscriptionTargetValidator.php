@@ -21,6 +21,7 @@ use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 use TypeError;
 
 /**
@@ -35,6 +36,7 @@ use TypeError;
  * throws ValidationException (422) on an unknown target and NotAMember on a
  * non-member topic — the Authorize stage calls it before the upsert.
  */
+#[Internal]
 final readonly class ForumSubscriptionTargetValidator
 {
     public function __construct(

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Exceptions;
 
 use Chatom\Attachments\Enums\AttachmentsErrorCode;
-use Chatom\Attributes\Api;
 use Chatom\Errors\Exceptions\ChatomException;
+use Packman\Attributes\Api;
+use Packman\Errors\Data\ErrorDescriptor;
 
 /**
  * Raised when an attachment exceeds the configured size limit. Carries both the
@@ -38,5 +39,15 @@ final class AttachmentTooLargeException extends ChatomException
     public function actualBytes(): int
     {
         return $this->actualBytes;
+    }
+
+    public function errorDescriptor(): ErrorDescriptor
+    {
+        return new ErrorDescriptor(
+            code: AttachmentsErrorCode::TooLarge,
+            category: AttachmentsErrorCode::TooLarge->problemCategory(),
+            retryable: false,
+            details: $this->context(),
+        );
     }
 }

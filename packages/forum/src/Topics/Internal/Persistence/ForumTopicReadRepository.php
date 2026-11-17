@@ -14,8 +14,10 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 
 /** Forum-owned topic reads. Core supplies visibility predicates without returning a query or row. */
+#[Internal]
 final readonly class ForumTopicReadRepository
 {
     public function __construct(private ChannelListingScope $visibility, private ForumSettings $settings) {}

@@ -7,6 +7,7 @@ namespace Chatom\Forum\Search\Internal\Data;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * The outcome of a forum search: EITHER a cursor-paginated page (the default recent
@@ -15,6 +16,7 @@ use Illuminate\Support\Collection;
  * controller which envelope to render, so the two read paths (cursor vs bounded list)
  * surface through one return type without the controller re-deciding the sort.
  */
+#[Internal]
 final readonly class ForumSearchResults
 {
     /**

@@ -17,10 +17,12 @@ use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-FORUM-VOTE: recompute stats from ballots. Never toggles by summary.
  */
+#[Internal]
 final readonly class ForumVoteRebuilder implements ProjectionRebuilder
 {
     public function __construct(

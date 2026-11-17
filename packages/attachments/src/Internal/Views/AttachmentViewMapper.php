@@ -7,7 +7,9 @@ namespace Chatom\Attachments\Internal\Views;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class AttachmentViewMapper
 {
     /** @return array<string, mixed> */

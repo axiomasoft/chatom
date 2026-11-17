@@ -9,6 +9,7 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
 /**
  * The API shape of a forum subscription. Read-only transformation of an
@@ -18,6 +19,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin ForumSubscription
  */
+#[Internal]
 final class ForumSubscriptionResource extends JsonResource
 {
     use FormatsTimestamps;

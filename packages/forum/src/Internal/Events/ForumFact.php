@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Events;
 
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** Persist's flat domain facts; wire identity, audience and delivery state belong to later boundaries. */
+#[Internal]
 final readonly class ForumFact
 {
     /** @var array<string, scalar|null> */

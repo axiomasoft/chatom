@@ -13,8 +13,10 @@ use Chatom\Webhooks\Enums\WebhookEvent;
 use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /** Prints one endpoint; the signing secret is never part of the output. */
+#[Internal]
 final class ShowEndpointCommand extends Command
 {
     protected $signature = 'chatom:webhooks:show

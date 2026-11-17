@@ -14,6 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 use RuntimeException;
 
 /**
@@ -31,6 +32,7 @@ use RuntimeException;
  * temporaryUrl() degrades to the plain url on disks that cannot sign one (e.g.
  * the local driver), so callers always get an addressable string.
  */
+#[Internal]
 final readonly class FlysystemStorageDriver implements AddressableStorageDriver
 {
     public function __construct(private AttachmentSettings $settings) {}

@@ -8,6 +8,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
 /**
  * The API shape of a forum category — the security/IA boundary of the taxonomy.
@@ -16,6 +17,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin ForumCategory
  */
+#[Internal]
 final class ForumCategoryResource extends JsonResource
 {
     use FormatsTimestamps;

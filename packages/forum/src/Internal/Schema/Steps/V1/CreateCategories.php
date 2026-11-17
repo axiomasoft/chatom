@@ -7,11 +7,13 @@ namespace Chatom\Forum\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * Category tree. A category cannot be its own parent (CHECK, PostgreSQL only: MySQL forbids CHECK on a column used by
  * a foreign-key action) and, on PostgreSQL, a trigger rejects parents that would close a cycle.
  */
+#[Internal]
 final class CreateCategories implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

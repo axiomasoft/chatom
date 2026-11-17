@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Enums;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * The shared core event families an endpoint can subscribe to. The values are the wire names of the outbox events and

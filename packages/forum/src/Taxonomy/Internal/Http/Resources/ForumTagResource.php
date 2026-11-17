@@ -8,6 +8,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
 /**
  * The API shape of a forum tag — a cross-cutting facet, NOT a security boundary.
@@ -17,6 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin ForumTag
  */
+#[Internal]
 final class ForumTagResource extends JsonResource
 {
     use FormatsTimestamps;

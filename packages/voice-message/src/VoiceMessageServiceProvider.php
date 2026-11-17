@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
-use Chatom\Plugins\Plugins;
+use Chatom\VoiceMessage\Laravel\Registrars\VoiceMessageExtensionRegistrar;
 use Illuminate\Support\ServiceProvider;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Foundation\Concerns\RegistersPackageRegistrars;
 
+/**
+ * Voice-message package service provider. Delegates wiring to focused PackageRegistrars.
+ */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class VoiceMessageServiceProvider extends ServiceProvider
 {
+    use RegistersPackageRegistrars;
+
     /**
      * The registry slug this package owns.
      */
@@ -19,15 +25,21 @@ final class VoiceMessageServiceProvider extends ServiceProvider
 
     public const array CONFIG_SECTIONS = VoiceMessagePlugin::CONFIG_SECTIONS;
 
+    /** @var list<class-string> */
+    protected const array REGISTRARS = [
+        VoiceMessageExtensionRegistrar::class,
+    ];
+
     public function register(): void
     {
-        Plugins::add($this->app, VoiceMessagePlugin::class);
-
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-voice-message.php', 'chatom-voice-message');
+        $this->registerPackageRegistrars();
     }
 
     public function boot(): void
     {
+        $this->bootPackageRegistrars();
+
         if ($this->app->runningInConsole()) {
             $this->publishes([__DIR__.'/../config/chatom-voice-message.php' => config_path('chatom-voice-message.php')], 'chatom-voice-message-config');
         }

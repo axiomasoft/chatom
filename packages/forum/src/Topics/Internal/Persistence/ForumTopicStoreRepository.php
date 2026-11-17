@@ -7,6 +7,7 @@ namespace Chatom\Forum\Topics\Internal\Persistence;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Illuminate\Support\Facades\Date;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the forum topic store. Persists the topic row and applies partial
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Date;
  * accepted-answer pointer). Opens no transactions and dispatches no events — it runs
  * inside the operation's transaction and its Persist stage owns the lifecycle.
  */
+#[Internal]
 final readonly class ForumTopicStoreRepository
 {
     /**

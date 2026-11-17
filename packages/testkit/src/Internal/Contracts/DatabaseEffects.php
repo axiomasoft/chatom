@@ -6,8 +6,10 @@ namespace Chatom\Testkit\Internal\Contracts;
 
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Database\Connection;
+use Packman\Attributes\Internal;
 
 /** Snapshot all rows so unauthorized/replay checks include receipts and outbox writes. */
+#[Internal]
 final class DatabaseEffects
 {
     /** @return array<string, list<array<string, mixed>>> */

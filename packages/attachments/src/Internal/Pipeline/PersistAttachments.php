@@ -13,6 +13,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
 /**
  * Persists the attachment rows for the just-stored message. Runs
@@ -24,6 +25,7 @@ use Chatom\Operations\Pipeline\Stage;
  * The store resolves each token against a server-validated upload owned by the
  * sender and channel. Client metadata cannot create or alter a stored blob row.
  */
+#[Internal]
 final readonly class PersistAttachments implements Stage
 {
     public function __construct(private AttachmentStoreRepository $attachments) {}

@@ -16,6 +16,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /**
  * Read side of the forum subscription store: the subscriber's own subscription list
@@ -23,6 +24,7 @@ use Illuminate\Support\Str;
  * subscription is a per-viewer object, so every read is scoped to the acting member —
  * a member can only ever read their OWN subscriptions.
  */
+#[Internal]
 final readonly class ForumSubscriptionReadRepository
 {
     public function __construct(private ChannelListingScope $channels, private ForumSettings $settings, private SpaceDefinitions $spaces) {}

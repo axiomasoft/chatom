@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\ChatManager;
 use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Testkit\Internal\Plugins\FixtureDriverFactory;

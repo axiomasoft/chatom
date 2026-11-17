@@ -7,6 +7,7 @@ namespace Chatom\Forum\Topics\Internal\Data;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Packman\Attributes\Internal;
 
 /**
  * Command describing an accepted-answer stamp: the topic, its channel, the id of the
@@ -18,6 +19,7 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
  * channel); the post is resolved by the Persist stage, after the grant, so an
  * unauthorized actor learns nothing about which posts exist.
  */
+#[Internal]
 final readonly class AcceptAnswerCommand
 {
     public function __construct(

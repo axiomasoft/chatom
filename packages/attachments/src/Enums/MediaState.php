@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Attachment blob lifecycle (MEDIA-STATE). A message-visible reference

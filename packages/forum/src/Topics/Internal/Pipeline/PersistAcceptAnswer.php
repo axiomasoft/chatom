@@ -15,6 +15,7 @@ use Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
 /**
  * forum.accept-answer / Persist: marks a single post as a topic's accepted answer.
@@ -33,6 +34,7 @@ use Chatom\Operations\Pipeline\Stage;
  * The belonging check + pointer stamp + needs_rerank flag run in the operation's one transaction, so the pointer and
  * the re-rank flag move together. The audit row is recorded after commit (RecordForumAudit).
  */
+#[Internal]
 final readonly class PersistAcceptAnswer implements Stage
 {
     public function __construct(

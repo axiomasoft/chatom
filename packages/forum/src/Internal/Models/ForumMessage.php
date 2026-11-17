@@ -7,6 +7,7 @@ namespace Chatom\Forum\Internal\Models;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Packman\Attributes\Internal;
 
 /**
  * Per-space message model for the forum space.
@@ -16,6 +17,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
  * forum post rehydrates to the isolated table across jobs/broadcasts/Scout —
  * never a runtime $table footgun.
  */
+#[Internal]
 final class ForumMessage extends Message
 {
     use HasChatomSpace;

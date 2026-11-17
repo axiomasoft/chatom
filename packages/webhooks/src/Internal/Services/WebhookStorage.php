@@ -7,8 +7,10 @@ namespace Chatom\Webhooks\Internal\Services;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Packman\Attributes\Internal;
 
 /** Resolve webhook models against the space that owns their ledger. */
+#[Internal]
 final class WebhookStorage
 {
     public static function delivery(Space $space): WebhookDelivery

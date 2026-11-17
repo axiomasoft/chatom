@@ -7,7 +7,9 @@ namespace Chatom\Webhooks\Internal\Settings;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class WebhookStorage
 {
     /**

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Sections;
 
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Storage\Enums\MediaKind;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class AttachmentsSection implements ConfigSection
 {
     public function key(): string

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\ChatomServiceProvider;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\NodeDefinition;

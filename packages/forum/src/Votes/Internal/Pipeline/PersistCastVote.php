@@ -19,6 +19,7 @@ use Chatom\Forum\Votes\Internal\Services\WilsonScore;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * forum.cast-vote / Persist: casts (or clears) a single up/down vote on a forum post and leaves the voter's per-viewer
@@ -35,6 +36,7 @@ use Illuminate\Validation\ValidationException;
  *
  * The ballot write + tally recompute + stats upsert run in the operation's one transaction; a failure rolls both back.
  */
+#[Internal]
 final readonly class PersistCastVote implements Stage
 {
     public function __construct(

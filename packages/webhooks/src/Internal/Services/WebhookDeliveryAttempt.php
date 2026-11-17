@@ -15,16 +15,18 @@ use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /**
  * Database-owned claim and fenced completion for one delivery row.
  * A stale token updates nothing.
  */
-final class WebhookDeliveryAttempt
+#[Internal]
+final readonly class WebhookDeliveryAttempt
 {
     public function __construct(
-        private readonly SignalRecorder $signals,
-        private readonly WebhookDeliveryPolicy $policy,
+        private SignalRecorder $signals,
+        private WebhookDeliveryPolicy $policy,
     ) {}
 
     public function claim(WebhookDelivery $delivery): ?string

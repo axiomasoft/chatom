@@ -9,6 +9,7 @@ use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * One viewer's read watermark on one topic: a single (member_id, channel_id) row in
@@ -40,6 +41,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumTopicUserState extends Model
 {
     use UsesForumSpace;

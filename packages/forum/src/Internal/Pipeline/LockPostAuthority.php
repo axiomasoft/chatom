@@ -19,6 +19,7 @@ use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+use Packman\Attributes\Internal;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
@@ -29,6 +30,7 @@ use Chatom\Operations\Pipeline\Stage;
 use LogicException;
 
 /** Lock through core ports only; all Forum row writes remain in the owner Persist. */
+#[Internal]
 final readonly class LockPostAuthority implements Stage
 {
     public function __construct(private ChannelAccess $channels, private MessageTransitionsV2 $messages, private MessageAccess $visibility) {}

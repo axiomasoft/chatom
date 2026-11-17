@@ -9,6 +9,7 @@ use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * One up/down ballot on a forum post: a single (message_id, member_id) row in
@@ -34,6 +35,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumMessageVote extends Model
 {
     use UsesForumSpace;

@@ -11,6 +11,7 @@ use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Chatom\Storage\Data\FileReference;
 use Chatom\Storage\Enums\MediaKind;
+use Packman\Attributes\Internal;
 
 /**
  * The attachments module as the provider of message files: one batch read of the space's own attachments table.
@@ -18,6 +19,7 @@ use Chatom\Storage\Enums\MediaKind;
  *
  * @internal
  */
+#[Internal]
 final readonly class AttachmentFileSource implements MessageFileSource
 {
     public function files(Space $space, array $messageIds): array

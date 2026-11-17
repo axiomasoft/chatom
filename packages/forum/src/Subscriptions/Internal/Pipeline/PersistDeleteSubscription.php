@@ -14,8 +14,10 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionStoreRepository;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
 /** forum.delete-subscription / Persist: removes the subscriber's row for the target; deleting nothing is an unchanged run. */
+#[Internal]
 final readonly class PersistDeleteSubscription implements Stage
 {
     public function __construct(

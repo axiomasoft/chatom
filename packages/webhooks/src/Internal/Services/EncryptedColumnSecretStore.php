@@ -14,13 +14,15 @@ use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Packman\Attributes\Internal;
 use SensitiveParameter;
 
-final class EncryptedColumnSecretStore implements WebhookSecretStore
+#[Internal]
+final readonly class EncryptedColumnSecretStore implements WebhookSecretStore
 {
     public function __construct(
-        private readonly SpaceDefinitions $spaces,
-        private readonly SpaceTransactions $transactions,
+        private SpaceDefinitions $spaces,
+        private SpaceTransactions $transactions,
     ) {}
 
     public function current(SpaceId $space, WebhookEndpointId $endpoint): Secret

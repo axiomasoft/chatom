@@ -21,10 +21,12 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-POLL-TALLY: recompute instance data from ballots. Does not persist viewer votes.
  */
+#[Internal]
 final readonly class PollTallyRebuilder implements ProjectionRebuilder
 {
     public function projection(): Projection

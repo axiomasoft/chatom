@@ -9,6 +9,7 @@ use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchReadRepository;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * Read-only evaluator that picks the forum search READ PATH from the resolved criteria,
@@ -21,6 +22,7 @@ use Illuminate\Validation\ValidationException;
  * cursor-safe recent page, so the endpoint is portable and its default (recent) is always
  * cursor-paginated and stable across pages.
  */
+#[Internal]
 final readonly class ForumSearchService
 {
     public function __construct(

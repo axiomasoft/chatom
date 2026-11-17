@@ -21,9 +21,12 @@
         "source": "https://github.com/axiomasoft/chatom"
     },
     "require": {
-        "php": "^8.4",
+        "php": ">=8.4 <8.6",
         "ext-mbstring": "*",
         "axiomasoft/chatom": "^1.0",
+        "axiomasoft/packman": "^0.1",
+        "axiomasoft/packman-plugins": "^0.1",
+        "axiomasoft/packman-schema": "^0.1",
         "illuminate/collections": "^13.0",
         "illuminate/console": "^13.0",
         "illuminate/contracts": "^13.0",
@@ -68,6 +71,20 @@
         "laravel": {
             "providers": [
                 "Chatom\\Forum\\ForumServiceProvider"
+            ]
+        },
+        "packman": {
+            "error-prefix": "forum",
+            "owns": [
+                "Audit",
+                "Moderation",
+                "Ranking",
+                "ReadState",
+                "Search",
+                "Subscriptions",
+                "Taxonomy",
+                "Topics",
+                "Votes"
             ]
         },
         "chatom": {
@@ -119,6 +136,19 @@
     "repositories": [
         {
             "type": "path",
+            "url": "../../../packman/packages/*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/packman": "0.1.x-dev",
+                    "axiomasoft/packman-plugins": "0.1.x-dev",
+                    "axiomasoft/packman-schema": "0.1.x-dev",
+                    "axiomasoft/packman-testkit": "0.1.x-dev"
+                }
+            }
+        },
+        {
+            "type": "path",
             "url": "../*",
             "options": {
                 "symlink": true,
@@ -139,5 +169,7 @@
     "scripts": {
         "test": "@php -d memory_limit=1G vendor/bin/pest",
         "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
-    }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }

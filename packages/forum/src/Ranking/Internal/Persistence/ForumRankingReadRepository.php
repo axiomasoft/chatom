@@ -22,8 +22,10 @@ use Chatom\Messages\Data\OwnedMessageMetric;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Collection;
+use Packman\Attributes\Internal;
 
 /** Forum owns candidates and scores; core owns activity, stream visibility and current reads. */
+#[Internal]
 final readonly class ForumRankingReadRepository
 {
     public function __construct(

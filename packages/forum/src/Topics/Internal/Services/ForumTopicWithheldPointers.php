@@ -14,8 +14,10 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Internal;
 
 /** One bounded viewer-aware batch; every invisible pointer is masked identically. */
+#[Internal]
 final readonly class ForumTopicWithheldPointers
 {
     public function __construct(private ViewerMessageReader $messages, private ActorDirectory $actors) {}

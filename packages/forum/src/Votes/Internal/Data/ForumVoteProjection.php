@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Data;
 
+
+use Packman\Attributes\Internal;
 /**
  * The per-viewer projection of a post's vote state — the optimistic-UI truth a vote
  * response returns and the read path merges under viewer_state.vote. It pairs the
@@ -14,6 +16,7 @@ namespace Chatom\Forum\Votes\Internal\Data;
  * myVote is viewer-scoped (never a stored column); the aggregate is shared (from
  * chatom_forum_message_vote_stats / the recomputed tally).
  */
+#[Internal]
 final readonly class ForumVoteProjection
 {
     public function __construct(

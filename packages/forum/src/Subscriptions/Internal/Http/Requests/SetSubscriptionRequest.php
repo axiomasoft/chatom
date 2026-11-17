@@ -9,6 +9,7 @@ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\Rule;
+use Packman\Attributes\Internal;
 
 /**
  * Validates the create/update-subscription payload before it reaches
@@ -17,6 +18,7 @@ use Illuminate\Validation\Rule;
  * the level. target_type and level are constrained to their enum values so the
  * controller receives a known case; target EXISTENCE + membership is the operation's job.
  */
+#[Internal]
 final class SetSubscriptionRequest extends ChatomFormRequest
 {
     /**

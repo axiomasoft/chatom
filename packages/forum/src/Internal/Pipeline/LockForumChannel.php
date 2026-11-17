@@ -13,7 +13,9 @@ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class LockForumChannel implements Stage
 {
     public function __construct(private ChannelAccess $channels) {}

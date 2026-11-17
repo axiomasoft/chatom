@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Documents\Contracts\MessageNodePayload;
+use Closure;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The typed `data` payload (poll CONFIG) for the `chatom.poll` extension node —
@@ -126,7 +127,7 @@ readonly class PollData implements MessageNodePayload
      * express cross-element distinctness) so two options can never share an id —
      * the tally keys would collide.
      *
-     * @return array<string, list<string|callable>>
+     * @return array<string, list<string|Closure(string, mixed, Closure(string): mixed): void>>
      */
     public function rules(): array
     {
@@ -148,10 +149,12 @@ readonly class PollData implements MessageNodePayload
     /**
      * A closure rule rejecting duplicate option ids: the tally is keyed by option
      * id, so two options sharing an id would silently merge their counts.
+     *
+     * @return Closure(string, mixed, Closure(string): mixed): void
      */
-    private function uniqueOptionIdsRule(): callable
+    private function uniqueOptionIdsRule(): Closure
     {
-        return static function (string $attribute, mixed $value, callable $fail): void {
+        return static function (string $attribute, mixed $value, Closure $fail): void {
             if (! is_array($value)) {
                 return;
             }

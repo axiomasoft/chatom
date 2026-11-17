@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Messages\Data\MessageStreamCursor;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the forum read-state store: the FORWARD-ONLY, race-safe advance of a
@@ -28,6 +29,7 @@ use Illuminate\Support\Carbon;
  *
  * There is deliberately NO read-then-write of the current watermark in PHP.
  */
+#[Internal]
 final readonly class ForumReadStateStoreRepository
 {
     /**

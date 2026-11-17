@@ -18,6 +18,7 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\MessageReadLocks;
+use Packman\Attributes\Internal;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
@@ -32,6 +33,7 @@ use Illuminate\Validation\ValidationException;
  * hide's audit row), in the operation's one transaction, and records a restore audit row. Restoring a post that is
  * not hidden is a 422. The grant is re-checked on the locked row, like the hide.
  */
+#[Internal]
 final readonly class PersistRestorePost implements Stage
 {
     public function __construct(

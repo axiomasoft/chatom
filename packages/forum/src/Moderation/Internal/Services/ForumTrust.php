@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumModerationSettings;
 use Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumMemberTrustReadRepository;
+use Packman\Attributes\Internal;
 
 /**
  * Read-only evaluator of a member's STORED trust level — the thin band that
@@ -23,6 +24,7 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumMemberTrustReadRepository;
  * The stored level is administered, so engagement counters do not trigger
  * automatic promotion here.
  */
+#[Internal]
 final readonly class ForumTrust
 {
     public function __construct(

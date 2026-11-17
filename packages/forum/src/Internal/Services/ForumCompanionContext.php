@@ -11,6 +11,7 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /**
  * Forum sidecar tables are one physical set per connection, bound to the
@@ -18,11 +19,12 @@ use Chatom\Spaces\Space;
  * the same companion table name on that connection fails before a write.
  * Distinct connections may reuse the name.
  */
-final class ForumCompanionContext
+#[Internal]
+final readonly class ForumCompanionContext
 {
     private const string DEFAULT_TOPICS_TABLE = 'chatom_forum_topics';
 
-    public function __construct(private readonly ?SpaceDefinitions $registry = null) {}
+    public function __construct(private ?SpaceDefinitions $registry = null) {}
 
     public function space(): Space
     {

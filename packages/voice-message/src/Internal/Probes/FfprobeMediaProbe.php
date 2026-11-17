@@ -13,6 +13,7 @@ use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
 use Closure;
 use finfo;
 use Illuminate\Http\UploadedFile;
+use Packman\Attributes\Internal;
 use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -39,14 +40,15 @@ use Throwable;
  * Waveform extraction runs synchronously at upload for short, size-capped
  * audio messages; it uses the uploaded file while that file is still available.
  */
-final class FfprobeMediaProbe implements MediaProbe
+#[Internal]
+final readonly class FfprobeMediaProbe implements MediaProbe
 {
     /**
      * How long a single ffprobe/ffmpeg invocation may run before it is failed.
      */
     public function __construct(
-        private readonly VoiceProbeSettings $probe,
-        private readonly VoiceWaveformSettings $waveform,
+        private VoiceProbeSettings $probe,
+        private VoiceWaveformSettings $waveform,
     ) {}
 
     private const int MAX_PROBE_OUTPUT_BYTES = 65536;

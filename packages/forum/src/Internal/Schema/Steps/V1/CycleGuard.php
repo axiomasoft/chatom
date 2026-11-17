@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Schema\Steps\V1;
 
 use Chatom\Schema\SpaceSchema;
+use Packman\Attributes\Internal;
 
 /**
  * Guards of a self-referencing tree. PostgreSQL: a trigger rejecting a parent that would close a cycle (the CHECK
@@ -13,6 +14,7 @@ use Chatom\Schema\SpaceSchema;
  * message `<table>_parent_check_*`, as the pre-V1 migrations did. Part of the V1 steps and frozen with them: a later
  * change is a new step with its own copy (never edit this file after release).
  */
+#[Internal]
 final class CycleGuard
 {
     public static function create(SpaceSchema $schema, string $logical): void

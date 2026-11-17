@@ -16,6 +16,7 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
+use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
 
 /**
@@ -27,6 +28,7 @@ use Illuminate\Routing\Controller as HttpController;
  * middleware). No Eloquent calls live here: the topic is resolved through the read
  * repository and the channel through the channel service.
  */
+#[Internal]
 final class ForumReadStateController extends HttpController
 {
     use ResolvesChatomHttp, ResolvesForumSpace {

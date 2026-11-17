@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Poll\Internal\Handlers;
 
 use Chatom\Actors\Data\ActorRef;
+use Packman\Attributes\Internal;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
@@ -52,6 +53,7 @@ use stdClass;
  * The return is the actor's PROJECTED state { tallies, totalVotes, voted } — the
  * actor's own ballots, the REST-response truth an optimistic UI reconciles against.
  */
+#[Internal]
 final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerProjection
 {
     public const string ACTION_VOTE = 'vote';

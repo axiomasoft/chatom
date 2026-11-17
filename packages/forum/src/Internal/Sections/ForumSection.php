@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Sections;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 use ReflectionClass;
 
+#[Internal]
 final class ForumSection implements ConfigSection
 {
     public function key(): string

@@ -23,8 +23,10 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Disposable fixture owner, including Reference/Both and several slugs over the same owned table. */
+#[Internal]
 final readonly class CounterStateStore implements NodeStateStore
 {
     public function __construct(private SchemaSpaceResolver $spaces, private MessageReadLocks $locks) {}

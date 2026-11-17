@@ -11,9 +11,11 @@ use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Data\SchemaSpace;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 use UnitEnum;
 
 /** Binds a poll model to one schema space, including relations created from it. */
+#[Internal]
 trait BindsSchemaSpace
 {
     protected ?SchemaSpace $schemaSpace = null;

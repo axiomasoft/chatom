@@ -9,6 +9,7 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * Thin stateful-extension child model for the in-tests `test.counter` kind,
@@ -33,6 +34,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class CounterExtension extends Model
 {
     use HasChatomKey;

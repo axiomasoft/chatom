@@ -9,8 +9,10 @@ use Chatom\Agents\Contracts\AgentReply;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Plugins\Contracts\GraphView;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Exercises the retained best-effort host ABI; durable scenarios use the durable handler contracts. */
+#[Internal]
 final class LegacyAgentHandler implements AgentHandler
 {
     /** @var list<string> */

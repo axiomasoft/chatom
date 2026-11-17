@@ -13,12 +13,14 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * forum.mark-read / Persist: advances the reader's read watermark on a topic. The target is an explicit post number
  * (clamped to the topic's latest) or a message id resolved to its ordinal; a message outside the topic is a 422. The
  * watermark only ever moves forward.
  */
+#[Internal]
 final readonly class PersistMarkRead implements Stage
 {
     public function __construct(

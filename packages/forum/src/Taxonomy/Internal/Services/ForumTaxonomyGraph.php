@@ -8,11 +8,13 @@ use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * Rejects a taxonomy parent that is the node itself or that closes a cycle.
  * Database checks catch the self-row; this walk catches a longer loop.
  */
+#[Internal]
 final class ForumTaxonomyGraph
 {
     public function assertParent(ForumCategory|ForumTag $node): void

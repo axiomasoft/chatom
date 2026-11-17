@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * The poll INSTANCE child row (`chatom_polls`), keyed by the document
@@ -46,6 +47,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class PollExtension extends Model
 {
     use BindsSchemaSpace, HasChatomKey {

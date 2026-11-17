@@ -14,8 +14,10 @@ use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Webhook adapter consumes public owner ports; private recorder metadata never reaches the endpoint. */
+#[Internal]
 final readonly class SharedIntegrationPayload
 {
     public function __construct(private ChannelSnapshotReader $channels, private MessageStreamAggregates $messages,

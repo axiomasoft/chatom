@@ -7,11 +7,13 @@ namespace Chatom\Poll\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * State of each poll node instance. Per space, so the foreign key to the space's messages is real on every driver
  * (the shared table of 0.5 had to drop it on PostgreSQL).
  */
+#[Internal]
 final class CreatePolls implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

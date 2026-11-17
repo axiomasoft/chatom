@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
+
+use Packman\Attributes\Internal;
 /** Static entrypoints delegate to application-owned resources; no process-wide state. */
+#[Internal]
 final class IsolatedSpaceDatabase
 {
     public static function register(string $name): void

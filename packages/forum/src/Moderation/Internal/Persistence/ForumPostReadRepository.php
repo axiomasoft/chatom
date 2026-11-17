@@ -12,8 +12,10 @@ use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Messages\Enums\MessageHistoryOrder;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Data\Page;
+use Packman\Attributes\Internal;
 
 /** Core filters before keyset pagination; Forum explicitly preserves created_at DESC, id DESC. */
+#[Internal]
 final readonly class ForumPostReadRepository
 {
     public function __construct(private ViewerMessageReader $messages) {}

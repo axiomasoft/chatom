@@ -13,8 +13,10 @@ use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Storage\Contracts\StorageDriver;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** @internal Container-bound test factories stay separate for each driver type and name. */
+#[Internal]
 abstract class FixtureDriverFactory implements DriverFactory
 {
     /** @return class-string<self> */

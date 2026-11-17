@@ -24,6 +24,7 @@ use Chatom\Spaces\Data\SpaceId;
 use DateTimeImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
@@ -35,6 +36,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * StorageDriver) and return its metadata. No Eloquent calls and no storage logic
  * live here.
  */
+#[Internal]
 final class AttachmentController extends HttpController
 {
     use ResolvesChatomHttp;

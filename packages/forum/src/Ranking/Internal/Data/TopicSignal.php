@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Data;
 
+
+use Packman\Attributes\Internal;
 /**
  * The raw ranking signal of a single topic, gathered by ForumRankingReadRepository
  * and consumed by the RecomputeTopicScoresService. It carries only the mutable
@@ -12,6 +14,7 @@ namespace Chatom\Forum\Ranking\Internal\Data;
  * accepted answer and its created_at ride on the ForumTopic row itself, so they are
  * NOT duplicated here.
  */
+#[Internal]
 final readonly class TopicSignal
 {
     public function __construct(

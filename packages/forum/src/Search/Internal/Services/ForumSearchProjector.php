@@ -20,8 +20,10 @@ use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Str;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** All local projection state and required remote intent share the domain transaction. */
+#[Internal]
 final readonly class ForumSearchProjector
 {
     public function __construct(private ForumSearchStoreRepository $store, private ForumTopicReadRepository $topics,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;

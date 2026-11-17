@@ -6,6 +6,7 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -13,6 +14,7 @@ use Throwable;
  * (the supported SQLite profile). PostgreSQL uses a dedicated schema on the
  * guarded test database. Neither mutates `database.default`.
  */
+#[Internal]
 final class IsolatedSpaceResources
 {
     /** @var list<string> */

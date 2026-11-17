@@ -11,6 +11,7 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
+use Packman\Attributes\Internal;
 
 /**
  * Read side of the forum vote store: the in-transaction recompute of a post's up/down
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Date;
  * from the ballots in the same transaction as the write, exactly as ReactionService
  * recomputes reaction_summary.
  */
+#[Internal]
 final readonly class ForumVoteReadRepository
 {
     /**

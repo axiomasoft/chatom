@@ -26,8 +26,10 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 
 /** Forum validates its own identities; core decides access on its own current rows. */
+#[Internal]
 final readonly class ForumActorGuard
 {
     public function __construct(

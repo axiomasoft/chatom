@@ -7,11 +7,13 @@ namespace Chatom\Testkit\Internal\Services;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Support\Sleep;
 use JsonException;
+use Packman\Attributes\Internal;
 use Symfony\Component\Process\Process;
 
 /**
  * One concurrent actor in its own OS process and physical PostgreSQL session.
  */
+#[Internal]
 final class ProcessWorker
 {
     private ?Process $process = null;

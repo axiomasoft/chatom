@@ -7,8 +7,10 @@ namespace Chatom\Forum\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /** Tag tree; same parent rules as categories. */
+#[Internal]
 final class CreateTags implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

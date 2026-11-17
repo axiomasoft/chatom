@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Models\Internal\Concerns;
 
 use Chatom\Configuration\Data\IdStrategySettings;
+use Packman\Attributes\Internal;
 
 /** Key type follows the id strategy of the space that owns the webhook table. */
+#[Internal]
 trait FollowsSpaceKeys
 {
     /** Null keeps the global default of the default space. */

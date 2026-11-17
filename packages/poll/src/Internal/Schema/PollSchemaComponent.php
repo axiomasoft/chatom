@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Schema;
 
+use Packman\Attributes\Internal;
 use Chatom\Poll\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\RetiresSteps;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 
 /** Poll node state of every space; each space keeps its own rows with a real foreign key to its messages. */
+#[Internal]
 final class PollSchemaComponent implements RetiresSteps, SchemaComponent
 {
     public function id(): string

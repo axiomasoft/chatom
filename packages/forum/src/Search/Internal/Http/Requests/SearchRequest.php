@@ -6,6 +6,7 @@ namespace Chatom\Forum\Search\Internal\Http\Requests;
 
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 use Chatom\Http\Requests\ChatomFormRequest;
+use Packman\Attributes\Internal;
 
 /**
  * Validates the forum search query string before it reaches ForumSearchController. All
@@ -14,6 +15,7 @@ use Chatom\Http\Requests\ChatomFormRequest;
  * in the controller (an unknown slug yields an empty page, not a 422), so this request
  * only shapes/normalises the raw input — it makes no data-existence decision.
  */
+#[Internal]
 final class SearchRequest extends ChatomFormRequest
 {
     /**

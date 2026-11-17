@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Schema\Testing\SchemaTesting;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Migrations\Migrator;
@@ -13,12 +11,14 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use LogicException;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
-use Orchestra\Testbench\TestCase as Orchestra;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Testkit\PackageTestCase as BasePackageTestCase;
 
 use function Orchestra\Testbench\load_migration_paths;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-abstract class PackageTestCase extends Orchestra
+abstract class PackageTestCase extends BasePackageTestCase
 {
     /** Fingerprint of the schema this process migrated for RefreshDatabase suites. */
     private static ?string $migratedSchema = null;

@@ -10,11 +10,13 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Internal\Persistence\PollStateStore;
 use Chatom\Poll\Internal\Schema\PollSchemaComponent;
+use Packman\Attributes\Internal;
 
 /**
  * The `chatom.poll` node: an interactive, child-state, snapshot-policy block. PollData validates the node through
  * PollCodec, the PollExtension child row holds the aggregate and PollHandler owns the vote.
  */
+#[Internal]
 final class PollNode
 {
     public const string SLUG = 'chatom.poll';

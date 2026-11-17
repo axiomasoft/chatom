@@ -15,7 +15,9 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ValidateAttachments implements Stage
 {
     public function __construct(

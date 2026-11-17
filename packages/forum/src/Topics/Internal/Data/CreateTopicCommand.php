@@ -6,6 +6,7 @@ namespace Chatom\Forum\Topics\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Data\MessageDocument;
+use Packman\Attributes\Internal;
 
 /**
  * Command describing a forum topic to open: its title, the author, the first
@@ -19,6 +20,7 @@ use Chatom\Documents\Data\MessageDocument;
  * the send command. A client key (the X-Idempotency-Key header) makes a retry replay
  * the topic the first run opened.
  */
+#[Internal]
 final readonly class CreateTopicCommand
 {
     /**

@@ -6,6 +6,7 @@ namespace Chatom\Forum\Taxonomy\Internal\Models;
 
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
 /**
  * Membership pivot binding a tag to a tag-group, with composite PK
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumTagGroupMember extends Model
 {
     use UsesForumSpace;

@@ -9,11 +9,13 @@ use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Services\ForumReadStateAuthorization;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
 /**
  * forum.mark-read / Authorize: only an active member of the topic channel may move their own read watermark. Runs
  * again in Reauthorize on the locked channel row and seat (ForumActorGuard).
  */
+#[Internal]
 final readonly class AuthorizeRead implements Stage
 {
     public function __construct(

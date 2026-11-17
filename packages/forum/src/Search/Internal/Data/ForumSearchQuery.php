@@ -6,6 +6,7 @@ namespace Chatom\Forum\Search\Internal\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
+use Packman\Attributes\Internal;
 
 /**
  * The resolved forum-search criteria the read repository executes — the facets already
@@ -19,6 +20,7 @@ use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
  * arguments from the already-resolved request, never hydrated via ::from(), so it needs
  * no laravel-data base.
  */
+#[Internal]
 final readonly class ForumSearchQuery
 {
     /** @param list<string>|null $channelIds */

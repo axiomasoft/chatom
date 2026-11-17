@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Data;
 
 use Chatom\Attachments\Internal\Support\ImmutableJson;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\Storage\Enums\MediaKind;
 use TypeError;
 

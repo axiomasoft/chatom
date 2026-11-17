@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Contracts;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Data\IssuedWebhookSecret;
 use Chatom\Webhooks\Data\RegisterWebhookEndpoint;

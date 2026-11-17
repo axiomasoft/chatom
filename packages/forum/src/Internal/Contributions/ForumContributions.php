@@ -13,8 +13,10 @@ use Chatom\Forum\Topics\Internal\Contributions\ForumTopicContribution;
 use Chatom\Forum\Votes\Internal\Contributions\ForumVoteContribution;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Internal;
 
 /** Fixed contribution sequence. The same registrar is passed to each concrete register() call. */
+#[Internal]
 final class ForumContributions
 {
     public static function register(PluginRegistrar $registrar, string $packageRoot): void

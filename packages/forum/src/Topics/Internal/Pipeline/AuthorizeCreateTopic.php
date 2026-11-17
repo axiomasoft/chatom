@@ -16,6 +16,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -27,6 +28,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * that category and those tags and repeats the checks on the locked rows, so a tag made restricted or a category or
  * tag deleted after Authorize is not applied.
  */
+#[Internal]
 final readonly class AuthorizeCreateTopic implements Stage
 {
     public function __construct(

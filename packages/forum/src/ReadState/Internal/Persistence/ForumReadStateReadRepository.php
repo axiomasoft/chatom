@@ -19,12 +19,14 @@ use Chatom\Messages\Data\MessageStreamCursor;
 use Chatom\Spaces\Data\SpaceId;
 use DateTimeImmutable;
 use DateTimeZone;
+use Packman\Attributes\Internal;
 
 /**
  * Forum owns viewer watermarks and subscriptions. Core MessageStreamAggregates owns stream
  * counts and created-at/id ordinals; withheld/deleted rows never contribute. Page counts
  * and viewer state are batched, with no foreign model or table crossing this boundary.
  */
+#[Internal]
 final readonly class ForumReadStateReadRepository
 {
     public function __construct(private ForumSettings $forumSettings, private MessageStreamAggregates $messages) {}

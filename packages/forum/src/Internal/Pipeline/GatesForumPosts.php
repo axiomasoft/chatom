@@ -8,8 +8,10 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
+use Packman\Attributes\Internal;
 
 /** Shared guards for forum message validation stages. */
+#[Internal]
 trait GatesForumPosts
 {
     /**

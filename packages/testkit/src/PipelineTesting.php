@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Illuminate\Contracts\Foundation\Application;

@@ -9,6 +9,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * One ballot in a poll: a single (poll instance, voter, option) row in
@@ -29,6 +30,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class PollVote extends Model
 {
     use BindsSchemaSpace, HasChatomKey {

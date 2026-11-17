@@ -13,8 +13,10 @@ use Chatom\Messages\Contracts\MessageListingScope;
 use Chatom\Messages\Data\MessageReference;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 
 /** Forum owns flags; core owns the viewer-aware correlated message visibility predicate. */
+#[Internal]
 final readonly class ForumFlagReadRepository
 {
     public function __construct(

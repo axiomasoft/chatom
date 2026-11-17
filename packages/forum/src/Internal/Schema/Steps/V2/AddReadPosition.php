@@ -7,8 +7,10 @@ namespace Chatom\Forum\Internal\Schema\Steps\V2;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /** Visible ordinals move when posts are hidden; created-at/id cursors do not. */
+#[Internal]
 final class AddReadPosition implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

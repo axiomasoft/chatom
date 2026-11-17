@@ -9,8 +9,10 @@ use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /** The type allow-list and per-type size ceiling shared by upload and the send pipe. */
+#[Internal]
 final class AttachmentAllowance
 {
     public static function assert(AttachmentSettings $settings, string $type, int $sizeBytes, Space $space): void

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Services;
 
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class ForumReadInput
 {
     public static function slug(?string $slug, bool $canonical = false): void

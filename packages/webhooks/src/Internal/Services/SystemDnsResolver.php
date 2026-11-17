@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Packman\Attributes\Internal;
 
 /**
  * Live resolver used outside tests. Delivery tests replace the contract binding.
  */
+#[Internal]
 final class SystemDnsResolver implements DnsResolver
 {
     public function resolve(string $host): array

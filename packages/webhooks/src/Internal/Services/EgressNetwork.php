@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Services;
 
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /** Shared binary address policy for config compilation, delivery and diagnostics. */
+#[Internal]
 final class EgressNetwork
 {
     public const array ALWAYS_DENY_CIDRS = [

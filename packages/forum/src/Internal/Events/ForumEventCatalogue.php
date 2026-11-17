@@ -9,8 +9,10 @@ use Chatom\Events\Enums\EventKind;
 use Chatom\Events\Enums\EventRecipientPolicy;
 use Chatom\Events\EventFamily;
 use Chatom\Forum\ForumPlugin;
+use Packman\Attributes\Internal;
 
 /** Domain transitions produce facts; Record serializes integration events; delivery owns attempts. */
+#[Internal]
 final class ForumEventCatalogue
 {
     /** @return list<EventFamily> */

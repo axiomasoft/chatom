@@ -9,6 +9,7 @@ use Chatom\Attachments\Internal\Views\AttachmentViewMapper;
 use Chatom\Attachments\Models\Attachment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
 /**
  * The API shape of a stored attachment's metadata. Read-only transformation —
@@ -23,6 +24,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin AttachmentData
  */
+#[Internal]
 final class AttachmentResource extends JsonResource
 {
     /**

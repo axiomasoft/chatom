@@ -7,6 +7,7 @@ namespace Chatom\Forum\Internal\Models;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Packman\Attributes\Internal;
 
 /**
  * Per-space mention model for the forum space.
@@ -16,6 +17,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
  * mention on a forum post lands in the isolated table — never a runtime $table
  * footgun.
  */
+#[Internal]
 final class ForumMention extends Mention
 {
     use HasChatomSpace;

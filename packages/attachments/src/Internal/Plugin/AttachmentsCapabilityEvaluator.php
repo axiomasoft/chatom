@@ -8,8 +8,10 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Contracts\CapabilityEvaluator;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /** @internal */
+#[Internal]
 final class AttachmentsCapabilityEvaluator implements CapabilityEvaluator
 {
     /** @param array<string,mixed> $config */
@@ -33,14 +35,14 @@ final class AttachmentsCapabilityEvaluator implements CapabilityEvaluator
         // The configured model stores in the default space. A space with storage of its own offers files only through
         // a model bound to it (chatom:make-space), so its files never land in the tables of another space. Absent, not
         // misconfigured: the default-on capability must not fail the compile of a space that never asked for files.
-        if (! self::sharesDefaultStorage($space) && $space->model('attachment') === $class) {
+        if (! $this->sharesDefaultStorage($space) && $space->model('attachment') === $class) {
             return CapabilityState::Absent;
         }
 
         return CapabilityState::Enabled;
     }
 
-    private static function sharesDefaultStorage(Space $space): bool
+    private function sharesDefaultStorage(Space $space): bool
     {
         return $space->getId() === 'default' || $space->aliasOfId() === 'default';
     }

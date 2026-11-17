@@ -4,19 +4,35 @@ declare(strict_types=1);
 
 namespace Chatom\Forum;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Forum\Audit\Internal\ForumFlagAuditConsumer;
+use Chatom\Forum\Configuration\ForumOptions;
+use Chatom\Forum\Diagnostics\ForumDoctorCheck;
+use Chatom\Forum\Errors\ForumProblemDefinitions;
 use Chatom\Forum\Internal\Contributions\ForumContributions;
 use Chatom\Forum\Internal\Contributions\ForumFoundationContribution;
+use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
 use Chatom\Forum\Internal\Sections\ForumHttpSection;
 use Chatom\Forum\Internal\Sections\ForumModerationSection;
 use Chatom\Forum\Internal\Sections\ForumSection;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Extensions\Concerns\Composition\ContributesToSlots;
+use Packman\Extensions\Concerns\Configuration\Configurable;
+use Packman\Extensions\Concerns\Persistence\OwnsSchema;
+use Packman\Extensions\Concerns\Runtime\ProvidesDiagnostics;
+use Packman\Extensions\Contracts\Composition\WithSlots;
+use Packman\Extensions\Contracts\Configuration\WithConfiguration;
+use Packman\Extensions\Contracts\Persistence\WithSchema;
+use Packman\Extensions\Contracts\Runtime\WithDiagnostics;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /**
  * Forum topics over the chat core: the `forum_topic` channel type and its space, the forum tables, ranking, search and
@@ -24,8 +40,13 @@ use Chatom\Plugins\PluginRegistrar;
  * when the host enables attachments and binds a file model (`chatom-forum.models`); forum has no attachments dependency.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class ForumPlugin implements Plugin
+final class ForumPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithSchema, WithSlots
 {
+    use Configurable;
+    use ContributesToSlots;
+    use OwnsSchema;
+    use ProvidesDiagnostics;
+
     public const string ID = 'chatom.forum';
 
     /** The channel-type name this package owns. */
@@ -53,14 +74,93 @@ final class ForumPlugin implements Plugin
 
     public const string MARK_READ = 'forum.mark-read';
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(id: self::ID, resourceRoot: dirname(__DIR__).'/resources');
+        return new PackmanPluginManifest(
+            id: 'chatom.forum',
+            version: '1.0.0',
+            requires: ['chatom.core'],
+            resourceRoot: dirname(__FILE__, 2).'/resources',
+        );
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
-        ForumContributions::register($registrar, dirname(__DIR__));
+        ForumContributions::register($registrar, dirname(__FILE__, 2));
+    }
+
+    public function configRoot(): string
+    {
+        return 'chatom-forum';
+    }
+
+    public function defaultConfigPath(): string
+    {
+        return dirname(__FILE__, 2).'/config/chatom-forum.php';
+    }
+
+    public function optionsClass(): string
+    {
+        return ForumOptions::class;
+    }
+
+    /** @return list<array{slot: class-string, id: string, key: string, implementation: class-string}> */
+    public function slotContributions(): array
+    {
+        return [[
+            'slot' => OutboxConsumer::class,
+            'id' => 'forum.flag-audit',
+            'key' => 'chatom.forum.flag-audit',
+            'implementation' => ForumFlagAuditConsumer::class,
+        ]];
+    }
+
+    public function tablePrefix(): string
+    {
+        return 'chatom_forum';
+    }
+
+    /** @return list<string> */
+    public function tableNouns(): array
+    {
+        return [
+            'categories',
+            'tags',
+            'tag_groups',
+            'tag_group_members',
+            'topics',
+            'topic_tags',
+            'category_tag_rules',
+            'message_votes',
+            'message_vote_stats',
+            'topic_user_state',
+            'subscriptions',
+            'flags',
+            'moderation',
+            'member_trust',
+            'search_document',
+            'search_projection_state',
+        ];
+    }
+
+    /** @return list<class-string> */
+    public function schemaComponents(): array
+    {
+        return [ForumSchemaComponent::class];
+    }
+
+    /** @return list<class-string> */
+    public function healthChecks(): array
+    {
+        return [ForumDoctorCheck::class];
+    }
+
+    /** @return list<class-string> */
+    public function problemProviders(): array
+    {
+        return [ForumProblemDefinitions::class];
     }
 
     /**

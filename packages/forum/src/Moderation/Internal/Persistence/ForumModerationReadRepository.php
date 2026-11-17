@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
+use Packman\Attributes\Internal;
 
 /**
  * Read side of the append-only moderator audit store. Opens no transactions and
@@ -15,6 +16,7 @@ use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
  * reverts to the ACTUAL prior visible value (not a hardcoded 'sent'), and a post hidden
  * from 'read' comes back 'read'.
  */
+#[Internal]
 final readonly class ForumModerationReadRepository
 {
     /**

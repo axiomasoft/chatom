@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Votes\Internal\Http\Resources;
 
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
+use Packman\Attributes\Internal;
 
 /**
  * Builds the SHARED forum vote aggregate exposed on a post resource —
@@ -18,6 +19,7 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
  * Pure shaping (no queries) — the stats are batch-loaded once by the controller and
  * looked up per message here.
  */
+#[Internal]
 final class ForumPostVote
 {
     /**

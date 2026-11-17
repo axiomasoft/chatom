@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Votes\Internal\Data;
 
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * The recomputed up/down tally of a single post, read FROM the vote rows. The
@@ -15,6 +16,7 @@ use Illuminate\Support\Carbon;
  * score is derived (up − down); wilson is computed by WilsonScore so the formula lives
  * in exactly one evaluator.
  */
+#[Internal]
 final readonly class ForumVoteTally
 {
     public function __construct(

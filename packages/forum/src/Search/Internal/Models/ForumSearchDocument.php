@@ -8,6 +8,7 @@ use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * The DENORMALISED forum search index — one row per forum post in
@@ -33,6 +34,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumSearchDocument extends Model
 {
     use UsesForumSpace;

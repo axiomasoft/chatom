@@ -17,11 +17,13 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * forum.resolve-flag / Persist: stamps one open community flag resolved and appends the resolve audit row, in the
  * operation's one transaction. An already-resolved flag is a 422 and writes nothing.
  */
+#[Internal]
 final readonly class PersistResolveFlag implements Stage
 {
     public function __construct(

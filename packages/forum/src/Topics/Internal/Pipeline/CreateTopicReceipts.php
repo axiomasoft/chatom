@@ -17,11 +17,13 @@ use Chatom\Operations\Data\ReceiptRequest;
 use Chatom\Operations\Data\ReceiptResource;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Pipeline\OperationContext;
+use Packman\Attributes\Internal;
 
 /**
  * Idempotency of forum.create-topic. The client key is the X-Idempotency-Key header; the intent is everything the
  * client decided about the topic, so a retry with another title or body under the same key is a conflict, not a replay.
  */
+#[Internal]
 final readonly class CreateTopicReceipts implements ReceiptPolicy
 {
     public const string RESOURCE = 'forum_topic';

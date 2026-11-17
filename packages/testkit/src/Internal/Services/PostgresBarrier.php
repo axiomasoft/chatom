@@ -7,6 +7,7 @@ namespace Chatom\Testkit\Internal\Services;
 use Chatom\Testkit\Exceptions\BarrierTimeoutException;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Support\Sleep;
+use Packman\Attributes\Internal;
 use PDO;
 use PDOException;
 
@@ -16,12 +17,13 @@ use PDOException;
  * Locks are coordination only. Pass/fail remains a domain-visible invariant
  * observed after release.
  */
-final class PostgresBarrier
+#[Internal]
+final readonly class PostgresBarrier
 {
     public function __construct(
-        private readonly PDO $coordinator,
-        private readonly string $runId,
-        private readonly int $deadlineMs,
+        private PDO $coordinator,
+        private string $runId,
+        private int $deadlineMs,
     ) {}
 
     public function install(): void

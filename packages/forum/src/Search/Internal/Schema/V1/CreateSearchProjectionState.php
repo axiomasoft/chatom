@@ -7,8 +7,10 @@ namespace Chatom\Forum\Search\Internal\Schema\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /** No message FK: source watermarks and delete tombstones must outlive removed posts. */
+#[Internal]
 final class CreateSearchProjectionState implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

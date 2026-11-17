@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Support;
 
+use Packman\Attributes\Internal;
 use Stringable;
 use TypeError;
 use UnexpectedValueException;
 
 /** Narrow driver values before the scalar coercion used by persisted identifiers. */
+#[Internal]
 final class StoredValue
 {
     public static function string(mixed $value): string

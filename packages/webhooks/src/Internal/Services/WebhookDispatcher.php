@@ -11,6 +11,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
 /**
  * Stages domain events for webhook (and realtime) fan-out by writing a row to
@@ -23,6 +24,7 @@ use Illuminate\Support\Str;
  * Thin side-effect service (read/store-only): it persists an outbox row and
  * signs payloads. It makes no business decisions and never accepts a Request.
  */
+#[Internal]
 final class WebhookDispatcher
 {
     /**

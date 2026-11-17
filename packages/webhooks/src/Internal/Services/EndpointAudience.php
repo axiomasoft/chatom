@@ -28,22 +28,24 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 use SensitiveParameter;
 
 /**
  * Create, update, disable, revoke, and rotate an endpoint. Scope and URL
  * changes bump the destination revision so older deliveries are suppressed.
  */
-final class EndpointAudience
+#[Internal]
+final readonly class EndpointAudience
 {
     public function __construct(
-        private readonly DeliveryGate $gate,
-        private readonly WebhookEgress $egress,
-        private readonly AuditIntents $audits,
-        private readonly WebhookDeliveryPolicy $policy,
-        private readonly EgressProfiles $profiles,
-        private readonly SpaceTransactions $transactions,
-        private readonly AuditIds $auditIds,
+        private DeliveryGate $gate,
+        private WebhookEgress $egress,
+        private AuditIntents $audits,
+        private WebhookDeliveryPolicy $policy,
+        private EgressProfiles $profiles,
+        private SpaceTransactions $transactions,
+        private AuditIds $auditIds,
     ) {}
 
     /**

@@ -6,12 +6,14 @@ namespace Chatom\Forum\Taxonomy\Internal\Persistence;
 
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Illuminate\Database\Eloquent\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Read side of the forum categories. Simple list and slug lookups for the taxonomy
  * read path and for resolving the category a topic is placed in. Opens no
  * transactions and performs no mutations.
  */
+#[Internal]
 final readonly class ForumCategoryReadRepository
 {
     /**

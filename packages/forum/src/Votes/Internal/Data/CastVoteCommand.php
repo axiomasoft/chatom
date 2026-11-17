@@ -7,6 +7,7 @@ namespace Chatom\Forum\Votes\Internal\Data;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Messages\Data\MessageSnapshot;
+use Packman\Attributes\Internal;
 
 /**
  * Command describing a vote cast on a forum post: the post, its channel, the voter and
@@ -17,6 +18,7 @@ use Chatom\Messages\Data\MessageSnapshot;
  * The voter is a Actor object (not an id) so the stages read its key directly; the
  * message and channel are already-resolved models, so the stages never re-query them.
  */
+#[Internal]
 final readonly class CastVoteCommand
 {
     public function __construct(

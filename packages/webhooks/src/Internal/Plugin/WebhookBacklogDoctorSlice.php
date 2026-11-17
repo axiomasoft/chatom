@@ -14,8 +14,10 @@ use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
 use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Illuminate\Console\Scheduling\Schedule;
+use Packman\Attributes\Internal;
 
 /** Webhook delivery backlog: counts by status, outbox age, deliveries that gave up, and whether the relay is scheduled. */
+#[Internal]
 final readonly class WebhookBacklogDoctorSlice implements HealthCheck
 {
     public function __construct(private Signals $signals, private SpaceTransactions $transactions, private OutboxWriter $outbox) {}

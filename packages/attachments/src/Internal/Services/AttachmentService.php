@@ -36,6 +36,7 @@ use finfo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /**
@@ -48,6 +49,7 @@ use Throwable;
  * exceptions/codes — so an upload that succeeds cannot be rejected at send time
  * for type or size.
  */
+#[Internal]
 final readonly class AttachmentService
 {
     public function __construct(

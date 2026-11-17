@@ -20,7 +20,9 @@ use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class RecordForumEvents implements Stage
 {
     public function __construct(private IntegrationEvents $events, private MessageStreamAggregates $stream, private ChannelSnapshotReader $channels, private MessageReadLocks $locks) {}

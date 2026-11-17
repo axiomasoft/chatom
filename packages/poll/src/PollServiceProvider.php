@@ -4,30 +4,39 @@ declare(strict_types=1);
 
 namespace Chatom\Poll;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
-use Chatom\Plugins\Plugins;
 use Chatom\Poll\Internal\PollNode;
+use Chatom\Poll\Laravel\Registrars\PollExtensionRegistrar;
 use Illuminate\Support\ServiceProvider;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Foundation\Concerns\RegistersPackageRegistrars;
 
 /**
- * Registers the poll plugin; the node, tables and rebuilder are the plugin's declarations.
+ * Registers the poll plugin via PackageRegistrars; the node, tables and rebuilder are the plugin's declarations.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class PollServiceProvider extends ServiceProvider
 {
+    use RegistersPackageRegistrars;
+
     /**
      * The registry slug this package owns.
      */
     public const string SLUG = PollNode::SLUG;
 
+    /** @var list<class-string> */
+    protected const array REGISTRARS = [
+        PollExtensionRegistrar::class,
+    ];
+
     public function register(): void
     {
-        Plugins::add($this->app, PollPlugin::class);
+        $this->registerPackageRegistrars();
     }
 
     public function boot(): void
     {
+        $this->bootPackageRegistrars();
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
     }
 }

@@ -6,8 +6,10 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Contracts\NodeCodec;
+use Packman\Attributes\Internal;
 
 /** Codec of the in-tests `test.counter` node. */
+#[Internal]
 final class CounterCodec implements NodeCodec
 {
     public function decode(array $data): MessageNodePayload

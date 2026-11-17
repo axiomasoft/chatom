@@ -12,8 +12,10 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Illuminate\Database\QueryException;
+use Packman\Attributes\Internal;
 
 /** Poll owns this check and reads its physical table once, independently of registered node count. */
+#[Internal]
 final readonly class StoredSourcesHealthCheck implements HealthCheck
 {
     public function code(): string

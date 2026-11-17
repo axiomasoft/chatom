@@ -18,18 +18,20 @@ use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 
 /**
  * REC-DLQ-REDRIVE: replay named dead attempts. Same identity. No leased/suppressed bypass.
  */
-final class DlqRedrive
+#[Internal]
+final readonly class DlqRedrive
 {
     public function __construct(
-        private readonly DeliveryGate $gate,
-        private readonly AuditIntents $audits,
-        private readonly Signals $signals,
-        private readonly SpaceTransactions $transactions,
-        private readonly AuditIds $auditIds,
+        private DeliveryGate $gate,
+        private AuditIntents $audits,
+        private Signals $signals,
+        private SpaceTransactions $transactions,
+        private AuditIds $auditIds,
     ) {}
 
     /**

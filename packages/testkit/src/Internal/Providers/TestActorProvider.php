@@ -9,8 +9,10 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 
 /** Default actor provider for package tests that use lightweight Actor doubles. */
+#[Internal]
 final readonly class TestActorProvider implements ActorProvider
 {
     use ProvidesTestActorType;

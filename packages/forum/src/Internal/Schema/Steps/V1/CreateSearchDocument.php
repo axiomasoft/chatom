@@ -7,11 +7,13 @@ namespace Chatom\Forum\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * Search projection of forum posts. PostgreSQL adds a stored tsvector over body_text ('simple' configuration:
  * deterministic, language-agnostic) with a GIN index; other drivers match body_text with LIKE.
  */
+#[Internal]
 final class CreateSearchDocument implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

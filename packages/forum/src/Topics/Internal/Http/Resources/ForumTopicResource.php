@@ -12,6 +12,7 @@ use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * The API shape of a forum topic. Read-only transformation of an already-loaded
@@ -28,6 +29,7 @@ use LogicException;
  *
  * @mixin ForumTopic
  */
+#[Internal]
 final class ForumTopicResource extends JsonResource
 {
     use CollectsCursorPages;

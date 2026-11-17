@@ -1,338 +1,1472 @@
 {
-    "schema": "chatom.php-api/1",
-    "package": "testkit",
-    "types": {
+    "schema": "php-api/1",
+    "package": "axiomasoft/chatom-testkit",
+    "symbols": {
         "Chatom\\Testkit\\ContractSchema": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
+            "final": true,
+            "readonly": false,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "assert": "static assert(string $schemaName, mixed $payload): void",
-                "assertDefinition": "static assertDefinition(mixed $schema, mixed $payload, string $label = 'response', ?\\stdClass $document = null): void",
-                "assertFile": "static assertFile(string $path, mixed $payload): void",
-                "assertNoUndeclared": "static assertNoUndeclared(string $schema, mixed $payload): void"
-            }
+                "assert": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "schemaName",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "payload",
+                            "type": "mixed",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "assertDefinition": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "schema",
+                            "type": "mixed",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "payload",
+                            "type": "mixed",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "label",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": true,
+                            "default": "'response'",
+                            "flags": 0
+                        },
+                        {
+                            "name": "document",
+                            "type": "?stdClass",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": true,
+                            "default": "null",
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "assertFile": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "payload",
+                            "type": "mixed",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "assertNoUndeclared": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "schema",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "payload",
+                            "type": "mixed",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\Contracts\\HandlerContractTestCase": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
             "since": "1.0",
-            "modifiers": [
-                "abstract"
+            "final": false,
+            "readonly": false,
+            "abstract": true,
+            "extends": [
+                "Chatom\\Testkit\\PackageTestCase"
             ],
-            "extends": "Chatom\\Testkit\\PackageTestCase",
-            "implements": [
-                "Countable",
-                "Orchestra\\Testbench\\Contracts\\TestCase",
-                "PHPUnit\\Framework\\Reorderable",
-                "PHPUnit\\Framework\\SelfDescribing",
-                "PHPUnit\\Framework\\Test"
-            ],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "effects": "protected abstract effects(): array",
-                "performAction": "protected abstract performAction(string $key, bool $authorized): \\Illuminate\\Testing\\TestResponse",
-                "prepareAction": "protected abstract prepareAction(): void",
-                "test_same_action_key_replays": "test_same_action_key_replays(): void",
-                "test_unauthorized_writes_nothing": "test_unauthorized_writes_nothing(): void",
-                "unauthorizedCallerCanViewChannel": "protected unauthorizedCallerCanViewChannel(): bool"
-            }
+                "effects": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                },
+                "performAction": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "authorized",
+                            "type": "bool",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "Illuminate\\Testing\\TestResponse",
+                    "doc": []
+                },
+                "prepareAction": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_same_action_key_replays": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_unauthorized_writes_nothing": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "unauthorizedCallerCanViewChannel": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "implement"
         },
         "Chatom\\Testkit\\Contracts\\NodeContractTestCase": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
             "since": "1.0",
-            "modifiers": [
-                "abstract"
+            "final": false,
+            "readonly": false,
+            "abstract": true,
+            "extends": [
+                "Chatom\\Testkit\\PackageTestCase"
             ],
-            "extends": "Chatom\\Testkit\\PackageTestCase",
-            "implements": [
-                "Countable",
-                "Orchestra\\Testbench\\Contracts\\TestCase",
-                "PHPUnit\\Framework\\Reorderable",
-                "PHPUnit\\Framework\\SelfDescribing",
-                "PHPUnit\\Framework\\Test"
-            ],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "chatomProviders": "protected chatomProviders(): array",
-                "definition": "protected abstract definition(): \\Chatom\\Documents\\NodeDefinition",
-                "document": "protected document(array $data): \\Chatom\\Documents\\Data\\MessageDocument",
-                "invalidPayloads": "static abstract invalidPayloads(): iterable",
-                "test_invalid_rejected": "test_invalid_rejected(): void",
-                "test_round_trip": "test_round_trip(): void",
-                "test_unknown_safe": "test_unknown_safe(): void",
-                "test_upgrade_chain": "test_upgrade_chain(): void",
-                "upgradeCases": "static upgradeCases(): iterable",
-                "validPayloads": "static abstract validPayloads(): iterable"
-            }
+                "chatomProviders": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                },
+                "definition": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "Chatom\\Documents\\NodeDefinition",
+                    "doc": []
+                },
+                "document": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "data",
+                            "type": "array",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "Chatom\\Documents\\Data\\MessageDocument",
+                    "doc": []
+                },
+                "invalidPayloads": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "iterable",
+                    "doc": []
+                },
+                "test_invalid_rejected": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_round_trip": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_unknown_safe": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_upgrade_chain": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "upgradeCases": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "iterable",
+                    "doc": []
+                },
+                "validPayloads": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "iterable",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "implement"
         },
         "Chatom\\Testkit\\Contracts\\OperationContractTestCase": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
             "since": "1.0",
-            "modifiers": [
-                "abstract"
+            "final": false,
+            "readonly": false,
+            "abstract": true,
+            "extends": [
+                "Chatom\\Testkit\\PackageTestCase"
             ],
-            "extends": "Chatom\\Testkit\\PackageTestCase",
-            "implements": [
-                "Countable",
-                "Orchestra\\Testbench\\Contracts\\TestCase",
-                "PHPUnit\\Framework\\Reorderable",
-                "PHPUnit\\Framework\\SelfDescribing",
-                "PHPUnit\\Framework\\Test"
-            ],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "effects": "protected abstract effects(): array",
-                "performUnauthorizedOperation": "protected abstract performUnauthorizedOperation(): \\Illuminate\\Testing\\TestResponse",
-                "prepareOperation": "protected abstract prepareOperation(): void",
-                "test_unauthorized_writes_nothing": "test_unauthorized_writes_nothing(): void"
-            }
+                "effects": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                },
+                "performUnauthorizedOperation": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "Illuminate\\Testing\\TestResponse",
+                    "doc": []
+                },
+                "prepareOperation": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_unauthorized_writes_nothing": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "implement"
         },
         "Chatom\\Testkit\\Contracts\\PluginContractTestCase": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
             "since": "1.0",
-            "modifiers": [
-                "abstract"
+            "final": false,
+            "readonly": false,
+            "abstract": true,
+            "extends": [
+                "Chatom\\Testkit\\PackageTestCase"
             ],
-            "extends": "Chatom\\Testkit\\PackageTestCase",
-            "implements": [
-                "Countable",
-                "Orchestra\\Testbench\\Contracts\\TestCase",
-                "PHPUnit\\Framework\\Reorderable",
-                "PHPUnit\\Framework\\SelfDescribing",
-                "PHPUnit\\Framework\\Test"
-            ],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "assertMigratedSchema": "protected assertMigratedSchema(\\Chatom\\Schema\\Data\\SchemaSpace $space): void",
-                "graph": "protected graph(): \\Chatom\\Plugins\\Contracts\\GraphView",
-                "plugin": "protected abstract plugin(): string",
-                "schemaSpaceId": "protected schemaSpaceId(): string",
-                "test_config_cache_round_trip": "test_config_cache_round_trip(): void",
-                "test_namespace_boundary": "test_namespace_boundary(): void",
-                "test_plugin_graph_compiles": "test_plugin_graph_compiles(): void",
-                "test_schema_two_spaces_up_down_doctor_clean": "test_schema_two_spaces_up_down_doctor_clean(): void"
-            }
+                "assertMigratedSchema": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "space",
+                            "type": "Chatom\\Schema\\Data\\SchemaSpace",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "dependencyPluginClasses": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                },
+                "graph": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "Chatom\\Plugins\\Contracts\\GraphView",
+                    "doc": []
+                },
+                "plugin": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": []
+                },
+                "schemaSpaceId": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": []
+                },
+                "test_config_cache_round_trip": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_namespace_boundary": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_plugin_graph_compiles": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "test_schema_two_spaces_up_down_doctor_clean": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "implement"
         },
         "Chatom\\Testkit\\Contracts\\ProjectionContractTestCase": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
             "since": "1.0",
-            "modifiers": [
-                "abstract"
+            "final": false,
+            "readonly": false,
+            "abstract": true,
+            "extends": [
+                "Chatom\\Testkit\\PackageTestCase"
             ],
-            "extends": "Chatom\\Testkit\\PackageTestCase",
-            "implements": [
-                "Countable",
-                "Orchestra\\Testbench\\Contracts\\TestCase",
-                "PHPUnit\\Framework\\Reorderable",
-                "PHPUnit\\Framework\\SelfDescribing",
-                "PHPUnit\\Framework\\Test"
-            ],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "expectedProjection": "protected abstract expectedProjection(string $viewer): array",
-                "prepareProjection": "protected abstract prepareProjection(): void",
-                "projection": "protected abstract projection(string $viewer): array",
-                "test_viewer_projection_hides_foreign_state": "test_viewer_projection_hides_foreign_state(): void",
-                "viewers": "protected abstract viewers(): array"
-            }
+                "expectedProjection": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "viewer",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "array",
+                    "doc": []
+                },
+                "prepareProjection": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "projection": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "viewer",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "array",
+                    "doc": []
+                },
+                "test_viewer_projection_hides_foreign_state": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "viewers": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "implement"
         },
         "Chatom\\Testkit\\Contracts\\StageContractTestCase": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
             "since": "1.0",
-            "modifiers": [
-                "abstract"
+            "final": false,
+            "readonly": false,
+            "abstract": true,
+            "extends": [
+                "Chatom\\Testkit\\PackageTestCase"
             ],
-            "extends": "Chatom\\Testkit\\PackageTestCase",
-            "implements": [
-                "Countable",
-                "Orchestra\\Testbench\\Contracts\\TestCase",
-                "PHPUnit\\Framework\\Reorderable",
-                "PHPUnit\\Framework\\SelfDescribing",
-                "PHPUnit\\Framework\\Test"
-            ],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "context": "protected abstract context(): \\Chatom\\Operations\\Pipeline\\OperationContext",
-                "expectedFact": "protected abstract expectedFact(): object",
-                "stage": "protected abstract stage(): \\Chatom\\Operations\\Pipeline\\StageDefinition",
-                "test_stage_handles_context": "test_stage_handles_context(): void"
-            }
+                "context": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "Chatom\\Operations\\Pipeline\\OperationContext",
+                    "doc": []
+                },
+                "expectedFact": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "object",
+                    "doc": []
+                },
+                "stage": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                    "doc": []
+                },
+                "test_stage_handles_context": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "implement"
         },
         "Chatom\\Testkit\\DriverTesting": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
+            "final": true,
+            "readonly": false,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "register": "static register(\\Illuminate\\Contracts\\Foundation\\Application $app, string $type, string $name, \\Closure $factory): void"
-            }
+                "register": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "app",
+                            "type": "Illuminate\\Contracts\\Foundation\\Application",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "factory",
+                            "type": "Closure",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\Exceptions\\BarrierTimeoutException": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "final"
+            "final": true,
+            "readonly": false,
+            "abstract": false,
+            "extends": [
+                "RuntimeException"
             ],
-            "extends": "RuntimeException",
-            "implements": [
-                "Stringable",
-                "Throwable"
-            ],
-            "properties": {
-                "diagnostics": "readonly array"
-            },
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "__construct": "__construct(string $message, array $diagnostics = [])"
-            }
+                "__construct": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "diagnostics",
+                            "type": "array",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": true,
+                            "default": "[]",
+                            "flags": 65
+                        }
+                    ],
+                    "return": null,
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\Exceptions\\SharedConnectionDetectedException": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "final"
+            "final": true,
+            "readonly": false,
+            "abstract": false,
+            "extends": [
+                "RuntimeException"
             ],
-            "extends": "RuntimeException",
-            "implements": [
-                "Stringable",
-                "Throwable"
-            ]
+            "implements": [],
+            "uses": [],
+            "doc": [],
+            "methods": {},
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\Exceptions\\UnsafeTestDatabaseException": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "final"
+            "final": true,
+            "readonly": false,
+            "abstract": false,
+            "extends": [
+                "RuntimeException"
             ],
-            "extends": "RuntimeException",
-            "implements": [
-                "Stringable",
-                "Throwable"
-            ]
+            "implements": [],
+            "uses": [],
+            "doc": [],
+            "methods": {},
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\OpenApiResponse": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
+            "final": true,
+            "readonly": false,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "assert": "static assert(\\Illuminate\\Testing\\TestResponse $response, string $operationId): void",
-                "assertCoverage": "static assertCoverage(?array $required = null): void",
-                "operationIds": "static operationIds(): array",
-                "resetCoverage": "static resetCoverage(): void",
-                "useDocument": "static useDocument(string $path): void"
-            }
+                "assert": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "response",
+                            "type": "Illuminate\\Testing\\TestResponse",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "operationId",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "assertCoverage": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "required",
+                            "type": "?array",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": true,
+                            "default": "null",
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "operationIds": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                },
+                "resetCoverage": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "useDocument": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\PackageTestCase": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "abstract"
+            "final": false,
+            "readonly": false,
+            "abstract": true,
+            "extends": [
+                "Packman\\Testkit\\PackageTestCase"
             ],
-            "extends": "Orchestra\\Testbench\\TestCase",
-            "implements": [
-                "Countable",
-                "Orchestra\\Testbench\\Contracts\\TestCase",
-                "PHPUnit\\Framework\\Reorderable",
-                "PHPUnit\\Framework\\SelfDescribing",
-                "PHPUnit\\Framework\\Test"
-            ],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "application": "protected application(): \\Illuminate\\Foundation\\Application",
-                "chatomProviders": "protected abstract chatomProviders(): array",
-                "databaseConnection": "protected databaseConnection(): array",
-                "defineDatabaseMigrations": "protected defineDatabaseMigrations(): void",
-                "defineEnvironment": "protected defineEnvironment($app): void",
-                "getPackageProviders": "protected getPackageProviders($app): array",
-                "supportFile": "static supportFile(string $file): string",
-                "tearDownInteractsWithMigrations": "protected tearDownInteractsWithMigrations(): void"
-            }
+                "application": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "Illuminate\\Foundation\\Application",
+                    "doc": []
+                },
+                "chatomProviders": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                },
+                "databaseConnection": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                },
+                "defineDatabaseMigrations": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "defineEnvironment": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "app",
+                            "type": null,
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "getPackageProviders": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "app",
+                            "type": null,
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "array",
+                    "doc": []
+                },
+                "supportFile": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "file",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "string",
+                    "doc": []
+                },
+                "tearDownInteractsWithMigrations": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\PipelineTesting": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
+            "final": true,
+            "readonly": false,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "stage": "static stage(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Operations\\Pipeline\\StageDefinition $stage): void"
-            }
+                "stage": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "app",
+                            "type": "Illuminate\\Contracts\\Foundation\\Application",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "stage",
+                            "type": "Chatom\\Operations\\Pipeline\\StageDefinition",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\Scenarios\\AgentScenario": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "abstract"
+            "final": false,
+            "readonly": false,
+            "abstract": true,
+            "extends": [
+                "Chatom\\Testkit\\PackageTestCase"
             ],
-            "extends": "Chatom\\Testkit\\PackageTestCase",
-            "implements": [
-                "Countable",
-                "Orchestra\\Testbench\\Contracts\\TestCase",
-                "PHPUnit\\Framework\\Reorderable",
-                "PHPUnit\\Framework\\SelfDescribing",
-                "PHPUnit\\Framework\\Test"
-            ],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "a_direct_channel_triggers_without_a_mention": "a_direct_channel_triggers_without_a_mention(): void",
-                "a_progressive_reply_revises_its_draft_and_replays_the_send": "a_progressive_reply_revises_its_draft_and_replays_the_send(): void",
-                "a_rollback_does_not_enqueue_and_a_commit_does": "a_rollback_does_not_enqueue_and_a_commit_does(): void",
-                "a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token": "a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token(): void",
-                "an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text": "an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text(): void",
-                "channel": "protected channel(array $actors, string $type = 'messaging'): \\Chatom\\Channels\\Data\\ChannelId",
-                "createActors": "protected abstract createActors(): array",
-                "definitions_require_an_agent_provider_and_survive_the_cache_round_trip": "definitions_require_an_agent_provider_and_survive_the_cache_round_trip(): void",
-                "mention": "protected mention(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $sender, array $actors, string $text = 'hello'): \\Chatom\\Messages\\Data\\SendMessage",
-                "queue_serialization_preserves_the_original_trigger_on_retry": "queue_serialization_preserves_the_original_trigger_on_retry(): void",
-                "removing_membership_before_a_queued_reply_denies_the_send": "removing_membership_before_a_queued_reply_denies_the_send(): void",
-                "the_depth_limit_stops_a_job_and_records_a_metric": "the_depth_limit_stops_a_job_and_records_a_metric(): void",
-                "trigger_policies_match_exact_channel_types_and_command_boundaries": "trigger_policies_match_exact_channel_types_and_command_boundaries(): void",
-                "typed_members_reply_once_and_retry_without_new_messages": "typed_members_reply_once_and_retry_without_new_messages(): void"
-            }
+                "a_direct_channel_triggers_without_a_mention": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "a_progressive_reply_revises_its_draft_and_replays_the_send": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "a_rollback_does_not_enqueue_and_a_commit_does": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "channel": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "actors",
+                            "type": "array",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": true,
+                            "default": "'messaging'",
+                            "flags": 0
+                        }
+                    ],
+                    "return": "Chatom\\Channels\\Data\\ChannelId",
+                    "doc": []
+                },
+                "createActors": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": true,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": []
+                },
+                "definitions_require_an_agent_provider_and_survive_the_cache_round_trip": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "mention": {
+                    "visibility": "protected",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "channel",
+                            "type": "Chatom\\Channels\\Data\\ChannelId",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "sender",
+                            "type": "Chatom\\Actors\\Data\\ActorRef",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "actors",
+                            "type": "array",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "text",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": true,
+                            "default": "'hello'",
+                            "flags": 0
+                        }
+                    ],
+                    "return": "Chatom\\Messages\\Data\\SendMessage",
+                    "doc": []
+                },
+                "queue_serialization_preserves_the_original_trigger_on_retry": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "removing_membership_before_a_queued_reply_denies_the_send": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "the_depth_limit_stops_a_job_and_records_a_metric": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "trigger_policies_match_exact_channel_types_and_command_boundaries": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                },
+                "typed_members_reply_once_and_retry_without_new_messages": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         },
         "Chatom\\Testkit\\SchemaFixtures": {
             "kind": "class",
             "layer": "spi",
-            "spiKind": "call",
             "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
+            "final": true,
+            "readonly": false,
+            "abstract": false,
+            "extends": [],
+            "implements": [],
+            "uses": [],
+            "doc": [],
             "methods": {
-                "migrate": "migrate(\\Chatom\\Spaces\\Space $space): void",
-                "rollback": "rollback(\\Chatom\\Spaces\\Space $space): void",
-                "table": "table(\\Chatom\\Spaces\\Space $space, string $entity): void"
-            }
+                "migrate": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "space",
+                            "type": "Chatom\\Spaces\\Space",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "rollback": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "space",
+                            "type": "Chatom\\Spaces\\Space",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                },
+                "table": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "space",
+                            "type": "Chatom\\Spaces\\Space",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        },
+                        {
+                            "name": "entity",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "void",
+                    "doc": []
+                }
+            },
+            "properties": {},
+            "constants": [],
+            "enum_backing": null,
+            "enum_cases": [],
+            "spi_kind": "call"
         }
-    },
-    "platform": {
-        "composer": "axiomasoft/chatom-testkit",
-        "providers": []
     }
 }

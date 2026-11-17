@@ -12,6 +12,7 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Operations\Pipeline\OperationContext;
+use Packman\Attributes\Internal;
 
 /**
  * Read-only evaluator for the forum topic gates. Two decision shapes live here:
@@ -33,6 +34,7 @@ use Chatom\Operations\Pipeline\OperationContext;
  *
  * No persistence, no Request — a pure evaluator (canon: *Service read-only).
  */
+#[Internal]
 final readonly class ForumTopicAuthorization
 {
     /**

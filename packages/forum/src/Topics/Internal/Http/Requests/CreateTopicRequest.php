@@ -9,6 +9,7 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\Rule;
+use Packman\Attributes\Internal;
 
 /**
  * Validates the open-a-topic payload before it reaches ForumTopicController. The
@@ -21,6 +22,7 @@ use Illuminate\Validation\Rule;
  * OR a plain `body` string; at least one must be present so the topic is never
  * opened empty.
  */
+#[Internal]
 final class CreateTopicRequest extends ChatomFormRequest
 {
     /**

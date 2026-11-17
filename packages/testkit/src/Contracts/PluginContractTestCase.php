@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
-use Chatom\Configuration\Contracts\ConfigSection;
+use Chatom\Plugins\ChatomCorePlugin;
 use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
@@ -22,6 +20,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Testing\PendingCommand;
 use Orchestra\Testbench\Foundation\Application;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
+use Packman\Config\Contracts\ConfigSection;
+use Packman\Extensions\Contracts\Configuration\WithConfiguration;
+use Packman\Extensions\ExtensionInspector;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginDescription;
+use Packman\Plugins\Testing\PluginGraph;
 use PHPUnit\Exception;
 use ReflectionClass;
 use Throwable;
@@ -30,8 +36,14 @@ use Throwable;
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class PluginContractTestCase extends PackageTestCase
 {
-    /** @return class-string<Plugin> */
+    /** @return class-string<ExtensionPlugin|Plugin> */
     abstract protected function plugin(): string;
+
+    /** @return list<class-string<ExtensionPlugin>> */
+    protected function dependencyPluginClasses(): array
+    {
+        return [ChatomCorePlugin::class];
+    }
 
     protected function graph(): GraphView
     {
@@ -45,10 +57,25 @@ abstract class PluginContractTestCase extends PackageTestCase
     public function test_plugin_graph_compiles(): void
     {
         $plugin = $this->plugin();
-        $manifest = (new $plugin)->manifest();
+        $instance = new $plugin;
+        $manifest = $instance->manifest();
         $graph = $this->graph();
         self::assertContains($manifest->id, $graph->order);
         self::assertSame($manifest->resourceRoot, $graph->resourceRoot($manifest->id));
+
+        if ($instance instanceof ExtensionPlugin) {
+            $classes = array_values(array_unique([...$this->dependencyPluginClasses(), $plugin]));
+            $registry = PluginGraph::compile($this->application(), $classes);
+            $compiledIds = array_map(static fn (PluginDescription $description): string => $description->id, $registry->describe());
+            $packmanManifest = $instance->manifest();
+            self::assertContains($packmanManifest->id, $compiledIds);
+            self::assertNotSame('', $packmanManifest->version);
+
+            $profile = ExtensionInspector::inspect($instance);
+            if ($instance instanceof WithConfiguration) {
+                self::assertTrue($profile->hasConfiguration);
+            }
+        }
     }
 
     public function test_namespace_boundary(): void

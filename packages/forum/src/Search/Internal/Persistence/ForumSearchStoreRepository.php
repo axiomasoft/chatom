@@ -7,6 +7,7 @@ namespace Chatom\Forum\Search\Internal\Persistence;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use DateTimeInterface;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the forum search projection: the race-safe per-post upsert and the
@@ -18,6 +19,7 @@ use DateTimeInterface;
  * denormalised row from the post, keyed on the unique message_id, so a duplicate event
  * (re-delivery) is idempotent and the document cannot drift from its post.
  */
+#[Internal]
 final readonly class ForumSearchStoreRepository
 {
     /**

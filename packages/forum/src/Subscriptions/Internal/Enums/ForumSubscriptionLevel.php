@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Enums;
 
+
+use Packman\Attributes\Internal;
 /**
  * The watch level of a forum subscription (plan §notif). Levels are an escalating
  * scale of how much a subscriber wants to hear about a target:
@@ -16,6 +18,7 @@ namespace Chatom\Forum\Subscriptions\Internal\Enums;
  * This slice persists the level and honours `muted` on the read-path unread indicator;
  * notification DELIVERY (fan-out, digests, push) is DEFERRED to the notifications slice.
  */
+#[Internal]
 enum ForumSubscriptionLevel: string
 {
     case Muted = 'muted';

@@ -7,8 +7,10 @@ namespace Chatom\Webhooks\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /** Status has no default and no CHECK: the delivery code owns the set and always writes it. */
+#[Internal]
 final class CreateWebhookDeliveries implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

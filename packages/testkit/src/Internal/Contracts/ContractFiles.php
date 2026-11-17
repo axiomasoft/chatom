@@ -7,10 +7,12 @@ namespace Chatom\Testkit\Internal\Contracts;
 use Chatom\ChatomServiceProvider;
 use Chatom\Plugins\Contracts\GraphView;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Packman\Attributes\Internal;
 use ReflectionClass;
 use RuntimeException;
 
 /** On-disk contracts are resolved through the resource root their owning plugin declares. */
+#[Internal]
 final class ContractFiles
 {
     public static function directory(string $owner = 'core'): string

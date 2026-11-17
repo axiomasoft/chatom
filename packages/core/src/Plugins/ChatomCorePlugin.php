@@ -12,6 +12,8 @@ use Chatom\Schema\ChatomSchemaSets;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
+use Chatom\Storage\Contracts\MediaProbe;
+use Chatom\Storage\Contracts\MessageFileSource;
 use Packman\Attributes\Api;
 use Packman\Config\Contracts\OptionsFactory;
 use Packman\Extensions\Concerns\Composition\ContributesToSlots;
@@ -102,6 +104,15 @@ final readonly class ChatomCorePlugin implements ExtensionPlugin, WithCapabiliti
             CoreSchemaComponent::class,
             AuditSchemaComponent::class,
             RegistrySchemaComponent::class,
+        ];
+    }
+
+    /** @return array<class-string, string> */
+    public function definedCapabilities(): array
+    {
+        return [
+            MessageFileSource::class => Cardinality::OptionalSingle->value,
+            MediaProbe::class => Cardinality::Many->value,
         ];
     }
 

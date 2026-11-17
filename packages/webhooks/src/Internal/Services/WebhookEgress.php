@@ -7,16 +7,18 @@ namespace Chatom\Webhooks\Internal\Services;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 use Chatom\Webhooks\Internal\Settings\EgressProfile;
+use Packman\Attributes\Internal;
 
 /**
  * HTTPS egress policy. DNS is injected so checks never open a socket themselves.
  * Every non-public address needs an explicit profile; metadata is always denied.
  * A second resolution that differs is treated as rebinding.
  */
-final class WebhookEgress
+#[Internal]
+final readonly class WebhookEgress
 {
     public function __construct(
-        private readonly DnsResolver $dns,
+        private DnsResolver $dns,
     ) {}
 
     public function inspect(string $url, EgressProfile $profile): EgressDecision

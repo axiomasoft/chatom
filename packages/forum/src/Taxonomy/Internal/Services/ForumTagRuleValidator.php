@@ -10,6 +10,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryTagRuleReadRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * Read-only evaluator that validates a topic's APPLIED tags against the
@@ -22,6 +23,7 @@ use Illuminate\Validation\ValidationException;
  * are separate concerns (category ACL and ManageTags respectively). This service
  * answers only "is this tag combination structurally valid for this category".
  */
+#[Internal]
 final readonly class ForumTagRuleValidator
 {
     public function __construct(

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Illuminate\Support\Facades\DB;
+use Packman\Attributes\Internal;
 
 /**
  * Captures SQL for a QRY-* owner and, on PostgreSQL, records EXPLAIN JSON.
  * SQLite traces are query-count evidence only — never a plan or contention proof.
  */
+#[Internal]
 final class QueryProbe
 {
     /**

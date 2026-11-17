@@ -16,9 +16,11 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use LogicException;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /** Dirty marks are synchronous; failed delete privacy rescoring leaves recoverable work. */
+#[Internal]
 final readonly class MarkTopicNeedsRerank implements Stage
 {
     public function __construct(private ForumRankingStoreRepository $ranking, private RecomputeTopicScoresService $scores, private ForumSettings $settings, private ForumTopicReadRepository $topics) {}

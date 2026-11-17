@@ -6,6 +6,7 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\UnsafeTestDatabaseException;
 use Illuminate\Support\Env;
+use Packman\Attributes\Internal;
 use PDO;
 use Stringable;
 
@@ -16,6 +17,7 @@ use Stringable;
  * test-only opt-in and a live `current_database()` match must all agree
  * before destructive harness work (locks, crash, terminate-backend).
  */
+#[Internal]
 final class TestDatabaseGuard
 {
     public const string OPT_IN_ENV = 'CHATOM_TEST_DESTRUCTIVE_OPT_IN';
@@ -236,7 +238,7 @@ final class TestDatabaseGuard
 
     public static function envValue(string $key): string
     {
-        $value = $_SERVER[$key] ?? Env::get($key, getenv($key));
+        $value = Env::get($key, getenv($key));
 
         return is_string($value) ? $value : '';
     }

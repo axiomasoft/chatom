@@ -6,7 +6,9 @@ namespace Chatom\Attachments\Internal\Settings;
 
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Storage\Enums\MediaKind;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class AttachmentSettings
 {
     /**

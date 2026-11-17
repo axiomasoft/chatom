@@ -18,6 +18,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Turnkey wiring for the in-tests stateful `test.counter` extension.
@@ -29,6 +30,7 @@ use LogicException;
  * lives outside the default-space schema, so RefreshDatabase does not own it —
  * drop it explicitly). On MySQL, where DDL commits the open transaction, install before the test writes anything.
  */
+#[Internal]
 final class CounterExtensionFixture
 {
     public const string SLUG = 'test.counter';
@@ -107,6 +109,8 @@ final class CounterExtensionFixture
      * MySQL commits the open transaction on DDL, which would keep a RefreshDatabase test's rows and drop its savepoints.
      * Inside that test transaction the DDL runs between a rollback (the test's own teardown discards those rows too) and
      * a fresh transaction, so the teardown rollback still applies; PostgreSQL and SQLite run the DDL in the transaction.
+     *
+     * @param  Closure(): void  $statement
      */
     private static function ddl(string $connectionName, Closure $statement): void
     {

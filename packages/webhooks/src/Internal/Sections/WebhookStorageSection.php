@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Sections;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Webhooks\Internal\Settings\WebhookStorage;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class WebhookStorageSection implements ConfigSection
 {
     /** Built-in models; the plugin contributes them as space entities during compilation. */

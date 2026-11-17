@@ -18,6 +18,7 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\MessageReadLocks;
+use Packman\Attributes\Internal;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
@@ -44,6 +45,7 @@ use Illuminate\Validation\ValidationException;
  * corrupt the restore target by recording prev='hidden'). The grant is re-checked on the locked row: the Authorize
  * stage ran before the lock, and a role change in between must not slip a hide through.
  */
+#[Internal]
 final readonly class PersistHidePost implements Stage
 {
     public function __construct(

@@ -12,9 +12,9 @@ use Chatom\Spaces\Data\SpaceId;
 
 function recoveryActor(string $id): Actor
 {
-    return new class($id) implements Actor
+    return new readonly class($id) implements Actor
     {
-        public function __construct(private readonly string $id) {}
+        public function __construct(private string $id) {}
 
         public function getChatomId(): string
         {

@@ -7,6 +7,7 @@ namespace Chatom\Forum\Internal\Models;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Packman\Attributes\Internal;
 
 /**
  * Per-space reaction model for the forum space.
@@ -16,6 +17,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
  * reaction on a forum post lands in the isolated table — never a runtime $table
  * footgun.
  */
+#[Internal]
 final class ForumReaction extends Reaction
 {
     use HasChatomSpace;

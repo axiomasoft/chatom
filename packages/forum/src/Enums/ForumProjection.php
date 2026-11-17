@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Enums;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\Repair\Contracts\Projection;
 
 /** The derived values the forum can verify and rebuild with chatom:repair. */

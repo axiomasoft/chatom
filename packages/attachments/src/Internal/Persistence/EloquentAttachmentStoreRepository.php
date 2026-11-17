@@ -18,6 +18,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Database\Eloquent\Builder;
+use Packman\Attributes\Internal;
 
 /**
  * Eloquent-backed attachment store, resolved space-aware. The model class
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Builder;
  * space discriminator column — the space is encoded in the physical table, exactly
  * like messages and channels.
  */
+#[Internal]
 final readonly class EloquentAttachmentStoreRepository implements FinalizesValidatedAttachments
 {
     public function __construct(

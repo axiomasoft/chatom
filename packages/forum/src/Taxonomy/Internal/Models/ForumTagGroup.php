@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * A named bundle of tags. Category↔tag rules (required/min/max/exclusive) are
@@ -25,6 +26,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumTagGroup extends Model
 {
     use HasChatomKey, UsesForumSpace {

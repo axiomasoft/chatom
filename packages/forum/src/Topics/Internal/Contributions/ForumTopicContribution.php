@@ -19,8 +19,10 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Internal;
 
 /** CREATE_TOPIC and ACCEPT_ANSWER, including the post-answer lock recheck. */
+#[Internal]
 final class ForumTopicContribution
 {
     public static function register(PluginRegistrar $registrar): void

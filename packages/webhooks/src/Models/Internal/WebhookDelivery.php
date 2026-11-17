@@ -10,6 +10,7 @@ use Chatom\Webhooks\Models\Internal\Concerns\FollowsSpaceKeys;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * A single delivery attempt of an event to a webhook endpoint, with retry
@@ -32,6 +33,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 class WebhookDelivery extends Model
 {
     use FollowsSpaceKeys, HasChatomKey {

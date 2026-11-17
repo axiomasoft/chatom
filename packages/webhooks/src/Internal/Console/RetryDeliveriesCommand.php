@@ -16,6 +16,7 @@ use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Bus;
+use Packman\Attributes\Internal;
 
 /**
  * Re-arms due webhook retries — the retry tick of the reliable webhook channel. The outbox drain itself is the
@@ -26,6 +27,7 @@ use Illuminate\Support\Facades\Bus;
  * due-retry sweep is the SINGLE owner of retries — DeliverWebhook never self-releases, so retries flow only
  * through this tick. Schedule it withoutOverlapping() so two ticks can't re-arm the same due row at once.
  */
+#[Internal]
 final class RetryDeliveriesCommand extends Command
 {
     protected $signature = 'chatom:webhooks:retry {--limit= : Max due deliveries to re-dispatch this tick}';

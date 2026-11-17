@@ -16,8 +16,10 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Data\RebuilderDefinition;
+use Packman\Attributes\Internal;
 
 /** CAST_VOTE and the vote projection rebuilder. */
+#[Internal]
 final class ForumVoteContribution
 {
     public static function register(PluginRegistrar $registrar): void

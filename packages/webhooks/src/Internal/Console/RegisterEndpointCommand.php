@@ -12,8 +12,10 @@ use Chatom\Webhooks\Data\WebhookEndpointView;
 use Chatom\Webhooks\Enums\WebhookEvent;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /** Registers an endpoint; its signing secret is printed here once and never again. */
+#[Internal]
 final class RegisterEndpointCommand extends Command
 {
     protected $signature = 'chatom:webhooks:register

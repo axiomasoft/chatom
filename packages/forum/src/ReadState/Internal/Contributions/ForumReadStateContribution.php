@@ -11,8 +11,10 @@ use Chatom\Forum\ReadState\Internal\Pipeline\AuthorizeRead;
 use Chatom\Forum\ReadState\Internal\Pipeline\PersistMarkRead;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Internal;
 
 /** MARK_READ and its authorize, reauthorize and persist stages. */
+#[Internal]
 final class ForumReadStateContribution
 {
     public static function register(PluginRegistrar $registrar): void

@@ -10,9 +10,14 @@ parameters:
         - packages/core/src
         - packages/core/database
         - packages/core/routes
-    ignoreErrors:
-        -
-            identifier: trait.unused
-            paths:
-                - packages/core/src/Http/Resources/Concerns/FormatsTimestamps.php
-                - packages/core/src/Spaces/Models/Concerns/HasChatomSpace.php
+        - packages/attachments/src
+        - packages/attachments/database
+        - packages/attachments/routes
+        - packages/forum/src
+        - packages/forum/routes
+        - packages/poll/src
+        - packages/poll/database
+        - packages/voice-message/src
+        - packages/webhooks/src
+        - packages/webhooks/database
+        - packages/testkit/src

@@ -12,7 +12,9 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Database\QueryException;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class CounterStoredSourcesHealthCheck implements HealthCheck
 {
     public function code(): string

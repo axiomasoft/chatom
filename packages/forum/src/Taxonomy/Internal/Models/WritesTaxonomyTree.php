@@ -8,8 +8,10 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
 /** @mixin Model */
+#[Internal]
 trait WritesTaxonomyTree
 {
     /** @param array{touch?: bool|null} $options */

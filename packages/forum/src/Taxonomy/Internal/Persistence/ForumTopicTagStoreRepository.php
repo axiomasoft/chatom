@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Taxonomy\Internal\Persistence;
 
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the applied-tags pivot (chatom_forum_topic_tags). Replaces a topic's
@@ -15,6 +16,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
  * Applying a tag NEVER changes the topic's visibility; whether a restricted tag MAY
  * be applied is decided upstream (the ManageTags grant), not here.
  */
+#[Internal]
 final readonly class ForumTopicTagStoreRepository
 {
     /**

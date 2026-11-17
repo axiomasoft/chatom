@@ -35,8 +35,10 @@ use Chatom\Plugins\Data\ConfigSectionDefinition;
 use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Internal;
 
 /** Config, schema, space, channel type, routes, health and the shared forum stages. */
+#[Internal]
 final class ForumFoundationContribution
 {
     public static function register(PluginRegistrar $registrar, string $packageRoot): void

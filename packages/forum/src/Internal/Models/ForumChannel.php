@@ -7,6 +7,7 @@ namespace Chatom\Forum\Internal\Models;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Packman\Attributes\Internal;
 
 /**
  * Per-space channel model for the forum space.
@@ -17,6 +18,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
  * the right table. The forum space binds this model to the 'channel' entity key so
  * the core channel repository instantiates it for forum_* rows.
  */
+#[Internal]
 final class ForumChannel extends Channel
 {
     use HasChatomSpace;

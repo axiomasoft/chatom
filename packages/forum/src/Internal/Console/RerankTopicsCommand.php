@@ -14,6 +14,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
+use Packman\Attributes\Internal;
 
 /**
  * Sweep bounded, nonlocking candidates. Each transaction acquires canonical channel locks,
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Date;
  * Duplicate candidates are safe: a later worker rechecks after waiting. Rows dirtied behind
  * this sweep's keyset remain available for the next invocation; a sweep is not a queue claim.
  */
+#[Internal]
 final class RerankTopicsCommand extends Command
 {
     protected $signature = 'chatom:forum:rerank {--chunk=200 : Topics rescored per locked transaction}';

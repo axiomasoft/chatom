@@ -6,6 +6,7 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\BarrierTimeoutException;
 use Illuminate\Support\Sleep;
+use Packman\Attributes\Internal;
 use PDO;
 use Throwable;
 
@@ -13,15 +14,16 @@ use Throwable;
  * Narrow API: create named process actors, wait on a barrier, release in order,
  * collect typed outcomes, force cleanup.
  */
+#[Internal]
 final class ConcurrencyScenario
 {
-    private TestDatabaseIdentity $identity;
+    private readonly TestDatabaseIdentity $identity;
 
-    private PDO $coordinator;
+    private readonly PDO $coordinator;
 
     private PostgresBarrier $barrier;
 
-    private string $payloadDirectory;
+    private readonly string $payloadDirectory;
 
     /** @var array<string, list<array<string, mixed>>> */
     private array $actors = [];

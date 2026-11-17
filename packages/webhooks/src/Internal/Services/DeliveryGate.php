@@ -11,16 +11,18 @@ use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Packman\Attributes\Internal;
 
 /**
  * Rechecks the current endpoint before any HTTP attempt. A revision, disable,
  * revocation, or scope change suppresses the snapshotted delivery.
  */
-final class DeliveryGate
+#[Internal]
+final readonly class DeliveryGate
 {
     public function __construct(
-        private readonly WebhookEgress $egress,
-        private readonly EgressProfiles $policy,
+        private WebhookEgress $egress,
+        private EgressProfiles $policy,
     ) {}
 
     public function denial(WebhookDelivery $delivery, WebhookEndpoint $endpoint): ?string

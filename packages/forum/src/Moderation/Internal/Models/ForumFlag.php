@@ -8,6 +8,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * A community flag (report) on a forum post — one (message_id, flagger_member_id) row
@@ -35,6 +36,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumFlag extends Model
 {
     use HasChatomKey, UsesForumSpace {

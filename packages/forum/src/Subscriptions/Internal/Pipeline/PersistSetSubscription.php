@@ -12,8 +12,10 @@ use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionStoreRepository;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
 /** forum.set-subscription / Persist: upserts the subscriber's row for the target at the requested level. */
+#[Internal]
 final readonly class PersistSetSubscription implements Stage
 {
     public function __construct(

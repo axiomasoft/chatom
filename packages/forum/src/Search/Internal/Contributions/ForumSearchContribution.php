@@ -14,8 +14,10 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Data\RebuilderDefinition;
+use Packman\Attributes\Internal;
 
 /** Search projection stages and the search rebuilder. */
+#[Internal]
 final class ForumSearchContribution
 {
     public static function register(PluginRegistrar $registrar): void

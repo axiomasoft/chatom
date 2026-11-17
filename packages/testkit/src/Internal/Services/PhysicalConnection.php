@@ -6,15 +6,17 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\SharedConnectionDetectedException;
 use Chatom\Testkit\Internal\Support\StoredValue;
+use Packman\Attributes\Internal;
 use PDO;
 
 /**
  * A freshly constructed non-persistent PDO. Repeated Laravel connection lookups
  * are not this: they may reuse one physical session.
  */
-final class PhysicalConnection
+#[Internal]
+final readonly class PhysicalConnection
 {
-    private readonly PDO $pdo;
+    private PDO $pdo;
 
     /**
      * @param  array<string, mixed>  $config

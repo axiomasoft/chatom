@@ -7,6 +7,7 @@ namespace Chatom\Forum\Votes\Internal\Models;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * The recomputed up/down aggregate of a single forum post — one row per voted
@@ -32,6 +33,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumMessageVoteStat extends Model
 {
     use UsesForumSpace;

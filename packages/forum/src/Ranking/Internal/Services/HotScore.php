@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Ranking\Internal\Services;
 
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * Pure read-only evaluator of the topic feed ranking formulas (plan §ranking). It
@@ -27,6 +28,7 @@ use Illuminate\Support\Carbon;
  * DEFERRED (noted, not built): daily-period top (7/30/365-day rollups over
  * forum_topic_daily_stats). top_score here is the all-time cumulative quality only.
  */
+#[Internal]
 final readonly class HotScore
 {
     /**

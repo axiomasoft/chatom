@@ -15,11 +15,13 @@ use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * forum.flag-post / Persist: records a community flag (report) on a forum post. A member may flag a given post ONCE —
  * a repeat refreshes the open flag instead of failing. The post must belong to a forum topic (else 422).
  */
+#[Internal]
 final readonly class PersistFlagPost implements Stage
 {
     public function __construct(

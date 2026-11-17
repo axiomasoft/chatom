@@ -8,8 +8,10 @@ use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Poll\Data\PollData;
+use Packman\Attributes\Internal;
 use Throwable;
 
+#[Internal]
 final class PollCodec implements NodeCodec
 {
     public function decode(array $data): MessageNodePayload

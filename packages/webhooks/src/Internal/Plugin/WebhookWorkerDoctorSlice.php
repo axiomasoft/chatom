@@ -9,8 +9,10 @@ use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+use Packman\Attributes\Internal;
 
 /** Webhook worker settings check; reads configuration only, so it also runs when the space connection fails. */
+#[Internal]
 final readonly class WebhookWorkerDoctorSlice implements ConnectionIndependentHealthCheck
 {
     public function __construct(private WebhookDeliveryPolicy $policy) {}

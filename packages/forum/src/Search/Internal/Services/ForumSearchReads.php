@@ -10,6 +10,7 @@ use Chatom\Forum\Contracts\ForumSearch;
 use Chatom\Forum\Data\ForumSearchHitView;
 use Chatom\Forum\Data\ForumSearchQuery;
 use Chatom\Forum\Internal\Support\StoredValue;
+use Packman\Attributes\Internal;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery as ResolvedQuery;
 use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
@@ -20,6 +21,7 @@ use Chatom\Support\Data\Page;
 use DateTimeImmutable;
 use LogicException;
 
+#[Internal]
 final readonly class ForumSearchReads implements ForumSearch
 {
     public function __construct(private ForumSearchService $search, private ForumReadContext $context) {}

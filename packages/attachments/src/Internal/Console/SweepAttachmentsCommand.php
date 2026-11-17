@@ -13,9 +13,11 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Packman\Attributes\Internal;
 use Throwable;
 
 /** Reclaim blobs left by uploads interrupted before validation completed. */
+#[Internal]
 final class SweepAttachmentsCommand extends Command
 {
     protected $signature = 'chatom:attachments:sweep {--minutes=60 : Minimum age of an unfinished upload} {--validated-minutes= : Optional age for unused validated uploads}';

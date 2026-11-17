@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Documents\Contracts\MessageNodePayload;
+use Packman\Attributes\Internal;
 
 /**
  * Minimal stateful fixture payload for `test.counter`. Its label/count snapshot
  * exercises child-row persistence and action-driven tallies without coupling the
  * core test harness to a feature package.
  */
+#[Internal]
 final readonly class CounterData implements MessageNodePayload
 {
     public function __construct(

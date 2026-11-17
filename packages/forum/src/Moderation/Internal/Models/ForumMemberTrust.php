@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * One member's STORED trust band: a single (member_id) row in
@@ -34,6 +35,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumMemberTrust extends Model
 {
     use UsesForumSpace;

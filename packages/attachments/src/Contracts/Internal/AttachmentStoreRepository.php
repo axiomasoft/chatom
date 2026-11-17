@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Contracts\Internal;
 
 use Chatom\Attachments\Data\AttachmentData;
+use Packman\Attributes\Internal;
 
 /**
  * Store access to a message's attachment rows, resolved space-aware: the
@@ -15,6 +16,7 @@ use Chatom\Attachments\Data\AttachmentData;
  * send pipeline's surrounding transaction, so the attachment rows commit together
  * with their message (or roll back with a rejected send, leaving no orphans).
  */
+#[Internal]
 interface AttachmentStoreRepository
 {
     /**

@@ -11,12 +11,14 @@ use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /**
  * Doctor slice `forum.context`: the forum is one closed context per connection. Definitions refuse a second space that
  * claims the forum topic table (FORUM_MULTIPLE_CONTEXTS) when they compile; this check reports the same finding for an
  * already-running application, so a doctor run on any space shows it.
  */
+#[Internal]
 final readonly class ForumContextHealthCheck implements HealthCheck
 {
     public function __construct(

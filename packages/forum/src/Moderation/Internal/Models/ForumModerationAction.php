@@ -8,6 +8,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * An append-only audit row of a MODERATOR action on a forum post — one row in
@@ -34,6 +35,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumModerationAction extends Model
 {
     use HasChatomKey, UsesForumSpace {

@@ -6,6 +6,7 @@ namespace Chatom\Forum\ReadState\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Data\ChannelSnapshot;
+use Packman\Attributes\Internal;
 
 /**
  * Command describing a read-watermark advance on a topic: the topic channel, the
@@ -19,6 +20,7 @@ use Chatom\Channels\Data\ChannelSnapshot;
  * When $messageId is set the Persist stage resolves it to a post ordinal (space-aware)
  * and rejects a message not in the topic (422).
  */
+#[Internal]
 final readonly class MarkTopicReadCommand
 {
     public function __construct(

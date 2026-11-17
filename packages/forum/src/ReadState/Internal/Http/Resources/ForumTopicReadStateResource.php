@@ -8,6 +8,7 @@ use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
 /**
  * The API shape of a viewer's topic read watermark — the response of POST
@@ -18,6 +19,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @mixin ForumTopicUserState
  */
+#[Internal]
 final class ForumTopicReadStateResource extends JsonResource
 {
     /**

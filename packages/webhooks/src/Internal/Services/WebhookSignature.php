@@ -6,9 +6,11 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Webhooks\Data\Secret;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 use SensitiveParameter;
 
 /** Standard Webhooks v1 over the exact transmitted body bytes. */
+#[Internal]
 final class WebhookSignature
 {
     public function sign(#[SensitiveParameter] Secret $secret, string $id, int $timestamp, string $body): string

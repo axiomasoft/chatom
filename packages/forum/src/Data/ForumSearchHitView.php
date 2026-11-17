@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Data\MessageId;
 use DateTimeImmutable;

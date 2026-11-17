@@ -10,6 +10,7 @@ use Chatom\Forum\Search\Internal\Services\ForumSearchReads;
 use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Packman\Attributes\Internal;
 
 /**
  * One forum search hit: the post ref (message + channel), the topic-context facets
@@ -25,6 +26,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @property ForumSearchDocument $resource
  */
+#[Internal]
 final class ForumSearchResultResource extends JsonResource
 {
     use CollectsCursorPages;

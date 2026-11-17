@@ -21,8 +21,12 @@
         "source": "https://github.com/axiomasoft/chatom"
     },
     "require": {
-        "php": "^8.4",
+        "php": ">=8.4 <8.6",
         "axiomasoft/chatom": "^1.0",
+        "axiomasoft/packman": "^0.1",
+        "axiomasoft/packman-plugins": "^0.1",
+        "axiomasoft/packman-schema": "^0.1",
+        "illuminate/contracts": "^13.0",
         "illuminate/database": "^13.0",
         "illuminate/support": "^13.0",
         "illuminate/validation": "^13.0"
@@ -48,6 +52,9 @@
             "providers": [
                 "Chatom\\Poll\\PollServiceProvider"
             ]
+        },
+        "packman": {
+            "error-prefix": "poll"
         },
         "chatom": {
             "owns": {
@@ -85,6 +92,19 @@
     "repositories": [
         {
             "type": "path",
+            "url": "../../../packman/packages/*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/packman": "0.1.x-dev",
+                    "axiomasoft/packman-plugins": "0.1.x-dev",
+                    "axiomasoft/packman-schema": "0.1.x-dev",
+                    "axiomasoft/packman-testkit": "0.1.x-dev"
+                }
+            }
+        },
+        {
+            "type": "path",
             "url": "../*",
             "options": {
                 "symlink": true,
@@ -104,5 +124,7 @@
     "scripts": {
         "test": "@php -d memory_limit=1G vendor/bin/pest",
         "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
-    }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }

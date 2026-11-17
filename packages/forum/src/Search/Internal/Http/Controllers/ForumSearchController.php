@@ -18,6 +18,7 @@ use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\CursorPaginator;
+use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -33,6 +34,7 @@ use InvalidArgumentException;
  * bad facet narrows to nothing rather than being silently ignored — the same discipline
  * as the topic list.
  */
+#[Internal]
 final class ForumSearchController extends HttpController
 {
     use ResolvesChatomHttp, ResolvesForumSpace {

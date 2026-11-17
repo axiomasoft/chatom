@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Services;
 
 use Chatom\Documents\Data\MessageDocument;
+use Packman\Attributes\Internal;
 
 /**
  * Read-only counter of the moderation-relevant node kinds in a chatom document — the
@@ -17,6 +18,7 @@ use Chatom\Documents\Data\MessageDocument;
  * way the durable Mention rows are resolved), so the count matches what the client
  * actually embedded, not a loose plaintext regex.
  */
+#[Internal]
 final readonly class ForumDocumentInventory
 {
     /**

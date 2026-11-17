@@ -7,6 +7,7 @@ namespace Chatom\Forum\Internal\Models;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Packman\Attributes\Internal;
 
 /**
  * Per-space member model for the forum space.
@@ -16,6 +17,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
  * core repositories rehydrate forum membership rows to the isolated table — never
  * a runtime $table footgun.
  */
+#[Internal]
 final class ForumMember extends ChannelMember
 {
     use HasChatomSpace;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Models;
 
 use Chatom\Attachments\Enums\MediaState;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;

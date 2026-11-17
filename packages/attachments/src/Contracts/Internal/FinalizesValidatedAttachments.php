@@ -6,8 +6,10 @@ namespace Chatom\Attachments\Contracts\Internal;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Data\AttachmentData;
+use Packman\Attributes\Internal;
 
 /** Finalize only server-validated uploads owned by the sending actor and channel. */
+#[Internal]
 interface FinalizesValidatedAttachments extends AttachmentStoreRepository
 {
     /** @param array<int, AttachmentData> $attachments */

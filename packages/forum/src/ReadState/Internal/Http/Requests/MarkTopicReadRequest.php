@@ -6,6 +6,7 @@ namespace Chatom\Forum\ReadState\Internal\Http\Requests;
 
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Http\Requests\ChatomFormRequest;
+use Packman\Attributes\Internal;
 
 /**
  * Validates the mark-topic-read payload before it reaches ForumReadStateController.
@@ -14,6 +15,7 @@ use Chatom\Http\Requests\ChatomFormRequest;
  * message_id to resolve to its ordinal within the topic. Exactly one is required:
  * required_without keeps the pair mutually sufficient without forcing both.
  */
+#[Internal]
 final class MarkTopicReadRequest extends ChatomFormRequest
 {
     /**

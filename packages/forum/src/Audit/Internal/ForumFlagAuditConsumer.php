@@ -16,8 +16,10 @@ use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Space;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** Historical moderation audit, captured during the original flag event transaction. Never an outbound subscriber. */
+#[Internal]
 final readonly class ForumFlagAuditConsumer implements RestrictedOutboxConsumer
 {
     public function __construct(private AuditIntents $audits, private TenantContext $tenants) {}

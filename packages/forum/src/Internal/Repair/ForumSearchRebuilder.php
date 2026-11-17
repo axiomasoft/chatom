@@ -27,10 +27,12 @@ use Chatom\Search\SearchProjectionWriter;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 
 /**
  * PRJ-FORUM-SEARCH: rebuild the document from the post. Missing posts drop the doc.
  */
+#[Internal]
 final readonly class ForumSearchRebuilder implements ProjectionRebuilder
 {
     public function __construct(

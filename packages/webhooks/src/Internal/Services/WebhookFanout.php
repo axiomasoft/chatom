@@ -17,10 +17,12 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
+use Packman\Attributes\Internal;
 
-final class WebhookFanout implements OutboxConsumer
+#[Internal]
+final readonly class WebhookFanout implements OutboxConsumer
 {
-    public function __construct(private readonly SpaceTransactions $transactions) {}
+    public function __construct(private SpaceTransactions $transactions) {}
 
     public function key(): string
     {
@@ -148,8 +150,8 @@ final class WebhookFanout implements OutboxConsumer
             // A savepoint: on pgsql a unique violation aborts the enclosing outbox transaction otherwise.
             $id = $this->transactions->run($space->spaceId(), fn (): string => match (IdStrategy::from($space->idStrategyKey())) {
                 IdStrategy::Bigint => (string) $connection->table($table)->insertGetId($row),
-                IdStrategy::Ulid => self::insertKeyed($connection, $table, (string) Str::ulid(), $row),
-                IdStrategy::Uuid7 => self::insertKeyed($connection, $table, (string) Str::uuid7(), $row),
+                IdStrategy::Ulid => $this->insertKeyed($connection, $table, (string) Str::ulid(), $row),
+                IdStrategy::Uuid7 => $this->insertKeyed($connection, $table, (string) Str::uuid7(), $row),
             });
         } catch (UniqueConstraintViolationException $exception) {
             $id = $connection->table($table)
@@ -170,7 +172,7 @@ final class WebhookFanout implements OutboxConsumer
     }
 
     /** @param  array<string, mixed>  $row */
-    private static function insertKeyed(ConnectionInterface $connection, string $table, string $id, array $row): string
+    private function insertKeyed(ConnectionInterface $connection, string $table, string $id, array $row): string
     {
         $connection->table($table)->insert(['id' => $id, ...$row]);
 

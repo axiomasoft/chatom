@@ -10,6 +10,7 @@ use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
+use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
 
 /**
@@ -22,6 +23,7 @@ use Illuminate\Routing\Controller as HttpController;
  * topic visibility on the category ACL when a topic is viewed, not on listing the
  * taxonomy.
  */
+#[Internal]
 final class ForumTaxonomyController extends HttpController
 {
     use ResolvesChatomHttp;

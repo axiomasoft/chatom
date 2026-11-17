@@ -6,12 +6,14 @@ namespace Chatom\Forum\Taxonomy\Internal\Persistence;
 
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule;
 use Illuminate\Database\Eloquent\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Read side of the category↔tag-group rules. Loads the rule set a category places on
  * topic tags, with each rule's group tags eager-loaded so the validator can match
  * applied tags against the group without an N+1. Opens no transactions, no mutations.
  */
+#[Internal]
 final readonly class ForumCategoryTagRuleReadRepository
 {
     /**

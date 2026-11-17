@@ -7,10 +7,12 @@ namespace Chatom\Webhooks\Internal\Console;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Webhooks\Internal\Services\DlqRedrive;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /**
  * REC-DLQ-REDRIVE. Default dry-run. --apply transitions named dead identities only.
  */
+#[Internal]
 final class RedriveCommand extends Command
 {
     protected $signature = 'chatom:webhooks:redrive

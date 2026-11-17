@@ -51,6 +51,73 @@
                 "Support",
                 "Telemetry"
             ]
+        },
+        {
+            "name": "axiomasoft/chatom-attachments",
+            "path": "packages/attachments",
+            "namespace": "Chatom\\Attachments\\",
+            "profile": "laravel-package",
+            "layer": "L2",
+            "type": "addon",
+            "owns": []
+        },
+        {
+            "name": "axiomasoft/chatom-forum",
+            "path": "packages/forum",
+            "namespace": "Chatom\\Forum\\",
+            "profile": "laravel-package",
+            "layer": "L2",
+            "type": "addon",
+            "owns": [
+                "Audit",
+                "Moderation",
+                "Ranking",
+                "ReadState",
+                "Search",
+                "Subscriptions",
+                "Taxonomy",
+                "Topics",
+                "Votes"
+            ]
+        },
+        {
+            "name": "axiomasoft/chatom-poll",
+            "path": "packages/poll",
+            "namespace": "Chatom\\Poll\\",
+            "profile": "laravel-package",
+            "layer": "L2",
+            "type": "addon",
+            "owns": []
+        },
+        {
+            "name": "axiomasoft/chatom-voice-message",
+            "path": "packages/voice-message",
+            "namespace": "Chatom\\VoiceMessage\\",
+            "profile": "laravel-package",
+            "layer": "L2",
+            "type": "addon",
+            "owns": []
+        },
+        {
+            "name": "axiomasoft/chatom-webhooks",
+            "path": "packages/webhooks",
+            "namespace": "Chatom\\Webhooks\\",
+            "profile": "laravel-package",
+            "layer": "L2",
+            "type": "addon",
+            "owns": []
+        },
+        {
+            "name": "axiomasoft/chatom-testkit",
+            "path": "packages/testkit",
+            "namespace": "Chatom\\Testkit\\",
+            "profile": "laravel-package",
+            "layer": "L4",
+            "type": "dev",
+            "dev_only": true,
+            "owns": [
+                "Scenarios"
+            ]
         }
     ],
     "gates": {

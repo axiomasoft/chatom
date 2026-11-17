@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Services;
 
+
+use Packman\Attributes\Internal;
 /**
  * Pure read-only evaluator of the Wilson 80% lower confidence bound — the
  * comment-best ranking key (plan §ranking: "Comment best: Wilson 80% lower bound,
@@ -16,6 +18,7 @@ namespace Chatom\Forum\Votes\Internal\Services;
  *   wilson = (p + z²/2n − z·√(p(1−p)/n + z²/4n²)) / (1 + z²/n)
  * With n = 0 there is no evidence, so wilson = 0 (kept off the top of ?sort=best).
  */
+#[Internal]
 final readonly class WilsonScore
 {
     /**

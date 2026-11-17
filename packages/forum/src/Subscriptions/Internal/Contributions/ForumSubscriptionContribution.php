@@ -13,8 +13,10 @@ use Chatom\Forum\Subscriptions\Internal\Pipeline\PersistDeleteSubscription;
 use Chatom\Forum\Subscriptions\Internal\Pipeline\PersistSetSubscription;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Internal;
 
 /** SET and DELETE share one authorize stage and one reauthorize stage. */
+#[Internal]
 final class ForumSubscriptionContribution
 {
     public static function register(PluginRegistrar $registrar): void

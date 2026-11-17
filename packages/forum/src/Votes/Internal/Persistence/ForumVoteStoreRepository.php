@@ -9,6 +9,7 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the forum vote store: the race-safe single-ballot upsert/clear and
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Date;
  * same row, it cannot double-count), and the aggregate is RECOMPUTED from the vote
  * rows rather than incremented, so it cannot drift under concurrency.
  */
+#[Internal]
 final readonly class ForumVoteStoreRepository
 {
     /**

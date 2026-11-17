@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Support;
 
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** Detaches metadata references and admits only immutable JSON values. */
+#[Internal]
 final class ImmutableJson
 {
     /**

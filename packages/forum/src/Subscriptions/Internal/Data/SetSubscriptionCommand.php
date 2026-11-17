@@ -7,6 +7,7 @@ namespace Chatom\Forum\Subscriptions\Internal\Data;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
+use Packman\Attributes\Internal;
 
 /**
  * Command describing a subscription create/update: the subscriber, the target
@@ -14,6 +15,7 @@ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
  * operation — built by the controller from the acting Actor + validated request,
  * never a Request itself.
  */
+#[Internal]
 final readonly class SetSubscriptionCommand
 {
     public function __construct(

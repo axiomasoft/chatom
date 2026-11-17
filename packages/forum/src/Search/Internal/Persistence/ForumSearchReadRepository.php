@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Search Forum-owned documents with owner-issued message visibility before pagination.
@@ -33,6 +34,7 @@ use Illuminate\Support\Collection;
  * and unknown category/tag IDs fail closed. Current snapshots supply snippets, while a
  * bounded viewer visibility batch masks accepted pointers and concurrently withheld content.
  */
+#[Internal]
 final readonly class ForumSearchReadRepository
 {
     public function __construct(

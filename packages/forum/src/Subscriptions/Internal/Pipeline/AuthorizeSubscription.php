@@ -11,6 +11,7 @@ use Chatom\Forum\Subscriptions\Internal\Services\ForumSubscriptionTargetValidato
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Authorize for forum.set-subscription and forum.delete-subscription. A subscription belongs to its subscriber, so the
@@ -18,6 +19,7 @@ use InvalidArgumentException;
  * topic — the subscriber's membership of it (a 422, as before); deleting one touches only the actor's own row. Runs
  * again in Reauthorize on the locked target row, and for a topic the locked channel row and seat.
  */
+#[Internal]
 final readonly class AuthorizeSubscription implements Stage
 {
     public function __construct(

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Services;
 
+
+use Packman\Attributes\Internal;
 /**
  * Exact ranking cursor key. A PHP float re-encoded through JSON is not a stable
  * keyset boundary (DATA-RANK). The stored key is a fixed-width decimal of
  * score + bias, so byte order matches numeric order and the cursor repeats the
  * same characters the feed returned.
  */
+#[Internal]
 final class ForumRankKey
 {
     public const int SCALE = 8;

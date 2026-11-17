@@ -8,8 +8,10 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Packman\Attributes\Internal;
 
 /** Shared typed stage factories. It registers nothing and is not a registry. */
+#[Internal]
 final class ForumOperationStages
 {
     /** @param class-string<Stage> $handler */

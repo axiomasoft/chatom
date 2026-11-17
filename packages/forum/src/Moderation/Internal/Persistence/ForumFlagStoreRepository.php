@@ -7,6 +7,7 @@ namespace Chatom\Forum\Moderation\Internal\Persistence;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the forum flag store: the once-per-user flag upsert and the
@@ -18,6 +19,7 @@ use Illuminate\Support\Carbon;
  * same reporter updates the same row instead of stacking a second), so a member can
  * never hold two live reports on one post.
  */
+#[Internal]
 final readonly class ForumFlagStoreRepository
 {
     /**

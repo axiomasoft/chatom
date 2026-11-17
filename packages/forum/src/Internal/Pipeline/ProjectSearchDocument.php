@@ -12,7 +12,9 @@ use Chatom\Messages\Pipeline\MessageMutation;
 use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ProjectSearchDocument implements Stage
 {
     public function __construct(

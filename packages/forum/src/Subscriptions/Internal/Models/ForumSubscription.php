@@ -12,6 +12,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * A subscriber's explicit watch on a forum target — one (member_id, target_type,
@@ -37,6 +38,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumSubscription extends Model
 {
     use HasChatomKey, UsesForumSpace {

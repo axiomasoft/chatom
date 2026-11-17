@@ -14,8 +14,10 @@ use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** Operator authority, with the same revision and audit operation as the Gate path. */
+#[Internal]
 final class EgressProfileCommand extends Command
 {
     protected $signature = 'chatom:webhooks:egress-profile

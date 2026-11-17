@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Forum\Internal\Models\ForumChannel;

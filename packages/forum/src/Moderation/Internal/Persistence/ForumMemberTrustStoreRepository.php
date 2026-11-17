@@ -6,6 +6,7 @@ namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the forum trust-band store: the administered set of a member's trust
@@ -17,6 +18,7 @@ use Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust;
  * recompute here (auto-promotion is DEFERRED). This repository only persists an
  * explicitly-chosen level.
  */
+#[Internal]
 final readonly class ForumMemberTrustStoreRepository
 {
     /**

@@ -7,12 +7,14 @@ namespace Chatom\Forum\Votes\Internal\Http\Requests;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Closure;
+use Packman\Attributes\Internal;
 
 /**
  * Validates the cast-a-vote payload before it reaches ForumVoteController. The voter
  * is resolved from the request attribute (the chatom.actor provider), not the body;
  * the body carries only the signed vote value (+1 up, -1 down, 0 clear).
  */
+#[Internal]
 final class CastVoteRequest extends ChatomFormRequest
 {
     /**

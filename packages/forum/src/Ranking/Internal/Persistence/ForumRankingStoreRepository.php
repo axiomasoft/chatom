@@ -7,6 +7,7 @@ namespace Chatom\Forum\Ranking\Internal\Persistence;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the topic ranking store: the dirty-flag flip on the hot path and the
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * so the vote/post request path stays off the ranking compute entirely — it merely
  * marks the topic for the out-of-band reranker to pick up.
  */
+#[Internal]
 final readonly class ForumRankingStoreRepository
 {
     /**

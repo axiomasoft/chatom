@@ -7,11 +7,13 @@ namespace Chatom\Webhooks\Internal\Services;
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamily;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /**
  * Projects a staged payload down to the shared copy of its event family (the viewer fields its schema declares are
  * dropped) and to the endpoint's data allowlist before bytes are signed.
  */
+#[Internal]
 final class PayloadAudience
 {
     /**

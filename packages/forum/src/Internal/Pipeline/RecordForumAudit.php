@@ -12,8 +12,10 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\TenantContext;
 use DateTimeImmutable;
+use Packman\Attributes\Internal;
 
 /** Record: sanitized intent commits with accept-answer, hide-post and restore-post. Flags use the event subscriber. */
+#[Internal]
 final readonly class RecordForumAudit implements Stage
 {
     public function __construct(private AuditIntents $recorder, private TenantContext $tenants) {}

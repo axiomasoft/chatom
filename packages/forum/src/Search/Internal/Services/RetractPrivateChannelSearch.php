@@ -8,8 +8,10 @@ use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Packman\Attributes\Internal;
 
 /** The channel owner holds its transition lock until these intents commit with the settings. */
+#[Internal]
 final readonly class RetractPrivateChannelSearch implements Stage
 {
     public function __construct(private ForumSearchProjector $projector, private ForumSettings $settings) {}

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Internal;
 
 /**
  * A forum tag — a cross-cutting facet/workflow label applied to topics. Tags are
@@ -34,6 +35,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumTag extends Model
 {
     use HasChatomKey, UsesForumSpace {

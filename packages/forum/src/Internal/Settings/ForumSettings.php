@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Settings;
 
 use Illuminate\Database\Eloquent\Model;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ForumSettings
 {
     /**

@@ -12,7 +12,9 @@ use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Search\SearchProjectionSource;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class ProjectForumSearchChanges implements Stage
 {
     public function __construct(private ForumSearchProjector $projector, private SearchProjectionSource $source) {}

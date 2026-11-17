@@ -36,6 +36,7 @@ use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
@@ -52,6 +53,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * SCOPE: post-hoc moderation. The pre-publish PIPELINE (rate/content limits, approval-
  * first-N-posts, spam classifier) and the trust-band table are a DEFERRED 7b follow-up.
  */
+#[Internal]
 final class ForumModerationController extends HttpController
 {
     use ResolvesChatomHttp, ResolvesForumSpace {

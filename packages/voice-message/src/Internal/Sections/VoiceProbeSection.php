@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Internal\Sections;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class VoiceProbeSection implements ConfigSection
 {
     public function key(): string

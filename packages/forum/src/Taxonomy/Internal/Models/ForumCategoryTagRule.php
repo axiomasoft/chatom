@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * One taxonomy constraint a category places on a tag-group: whether a tag from the
@@ -32,6 +33,7 @@ use Illuminate\Validation\ValidationException;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
+#[Internal]
 final class ForumCategoryTagRule extends Model
 {
     use HasChatomKey, UsesForumSpace {

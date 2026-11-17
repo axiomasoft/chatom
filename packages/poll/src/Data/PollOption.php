@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Data;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /**
  * One choice in a poll: a stable `id` (the vote `value` and the tally key) and a

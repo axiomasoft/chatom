@@ -9,6 +9,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Support\Sleep;
+use Packman\Attributes\Internal;
 use PDO;
 use RuntimeException;
 
@@ -17,6 +18,7 @@ use RuntimeException;
  * The gate row is written on a second connection so the parent can see it
  * before the receipt transaction commits.
  */
+#[Internal]
 final class MessageRaceHoldStage implements Stage
 {
     public function handle(OperationContext $context): void

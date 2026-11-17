@@ -20,8 +20,10 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Attributes\Internal;
 
 /** FLAG, HIDE, RESTORE and RESOLVE share one authorize stage and one reauthorize stage. */
+#[Internal]
 final class ForumModerationContribution
 {
     public static function register(PluginRegistrar $registrar): void

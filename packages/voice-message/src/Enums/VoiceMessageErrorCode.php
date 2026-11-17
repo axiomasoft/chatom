@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Enums;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCategory;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 enum VoiceMessageErrorCode: string

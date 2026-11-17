@@ -7,12 +7,14 @@ namespace Chatom\Webhooks\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * `space` is the space whose events the endpoint subscribes to (data, set by the writer), not a discriminator.
  * `events`, `data_allowlist` and `scope_allowlist` are JSON because the fan-out filters them in PHP after loading
  * the space's endpoints; no query filters, orders or joins on them.
  */
+#[Internal]
 final class CreateWebhookEndpoints implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

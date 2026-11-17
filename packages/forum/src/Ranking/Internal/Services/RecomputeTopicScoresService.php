@@ -16,6 +16,7 @@ use Chatom\Messages\Data\MessageReferenceId;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
+use Packman\Attributes\Internal;
 
 /**
  * Evaluate and store Forum scores under an existing channel scope. Callers obtain
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Date;
  * of current stream/stat rows, including commits after an older outer snapshot. No new
  * channel lock or independently committed transaction is introduced here.
  */
+#[Internal]
 final readonly class RecomputeTopicScoresService
 {
     public function __construct(

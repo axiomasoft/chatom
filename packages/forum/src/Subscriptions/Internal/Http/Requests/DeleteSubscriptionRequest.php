@@ -8,6 +8,7 @@ use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\Rule;
+use Packman\Attributes\Internal;
 
 /**
  * Validates the delete-subscription payload before it reaches
@@ -15,6 +16,7 @@ use Illuminate\Validation\Rule;
  * (the chatom.actor provider), not the body; the body carries only the target (type +
  * id) identifying which subscription to remove. Level is irrelevant to a delete.
  */
+#[Internal]
 final class DeleteSubscriptionRequest extends ChatomFormRequest
 {
     /**

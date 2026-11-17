@@ -7,12 +7,14 @@ namespace Chatom\Attachments\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * A staged upload knows its channel and uploader before it has a message; channel_id is a real reference of the space
  * (strategy-typed, foreign key) and the uploader an actor pair. size_bytes is 64-bit: the configurable maximum
  * attachment size reaches 10 GiB, beyond a 32-bit column.
  */
+#[Internal]
 final class CreateAttachments implements SchemaStep
 {
     public function up(SpaceSchema $schema): void

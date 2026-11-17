@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Exceptions;
 
-use Chatom\Attributes\Api;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\VoiceMessage\Enums\VoiceMessageErrorCode;
+use Chatom\VoiceMessage\Enums\VoiceMessageProblemCode;
+use Packman\Attributes\Api;
+use Packman\Errors\Data\ErrorDescriptor;
 
 /**
  * Raised when the server cannot HONESTLY measure a voice message's duration: the
@@ -45,6 +47,16 @@ final class MediaProbeUnavailableException extends ChatomException
             VoiceMessageErrorCode::ProbeUnavailable->category(),
             "Cannot probe voice attachment duration: ffprobe failed ({$reason}). "
             .'Voice duration is server-authoritative and is never taken from the client.',
+        );
+    }
+
+    public function errorDescriptor(): ErrorDescriptor
+    {
+        return new ErrorDescriptor(
+            code: VoiceMessageProblemCode::ProbeUnavailable,
+            category: VoiceMessageProblemCode::ProbeUnavailable->problemCategory(),
+            retryable: true,
+            details: $this->context(),
         );
     }
 }

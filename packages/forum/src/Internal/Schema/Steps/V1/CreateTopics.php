@@ -7,11 +7,13 @@ namespace Chatom\Forum\Internal\Schema\Steps\V1;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Packman\Attributes\Internal;
 
 /**
  * Topic row of a forum channel (1:1, keyed by channel_id). Rank keys are fixed-width strings ordered like the scores;
  * the default is the literal rank key of 0 (copied here, not read from ForumRankKey, so the step never changes).
  */
+#[Internal]
 final class CreateTopics implements SchemaStep
 {
     private const string ZERO_RANK_KEY = '100000000000.00000000';

@@ -11,8 +11,10 @@ use Chatom\Webhooks\Data\WebhookEndpointId;
 use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /** Stops deliveries; the endpoint stays inspectable. */
+#[Internal]
 final class DisableEndpointCommand extends Command
 {
     protected $signature = 'chatom:webhooks:disable

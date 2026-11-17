@@ -8,11 +8,13 @@ use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Internal;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
 
 /** `chatom:doctor` slice: voice-message uploads need `ffprobe` to measure the duration. */
+#[Internal]
 final class FfprobeHealthCheck implements HealthCheck
 {
     public function code(): string
@@ -21,6 +23,12 @@ final class FfprobeHealthCheck implements HealthCheck
     }
 
     public function slice(Space $space): array
+    {
+        return $this->check();
+    }
+
+    /** @return array{0: list<DoctorFinding>, 1: array<string, bool>} */
+    public function check(): array
     {
         $findings = [];
         $available = [];

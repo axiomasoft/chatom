@@ -6,12 +6,14 @@ namespace Chatom\Forum\Taxonomy\Internal\Persistence;
 
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Illuminate\Database\Eloquent\Collection;
+use Packman\Attributes\Internal;
 
 /**
  * Read side of the forum tags. Simple list, slug and id-set lookups for the taxonomy
  * read path and for resolving the tags applied to a topic. Opens no transactions and
  * performs no mutations.
  */
+#[Internal]
 final readonly class ForumTagReadRepository
 {
     /**

@@ -11,6 +11,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Http\RouteContribution;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxConsumerDefinition;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Contracts\DriverFactory;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Data\ConfigSectionDefinition;
@@ -296,8 +297,15 @@ final class PluginGraphCompiler
     {
         $pm = $plugin->manifest();
         $manifest = new PluginManifest($pm->id, $pm->resourceRoot, $pm->databases);
-        $profile = ExtensionInspector::inspect($plugin);
         $registrar = new PluginRegistrar($manifest->id);
+
+        if ($plugin instanceof ChatomExtension) {
+            $plugin->contribute($registrar);
+
+            return [$manifest, $registrar->declarations()];
+        }
+
+        $profile = ExtensionInspector::inspect($plugin);
 
         foreach ($profile->slotContributions as $entry) {
             if ($entry['slot'] === DriverFactory::class && is_a($entry['implementation'], DriverFactory::class, true)) {

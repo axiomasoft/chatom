@@ -12,11 +12,13 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+use Packman\Attributes\Internal;
 
 /** Contribution registered through the plugin registrar. */
-final class WebhookDeliveryPruner implements RetentionPruner
+#[Internal]
+final readonly class WebhookDeliveryPruner implements RetentionPruner
 {
-    public function __construct(private readonly WebhookDeliveryPolicy $policy) {}
+    public function __construct(private WebhookDeliveryPolicy $policy) {}
 
     public function retentionDays(): int
     {

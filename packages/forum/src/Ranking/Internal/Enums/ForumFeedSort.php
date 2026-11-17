@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Enums;
 
+
+use Packman\Attributes\Internal;
 /**
  * The topic feed sort modes behind GET /forum/topics?sort= (plan §ranking). Each maps
  * to an ORDER BY over REAL, non-null, cursor-addressable columns on forum_topics (or
@@ -19,6 +21,7 @@ namespace Chatom\Forum\Ranking\Internal\Enums;
  * When ?sort is absent the repository keeps the CURRENT default (created_at DESC),
  * unchanged from before this slice — this enum is only consulted when a sort is given.
  */
+#[Internal]
 enum ForumFeedSort: string
 {
     case Hot = 'hot';

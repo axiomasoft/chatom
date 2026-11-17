@@ -18,8 +18,10 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /** Shared HTTP/port normalization, scope validation and integrity codec; no Request dependency. */
+#[Internal]
 final readonly class ForumReadContext
 {
     public function __construct(

@@ -13,8 +13,10 @@ use Chatom\Webhooks\Enums\WebhookEvent;
 use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Console\Command;
+use Packman\Attributes\Internal;
 
 /** Rotates the secret; the previous one stays valid for the rotation window and the new one is printed once. */
+#[Internal]
 final class RotateEndpointCommand extends Command
 {
     protected $signature = 'chatom:webhooks:rotate

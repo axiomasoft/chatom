@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Testing;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;

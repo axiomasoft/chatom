@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Sections;
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Forum\Internal\Settings\ForumModerationSettings;
+use Packman\Attributes\Internal;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
+#[Internal]
 final class ForumModerationSection implements ConfigSection
 {
     public function key(): string

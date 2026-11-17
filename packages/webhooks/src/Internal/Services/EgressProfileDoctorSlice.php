@@ -10,7 +10,9 @@ use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final readonly class EgressProfileDoctorSlice implements HealthCheck
 {
     public function __construct(private EgressProfiles $policy, private DnsResolver $dns) {}

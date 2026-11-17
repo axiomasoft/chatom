@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
+use Packman\Attributes\Internal;
 use PDO;
 use PDOStatement;
 use RuntimeException;
 
+#[Internal]
 final class PdoQuery
 {
     public static function run(PDO $pdo, string $sql): PDOStatement

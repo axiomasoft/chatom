@@ -6,7 +6,9 @@ namespace Chatom\Forum\Moderation\Internal\Http\Requests;
 
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Http\Requests\ChatomFormRequest;
+use Packman\Attributes\Internal;
 
+#[Internal]
 final class RestorePostRequest extends ChatomFormRequest
 {
     /**

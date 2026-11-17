@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+use Packman\Attributes\Internal;
 
 /**
  * Write side of the forum subscription store: the idempotent per-(member, target)
@@ -19,6 +20,7 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
  * updateOrCreate, so a concurrent duplicate create collides on the constraint and
  * UPDATES the same row instead of inserting a second — never a read-then-check-then-write.
  */
+#[Internal]
 final readonly class ForumSubscriptionStoreRepository
 {
     public function lockForTarget(ActorRef $memberId, ForumSubscriptionTarget $targetType, string $targetId): ?ForumSubscription

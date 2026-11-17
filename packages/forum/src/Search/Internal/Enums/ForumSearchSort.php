@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Enums;
 
+
+use Packman\Attributes\Internal;
 /**
  * The sort modes behind GET /forum/search?sort= (plan §notif_search_seo).
  *
@@ -21,6 +23,7 @@ namespace Chatom\Forum\Search\Internal\Enums;
  * behaves identically everywhere the tests run. The default therefore always stays the
  * cursor-safe `recent`.
  */
+#[Internal]
 enum ForumSearchSort: string
 {
     case Recent = 'recent';

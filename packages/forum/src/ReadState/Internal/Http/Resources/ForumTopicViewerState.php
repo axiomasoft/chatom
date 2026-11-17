@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Http\Resources;
 
+
+use Packman\Attributes\Internal;
 /**
  * Builds the per-viewer unread indicator merged onto a topic resource's `viewer_state`
  * on the topic LIST — mirroring how MessageResource carries viewer_state and how
@@ -24,6 +26,7 @@ namespace Chatom\Forum\ReadState\Internal\Http\Resources;
  * show, so viewer_state is sparse and correct per DISTINCT viewer — a viewer with no
  * unread contributes no state, exactly like the vote viewer_state.
  */
+#[Internal]
 final class ForumTopicViewerState
 {
     /**
