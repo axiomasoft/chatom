@@ -1290,32 +1290,32 @@
             "assertions": {
                 "manifests": {
                     "attachments": {
-                        "generated_sha256": "908b5e55c827c23628e1701c447bf5b0efed534990dbe72d1a53ce86819a0f6e",
-                        "published_sha256": "908b5e55c827c23628e1701c447bf5b0efed534990dbe72d1a53ce86819a0f6e"
+                        "generated_sha256": "ef234cbf077db41d5e67ac05aa959cfe64ec54d119c4ef70b6a4a85004f3ee8f",
+                        "published_sha256": "ef234cbf077db41d5e67ac05aa959cfe64ec54d119c4ef70b6a4a85004f3ee8f"
                     },
                     "core": {
-                        "generated_sha256": "0fce427efebc9a7f4fccda3157a5bb9339e03be26a9333fe0d71f73231b6f750",
-                        "published_sha256": "0fce427efebc9a7f4fccda3157a5bb9339e03be26a9333fe0d71f73231b6f750"
+                        "generated_sha256": "3760e28ecc474c92dd8d56bd3be7ec4953f8b6fa9cacb44e33a37d9e9c7b1bac",
+                        "published_sha256": "3760e28ecc474c92dd8d56bd3be7ec4953f8b6fa9cacb44e33a37d9e9c7b1bac"
                     },
                     "forum": {
-                        "generated_sha256": "74b465a7c72cbcce8c16a480ff010d467b2508598e92acb49c9aa3c35181c38a",
-                        "published_sha256": "74b465a7c72cbcce8c16a480ff010d467b2508598e92acb49c9aa3c35181c38a"
+                        "generated_sha256": "b7ac0b8c9f8d7ce4183d5563d90e21a7becd619adb0c9f7c8e0ff19df85b8061",
+                        "published_sha256": "b7ac0b8c9f8d7ce4183d5563d90e21a7becd619adb0c9f7c8e0ff19df85b8061"
                     },
                     "poll": {
-                        "generated_sha256": "e17e73cbecde01cba47a8b08a877a582695a0e35c19287abd1dc04830504cc36",
-                        "published_sha256": "e17e73cbecde01cba47a8b08a877a582695a0e35c19287abd1dc04830504cc36"
+                        "generated_sha256": "a797fd04a2a9902fefb9cb1a6c206a01a04fada8607ac0190d57b62f3b56782c",
+                        "published_sha256": "a797fd04a2a9902fefb9cb1a6c206a01a04fada8607ac0190d57b62f3b56782c"
                     },
                     "testkit": {
                         "generated_sha256": "88c51e7351a09064ccefa17df963102d35fdc61510c35b7443e309ed8dcb0866",
                         "published_sha256": "88c51e7351a09064ccefa17df963102d35fdc61510c35b7443e309ed8dcb0866"
                     },
                     "voice-message": {
-                        "generated_sha256": "2ac493dcd3295310cc094198fcd1a1a76bb1d34345e19a67a7955b2e1d9dacc3",
-                        "published_sha256": "2ac493dcd3295310cc094198fcd1a1a76bb1d34345e19a67a7955b2e1d9dacc3"
+                        "generated_sha256": "04ce620349f65e55c0c4d10e4ed70dbec3cce1a2ecd195d6a88edae04c4cb256",
+                        "published_sha256": "04ce620349f65e55c0c4d10e4ed70dbec3cce1a2ecd195d6a88edae04c4cb256"
                     },
                     "webhooks": {
-                        "generated_sha256": "87f83bc4104a36447f5dff905001b428a8276b5e59319a49fcf1bb868218210e",
-                        "published_sha256": "87f83bc4104a36447f5dff905001b428a8276b5e59319a49fcf1bb868218210e"
+                        "generated_sha256": "5ab5e80463c0de38ddda7f6d63b5603b0045fcb57b44070e03d7476bfd9a82bd",
+                        "published_sha256": "5ab5e80463c0de38ddda7f6d63b5603b0045fcb57b44070e03d7476bfd9a82bd"
                     }
                 },
                 "orphans": [],
@@ -5713,6 +5713,7 @@
                     "inventory": [
                         "poll axiomasoft/chatom missing necessity witness",
                         "poll axiomasoft/packman missing necessity witness",
+                        "poll axiomasoft/packman-panels missing necessity witness",
                         "poll axiomasoft/packman-plugins missing necessity witness",
                         "poll axiomasoft/packman-schema missing necessity witness",
                         "poll illuminate/contracts missing necessity witness",
@@ -5722,7 +5723,7 @@
                         "poll php missing necessity witness"
                     ],
                     "outcome": "rejected",
-                    "diagnostic": "{\"inventory\":[\"poll axiomasoft/chatom missing necessity witness\",\"poll axiomasoft/packman missing necessity witness\",\"poll axiomasoft/packman-plugins missing necessity witness\",\"poll axiomasoft/packman-schema missing necessity witness\",\"poll illuminate/contracts missing necessity witness\",\"poll illuminate/database missing necessity witness\",\"poll illuminate/support missing necessity witness\",\"poll illuminate/validation missing necessity witness\",\"poll php missing necessity witness\"]}"
+                    "diagnostic": "{\"inventory\":[\"poll axiomasoft/chatom missing necessity witness\",\"poll axiomasoft/packman missing necessity witness\",\"poll axiomasoft/packman-panels missing necessity witness\",\"poll axiomasoft/packman-plugins missing necessity witness\",\"poll axiomasoft/packman-schema missing necessity witness\",\"poll illuminate/contracts missing necessity witness\",\"poll illuminate/database missing necessity witness\",\"poll illuminate/support missing necessity witness\",\"poll illuminate/validation missing necessity witness\",\"poll php missing necessity witness\"]}"
                 },
                 "('missing', 'forum illuminate/collections …itness')": {
                     "inventory": [
@@ -11459,7 +11460,7 @@
             "assertions": {
                 "graph_sha256": "cb726ecc9f1391e4d9932fb6595b80f8cdae560c6fd34eae9b6b0e837b091866",
                 "core_graph_sha256": "946bb4fe66f2ca289a9af1cc7ebaf021830bced381fb0fccd97e01494521e8e5",
-                "surface_sha256": "4a50251922555eeda6f26624af9bc8770f9283ffa33d7f8bfdcfc7be2561b5b0",
+                "surface_sha256": "9af4dace080a2c96aeddc19dcee25406c1e246a81ac8872c04949fed9715953f",
                 "forum_operations": [
                     "forum.accept-answer",
                     "forum.cast-vote",

@@ -21,6 +21,7 @@ use Chatom\Attachments\Internal\Schema\AttachmentsSchemaComponent;
 use Chatom\Attachments\Internal\Sections\AttachmentsSection;
 use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Attachments\Panels\AttachmentsPanelProvider;
 use Chatom\Attachments\Schema\AttachmentsSchemaSets;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Diagnostics\Data\HealthCheckDefinition;
@@ -43,10 +44,12 @@ use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Extensions\Concerns\Composition\ContributesToSlots;
 use Packman\Extensions\Concerns\Composition\ProvidesCapabilities;
+use Packman\Extensions\Concerns\Composition\ProvidesPanels;
 use Packman\Extensions\Concerns\Configuration\Configurable;
 use Packman\Extensions\Concerns\Persistence\OwnsSchema;
 use Packman\Extensions\Concerns\Runtime\ProvidesDiagnostics;
 use Packman\Extensions\Contracts\Composition\WithCapabilities;
+use Packman\Extensions\Contracts\Composition\WithPanels;
 use Packman\Extensions\Contracts\Composition\WithSlots;
 use Packman\Extensions\Contracts\Configuration\WithConfiguration;
 use Packman\Extensions\Contracts\Persistence\WithSchema;
@@ -57,13 +60,14 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Uploads, message attachments, the `attachments` capability and the `chatom.image` node. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithSchema, WithSlots
+final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
 {
     use Configurable;
     use ContributesToSlots;
     use OwnsSchema;
     use ProvidesCapabilities;
     use ProvidesDiagnostics;
+    use ProvidesPanels;
 
     public const string ID = 'chatom.attachments';
 
@@ -169,6 +173,12 @@ final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithC
     public function healthChecks(): array
     {
         return [AttachmentsDoctorCheck::class];
+    }
+
+    /** @return list<class-string> */
+    public function panelProviders(): array
+    {
+        return [AttachmentsPanelProvider::class];
     }
 
     /** @return list<class-string> */

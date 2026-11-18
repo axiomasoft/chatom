@@ -34,7 +34,8 @@
         "laravel-mail",
         "laravel-notifications",
         "laravel-pagination",
-        "packman-config"
+        "packman-config",
+        "packman-panels-config"
     ],
     "commands": [
         "chatom:about",
@@ -110,6 +111,12 @@
         },
         {
             "abstract": "Chatom\\Attachments\\Internal\\Settings\\AttachmentSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Attachments\\Panels\\AttachmentsPanelProvider",
             "shared": false,
             "scoped": false,
             "concrete": "factory"
@@ -481,6 +488,18 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Forum\\Panels\\ForumPanelProvider",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Schema\\ForumSchemaSets",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
             "abstract": "Chatom\\Members\\Contracts\\Members",
             "shared": false,
             "scoped": false,
@@ -643,6 +662,12 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Panels\\ChatomPanelProvider",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
             "abstract": "Chatom\\Pins\\Contracts\\Pins",
             "shared": false,
             "scoped": false,
@@ -671,6 +696,12 @@
             "shared": true,
             "scoped": false,
             "concrete": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck"
+        },
+        {
+            "abstract": "Chatom\\Poll\\Panels\\PollPanelProvider",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
         },
         {
             "abstract": "Chatom\\Poll\\Schema\\PollSchemaSets",
@@ -724,7 +755,7 @@
             "abstract": "Chatom\\Schema\\ChatomSchemaSets",
             "shared": true,
             "scoped": false,
-            "concrete": "Chatom\\Schema\\ChatomSchemaSets"
+            "concrete": "factory"
         },
         {
             "abstract": "Chatom\\Schema\\Contracts\\SchemaSpaceResolver",
@@ -871,6 +902,12 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\VoiceMessage\\Panels\\VoiceMessagePanelProvider",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
             "abstract": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
             "shared": true,
             "scoped": false,
@@ -914,6 +951,12 @@
         },
         {
             "abstract": "Chatom\\Webhooks\\Internal\\Settings\\WebhookStorage",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Panels\\WebhooksPanelProvider",
             "shared": false,
             "scoped": false,
             "concrete": "factory"

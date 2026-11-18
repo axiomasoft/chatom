@@ -25,6 +25,8 @@ use Chatom\Spaces\ChatSpaceProvider;
 use Illuminate\Console\Command;
 use Packman\Attributes\Internal;
 use Packman\Config\Contracts\ConfigSection;
+use Packman\Doctor\Contracts\DoctorCheck;
+use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
 
 /** Closed identity catalogue; family compilers retain their own type and semantic validation. */
 #[Internal]
@@ -64,6 +66,17 @@ final class ContributionCatalogue
         'outboxConsumers' => OutboxConsumer::class,
         'messageContributors' => MessageViewContributor::class,
     ];
+
+    public static function matchesType(string $slot, string $class): bool
+    {
+        if ($slot === 'healthChecks') {
+            return is_a($class, HealthCheck::class, true)
+                || is_a($class, PackmanHealthCheck::class, true)
+                || is_a($class, DoctorCheck::class, true);
+        }
+
+        return isset(self::TYPES[$slot]) && is_a($class, self::TYPES[$slot], true);
+    }
 
     public const array CORE_HEALTH = ['DOC-CONFIG', 'DOC-CONNECT', 'DOC-SCHEMA', 'DOC-INDEX', 'DOC-DRIFT', 'DOC-STORED', 'DOC-WORKER', 'DOC-RELAY', 'DOC-PUSH'];
 

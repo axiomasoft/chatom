@@ -174,3 +174,77 @@ namespace Acme\X {
 
     final class XPlugin extends FixturePlugin {}
 }
+
+namespace Acme\Native {
+    use Closure;
+    use LogicException;
+    use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
+    use Packman\Doctor\Data\DoctorContext;
+    use Packman\Doctor\Data\DoctorFinding;
+    use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+    use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+    use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
+
+    final class NativeHealthCheck implements PackmanHealthCheck
+    {
+        public function code(): string
+        {
+            return 'acme.native.health';
+        }
+
+        public function requiresDatabase(): bool
+        {
+            return false;
+        }
+
+        public function slice(DoctorContext $context): array
+        {
+            return [
+                [
+                    DoctorFinding::ok(
+                        code: 'acme.native.ok',
+                        message: 'Native Packman health check ok.',
+                        slice: 'acme.native.health',
+                    ),
+                ],
+                ['ok' => true],
+            ];
+        }
+    }
+
+    abstract class NativeFixturePlugin implements ExtensionPlugin
+    {
+        /** @var array<class-string, array{0: PackmanPluginManifest, 1: Closure(PackmanPluginRegistrar): void}> */
+        public static array $definitions = [];
+
+        /** @param (Closure(PackmanPluginRegistrar): void)|null $register */
+        public static function define(PackmanPluginManifest $manifest, ?Closure $register = null): string
+        {
+            self::$definitions[static::class] = [
+                $manifest,
+                $register ?? static function (PackmanPluginRegistrar $registrar): void {},
+            ];
+
+            return static::class;
+        }
+
+        public static function reset(): void
+        {
+            self::$definitions = [];
+        }
+
+        public function manifest(): PackmanPluginManifest
+        {
+            return (self::$definitions[static::class] ?? throw new LogicException('Undefined native plugin '.static::class))[0];
+        }
+
+        public function register(PackmanPluginRegistrar $registrar): void
+        {
+            (self::$definitions[static::class][1])($registrar);
+        }
+    }
+
+    final class DependentNativePlugin extends NativeFixturePlugin {}
+
+    final class BaseNativePlugin extends NativeFixturePlugin {}
+}

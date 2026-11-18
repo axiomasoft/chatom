@@ -81,13 +81,16 @@ final readonly class WebhooksOptions implements OptionsFactory
             } else {
                 $parsed = [];
                 foreach ($config['backoff'] as $idx => $seconds) {
-                    if (! is_int($seconds) || $seconds < 1 || $seconds > 86_400) {
+                    $parsedSeconds = self::parseInt($seconds);
+                    if ($parsedSeconds === null || $parsedSeconds < 1 || $parsedSeconds > 86_400) {
                         $validator->add($path.'.backoff.'.$idx, 'must be an integer between 1 and 86400');
                     } else {
-                        $parsed[] = $seconds;
+                        $parsed[] = $parsedSeconds;
                     }
                 }
-                $backoff = $parsed;
+                if ($parsed !== []) {
+                    $backoff = $parsed;
+                }
             }
         }
 
@@ -170,13 +173,28 @@ final readonly class WebhooksOptions implements OptionsFactory
             return $default;
         }
 
-        $value = $config[$key];
-        if (! is_int($value) || $value < $min || $value > $max) {
+        $value = self::parseInt($config[$key]);
+        if ($value === null || $value < $min || $value > $max) {
             $validator->add($path.'.'.$key, "must be an integer between {$min} and {$max}");
 
             return $default;
         }
 
         return $value;
+    }
+
+    private static function parseInt(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_string($value) && preg_match('/^-?\d+$/', $value) === 1) {
+            $int = filter_var($value, FILTER_VALIDATE_INT);
+
+            return is_int($int) ? $int : null;
+        }
+
+        return null;
     }
 }

@@ -19,6 +19,7 @@ use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
 use Packman\Extensions\ExtensionInspector;
+use Packman\Panels\Contracts\Registry\PanelRegistry;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
 use Packman\Schema\Contracts\Migration\SchemaSets;
@@ -63,8 +64,11 @@ it('registers AttachmentsPlugin facets, SchemaSets, and AttachmentsDoctorCheck',
         ->and($profile->providedCapabilities)->not->toBeEmpty()
         ->and($profile->slotContributions)->not->toBeEmpty()
         ->and($profile->hasSchema)->toBeTrue()
+        ->and($profile->panelProviders)->not->toBeEmpty()
         ->and($profile->healthChecks)->not->toBeEmpty()
         ->and($profile->problemProviders)->not->toBeEmpty();
+
+    expect(app(PanelRegistry::class)->get('chatom-attachments')->slots())->not->toBeEmpty();
 
     $described = array_map(
         static fn ($description): string => $description->id,
@@ -101,6 +105,7 @@ it('registers AttachmentsPlugin facets, SchemaSets, and AttachmentsDoctorCheck',
         ->and($plugin->tableNouns())->toBe(['attachments'])
         ->and($plugin->schemaSetProviders())->not->toBeEmpty()
         ->and($plugin->schemaComponents())->not->toBeEmpty()
+        ->and($plugin->panelProviders())->not->toBeEmpty()
         ->and($plugin->healthChecks())->toBe([AttachmentsDoctorCheck::class])
         ->and($plugin->problemProviders())->not->toBeEmpty();
 });

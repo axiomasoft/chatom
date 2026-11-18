@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use Acme\PackmanHealth\PackmanCoreStandardHealthPlugin;
 use Chatom\Audit\AuditIntents;
 use Chatom\Broadcasting\Internal\BroadcastingPlugin;
 use Chatom\Configuration\ChatomOptions;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\ChatomDoctorCheck;
+use Chatom\Diagnostics\Internal\Services\DoctorReportBuilder;
 use Chatom\Errors\Enums\ChatomErrorCode;
 use Chatom\Errors\Enums\ErrorCategory;
 use Chatom\Errors\Enums\ErrorCode;
@@ -13,24 +16,35 @@ use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Plugins\ChatomCorePlugin;
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Internal\PluginGraphCompiler;
+use Chatom\Plugins\Plugins;
 use Chatom\Presence\Internal\PresencePlugin;
 use Chatom\Search\Internal\SearchPlugin;
 use Chatom\Search\SearchProjectionSource;
 use Chatom\Search\SearchProjectionWriter;
 use Chatom\Testkit\Contracts\PluginContractTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Opis\JsonSchema\Helper;
+use Opis\JsonSchema\Validator;
 use Packman\Config\Contracts\OptionsFactory;
 use Packman\Config\Exceptions\InvalidConfiguration;
 use Packman\Config\Laravel\ConfigSectionRegistration;
+use Packman\Context\Contracts\ContextScopeInterface;
 use Packman\Doctor\Contracts\DoctorCheck;
 use Packman\Doctor\Contracts\DoctorRegistryContract;
 use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
 use Packman\Extensions\ExtensionInspector;
+use Packman\Panels\Contracts\Registry\PanelCatalogue;
+use Packman\Panels\Contracts\Registry\PanelRegistry;
+use Packman\Panels\Data\Panel\PanelContext;
+use Packman\Panels\Data\Panel\PanelReference;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
 use Packman\Schema\Contracts\Migration\SchemaSets;
+
+require_once dirname(__DIR__).'/Fixtures/PackmanStandardHealthFixture.php';
 
 uses(RefreshDatabase::class);
 
@@ -83,7 +97,20 @@ it('registers ChatomCorePlugin and core adapters as strict code ExtensionPlugins
         ->and($profile->hasConfiguration)->toBeTrue()
         ->and($profile->optionsClass)->toBe(ChatomOptions::class)
         ->and($profile->hasSchema)->toBeTrue()
+        ->and($profile->panelProviders)->not->toBeEmpty()
+        ->and($corePlugin->panelProviders())->not->toBeEmpty()
         ->and($profile->problemProviders)->not->toBeEmpty();
+
+    $scope = new class implements ContextScopeInterface
+    {
+        public function id(): string
+        {
+            return 'global';
+        }
+    };
+    $panel = app(PanelRegistry::class)->get('chatom');
+    expect($panel->slots())->not->toBeEmpty()
+        ->and(app(PanelCatalogue::class)->access(new PanelContext(tenant: $scope, actorKind: 'user', actorId: 'u-1'), new PanelReference(providerKey: 'chatom.core', panelId: 'chatom', parent: null))->view)->toBeTrue();
 
     foreach ([ChatomCorePlugin::class, BroadcastingPlugin::class, PresencePlugin::class, SearchPlugin::class] as $pluginClass) {
         expect(is_a($pluginClass, ExtensionPlugin::class, true))->toBeTrue()
@@ -154,4 +181,58 @@ it('keeps public SPI constructors hidden when dependencies are internal', functi
                 return $this->dependencyPluginClasses();
             }
         })->dependencies())->toBe([ChatomCorePlugin::class]);
+});
+
+it('validates audit and search_projection overrides against core config.schema.json', function (): void {
+    $schemaPath = dirname(__DIR__, 2).'/resources/schemas/config.schema.json';
+    $schema = Helper::toJSON(json_decode((string) file_get_contents($schemaPath), false, flags: JSON_THROW_ON_ERROR));
+    $validator = new Validator;
+
+    $validPayload = Helper::toJSON([
+        'chatom' => [
+            'audit' => [
+                'enabled' => false,
+                'destination' => 'acme.audit-sink',
+            ],
+            'search_projection' => [
+                'destination' => 'acme.meili',
+                'generation' => 2,
+            ],
+        ],
+    ]);
+
+    $invalidPayload = Helper::toJSON([
+        'chatom' => [
+            'unknown_root_key' => true,
+        ],
+    ]);
+
+    expect($validator->validate($validPayload, $schema)->isValid())->toBeTrue()
+        ->and($validator->validate($invalidPayload, $schema)->isValid())->toBeFalse();
+});
+
+it('accepts and executes contributed Packman HealthCheck implementations in DoctorReportBuilder', function (): void {
+    $current = app(RuntimeDefinitions::class);
+    $graph = (new PluginGraphCompiler)->compile([
+        ...Plugins::registered(app()),
+        PackmanCoreStandardHealthPlugin::class,
+    ]);
+    app()->instance(RuntimeDefinitions::class, new RuntimeDefinitions(
+        $current->settings,
+        $current->spaces,
+        $current->capabilities,
+        $current->digest,
+        $current->schema,
+        $current->unsafePaths,
+        $current->pipelines,
+        $current->compiledSchema,
+        $graph,
+    ));
+    app()->forgetInstance(DoctorReportBuilder::class);
+
+    $report = app(DoctorReportBuilder::class)->build('default');
+
+    expect($report->slices)->toHaveKey('acme.packman-health.check')
+        ->and($report->slices['acme.packman-health.check'])->toBe(['status' => 'healthy', 'checked' => true])
+        ->and(array_map(static fn ($f): string => $f->code, $report->findings))->toContain('acme.packman.ok');
 });

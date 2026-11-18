@@ -115,6 +115,43 @@ it('collects each callback exceptions at the item path', function (): void {
     (new SectionCompiler)->compile([$section], ['chatom' => ['types' => ['topic' => []]]], p051Context());
 })->throws(InvalidConfigurationException::class, 'chatom.types.topic: bad type');
 
+it('redacts raw secret values when any nested path segment matches secret keywords', function (): void {
+    $rawSecret = 'SUPER_SECRET_RAW_TOKEN_999';
+    $section = new class implements ConfigSection
+    {
+        public function key(): string
+        {
+            return 'acme.secret';
+        }
+
+        public function settingsClass(): string
+        {
+            return P051SecretSettings::class;
+        }
+
+        public function compile(ConfigReader $c): P051SecretSettings
+        {
+            return new P051SecretSettings(
+                $c->string('value', '', pattern: '/^[a-z]+$/'),
+            );
+        }
+    };
+
+    try {
+        (new SectionCompiler)->compile([$section], ['acme' => ['secret' => ['value' => $rawSecret]]], p051Context());
+        test()->fail('Expected nested secret format failure.');
+    } catch (InvalidConfigurationException $exception) {
+        expect($exception->problems())->toBe(['acme.secret.value: must match /^[a-z]+$/, got <redacted>'])
+            ->and($exception->getMessage())->toContain('<redacted>')
+            ->and($exception->getMessage())->not->toContain($rawSecret);
+    }
+});
+
+final readonly class P051SecretSettings
+{
+    public function __construct(public string $value) {}
+}
+
 final readonly class P051RouteSettings
 {
     public function __construct(public string $prefix, public array $middleware) {}

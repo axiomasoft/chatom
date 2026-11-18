@@ -66,6 +66,21 @@ it('refuses to overwrite without force', function (): void {
     expect($exit)->toBe(1);
 });
 
+it('preflights provider collisions upfront without writing orphaned model files', function (): void {
+    $providerPath = app_path('Chatom/Spaces/OrphanCheckChatSpace.php');
+    File::ensureDirectoryExists(dirname($providerPath));
+    File::put($providerPath, "<?php\n// pre-existing space provider\n");
+
+    $exit = Artisan::call('chatom:make-space', ['name' => 'orphan_check']);
+
+    expect($exit)->toBe(1)
+        ->and(File::get($providerPath))->toBe("<?php\n// pre-existing space provider\n")
+        ->and(File::exists(app_path('Chatom/Models/OrphanCheckChannel.php')))->toBeFalse()
+        ->and(File::exists(app_path('Chatom/Models/OrphanCheckMessage.php')))->toBeFalse()
+        ->and(File::exists(app_path('Chatom/Models/OrphanCheckMember.php')))->toBeFalse()
+        ->and(File::isDirectory(app_path('Chatom/Models')))->toBeFalse();
+});
+
 it('generates a provider whose models resolve to the space tables', function (): void {
     Artisan::call('chatom:make-space', ['name' => 'wired', '--prefix' => 'wired_chat']);
 

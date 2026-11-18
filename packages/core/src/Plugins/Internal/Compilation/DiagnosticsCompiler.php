@@ -12,6 +12,8 @@ use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Retention\Contracts\RetentionPruner;
 use Packman\Attributes\Internal;
+use Packman\Doctor\Contracts\DoctorCheck;
+use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
 
 /** @phpstan-import-type NormalizedDeclarations from PluginRegistrar */
 #[Internal]
@@ -33,7 +35,12 @@ final readonly class DiagnosticsCompiler
             }
 
             foreach ($declarations['healthChecks'] ?? [] as $class) {
-                $this->checks->checkClass($id, $node, 'healthChecks', $class, HealthCheck::class);
+                $contract = match (true) {
+                    is_a($class, PackmanHealthCheck::class, true) => PackmanHealthCheck::class,
+                    is_a($class, DoctorCheck::class, true) => DoctorCheck::class,
+                    default => HealthCheck::class,
+                };
+                $this->checks->checkClass($id, $node, 'healthChecks', $class, $contract);
             }
 
             foreach ($declarations['pruners'] ?? [] as $class) {

@@ -44,10 +44,11 @@ final readonly class AttachmentsOptions implements OptionsFactory
 
         $unsafeUnbounded = false;
         if (array_key_exists('unsafe_unbounded', $config)) {
-            if (! is_bool($config['unsafe_unbounded'])) {
+            $parsedBool = self::parseBool($config['unsafe_unbounded']);
+            if ($parsedBool === null) {
                 $validator->add($path.'.unsafe_unbounded', 'must be a boolean');
             } else {
-                $unsafeUnbounded = $config['unsafe_unbounded'];
+                $unsafeUnbounded = $parsedBool;
             }
         }
 
@@ -90,13 +91,14 @@ final readonly class AttachmentsOptions implements OptionsFactory
                         continue;
                     }
 
-                    if (! is_int($limit) || $limit < 1 || $limit > 10_737_418_240) {
+                    $parsedLimit = self::parseInt($limit);
+                    if ($parsedLimit === null || $parsedLimit < 1 || $parsedLimit > 10_737_418_240) {
                         $validator->add($path.'.max_size.'.$key, 'must be an integer between 1 and 10737418240');
 
                         continue;
                     }
 
-                    $parsedSizes[$key] = $limit;
+                    $parsedSizes[$key] = $parsedLimit;
                 }
 
                 if (! array_key_exists('default', $parsedSizes)) {
@@ -115,5 +117,30 @@ final readonly class AttachmentsOptions implements OptionsFactory
             allowedTypes: $allowedTypes,
             maxSize: $maxSize,
         );
+    }
+
+    private static function parseBool(mixed $value): ?bool
+    {
+        return match (true) {
+            is_bool($value) => $value,
+            in_array($value, [1, '1', 'true'], true) => true,
+            in_array($value, [0, '0', 'false'], true) => false,
+            default => null,
+        };
+    }
+
+    private static function parseInt(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_string($value) && preg_match('/^-?\d+$/', $value) === 1) {
+            $int = filter_var($value, FILTER_VALIDATE_INT);
+
+            return is_int($int) ? $int : null;
+        }
+
+        return null;
     }
 }

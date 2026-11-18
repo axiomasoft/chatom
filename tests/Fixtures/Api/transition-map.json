@@ -2,7 +2,7 @@
     "schema": "chatom.api-transition-map/1",
     "baseline": "1f3dd861695256b3d096b12661f030639df44f3b",
     "source": {
-        "target_map_sha256": "ad3bc007ad77906f4284507eed0d9f54011545b045ad9410d8db8d2eb72ced01",
+        "target_map_sha256": "6b00671a77eaa93fb8017ac85d21ce39957fb2f732236e9601c78df422838ec8",
         "decisions": [
             "D8",
             "D9",
@@ -852,7 +852,7 @@
             "phase": "P2",
             "surface": "members",
             "basis": "type-map; no requires (PluginManifest shape changed, the plugin class did not); P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "06a30f8e2ecf69e278b4235669cf95283db76fcf801d154d2f0125435d0b7d02"
+            "target_sha256": "5991cdc4cb9fc0f30e7b2a94f0c15e3e12cdec5cc1fd6ce82ecb90918a63e9b2"
         },
         {
             "baseline": "Chatom\\Forum\\ForumServiceProvider",
@@ -1688,7 +1688,7 @@
             "phase": "P2",
             "surface": "members",
             "basis": "type-map; no requires; declares mediaProbe(MediaKind::Voice, ...); Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "a9cbbe592cca199f66f1c2ce2dd154ab7bfcbb1b8ea6e5100058fcb7904de367"
+            "target_sha256": "7570d5159f903b115782ed902131cb8723129dfca8c8c8e5e9819e678b196f07"
         },
         {
             "baseline": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
@@ -2480,7 +2480,7 @@
             "phase": "P4",
             "surface": null,
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "3918ba11f0b7b9ce2cbd7618df1fd08f207d964826f9e88722c9d8b6e3082065"
+            "target_sha256": "2384aa550b160ce4527bb26c4511754adc7f26f9b9b805654cdf88ac8f1d2621"
         },
         {
             "baseline": null,
@@ -2633,7 +2633,7 @@
             "type": "Chatom\\Attachments\\AttachmentsPlugin",
             "member": "@implements",
             "change": "changed",
-            "to": "[\"Chatom\\\\Plugins\\\\Contracts\\\\ChatomExtension\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithCapabilities\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithSlots\",\"Packman\\\\Extensions\\\\Contracts\\\\Configuration\\\\WithConfiguration\",\"Packman\\\\Extensions\\\\Contracts\\\\Persistence\\\\WithSchema\",\"Packman\\\\Extensions\\\\Contracts\\\\Runtime\\\\WithDiagnostics\",\"Packman\\\\Plugins\\\\Contracts\\\\Registry\\\\ExtensionPlugin\"]",
+            "to": "[\"Chatom\\\\Plugins\\\\Contracts\\\\ChatomExtension\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithCapabilities\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithPanels\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithSlots\",\"Packman\\\\Extensions\\\\Contracts\\\\Configuration\\\\WithConfiguration\",\"Packman\\\\Extensions\\\\Contracts\\\\Persistence\\\\WithSchema\",\"Packman\\\\Extensions\\\\Contracts\\\\Runtime\\\\WithDiagnostics\",\"Packman\\\\Plugins\\\\Contracts\\\\Registry\\\\ExtensionPlugin\"]",
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         },
         {
@@ -2704,6 +2704,13 @@
             "member": "methods.optionsClass",
             "change": "added",
             "to": "optionsClass(): string",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "type": "Chatom\\Attachments\\AttachmentsPlugin",
+            "member": "methods.panelProviders",
+            "change": "added",
+            "to": "panelProviders(): array",
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         },
         {
@@ -3304,7 +3311,7 @@
             "type": "Chatom\\Poll\\PollPlugin",
             "member": "@implements",
             "change": "changed",
-            "to": "[\"Chatom\\\\Plugins\\\\Contracts\\\\ChatomExtension\",\"Packman\\\\Extensions\\\\Contracts\\\\Persistence\\\\WithSchema\",\"Packman\\\\Extensions\\\\Contracts\\\\Runtime\\\\WithDiagnostics\",\"Packman\\\\Plugins\\\\Contracts\\\\Registry\\\\ExtensionPlugin\"]",
+            "to": "[\"Chatom\\\\Plugins\\\\Contracts\\\\ChatomExtension\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithPanels\",\"Packman\\\\Extensions\\\\Contracts\\\\Persistence\\\\WithSchema\",\"Packman\\\\Extensions\\\\Contracts\\\\Runtime\\\\WithDiagnostics\",\"Packman\\\\Plugins\\\\Contracts\\\\Registry\\\\ExtensionPlugin\"]",
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         },
         {
@@ -3333,6 +3340,13 @@
             "member": "methods.migrationPath",
             "change": "added",
             "to": "migrationPath(): ?string",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "type": "Chatom\\Poll\\PollPlugin",
+            "member": "methods.panelProviders",
+            "change": "added",
+            "to": "panelProviders(): array",
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         },
         {
@@ -3642,7 +3656,7 @@
             "type": "Chatom\\Webhooks\\WebhooksPlugin",
             "member": "@implements",
             "change": "changed",
-            "to": "[\"Chatom\\\\Plugins\\\\Contracts\\\\ChatomExtension\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithSlots\",\"Packman\\\\Extensions\\\\Contracts\\\\Configuration\\\\WithConfiguration\",\"Packman\\\\Extensions\\\\Contracts\\\\Persistence\\\\WithSchema\",\"Packman\\\\Extensions\\\\Contracts\\\\Runtime\\\\WithDiagnostics\",\"Packman\\\\Plugins\\\\Contracts\\\\Registry\\\\ExtensionPlugin\"]",
+            "to": "[\"Chatom\\\\Plugins\\\\Contracts\\\\ChatomExtension\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithPanels\",\"Packman\\\\Extensions\\\\Contracts\\\\Composition\\\\WithSlots\",\"Packman\\\\Extensions\\\\Contracts\\\\Configuration\\\\WithConfiguration\",\"Packman\\\\Extensions\\\\Contracts\\\\Persistence\\\\WithSchema\",\"Packman\\\\Extensions\\\\Contracts\\\\Runtime\\\\WithDiagnostics\",\"Packman\\\\Plugins\\\\Contracts\\\\Registry\\\\ExtensionPlugin\"]",
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         },
         {
@@ -3706,6 +3720,13 @@
             "member": "methods.optionsClass",
             "change": "added",
             "to": "optionsClass(): string",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "type": "Chatom\\Webhooks\\WebhooksPlugin",
+            "member": "methods.panelProviders",
+            "change": "added",
+            "to": "panelProviders(): array",
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         },
         {
@@ -4080,6 +4101,34 @@
             "change": "added",
             "to": "chatom.nodes.actions.replay",
             "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.audit.destination",
+            "change": "added",
+            "to": "\"core.database\"",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.audit.enabled",
+            "change": "added",
+            "to": "true",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.search_projection.destination",
+            "change": "added",
+            "to": "null",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.search_projection.generation",
+            "change": "added",
+            "to": "1",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         }
     ],
     "surfaces": [

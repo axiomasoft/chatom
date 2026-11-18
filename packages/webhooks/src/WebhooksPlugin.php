@@ -37,13 +37,16 @@ use Chatom\Webhooks\Internal\Sections\WebhooksSection;
 use Chatom\Webhooks\Internal\Sections\WebhookStorageSection;
 use Chatom\Webhooks\Internal\Services\EgressProfileDoctorSlice;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
+use Chatom\Webhooks\Panels\WebhooksPanelProvider;
 use Chatom\Webhooks\Schema\WebhooksSchemaSets;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Extensions\Concerns\Composition\ContributesToSlots;
+use Packman\Extensions\Concerns\Composition\ProvidesPanels;
 use Packman\Extensions\Concerns\Configuration\Configurable;
 use Packman\Extensions\Concerns\Persistence\OwnsSchema;
 use Packman\Extensions\Concerns\Runtime\ProvidesDiagnostics;
+use Packman\Extensions\Contracts\Composition\WithPanels;
 use Packman\Extensions\Contracts\Composition\WithSlots;
 use Packman\Extensions\Contracts\Configuration\WithConfiguration;
 use Packman\Extensions\Contracts\Persistence\WithSchema;
@@ -54,12 +57,13 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Webhook schema, durable fanout, retention, diagnostics and bounded telemetry labels. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class WebhooksPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithSchema, WithSlots
+final class WebhooksPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
 {
     use Configurable;
     use ContributesToSlots;
     use OwnsSchema;
     use ProvidesDiagnostics;
+    use ProvidesPanels;
 
     public const string ID = 'chatom.webhooks';
 
@@ -148,6 +152,12 @@ final class WebhooksPlugin implements ChatomExtension, ExtensionPlugin, WithConf
     public function healthChecks(): array
     {
         return [WebhooksDoctorCheck::class];
+    }
+
+    /** @return list<class-string> */
+    public function panelProviders(): array
+    {
+        return [WebhooksPanelProvider::class];
     }
 
     /** @return list<class-string> */

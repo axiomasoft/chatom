@@ -1587,7 +1587,7 @@ Methods:
 
 final readonly class
 
-Implements `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Composition\WithCapabilities`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
+Implements `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Composition\WithCapabilities`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
 
 Methods:
 
@@ -1597,6 +1597,7 @@ Methods:
 - `definedSlots(): array`
 - `manifest(): Packman\Plugins\Data\Plugin\PluginManifest`
 - `optionsClass(): string`
+- `panelProviders(): array`
 - `problemProviders(): array`
 - `register(Packman\Plugins\Laravel\PluginRegistrar $registrar): void`
 - `schemaComponents(): array`
@@ -4921,7 +4922,7 @@ Methods:
 
 final class
 
-Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Composition\WithCapabilities`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
+Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Composition\WithCapabilities`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
 
 Constants:
 
@@ -4936,6 +4937,7 @@ Methods:
 - `healthChecks(): array`
 - `manifest(): Packman\Plugins\Data\Plugin\PluginManifest`
 - `optionsClass(): string`
+- `panelProviders(): array`
 - `problemProviders(): array`
 - `providedCapabilities(): array`
 - `register(Packman\Plugins\Laravel\PluginRegistrar $registrar): void`
@@ -5181,7 +5183,7 @@ Enum cases:
 
 final class
 
-Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
+Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
 
 Constants:
 
@@ -5208,9 +5210,11 @@ Methods:
 - `healthChecks(): array`
 - `manifest(): Packman\Plugins\Data\Plugin\PluginManifest`
 - `optionsClass(): string`
+- `panelProviders(): array`
 - `problemProviders(): array`
 - `register(Packman\Plugins\Laravel\PluginRegistrar $registrar): void`
 - `schemaComponents(): array`
+- `schemaSetProviders(): array`
 - `slotContributions(): array`
 - `static stages(): array`
 - `tableNouns(): array`
@@ -5327,7 +5331,7 @@ Enum cases:
 
 final class
 
-Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Persistence\WithSchema`.
+Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`.
 
 Constants:
 
@@ -5338,6 +5342,7 @@ Methods:
 - `contribute(Chatom\Plugins\PluginRegistrar $registrar): void`
 - `healthChecks(): array`
 - `manifest(): Packman\Plugins\Data\Plugin\PluginManifest`
+- `panelProviders(): array`
 - `problemProviders(): array`
 - `register(Packman\Plugins\Laravel\PluginRegistrar $registrar): void`
 - `schemaComponents(): array`
@@ -5668,7 +5673,7 @@ Methods:
 
 final class
 
-Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Composition\WithCapabilities`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`.
+Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Composition\WithCapabilities`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`.
 
 Constants:
 
@@ -5683,6 +5688,7 @@ Methods:
 - `healthChecks(): array`
 - `manifest(): Packman\Plugins\Data\Plugin\PluginManifest`
 - `optionsClass(): string`
+- `panelProviders(): array`
 - `problemProviders(): array`
 - `providedCapabilities(): array`
 - `register(Packman\Plugins\Laravel\PluginRegistrar $registrar): void`
@@ -5859,7 +5865,7 @@ Methods:
 
 final class
 
-Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
+Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
 
 Constants:
 
@@ -5874,6 +5880,7 @@ Methods:
 - `healthChecks(): array`
 - `manifest(): Packman\Plugins\Data\Plugin\PluginManifest`
 - `optionsClass(): string`
+- `panelProviders(): array`
 - `problemProviders(): array`
 - `register(Packman\Plugins\Laravel\PluginRegistrar $registrar): void`
 - `schemaComponents(): array`

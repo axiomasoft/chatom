@@ -25,6 +25,7 @@
     "require": {
         "php": ">=8.4 <8.6",
         "axiomasoft/packman": "^0.1",
+        "axiomasoft/packman-panels": "^0.1",
         "axiomasoft/packman-plugins": "^0.1",
         "axiomasoft/packman-schema": "^0.1",
         "illuminate/cache": "^13.0",
@@ -89,6 +90,7 @@
                 "Notifications",
                 "Operations",
                 "Outbox",
+                "Panels",
                 "Pins",
                 "Plugins",
                 "Presence",
@@ -241,6 +243,7 @@
                 "symlink": true,
                 "versions": {
                     "axiomasoft/packman": "0.1.x-dev",
+                    "axiomasoft/packman-panels": "0.1.x-dev",
                     "axiomasoft/packman-plugins": "0.1.x-dev",
                     "axiomasoft/packman-schema": "0.1.x-dev",
                     "axiomasoft/packman-testkit": "0.1.x-dev"

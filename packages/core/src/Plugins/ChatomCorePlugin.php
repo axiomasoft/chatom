@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Plugins;
 
 use Chatom\Configuration\ChatomOptions;
+use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Errors\ChatomProblemDefinitions;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Panels\ChatomPanelProvider;
 use Chatom\Plugins\Contracts\DriverFactory;
 use Chatom\Schema\ChatomSchemaSets;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
@@ -16,12 +18,16 @@ use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Packman\Attributes\Api;
 use Packman\Config\Contracts\OptionsFactory;
+use Packman\Doctor\Contracts\DoctorCheck;
+use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
 use Packman\Extensions\Concerns\Composition\ContributesToSlots;
 use Packman\Extensions\Concerns\Composition\ProvidesCapabilities;
+use Packman\Extensions\Concerns\Composition\ProvidesPanels;
 use Packman\Extensions\Concerns\Configuration\Configurable;
 use Packman\Extensions\Concerns\Persistence\OwnsSchema;
 use Packman\Extensions\Concerns\Runtime\ProvidesDiagnostics;
 use Packman\Extensions\Contracts\Composition\WithCapabilities;
+use Packman\Extensions\Contracts\Composition\WithPanels;
 use Packman\Extensions\Contracts\Composition\WithSlots;
 use Packman\Extensions\Contracts\Configuration\WithConfiguration;
 use Packman\Extensions\Contracts\Persistence\WithSchema;
@@ -36,13 +42,14 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
  * Code-only Packman extension descriptor for Chatom core (`axiomasoft/chatom`).
  */
 #[Api(since: '1.0')]
-final readonly class ChatomCorePlugin implements ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithSchema, WithSlots
+final readonly class ChatomCorePlugin implements ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
 {
     use Configurable;
     use ContributesToSlots;
     use OwnsSchema;
     use ProvidesCapabilities;
     use ProvidesDiagnostics;
+    use ProvidesPanels;
 
     public function manifest(): PackmanPluginManifest
     {
@@ -128,7 +135,25 @@ final readonly class ChatomCorePlugin implements ExtensionPlugin, WithCapabiliti
                 'kind' => SlotKind::OutboxConsumer->value,
                 'cardinality' => Cardinality::Many->value,
             ],
+            HealthCheck::class => [
+                'kind' => SlotKind::Contributor->value,
+                'cardinality' => Cardinality::Many->value,
+            ],
+            PackmanHealthCheck::class => [
+                'kind' => SlotKind::Contributor->value,
+                'cardinality' => Cardinality::Many->value,
+            ],
+            DoctorCheck::class => [
+                'kind' => SlotKind::Contributor->value,
+                'cardinality' => Cardinality::Many->value,
+            ],
         ];
+    }
+
+    /** @return list<class-string> */
+    public function panelProviders(): array
+    {
+        return [ChatomPanelProvider::class];
     }
 
     /** @return list<class-string> */

@@ -18,12 +18,15 @@ use Chatom\VoiceMessage\Internal\Probes\FfprobeMediaProbe;
 use Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection;
 use Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection;
 use Chatom\VoiceMessage\Internal\VoiceMessageNode;
+use Chatom\VoiceMessage\Panels\VoiceMessagePanelProvider;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Extensions\Concerns\Composition\ProvidesCapabilities;
+use Packman\Extensions\Concerns\Composition\ProvidesPanels;
 use Packman\Extensions\Concerns\Configuration\Configurable;
 use Packman\Extensions\Concerns\Runtime\ProvidesDiagnostics;
 use Packman\Extensions\Contracts\Composition\WithCapabilities;
+use Packman\Extensions\Contracts\Composition\WithPanels;
 use Packman\Extensions\Contracts\Configuration\WithConfiguration;
 use Packman\Extensions\Contracts\Runtime\WithDiagnostics;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
@@ -32,11 +35,12 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Voice messages: the `chatom.voice-message` node and the probe settings of voice-message uploads. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class VoiceMessagePlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics
+final class VoiceMessagePlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithPanels
 {
     use Configurable;
     use ProvidesCapabilities;
     use ProvidesDiagnostics;
+    use ProvidesPanels;
 
     public const string ID = 'chatom.voice-message';
 
@@ -90,6 +94,12 @@ final class VoiceMessagePlugin implements ChatomExtension, ExtensionPlugin, With
     public function healthChecks(): array
     {
         return [VoiceMessageDoctorCheck::class];
+    }
+
+    /** @return list<class-string> */
+    public function panelProviders(): array
+    {
+        return [VoiceMessagePanelProvider::class];
     }
 
     /** @return list<class-string> */

@@ -333,6 +333,7 @@ final class FeatureDependencyOwnership
             'predis/predis' => ['Predis\\'],
             'axiomasoft/chatom' => ['Chatom\\'],
             'axiomasoft/packman' => ['Packman\\Attributes\\', 'Packman\\Config\\', 'Packman\\Doctor\\', 'Packman\\Errors\\', 'Packman\\Extensions\\', 'Packman\\Foundation\\'],
+            'axiomasoft/packman-panels' => ['Packman\\Panels\\'],
             'axiomasoft/packman-plugins' => ['Packman\\Plugins\\'],
             'axiomasoft/packman-schema' => ['Packman\\Schema\\'],
             'illuminate/collections' => ['Illuminate\\Support\\Collection', 'Illuminate\\Support\\LazyCollection', 'Illuminate\\Collections\\'],

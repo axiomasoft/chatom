@@ -431,11 +431,13 @@
                 "Chatom\\Plugins\\Contracts\\ChatomExtension",
                 "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin",
                 "Packman\\Extensions\\Contracts\\Runtime\\WithDiagnostics",
+                "Packman\\Extensions\\Contracts\\Composition\\WithPanels",
                 "Packman\\Extensions\\Contracts\\Persistence\\WithSchema"
             ],
             "uses": [
                 "Packman\\Extensions\\Concerns\\Persistence\\OwnsSchema",
-                "Packman\\Extensions\\Concerns\\Runtime\\ProvidesDiagnostics"
+                "Packman\\Extensions\\Concerns\\Runtime\\ProvidesDiagnostics",
+                "Packman\\Extensions\\Concerns\\Composition\\ProvidesPanels"
             ],
             "doc": [],
             "methods": {
@@ -477,6 +479,16 @@
                     "by_reference": false,
                     "parameters": [],
                     "return": "Packman\\Plugins\\Data\\Plugin\\PluginManifest",
+                    "doc": []
+                },
+                "panelProviders": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
                     "doc": []
                 },
                 "problemProviders": {

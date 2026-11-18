@@ -34,6 +34,12 @@
                 "kind": "attribute",
                 "symbol": "Packman\\Attributes\\Internal"
             },
+            "axiomasoft/packman-panels": {
+                "constraint": "^0.1",
+                "path": "packages/attachments/src/Panels/AttachmentsPanelProvider.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Panels\\Builder\\PanelProvider"
+            },
             "axiomasoft/packman-plugins": {
                 "constraint": "^0.1",
                 "path": "packages/attachments/src/AttachmentsPlugin.php",
@@ -118,6 +124,12 @@
                 "path": "packages/core/src/Outbox/Data/OutboxRecord.php",
                 "kind": "attribute",
                 "symbol": "Packman\\Attributes\\Spi"
+            },
+            "axiomasoft/packman-panels": {
+                "constraint": "^0.1",
+                "path": "packages/core/src/Panels/ChatomPanelProvider.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
                 "constraint": "^0.1",
@@ -294,6 +306,12 @@
                 "kind": "attribute",
                 "symbol": "Packman\\Attributes\\Internal"
             },
+            "axiomasoft/packman-panels": {
+                "constraint": "^0.1",
+                "path": "packages/forum/src/Panels/ForumPanelProvider.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Panels\\Builder\\PanelProvider"
+            },
             "axiomasoft/packman-plugins": {
                 "constraint": "^0.1",
                 "path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
@@ -397,6 +415,12 @@
                 "kind": "attribute",
                 "symbol": "Packman\\Attributes\\Internal"
             },
+            "axiomasoft/packman-panels": {
+                "constraint": "^0.1",
+                "path": "packages/poll/src/Panels/PollPanelProvider.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Panels\\Builder\\PanelProvider"
+            },
             "axiomasoft/packman-plugins": {
                 "constraint": "^0.1",
                 "path": "packages/poll/src/PollPlugin.php",
@@ -457,6 +481,12 @@
                 "path": "packages/voice-message/src/Data/VoiceMessageData.php",
                 "kind": "attribute",
                 "symbol": "Packman\\Attributes\\Spi"
+            },
+            "axiomasoft/packman-panels": {
+                "constraint": "^0.1",
+                "path": "packages/voice-message/src/Panels/VoiceMessagePanelProvider.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
                 "constraint": "^0.1",
@@ -524,6 +554,12 @@
                 "path": "packages/webhooks/src/Schema/WebhooksSchemaSets.php",
                 "kind": "attribute",
                 "symbol": "Packman\\Attributes\\Internal"
+            },
+            "axiomasoft/packman-panels": {
+                "constraint": "^0.1",
+                "path": "packages/webhooks/src/Panels/WebhooksPanelProvider.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
                 "constraint": "^0.1",

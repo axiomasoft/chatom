@@ -266,6 +266,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/attachments/src/Panels/AttachmentsPanelProvider.php",
+            "package": "attachments",
+            "zone": "general"
+        },
+        {
             "path": "packages/attachments/src/Schema/AttachmentsSchemaSets.php",
             "package": "attachments",
             "zone": "consistency"
@@ -1555,6 +1560,11 @@
         },
         {
             "path": "packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Diagnostics/Internal/Services/PackmanHealthCheckAdapter.php",
             "package": "core",
             "zone": "general"
         },
@@ -3968,6 +3978,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Panels/ChatomPanelProvider.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Pins/Contracts/Pins.php",
             "package": "core",
             "zone": "general",
@@ -4174,6 +4189,11 @@
         },
         {
             "path": "packages/core/src/Plugins/Exceptions/InvalidPluginGraphException.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/ChatomPluginActivationGate.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -6192,6 +6212,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Panels/ForumPanelProvider.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Ranking/Internal/Contributions/ForumRankingContribution.php",
             "package": "forum",
             "zone": "general"
@@ -6290,6 +6315,11 @@
             "path": "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php",
             "package": "forum",
             "zone": "security"
+        },
+        {
+            "path": "packages/forum/src/Schema/ForumSchemaSets.php",
+            "package": "forum",
+            "zone": "consistency"
         },
         {
             "path": "packages/forum/src/Search/Internal/Contributions/ForumSearchContribution.php",
@@ -6838,6 +6868,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/poll/src/Panels/PollPanelProvider.php",
+            "package": "poll",
+            "zone": "general"
+        },
+        {
             "path": "packages/poll/src/PollPlugin.php",
             "package": "poll",
             "zone": "general"
@@ -7230,6 +7265,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/voice-message/src/Panels/VoiceMessagePanelProvider.php",
+            "package": "voice-message",
+            "zone": "general"
+        },
+        {
             "path": "packages/voice-message/src/Testing/FakeMediaProbe.php",
             "package": "voice-message",
             "zone": "general"
@@ -7569,6 +7609,11 @@
         },
         {
             "path": "packages/webhooks/src/Models/Internal/WebhookEndpoint.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Panels/WebhooksPanelProvider.php",
             "package": "webhooks",
             "zone": "general"
         },

@@ -10,6 +10,10 @@ use Acme\B\Actions as BActions;
 use Acme\B\BPlugin;
 use Acme\B\ValidateStage as BValidateStage;
 use Acme\C\CPlugin;
+use Acme\Native\BaseNativePlugin;
+use Acme\Native\DependentNativePlugin;
+use Acme\Native\NativeFixturePlugin;
+use Acme\Native\NativeHealthCheck;
 use Acme\X\XPlugin;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Data\CapabilityDefinition;
@@ -37,10 +41,16 @@ use Chatom\Tests\Unit\Plugins\Support\NeedsArguments;
 use Composer\InstalledVersions;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
+use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 require_once __DIR__.'/Support/plugins.php';
 
-beforeEach(fn () => FixturePlugin::reset());
+beforeEach(function (): void {
+    FixturePlugin::reset();
+    NativeFixturePlugin::reset();
+});
 
 /**
  * @param  list<class-string>  $plugins
@@ -344,4 +354,52 @@ it('resolves a plugin schema through the resource root of its compiled owner', f
     } finally {
         (new Filesystem)->deleteDirectory($directory);
     }
+});
+
+it('enforces PluginManifest requires dependencies for missing, disabled, cyclic, and topological ordering', function (): void {
+    $missingDep = DependentNativePlugin::define(new PackmanPluginManifest(
+        id: 'acme.dependent',
+        requires: ['acme.missing'],
+    ));
+    expect(graphProblems([$missingDep]))->toBe(['PLUGIN_MISSING_DEPENDENCY acme.dependent requires acme.missing']);
+
+    $base = BaseNativePlugin::define(new PackmanPluginManifest(id: 'acme.zbase'));
+    $dependent = DependentNativePlugin::define(new PackmanPluginManifest(
+        id: 'acme.adependent',
+        requires: ['acme.zbase'],
+    ));
+
+    expect(graphProblems([$base, $dependent], ['acme.zbase']))
+        ->toBe(['PLUGIN_DISABLED_DEPENDENCY acme.adependent requires disabled acme.zbase']);
+
+    $ordered = graphOf([$dependent, $base]);
+    expect($ordered->order)->toBe(['acme.zbase', 'acme.adependent']);
+
+    $cycleA = BaseNativePlugin::define(new PackmanPluginManifest(id: 'acme.cycle-a', requires: ['acme.cycle-b']));
+    $cycleB = DependentNativePlugin::define(new PackmanPluginManifest(id: 'acme.cycle-b', requires: ['acme.cycle-a']));
+    expect(graphProblems([$cycleA, $cycleB]))->toBe(['PLUGIN_DEPENDENCY_CYCLE acme.cycle-a, acme.cycle-b']);
+});
+
+it('honors native ExtensionPlugin::register() slot contributions and Packman HealthCheck contracts', function (): void {
+    $native = DependentNativePlugin::define(
+        new PackmanPluginManifest(id: 'acme.native', requires: ['chatom.core']),
+        static function (PackmanPluginRegistrar $registrar): void {
+            $registrar->contributeSlot(
+                PackmanHealthCheck::class,
+                'acme.native.health',
+                NativeHealthCheck::class,
+                key: 'acme.native.health',
+            );
+        },
+    );
+
+    $graph = graphOf([$native]);
+
+    expect($graph->order)->toBe(['acme.native'])
+        ->and($graph->healthChecks)->toContain(NativeHealthCheck::class)
+        ->and($graph->identities['healthChecks']['acme.native.health'])->toBe([
+            'owner' => 'acme.native',
+            'handler' => NativeHealthCheck::class,
+            'fields' => [],
+        ]);
 });

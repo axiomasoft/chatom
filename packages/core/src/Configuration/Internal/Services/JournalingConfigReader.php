@@ -8,11 +8,12 @@ use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Packman\Attributes\Internal;
 use Packman\Config\Contracts\ConfigReader;
 use Packman\Config\Data\CompileContext;
+use Packman\Config\Data\SecretRef;
 
 #[Internal]
 final readonly class JournalingConfigReader implements ConfigReader
 {
-    private const string SECRET = '/(secret|password|token|key)$/i';
+    private const string SECRET = '/(?:secrets?|passwords?|tokens?|keys?)$/i';
 
     /**
      * @param  array<array-key, mixed>  $values  the subtree at $path
@@ -106,7 +107,7 @@ final readonly class JournalingConfigReader implements ConfigReader
         }
         $number = (float) $value;
 
-        if ($number < $min || $number > $max) {
+        if (! is_finite($number) || $number < $min || $number > $max) {
             return $this->wrong($key, "must be between {$min} and {$max}", $value, $default);
         }
 
@@ -465,7 +466,7 @@ final readonly class JournalingConfigReader implements ConfigReader
 
     private function render(string $key, mixed $value): string
     {
-        if (preg_match(self::SECRET, $key) === 1) {
+        if ($value instanceof SecretRef || $this->isSecretKey($key)) {
             return '<redacted>';
         }
 
@@ -476,6 +477,11 @@ final readonly class JournalingConfigReader implements ConfigReader
             is_array($value) => 'array('.count($value).')',
             default => get_debug_type($value),
         };
+    }
+
+    private function isSecretKey(string $key): bool
+    {
+        return array_any(explode('.', $this->full($key)), static fn (string $segment): bool => preg_match(self::SECRET, $segment) === 1);
     }
 
     private function full(string $key): string

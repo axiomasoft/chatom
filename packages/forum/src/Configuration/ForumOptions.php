@@ -126,10 +126,11 @@ final readonly class ForumOptions implements OptionsFactory
                 $validator->add($path.'.features', 'must be a map of feature name to boolean');
             } else {
                 foreach ($config['features'] as $feature => $enabled) {
-                    if (! is_string($feature) || $feature === '' || ! is_bool($enabled)) {
+                    $parsedEnabled = self::parseBool($enabled);
+                    if (! is_string($feature) || $feature === '' || $parsedEnabled === null) {
                         $validator->add($path.'.features.'.$feature, 'must map feature names to booleans');
                     } else {
-                        $features[$feature] = $enabled;
+                        $features[$feature] = $parsedEnabled;
                     }
                 }
             }
@@ -193,11 +194,11 @@ final readonly class ForumOptions implements OptionsFactory
                 $validator->rejectUnknownKeys($config['moderation'], self::MODERATION_KEYS, $path.'.moderation');
 
                 if (array_key_exists('default_trust_level', $config['moderation'])) {
-                    $raw = $config['moderation']['default_trust_level'];
-                    if (! is_int($raw) || $raw < 0 || $raw > 1000) {
+                    $parsedTrust = self::parseInt($config['moderation']['default_trust_level']);
+                    if ($parsedTrust === null || $parsedTrust < 0 || $parsedTrust > 1000) {
                         $validator->add($path.'.moderation.default_trust_level', 'must be an integer between 0 and 1000');
                     } else {
-                        $defaultTrustLevel = $raw;
+                        $defaultTrustLevel = $parsedTrust;
                     }
                 }
 
@@ -216,7 +217,8 @@ final readonly class ForumOptions implements OptionsFactory
                             if ($raw === null && $nullable) {
                                 continue;
                             }
-                            if (! is_int($raw) || $raw < 0 || $raw > 1000) {
+                            $parsedLimit = self::parseInt($raw);
+                            if ($parsedLimit === null || $parsedLimit < 0 || $parsedLimit > 1000) {
                                 $validator->add($path.'.moderation.content_limits.'.$key, 'must be an integer between 0 and 1000');
                             }
                         }
@@ -239,5 +241,30 @@ final readonly class ForumOptions implements OptionsFactory
             forumModes: $forumModes,
             defaultTrustLevel: $defaultTrustLevel,
         );
+    }
+
+    private static function parseBool(mixed $value): ?bool
+    {
+        return match (true) {
+            is_bool($value) => $value,
+            in_array($value, [1, '1', 'true'], true) => true,
+            in_array($value, [0, '0', 'false'], true) => false,
+            default => null,
+        };
+    }
+
+    private static function parseInt(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_string($value) && preg_match('/^-?\d+$/', $value) === 1) {
+            $int = filter_var($value, FILTER_VALIDATE_INT);
+
+            return is_int($int) ? $int : null;
+        }
+
+        return null;
     }
 }

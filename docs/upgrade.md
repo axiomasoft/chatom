@@ -1144,6 +1144,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.manifest` | changed |
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.migrationPath` | added |
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.optionsClass` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.panelProviders` | added |
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.problemProviders` | added |
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.providedCapabilities` | added |
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.register` | changed |
@@ -1238,6 +1239,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Poll\PollPlugin` | `methods.healthChecks` | added |
 | `Chatom\Poll\PollPlugin` | `methods.manifest` | changed |
 | `Chatom\Poll\PollPlugin` | `methods.migrationPath` | added |
+| `Chatom\Poll\PollPlugin` | `methods.panelProviders` | added |
 | `Chatom\Poll\PollPlugin` | `methods.problemProviders` | added |
 | `Chatom\Poll\PollPlugin` | `methods.register` | changed |
 | `Chatom\Poll\PollPlugin` | `methods.schemaComponents` | added |
@@ -1293,6 +1295,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.manifest` | changed |
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.migrationPath` | added |
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.optionsClass` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.panelProviders` | added |
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.problemProviders` | added |
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.register` | changed |
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.schemaComponents` | added |
@@ -1329,6 +1332,8 @@ This section is generated from the API transition map. It lists every supported 
 | Owner | Key | Change | Value in 1.0 |
 | --- | --- | --- | --- |
 | `broadcasting` | `chatom-broadcasting.max_payload_bytes` | removed |  |
+| `core` | `chatom.audit.destination` | added | `core.database` |
+| `core` | `chatom.audit.enabled` | added | `1` |
 | `core` | `chatom.broadcasting.max_payload_bytes` | added | `8192` |
 | `core` | `chatom.http.space_selector` | added | `null` |
 | `core` | `chatom.push.delivery_mode` | added | `durable` |
@@ -1337,6 +1342,8 @@ This section is generated from the API transition map. It lists every supported 
 | `core` | `chatom.route.disabled_groups` | added |  |
 | `core` | `chatom.route.enabled` | added | `1` |
 | `core` | `chatom.route.endpoints` | added |  |
+| `core` | `chatom.search_projection.destination` | added | `null` |
+| `core` | `chatom.search_projection.generation` | added | `1` |
 | `core` | `chatom.tenancy.context` | added | `null` |
 | `forum` | `chatom-forum.features` | added |  |
 | `forum` | `chatom-forum.http.profile` | added | `standard-ui` |

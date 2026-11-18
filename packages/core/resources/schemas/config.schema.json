@@ -28,6 +28,20 @@
                     },
                     "additionalProperties": false
                 },
+                "audit": {
+                    "type": "object",
+                    "properties": {
+                        "destination": {
+                            "type": "string",
+                            "default": "core.database"
+                        },
+                        "enabled": {
+                            "type": "boolean",
+                            "default": true
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "broadcasting": {
                     "type": "object",
                     "properties": {
@@ -272,6 +286,23 @@
                         "prefix": {
                             "type": "string",
                             "default": "api/v1/chatom"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "search_projection": {
+                    "type": "object",
+                    "properties": {
+                        "destination": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
+                        },
+                        "generation": {
+                            "type": "integer",
+                            "default": 1
                         }
                     },
                     "additionalProperties": false

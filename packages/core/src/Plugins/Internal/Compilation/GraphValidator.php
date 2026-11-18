@@ -56,7 +56,7 @@ final class GraphValidator
                 if (! is_string($key) || $key === '' || ! is_array($claim)
                     || ! is_string($claim['owner'] ?? null) || ! in_array($claim['owner'], $graph->order, true)
                     || ! is_string($claim['handler'] ?? null) || ! class_exists($claim['handler'])
-                    || ! is_a($claim['handler'], ContributionCatalogue::TYPES[$slot], true)
+                    || ! ContributionCatalogue::matchesType($slot, $claim['handler'])
                     || ! new ReflectionClass($claim['handler'])->isInstantiable()
                     || ! in_array($claim['handler'], $graph->{match ($slot) {
                         'config' => 'sections', 'schema' => 'schemaComponents', default => $slot,

@@ -17,8 +17,10 @@ use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
 use Packman\Extensions\ExtensionInspector;
+use Packman\Panels\Contracts\Registry\PanelRegistry;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
+use Packman\Schema\Contracts\Migration\SchemaSets;
 
 uses(RefreshDatabase::class);
 
@@ -57,8 +59,19 @@ it('registers ForumPlugin facets and ForumDoctorCheck', function (): void {
         ->and($profile->hasConfiguration)->toBeTrue()
         ->and($profile->slotContributions)->not->toBeEmpty()
         ->and($profile->hasSchema)->toBeTrue()
+        ->and($profile->schemaSetProviders)->not->toBeEmpty()
+        ->and($profile->panelProviders)->not->toBeEmpty()
         ->and($profile->healthChecks)->not->toBeEmpty()
         ->and($profile->problemProviders)->not->toBeEmpty();
+
+    expect(app(PanelRegistry::class)->get('chatom-forum')->slots())->not->toBeEmpty();
+
+    $sets = array_values(array_filter(
+        app(SchemaSets::class)->all(),
+        static fn ($set): bool => $set->package === 'axiomasoft/chatom-forum' && $set->name === 'forum',
+    ));
+    expect($sets)->toHaveCount(1)
+        ->and($sets[0]->path)->toEndWith('/database/migrations');
 
     $described = array_map(
         static fn ($description): string => $description->id,
@@ -84,7 +97,9 @@ it('registers ForumPlugin facets and ForumDoctorCheck', function (): void {
         ->and($plugin->slotContributions())->not->toBeEmpty()
         ->and($plugin->tablePrefix())->toBe('chatom_forum')
         ->and($plugin->tableNouns())->not->toBeEmpty()
+        ->and($plugin->schemaSetProviders())->not->toBeEmpty()
         ->and($plugin->schemaComponents())->not->toBeEmpty()
+        ->and($plugin->panelProviders())->not->toBeEmpty()
         ->and($plugin->healthChecks())->toBe([ForumDoctorCheck::class])
         ->and($plugin->problemProviders())->not->toBeEmpty();
 });

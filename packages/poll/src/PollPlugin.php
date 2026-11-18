@@ -14,12 +14,15 @@ use Chatom\Poll\Errors\PollProblemDefinitions;
 use Chatom\Poll\Internal\PollNode;
 use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
 use Chatom\Poll\Internal\Schema\PollSchemaComponent;
+use Chatom\Poll\Panels\PollPanelProvider;
 use Chatom\Poll\Schema\PollSchemaSets;
 use Chatom\Repair\Data\RebuilderDefinition;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
+use Packman\Extensions\Concerns\Composition\ProvidesPanels;
 use Packman\Extensions\Concerns\Persistence\OwnsSchema;
 use Packman\Extensions\Concerns\Runtime\ProvidesDiagnostics;
+use Packman\Extensions\Contracts\Composition\WithPanels;
 use Packman\Extensions\Contracts\Persistence\WithSchema;
 use Packman\Extensions\Contracts\Runtime\WithDiagnostics;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
@@ -28,10 +31,11 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** The `chatom.poll` node, its tables and the tally rebuilder. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class PollPlugin implements ChatomExtension, ExtensionPlugin, WithDiagnostics, WithSchema
+final class PollPlugin implements ChatomExtension, ExtensionPlugin, WithDiagnostics, WithPanels, WithSchema
 {
     use OwnsSchema;
     use ProvidesDiagnostics;
+    use ProvidesPanels;
 
     public const string ID = 'chatom.poll';
 
@@ -83,6 +87,12 @@ final class PollPlugin implements ChatomExtension, ExtensionPlugin, WithDiagnost
     public function healthChecks(): array
     {
         return [PollDoctorCheck::class];
+    }
+
+    /** @return list<class-string> */
+    public function panelProviders(): array
+    {
+        return [PollPanelProvider::class];
     }
 
     /** @return list<class-string> */

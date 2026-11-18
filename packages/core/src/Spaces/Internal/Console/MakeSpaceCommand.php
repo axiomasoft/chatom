@@ -22,6 +22,8 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Packman\Attributes\Internal;
 use ReflectionClass;
+use RuntimeException;
+use Throwable;
 
 /**
  * Scaffolds a chat space: a consumer-owned ChatSpaceProvider class
@@ -30,9 +32,8 @@ use ReflectionClass;
  * consumer immediately has thin classes to edit (feature flags, casts, hooks) —
  * never a runtime $table footgun.
  *
- * It does NOT touch the published config or generate migrations: registering the
- * provider FQCN in config('chatom.spaces') and running chatom:schema:sync --space=
- * are deliberate next steps printed at the end.
+ * All target paths are preflighted for collisions before any byte or directory is
+ * written, and file writes use atomic sibling temp files with full rollback on error.
  */
 #[Internal]
 final class MakeSpaceCommand extends Command
@@ -79,8 +80,8 @@ final class MakeSpaceCommand extends Command
 
         $prefix = $this->resolvePrefix(id: $id);
         $withMembers = ! $this->option('no-members');
-        $force = $this->option('force');
-        $entitiesOnly = $this->option('entities-only');
+        $force = $this->option('force') === true;
+        $entitiesOnly = $this->option('entities-only') === true;
 
         $entities = $this->entitiesFor(withMembers: $withMembers);
 
@@ -102,16 +103,30 @@ final class MakeSpaceCommand extends Command
             }
         }
 
-        $models = $this->writeModels(
+        $plan = $this->planScaffold(
             studly: $studly,
             id: $id,
+            prefix: $prefix,
+            withMembers: $withMembers,
             entities: $entities,
             force: $force,
-            skipExisting: $entitiesOnly,
+            entitiesOnly: $entitiesOnly,
         );
 
-        if ($models === null) {
+        if ($plan === null) {
             return self::FAILURE;
+        }
+
+        [$plannedFiles, $keptModels, $models] = $plan;
+
+        $this->commitPlannedFiles($plannedFiles);
+
+        foreach ($keptModels as $keptLabel) {
+            $this->components->twoColumnDetail($keptLabel, '<fg=yellow>exists, kept</>');
+        }
+
+        foreach ($plannedFiles as $item) {
+            $this->components->task($item['label']);
         }
 
         if ($entitiesOnly) {
@@ -120,22 +135,190 @@ final class MakeSpaceCommand extends Command
             return self::SUCCESS;
         }
 
-        $provider = $this->writeProvider(
-            studly: $studly,
-            id: $id,
-            prefix: $prefix,
-            withMembers: $withMembers,
-            modelMap: $models,
-            force: $force,
-        );
-
-        if ($provider === null) {
-            return self::FAILURE;
-        }
-
         $this->printNextSteps(studly: $studly, id: $id);
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Preflights every target path before writing a single byte or creating a directory.
+     *
+     * @param  list<string>  $entities
+     * @return array{0: list<array{path: string, content: string, label: string}>, 1: list<string>, 2: array<string, string>}|null
+     */
+    private function planScaffold(
+        string $studly,
+        string $id,
+        string $prefix,
+        bool $withMembers,
+        array $entities,
+        bool $force,
+        bool $entitiesOnly,
+    ): ?array {
+        $modelNamespace = 'App\\Chatom\\Models';
+        $modelDirectory = app_path('Chatom/Models');
+        $modelStub = $this->files->get($this->stubPath('space-model'));
+        $entityMap = $this->entities();
+
+        /** @var list<array{path: string, content: string, label: string}> $planned */
+        $planned = [];
+        /** @var list<string> $kept */
+        $kept = [];
+        /** @var array<string, string> $modelMap */
+        $modelMap = [];
+
+        foreach ($entities as $entity) {
+            [$suffix, $baseModel, $table] = $entityMap[$entity];
+            $class = "{$studly}{$suffix}";
+            $path = "{$modelDirectory}/{$class}.php";
+
+            if ($entitiesOnly && ! $force && $this->files->exists($path)) {
+                $kept[] = "Model app/Chatom/Models/{$class}.php";
+                $modelMap[$entity] = "{$modelNamespace}\\{$class}";
+
+                continue;
+            }
+
+            if (! $force && $this->files->exists($path)) {
+                $this->components->error("Model [{$modelNamespace}\\{$class}] already exists. Pass --force to overwrite.");
+
+                return null;
+            }
+
+            $planned[] = [
+                'path' => $path,
+                'content' => $this->renderModel(
+                    stub: $modelStub,
+                    namespace: $modelNamespace,
+                    class: $class,
+                    baseModel: $baseModel,
+                    space: $id,
+                    entity: $table,
+                ),
+                'label' => "Model app/Chatom/Models/{$class}.php",
+            ];
+            $modelMap[$entity] = "{$modelNamespace}\\{$class}";
+        }
+
+        if (! $entitiesOnly) {
+            $providerNamespace = 'App\\Chatom\\Spaces';
+            $providerClass = "{$studly}ChatSpace";
+            $providerDirectory = app_path('Chatom/Spaces');
+            $providerPath = "{$providerDirectory}/{$providerClass}.php";
+
+            if (! $force && $this->files->exists($providerPath)) {
+                $this->components->error("Space provider [{$providerNamespace}\\{$providerClass}] already exists. Pass --force to overwrite.");
+
+                return null;
+            }
+
+            $planned[] = [
+                'path' => $providerPath,
+                'content' => $this->renderProvider(
+                    namespace: $providerNamespace,
+                    class: $providerClass,
+                    id: $id,
+                    prefix: $prefix,
+                    withMembers: $withMembers,
+                    modelMap: $modelMap,
+                ),
+                'label' => "Space provider app/Chatom/Spaces/{$providerClass}.php",
+            ];
+        }
+
+        return [$planned, $kept, $modelMap];
+    }
+
+    /**
+     * Atomically writes every planned file via sibling temporary files and rolls back all changes on failure.
+     *
+     * @param  list<array{path: string, content: string, label: string}>  $planned
+     */
+    private function commitPlannedFiles(array $planned): void
+    {
+        if ($planned === []) {
+            return;
+        }
+
+        /** @var array<string, string> $backups */
+        $backups = [];
+        /** @var list<string> $createdFiles */
+        $createdFiles = [];
+        /** @var list<string> $createdDirs */
+        $createdDirs = [];
+        /** @var array<string, string> $staged */
+        $staged = [];
+
+        try {
+            foreach ($planned as $item) {
+                $path = $item['path'];
+                $this->ensureParentDirectories(dirname($path), $createdDirs);
+
+                if ($this->files->exists($path)) {
+                    $backups[$path] = $this->files->get($path);
+                }
+
+                $tmpPath = $path.'.tmp.'.bin2hex(random_bytes(6));
+                $staged[$path] = $tmpPath;
+                $this->files->put($tmpPath, $item['content']);
+            }
+
+            foreach ($staged as $path => $tmpPath) {
+                if (! $this->files->move($tmpPath, $path)) {
+                    throw new RuntimeException("Unable to move staged scaffold file into [{$path}].");
+                }
+                unset($staged[$path]);
+
+                if (! array_key_exists($path, $backups)) {
+                    $createdFiles[] = $path;
+                }
+            }
+        } catch (Throwable $exception) {
+            foreach ($staged as $tmpPath) {
+                if ($this->files->exists($tmpPath)) {
+                    $this->files->delete($tmpPath);
+                }
+            }
+
+            foreach ($createdFiles as $created) {
+                if ($this->files->exists($created)) {
+                    $this->files->delete($created);
+                }
+            }
+
+            foreach ($backups as $backupPath => $original) {
+                $this->files->put($backupPath, $original);
+            }
+
+            foreach (array_reverse($createdDirs) as $dir) {
+                if ($this->files->isDirectory($dir) && $this->files->files($dir) === [] && $this->files->directories($dir) === []) {
+                    $this->files->deleteDirectory($dir);
+                }
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * @param  list<string>  $createdDirs
+     */
+    private function ensureParentDirectories(string $directory, array &$createdDirs): void
+    {
+        $missing = [];
+        $cursor = $directory;
+
+        while ($cursor !== '' && $cursor !== dirname($cursor) && ! $this->files->isDirectory($cursor)) {
+            $missing[] = $cursor;
+            $cursor = dirname($cursor);
+        }
+
+        foreach (array_reverse($missing) as $dir) {
+            $this->files->makeDirectory($dir, 0755, true, true);
+            if (! in_array($dir, $createdDirs, true)) {
+                $createdDirs[] = $dir;
+            }
+        }
     }
 
     private function resolvePrefix(string $id): string
@@ -199,99 +382,6 @@ final class MakeSpaceCommand extends Command
         return array_values(array_filter($keys, static fn (string $key): bool => $key !== 'member'));
     }
 
-    /**
-     * Scaffold every per-space model and return the model key => model FQCN map for
-     * the provider, or null when a file exists and --force was not passed. With
-     * $skipExisting (--entities-only) a file that already exists is kept as it is and
-     * still listed in the map: only the missing models are generated.
-     *
-     * @param  array<int, string>  $entities
-     * @return array<string, string>|null
-     */
-    private function writeModels(string $studly, string $id, array $entities, bool $force, bool $skipExisting = false): ?array
-    {
-        $namespace = 'App\\Chatom\\Models';
-        $directory = app_path('Chatom/Models');
-        $this->files->ensureDirectoryExists($directory);
-
-        $stub = $this->files->get($this->stubPath('space-model'));
-
-        /** @var array<string, string> $map */
-        $map = [];
-
-        foreach ($entities as $entity) {
-            [$suffix, $baseModel, $table] = $this->entities()[$entity];
-            $class = "{$studly}{$suffix}";
-            $path = "{$directory}/{$class}.php";
-
-            if ($skipExisting && ! $force && $this->files->exists($path)) {
-                $this->components->twoColumnDetail("Model app/Chatom/Models/{$class}.php", '<fg=yellow>exists, kept</>');
-                $map[$entity] = "{$namespace}\\{$class}";
-
-                continue;
-            }
-
-            if (! $force && $this->files->exists($path)) {
-                $this->components->error("Model [{$namespace}\\{$class}] already exists. Pass --force to overwrite.");
-
-                return null;
-            }
-
-            $this->files->put($path, $this->renderModel(
-                stub: $stub,
-                namespace: $namespace,
-                class: $class,
-                baseModel: $baseModel,
-                space: $id,
-                entity: $table,
-            ));
-
-            $this->components->task("Model app/Chatom/Models/{$class}.php");
-
-            $map[$entity] = "{$namespace}\\{$class}";
-        }
-
-        return $map;
-    }
-
-    /**
-     * @param  array<string, string>  $modelMap
-     */
-    private function writeProvider(
-        string $studly,
-        string $id,
-        string $prefix,
-        bool $withMembers,
-        array $modelMap,
-        bool $force,
-    ): ?string {
-        $namespace = 'App\\Chatom\\Spaces';
-        $class = "{$studly}ChatSpace";
-        $directory = app_path('Chatom/Spaces');
-        $this->files->ensureDirectoryExists($directory);
-
-        $path = "{$directory}/{$class}.php";
-
-        if (! $force && $this->files->exists($path)) {
-            $this->components->error("Space provider [{$namespace}\\{$class}] already exists. Pass --force to overwrite.");
-
-            return null;
-        }
-
-        $this->files->put($path, $this->renderProvider(
-            namespace: $namespace,
-            class: $class,
-            id: $id,
-            prefix: $prefix,
-            withMembers: $withMembers,
-            modelMap: $modelMap,
-        ));
-
-        $this->components->task("Space provider app/Chatom/Spaces/{$class}.php");
-
-        return $path;
-    }
-
     private function renderModel(
         string $stub,
         string $namespace,
@@ -321,8 +411,9 @@ final class MakeSpaceCommand extends Command
         $stub = $this->files->get($this->stubPath('chat-space-provider'));
 
         $idStrategy = $this->resolveIdStrategy();
-        $host = $this->option('host') !== null && $this->option('host') !== ''
-            ? PHP_EOL.'            ->host(\\'.ltrim($this->option('host'), '\\').'::class)'
+        $hostOption = $this->option('host');
+        $host = is_string($hostOption) && $hostOption !== ''
+            ? PHP_EOL.'            ->host(\\'.ltrim($hostOption, '\\').'::class)'
             : '';
         $members = $withMembers ? '' : PHP_EOL.'            ->withoutMembers()';
 

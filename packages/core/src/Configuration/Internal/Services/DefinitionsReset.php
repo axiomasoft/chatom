@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Facade;
 use LogicException;
 use Packman\Attributes\Internal;
 use Packman\Config\Contracts\SettingsLookup;
+use Packman\Plugins\Contracts\Registry\PluginActivationGate;
+use Packman\Plugins\Contracts\Registry\PluginInspector;
+use Packman\Schema\Contracts\Migration\SchemaSets;
 
 /**
  * Forgets every resolved chatom instance so the next resolution recompiles from the current config.
@@ -35,6 +38,15 @@ final readonly class DefinitionsReset
             if ($abstract === SettingsLookup::class || str_starts_with($abstract, 'Chatom\\') || $abstract === 'chatom') {
                 $this->container()->forgetInstance($abstract);
             }
+        }
+        if (interface_exists(PluginActivationGate::class)) {
+            $this->container()->forgetInstance(PluginActivationGate::class);
+        }
+        if (interface_exists(PluginInspector::class)) {
+            $this->container()->forgetInstance($this->container()->getAlias(PluginInspector::class));
+        }
+        if (interface_exists(SchemaSets::class)) {
+            $this->container()->forgetInstance(SchemaSets::class);
         }
         Facade::clearResolvedInstance('chatom');
 

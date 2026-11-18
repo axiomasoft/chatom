@@ -48,6 +48,8 @@ use Illuminate\Database\Eloquent\Model;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Config\Contracts\ConfigSection;
+use Packman\Doctor\Contracts\DoctorCheck;
+use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
 
 /**
  * Collects one plugin's declarations. Every argument is a class-string, a scalar or a readonly value object, so the
@@ -59,7 +61,7 @@ use Packman\Config\Contracts\ConfigSection;
  * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<SpaceDefinition|class-string<ChatSpaceProvider>>,
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
  * routes?: list<string>, routeGroups?: list<RouteContribution>, commands?: list<CommandDefinition|class-string<Command>>, rebuilders?: list<RebuilderDefinition|class-string<ProjectionRebuilder>>,
- * healthChecks?: list<HealthCheckDefinition|class-string<HealthCheck>>, pruners?: list<PrunerDefinition|class-string<RetentionPruner>>,
+ * healthChecks?: list<HealthCheckDefinition|class-string<HealthCheck|PackmanHealthCheck|DoctorCheck>>, pruners?: list<PrunerDefinition|class-string<RetentionPruner>>,
  * purgeMembers?: list<PurgeMemberDefinition|class-string>, outboxConsumers?: list<OutboxConsumerDefinition|class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
  * messageContributors?: list<MessageContributorDefinition|class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
@@ -71,7 +73,7 @@ use Packman\Config\Contracts\ConfigSection;
  * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<class-string<ChatSpaceProvider>>,
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
  * routes?: list<string>, routeGroups?: list<RouteContribution>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
- * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
+ * healthChecks?: list<class-string<HealthCheck|PackmanHealthCheck|DoctorCheck>>, pruners?: list<class-string<RetentionPruner>>,
  * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
  * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
@@ -212,7 +214,7 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<HealthCheck> $check *
+    /** @param class-string<HealthCheck|PackmanHealthCheck|DoctorCheck> $check *
      * @deprecated 1.0 Host-only class-string adapter; use healthCheckDefinition(). No removal is scheduled.
      */
     public function healthCheck(string $check): self

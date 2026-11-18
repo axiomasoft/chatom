@@ -16,6 +16,7 @@
                 "Packman\\Extensions\\Contracts\\Composition\\WithCapabilities",
                 "Packman\\Extensions\\Contracts\\Configuration\\WithConfiguration",
                 "Packman\\Extensions\\Contracts\\Runtime\\WithDiagnostics",
+                "Packman\\Extensions\\Contracts\\Composition\\WithPanels",
                 "Packman\\Extensions\\Contracts\\Persistence\\WithSchema",
                 "Packman\\Extensions\\Contracts\\Composition\\WithSlots"
             ],
@@ -24,7 +25,8 @@
                 "Packman\\Extensions\\Concerns\\Composition\\ContributesToSlots",
                 "Packman\\Extensions\\Concerns\\Persistence\\OwnsSchema",
                 "Packman\\Extensions\\Concerns\\Composition\\ProvidesCapabilities",
-                "Packman\\Extensions\\Concerns\\Runtime\\ProvidesDiagnostics"
+                "Packman\\Extensions\\Concerns\\Runtime\\ProvidesDiagnostics",
+                "Packman\\Extensions\\Concerns\\Composition\\ProvidesPanels"
             ],
             "doc": [],
             "methods": {
@@ -96,6 +98,16 @@
                     "by_reference": false,
                     "parameters": [],
                     "return": "string",
+                    "doc": []
+                },
+                "panelProviders": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "array",
                     "doc": []
                 },
                 "problemProviders": {

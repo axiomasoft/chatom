@@ -16,6 +16,8 @@ use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
 use Chatom\Forum\Internal\Sections\ForumHttpSection;
 use Chatom\Forum\Internal\Sections\ForumModerationSection;
 use Chatom\Forum\Internal\Sections\ForumSection;
+use Chatom\Forum\Panels\ForumPanelProvider;
+use Chatom\Forum\Schema\ForumSchemaSets;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Plugins\Contracts\ChatomExtension;
@@ -23,9 +25,11 @@ use Chatom\Plugins\PluginRegistrar;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Extensions\Concerns\Composition\ContributesToSlots;
+use Packman\Extensions\Concerns\Composition\ProvidesPanels;
 use Packman\Extensions\Concerns\Configuration\Configurable;
 use Packman\Extensions\Concerns\Persistence\OwnsSchema;
 use Packman\Extensions\Concerns\Runtime\ProvidesDiagnostics;
+use Packman\Extensions\Contracts\Composition\WithPanels;
 use Packman\Extensions\Contracts\Composition\WithSlots;
 use Packman\Extensions\Contracts\Configuration\WithConfiguration;
 use Packman\Extensions\Contracts\Persistence\WithSchema;
@@ -40,12 +44,13 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
  * when the host enables attachments and binds a file model (`chatom-forum.models`); forum has no attachments dependency.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class ForumPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithSchema, WithSlots
+final class ForumPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
 {
     use Configurable;
     use ContributesToSlots;
     use OwnsSchema;
     use ProvidesDiagnostics;
+    use ProvidesPanels;
 
     public const string ID = 'chatom.forum';
 
@@ -146,9 +151,21 @@ final class ForumPlugin implements ChatomExtension, ExtensionPlugin, WithConfigu
     }
 
     /** @return list<class-string> */
+    public function schemaSetProviders(): array
+    {
+        return [ForumSchemaSets::class];
+    }
+
+    /** @return list<class-string> */
     public function schemaComponents(): array
     {
         return [ForumSchemaComponent::class];
+    }
+
+    /** @return list<class-string> */
+    public function panelProviders(): array
+    {
+        return [ForumPanelProvider::class];
     }
 
     /** @return list<class-string> */

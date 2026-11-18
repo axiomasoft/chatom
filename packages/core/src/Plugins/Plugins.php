@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Plugins;
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Contracts\Registry\PluginInspector;
+use Packman\Plugins\Laravel\ExtensionRegistrar;
+use Throwable;
 
 /**
  * Registration entry for plugin service providers: `Plugins::add($this->app, AcmeBadgePlugin::class)` from
@@ -45,6 +50,14 @@ final class Plugins
                 throw new LogicException('Plugins must register before definitions are resolved.');
             }
             $known[] = $plugin;
+
+            if (! is_a($plugin, ChatomExtension::class, true) && Container::getInstance() === $app && ! $app->resolved(PluginInspector::class)) {
+                try {
+                    ExtensionRegistrar::builtIn($plugin);
+                } catch (Throwable) {
+                    // Packman catalog is already sealed; Chatom still compiles its own graph.
+                }
+            }
         }
         $app->instance(self::KEY, $known);
     }

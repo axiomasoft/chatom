@@ -10,6 +10,7 @@ use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
+use Chatom\Plugins\Internal\ChatomPluginActivationGate;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\Plugins;
@@ -24,6 +25,8 @@ use LogicException;
 use Packman\Attributes\Internal;
 use Packman\Config\Contracts\ConfigSection;
 use Packman\Config\Data\CompileContext;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Contracts\Registry\PluginActivationGate;
 use ReflectionClass;
 use ReflectionNamedType;
 
@@ -174,12 +177,52 @@ final readonly class DefinitionsLoader
      */
     private function graph(array $overrides, ?DefinitionsCache $cache): CompiledPluginGraph
     {
+        $config = $this->app->make('config');
         $plugins = Plugins::registered($this->app);
-        $disabled = array_key_exists('chatom.plugins.disabled', $overrides)
+
+        $packmanConfigured = $config->get('packman.plugins', []);
+        if (is_array($packmanConfigured)) {
+            foreach ($packmanConfigured as $candidate) {
+                if (is_string($candidate) && is_a($candidate, ExtensionPlugin::class, true) && ! in_array($candidate, $plugins, true)) {
+                    $plugins[] = $candidate;
+                }
+            }
+        }
+
+        $chatomDisabled = array_key_exists('chatom.plugins.disabled', $overrides)
             ? $overrides['chatom.plugins.disabled']
-            : $this->app->make('config')->get('chatom.plugins.disabled', []);
+            : $config->get('chatom.plugins.disabled', []);
+        $packmanDisabled = array_key_exists('packman.disabled_plugins', $overrides)
+            ? $overrides['packman.disabled_plugins']
+            : $config->get('packman.disabled_plugins', []);
+
         // A malformed value is reported by PluginsSection; the graph compiles without it.
-        $disabled = is_array($disabled) ? array_values(array_filter($disabled, is_string(...))) : [];
+        $disabled = [
+            ...(is_array($chatomDisabled) ? array_values(array_filter($chatomDisabled, is_string(...))) : []),
+            ...(is_array($packmanDisabled) ? array_values(array_filter($packmanDisabled, is_string(...))) : []),
+        ];
+
+        if (! array_key_exists('chatom.plugins.disabled', $overrides) && $this->app->bound(PluginActivationGate::class)) {
+            /** @var string $gateAbstract */
+            $gateAbstract = PluginActivationGate::class;
+            $gate = $this->app->make($gateAbstract);
+
+            if ($gate instanceof PluginActivationGate && ! $gate instanceof ChatomPluginActivationGate) {
+                foreach ($plugins as $pluginClass) {
+                    $reflection = new ReflectionClass($pluginClass);
+
+                    if ($reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0) {
+                        $pluginId = (new $pluginClass)->manifest()->id;
+
+                        if (! $gate->isEnabled($pluginId)) {
+                            $disabled[] = $pluginId;
+                        }
+                    }
+                }
+            }
+        }
+
+        $disabled = array_values(array_unique($disabled));
         $key = DefinitionsCache::graphKey($plugins, $disabled);
         $graph = $cache?->graph($key) ?? (new PluginGraphCompiler)->compile($plugins, $disabled, $key);
         SectionRegistrar::bindSettings($this->app, ...$graph->sections);

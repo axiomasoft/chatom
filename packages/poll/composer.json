@@ -24,6 +24,7 @@
         "php": ">=8.4 <8.6",
         "axiomasoft/chatom": "^1.0",
         "axiomasoft/packman": "^0.1",
+        "axiomasoft/packman-panels": "^0.1",
         "axiomasoft/packman-plugins": "^0.1",
         "axiomasoft/packman-schema": "^0.1",
         "illuminate/contracts": "^13.0",
@@ -101,6 +102,7 @@
                 "symlink": true,
                 "versions": {
                     "axiomasoft/packman": "0.1.x-dev",
+                    "axiomasoft/packman-panels": "0.1.x-dev",
                     "axiomasoft/packman-plugins": "0.1.x-dev",
                     "axiomasoft/packman-schema": "0.1.x-dev",
                     "axiomasoft/packman-testkit": "0.1.x-dev"

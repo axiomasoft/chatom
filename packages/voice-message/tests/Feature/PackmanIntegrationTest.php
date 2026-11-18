@@ -16,6 +16,7 @@ use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
 use Packman\Extensions\ExtensionInspector;
+use Packman\Panels\Contracts\Registry\PanelRegistry;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
 
@@ -51,8 +52,11 @@ it('registers VoiceMessagePlugin facets and VoiceMessageDoctorCheck', function (
     expect($plugin)->toBeInstanceOf(ExtensionPlugin::class)
         ->and($profile->hasConfiguration)->toBeTrue()
         ->and($profile->providedCapabilities)->not->toBeEmpty()
+        ->and($profile->panelProviders)->not->toBeEmpty()
         ->and($profile->healthChecks)->not->toBeEmpty()
         ->and($profile->problemProviders)->not->toBeEmpty();
+
+    expect(app(PanelRegistry::class)->get('chatom-voice-message')->slots())->not->toBeEmpty();
 
     $described = array_map(
         static fn ($description): string => $description->id,
@@ -76,6 +80,7 @@ it('registers VoiceMessagePlugin facets and VoiceMessageDoctorCheck', function (
         ->and($plugin->defaultConfigPath())->toBeFile()
         ->and($plugin->optionsClass())->toBe(VoiceMessageOptions::class)
         ->and($plugin->providedCapabilities())->not->toBeEmpty()
+        ->and($plugin->panelProviders())->not->toBeEmpty()
         ->and($plugin->healthChecks())->toBe([VoiceMessageDoctorCheck::class])
         ->and($plugin->problemProviders())->not->toBeEmpty();
 });

@@ -67,12 +67,19 @@ final class ForumSection implements ConfigSection
         $features = [];
 
         foreach ($config->subtree('features', doc: 'Feature switches of the forum space over its defaults (reactions, threads, pins; attachments when a model is bound).') as $feature => $on) {
-            if (! is_string($feature) || $feature === '' || ! is_bool($on)) {
+            $parsedOn = match (true) {
+                is_bool($on) => $on,
+                in_array($on, [1, '1', 'true'], true) => true,
+                in_array($on, [0, '0', 'false'], true) => false,
+                default => null,
+            };
+
+            if (! is_string($feature) || $feature === '' || $parsedOn === null) {
                 $config->fail('features', 'must map feature names to booleans');
 
                 continue;
             }
-            $features[$feature] = $on;
+            $features[$feature] = $parsedOn;
         }
 
         return new ForumSettings(

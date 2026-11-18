@@ -14,6 +14,7 @@ use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
 use Packman\Extensions\ExtensionInspector;
+use Packman\Panels\Contracts\Registry\PanelRegistry;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
 use Packman\Schema\Contracts\Migration\SchemaSets;
@@ -42,8 +43,11 @@ it('registers PollPlugin facets, SchemaSets, and PollDoctorCheck', function (): 
 
     expect($plugin)->toBeInstanceOf(ExtensionPlugin::class)
         ->and($profile->hasSchema)->toBeTrue()
+        ->and($profile->panelProviders)->not->toBeEmpty()
         ->and($profile->healthChecks)->not->toBeEmpty()
         ->and($profile->problemProviders)->not->toBeEmpty();
+
+    expect(app(PanelRegistry::class)->get('chatom-poll')->slots())->not->toBeEmpty();
 
     $described = array_map(
         static fn ($description): string => $description->id,
@@ -78,6 +82,7 @@ it('registers PollPlugin facets, SchemaSets, and PollDoctorCheck', function (): 
         ->and($plugin->tableNouns())->toBe(['polls', 'poll_votes'])
         ->and($plugin->schemaSetProviders())->not->toBeEmpty()
         ->and($plugin->schemaComponents())->not->toBeEmpty()
+        ->and($plugin->panelProviders())->not->toBeEmpty()
         ->and($plugin->healthChecks())->toBe([PollDoctorCheck::class])
         ->and($plugin->problemProviders())->not->toBeEmpty();
 });

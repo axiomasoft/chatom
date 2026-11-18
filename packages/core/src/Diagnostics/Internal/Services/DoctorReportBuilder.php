@@ -103,7 +103,7 @@ final readonly class DoctorReportBuilder
         foreach (resolve(PluginContributions::class)->healthChecks() as $contributor) {
             $code = $contributor->code();
 
-            if ($connectionFailed && ! $contributor instanceof ConnectionIndependentHealthCheck) {
+            if ($connectionFailed && ! $contributor instanceof ConnectionIndependentHealthCheck && (! $contributor instanceof PackmanHealthCheckAdapter || ! $contributor->runsWithoutConnection())) {
                 $slices[$code] = ['status' => 'skipped_connection_failed'];
 
                 continue;

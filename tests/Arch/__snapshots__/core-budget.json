@@ -1,6 +1,7 @@
 {
     "runtime_require": {
         "axiomasoft/packman": "^0.1",
+        "axiomasoft/packman-panels": "^0.1",
         "axiomasoft/packman-plugins": "^0.1",
         "axiomasoft/packman-schema": "^0.1",
         "ext-filter": "*",
@@ -77,6 +78,7 @@
     "config_roots": {
         "chatom": [
             "actors",
+            "audit",
             "broadcasting",
             "channel_types",
             "content_filters",
@@ -94,6 +96,7 @@
             "presence",
             "push",
             "route",
+            "search_projection",
             "spaces",
             "table_names",
             "tenancy",

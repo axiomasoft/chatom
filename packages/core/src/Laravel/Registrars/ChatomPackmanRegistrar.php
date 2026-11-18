@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Laravel\Registrars;
 
+use Chatom\Plugins\Internal\ChatomPluginActivationGate;
 use Illuminate\Contracts\Foundation\Application;
 use Packman\Attributes\Internal;
 use Packman\Foundation\Contracts\PackageRegistrar;
 use Packman\PackmanServiceProvider;
+use Packman\Panels\Laravel\PanelsServiceProvider;
+use Packman\Plugins\Contracts\Registry\PluginActivationGate;
 use Packman\Plugins\Laravel\PluginsServiceProvider;
 use Packman\Schema\Laravel\SchemaServiceProvider;
 
@@ -17,10 +20,16 @@ final class ChatomPackmanRegistrar implements PackageRegistrar
 {
     public function register(Application $app): void
     {
+        $app->singletonIf(
+            PluginActivationGate::class,
+            static fn (Application $app): PluginActivationGate => new ChatomPluginActivationGate($app),
+        );
+
         foreach ([
             PackmanServiceProvider::class,
             PluginsServiceProvider::class,
             SchemaServiceProvider::class,
+            PanelsServiceProvider::class,
         ] as $provider) {
             $app->register($provider);
         }

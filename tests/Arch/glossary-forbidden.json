@@ -1684,5 +1684,266 @@
             "use": "chatom.nodes"
         }
     ],
-    "allow": []
+    "allow": [
+        {
+            "path": "composer.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "docs/reference/public-api.md",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/attachments/composer.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/attachments/resources/contracts/php-api.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/attachments/src/AttachmentsPlugin.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/attachments/src/Laravel/Registrars/AttachmentsExtensionRegistrar.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/attachments/src/Panels/AttachmentsPanelProvider.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/attachments/tests/Feature/PackmanIntegrationTest.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/core/composer.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/core/resources/contracts/php-api.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/core/src/Laravel/Registrars/ChatomExtensionRegistrar.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/core/src/Laravel/Registrars/ChatomPackmanRegistrar.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/core/src/Panels/ChatomPanelProvider.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/core/src/Plugins/ChatomCorePlugin.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/core/tests/Feature/PackmanIntegrationTest.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/forum/composer.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/forum/resources/contracts/php-api.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/forum/src/ForumPlugin.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/forum/src/Panels/ForumPanelProvider.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/forum/tests/Feature/PackmanIntegrationTest.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/poll/composer.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/poll/resources/contracts/php-api.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/poll/src/Laravel/Registrars/PollExtensionRegistrar.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/poll/src/Panels/PollPanelProvider.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/poll/src/PollPlugin.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/poll/tests/Feature/PackmanIntegrationTest.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/testkit/composer.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/voice-message/composer.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/voice-message/resources/contracts/php-api.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/voice-message/src/Laravel/Registrars/VoiceMessageExtensionRegistrar.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/voice-message/src/Panels/VoiceMessagePanelProvider.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/voice-message/src/VoiceMessagePlugin.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/voice-message/tests/Feature/PackmanIntegrationTest.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/webhooks/composer.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/webhooks/resources/contracts/php-api.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/webhooks/src/Laravel/Registrars/WebhooksExtensionRegistrar.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/webhooks/src/Panels/WebhooksPanelProvider.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/webhooks/src/WebhooksPlugin.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packages/webhooks/tests/Feature/PackmanIntegrationTest.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "packman.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Arch/Support/ArchitectureGateScanner.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Arch/Support/FeatureDependencyOwnership.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Arch/__snapshots__/core-budget.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Arch/fixtures/conformance-proof-controls.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Arch/mutation-zones.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Fixtures/Api/public-additions.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Fixtures/Api/transition-map.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Fixtures/Architecture/dependency-necessity.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Fixtures/Composition/assembly-surface.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Fixtures/Ownership/target-map.json",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
+            "path": "tests/Integration/Composition/PackmanDomainParityTest.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        }
+    ]
 }

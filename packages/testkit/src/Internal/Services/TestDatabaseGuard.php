@@ -7,20 +7,24 @@ namespace Chatom\Testkit\Internal\Services;
 use Chatom\Testkit\Exceptions\UnsafeTestDatabaseException;
 use Illuminate\Support\Env;
 use Packman\Attributes\Internal;
+use Packman\Testkit\Data\Database\TestDatabaseIdentity as PackmanTestDatabaseIdentity;
+use Packman\Testkit\Exceptions\Database\UnsafeTestDatabaseException as PackmanUnsafeTestDatabaseException;
+use Packman\Testkit\Support\Database\TestDatabaseGuard as PackmanTestDatabaseGuard;
 use PDO;
 use Stringable;
 
 /**
  * Fail-closed identification of a disposable PostgreSQL or MySQL test database.
  *
- * A `_test` suffix is never enough: application environment, an explicit
- * test-only opt-in and a live `current_database()` match must all agree
- * before destructive harness work (locks, crash, terminate-backend).
+ * Delegates dangerous-name and destructive opt-in validation to {@see PackmanTestDatabaseGuard}
+ * while enforcing Chatom's local-host allowlist, `APP_ENV=testing`, and live `current_database()` verification.
  */
 #[Internal]
 final class TestDatabaseGuard
 {
     public const string OPT_IN_ENV = 'CHATOM_TEST_DESTRUCTIVE_OPT_IN';
+
+    public const string PACKMAN_OPT_IN_ENV = 'PACKMAN_TEST_DESTRUCTIVE_OPT_IN';
 
     public const string SQLITE_SKIP_REASON = 'PostgreSQL concurrency proof requires DB_CONNECTION=pgsql with independent backend sessions; SQLite cannot provide that proof.';
 
@@ -110,7 +114,13 @@ final class TestDatabaseGuard
     public static function assertConfiguredIdentity(array $config): void
     {
         self::assertTestingEnvironment();
-        self::assertOptIn();
+        $optIn = self::hasDestructiveOptIn();
+
+        if (! $optIn) {
+            throw new UnsafeTestDatabaseException(
+                'Refusing destructive work: missing test-only opt-in '.self::OPT_IN_ENV.'=1 or '.self::PACKMAN_OPT_IN_ENV.'=1.',
+            );
+        }
 
         $driver = self::configurationString($config['driver'] ?? '');
 
@@ -122,16 +132,11 @@ final class TestDatabaseGuard
 
         $database = self::configurationString($config['database'] ?? '');
         $host = self::configurationString($config['host'] ?? '');
+        $port = self::configurationInteger($config['port'] ?? 0);
 
-        if ($database === '' || in_array($database, self::SYSTEM_DATABASES, true)) {
+        if ($database === '' || in_array(strtolower($database), self::SYSTEM_DATABASES, true)) {
             throw new UnsafeTestDatabaseException(
                 "Refusing destructive work against system or empty database [{$database}].",
-            );
-        }
-
-        if (! self::isTestDatabaseName($database)) {
-            throw new UnsafeTestDatabaseException(
-                "Refusing destructive work against database [{$database}]: name is not a positively identified test identity.",
             );
         }
 
@@ -140,6 +145,14 @@ final class TestDatabaseGuard
                 "Refusing destructive work against host [{$host}]: not a positively identified local test endpoint.",
             );
         }
+
+        if (preg_match('/^[a-z][a-z0-9_]*_test(?:_[a-z0-9]+)?$/', $database) !== 1) {
+            throw new UnsafeTestDatabaseException(
+                "Refusing destructive work against database [{$database}]: name is not a positively identified test identity.",
+            );
+        }
+
+        self::assertPackmanSafe($driver, $host, $port, $database, $optIn);
     }
 
     /**
@@ -177,16 +190,20 @@ final class TestDatabaseGuard
             );
         }
 
-        if (! self::isTestDatabaseName($current) || in_array($current, self::SYSTEM_DATABASES, true)) {
+        if (! self::isTestDatabaseName($current) || in_array(strtolower($current), self::SYSTEM_DATABASES, true)) {
             throw new UnsafeTestDatabaseException(
                 "Live current_database() [{$current}] is not a positively identified test identity.",
             );
         }
 
+        $host = self::configurationString($config['host']);
+        $port = self::configurationInteger($config['port']);
+        self::assertPackmanSafe($mysql ? 'mysql' : 'pgsql', $host, $port, $current, self::hasDestructiveOptIn());
+
         return new TestDatabaseIdentity(
             driver: $mysql ? 'mysql' : 'pgsql',
-            host: self::configurationString($config['host']),
-            port: self::configurationInteger($config['port']),
+            host: $host,
+            port: $port,
             database: $database,
             currentDatabase: $current,
             serverVersion: $version,
@@ -213,6 +230,66 @@ final class TestDatabaseGuard
         ]);
     }
 
+    public static function isTestDatabaseName(string $name): bool
+    {
+        if (preg_match('/^[a-z][a-z0-9_]*_test(?:_[a-z0-9]+)?$/', $name) !== 1) {
+            return false;
+        }
+
+        $normalized = (string) preg_replace('/(_test)_[a-z0-9]+$/', '$1', $name);
+
+        try {
+            PackmanTestDatabaseGuard::assertSafe(
+                new PackmanTestDatabaseIdentity(
+                    driver: 'pgsql',
+                    host: '127.0.0.1',
+                    port: 5432,
+                    database: $normalized,
+                    username: 'test',
+                ),
+                optInOverride: true,
+            );
+        } catch (PackmanUnsafeTestDatabaseException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public static function envValue(string $key): string
+    {
+        $value = Env::get($key, getenv($key));
+
+        return is_string($value) ? $value : '';
+    }
+
+    private static function hasDestructiveOptIn(): bool
+    {
+        return self::envValue(self::OPT_IN_ENV) === '1'
+            || self::envValue(self::PACKMAN_OPT_IN_ENV) === '1'
+            || Env::get(self::PACKMAN_OPT_IN_ENV) === true;
+    }
+
+    private static function assertPackmanSafe(string $driver, string $host, int $port, string $database, bool $optIn): void
+    {
+        $normalized = (string) preg_replace('/(_test)_[a-z0-9]+$/', '$1', $database);
+
+        try {
+            PackmanTestDatabaseGuard::assertDestructiveSafe(
+                new PackmanTestDatabaseIdentity(
+                    driver: $driver,
+                    host: $host,
+                    port: $port,
+                    database: $normalized,
+                    username: 'test',
+                ),
+                optInOverride: $optIn,
+            );
+        } catch (PackmanUnsafeTestDatabaseException $exception) {
+            throw new UnsafeTestDatabaseException($exception->getMessage(), $exception->getCode(), previous: $exception);
+        }
+    }
+
     private static function configurationString(mixed $value): string
     {
         if ($value === null || is_scalar($value) || $value instanceof Stringable) {
@@ -231,18 +308,6 @@ final class TestDatabaseGuard
         throw new UnsafeTestDatabaseException('Refusing destructive work: invalid database configuration value.');
     }
 
-    public static function isTestDatabaseName(string $name): bool
-    {
-        return (bool) preg_match('/^[a-z][a-z0-9_]*_test(?:_[a-z0-9]+)?$/', $name);
-    }
-
-    public static function envValue(string $key): string
-    {
-        $value = Env::get($key, getenv($key));
-
-        return is_string($value) ? $value : '';
-    }
-
     private static function assertTestingEnvironment(): void
     {
         $env = self::envValue('APP_ENV');
@@ -250,15 +315,6 @@ final class TestDatabaseGuard
         if ($env !== 'testing') {
             throw new UnsafeTestDatabaseException(
                 "Refusing destructive work: APP_ENV is [{$env}], expected [testing].",
-            );
-        }
-    }
-
-    private static function assertOptIn(): void
-    {
-        if (self::envValue(self::OPT_IN_ENV) !== '1') {
-            throw new UnsafeTestDatabaseException(
-                'Refusing destructive work: missing test-only opt-in '.self::OPT_IN_ENV.'=1.',
             );
         }
     }

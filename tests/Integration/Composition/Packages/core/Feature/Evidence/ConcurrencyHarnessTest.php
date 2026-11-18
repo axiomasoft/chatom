@@ -76,8 +76,10 @@ it('rejects the default sqlite profile before destructive work', function (): vo
 
 it('rejects a missing test-only opt-in even when the database name ends with _test', function (): void {
     withEnv(TestDatabaseGuard::OPT_IN_ENV, null, function (): void {
-        expect(fn () => TestDatabaseGuard::assertConfiguredIdentity(pgsqlLookingConfig()))
-            ->toThrow(UnsafeTestDatabaseException::class, 'opt-in');
+        withEnv(TestDatabaseGuard::PACKMAN_OPT_IN_ENV, null, function (): void {
+            expect(fn () => TestDatabaseGuard::assertConfiguredIdentity(pgsqlLookingConfig()))
+                ->toThrow(UnsafeTestDatabaseException::class, 'opt-in');
+        });
     });
 });
 

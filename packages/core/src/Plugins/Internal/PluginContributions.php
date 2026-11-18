@@ -6,6 +6,7 @@ namespace Chatom\Plugins\Internal;
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Contracts\HealthCheck;
+use Chatom\Diagnostics\Internal\Services\PackmanHealthCheckAdapter;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Events\Internal\IntegrationEventFanout;
 use Chatom\Messages\Contracts\MessageContributor;
@@ -28,8 +29,11 @@ use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Foundation\Application;
 use LogicException;
 use Packman\Attributes\Internal;
+use Packman\Doctor\Contracts\DoctorCheck;
+use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
 
 /**
  * The one read path of core consumers to plugin contributions: class names come from the compiled graph of the
@@ -194,7 +198,32 @@ final readonly class PluginContributions
     /** @return list<HealthCheck> */
     public function healthChecks(): array
     {
-        return $this->make($this->graph()->healthChecks, HealthCheck::class);
+        $instances = [];
+        $keys = [];
+        $production = $this->container instanceof Application && $this->container->environment('production');
+
+        foreach ($this->graph()->healthChecks as $class) {
+            $raw = $this->container->make($class);
+
+            if ($raw instanceof HealthCheck) {
+                $instance = $raw;
+            } elseif ($raw instanceof PackmanHealthCheck || $raw instanceof DoctorCheck) {
+                $instance = new PackmanHealthCheckAdapter($raw, $production);
+            } else {
+                throw new LogicException("Plugin contribution {$class} does not implement ".HealthCheck::class.'.');
+            }
+
+            $key = $instance->code();
+            $this->assertIdentity('healthChecks', $class, $key);
+
+            if ($key === '' || isset($keys[$key]) || in_array($key, ContributionCatalogue::CORE_HEALTH, true)) {
+                throw new LogicException('PLUGIN_RUNTIME_IDENTITY_DUPLICATE: healthChecks '.$key);
+            }
+            $keys[$key] = true;
+            $instances[] = $instance;
+        }
+
+        return $instances;
     }
 
     /** @return list<ProjectionRebuilder> */
