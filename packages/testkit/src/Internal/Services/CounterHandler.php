@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Packman\Attributes\Internal;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
@@ -13,6 +12,7 @@ use Chatom\Documents\Data\NodeActionReadContext;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Testkit\Internal\Support\StoredValue;
+use Packman\Attributes\Internal;
 
 /** Synthetic owner; core's operation dispatcher authorizes before the first owner query. */
 #[Internal]

@@ -8,7 +8,6 @@ use Chatom\Audit\Internal\AuditSettings;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\CompiledSections;
@@ -27,6 +26,7 @@ use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Files\AcmeFileSource;
 use Chatom\Tests\Fixtures\Files\AcmeFilesPlugin;
 use Chatom\Tests\Fixtures\Files\WithoutAttachmentsPlugin;
+use Packman\Config\Data\CompileContext;
 
 pest()->group('database-free');
 uses(WithoutAttachmentsPlugin::class);

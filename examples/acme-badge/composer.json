@@ -5,7 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "axiomasoft/chatom": "^1.0@RC"
+        "axiomasoft/chatom": "^1.0@RC",
+        "axiomasoft/packman-plugins": "^0.1"
     },
     "require-dev": {
         "axiomasoft/chatom-testkit": "1.0.0"
@@ -13,14 +14,25 @@
     "autoload": { "psr-4": { "Acme\\ChatomBadge\\": "src/" } },
     "autoload-dev": { "psr-4": { "Acme\\ChatomBadge\\Tests\\": "tests/" } },
     "extra": { "laravel": { "providers": ["Acme\\ChatomBadge\\BadgeServiceProvider"] } },
-    "repositories": [{
-        "type": "path", "url": "../../packages/*",
-        "options": { "versions": {
-            "axiomasoft/chatom": "1.0.0",
-            "axiomasoft/chatom-testkit": "1.0.0"
-        } }
-    }],
-    "minimum-stability": "RC",
+    "repositories": [
+        {
+            "type": "path", "url": "../../../packman/packages/*",
+            "options": { "versions": {
+                "axiomasoft/packman": "0.1.x-dev",
+                "axiomasoft/packman-plugins": "0.1.x-dev",
+                "axiomasoft/packman-schema": "0.1.x-dev",
+                "axiomasoft/packman-testkit": "0.1.x-dev"
+            } }
+        },
+        {
+            "type": "path", "url": "../../packages/*",
+            "options": { "versions": {
+                "axiomasoft/chatom": "1.0.0",
+                "axiomasoft/chatom-testkit": "1.0.0"
+            } }
+        }
+    ],
+    "minimum-stability": "dev",
     "prefer-stable": true,
     "config": { "allow-plugins": { "pestphp/pest-plugin": true } },
     "scripts": { "test": "@php vendor/bin/pest" }

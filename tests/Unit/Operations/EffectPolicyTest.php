@@ -198,7 +198,7 @@ it('keeps contributed database writes in Project and Record and core locks intac
 
 it('uses explicit effect metadata in real first-party declarations with owner operations intact', function (): void {
     $registrar = new PluginRegistrar(ForumPlugin::ID);
-    (new ForumPlugin)->register($registrar);
+    (new ForumPlugin)->contribute($registrar);
     $declarations = $registrar->declarations();
     $operations = CoreOperations::definitions();
 
@@ -240,7 +240,7 @@ it('uses explicit effect metadata in real first-party declarations with owner op
 
 it('rejects a foreign sole writer or missing owner authorization despite legal database effects', function (string $violation): void {
     $registrar = new PluginRegistrar('test.ops');
-    (new OpsPlugin)->register($registrar);
+    (new OpsPlugin)->contribute($registrar);
     $stages = $registrar->declarations()['stages'];
     $owners = array_fill_keys(array_column($stages, 'id'), 'test.ops');
     $message = match ($violation) {

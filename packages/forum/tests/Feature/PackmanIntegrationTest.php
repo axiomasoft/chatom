@@ -7,6 +7,7 @@ use Chatom\Forum\Diagnostics\ForumDoctorCheck;
 use Chatom\Forum\Enums\ForumErrorCode;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\ForumPlugin;
+use Chatom\Plugins\PluginRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Packman\Config\Contracts\OptionsFactory;
 use Packman\Config\Exceptions\InvalidConfiguration;
@@ -15,7 +16,6 @@ use Packman\Doctor\Contracts\DoctorRegistryContract;
 use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
-use Packman\Extensions\Contracts\Persistence\WithDatabaseRegistration;
 use Packman\Extensions\ExtensionInspector;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
@@ -40,7 +40,9 @@ it('registers ForumErrorCode definitions and coded exception descriptors', funct
         $definition = $registry->get($code);
 
         expect($definition->type)->toBe('urn:packman:problem:'.$code->value())
-            ->and($definition->defaultStatus)->toBe($code->httpStatus());
+            ->and($definition->defaultStatus)->toBe($code->httpStatus())
+            ->and($code->title())->not->toBe('')
+            ->and($code->problemCategory())->not->toBeNull();
     }
 
     expect(ForumSpaceMisconfiguredException::sharedCompanionTable('forum', 'other', 'chatom_forum_topics')->errorDescriptor()->errorCode)
@@ -52,7 +54,6 @@ it('registers ForumPlugin facets and ForumDoctorCheck', function (): void {
     $profile = ExtensionInspector::inspect($plugin);
 
     expect($plugin)->toBeInstanceOf(ExtensionPlugin::class)
-        ->and($plugin)->not->toBeInstanceOf(WithDatabaseRegistration::class)
         ->and($profile->hasConfiguration)->toBeTrue()
         ->and($profile->slotContributions)->not->toBeEmpty()
         ->and($profile->hasSchema)->toBeTrue()
@@ -74,4 +75,16 @@ it('registers ForumPlugin facets and ForumDoctorCheck', function (): void {
     $staticFindings = $checks[0]->run(new DoctorContext(production: false, probeStorage: false, sampleLimit: 10));
     expect($staticFindings)->not->toBeEmpty()
         ->and($staticFindings[0]->status)->toBe(CheckStatus::Ok);
+
+    $registrar = new PluginRegistrar('chatom.forum');
+    $plugin->contribute($registrar);
+    expect($plugin->configRoot())->toBe('chatom-forum')
+        ->and($plugin->defaultConfigPath())->toBeFile()
+        ->and($plugin->optionsClass())->toBe(ForumOptions::class)
+        ->and($plugin->slotContributions())->not->toBeEmpty()
+        ->and($plugin->tablePrefix())->toBe('chatom_forum')
+        ->and($plugin->tableNouns())->not->toBeEmpty()
+        ->and($plugin->schemaComponents())->not->toBeEmpty()
+        ->and($plugin->healthChecks())->toBe([ForumDoctorCheck::class])
+        ->and($plugin->problemProviders())->not->toBeEmpty();
 });

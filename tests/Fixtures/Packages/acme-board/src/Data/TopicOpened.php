@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Acme\Board\Data;
 
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 
 /** The fact board.create-topic leaves on its result: the channel of the new topic. */
 #[Api(since: '1.0')]

@@ -8,6 +8,60 @@
         },
         {
             "rule": "G06",
+            "path": "bin/php84",
+            "contains": "echo \"php84 OK: $version, extensions complete\"",
+            "term": "extensions"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/attachments/resources/schemas/config.schema.json",
+            "contains": "\"voice\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/resources/contracts/php-api.json",
+            "contains": "\"value\": \"'voice'\"",
+            "term": "voice"
+        },
+        {
+            "rule": "G26",
+            "path": "packages/attachments/composer.json",
+            "contains": "\"package-type\": \"addon\",",
+            "term": "addon"
+        },
+        {
+            "rule": "G26",
+            "path": "packages/forum/composer.json",
+            "contains": "\"package-type\": \"addon\",",
+            "term": "addon"
+        },
+        {
+            "rule": "G26",
+            "path": "packages/poll/composer.json",
+            "contains": "\"package-type\": \"addon\",",
+            "term": "addon"
+        },
+        {
+            "rule": "G26",
+            "path": "packages/voice-message/composer.json",
+            "contains": "\"package-type\": \"addon\",",
+            "term": "addon"
+        },
+        {
+            "rule": "G26",
+            "path": "packages/webhooks/composer.json",
+            "contains": "\"package-type\": \"addon\",",
+            "term": "addon"
+        },
+        {
+            "rule": "G26",
+            "path": "packman.json",
+            "contains": "\"type\": \"addon\",",
+            "term": "addon"
+        },
+        {
+            "rule": "G06",
             "path": ".github/workflows/ci.yml",
             "contains": "extensions: dom, mbstring, pdo_sqlite, sqlite3",
             "term": "extensions"

@@ -692,7 +692,7 @@ it('serves relevance by rank on PostgreSQL and by recent cursor pages on other d
         expect($cursor)->toBeString();
         fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 1, 'cursor' => $cursor])
             ->assertUnprocessable();
-        $scope = json_decode(explode('.', base64_decode(strtr($cursor, '-_', '+/')), 2)[1], true, flags: JSON_THROW_ON_ERROR);
+        $scope = json_decode(explode('.', base64_decode(strtr($cursor, '-_', '+/'), true), 2)[1], true, flags: JSON_THROW_ON_ERROR);
         $relevanceScope = str_replace('"sort":"recent"', '"sort":"relevance"', $scope['s']);
         $relevanceCursor = HistoryCursor::wrap($relevanceScope, $scope['c']);
         fsearchRun(['q' => 'rankproof', 'sort' => 'relevance', 'limit' => 1, 'cursor' => $relevanceCursor])

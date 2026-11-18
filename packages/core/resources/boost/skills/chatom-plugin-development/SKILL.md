@@ -1,33 +1,32 @@
 ---
 name: chatom-plugin-development
-description: Build and test chatom plugins — manifest, registrar contributions, pipeline stages, document nodes, schema components and testkit contract suites. Use when creating or changing a package that extends chatom through the Plugin contract.
+description: Build and test chatom plugins — Packman ExtensionPlugin, manifest, registrar contributions, pipeline stages, document nodes, schema components and testkit contract suites. Use when creating or changing a package that extends chatom through Packman ExtensionPlugin and ChatomExtension.
 ---
 
 # Chatom plugin development
 
 ## When to use this skill
 
-Use it when creating or changing a package that extends chatom through `Chatom\Plugins\Contracts\Plugin`. The full
+Use it when creating or changing a package that extends chatom through `Packman\Plugins\Contracts\Registry\ExtensionPlugin` (and `Chatom\Plugins\Contracts\ChatomExtension` when declaring chatom domain contributions). The full
 walkthrough is `docs/advanced/plugins.md`; the example package is `examples/acme-badge`.
 
 ## Rules that always hold
 
-- `manifest()` and `register()` are pure declarations: no I/O, no container lookups, no closures. Every argument is a
+- `manifest()`, `register()` and `contribute()` are pure declarations: no I/O, no container lookups, no closures. Every argument is a
   class name, a scalar or a readonly value object, so the plugin graph survives the `chatom:optimize` cache.
 - A plugin depends on core, never the reverse, and never writes a table another package owns.
-- Import only `#[Api]` and `#[Spi]` types, never an `Internal` namespace.
+- Import only `#[Packman\Attributes\Api]` and `#[Packman\Attributes\Spi]` types, never an `Internal` namespace.
 - The plugin id is dot-separated lowercase kebab-case, such as `acme.badge`. Ids starting with `chatom.`, `core` or
   `legacy.` are reserved for classes in the `Chatom\` namespace.
-- The manifest carries no version; Composer is the version authority.
+- Composer is the version authority; `Packman\Plugins\Data\Plugin\PluginManifest` carries id, version, dependencies, and optional resource/database metadata.
 
 ## Steps
 
-1. Package: `axiomasoft/chatom` in `require`, `axiomasoft/chatom-testkit` in `require-dev`, your PSR-4 namespace and
+1. Package: `axiomasoft/chatom` and `axiomasoft/packman-plugins` in `require`, `axiomasoft/chatom-testkit` in `require-dev`, your PSR-4 namespace and
    your provider under `extra.laravel.providers`.
 2. Provider: in `register()` call `Chatom\Plugins\Plugins::add($this->app, YourPlugin::class)`. Registering after the
    definitions are resolved is refused.
-3. Plugin: implement `Chatom\Plugins\Contracts\Plugin`; return a `Chatom\Plugins\PluginManifest` from `manifest()` and
-   list contributions on the `Chatom\Plugins\PluginRegistrar` in `register()`.
+3. Plugin: implement `Packman\Plugins\Contracts\Registry\ExtensionPlugin` (+ composable `Packman\Extensions\Contracts\*` facets such as `WithConfiguration`, `WithSchema`, `WithSlots`, `WithDiagnostics`, `WithCapabilities`) and `Chatom\Plugins\Contracts\ChatomExtension` when registering chatom domain declarations; return a `Packman\Plugins\Data\Plugin\PluginManifest` from `manifest()` and list domain contributions on `Chatom\Plugins\PluginRegistrar` in `contribute()`.
 4. Contribute what you need: `node()` for a versioned document node with a codec and upgraders, `schema()` for your
    own tables, `stage()` for a pipeline stage on an existing operation, `operation()` for a new write,
    `eventFamily()`, `routes()`, `config()`, `driver()`, `agent()` and operator tooling.

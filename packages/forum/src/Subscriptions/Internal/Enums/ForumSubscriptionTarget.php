@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Enums;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * The kind of thing a forum subscription watches (plan §notif). One table covers all
  * three polymorphic targets via (target_type, target_id):

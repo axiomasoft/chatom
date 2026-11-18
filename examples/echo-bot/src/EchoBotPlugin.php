@@ -7,19 +7,44 @@ namespace Acme\EchoBot;
 use Acme\EchoBot\Schema\BotsSchema;
 use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Agents\Triggers\MentionTrigger;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Extensions\Concerns\Persistence\OwnsSchema;
+use Packman\Extensions\Contracts\Persistence\WithSchema;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-final class EchoBotPlugin implements Plugin
+final class EchoBotPlugin implements ChatomExtension, ExtensionPlugin, WithSchema
 {
-    public function manifest(): PluginManifest
+    use OwnsSchema;
+
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.echo-bot');
+        return new PackmanPluginManifest('acme.echo-bot');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->schema(BotsSchema::class)->agent(new AgentDefinition('bot', EchoHandler::class, MentionTrigger::class));
+    }
+
+    public function tablePrefix(): string
+    {
+        return '';
+    }
+
+    /** @return list<string> */
+    public function tableNouns(): array
+    {
+        return ['bots'];
+    }
+
+    /** @return list<class-string> */
+    public function schemaComponents(): array
+    {
+        return [BotsSchema::class];
     }
 }

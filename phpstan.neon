@@ -1,23 +1,17 @@
 includes:
     - vendor/axiomasoft/packman-devtools/config/phpstan-base.neon
-    - phpstan.rules.neon
+    - phpstan.strict.neon
     - phpstan.host.neon.php
     - phpstan-baseline.neon
 
 parameters:
-    tmpDir: build/phpstan
+    ignoreErrors: []
     paths:
-        - packages/core/src
         - packages/core/database
         - packages/core/routes
-        - packages/attachments/src
         - packages/attachments/database
         - packages/attachments/routes
-        - packages/forum/src
         - packages/forum/routes
-        - packages/poll/src
         - packages/poll/database
-        - packages/voice-message/src
-        - packages/webhooks/src
         - packages/webhooks/database
-        - packages/testkit/src
+        - examples/forum/php

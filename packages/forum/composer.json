@@ -74,6 +74,9 @@
             ]
         },
         "packman": {
+            "schema-version": 1,
+            "package-type": "addon",
+            "stability": "stable",
             "error-prefix": "forum",
             "owns": [
                 "Audit",

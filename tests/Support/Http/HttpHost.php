@@ -11,8 +11,7 @@ use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Http\Internal\Routing\HttpRouteCacheDoctor;
 use Chatom\Http\RouteContribution;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Testkit\Internal\Actors\TestActor;
@@ -25,6 +24,9 @@ use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
@@ -109,16 +111,18 @@ final class HttpCounterController
     }
 }
 
-final class HttpCounterPlugin implements Plugin
+final class HttpCounterPlugin implements ChatomExtension, ExtensionPlugin
 {
     public static string $root;
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.counter', self::$root.'/resources');
+        return new PackmanPluginManifest('acme.counter', resourceRoot: self::$root.'/resources');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->routeGroup(new RouteContribution('acme.counter.api', self::$root.'/routes/counter.php'));
     }

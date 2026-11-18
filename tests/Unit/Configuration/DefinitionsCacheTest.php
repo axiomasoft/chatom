@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Capabilities\Internal\CapabilityRegistry;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Services\DefinitionsCache;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Composer\InstalledVersions;
+use Packman\Config\Data\CompileContext;
 
 function p051CacheContext(string $env = 'testing'): CompileContext
 {

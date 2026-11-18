@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Acme\Board\Internal\Sections;
 
 use Acme\Board\Internal\Settings\BoardSettings;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
 final class BoardSection implements ConfigSection
 {

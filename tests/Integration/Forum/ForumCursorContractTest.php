@@ -129,11 +129,11 @@ it('reuses the public scoped codec with unchanged wire and cursor validation sem
         ->and($codec->decode($encoded, $scope))->toBe($seek)
         ->and($codec->decode(null, $scope))->toBeNull()
         ->and($codec->decode('', $scope))->toBeNull()
-        ->and(base64_decode(strtr($encoded, '-_', '+/')))->toContain($scope)->toContain($seek);
+        ->and(base64_decode(strtr($encoded, '-_', '+/'), true))->toContain($scope)->toContain($seek);
 
     foreach ([[$encoded, 'another-scope'], ['unsigned-seek', $scope],
         [str_repeat('a', HistoryCursor::MAX_BYTES + 1), $scope],
-        [rtrim(strtr(base64_encode(str_replace($seek, 'altered-seek', base64_decode(strtr($encoded, '-_', '+/')))), '+/', '-_'), '='), $scope]] as [$input, $audience]) {
+        [rtrim(strtr(base64_encode(str_replace($seek, 'altered-seek', base64_decode(strtr($encoded, '-_', '+/'), true))), '+/', '-_'), '='), $scope]] as [$input, $audience]) {
         try {
             $codec->decode($input, $audience);
             $this->fail('Invalid cursors must fail before any listing read.');
@@ -151,7 +151,7 @@ it('rejects an authenticated envelope with an invalid endpoint seek format', fun
     $space = SpaceId::from('forum');
     $viewer = ActorRef::of('user', ForumPortFixture::MEMBER);
     $page = $reader->paginate(new ForumFeedQuery($space, $viewer, limit: 1));
-    $payload = json_decode(explode('.', base64_decode(strtr($page->nextCursor, '-_', '+/')), 2)[1], true, flags: JSON_THROW_ON_ERROR);
+    $payload = json_decode(explode('.', base64_decode(strtr($page->nextCursor, '-_', '+/'), true), 2)[1], true, flags: JSON_THROW_ON_ERROR);
     $invalid = app(ScopedCursorCodec::class)->encode($payload['s'], 'not-a-keyset');
 
     try {
@@ -186,7 +186,7 @@ it('traverses fixed feed ties completely for every sort and never places a skipp
             $cursor = $result['meta']['next_cursor'];
 
             if ($cursor !== null) {
-                expect(base64_decode(strtr($cursor, '-_', '+/')))->not->toContain((string) $private->channel_id);
+                expect(base64_decode(strtr($cursor, '-_', '+/'), true))->not->toContain((string) $private->channel_id);
             }
             expect(count($seen))->toBeLessThanOrEqual(4);
         } while ($cursor !== null);
@@ -204,7 +204,7 @@ it('rejects history scope reuse across storage and detects a modified signed see
     ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => ForumPortFixture::MEMBER, 'channel_role' => 'member', 'joined_at' => now()]);
     expect(fn () => $reads->history((string) $topic->channel_id, $viewer, $cursor, 1, 'default'))
         ->toThrow(HttpResponseException::class);
-    $decoded = base64_decode(strtr($cursor, '-_', '+/'));
+    $decoded = base64_decode(strtr($cursor, '-_', '+/'), true);
     $tampered = rtrim(strtr(base64_encode(str_replace('created_at_desc', 'position_desc', $decoded)), '+/', '-_'), '=');
     expect($tampered)->not->toBe($cursor);
     expect(fn () => $reads->history((string) $topic->channel_id, $viewer, $tampered, 1, 'forum'))
@@ -217,11 +217,11 @@ it('issues readable integrity-only feed cursors bound to viewer and filters and 
     $controller = app(ForumTopicController::class);
     $result = $controller->index(ForumPortFixture::request(ForumPortFixture::MEMBER, ['limit' => '1']))->getData(true);
     $cursor = $result['meta']['next_cursor'];
-    $decoded = base64_decode(strtr($cursor, '-_', '+/'));
+    $decoded = base64_decode(strtr($cursor, '-_', '+/'), true);
     [, $json] = explode('.', $decoded, 2);
     $payload = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
     expect($payload['s'])->toContain(ForumPortFixture::MEMBER)->toContain('criteria');
-    $seek = json_decode(base64_decode(strtr($payload['c'], '-_', '+/')), true, flags: JSON_THROW_ON_ERROR);
+    $seek = json_decode(base64_decode(strtr($payload['c'], '-_', '+/'), true), true, flags: JSON_THROW_ON_ERROR);
     expect($seek['channel_id'] ?? $seek[array_key_first(array_filter($seek, static fn ($v, $k) => str_ends_with($k, '.channel_id'), ARRAY_FILTER_USE_BOTH))] ?? null)->toBe($result['data'][0]['channel_id']);
     expect(fn () => $controller->index(ForumPortFixture::request(ForumPortFixture::OWNER, ['cursor' => $cursor, 'limit' => '1'])))
         ->toThrow(HttpResponseException::class);
@@ -256,7 +256,7 @@ it('shares feed cursors between the host port and HTTP while rejecting changed v
         ->toThrow(HttpResponseException::class);
     expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery(SpaceId::from('default'), $viewer, cursor: $port->nextCursor)), $proofObservations, 'attempt-3'))
         ->toThrow(InvalidArgumentException::class);
-    $payload = json_decode(explode('.', base64_decode(strtr($port->nextCursor, '-_', '+/')), 2)[1], true, flags: JSON_THROW_ON_ERROR);
+    $payload = json_decode(explode('.', base64_decode(strtr($port->nextCursor, '-_', '+/'), true), 2)[1], true, flags: JSON_THROW_ON_ERROR);
     $storage = hash('sha256', app(SpaceDefinitions::class)->get($space)->storageFingerprint());
     $otherStorage = HistoryCursor::wrap(str_replace($storage, str_repeat('0', 64), $payload['s']), $payload['c']);
     expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $otherStorage)), $proofObservations, 'attempt-4'))
@@ -277,10 +277,10 @@ it('rejects search cursor scope changes and exposes only the last returned visib
     $space = SpaceId::from('forum');
     $viewer = ActorRef::of('user', ForumPortFixture::MEMBER);
     $page = $reader->search(new ForumSearchQuery($space, $viewer, ' needle ', limit: 1));
-    $decoded = base64_decode(strtr($page->nextCursor, '-_', '+/'));
+    $decoded = base64_decode(strtr($page->nextCursor, '-_', '+/'), true);
     expect($decoded)->not->toContain((string) $hidden->getKey())->toContain('needle');
     $payload = json_decode(explode('.', $decoded, 2)[1], true, flags: JSON_THROW_ON_ERROR);
-    $seek = json_decode(base64_decode(strtr($payload['c'], '-_', '+/')), true, flags: JSON_THROW_ON_ERROR);
+    $seek = json_decode(base64_decode(strtr($payload['c'], '-_', '+/'), true), true, flags: JSON_THROW_ON_ERROR);
     expect(array_values($seek))->toContain($page->items[0]->messageId->value);
     foreach ([['viewer' => ActorRef::of('user', ForumPortFixture::OWNER)], ['term' => 'other'], ['solved' => false],
         ['author' => ActorRef::of('bot', ForumPortFixture::OWNER)], ['categorySlug' => 'unknown'], ['tagSlug' => 'unknown']] as $change) {

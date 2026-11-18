@@ -7,8 +7,8 @@ namespace Chatom\Webhooks\Internal\Schema;
 use Chatom\Schema\Contracts\RetiresSteps;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
-use Packman\Attributes\Internal;
 use Chatom\Webhooks\Internal\Schema\Steps\V1;
+use Packman\Attributes\Internal;
 
 /** Webhook endpoints and deliveries of every space, next to the space outbox they fan out from. */
 #[Internal]

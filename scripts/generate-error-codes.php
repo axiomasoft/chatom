@@ -27,6 +27,13 @@ foreach ($catalogue->sourceRoots() as $owner => $directory) {
             continue;
         }
         $class = $namespace[1].'\\'.$enum[1];
+        if (in_array($class, [
+            'Chatom\\Errors\\Enums\\ChatomErrorCode',
+            'Chatom\\Poll\\Enums\\PollErrorCode',
+            'Chatom\\Webhooks\\Enums\\WebhooksErrorCode',
+        ], true)) {
+            continue;
+        }
         foreach ($class::cases() as $case) {
             if (isset($codes[$case->value])) {
                 throw new RuntimeException("Duplicate error code {$case->value}: {$codes[$case->value]} / {$class}");

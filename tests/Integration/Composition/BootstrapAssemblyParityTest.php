@@ -19,10 +19,9 @@ use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
-use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
@@ -35,6 +34,9 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 pest()->group('database-free');
@@ -408,7 +410,7 @@ it('keeps forum contributions in their owning modules', function (): void {
     $plugin = (string) file_get_contents(dirname(__DIR__, 3).'/packages/forum/src/ForumPlugin.php');
     $owned = assemblyOwnedDeclarations();
 
-    expect($plugin)->toContain('ForumContributions::register($registrar, dirname(__DIR__))')
+    expect($plugin)->toContain('ForumContributions::register($registrar, dirname(__FILE__, 2))')
         ->and($plugin)->not->toContain('StageDefinition::make(')
         ->and($plugin)->toContain('return ForumContributions::messageStages()')
         ->and($plugin)->toContain('return ForumFoundationContribution::channelType()')
@@ -416,7 +418,7 @@ it('keeps forum contributions in their owning modules', function (): void {
     ConformanceProofControl::verify('tests/Integration/Composition/BootstrapAssemblyParityTest.php::keeps forum contributions in their owning modules', 'bootstrap-assembly-owners/v1', [
         'owned' => $owned,
         'plugin_stage_definition_make' => substr_count($plugin, 'StageDefinition::make('),
-        'plugin_contributions_register' => substr_count($plugin, 'ForumContributions::register($registrar, dirname(__DIR__))'),
+        'plugin_contributions_register' => substr_count($plugin, 'ForumContributions::register($registrar, dirname(__FILE__, 2))'),
         'plugin_message_stages' => substr_count($plugin, 'return ForumContributions::messageStages()'),
         'plugin_channel_type' => substr_count($plugin, 'return ForumFoundationContribution::channelType()'),
         'outcome' => $owned === assemblyExpectedDeclarations() ? 'accepted' : 'rejected', 'diagnostic' => '',
@@ -452,10 +454,10 @@ it('keeps forum facade ids and delegates registration to the fixed contributions
     expect(ForumPlugin::ID)->toBe('chatom.forum')
         ->and(ForumPlugin::TYPE)->toBe('forum_topic')
         ->and((new ForumPlugin)->manifest()->id)->toBe(ForumPlugin::ID)
-        ->and((new ReflectionMethod(ForumPlugin::class, 'register'))->getDeclaringClass()->getName())->toBe(ForumPlugin::class);
+        ->and((new ReflectionMethod(ForumPlugin::class, 'contribute'))->getDeclaringClass()->getName())->toBe(ForumPlugin::class);
 
     $registrar = new PluginRegistrar(ForumPlugin::ID);
-    (new ForumPlugin)->register($registrar);
+    (new ForumPlugin)->contribute($registrar);
     $again = new PluginRegistrar(ForumPlugin::ID);
     ForumContributions::register($again, dirname(__DIR__, 3).'/packages/forum');
 
@@ -469,7 +471,7 @@ it('keeps forum facade ids and delegates registration to the fixed contributions
     }
     ConformanceProofControl::verify('tests/Integration/Composition/BootstrapAssemblyParityTest.php::keeps forum facade ids and delegates registration to the fixed contributions', 'bootstrap-assembly-facade/v1', [
         'id' => ForumPlugin::ID, 'type' => ForumPlugin::TYPE, 'manifest_id' => (new ForumPlugin)->manifest()->id,
-        'register_declaring_class' => (new ReflectionMethod(ForumPlugin::class, 'register'))->getDeclaringClass()->getName(),
+        'register_declaring_class' => (new ReflectionMethod(ForumPlugin::class, 'contribute'))->getDeclaringClass()->getName(),
         'facade_slots' => array_keys($registrar->declarations()), 'contribution_slots' => array_keys($again->declarations()),
         'slot_counts' => $slots,
         'outcome' => array_values(array_map(static fn (array $pair): bool => $pair[0] === $pair[1], $slots)) === array_fill(0, count($slots), true) ? 'accepted' : 'rejected',
@@ -491,14 +493,16 @@ it('rejects a second shared moderation authorize stage', function (): void {
     ConformanceProofControl::verifyExceptions('tests/Integration/Composition/BootstrapAssemblyParityTest.php::rejects a second shared moderation authorize stage', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
-final class AssemblyDuplicateModerationPlugin implements Plugin
+final class AssemblyDuplicateModerationPlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('assembly.duplicate');
+        return new PackmanPluginManifest('assembly.duplicate');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         ForumModerationContribution::register($registrar);
         ForumModerationContribution::register($registrar);

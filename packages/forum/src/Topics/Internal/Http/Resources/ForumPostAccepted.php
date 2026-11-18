@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Http\Resources;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * Builds the accepted-answer flag exposed on a post resource — { is_accepted } — so the
  * client can highlight the post the topic marked as its answer. It rides on the

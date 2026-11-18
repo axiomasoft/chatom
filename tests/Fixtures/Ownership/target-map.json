@@ -377,6 +377,64 @@
                 "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
                 "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy"
             ]
+        },
+        "D-stage4-packman": {
+            "basis": "Stage 4 Packman alignment: retired duplicate Chatom attribute/config/plugin contracts superseded by axiomasoft/packman and added Packman integration types.",
+            "phase": "P4",
+            "retired": [
+                "Chatom\\Attributes\\Api",
+                "Chatom\\Attributes\\Spi",
+                "Chatom\\Attributes\\SpiKind",
+                "Chatom\\Configuration\\Contracts\\ConfigReader",
+                "Chatom\\Configuration\\Contracts\\ConfigSection",
+                "Chatom\\Configuration\\Contracts\\SettingsLookup",
+                "Chatom\\Configuration\\Data\\CompileContext",
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "types": [
+                "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
+                "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck",
+                "Chatom\\Attachments\\Errors\\AttachmentsProblemDefinitions",
+                "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsBindingsRegistrar",
+                "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsExtensionRegistrar",
+                "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets",
+                "Chatom\\Configuration\\ChatomOptions",
+                "Chatom\\Diagnostics\\ChatomDoctorCheck",
+                "Chatom\\Errors\\ChatomProblemDefinitions",
+                "Chatom\\Errors\\Enums\\ChatomErrorCode",
+                "Chatom\\Errors\\Internal\\LegacyWireErrorCode",
+                "Chatom\\Forum\\Configuration\\ForumOptions",
+                "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck",
+                "Chatom\\Forum\\Errors\\ForumProblemDefinitions",
+                "Chatom\\Forum\\Laravel\\Registrars\\ForumBindingsRegistrar",
+                "Chatom\\Forum\\Laravel\\Registrars\\ForumExtensionRegistrar",
+                "Chatom\\Laravel\\Registrars\\ChatomBindingsRegistrar",
+                "Chatom\\Laravel\\Registrars\\ChatomConfigRegistrar",
+                "Chatom\\Laravel\\Registrars\\ChatomExtensionRegistrar",
+                "Chatom\\Laravel\\Registrars\\ChatomPackmanRegistrar",
+                "Chatom\\Laravel\\Registrars\\ChatomRuntimeRegistrar",
+                "Chatom\\Plugins\\ChatomCorePlugin",
+                "Chatom\\Plugins\\Contracts\\ChatomExtension",
+                "Chatom\\Poll\\Diagnostics\\PollDoctorCheck",
+                "Chatom\\Poll\\Enums\\PollErrorCode",
+                "Chatom\\Poll\\Errors\\PollProblemDefinitions",
+                "Chatom\\Poll\\Exceptions\\InvalidPollException",
+                "Chatom\\Poll\\Laravel\\Registrars\\PollExtensionRegistrar",
+                "Chatom\\Poll\\Schema\\PollSchemaSets",
+                "Chatom\\Schema\\ChatomSchemaSets",
+                "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
+                "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck",
+                "Chatom\\VoiceMessage\\Enums\\VoiceMessageProblemCode",
+                "Chatom\\VoiceMessage\\Errors\\VoiceMessageProblemDefinitions",
+                "Chatom\\VoiceMessage\\Laravel\\Registrars\\VoiceMessageExtensionRegistrar",
+                "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
+                "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck",
+                "Chatom\\Webhooks\\Enums\\WebhooksErrorCode",
+                "Chatom\\Webhooks\\Errors\\WebhooksProblemDefinitions",
+                "Chatom\\Webhooks\\Laravel\\Registrars\\WebhooksBindingsRegistrar",
+                "Chatom\\Webhooks\\Laravel\\Registrars\\WebhooksExtensionRegistrar",
+                "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets"
+            ]
         }
     },
     "types": [
@@ -1167,8 +1225,8 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Attributes/Api.php",
             "target_marker": "Api",
-            "action": "keep",
-            "phase": null
+            "action": "retire",
+            "phase": "Stage4"
         },
         {
             "fqcn": "Chatom\\Attributes\\Spi",
@@ -1177,8 +1235,8 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Attributes/Spi.php",
             "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2"
+            "action": "retire",
+            "phase": "Stage4"
         },
         {
             "fqcn": null,
@@ -1187,8 +1245,8 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Attributes/SpiKind.php",
             "target_marker": "Api",
-            "action": "new",
-            "phase": "P2"
+            "action": "retire",
+            "phase": "Stage4"
         },
         {
             "fqcn": "Chatom\\Audit\\AuditIntents",
@@ -2565,8 +2623,8 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Configuration/Contracts/ConfigReader.php",
             "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
+            "action": "retire",
+            "phase": "Stage4"
         },
         {
             "fqcn": "Chatom\\Configuration\\Contracts\\ConfigSection",
@@ -2575,8 +2633,8 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Configuration/Contracts/ConfigSection.php",
             "target_marker": "SpiI",
-            "action": "keep",
-            "phase": null
+            "action": "retire",
+            "phase": "Stage4"
         },
         {
             "fqcn": "Chatom\\Configuration\\Contracts\\SettingsLookup",
@@ -2585,8 +2643,8 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Configuration/Contracts/SettingsLookup.php",
             "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
+            "action": "retire",
+            "phase": "Stage4"
         },
         {
             "fqcn": "Chatom\\Configuration\\Data\\CompileContext",
@@ -2595,8 +2653,8 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Configuration/Data/CompileContext.php",
             "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2"
+            "action": "retire",
+            "phase": "Stage4"
         },
         {
             "fqcn": "Chatom\\Configuration\\Data\\DriverSettings",
@@ -9823,8 +9881,8 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Plugins/Contracts/Plugin.php",
             "target_marker": "SpiI",
-            "action": "keep",
-            "phase": null
+            "action": "retire",
+            "phase": "Stage4"
         },
         {
             "fqcn": null,
@@ -14727,6 +14785,490 @@
             "action": "new",
             "phase": "P4",
             "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Configuration/AttachmentsOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Diagnostics/AttachmentsDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Errors\\AttachmentsProblemDefinitions",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Errors\\AttachmentsProblemDefinitions",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Errors/AttachmentsProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsBindingsRegistrar",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsBindingsRegistrar",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Laravel/Registrars/AttachmentsBindingsRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsExtensionRegistrar",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsExtensionRegistrar",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Laravel/Registrars/AttachmentsExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Schema/AttachmentsSchemaSets.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Configuration\\ChatomOptions",
+            "owner": "core",
+            "target": "Chatom\\Configuration\\ChatomOptions",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Configuration/ChatomOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Diagnostics\\ChatomDoctorCheck",
+            "owner": "core",
+            "target": "Chatom\\Diagnostics\\ChatomDoctorCheck",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Diagnostics/ChatomDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Errors\\ChatomProblemDefinitions",
+            "owner": "core",
+            "target": "Chatom\\Errors\\ChatomProblemDefinitions",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Errors/ChatomProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Errors\\Enums\\ChatomErrorCode",
+            "owner": "core",
+            "target": "Chatom\\Errors\\Enums\\ChatomErrorCode",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Errors/Enums/ChatomErrorCode.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Errors\\Internal\\LegacyWireErrorCode",
+            "owner": "core",
+            "target": "Chatom\\Errors\\Internal\\LegacyWireErrorCode",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Errors/Internal/LegacyWireErrorCode.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Configuration\\ForumOptions",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Configuration\\ForumOptions",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Configuration/ForumOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Diagnostics/ForumDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Errors\\ForumProblemDefinitions",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Errors\\ForumProblemDefinitions",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Errors/ForumProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Laravel\\Registrars\\ForumBindingsRegistrar",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Laravel\\Registrars\\ForumBindingsRegistrar",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Laravel/Registrars/ForumBindingsRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Laravel\\Registrars\\ForumExtensionRegistrar",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Laravel\\Registrars\\ForumExtensionRegistrar",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomBindingsRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomBindingsRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomBindingsRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomConfigRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomConfigRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomConfigRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomExtensionRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomExtensionRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomPackmanRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomPackmanRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomPackmanRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomRuntimeRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomRuntimeRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomRuntimeRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\ChatomCorePlugin",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\ChatomCorePlugin",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/ChatomCorePlugin.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Contracts\\ChatomExtension",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Contracts\\ChatomExtension",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Contracts/ChatomExtension.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Diagnostics/PollDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Enums\\PollErrorCode",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Enums\\PollErrorCode",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Enums/PollErrorCode.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Errors\\PollProblemDefinitions",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Errors\\PollProblemDefinitions",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Errors/PollProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Exceptions\\InvalidPollException",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Exceptions\\InvalidPollException",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Exceptions/InvalidPollException.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Laravel\\Registrars\\PollExtensionRegistrar",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Laravel\\Registrars\\PollExtensionRegistrar",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Laravel/Registrars/PollExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Schema\\PollSchemaSets",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Schema\\PollSchemaSets",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Schema/PollSchemaSets.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Schema\\ChatomSchemaSets",
+            "owner": "core",
+            "target": "Chatom\\Schema\\ChatomSchemaSets",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/ChatomSchemaSets.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Configuration/VoiceMessageOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Diagnostics/VoiceMessageDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\VoiceMessage\\Enums\\VoiceMessageProblemCode",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Enums\\VoiceMessageProblemCode",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Enums/VoiceMessageProblemCode.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\VoiceMessage\\Errors\\VoiceMessageProblemDefinitions",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Errors\\VoiceMessageProblemDefinitions",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Errors/VoiceMessageProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\VoiceMessage\\Laravel\\Registrars\\VoiceMessageExtensionRegistrar",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Laravel\\Registrars\\VoiceMessageExtensionRegistrar",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Laravel/Registrars/VoiceMessageExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Configuration/WebhooksOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Diagnostics/WebhooksDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Enums\\WebhooksErrorCode",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Enums\\WebhooksErrorCode",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Enums/WebhooksErrorCode.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Errors\\WebhooksProblemDefinitions",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Errors\\WebhooksProblemDefinitions",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Errors/WebhooksProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Laravel\\Registrars\\WebhooksBindingsRegistrar",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Laravel\\Registrars\\WebhooksBindingsRegistrar",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Laravel/Registrars/WebhooksBindingsRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Laravel\\Registrars\\WebhooksExtensionRegistrar",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Laravel\\Registrars\\WebhooksExtensionRegistrar",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Laravel/Registrars/WebhooksExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Schema/WebhooksSchemaSets.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Testkit\\Internal\\Enums\\TestkitErrorCode",
+            "owner": "testkit",
+            "target": "Chatom\\Testkit\\Internal\\Enums\\TestkitErrorCode",
+            "target_owner": "testkit",
+            "target_path": "packages/testkit/src/Internal/Enums/TestkitErrorCode.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Slice C Packman error catalogue: internal definition of the existing unsafe test database failure; see packages/testkit/CHANGELOG.md."
+        },
+        {
+            "fqcn": "Chatom\\Testkit\\Internal\\Errors\\TestkitProblemDefinitions",
+            "owner": "testkit",
+            "target": "Chatom\\Testkit\\Internal\\Errors\\TestkitProblemDefinitions",
+            "target_owner": "testkit",
+            "target_path": "packages/testkit/src/Internal/Errors/TestkitProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Slice C Packman error catalogue: internal definition of the existing unsafe test database failure; see packages/testkit/CHANGELOG.md."
         }
     ]
 }

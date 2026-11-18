@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Acme\Threads\Contracts;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Data\SpaceId;
 use InvalidArgumentException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Names the host object a channel is the discussion of. The owner of the channel calls it from its own Persist stage, in

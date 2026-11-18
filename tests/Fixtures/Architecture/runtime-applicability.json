@@ -812,7 +812,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -823,7 +823,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -834,7 +834,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -845,7 +845,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -856,7 +856,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -867,7 +867,7 @@
             ],
             "skip_messages": [
                 "PostgreSQL constraint modifiers",
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -878,7 +878,7 @@
             ],
             "skip_messages": [
                 "PostgreSQL constraint modifiers",
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -889,7 +889,7 @@
             ],
             "skip_messages": [
                 "MySQL unsigned physical types",
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -900,7 +900,7 @@
             ],
             "skip_messages": [
                 "MySQL CHECK enforcement",
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -911,7 +911,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -922,7 +922,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -933,7 +933,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only"
+                "the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -944,7 +944,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "This database does not report CHECK/default/collation definitions the doctor can prove (only PostgreSQL 17/18 and MySQL 8.4/9.7 catalogs are proven); their presence is checked by the structural test."
+                "This database does not report CHECK/default/collation definitions the doctor can prove (only PostgreSQL 16/17/18 and MySQL 8.4/9.7 catalogs are proven); their presence is checked by the structural test."
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },
@@ -955,7 +955,7 @@
                 "pgsql"
             ],
             "skip_messages": [
-                "PostgreSQL 17/18 and MySQL 8.4/9.7 catalog capabilities"
+                "PostgreSQL 16/17/18 and MySQL 8.4/9.7 catalog capabilities"
             ],
             "reason": "Explicit database applicability of the existing test; every skipped dataset must pass on a declared applicable engine in final receipts."
         },

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Enums\Internal;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * Stored `webhook_deliveries.status`. The database value is the backed string.
  * Callers keep writing that string; the enum is what stops a typo from becoming a stuck row.

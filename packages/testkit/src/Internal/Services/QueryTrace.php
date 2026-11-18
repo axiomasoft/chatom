@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * One capture window: statements the application issued, not a budget.
  *

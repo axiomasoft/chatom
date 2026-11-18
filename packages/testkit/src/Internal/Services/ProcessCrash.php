@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * Crash is an observed OS process boundary (SIGKILL), not a catchable fake exception.
  */

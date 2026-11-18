@@ -8,6 +8,7 @@ use Chatom\Attachments\Diagnostics\AttachmentsDoctorCheck;
 use Chatom\Attachments\Enums\AttachmentsErrorCode;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
+use Chatom\Plugins\PluginRegistrar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Packman\Config\Contracts\OptionsFactory;
@@ -17,7 +18,6 @@ use Packman\Doctor\Contracts\DoctorRegistryContract;
 use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
-use Packman\Extensions\Contracts\Persistence\WithDatabaseRegistration;
 use Packman\Extensions\ExtensionInspector;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
@@ -43,7 +43,9 @@ it('registers AttachmentsErrorCode definitions and coded exception descriptors',
         $definition = $registry->get($code);
 
         expect($definition->type)->toBe('urn:packman:problem:'.$code->value())
-            ->and($definition->defaultStatus)->toBe($code->httpStatus());
+            ->and($definition->defaultStatus)->toBe($code->httpStatus())
+            ->and($code->title())->not->toBe('')
+            ->and($code->problemCategory())->not->toBeNull();
     }
 
     expect(AttachmentsDisabledException::forSpace('default')->errorDescriptor()->errorCode)
@@ -57,7 +59,6 @@ it('registers AttachmentsPlugin facets, SchemaSets, and AttachmentsDoctorCheck',
     $profile = ExtensionInspector::inspect($plugin);
 
     expect($plugin)->toBeInstanceOf(ExtensionPlugin::class)
-        ->and($plugin)->not->toBeInstanceOf(WithDatabaseRegistration::class)
         ->and($profile->hasConfiguration)->toBeTrue()
         ->and($profile->providedCapabilities)->not->toBeEmpty()
         ->and($profile->slotContributions)->not->toBeEmpty()
@@ -88,4 +89,18 @@ it('registers AttachmentsPlugin facets, SchemaSets, and AttachmentsDoctorCheck',
     $staticFindings = $checks[0]->run(new DoctorContext(production: false, probeStorage: false, sampleLimit: 10));
     expect($staticFindings)->not->toBeEmpty()
         ->and($staticFindings[0]->status)->toBe(CheckStatus::Ok);
+
+    $registrar = new PluginRegistrar('chatom.attachments');
+    $plugin->contribute($registrar);
+    expect($plugin->configRoot())->toBe('chatom-attachments')
+        ->and($plugin->defaultConfigPath())->toBeFile()
+        ->and($plugin->optionsClass())->toBe(AttachmentsOptions::class)
+        ->and($plugin->providedCapabilities())->not->toBeEmpty()
+        ->and($plugin->slotContributions())->not->toBeEmpty()
+        ->and($plugin->tablePrefix())->toBe('chatom')
+        ->and($plugin->tableNouns())->toBe(['attachments'])
+        ->and($plugin->schemaSetProviders())->not->toBeEmpty()
+        ->and($plugin->schemaComponents())->not->toBeEmpty()
+        ->and($plugin->healthChecks())->toBe([AttachmentsDoctorCheck::class])
+        ->and($plugin->problemProviders())->not->toBeEmpty();
 });

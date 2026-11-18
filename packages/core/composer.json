@@ -54,10 +54,7 @@
     "autoload": {
         "psr-4": {
             "Chatom\\": "src/"
-        },
-        "files": [
-            "src/aliases.php"
-        ]
+        }
     },
     "suggest": {
         "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension.",
@@ -65,6 +62,49 @@
         "ext-pcntl": "Required by CLI durable-delivery workers for bounded handler timeouts; ordinary core consumers can run without it."
     },
     "extra": {
+        "packman": {
+            "schema-version": 1,
+            "package-type": "kernel",
+            "stability": "stable",
+            "owns": [
+                "Actors",
+                "Agents",
+                "Audit",
+                "Authorization",
+                "Broadcasting",
+                "Capabilities",
+                "Channels",
+                "Configuration",
+                "Diagnostics",
+                "Documents",
+                "Errors",
+                "Events",
+                "Facades",
+                "Http",
+                "Internal",
+                "Laravel",
+                "Members",
+                "Mentions",
+                "Messages",
+                "Notifications",
+                "Operations",
+                "Outbox",
+                "Pins",
+                "Plugins",
+                "Presence",
+                "Reactions",
+                "ReadState",
+                "Realtime",
+                "Repair",
+                "Retention",
+                "Schema",
+                "Search",
+                "Spaces",
+                "Storage",
+                "Support",
+                "Telemetry"
+            ]
+        },
         "laravel": {
             "providers": [
                 "Chatom\\ChatomServiceProvider"

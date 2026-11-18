@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Data\ChannelTypeDefinition;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Services\CompileJournal;
 use Chatom\Configuration\Internal\Services\JournalingConfigReader;
+use Packman\Config\Data\CompileContext;
 
 function definitionReader(array $values, CompileJournal $journal): JournalingConfigReader
 {

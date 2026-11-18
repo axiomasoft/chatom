@@ -3,7 +3,7 @@
     "description": "Candidate AgenTools–Chatom typed transcript, delivery and lifecycle adapters; no generation runtime.",
     "type": "library",
     "license": "MIT",
-    "require": {"php": "^8.4", "axiomasoft/chatom": "^1.0@RC"},
+    "require": {"php": "^8.4", "axiomasoft/chatom": "^1.0@RC", "axiomasoft/packman-plugins": "^0.1"},
     "suggest": {"agentools/platform-postgres": "Optional PostgreSQL inbox, delivery and source fencing adapters; requires the compatible private owner candidate and explicit trusted host mapping."},
     "autoload": {"psr-4": {"AgenTools\\Chatom\\": "src/"}},
     "extra": {"laravel": {"providers": ["AgenTools\\Chatom\\TranscriptServiceProvider"]}}

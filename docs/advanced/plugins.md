@@ -98,29 +98,33 @@ The rebuilder copies authoritative `badge_awards` to `badge_award_projection`. I
 ### Plugin and manifest
 
 ```php
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-final class AcmeBadgePlugin implements Plugin
+final class AcmeBadgePlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(
+        return new PackmanPluginManifest(
             id: 'acme.badge',
             resourceRoot: dirname(__DIR__).'/resources',   // absolute; contracts live in <resourceRoot>/contracts; null = none
             databases: [],           // 'pgsql', 'mysql', 'sqlite'; empty = all
         );
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->config(BadgeSection::class)->schema(BadgeSchemaComponent::class);
     }
 }
 ```
 
-`Plugin` is `#[Spi(kind: IMPLEMENT)]`; `PluginManifest`, `PluginRegistrar` and `Plugins` are `#[Spi(kind: CALL)]`.
+`ChatomExtension` and `ExtensionPlugin` are `#[Spi(kind: IMPLEMENT)]`; `PackmanPluginManifest`, `PluginRegistrar` and `Plugins` are `#[Spi(kind: CALL)]`.
 The manifest carries no version: Composer is the version authority.
 
 - `id` — dot-separated lowercase kebab-case segments (`PluginManifest::ID_PATTERN`). Ids starting with `chatom.`,
@@ -370,28 +374,30 @@ does not enforce an invariant. Keep the schema and executable validation in agre
 publishes the config; every other contribution is declared by the plugin:
 
 ```php
-final class AttachmentsPlugin implements Plugin
+final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithSchema
 {
     public const string ID = 'chatom.attachments';
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(id: self::ID, resourceRoot: dirname(__DIR__).'/resources');
+        return new PackmanPluginManifest(id: self::ID, version: '1.0.0', requires: ['chatom.core'], resourceRoot: dirname(__FILE__, 2).'/resources');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->config(AttachmentsSection::class)
-            ->schema(AttachmentsSchemaComponent::class)
+            ->configDefinitions(new ConfigSectionDefinition('chatom-attachments', AttachmentsSection::class))
+            ->schemaDefinition(new SchemaDefinition('attachments', AttachmentsSchemaComponent::class))
             ->capability(new CapabilityDefinition('attachments', AttachmentsCapabilityEvaluator::class, defaultEnabled: true, diagnosticCode: 'CAP-ATT-001'))
-            ->model('attachment', DefaultAttachment::class)
-            ->messageContributor(AttachmentMessageContribution::class)
+            ->spaceEntity('attachment', 'Attachment', Attachment::class, defaultModel: DefaultAttachment::class)
+            ->messageContributorDefinition(new MessageContributorDefinition('attachments', AttachmentMessageContribution::class, fields: []))
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)->handledBy(ValidateAttachments::class))
             ->node(ImageNode::definition())
             ->driver(DriverKind::Storage, 'flysystem', FlysystemDriverFactory::class, default: true)
-            ->routes(__DIR__.'/../routes/api.php')
-            ->commands(SweepAttachmentsCommand::class);
+            ->routeGroup(new RouteContribution('chatom.attachments.api', dirname(__FILE__, 2).'/routes/api.php'))
+            ->commandDefinitions(new CommandDefinition('chatom:attachments:sweep', SweepAttachmentsCommand::class));
     }
 }
 ```

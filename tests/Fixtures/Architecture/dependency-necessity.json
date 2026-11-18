@@ -6,7 +6,7 @@
     "packages": {
         "attachments": {
             "php": {
-                "constraint": "^8.4",
+                "constraint": ">=8.4 <8.6",
                 "path": "packages/attachments/composer.json",
                 "kind": "platform"
             },
@@ -25,8 +25,26 @@
             "axiomasoft/chatom": {
                 "constraint": "^1.0",
                 "path": "packages/attachments/src/AttachmentsPlugin.php",
-                "kind": "new",
-                "symbol": "Chatom\\Plugins\\PluginManifest"
+                "kind": "inheritance",
+                "symbol": "Chatom\\Plugins\\Contracts\\ChatomExtension"
+            },
+            "axiomasoft/packman": {
+                "constraint": "^0.1",
+                "path": "packages/attachments/src/Schema/AttachmentsSchemaSets.php",
+                "kind": "attribute",
+                "symbol": "Packman\\Attributes\\Internal"
+            },
+            "axiomasoft/packman-plugins": {
+                "constraint": "^0.1",
+                "path": "packages/attachments/src/AttachmentsPlugin.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"
+            },
+            "axiomasoft/packman-schema": {
+                "constraint": "^0.1",
+                "path": "packages/attachments/src/Schema/AttachmentsSchemaSets.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Schema\\Contracts\\Migration\\SchemaSetProvider"
             },
             "illuminate/console": {
                 "constraint": "^13.0",
@@ -91,9 +109,27 @@
         },
         "core": {
             "php": {
-                "constraint": "^8.4",
+                "constraint": ">=8.4 <8.6",
                 "path": "packages/core/composer.json",
                 "kind": "platform"
+            },
+            "axiomasoft/packman": {
+                "constraint": "^0.1",
+                "path": "packages/core/src/Outbox/Data/OutboxRecord.php",
+                "kind": "attribute",
+                "symbol": "Packman\\Attributes\\Spi"
+            },
+            "axiomasoft/packman-plugins": {
+                "constraint": "^0.1",
+                "path": "packages/core/src/Broadcasting/Internal/BroadcastingPlugin.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"
+            },
+            "axiomasoft/packman-schema": {
+                "constraint": "^0.1",
+                "path": "packages/core/src/Schema/ChatomSchemaSets.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Schema\\Contracts\\Migration\\SchemaSetProvider"
             },
             "illuminate/cache": {
                 "constraint": "^13.0",
@@ -169,7 +205,7 @@
             },
             "laravel/framework": {
                 "constraint": "^13.0",
-                "path": "packages/core/src/ChatomServiceProvider.php",
+                "path": "packages/core/src/Laravel/Registrars/ChatomRuntimeRegistrar.php",
                 "kind": "static",
                 "symbol": "Illuminate\\Foundation\\Console\\AboutCommand"
             },
@@ -228,7 +264,7 @@
                 "symbol": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException"
             },
             "opis/json-schema": {
-                "constraint": "^2.3",
+                "constraint": "^2.4",
                 "path": "packages/core/src/Events/Internal/EventSchema.php",
                 "kind": "new",
                 "symbol": "Opis\\JsonSchema\\Validator"
@@ -236,7 +272,7 @@
         },
         "forum": {
             "php": {
-                "constraint": "^8.4",
+                "constraint": ">=8.4 <8.6",
                 "path": "packages/forum/composer.json",
                 "kind": "platform"
             },
@@ -252,6 +288,24 @@
                 "kind": "new",
                 "symbol": "Chatom\\Audit\\Data\\AuditIntent"
             },
+            "axiomasoft/packman": {
+                "constraint": "^0.1",
+                "path": "packages/forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php",
+                "kind": "attribute",
+                "symbol": "Packman\\Attributes\\Internal"
+            },
+            "axiomasoft/packman-plugins": {
+                "constraint": "^0.1",
+                "path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
+                "kind": "static",
+                "symbol": "Packman\\Plugins\\Laravel\\ExtensionRegistrar"
+            },
+            "axiomasoft/packman-schema": {
+                "constraint": "^0.1",
+                "path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
+                "kind": "static",
+                "symbol": "Packman\\Schema\\Laravel\\SchemaExtensions"
+            },
             "illuminate/collections": {
                 "constraint": "^13.0",
                 "path": "packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php",
@@ -266,7 +320,7 @@
             },
             "illuminate/contracts": {
                 "constraint": "^13.0",
-                "path": "packages/forum/src/ForumServiceProvider.php",
+                "path": "packages/forum/src/Laravel/Registrars/ForumBindingsRegistrar.php",
                 "kind": "type",
                 "symbol": "Illuminate\\Contracts\\Foundation\\Application"
             },
@@ -327,7 +381,7 @@
         },
         "poll": {
             "php": {
-                "constraint": "^8.4",
+                "constraint": ">=8.4 <8.6",
                 "path": "packages/poll/composer.json",
                 "kind": "platform"
             },
@@ -336,6 +390,30 @@
                 "path": "packages/poll/src/Diagnostics/Internal/StoredSourcesHealthCheck.php",
                 "kind": "new",
                 "symbol": "Chatom\\Diagnostics\\Data\\DoctorFinding"
+            },
+            "axiomasoft/packman": {
+                "constraint": "^0.1",
+                "path": "packages/poll/src/Schema/PollSchemaSets.php",
+                "kind": "attribute",
+                "symbol": "Packman\\Attributes\\Internal"
+            },
+            "axiomasoft/packman-plugins": {
+                "constraint": "^0.1",
+                "path": "packages/poll/src/PollPlugin.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"
+            },
+            "axiomasoft/packman-schema": {
+                "constraint": "^0.1",
+                "path": "packages/poll/src/Schema/PollSchemaSets.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Schema\\Contracts\\Migration\\SchemaSetProvider"
+            },
+            "illuminate/contracts": {
+                "constraint": "^13.0",
+                "path": "packages/poll/src/Laravel/Registrars/PollExtensionRegistrar.php",
+                "kind": "type",
+                "symbol": "Illuminate\\Contracts\\Foundation\\Application"
             },
             "illuminate/database": {
                 "constraint": "^13.0",
@@ -358,7 +436,7 @@
         },
         "voice-message": {
             "php": {
-                "constraint": "^8.4",
+                "constraint": ">=8.4 <8.6",
                 "path": "packages/voice-message/composer.json",
                 "kind": "platform"
             },
@@ -373,6 +451,24 @@
                 "path": "packages/voice-message/src/Internal/FfprobeHealthCheck.php",
                 "kind": "new",
                 "symbol": "Chatom\\Diagnostics\\Data\\DoctorFinding"
+            },
+            "axiomasoft/packman": {
+                "constraint": "^0.1",
+                "path": "packages/voice-message/src/Data/VoiceMessageData.php",
+                "kind": "attribute",
+                "symbol": "Packman\\Attributes\\Spi"
+            },
+            "axiomasoft/packman-plugins": {
+                "constraint": "^0.1",
+                "path": "packages/voice-message/src/Laravel/Registrars/VoiceMessageExtensionRegistrar.php",
+                "kind": "static",
+                "symbol": "Packman\\Plugins\\Laravel\\ExtensionRegistrar"
+            },
+            "illuminate/contracts": {
+                "constraint": "^13.0",
+                "path": "packages/voice-message/src/Laravel/Registrars/VoiceMessageExtensionRegistrar.php",
+                "kind": "type",
+                "symbol": "Illuminate\\Contracts\\Foundation\\Application"
             },
             "illuminate/http": {
                 "constraint": "^13.0",
@@ -395,7 +491,7 @@
         },
         "webhooks": {
             "php": {
-                "constraint": "^8.4",
+                "constraint": ">=8.4 <8.6",
                 "path": "packages/webhooks/composer.json",
                 "kind": "platform"
             },
@@ -422,6 +518,24 @@
                 "path": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
                 "kind": "new",
                 "symbol": "Chatom\\Diagnostics\\Data\\DoctorFinding"
+            },
+            "axiomasoft/packman": {
+                "constraint": "^0.1",
+                "path": "packages/webhooks/src/Schema/WebhooksSchemaSets.php",
+                "kind": "attribute",
+                "symbol": "Packman\\Attributes\\Internal"
+            },
+            "axiomasoft/packman-plugins": {
+                "constraint": "^0.1",
+                "path": "packages/webhooks/src/WebhooksPlugin.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"
+            },
+            "axiomasoft/packman-schema": {
+                "constraint": "^0.1",
+                "path": "packages/webhooks/src/Schema/WebhooksSchemaSets.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Schema\\Contracts\\Migration\\SchemaSetProvider"
             },
             "illuminate/auth": {
                 "constraint": "^13.0",

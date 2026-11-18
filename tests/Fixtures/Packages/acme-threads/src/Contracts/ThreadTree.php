@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Acme\Threads\Contracts;
 
 use Acme\Threads\Data\ThreadNode;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Reads the reply tree of a space. Both listings are keyset pages on the node path: a page is `WHERE path > ? ORDER BY

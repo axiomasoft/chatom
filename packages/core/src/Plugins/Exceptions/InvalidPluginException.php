@@ -21,7 +21,7 @@ final class InvalidPluginException extends ChatomException
 
     public static function notAPlugin(string $class): self
     {
-        return self::fromProblems(["PLUGIN_NOT_A_PLUGIN [{$class}] does not implement Chatom\\Plugins\\Contracts\\Plugin"]);
+        return self::fromProblems(["PLUGIN_NOT_A_PLUGIN [{$class}] does not implement Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"]);
     }
 
     public static function constructor(string $class): self

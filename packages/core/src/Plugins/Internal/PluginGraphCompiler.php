@@ -13,7 +13,6 @@ use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Contracts\DriverFactory;
-use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Data\ConfigSectionDefinition;
 use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
@@ -217,14 +216,7 @@ final class PluginGraphCompiler
 
         foreach ($plugins as $class) {
             $plugin = $this->instantiate($class);
-            if ($plugin instanceof ExtensionPlugin) {
-                [$manifest, $declarations] = $this->compileExtensionPlugin($plugin);
-            } else {
-                $manifest = $plugin->manifest();
-                $registrar = new PluginRegistrar($manifest->id);
-                $plugin->register($registrar);
-                $declarations = $registrar->declarations();
-            }
+            [$manifest, $declarations] = $this->compileExtensionPlugin($plugin);
 
             if (isset($declarations['routeGroups'])) {
                 usort($declarations['routeGroups'], static fn (RouteContribution $a, RouteContribution $b): int => $a->id <=> $b->id);
@@ -276,9 +268,9 @@ final class PluginGraphCompiler
     }
 
     /** @param class-string $class */
-    private function instantiate(string $class): ExtensionPlugin|Plugin
+    private function instantiate(string $class): ExtensionPlugin
     {
-        if (! is_a($class, ExtensionPlugin::class, true) && ! is_a($class, Plugin::class, true)) {
+        if (! is_a($class, ExtensionPlugin::class, true)) {
             throw InvalidPluginException::notAPlugin($class);
         }
         $reflection = new ReflectionClass($class);

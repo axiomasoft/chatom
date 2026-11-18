@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
+use Packman\Config\Data\CompileContext;
 
 function p051Context(string $env = 'local', bool $allow = false): CompileContext
 {

@@ -17,16 +17,18 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /**
  * A board of topics: its own channel type and space, and the operation that opens a topic. The board lists its channel
  * type in the threads package's `channel_types` to have its topics discussed there; it asks for the threads tables by
  * switching the `acme_threads` capability on in its space.
  */
-final class BoardPlugin implements Plugin
+final class BoardPlugin implements ChatomExtension, ExtensionPlugin
 {
     public const string ID = 'acme.board';
 
@@ -34,12 +36,14 @@ final class BoardPlugin implements Plugin
 
     public const string CREATE_TOPIC = 'board.create-topic';
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(id: self::ID);
+        return new PackmanPluginManifest(id: self::ID);
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
             ->config(BoardSection::class)

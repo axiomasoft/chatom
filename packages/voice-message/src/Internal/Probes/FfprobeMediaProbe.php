@@ -15,6 +15,7 @@ use finfo;
 use Illuminate\Http\UploadedFile;
 use Packman\Attributes\Internal;
 use RuntimeException;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
@@ -176,6 +177,8 @@ final readonly class FfprobeMediaProbe implements MediaProbe
 
         try {
             $process->run($this->boundedOutput(self::MAX_PROBE_OUTPUT_BYTES, 'probe output exceeded its byte limit', $acceptingOutput));
+        } catch (ProcessTimedOutException) {
+            throw MediaProbeUnavailableException::probeFailed(reason: 'probe exceeded the timeout ('.$this->timeoutSeconds().' seconds)');
         } catch (Throwable $exception) {
             throw MediaProbeUnavailableException::probeFailed(reason: $this->failureReason($exception->getMessage(), $path));
         } finally {

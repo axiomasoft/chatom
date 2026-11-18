@@ -42,7 +42,7 @@ it('renders the plugin graph family in the shared format and keeps codes', funct
 
 it('renders the plugin family in the shared format', function (): void {
     expect(InvalidPluginException::notAPlugin('Acme\\Nope')->getMessage())->toBe(
-        "Invalid chatom plugin (1 problem):\n - PLUGIN_NOT_A_PLUGIN [Acme\\Nope] does not implement Chatom\\Plugins\\Contracts\\Plugin\n"
+        "Invalid chatom plugin (1 problem):\n - PLUGIN_NOT_A_PLUGIN [Acme\\Nope] does not implement Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin\n"
         ."Fix: Fix the plugin class named on each line, or disable it with `chatom.plugins.disabled`.\n"
         .'Docs: '.COMPILE_ERROR_DOCS.'invalid-plugin',
     );
@@ -91,11 +91,12 @@ it('links only to existing docs anchors and hints name registered commands', fun
         expect($slugs)->toContain($anchor);
     }
 
-    $manifest = (string) file_get_contents($root.'/packages/core/resources/contracts/php-api.json');
+    $coreComposer = json_decode((string) file_get_contents($root.'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $declaredCommands = $coreComposer['extra']['chatom']['owns']['commands'] ?? [];
     preg_match_all('/php artisan (chatom:[a-z0-9:-]+)/', $hints, $commands);
     expect($commands[1])->not->toBeEmpty();
     foreach (array_unique($commands[1]) as $command) {
-        expect($manifest)->toContain('"'.$command.'"');
+        expect($declaredCommands)->toContain($command);
     }
 
     preg_match_all('/`(chatom\.[a-z.]+)`/', $hints, $keys);

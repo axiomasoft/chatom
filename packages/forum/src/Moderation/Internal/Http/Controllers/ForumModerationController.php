@@ -36,8 +36,8 @@ use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
+use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**

@@ -47,6 +47,8 @@ use LogicException;
 use Mockery;
 use stdClass;
 
+use function chatomConformanceProof;
+
 require_once dirname(__DIR__, 4).'/examples/forum/php/ForumBoard.php';
 
 final class ForumReadPortsContractTest extends TestCase
@@ -122,14 +124,14 @@ final class ForumReadPortsContractTest extends TestCase
         if (function_exists('chatomConformanceProof')) {
             $implemented = array_values(class_implements(FakeForumReads::class));
             sort($implemented);
-            \chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts', 'forum-read-ports/v1', [
+            chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_host_uses_all_three_ports_without_http_and_fakes_implement_only_public_contracts', 'forum-read-ports/v1', [
                 'view' => ['title' => $view->title, 'forum_mode' => $view->forumMode, 'unread' => $view->viewerState->unread,
                     'unread_count' => $view->viewerState->unreadCount, 'muted' => $view->viewerState->muted,
                     'first_message_is_topic_first' => $view->firstMessageId->value === (string) $topic->first_message_id],
-                'feed' => ['item_count' => count($feed->items), 'first_equals_view' => $feed->items[0] == $view, 'next_cursor' => $feed->nextCursor],
+                'feed' => ['item_count' => count($feed->items), 'first_equals_view' => json_encode($feed->items[0], JSON_THROW_ON_ERROR) === json_encode($view, JSON_THROW_ON_ERROR), 'next_cursor' => $feed->nextCursor],
                 'search' => ['item_count' => count($search->items), 'excerpt' => $search->items[0]->excerpt,
                     'message_is_topic_first' => $search->items[0]->messageId->value === (string) $topic->first_message_id,
-                    'topic_equals_view' => $search->items[0]->topicId == $view->id, 'author' => [$search->items[0]->author->type, $search->items[0]->author->id]],
+                    'topic_equals_view' => $search->items[0]->topicId->value === $view->id->value, 'author' => [$search->items[0]->author->type, $search->items[0]->author->id]],
                 'fake_interfaces' => $implemented,
                 'outcome' => 'accepted', 'diagnostic' => '',
             ]);
@@ -157,7 +159,7 @@ final class ForumReadPortsContractTest extends TestCase
 
         if (function_exists('chatomConformanceProof')) {
             $hidden = array_filter($proofObservations, static fn (mixed $value): bool => $value === null || $value === []);
-            \chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_missing_inaccessible_and_deleted_topics_have_identical_null_semantics', 'forum-read-ports/v1', [
+            chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_missing_inaccessible_and_deleted_topics_have_identical_null_semantics', 'forum-read-ports/v1', [
                 ...array_map(static fn (mixed $value): string => $value === null ? 'null' : json_encode($value, JSON_THROW_ON_ERROR), $proofObservations),
                 'outcome' => count($hidden) === count($proofObservations) ? 'rejected' : 'accepted',
                 'diagnostic' => implode("\n", array_map(static fn (string $name, mixed $value): string => $name.':'.($value === null ? 'null' : json_encode($value, JSON_THROW_ON_ERROR)),
@@ -198,12 +200,12 @@ final class ForumReadPortsContractTest extends TestCase
         expect($deletedFirst)->toBeNull();
 
         if (function_exists('chatomConformanceProof')) {
-            \chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_hidden_pointers_and_stale_search_content_use_current_viewer_visibility', 'forum-read-ports/v1', [
+            chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_hidden_pointers_and_stale_search_content_use_current_viewer_visibility', 'forum-read-ports/v1', [
                 'core_search' => ['message_ids' => $coreHits->messageIds, 'next_cursor' => $coreHits->nextCursor],
                 'stale_search_excerpt' => $hit->excerpt,
                 'hidden_member' => ['first_message' => $member->firstMessageId?->value, 'accepted_message' => $member->acceptedMessageId?->value],
                 'hidden_owner' => ['first_message_is_topic_first' => $owner->firstMessageId->value === (string) $topic->first_message_id,
-                    'accepted_equals_first' => $owner->acceptedMessageId == $owner->firstMessageId],
+                    'accepted_equals_first' => $owner->acceptedMessageId?->value === $owner->firstMessageId->value],
                 'member_search_items' => count($memberSearch), 'owner_solved_search_items' => count($ownerSearch),
                 'deleted_first_message' => $deletedFirst?->value,
                 'outcome' => 'accepted', 'diagnostic' => '',
@@ -300,7 +302,7 @@ final class ForumReadPortsContractTest extends TestCase
             expect($counts[1])->toBe($counts[0])->toBeLessThanOrEqual(14);
 
             if (function_exists('chatomConformanceProof')) {
-                \chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows', 'forum-read-ports/v1', [
+                chatomConformanceProof('packages/forum/tests/Contract/ForumReadPortsContractTest.php::test_feed_hydration_is_batched_and_does_not_lazy_load_as_page_size_grows', 'forum-read-ports/v1', [
                     'query_counts_by_limit' => ['1' => $counts[0], '5' => $counts[1]], 'lazy_loading_prevented' => Model::preventsLazyLoading(),
                     'outcome' => 'accepted', 'diagnostic' => '',
                 ]);
@@ -355,7 +357,7 @@ final class ForumReadPortsContractTest extends TestCase
         $recent = $reader->search(new ForumSearchQuery($space, $this->viewer(), 'rankproof', limit: 1));
 
         if ($pgsql) {
-            $payload = json_decode(explode('.', base64_decode(strtr($recent->nextCursor, '-_', '+/')), 2)[1], true, flags: JSON_THROW_ON_ERROR);
+            $payload = json_decode(explode('.', base64_decode(strtr($recent->nextCursor, '-_', '+/'), true), 2)[1], true, flags: JSON_THROW_ON_ERROR);
             $scope = str_replace('"sort":"recent"', '"sort":"relevance"', $payload['s']);
             $cursor = app(ScopedCursorCodec::class)->encode($scope, $payload['c']);
 

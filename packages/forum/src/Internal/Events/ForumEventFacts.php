@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Events;
 
-
 use Packman\Attributes\Internal;
+
 /** Persist's immutable transition facts. No transport or handler state belongs here. */
 #[Internal]
 final readonly class ForumEventFacts

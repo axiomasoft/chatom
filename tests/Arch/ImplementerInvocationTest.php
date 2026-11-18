@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Repair\Contracts\EnumeratesProjectionTargets;
 use Chatom\Tests\Arch\Support\ApiSurface;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\FunctionLike;

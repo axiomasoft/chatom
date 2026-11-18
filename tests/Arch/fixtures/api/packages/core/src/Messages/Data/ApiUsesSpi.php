@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\Api\Messages\Data;
 
 use Carbon\CarbonImmutable;
-use Chatom\Attributes\Api;
+use Packman\Attributes\Api;
 use Chatom\Tests\Fixtures\Api\Spaces\Contracts\SpaceTransactions;
 use DateTimeImmutable;
 use Illuminate\Support\Collection;

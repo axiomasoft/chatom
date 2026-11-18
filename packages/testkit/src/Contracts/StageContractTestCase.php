@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Testkit\PackageTestCase;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class StageContractTestCase extends PackageTestCase

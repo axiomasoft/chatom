@@ -9,31 +9,35 @@ use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Http\Internal\Routing\CompiledRouteContribution;
 use Chatom\Http\Internal\Routing\RouteContributionLoader;
 use Chatom\Http\RouteContribution;
-use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
-use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Closure;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\WithoutMiddleware;
 use Illuminate\Routing\Router;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use Symfony\Component\HttpFoundation\Response;
 
-final class HttpContributionFixture implements Plugin
+final class HttpContributionFixture implements ChatomExtension, ExtensionPlugin
 {
     /** @var list<RouteContribution> */
     public static array $groups = [];
 
     public static ?string $root = null;
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.http', self::$root.'/resources');
+        return new PackmanPluginManifest('acme.http', resourceRoot: self::$root.'/resources');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         foreach (self::$groups as $group) {
             $registrar->routeGroup($group);
@@ -89,14 +93,16 @@ final class HttpFixtureController
     }
 }
 
-final class OtherHttpFixture implements Plugin
+final class OtherHttpFixture implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.other', HttpContributionFixture::$root.'/resources');
+        return new PackmanPluginManifest('acme.other', resourceRoot: HttpContributionFixture::$root.'/resources');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->routeGroup(new RouteContribution('acme.other.api', HttpContributionFixture::$groups[0]->file));
     }

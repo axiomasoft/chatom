@@ -8,20 +8,24 @@ use Acme\EchoBot\EchoHandler;
 use Acme\EchoBot\Schema\BotsSchema;
 use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Agents\Triggers\MentionTrigger;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Illuminate\Support\ServiceProvider;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-final class AllowBotPlugin implements Plugin
+final class AllowBotPlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.allow-bot');
+        return new PackmanPluginManifest('acme.allow-bot');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->schema(BotsSchema::class)->agent(new AgentDefinition('bot', EchoHandler::class, MentionTrigger::class, 2, ['bot']));
     }
@@ -35,17 +39,19 @@ final class AllowBotServiceProvider extends ServiceProvider
     }
 }
 
-final class InvalidAgentPlugin implements Plugin
+final class InvalidAgentPlugin implements ChatomExtension, ExtensionPlugin
 {
     /** @var list<AgentDefinition> */
     public static array $definitions = [];
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.invalid-agent');
+        return new PackmanPluginManifest('acme.invalid-agent');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         foreach (self::$definitions as $definition) {
             $registrar->agent($definition);

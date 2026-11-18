@@ -7,17 +7,38 @@ function publishedManifestViolations(array $manifest, string $slug): array
 {
     $errors = [];
 
-    foreach (['minimum-stability', 'prefer-stable'] as $key) {
-        if (array_key_exists($key, $manifest)) {
-            $errors[] = "{$key} must be absent";
-        }
-    }
+    $requiresPackmanPreRelease = false;
 
     foreach (['require', 'require-dev'] as $section) {
         foreach ($manifest[$section] ?? [] as $package => $constraint) {
+            if (str_starts_with($package, 'axiomasoft/packman')) {
+                if ($constraint !== '^0.1') {
+                    $errors[] = "{$section}.{$package} must be ^0.1; got {$constraint}";
+                }
+                $requiresPackmanPreRelease = true;
+
+                continue;
+            }
+
             if (str_starts_with($package, 'axiomasoft/') && $constraint !== '^1.0') {
                 $errors[] = "{$section}.{$package} must be ^1.0; got {$constraint}";
             }
+        }
+    }
+
+    if (! $requiresPackmanPreRelease) {
+        foreach (['minimum-stability', 'prefer-stable'] as $key) {
+            if (array_key_exists($key, $manifest)) {
+                $errors[] = "{$key} must be absent";
+            }
+        }
+    } else {
+        if (array_key_exists('minimum-stability', $manifest) && $manifest['minimum-stability'] !== 'dev') {
+            $errors[] = 'minimum-stability must be dev when pre-1.0 Packman is required';
+        }
+
+        if (array_key_exists('prefer-stable', $manifest) && $manifest['prefer-stable'] !== true) {
+            $errors[] = 'prefer-stable must be true when pre-1.0 Packman is required';
         }
     }
 
@@ -27,28 +48,63 @@ function publishedManifestViolations(array $manifest, string $slug): array
 
     if (array_key_exists('repositories', $manifest)) {
         $repositories = $manifest['repositories'];
-        $repository = is_array($repositories) ? ($repositories[0] ?? []) : [];
-        $options = $repository['options'] ?? [];
-        $versions = $options['versions'] ?? null;
 
-        if (! is_array($repositories) || array_keys($repositories) !== [0]
-            || array_diff(array_keys($repository), ['type', 'url', 'options']) !== []
-            || ($repository['type'] ?? null) !== 'path' || ($repository['url'] ?? null) !== '../*'
-            || ($options['symlink'] ?? null) !== true
-            || array_diff(array_keys($options), ['symlink', 'versions']) !== []
-            || ! is_array($versions) || $versions === []) {
+        if (! is_array($repositories) || $repositories === [] || ! array_is_list($repositories)) {
             $errors[] = 'repositories must be one ../* path repository with symlink and stable versions';
         } else {
-            foreach ($versions as $package => $version) {
-                if (! str_starts_with($package, 'axiomasoft/') || ! is_string($version)
-                    || preg_match('/^\d+\.\d+\.\d+$/D', $version) !== 1) {
-                    $errors[] = "repositories version for {$package} must be a stable release";
+            $allVersions = [];
+            $seenChatomRepo = false;
+
+            foreach ($repositories as $repository) {
+                if (! is_array($repository) || array_diff(array_keys($repository), ['type', 'url', 'options']) !== []
+                    || ($repository['type'] ?? null) !== 'path') {
+                    $errors[] = 'repositories must be one ../* path repository with symlink and stable versions';
+
+                    continue;
                 }
+
+                $url = $repository['url'] ?? null;
+                $options = $repository['options'] ?? [];
+                $versions = $options['versions'] ?? null;
+
+                if (($options['symlink'] ?? null) !== true
+                    || array_diff(array_keys($options), ['symlink', 'versions']) !== []
+                    || ! is_array($versions) || $versions === []) {
+                    $errors[] = 'repositories must be one ../* path repository with symlink and stable versions';
+
+                    continue;
+                }
+
+                if ($url === '../../../packman/packages/*') {
+                    foreach ($versions as $package => $version) {
+                        if (! str_starts_with($package, 'axiomasoft/packman') || ! is_string($version)
+                            || preg_match('/^0\.\d+\.x-dev$/D', $version) !== 1) {
+                            $errors[] = "repositories version for {$package} must be a Packman dev release";
+                        }
+                        $allVersions[$package] = $version;
+                    }
+                } elseif ($url === '../*') {
+                    $seenChatomRepo = true;
+
+                    foreach ($versions as $package => $version) {
+                        if (! str_starts_with($package, 'axiomasoft/chatom') || ! is_string($version)
+                            || preg_match('/^\d+\.\d+\.\d+$/D', $version) !== 1) {
+                            $errors[] = "repositories version for {$package} must be a stable release";
+                        }
+                        $allVersions[$package] = $version;
+                    }
+                } else {
+                    $errors[] = 'repositories must be one ../* path repository with symlink and stable versions';
+                }
+            }
+
+            if (! $seenChatomRepo) {
+                $errors[] = 'repositories must include ../* path repository';
             }
 
             foreach (['require', 'require-dev'] as $section) {
                 foreach (array_keys($manifest[$section] ?? []) as $package) {
-                    if (str_starts_with($package, 'axiomasoft/') && ! array_key_exists($package, $versions)) {
+                    if (str_starts_with($package, 'axiomasoft/') && ! array_key_exists($package, $allVersions)) {
                         $errors[] = "repositories versions missing {$package}";
                     }
                 }
@@ -69,6 +125,24 @@ test('published manifests use stable independent package requirements', function
     $manifest = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
 
     expect(publishedManifestViolations($manifest, basename(dirname($path))))->toBe([]);
+})->with('published Composer manifests');
+
+test('published packages declare Packman taxonomy and ship every contract artifact', function (string $path): void {
+    $manifest = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+    $root = dirname(__DIR__, 2);
+    $packman = json_decode((string) file_get_contents($root.'/packman.json'), true, flags: JSON_THROW_ON_ERROR);
+    $packages = array_column($packman['packages'], null, 'name');
+    $package = $packages[$manifest['name']];
+    $taxonomy = $manifest['extra']['packman'];
+
+    expect($taxonomy['schema-version'])->toBe(1)
+        ->and($taxonomy['package-type'])->toBe($package['type'])
+        ->and($taxonomy['stability'])->toBe('stable')
+        ->and($taxonomy['owns'])->toBe($package['owns']);
+
+    foreach (['README.md', 'CHANGELOG.md', 'resources/contracts/php-api.json', 'resources/contracts/error-codes.json', 'resources/schemas/config.schema.json'] as $artifact) {
+        expect(is_file(dirname($path).'/'.$artifact))->toBeTrue($manifest['name'].' is missing '.$artifact);
+    }
 })->with('published Composer manifests');
 
 test('published manifests reject development requirements and repository overrides', function (array $override): void {

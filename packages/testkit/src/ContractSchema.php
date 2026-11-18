@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Testkit\Internal\Contracts\ContractFiles;
 use FilesystemIterator;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Schema;
 use Opis\JsonSchema\Uri;
 use Opis\JsonSchema\Validator;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;

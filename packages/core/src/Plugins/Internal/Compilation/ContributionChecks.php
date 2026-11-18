@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
-use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Packman\Attributes\Internal;
@@ -70,7 +69,7 @@ final class ContributionChecks
     /** @param ReflectionClass<object> $class */
     private function isCoreSpi(ReflectionClass $class): bool
     {
-        $core = dirname((string) new ReflectionClass(Plugin::class)->getFileName(), 3).DIRECTORY_SEPARATOR;
+        $core = dirname((string) new ReflectionClass(PluginManifest::class)->getFileName(), 2).DIRECTORY_SEPARATOR;
 
         return str_starts_with($class->getName(), 'Chatom\\')
             && str_starts_with((string) $class->getFileName(), $core)

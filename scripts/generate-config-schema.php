@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Illuminate\Foundation\Auth\User;
+use Packman\Config\Data\CompileContext;
 
 require __DIR__.'/../vendor/autoload.php';
 
@@ -37,7 +37,7 @@ foreach ($catalogue->directories('config') as $package => $directory) {
     }
 }
 
-$context = new CompileContext('testing', 'sqlite', ['sqlite'], User::class, false, ['attachments']);
+$context = new CompileContext('testing', 'sqlite', ['sqlite'], User::class, false, extras: ['stages' => ['attachments']]);
 $schema = (new SectionCompiler)->compile($sections, $roots, $context)->schema;
 $packages = [];
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Plugins\PluginRegistrar;
 use Chatom\VoiceMessage\Configuration\VoiceMessageOptions;
 use Chatom\VoiceMessage\Diagnostics\VoiceMessageDoctorCheck;
 use Chatom\VoiceMessage\Enums\VoiceMessageProblemCode;
@@ -14,7 +15,6 @@ use Packman\Doctor\Contracts\DoctorRegistryContract;
 use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
-use Packman\Extensions\Contracts\Persistence\WithDatabaseRegistration;
 use Packman\Extensions\ExtensionInspector;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
@@ -49,7 +49,6 @@ it('registers VoiceMessagePlugin facets and VoiceMessageDoctorCheck', function (
     $profile = ExtensionInspector::inspect($plugin);
 
     expect($plugin)->toBeInstanceOf(ExtensionPlugin::class)
-        ->and($plugin)->not->toBeInstanceOf(WithDatabaseRegistration::class)
         ->and($profile->hasConfiguration)->toBeTrue()
         ->and($profile->providedCapabilities)->not->toBeEmpty()
         ->and($profile->healthChecks)->not->toBeEmpty()
@@ -70,4 +69,13 @@ it('registers VoiceMessagePlugin facets and VoiceMessageDoctorCheck', function (
     $staticFindings = $checks[0]->run(new DoctorContext(production: false, probeStorage: false, sampleLimit: 10));
     expect($staticFindings)->not->toBeEmpty()
         ->and($staticFindings[0]->status)->toBe(CheckStatus::Ok);
+
+    $registrar = new PluginRegistrar('chatom.voice-message');
+    $plugin->contribute($registrar);
+    expect($plugin->configRoot())->toBe('chatom-voice-message')
+        ->and($plugin->defaultConfigPath())->toBeFile()
+        ->and($plugin->optionsClass())->toBe(VoiceMessageOptions::class)
+        ->and($plugin->providedCapabilities())->not->toBeEmpty()
+        ->and($plugin->healthChecks())->toBe([VoiceMessageDoctorCheck::class])
+        ->and($plugin->problemProviders())->not->toBeEmpty();
 });

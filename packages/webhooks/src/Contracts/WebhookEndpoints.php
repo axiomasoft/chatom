@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Contracts;
 
-use Packman\Attributes\Api;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Data\IssuedWebhookSecret;
 use Chatom\Webhooks\Data\RegisterWebhookEndpoint;
 use Chatom\Webhooks\Data\Secret;
 use Chatom\Webhooks\Data\WebhookEndpointId;
 use Chatom\Webhooks\Data\WebhookEndpointView;
+use Packman\Attributes\Api;
 use SensitiveParameter;
 
 /**

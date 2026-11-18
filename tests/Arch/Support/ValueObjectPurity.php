@@ -91,13 +91,14 @@ final class ValueObjectPurity
      * @var array<string, string>
      */
     public const array EXCLUDED = [
-        'Chatom\\Attributes\\Api' => 'attribute metadata, not a value',
-        'Chatom\\Attributes\\Spi' => 'attribute metadata, not a value',
+        'Chatom\\Attachments\\Configuration\\AttachmentsOptions' => 'options factory, not a value',
         'Chatom\\Audit\\AuditIntents' => 'audit intent service, not a value',
         'Chatom\\Audit\\Audits' => 'host audit service, not a value',
         'Chatom\\Authorization\\Policies\\ChannelPolicy' => 'authorization policy, not a value',
         'Chatom\\Chatom' => 'root service, not a value',
+        'Chatom\\Configuration\\ChatomOptions' => 'options factory, not a value',
         'Chatom\\Events\\EventFamilyRegistry' => 'event family registry, not a value',
+        'Chatom\\Forum\\Configuration\\ForumOptions' => 'options factory, not a value',
         'Chatom\\Messages\\MessageVisibility' => 'host visibility policy resolves the authorizer and reads channel models',
         'Chatom\\Messages\\Pipeline\\SentMessage' => 'deprecated host carrier stores Chatom\\Messages\\Models\\Message',
         'Chatom\\Messages\\ViewerProjection' => 'deprecated host projection service resolves the container',
@@ -107,10 +108,13 @@ final class ValueObjectPurity
         'Chatom\\Operations\\Pipeline\\OperationSnapshot' => 'pipeline snapshot carries the host Actor, not a readonly value',
         'Chatom\\Outbox\\DeliveryWriter' => 'delivery writer service, not a value',
         'Chatom\\Outbox\\OutboxWriter' => 'outbox writer service, not a value',
+        'Chatom\\Plugins\\ChatomCorePlugin' => 'extension plugin descriptor, not a value',
         'Chatom\\Plugins\\PluginManifest' => 'plugin manifest service, not a value',
         'Chatom\\Search\\SearchProjectionSource' => 'search projection source, not a value',
         'Chatom\\Search\\SearchProjectionWriter' => 'search projection writer, not a value',
         'Chatom\\Telemetry\\Signals' => 'telemetry service, not a value',
+        'Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions' => 'options factory, not a value',
+        'Chatom\\Webhooks\\Configuration\\WebhooksOptions' => 'options factory, not a value',
     ];
 
     private const array HELPERS = ['resolve', 'app', 'config', 'env'];
@@ -244,14 +248,15 @@ final class ValueObjectPurity
             }
 
             $decoded = json_decode((string) file_get_contents($manifest), true);
+            $types = is_array($decoded) ? ($decoded['types'] ?? $decoded['symbols'] ?? null) : null;
 
-            if (! is_array($decoded) || ! is_array($decoded['types'] ?? null)) {
+            if (! is_array($types)) {
                 $this->hit('manifest-invalid', $manifest, 'PHP API manifest has no types object');
 
                 continue;
             }
 
-            foreach ($decoded['types'] as $class => $type) {
+            foreach ($types as $class => $type) {
                 if (is_string($class) && preg_match('/\\\\Data\\\\[^\\\\]+$/', $class) === 1) {
                     $required[$class] = true;
                 }
@@ -795,12 +800,13 @@ final class ValueObjectPurity
             }
 
             $decoded = json_decode((string) file_get_contents($manifest), true);
+            $manifestTypes = is_array($decoded) ? ($decoded['types'] ?? $decoded['symbols'] ?? null) : null;
 
-            if (! is_array($decoded) || ! is_array($decoded['types'] ?? null)) {
+            if (! is_array($manifestTypes)) {
                 continue;
             }
 
-            foreach ($decoded['types'] as $class => $type) {
+            foreach ($manifestTypes as $class => $type) {
                 if (is_string($class)) {
                     $types[$class] = true;
                 }

@@ -10,8 +10,8 @@ use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
-use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for the forum taxonomy reads: the category tree and the tag list.

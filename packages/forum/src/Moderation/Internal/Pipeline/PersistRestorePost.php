@@ -18,7 +18,6 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\MessageReadLocks;
-use Packman\Attributes\Internal;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
@@ -27,6 +26,7 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Validation\ValidationException;
+use Packman\Attributes\Internal;
 
 /**
  * forum.restore-post / Persist: reverts a hidden forum post to the status it held before the hide (read from the

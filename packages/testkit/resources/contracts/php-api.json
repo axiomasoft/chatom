@@ -864,12 +864,23 @@
             "readonly": false,
             "abstract": false,
             "extends": [
-                "RuntimeException"
+                "Packman\\Errors\\Exceptions\\CodedException"
             ],
             "implements": [],
             "uses": [],
             "doc": [],
-            "methods": {},
+            "methods": {
+                "errorDescriptor": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [],
+                    "return": "Packman\\Errors\\Data\\ErrorDescriptor",
+                    "doc": []
+                }
+            },
             "properties": {},
             "constants": [],
             "enum_backing": null,

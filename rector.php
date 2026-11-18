@@ -26,8 +26,8 @@ return static function (RectorConfig $rectorConfig): void {
         __DIR__.'/packages/webhooks/config',
         __DIR__.'/packages/webhooks/database',
         __DIR__.'/packages/testkit/src',
-    ]);
-    $rectorConfig->skip([
-        __DIR__.'/packages/core/src/aliases.php',
+        __DIR__.'/bench/src',
+        __DIR__.'/bench/bin',
+        __DIR__.'/examples/forum/php',
     ]);
 };

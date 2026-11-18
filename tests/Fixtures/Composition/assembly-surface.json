@@ -33,7 +33,8 @@
         "laravel-errors",
         "laravel-mail",
         "laravel-notifications",
-        "laravel-pagination"
+        "laravel-pagination",
+        "packman-config"
     ],
     "commands": [
         "chatom:about",
@@ -90,10 +91,22 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
             "abstract": "Chatom\\Attachments\\Contracts\\Internal\\AttachmentStoreRepository",
             "shared": false,
             "scoped": false,
             "concrete": "Chatom\\Attachments\\Internal\\Persistence\\EloquentAttachmentStoreRepository"
+        },
+        {
+            "abstract": "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck"
         },
         {
             "abstract": "Chatom\\Attachments\\Internal\\Settings\\AttachmentSettings",
@@ -102,10 +115,16 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets"
+        },
+        {
             "abstract": "Chatom\\Audit\\AuditIntents",
             "shared": false,
             "scoped": false,
-            "concrete": "Chatom\\Audit\\AuditIntents"
+            "concrete": "factory"
         },
         {
             "abstract": "Chatom\\Audit\\Audits",
@@ -226,6 +245,12 @@
             "shared": true,
             "scoped": true,
             "concrete": "Chatom\\Chatom"
+        },
+        {
+            "abstract": "Chatom\\Configuration\\ChatomOptions",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
         },
         {
             "abstract": "Chatom\\Configuration\\Data\\DriverSettings",
@@ -354,6 +379,12 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Diagnostics\\ChatomDoctorCheck",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Diagnostics\\ChatomDoctorCheck"
+        },
+        {
             "abstract": "Chatom\\Documents\\Contracts\\Documents",
             "shared": false,
             "scoped": false,
@@ -390,6 +421,12 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Forum\\Configuration\\ForumOptions",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
             "abstract": "Chatom\\Forum\\Contracts\\ForumFeedReader",
             "shared": false,
             "scoped": false,
@@ -406,6 +443,12 @@
             "shared": false,
             "scoped": false,
             "concrete": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicReads"
+        },
+        {
+            "abstract": "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck"
         },
         {
             "abstract": "Chatom\\Forum\\Internal\\Schema\\ForumSchemaComponent",
@@ -594,6 +637,12 @@
             "concrete": "Chatom\\Outbox\\OutboxWriter"
         },
         {
+            "abstract": "Chatom\\Outbox\\DeliveryWriter",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
             "abstract": "Chatom\\Pins\\Contracts\\Pins",
             "shared": false,
             "scoped": false,
@@ -616,6 +665,18 @@
             "shared": false,
             "scoped": false,
             "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck"
+        },
+        {
+            "abstract": "Chatom\\Poll\\Schema\\PollSchemaSets",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Poll\\Schema\\PollSchemaSets"
         },
         {
             "abstract": "Chatom\\Reactions\\Contracts\\Reactions",
@@ -660,6 +721,12 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Schema\\ChatomSchemaSets",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Schema\\ChatomSchemaSets"
+        },
+        {
             "abstract": "Chatom\\Schema\\Contracts\\SchemaSpaceResolver",
             "shared": false,
             "scoped": false,
@@ -691,6 +758,18 @@
         },
         {
             "abstract": "Chatom\\Search\\Internal\\SearchProjectionSettings",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Search\\SearchProjectionSource",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Search\\SearchProjectionWriter",
             "shared": false,
             "scoped": false,
             "concrete": "factory"
@@ -768,6 +847,18 @@
             "concrete": "Chatom\\Telemetry\\Signals"
         },
         {
+            "abstract": "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
+            "shared": true,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck"
+        },
+        {
             "abstract": "Chatom\\VoiceMessage\\Internal\\Settings\\VoiceProbeSettings",
             "shared": false,
             "scoped": false,
@@ -776,6 +867,12 @@
         {
             "abstract": "Chatom\\VoiceMessage\\Internal\\Settings\\VoiceWaveformSettings",
             "shared": false,
+            "scoped": false,
+            "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
+            "shared": true,
             "scoped": false,
             "concrete": "factory"
         },
@@ -798,6 +895,12 @@
             "concrete": "Chatom\\Webhooks\\Internal\\Services\\EncryptedColumnSecretStore"
         },
         {
+            "abstract": "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck"
+        },
+        {
             "abstract": "Chatom\\Webhooks\\Internal\\Settings\\EgressProfiles",
             "shared": false,
             "scoped": false,
@@ -814,6 +917,12 @@
             "shared": false,
             "scoped": false,
             "concrete": "factory"
+        },
+        {
+            "abstract": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets",
+            "shared": true,
+            "scoped": false,
+            "concrete": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets"
         },
         {
             "abstract": "chatom.repair.verify.PRJ-ATTEMPT",

@@ -76,7 +76,6 @@
                     "axiomasoft/packman": "0.1.x-dev",
                     "axiomasoft/packman-plugins": "0.1.x-dev",
                     "axiomasoft/packman-schema": "0.1.x-dev",
-                    "axiomasoft/packman-panels": "0.1.x-dev",
                     "axiomasoft/packman-testkit": "0.1.x-dev",
                     "axiomasoft/packman-devtools": "0.1.x-dev"
                 }

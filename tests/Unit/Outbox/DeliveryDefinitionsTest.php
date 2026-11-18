@@ -12,15 +12,17 @@ use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\Enums\DeliveryOutcome;
-use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
-use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Spaces\Data\SpaceId;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use stdClass;
 
 final class RuntimeOnlyHandler implements DeliveryHandler
@@ -38,17 +40,19 @@ final class RuntimeOnlyHandler implements DeliveryHandler
 
 abstract class AbstractHandler implements DeliveryHandler {}
 
-final class DefinitionsPlugin implements Plugin
+final class DefinitionsPlugin implements ChatomExtension, ExtensionPlugin
 {
     /** @var list<DeliveryDefinition> */
     public static array $definitions = [];
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.delivery');
+        return new PackmanPluginManifest('acme.delivery');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         foreach (self::$definitions as $definition) {
             $registrar->delivery($definition);

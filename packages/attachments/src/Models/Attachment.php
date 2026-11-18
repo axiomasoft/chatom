@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Models;
 
 use Chatom\Attachments\Enums\MediaState;
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
@@ -15,6 +13,8 @@ use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * Stored-file metadata attached to a message; the binary lives behind the

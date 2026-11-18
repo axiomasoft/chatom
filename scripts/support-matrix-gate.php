@@ -21,7 +21,9 @@ function loadMatrix(string $path): array
 function checkManifests(string $root, array $matrix): array
 {
     $errors = [];
-    $php = '^'.$matrix['php'][0];
+    $lastPhp = (string) end($matrix['php']);
+    [$phpMajor, $phpMinor] = array_map('intval', explode('.', $lastPhp));
+    $php = '>='.$matrix['php'][0].' <'.$phpMajor.'.'.($phpMinor + 1);
     $laravel = implode('|', array_map(fn ($version) => '^'.$version.'.0', $matrix['laravel']));
     foreach ([$root.'/composer.json', ...glob($root.'/packages/*/composer.json')] as $path) {
         $manifest = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);

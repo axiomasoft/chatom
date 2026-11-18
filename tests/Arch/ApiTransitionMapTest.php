@@ -2,6 +2,14 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ApiManifest;
+use Chatom\Tests\Arch\Support\ApiManifestPlatform;
+use Chatom\Tests\Arch\Support\ApiSurface;
+use Chatom\Tests\TestCase;
+use Illuminate\Foundation\Application;
+
+uses(TestCase::class);
+
 /**
  * API freeze gate: the machine diff of every php-api.json between baseline 1f3dd861
  * and the code equals tests/Fixtures/Api/transition-map.json in both directions. A change outside the map fails as
@@ -14,6 +22,45 @@ const API_TRANSITION_SUPPORTED = ['Api', 'SpiC', 'SpiI'];
 
 /** Packages of the baseline whose manifest left the repository: their code moved into the engine package. */
 const API_TRANSITION_RETIRED_PACKAGES = ['broadcasting', 'presence', 'search'];
+
+/**
+ * Current reflection-derived manifest matching the schema of baseline-1f3dd861/*.json.
+ *
+ * @return array{types: array<string, array<string, mixed>>, platform: array<string, array<string, mixed>>}
+ */
+function apiTransitionHead(Application $app, string $root): array
+{
+    static $cached = null;
+
+    if ($cached !== null) {
+        return $cached;
+    }
+
+    // Match the shipped defaults recorded by the baseline manifests while keeping routes booted.
+    $app['config']->set('chatom.route.endpoints', []);
+    $app['config']->set('chatom.drivers.presence', 'array');
+    $app['config']->set('chatom.drivers.search', 'null');
+
+    $platform = ApiManifestPlatform::collect($app, $root);
+    /** @var array<string, array<string, mixed>> $built */
+    $built = json_decode(json_encode(
+        (new ApiManifest(ApiSurface::fromRoot($root)))->build($platform),
+        JSON_THROW_ON_ERROR,
+    ), true, 512, JSON_THROW_ON_ERROR);
+
+    $types = $outPlatform = [];
+
+    foreach ($built as $package => $manifest) {
+        foreach ($manifest['types'] ?? [] as $fqcn => $type) {
+            $types[$fqcn] = $type + ['package' => $package];
+        }
+        $outPlatform[$package] = $manifest['platform'] ?? [];
+    }
+    ksort($types);
+    ksort($outPlatform);
+
+    return $cached = ['types' => $types, 'platform' => $outPlatform];
+}
 
 /**
  * Every supported type of a set of manifests, with its package.
@@ -289,14 +336,14 @@ it('describes the baseline it diffs against', function (): void {
 
 it('matches the php-api.json diff from the baseline to the code in both directions', function (): void {
     $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
-    $head = apiTransitionLoad((glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []));
+    $head = apiTransitionHead($this->app, dirname(__DIR__, 2));
 
     expect(apiTransitionViolations(apiTransitionMap(), $baseline, $head))->toBe([]);
 });
 
 it('negative control: an unmapped member, a lost row and a wrong marker each fail', function (): void {
     $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
-    $head = apiTransitionLoad((glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []));
+    $head = apiTransitionHead($this->app, dirname(__DIR__, 2));
     $head['types']['Chatom\Actors\Data\ActorRef']['methods']['sneaky'] = 'sneaky(): void';
     unset($head['types']['Chatom\Storage\Data\FileReference']);
     $head['types']['Chatom\Messages\Data\SearchQuery']['layer'] = 'api';
@@ -320,7 +367,7 @@ it('negative control: an unmapped member, a lost row and a wrong marker each fai
 
 it('requires both approved transcript SPIs and their exact candidate surfaces', function (): void {
     $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
-    $head = apiTransitionLoad(glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []);
+    $head = apiTransitionHead($this->app, dirname(__DIR__, 2));
     $map = apiTransitionMap();
     $rows = array_values(array_filter($map['types'], static fn (array $row): bool => $row['phase'] === 'AI-transcript'));
 
@@ -346,7 +393,7 @@ it('requires both approved transcript SPIs and their exact candidate surfaces', 
 
 it('requires an explicit amendment and an exact candidate surface for P4 additions', function (): void {
     $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
-    $head = apiTransitionLoad(glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []);
+    $head = apiTransitionHead($this->app, dirname(__DIR__, 2));
     $map = apiTransitionMap();
     $map['types'] = array_values(array_filter($map['types'], static fn (array $row): bool => $row['target'] !== 'Chatom\\Audit\\Contracts\\AuditIds'));
 
@@ -360,7 +407,7 @@ it('requires an explicit amendment and an exact candidate surface for P4 additio
 
 it('requires every P5.2 addition and its exact member or command candidate', function (): void {
     $baseline = apiTransitionLoad(glob(API_TRANSITION_DIR.'/baseline-1f3dd861/*.json') ?: []);
-    $head = apiTransitionLoad(glob(dirname(__DIR__, 2).'/packages/*/resources/contracts/php-api.json') ?: []);
+    $head = apiTransitionHead($this->app, dirname(__DIR__, 2));
     $map = apiTransitionMap();
     $members = $commands = 0;
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Plugins\PluginRegistrar;
 use Chatom\Poll\Diagnostics\PollDoctorCheck;
 use Chatom\Poll\Enums\PollErrorCode;
 use Chatom\Poll\Exceptions\InvalidPollException;
@@ -12,7 +13,6 @@ use Packman\Doctor\Contracts\DoctorRegistryContract;
 use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
-use Packman\Extensions\Contracts\Persistence\WithDatabaseRegistration;
 use Packman\Extensions\ExtensionInspector;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
@@ -41,7 +41,6 @@ it('registers PollPlugin facets, SchemaSets, and PollDoctorCheck', function (): 
     $profile = ExtensionInspector::inspect($plugin);
 
     expect($plugin)->toBeInstanceOf(ExtensionPlugin::class)
-        ->and($plugin)->not->toBeInstanceOf(WithDatabaseRegistration::class)
         ->and($profile->hasSchema)->toBeTrue()
         ->and($profile->healthChecks)->not->toBeEmpty()
         ->and($profile->problemProviders)->not->toBeEmpty();
@@ -72,4 +71,13 @@ it('registers PollPlugin facets, SchemaSets, and PollDoctorCheck', function (): 
     $probedFindings = $checks[0]->run(new DoctorContext(production: false, probeStorage: true, sampleLimit: 10));
     expect($probedFindings)->not->toBeEmpty()
         ->and($probedFindings[0]->status)->toBe(CheckStatus::Ok);
+
+    $registrar = new PluginRegistrar('chatom.poll');
+    $plugin->contribute($registrar);
+    expect($plugin->tablePrefix())->toBe('chatom')
+        ->and($plugin->tableNouns())->toBe(['polls', 'poll_votes'])
+        ->and($plugin->schemaSetProviders())->not->toBeEmpty()
+        ->and($plugin->schemaComponents())->not->toBeEmpty()
+        ->and($plugin->healthChecks())->toBe([PollDoctorCheck::class])
+        ->and($plugin->problemProviders())->not->toBeEmpty();
 });

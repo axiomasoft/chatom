@@ -32,19 +32,29 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\DeliveryDefinition;
-use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Contracts\DriverFactory;
 use Chatom\Plugins\Data\MessageContributorDefinition;
 use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\Enums\DriverKind;
-use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Repair\Data\RebuilderDefinition;
+use Packman\Extensions\Concerns\Composition\ContributesToSlots;
+use Packman\Extensions\Concerns\Persistence\OwnsSchema;
+use Packman\Extensions\Contracts\Composition\WithSlots;
+use Packman\Extensions\Contracts\Persistence\WithSchema;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-final class BadgePlugin implements Plugin
+final class BadgePlugin implements ChatomExtension, ExtensionPlugin, WithSchema, WithSlots
 {
-    public function manifest(): PluginManifest
+    use ContributesToSlots;
+    use OwnsSchema;
+
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(id: 'acme.badge', resourceRoot: dirname(__DIR__).'/resources');
+        return new PackmanPluginManifest(id: 'acme.badge', version: '1.0.0', requires: ['chatom.core'], resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public static function node(): NodeDefinition
@@ -59,7 +69,9 @@ final class BadgePlugin implements Plugin
             ->after(CoreStages::VALIDATE_CONTENT)->handledBy(RejectEmptyBadge::class);
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->node(self::node())
             ->schemaDefinition(new SchemaDefinition('acme_badge', BadgeSchemaComponent::class))
@@ -98,5 +110,32 @@ final class BadgePlugin implements Plugin
         }
         $registrar->stage(StageDefinition::make('acme.badge.record')->for('acme.badge.award')->in(Phase::Record)
             ->effects(Effects::Db)->handledBy(RecordBadgeAward::class));
+    }
+
+    public function tablePrefix(): string
+    {
+        return '';
+    }
+
+    /** @return list<string> */
+    public function tableNouns(): array
+    {
+        return ['badge_awards', 'badge_award_projection'];
+    }
+
+    /** @return list<class-string> */
+    public function schemaComponents(): array
+    {
+        return [BadgeSchemaComponent::class];
+    }
+
+    /** @return list<array{slot: class-string, id: string, implementation: class-string, priority?: int, key?: string|null}> */
+    public function slotContributions(): array
+    {
+        return [
+            ['slot' => DriverFactory::class, 'id' => 'search.acme', 'implementation' => BadgeDriverFactory::class, 'key' => 'search.acme'],
+            ['slot' => DriverFactory::class, 'id' => 'broadcast.acme', 'implementation' => BadgeDriverFactory::class, 'key' => 'broadcast.acme'],
+            ['slot' => DriverFactory::class, 'id' => 'push.acme', 'implementation' => BadgeDriverFactory::class, 'key' => 'push.acme'],
+        ];
     }
 }

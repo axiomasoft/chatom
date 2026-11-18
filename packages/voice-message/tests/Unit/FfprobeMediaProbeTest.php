@@ -216,8 +216,8 @@ it('rejects oversized ffprobe output before decoding it', function (): void {
     }
 });
 
-it('fails a stalled ffprobe at the configured bounded timeout', function (): void {
-    $directory = sys_get_temp_dir().'/chatom-probe-'.bin2hex(random_bytes(4));
+it('fails a stalled ffprobe at the configured bounded timeout', function (bool $longPath): void {
+    $directory = sys_get_temp_dir().'/chatom-probe-'.($longPath ? str_repeat('long-', 25) : '').bin2hex(random_bytes(4));
     mkdir($directory);
     $binary = $directory.'/ffprobe';
     file_put_contents($binary, "#!/bin/sh\nsleep 2\n");
@@ -240,7 +240,7 @@ it('fails a stalled ffprobe at the configured bounded timeout', function (): voi
         @unlink($binary);
         @rmdir($directory);
     }
-});
+})->with(['short executable path' => false, 'long executable path' => true]);
 
 it('keeps the measured duration but omits an oversized waveform', function (): void {
     $directory = sys_get_temp_dir().'/chatom-probe-'.bin2hex(random_bytes(4));

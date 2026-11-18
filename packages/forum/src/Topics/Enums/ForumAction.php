@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Enums;
 
+use Chatom\Channels\Contracts\GrantableAction;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
-use Chatom\Channels\Contracts\GrantableAction;
 
 /**
  * The actions the forum grants in a forum_topic channel, next to core's ChannelAction. Registered with

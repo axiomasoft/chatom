@@ -14,7 +14,7 @@ use Chatom\Tests\Fixtures\Plugins\Ops\PersistTouch;
 
 it('rejects a Persist contributed by another plugin to an otherwise valid owner operation', function (): void {
     $registrar = new PluginRegistrar('test.ops');
-    (new OpsPlugin)->register($registrar);
+    (new OpsPlugin)->contribute($registrar);
     $stages = $registrar->declarations()['stages'];
     $owners = array_fill_keys(array_map(static fn (StageDefinition $stage): string => $stage->id, $stages), 'test.ops');
     $operation = OperationChain::forPlugin('ops.touch', 'test.ops', null);

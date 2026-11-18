@@ -17,8 +17,7 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Enums\MessageReadConsistency;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Schema\Blueprint;
@@ -26,6 +25,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use LogicException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Disposable owner implementation. It only queries its own table and never authorizes operations. */
 final class PortNodeStateStore implements NodeStateStore
@@ -157,16 +159,18 @@ final class PortNodeStateStore implements NodeStateStore
     }
 }
 
-final class PortStatePlugin implements Plugin
+final class PortStatePlugin implements ChatomExtension, ExtensionPlugin
 {
     public static NodeDefinition $definition;
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('fixture.state');
+        return new PackmanPluginManifest('fixture.state');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->node(self::$definition);
     }

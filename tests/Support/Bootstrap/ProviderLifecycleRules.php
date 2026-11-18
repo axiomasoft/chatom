@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Tests\Support\Bootstrap;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -13,6 +15,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
@@ -54,8 +57,14 @@ final class ProviderLifecycleRules
             $violations[] = 'does not extend ServiceProvider directly';
         }
 
-        if ($class->getTraitUses() !== []) {
-            $violations[] = 'uses a trait';
+        foreach ($class->getTraitUses() as $traitUse) {
+            foreach ($traitUse->traits as $trait) {
+                if ($trait->toString() !== 'Packman\\Foundation\\Concerns\\RegistersPackageRegistrars') {
+                    $violations[] = 'uses a trait';
+
+                    break 2;
+                }
+            }
         }
 
         foreach ($class->getProperties() as $property) {
@@ -96,13 +105,87 @@ final class ProviderLifecycleRules
     /** @return list<string> */
     private static function register(Class_ $class, ?ClassMethod $method): array
     {
-        $first = $method?->stmts[0] ?? null;
-        $registers = $first instanceof Stmt\Expression
+        $stmts = $method?->stmts ?? [];
+        $first = $stmts[0] ?? null;
+
+        if ($first instanceof Stmt\Expression
             && $first->expr instanceof StaticCall
             && self::isStaticCall($first->expr, 'Plugins', 'add')
-            && self::isOwnPlugin($first->expr, $class);
+            && self::isOwnPlugin($first->expr, $class)) {
+            return [];
+        }
 
-        return $registers ? [] : ['register() does not start with `Plugins::add($this->app, <Name>Plugin::class)`'];
+        if (self::usesPackmanRegistrars($class)) {
+            $index = 0;
+
+            if (isset($stmts[0]) && $stmts[0] instanceof Stmt\Expression
+                && $stmts[0]->expr instanceof MethodCall
+                && self::isThisMethod($stmts[0]->expr, 'mergeConfigFrom')) {
+                $index = 1;
+            }
+
+            $registrarCall = $stmts[$index] ?? null;
+
+            if ($registrarCall instanceof Stmt\Expression
+                && $registrarCall->expr instanceof MethodCall
+                && self::isThisMethod($registrarCall->expr, 'registerPackageRegistrars')
+                && self::hasOwnExtensionRegistrar($class)) {
+                return [];
+            }
+        }
+
+        return ['register() does not start with `Plugins::add($this->app, <Name>Plugin::class)`'];
+    }
+
+    private static function usesPackmanRegistrars(Class_ $class): bool
+    {
+        foreach ($class->getTraitUses() as $traitUse) {
+            foreach ($traitUse->traits as $trait) {
+                if ($trait->toString() === 'Packman\\Foundation\\Concerns\\RegistersPackageRegistrars') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function hasOwnExtensionRegistrar(Class_ $class): bool
+    {
+        if ($class->name === null || ! str_ends_with($class->name->toString(), 'ServiceProvider')) {
+            return false;
+        }
+        $prefix = substr($class->name->toString(), 0, -strlen('ServiceProvider'));
+        $expected = $prefix.'ExtensionRegistrar';
+
+        foreach ($class->stmts as $stmt) {
+            if (! $stmt instanceof ClassConst) {
+                continue;
+            }
+
+            foreach ($stmt->consts as $const) {
+                if ($const->name->toString() !== 'REGISTRARS' || ! $const->value instanceof Array_) {
+                    continue;
+                }
+
+                $first = $const->value->items[0]->value ?? null;
+
+                return $first instanceof ClassConstFetch
+                    && $first->class instanceof Name
+                    && $first->name instanceof Identifier
+                    && $first->name->toString() === 'class'
+                    && $first->class->getLast() === $expected;
+            }
+        }
+
+        return false;
+    }
+
+    private static function isThisMethod(MethodCall $call, string $name): bool
+    {
+        return self::isThis($call->var)
+            && $call->name instanceof Identifier
+            && $call->name->toString() === $name;
     }
 
     /** `Plugins::add($this->app, <Name>Plugin::class)` inside `<Name>ServiceProvider`: the plugin the provider owns. */

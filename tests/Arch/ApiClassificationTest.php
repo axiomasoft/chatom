@@ -190,44 +190,31 @@ it('rejects records for a missing type a missing constructor and an API construc
     }
 });
 
-it('pins the four retained constructor records and seven edges to the unchanged published ABI', function (): void {
+it('keeps the four former retained constructor services free of public constructor leaks', function (): void {
     $root = dirname(__DIR__, 2);
     $ledger = json_decode((string) file_get_contents($root.'/tests/Fixtures/Api/retained-spi-constructors.json'), true, flags: JSON_THROW_ON_ERROR);
     $manifest = json_decode((string) file_get_contents($root.'/packages/core/resources/contracts/php-api.json'), true, flags: JSON_THROW_ON_ERROR);
-    $surface = ApiSurface::fromRoot($root);
 
     Assert::assertIsArray($ledger);
     Assert::assertSame('chatom.retained-spi-constructors/1', $ledger['schema']);
     Assert::assertNotSame('', $ledger['basis']);
-    Assert::assertIsArray($ledger['constructors']);
-    Assert::assertSame([
-        'Chatom\\Audit\\AuditIntents', 'Chatom\\Outbox\\DeliveryWriter',
-        'Chatom\\Search\\SearchProjectionSource', 'Chatom\\Search\\SearchProjectionWriter',
-    ], array_keys($ledger['constructors']));
+    Assert::assertSame([], $ledger['constructors']);
     Assert::assertIsArray($manifest);
-    Assert::assertIsArray($manifest['types']);
+    Assert::assertSame('php-api/1', $manifest['schema']);
+    Assert::assertIsArray($manifest['symbols']);
 
-    $edges = 0;
-    foreach ($ledger['constructors'] as $type => $entry) {
-        Assert::assertIsString($type);
-        Assert::assertIsArray($entry);
-        Assert::assertIsArray($entry['internal_types']);
-        Assert::assertIsArray($manifest['types'][$type]);
-        Assert::assertIsArray($manifest['types'][$type]['methods']);
+    foreach ([
+        'Chatom\\Audit\\AuditIntents',
+        'Chatom\\Outbox\\DeliveryWriter',
+        'Chatom\\Search\\SearchProjectionSource',
+        'Chatom\\Search\\SearchProjectionWriter',
+    ] as $type) {
+        Assert::assertArrayHasKey($type, $manifest['symbols']);
+        Assert::assertIsArray($manifest['symbols'][$type]['methods']);
+        Assert::assertArrayNotHasKey('__construct', $manifest['symbols'][$type]['methods']);
         $constructor = new ReflectionMethod($type, '__construct');
-        Assert::assertTrue($constructor->isPublic());
-        Assert::assertSame($manifest['types'][$type]['methods']['__construct'], $entry['signature']);
-        Assert::assertNotSame('', $entry['compatibility']);
-        $edges += count($entry['internal_types']);
-        foreach ($entry['internal_types'] as $target) {
-            Assert::assertIsString($target);
-            Assert::assertContains(['__construct()', $target], $surface->referencedTypes($type));
-            Assert::assertTrue(ApiSurface::isInternal($target));
-            Assert::assertSame('none', $surface->classify($target)['layer']);
-            Assert::assertArrayNotHasKey($target, $manifest['types']);
-        }
+        Assert::assertTrue($constructor->isPrivate());
     }
-    Assert::assertSame(7, $edges);
 });
 
 it('covers the testkit surface with marked types and a published manifest', function (): void {

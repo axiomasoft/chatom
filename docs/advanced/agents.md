@@ -26,14 +26,18 @@ This page builds the bot of [`examples/echo-bot`](https://github.com/axiomasoft/
 ### Step 1 — The plugin: `src/EchoBotPlugin.php`
 
 ```php
-final class EchoBotPlugin implements Plugin
+final class EchoBotPlugin implements ChatomExtension, ExtensionPlugin, WithSchema
 {
-    public function manifest(): PluginManifest
+    use OwnsSchema;
+
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.echo-bot');
+        return new PackmanPluginManifest('acme.echo-bot');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->schema(BotsSchema::class)->agent(new AgentDefinition('bot', EchoHandler::class, MentionTrigger::class));
     }

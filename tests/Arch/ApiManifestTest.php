@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\ApiManifest;
 use Chatom\Tests\Arch\Support\ApiManifestPlatform;
-use Chatom\Tests\Arch\Support\ApiSurface;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
 use Chatom\Tests\TestCase;
+use Packman\DevTools\Gates\Runner\PackmanManifestReader;
+use Packman\DevTools\Scanners\Surface\PhpApiDocument;
+use Packman\DevTools\Scanners\Surface\SurfaceScanner;
 
 uses(TestCase::class);
 
@@ -37,18 +39,32 @@ it('preserves declared self separately from an explicit class return across PHP 
 
 it('keeps every php-api.json manifest in sync with the code', function (): void {
     $root = dirname(__DIR__, 2);
-    // The harness switches the optional adapters on; the manifest records the shipped defaults (the routes stay booted).
-    $this->app['config']->set('chatom.route.endpoints', []);
-    $this->app['config']->set('chatom.drivers.presence', 'array');
-    $this->app['config']->set('chatom.drivers.search', 'null');
-    $surface = ApiSurface::fromRoot($root);
-    $manifests = (new ApiManifest($surface))->build(ApiManifestPlatform::collect($this->app, $root));
+    $config = (new PackmanManifestReader)->read($root);
+    $scanner = new SurfaceScanner;
+    $schemaPath = $root.'/schemas/php-api.schema.json';
+
+    if (! is_file($schemaPath)) {
+        $schemaPath = $root.'/vendor/axiomasoft/packman-devtools/resources/schemas/php-api.schema.json';
+    }
 
     $observed = [];
-    foreach ($manifests as $package => $manifest) {
-        $path = ApiManifest::path($root, $package);
-        $encoded = ApiManifest::encode($manifest);
-        $observed[$package] = ['generated_sha256' => hash('sha256', $encoded), 'published_sha256' => is_file($path) ? hash_file('sha256', $path) : null];
+    $expectedPaths = [];
+    foreach ($config->packages as $package) {
+        $slug = basename($package->path);
+        $report = $scanner->scanPackage($package->name, $root.'/'.$package->path.'/src');
+        expect($report->diagnostics)->toBe([], implode("\n", array_map(static fn ($d): string => $d->format(), $report->diagnostics)));
+
+        $encoded = PhpApiDocument::encode($report);
+        if (is_file($schemaPath)) {
+            expect(PhpApiDocument::validateJsonAgainstSchema($encoded, $schemaPath))->toBe([]);
+        }
+
+        $path = $root.'/'.$package->path.'/resources/contracts/php-api.json';
+        $expectedPaths[] = $path;
+        $observed[$slug] = [
+            'generated_sha256' => hash('sha256', $encoded),
+            'published_sha256' => is_file($path) ? hash_file('sha256', $path) : null,
+        ];
 
         if (getenv('CHATOM_UPDATE_API_MANIFEST') === '1') {
             @mkdir(dirname($path), 0755, true);
@@ -56,18 +72,29 @@ it('keeps every php-api.json manifest in sync with the code', function (): void 
 
             continue;
         }
-        expect(is_file($path))->toBeTrue("Missing {$path}: run php scripts/generate-api-manifest.php")
+        expect(is_file($path))->toBeTrue("Missing {$path}: run php vendor/bin/packman php-api --write")
             ->and((string) file_get_contents($path))->toBe($encoded);
     }
+
+    ksort($observed);
+
     // No orphan manifest for a package that no longer has a surface.
-    $expected = array_map(static fn (string $p): string => ApiManifest::path($root, $p), array_keys($manifests));
     $present = [];
     foreach (OwnersCatalogue::repository()->directories('resources') as $resources) {
         array_push($present, ...(glob($resources.'/contracts/php-api.json') ?: []));
     }
-    expect(array_values(array_diff($present, $expected)))->toBe([]);
-    ConformanceProofControl::verify('tests/Arch/ApiManifestTest.php::keeps every php-api.json manifest in sync with the code', 'api-manifest/v1', ['manifests' => $observed, 'orphans' => array_values(array_diff($present, $expected)), 'matches' => array_filter($observed, static fn ($pair): bool => $pair['generated_sha256'] !== $pair['published_sha256']) === [], 'outcome' => array_filter($observed, static fn ($pair): bool => $pair['generated_sha256'] !== $pair['published_sha256']) === [] ? 'accepted' : 'rejected', 'diagnostic' => '']);
-
+    expect(array_values(array_diff($present, $expectedPaths)))->toBe([]);
+    ConformanceProofControl::verify(
+        'tests/Arch/ApiManifestTest.php::keeps every php-api.json manifest in sync with the code',
+        'api-manifest/v1',
+        [
+            'manifests' => $observed,
+            'orphans' => array_values(array_diff($present, $expectedPaths)),
+            'matches' => array_filter($observed, static fn ($pair): bool => $pair['generated_sha256'] !== $pair['published_sha256']) === [],
+            'outcome' => array_filter($observed, static fn ($pair): bool => $pair['generated_sha256'] !== $pair['published_sha256']) === [] ? 'accepted' : 'rejected',
+            'diagnostic' => '',
+        ],
+    );
 });
 
 it('identifies package ownership below a parent directory also named packages', function (): void {

@@ -49,7 +49,8 @@ final readonly class BadgeAwardsRebuilder implements EnumeratesProjectionTargets
                 ->where('message_id', $id)->orderBy('instance_id')->get(['instance_id', 'title'])->all();
             $actual = $this->connection($chatSpace)->table($chatSpace->table('badge_award_projection'))
                 ->where('message_id', $id)->orderBy('instance_id')->get(['instance_id', 'title'])->all();
-            $drifted += $expected == $actual ? 0 : 1;
+            $toRows = static fn (array $rows): array => array_map(static fn (object $row): array => (array) $row, $rows);
+            $drifted += $toRows($expected) === $toRows($actual) ? 0 : 1;
         }
 
         return new RepairManifest(

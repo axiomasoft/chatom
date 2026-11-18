@@ -191,13 +191,15 @@ it('exposes one outbox command family', function (): void {
 it('does not register a separate outbox status alias', function (): void {
     $root = dirname(__DIR__, 3);
     $provider = (string) file_get_contents($root.'/packages/core/src/ChatomServiceProvider.php');
+    $runtime = (string) file_get_contents($root.'/packages/core/src/Laravel/Registrars/ChatomRuntimeRegistrar.php');
     $console = (string) file_get_contents($root.'/packages/core/src/Outbox/Internal/Console/OutboxCommand.php');
 
-    expect($provider)->toContain('OutboxCommand::class')
+    expect($provider)->toContain('ChatomRuntimeRegistrar::class')
+        ->and($runtime)->toContain('OutboxCommand::class')
         ->and($console)->toContain("'chatom:outbox")
         ->and($console)->not->toContain('chatom:outbox:status')
         ->and($console)->not->toContain('chatom:outbox:redrive');
-    $registersCommand = str_contains($provider, 'OutboxCommand::class');
+    $registersCommand = str_contains($runtime, 'OutboxCommand::class');
     $statusAlias = str_contains($console, 'chatom:outbox:status');
     $redriveAlias = str_contains($console, 'chatom:outbox:redrive');
     $application = new Application;

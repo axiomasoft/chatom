@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Api\Messages\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use Chatom\Tests\Fixtures\Api\Messages\Internal\Services\MessageService;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]

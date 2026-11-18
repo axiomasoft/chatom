@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Packman\Attributes\Internal;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
 use Chatom\Documents\Data\NodeActionProjection;
 use Chatom\Documents\Data\NodeActionReadContext;
 use Chatom\Testkit\Internal\Support\StoredValue;
+use Packman\Attributes\Internal;
 
 /** Holds an authorized counter mutation inside its receipt transaction for concurrency fixtures. */
 #[Internal]

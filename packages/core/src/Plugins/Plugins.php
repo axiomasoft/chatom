@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Plugins;
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
@@ -25,7 +24,7 @@ final class Plugins
     /**
      * Idempotent per class; refused once the definitions are resolved.
      *
-     * @param  string  ...$plugins  classes implementing ExtensionPlugin or legacy Plugin
+     * @param  string  ...$plugins  classes implementing ExtensionPlugin
      *
      * @throws InvalidPluginException
      */
@@ -34,7 +33,7 @@ final class Plugins
         $known = self::registered($app);
 
         foreach ($plugins as $plugin) {
-            if (! is_a($plugin, ExtensionPlugin::class, true) && ! is_a($plugin, Plugin::class, true)) {
+            if (! is_a($plugin, ExtensionPlugin::class, true)) {
                 throw InvalidPluginException::notAPlugin($plugin);
             }
 
@@ -53,7 +52,7 @@ final class Plugins
     /**
      * Registration order, which is not significant: the compiler sorts the graph.
      *
-     * @return list<class-string<ExtensionPlugin|Plugin>>
+     * @return list<class-string<ExtensionPlugin>>
      */
     public static function registered(Application $app): array
     {
@@ -64,7 +63,7 @@ final class Plugins
         }
         $plugins = [];
         foreach ($registered as $plugin) {
-            if (! is_string($plugin) || (! is_a($plugin, ExtensionPlugin::class, true) && ! is_a($plugin, Plugin::class, true))) {
+            if (! is_string($plugin) || ! is_a($plugin, ExtensionPlugin::class, true)) {
                 throw new LogicException('Invalid registered plugin class.');
             }
             $plugins[] = $plugin;

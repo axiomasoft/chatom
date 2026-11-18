@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Schema;
 
-use Packman\Attributes\Internal;
 use Chatom\Forum\Internal\Schema\Steps\V1;
 use Chatom\Forum\Internal\Schema\Steps\V2\AddReadPosition;
 use Chatom\Forum\Search\Internal\Schema\V1\CreateSearchProjectionState;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
+use Packman\Attributes\Internal;
 
 /**
  * Forum tables exist only in the forum space (chatom-forum.space). Logical names carry no `forum_` prefix: the forum

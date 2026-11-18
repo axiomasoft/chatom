@@ -14,8 +14,8 @@ use Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Messages\Data\MessageSnapshot;
 use Illuminate\Http\JsonResponse;
-use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for forum post voting. The single write (POST

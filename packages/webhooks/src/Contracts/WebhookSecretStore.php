@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Contracts;
 
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Data\Secret;
 use Chatom\Webhooks\Data\WebhookEndpointId;
 use DateTimeImmutable;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use SensitiveParameter;
 
 /**

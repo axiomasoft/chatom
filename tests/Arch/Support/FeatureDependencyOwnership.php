@@ -247,7 +247,7 @@ final class FeatureDependencyOwnership
 
                 $url = (string) ($repository['url'] ?? '');
 
-                if (($repository['type'] ?? '') === 'path' && str_contains($url, 'packages/')) {
+                if (($repository['type'] ?? '') === 'path' && str_contains($url, 'packages/') && ! str_contains($url, 'packman/packages/')) {
                     $problems[] = $slug.' path-imports the monorepo';
                 }
             }
@@ -332,6 +332,9 @@ final class FeatureDependencyOwnership
             'opis/json-schema' => ['Opis\\JsonSchema\\'],
             'predis/predis' => ['Predis\\'],
             'axiomasoft/chatom' => ['Chatom\\'],
+            'axiomasoft/packman' => ['Packman\\Attributes\\', 'Packman\\Config\\', 'Packman\\Doctor\\', 'Packman\\Errors\\', 'Packman\\Extensions\\', 'Packman\\Foundation\\'],
+            'axiomasoft/packman-plugins' => ['Packman\\Plugins\\'],
+            'axiomasoft/packman-schema' => ['Packman\\Schema\\'],
             'illuminate/collections' => ['Illuminate\\Support\\Collection', 'Illuminate\\Support\\LazyCollection', 'Illuminate\\Collections\\'],
             'illuminate/support' => ['Illuminate\\Support\\ServiceProvider', 'Illuminate\\Support\\Facades\\', 'Illuminate\\Support\\Arr', 'Illuminate\\Support\\Str'],
             default => self::namespaceTokens($package),

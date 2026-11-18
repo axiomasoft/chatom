@@ -197,7 +197,7 @@ test('public type policy rejects untyped trait members and unbounded mixed PHPDo
     [<<<'PHP'
 <?php
 namespace Chatom\Fixture;
-#[\Chatom\Attributes\Spi(kind: \Chatom\Attributes\SpiKind::Implement, since: '1.0')]
+#[\Packman\Attributes\Spi(kind: \Packman\Attributes\SpiKind::Implement, since: '1.0')]
 trait PublicSurface
 {
     public function apply(\Chatom\Spaces\Data\SpaceId $id, $value): void {}
@@ -206,7 +206,7 @@ PHP, 'POLICY_TYPE Chatom\Fixture\PublicSurface::apply#param:value'],
     [<<<'PHP'
 <?php
 namespace Chatom\Fixture;
-#[\Chatom\Attributes\Api(since: '1.0')]
+#[\Packman\Attributes\Api(since: '1.0')]
 final class PublicSurface
 {
     /** @return mixed */
@@ -216,7 +216,7 @@ PHP, 'POLICY_MIXED Chatom\Fixture\PublicSurface::payload#return'],
     [<<<'PHP'
 <?php
 namespace Chatom\Fixture;
-#[\Chatom\Attributes\Api(since: '1.0')]
+#[\Packman\Attributes\Api(since: '1.0')]
 final class PublicSurface
 {
     /** @return array<string, mixed> */
@@ -230,7 +230,7 @@ test('public type policy accepts exact interop members and rejects stale entries
         file_put_contents($root.'/packages/core/src/PublicSurface.php', <<<'PHP'
 <?php
 namespace Chatom\Fixture;
-#[\Chatom\Attributes\Api(since: '1.0')]
+#[\Packman\Attributes\Api(since: '1.0')]
 final class PublicSurface
 {
     public function accept(mixed $value): void {}

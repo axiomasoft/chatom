@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Data;
 
+use Chatom\Documents\Contracts\MessageNodePayload;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
-use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
  * Payload for the `chatom.image` built-in: a render-only node that points at an

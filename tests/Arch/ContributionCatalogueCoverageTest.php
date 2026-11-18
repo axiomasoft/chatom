@@ -14,6 +14,7 @@ use Chatom\Forum\Internal\Console\RerankTopicsCommand;
 use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Outbox\Data\DeliveryResult;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Internal\Compilation\ContributionCatalogue;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginRegistrar;
@@ -35,9 +36,16 @@ it('covers every registrar slot with identity cardinality ordering availability 
     $observed = [];
     foreach (cataloguePlugins() as $class) {
         $plugin = new $class;
-        $registrar = new PluginRegistrar($plugin->manifest()->id);
-        $plugin->register($registrar);
-        foreach ($registrar->declarations() as $slot => $values) {
+
+        if ($plugin instanceof ChatomExtension) {
+            $registrar = new PluginRegistrar($plugin->manifest()->id);
+            $plugin->contribute($registrar);
+            $declarations = $registrar->declarations();
+        } else {
+            [, $declarations] = new ReflectionMethod(PluginGraphCompiler::class, 'compileExtensionPlugin')->invoke(new PluginGraphCompiler, $plugin);
+        }
+
+        foreach ($declarations as $slot => $values) {
             expect(ContributionCatalogue::SLOTS)->toHaveKey($slot);
             $contract = ContributionCatalogue::SLOTS[$slot];
             expect($contract)->toHaveCount(4);

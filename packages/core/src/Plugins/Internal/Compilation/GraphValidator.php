@@ -9,7 +9,6 @@ use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
-use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginContributions;
@@ -140,7 +139,7 @@ final class GraphValidator
         foreach ($graph->registrations as $owner => $declarations) {
             $class = $graph->pluginClasses[$owner];
 
-            if (! is_a($class, ExtensionPlugin::class, true) && ! is_a($class, Plugin::class, true)) {
+            if (! is_a($class, ExtensionPlugin::class, true)) {
                 throw new LogicException('PLUGIN_CACHE_GRAPH_INVALID: declaring plugin');
             }
             $checks->registerOwner($owner, $class);

@@ -24,10 +24,7 @@ use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Plugins\Contracts\DriverFactory;
-use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Enums\DriverKind;
-use Chatom\Plugins\PluginManifest;
-use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -39,6 +36,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Packman\Extensions\Concerns\Composition\ContributesToSlots;
+use Packman\Extensions\Contracts\Composition\WithSlots;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use RuntimeException;
 use stdClass;
 use Throwable;
@@ -194,16 +196,23 @@ final class PushFixture
     }
 }
 
-final class PushFixturePlugin implements Plugin
+final class PushFixturePlugin implements ExtensionPlugin, WithSlots
 {
-    public function manifest(): PluginManifest
+    use ContributesToSlots;
+
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('test.push');
+        return new PackmanPluginManifest('test.push');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    /** @return list<array{slot: class-string, id: string, implementation: class-string, priority?: int, key?: string|null}> */
+    public function slotContributions(): array
     {
-        $registrar->driver(DriverKind::Push, 'probe', PushFixtureFactory::class);
+        return [
+            ['slot' => DriverFactory::class, 'id' => 'push.probe', 'implementation' => PushFixtureFactory::class, 'key' => 'push.probe'],
+        ];
     }
 }
 

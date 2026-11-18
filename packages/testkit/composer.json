@@ -34,9 +34,13 @@
     },
     "extra": {
         "packman": {
+            "schema-version": 1,
+            "package-type": "dev",
+            "stability": "stable",
             "owns": [
                 "Scenarios"
-            ]
+            ],
+            "error-prefix": "testkit"
         },
         "chatom": {
             "owns": {

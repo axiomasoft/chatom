@@ -16,8 +16,7 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryLeases;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -28,6 +27,9 @@ use Chatom\Spaces\Data\TenantKey;
 use Chatom\Spaces\Space;
 use Closure;
 use Illuminate\Database\Query\Builder;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use RuntimeException;
 
 final class RelayFixture
@@ -165,14 +167,16 @@ final class RelayFixtureConsumer implements OutboxConsumer
     }
 }
 
-final class RelayFixturePlugin implements Plugin
+final class RelayFixturePlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('test.relay');
+        return new PackmanPluginManifest('test.relay');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         if (RelayFixture::$enabled) {
             $registrar->delivery(new DeliveryDefinition('test.relay.send', RelayFixtureHandler::class, RelayFixture::$version,

@@ -18,7 +18,7 @@ final class GlossaryScanner
 {
     // The archived review patch preserves historical and removed text byte for byte.
     // Exclude only that evidence file; sibling artifacts and current product files remain scanned.
-    private const SKIP = '#(^|/)(vendor|node_modules|dist|build|art|\.playwright-mcp|test-results|playwright-report|blob-report|\.playwright|vendor\.broken-source|\.git|\.phpunit\.cache|plans|audits|planning|storage|var)(/|$)|^(bench/(results|k6/out|baselines/local)|old)(/|$)|(^|/)CHANGELOG\.md$|^docs/(upgrade|comparison)\.md$|\.bak$|^tests/Golden/rename-map\.json$|^tests/Fixtures/Api/baseline-[0-9a-f]+/|^tests/Arch/glossary-forbidden\.json$|^tests/Arch/fixtures/glossary/|^artifacts/architecture/p5-1/candidate\.diff$|\.(png|jpe?g|gif|svg|ico|woff2?|ttf|webp|mp3|ogg|wav|zip|gz|phar|lock)$#';
+    private const SKIP = '#(^|/)(vendor|node_modules|dist|build|art|\.playwright-mcp|test-results|playwright-report|blob-report|\.playwright|vendor\.broken-source|\.git|\.phpunit\.cache|plans|audits|planning|storage|var)(/|$)|^(\.(claude|codex|gemini)/|AGENTS\.md$)|(^(bench/(results|k6/out|baselines/local)|old)(/|$))|(^|/)CHANGELOG\.md$|^docs/(upgrade|comparison)\.md$|\.bak$|^tests/Golden/rename-map\.json$|^tests/Fixtures/Api/baseline-[0-9a-f]+/|^tests/Arch/glossary-forbidden\.json$|^tests/Arch/fixtures/glossary/|^artifacts/architecture/p5-1/candidate\.diff$|\.(png|jpe?g|gif|svg|ico|woff2?|ttf|webp|mp3|ogg|wav|zip|gz|phar|lock)$#';
 
     /**
      * @param  array{forbidden: list<array{id: string, regex: list<string>, use: string}>, allow: list<array{path: string, regex: string, reason: string}>, preserve: list<array{rule: string, path: string, contains: string, term: string}>}  $data

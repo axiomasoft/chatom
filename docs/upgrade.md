@@ -897,7 +897,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Agents\Testing\AgentJob` |
 | `Chatom\Agents\Testing\AgentJobs` |
 | `Chatom\Agents\Triggers\TextMentionTrigger` |
-| `Chatom\Attributes\SpiKind` |
+| `Chatom\Attachments\Configuration\AttachmentsOptions` |
 | `Chatom\Audit\AuditIntents` |
 | `Chatom\Audit\Contracts\AuditIds` |
 | `Chatom\Audit\Contracts\IdempotentAuditSink` |
@@ -919,6 +919,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Channels\Data\ChannelReference` |
 | `Chatom\Channels\Data\ChannelSnapshot` |
 | `Chatom\Channels\Data\OwnedTimestampReference` |
+| `Chatom\Configuration\ChatomOptions` |
 | `Chatom\Configuration\Data\PushSettings` |
 | `Chatom\Diagnostics\Contracts\ConnectionIndependentHealthCheck` |
 | `Chatom\Diagnostics\Data\HealthCheckDefinition` |
@@ -937,6 +938,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Documents\Data\NodeStateWrite` |
 | `Chatom\Documents\Testing\DocumentTesting` |
 | `Chatom\Documents\Testing\NodeRegistryView` |
+| `Chatom\Errors\Enums\ChatomErrorCode` |
 | `Chatom\Events\Contracts\EventEnvelopeFactory` |
 | `Chatom\Events\Contracts\IntegrationEventHandler` |
 | `Chatom\Events\Contracts\IntegrationEvents` |
@@ -945,6 +947,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Events\EventId` |
 | `Chatom\Events\EventSubscription` |
 | `Chatom\Events\IntegrationEvent` |
+| `Chatom\Forum\Configuration\ForumOptions` |
 | `Chatom\Forum\Contracts\ForumFeedReader` |
 | `Chatom\Forum\Contracts\ForumSearch` |
 | `Chatom\Forum\Contracts\ForumTopicReader` |
@@ -1008,6 +1011,8 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Outbox\Enums\DeliveryOutcome` |
 | `Chatom\Outbox\Enums\DeliverySourceKind` |
 | `Chatom\Outbox\Exceptions\DeliveryIntentConflict` |
+| `Chatom\Plugins\ChatomCorePlugin` |
+| `Chatom\Plugins\Contracts\ChatomExtension` |
 | `Chatom\Plugins\Contracts\GraphView` |
 | `Chatom\Plugins\Data\CommandDefinition` |
 | `Chatom\Plugins\Data\ConfigSectionDefinition` |
@@ -1018,6 +1023,8 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Plugins\Data\SpaceDefinition` |
 | `Chatom\Plugins\Enums\DriverKind` |
 | `Chatom\Plugins\Testing\PluginTesting` |
+| `Chatom\Poll\Enums\PollErrorCode` |
+| `Chatom\Poll\Exceptions\InvalidPollException` |
 | `Chatom\Realtime\Contracts\ChannelNamer` |
 | `Chatom\Repair\Contracts\EnumeratesProjectionTargets` |
 | `Chatom\Repair\Data\RebuilderDefinition` |
@@ -1044,6 +1051,10 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Storage\Data\MediaProbeResult` |
 | `Chatom\Storage\Enums\MediaKind` |
 | `Chatom\Support\Contracts\ScopedCursorCodec` |
+| `Chatom\VoiceMessage\Configuration\VoiceMessageOptions` |
+| `Chatom\VoiceMessage\Enums\VoiceMessageProblemCode` |
+| `Chatom\Webhooks\Configuration\WebhooksOptions` |
+| `Chatom\Webhooks\Enums\WebhooksErrorCode` |
 
 #### Changed types
 
@@ -1052,9 +1063,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Agents\Triggers\MentionTrigger` |
 | `Chatom\Attachments\AttachmentsServiceProvider` |
 | `Chatom\Attachments\Data\AttachmentData` |
-| `Chatom\Attributes\Spi` |
 | `Chatom\Capabilities\Enums\Capability` |
-| `Chatom\Configuration\Data\CompileContext` |
 | `Chatom\Documents\Data\MessageDocument` |
 | `Chatom\Events\EventEnvelope` |
 | `Chatom\Events\EventFamily` |
@@ -1094,9 +1103,16 @@ This section is generated from the API transition map. It lists every supported 
 | --- |
 | `Chatom\Attachments\Contracts\AttachmentProbe` → removed |
 | `Chatom\Attachments\Enums\AttachmentType` → removed |
+| `Chatom\Attributes\Api` → removed |
+| `Chatom\Attributes\Spi` → removed |
 | `Chatom\Broadcasting\BroadcastingPlugin` → closed (internal) |
 | `Chatom\Broadcasting\BroadcastingServiceProvider` → removed |
+| `Chatom\Configuration\Contracts\ConfigReader` → removed |
+| `Chatom\Configuration\Contracts\ConfigSection` → removed |
+| `Chatom\Configuration\Contracts\SettingsLookup` → removed |
+| `Chatom\Configuration\Data\CompileContext` → removed |
 | `Chatom\Outbox\OutboxRelay` → closed (internal) |
+| `Chatom\Plugins\Contracts\Plugin` → removed |
 | `Chatom\Presence\PresencePlugin` → closed (internal) |
 | `Chatom\Presence\PresenceServiceProvider` → removed |
 | `Chatom\Search\SearchPlugin` → closed (internal) |
@@ -1107,6 +1123,8 @@ This section is generated from the API transition map. It lists every supported 
 | Type | Member | Change |
 | --- | --- | --- |
 | `Chatom\Actors\Data\ActorRef` | `constants.TYPE_PATTERN` | added |
+| `Chatom\Actors\Exceptions\ActorNotFoundException` | `@implements` | changed |
+| `Chatom\Actors\Exceptions\UnknownActorTypeException` | `@implements` | changed |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.__construct` | changed |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.invocationKey` | added |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.withInvocation` | added |
@@ -1115,53 +1133,173 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Agents\Data\AgentDefinition` | `properties.handlerKey` | added |
 | `Chatom\Agents\Data\AgentDefinition` | `properties.supportedVersions` | added |
 | `Chatom\Agents\Data\AgentDefinition` | `properties.version` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `@implements` | changed |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.configRoot` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.configSectionClass` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.contribute` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.defaultConfigPath` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.definedCapabilities` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.definedSlots` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.healthChecks` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.manifest` | changed |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.migrationPath` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.optionsClass` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.problemProviders` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.providedCapabilities` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.register` | changed |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.schemaComponents` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.schemaSetProviders` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.slotContributions` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.tableNouns` | added |
+| `Chatom\Attachments\AttachmentsPlugin` | `methods.tablePrefix` | added |
+| `Chatom\Attachments\Enums\AttachmentsErrorCode` | `@implements` | changed |
+| `Chatom\Attachments\Enums\AttachmentsErrorCode` | `methods.httpStatus` | added |
+| `Chatom\Attachments\Enums\AttachmentsErrorCode` | `methods.problemCategory` | added |
+| `Chatom\Attachments\Enums\AttachmentsErrorCode` | `methods.title` | added |
+| `Chatom\Attachments\Enums\AttachmentsErrorCode` | `methods.value` | added |
+| `Chatom\Attachments\Exceptions\AttachmentTooLargeException` | `@implements` | changed |
+| `Chatom\Attachments\Exceptions\AttachmentTooLargeException` | `methods.errorDescriptor` | added |
+| `Chatom\Attachments\Exceptions\AttachmentsDisabledException` | `@implements` | changed |
+| `Chatom\Attachments\Exceptions\AttachmentsDisabledException` | `methods.errorDescriptor` | added |
+| `Chatom\Authorization\Exceptions\ActionNotAllowedException` | `@implements` | changed |
+| `Chatom\Capabilities\Exceptions\CapabilityAbsentException` | `@implements` | changed |
+| `Chatom\Channels\Data\ChannelTypeDefinition` | `methods.fromReader` | changed |
+| `Chatom\Channels\Exceptions\ChannelArchivedException` | `@implements` | changed |
+| `Chatom\Channels\Exceptions\ChannelNotFoundException` | `@implements` | changed |
+| `Chatom\Channels\Exceptions\ChannelTransitionException` | `@implements` | changed |
+| `Chatom\Channels\Exceptions\DirectChannelsUnsupportedException` | `@implements` | changed |
+| `Chatom\Channels\Exceptions\InvalidChannelTypeException` | `@implements` | changed |
 | `Chatom\ChatomServiceProvider` | `constants.CONFIG_SECTIONS` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `methods.__construct` | changed |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.coreEnabled` | added |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.disabledGroups` | added |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.enabled` | added |
 | `Chatom\Configuration\Data\RouteSettings` | `properties.endpoints` | added |
+| `Chatom\Configuration\Exceptions\FrozenDefinitionException` | `@implements` | changed |
+| `Chatom\Configuration\Exceptions\InvalidConfigurationException` | `@implements` | changed |
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.actorProviders` | added |
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.compileFixture` | added |
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.decodeFixture` | added |
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.encodeFixture` | added |
 | `Chatom\Configuration\Testing\ChatomConfig` | `methods.resetFixtures` | added |
+| `Chatom\Documents\Exceptions\DuplicateExtensionException` | `@implements` | changed |
+| `Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException` | `@implements` | changed |
+| `Chatom\Documents\Exceptions\ExtensionNotInteractiveException` | `@implements` | changed |
+| `Chatom\Documents\Exceptions\InvalidExtensionDefinitionException` | `@implements` | changed |
+| `Chatom\Documents\Exceptions\UnknownExtensionException` | `@implements` | changed |
 | `Chatom\Documents\NodeDefinition` | `methods.__construct` | changed |
 | `Chatom\Documents\NodeDefinition` | `methods.stateStore` | added |
 | `Chatom\Documents\NodeDefinition` | `properties.stateStore` | added |
 | `Chatom\Errors\Enums\ErrorCode` | `cases.RepairScanUnsupported` | added |
+| `Chatom\Errors\Exceptions\ChatomException` | `@extends` | changed |
+| `Chatom\Errors\Exceptions\ChatomException` | `@implements` | changed |
+| `Chatom\Errors\Exceptions\ChatomException` | `methods.errorDescriptor` | added |
+| `Chatom\Errors\Exceptions\InvalidCommandException` | `@implements` | changed |
+| `Chatom\Events\Exceptions\UnknownEventException` | `@implements` | changed |
+| `Chatom\Forum\Enums\ForumErrorCode` | `@implements` | changed |
+| `Chatom\Forum\Enums\ForumErrorCode` | `methods.httpStatus` | added |
+| `Chatom\Forum\Enums\ForumErrorCode` | `methods.problemCategory` | added |
+| `Chatom\Forum\Enums\ForumErrorCode` | `methods.title` | added |
+| `Chatom\Forum\Enums\ForumErrorCode` | `methods.value` | added |
+| `Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException` | `@implements` | changed |
+| `Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException` | `methods.errorDescriptor` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.listingCursor` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.mayView` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.viewableChannelIds` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleChannelOrFail` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleMessageOrFail` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleOrFail` | added |
+| `Chatom\Members\Exceptions\MembershipTransitionException` | `@implements` | changed |
+| `Chatom\Members\Exceptions\NotAMemberException` | `@implements` | changed |
 | `Chatom\Messages\Contracts\MessagePipeData` | `methods.parentId` | added |
 | `Chatom\Messages\Data\MessageView` | `methods.__construct` | changed |
 | `Chatom\Messages\Data\MessageView` | `properties.attachments` | added |
 | `Chatom\Messages\Data\MessageView` | `properties.threadRoot` | added |
+| `Chatom\Messages\Exceptions\MessageNotFoundException` | `@implements` | changed |
+| `Chatom\Messages\Exceptions\MessageTransitionException` | `@implements` | changed |
+| `Chatom\Messages\Exceptions\RateLimitExceededException` | `@implements` | changed |
+| `Chatom\Operations\Exceptions\InvalidPipelineException` | `@implements` | changed |
+| `Chatom\Operations\Exceptions\PipelineViolationException` | `@implements` | changed |
+| `Chatom\Operations\Exceptions\ReceiptConflictException` | `@implements` | changed |
+| `Chatom\Operations\Exceptions\ReceiptContentionException` | `@implements` | changed |
+| `Chatom\Operations\Exceptions\ReceiptIntentException` | `@implements` | changed |
+| `Chatom\Operations\Exceptions\ReceiptIsolationException` | `@implements` | changed |
+| `Chatom\Operations\Exceptions\UnknownFingerprintVersionException` | `@implements` | changed |
 | `Chatom\Operations\Pipeline\Effects` | `cases.Admission` | added |
 | `Chatom\Operations\Pipeline\Effects` | `cases.Dispatch` | added |
 | `Chatom\Outbox\Enums\OutboxEvent` | `cases.MessageHidden` | added |
 | `Chatom\Outbox\Enums\OutboxEvent` | `cases.MessageRestored` | added |
 | `Chatom\Outbox\OutboxWriter` | `methods.pendingAgeSeconds` | added |
+| `Chatom\Pins\Exceptions\PinTransitionException` | `@implements` | changed |
+| `Chatom\Plugins\Exceptions\InvalidPluginException` | `@implements` | changed |
+| `Chatom\Plugins\Exceptions\InvalidPluginGraphException` | `@implements` | changed |
+| `Chatom\Poll\PollPlugin` | `@implements` | changed |
+| `Chatom\Poll\PollPlugin` | `methods.contribute` | added |
+| `Chatom\Poll\PollPlugin` | `methods.healthChecks` | added |
+| `Chatom\Poll\PollPlugin` | `methods.manifest` | changed |
+| `Chatom\Poll\PollPlugin` | `methods.migrationPath` | added |
+| `Chatom\Poll\PollPlugin` | `methods.problemProviders` | added |
+| `Chatom\Poll\PollPlugin` | `methods.register` | changed |
+| `Chatom\Poll\PollPlugin` | `methods.schemaComponents` | added |
+| `Chatom\Poll\PollPlugin` | `methods.schemaSetProviders` | added |
+| `Chatom\Poll\PollPlugin` | `methods.tableNouns` | added |
+| `Chatom\Poll\PollPlugin` | `methods.tablePrefix` | added |
+| `Chatom\Reactions\Exceptions\ReactionNotAllowedException` | `@implements` | changed |
+| `Chatom\Reactions\Exceptions\ReactionTransitionException` | `@implements` | changed |
+| `Chatom\Repair\Exceptions\RepairRefusedException` | `@implements` | changed |
 | `Chatom\Schema\Data\SchemaSpace` | `methods.__construct` | changed |
 | `Chatom\Schema\Data\SchemaSpace` | `methods.feature` | added |
 | `Chatom\Schema\Data\SchemaSpace` | `properties.features` | added |
+| `Chatom\Schema\Exceptions\InvalidSchemaException` | `@implements` | changed |
+| `Chatom\Schema\Exceptions\SchemaStateException` | `@implements` | changed |
 | `Chatom\Schema\Exceptions\SchemaStateException` | `methods.componentUnavailable` | added |
+| `Chatom\Spaces\ChatSpaceProvider` | `methods.resolve` | changed |
+| `Chatom\Spaces\ChatSpaceProvider` | `methods.settings` | changed |
+| `Chatom\Spaces\Exceptions\MixedConnectionException` | `@implements` | changed |
+| `Chatom\Spaces\Exceptions\SharedStorageException` | `@implements` | changed |
+| `Chatom\Spaces\Exceptions\StaleScopeException` | `@implements` | changed |
+| `Chatom\Spaces\Exceptions\UnknownSpaceConnectionException` | `@implements` | changed |
+| `Chatom\Spaces\Exceptions\UnknownSpaceException` | `@implements` | changed |
 | `Chatom\Spaces\Space` | `methods.materialize` | changed |
+| `Chatom\Storage\Exceptions\StorageDriverUnavailableException` | `@implements` | changed |
 | `Chatom\Telemetry\Enums\ProjectionCode` | `cases.ThreadRoot` | added |
 | `Chatom\Telemetry\Enums\SignalName` | `cases.DeliveryState` | added |
 | `Chatom\Telemetry\Enums\SignalName` | `cases.Operation` | added |
 | `Chatom\Telemetry\Signals` | `methods.deliveryState` | added |
 | `Chatom\Telemetry\Signals` | `methods.operation` | added |
 | `Chatom\Testkit\Contracts\HandlerContractTestCase` | `methods.unauthorizedCallerCanViewChannel` | added |
+| `Chatom\Testkit\Contracts\PluginContractTestCase` | `methods.dependencyPluginClasses` | added |
 | `Chatom\Testkit\Contracts\PluginContractTestCase` | `methods.graph` | changed |
+| `Chatom\Testkit\Exceptions\UnsafeTestDatabaseException` | `@extends` | changed |
+| `Chatom\Testkit\Exceptions\UnsafeTestDatabaseException` | `@implements` | changed |
+| `Chatom\Testkit\Exceptions\UnsafeTestDatabaseException` | `methods.errorDescriptor` | added |
+| `Chatom\Testkit\PackageTestCase` | `@extends` | changed |
 | `Chatom\Testkit\PackageTestCase` | `methods.tearDownInteractsWithMigrations` | added |
 | `Chatom\Testkit\Scenarios\AgentScenario` | `methods.a_text_mention_triggers_only_by_explicit_opt_in_and_only_as_a_whole_token` | added |
 | `Chatom\Testkit\Scenarios\AgentScenario` | `methods.an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text` | added |
 | `Chatom\Testkit\Scenarios\AgentScenario` | `methods.an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match` | removed |
 | `Chatom\Testkit\Scenarios\AgentScenario` | `methods.mention` | added |
+| `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` | `@extends` | changed |
+| `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` | `@implements` | changed |
+| `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` | `methods.__construct` | changed |
+| `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` | `methods.errorDescriptor` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `@implements` | changed |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.configRoot` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.configSectionClass` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.contribute` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.defaultConfigPath` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.definedSlots` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.healthChecks` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.manifest` | changed |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.migrationPath` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.optionsClass` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.problemProviders` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.register` | changed |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.schemaComponents` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.schemaSetProviders` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.slotContributions` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.tableNouns` | added |
+| `Chatom\Webhooks\WebhooksPlugin` | `methods.tablePrefix` | added |
 
 #### Composer packages and providers
 

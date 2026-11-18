@@ -10,10 +10,10 @@ use Acme\Board\Internal\Models\BoardMention;
 use Acme\Board\Internal\Models\BoardMessage;
 use Acme\Board\Internal\Models\BoardReaction;
 use Acme\Board\Internal\Settings\BoardSettings;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The board's own space: its channels, members and messages live in board_* tables, so the board stays apart from the

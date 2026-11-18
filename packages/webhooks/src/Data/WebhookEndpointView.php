@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Data;
 
-use Packman\Attributes\Api;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Enums\WebhookEvent;
 use DateTimeImmutable;
+use Packman\Attributes\Api;
 
 /** A registered endpoint without its signing material. */
 #[Api(since: '1.0')]

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Errors\Enums\ChatomErrorCode;
 use Chatom\Errors\Enums\ErrorCategory;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
@@ -9,6 +10,7 @@ use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Tests\Arch\Support\ApiSurface;
+use Packman\Errors\Enums\ErrorCategory as PackmanErrorCategory;
 
 it('keeps error codes unique and owned by their package', function (): void {
     $surface = ApiSurface::fromRoot(dirname(__DIR__, 2));
@@ -19,6 +21,12 @@ it('keeps error codes unique and owned by their package', function (): void {
         }
         $slug = str_replace('-', '_', $owner['package']);
         foreach ($fqcn::cases() as $case) {
+            if ($fqcn === ChatomErrorCode::class) {
+                expect($case->value)->toMatch('/^chatom\.[a-z][a-z0-9_]*$/')
+                    ->and($case->category())->toBeInstanceOf(PackmanErrorCategory::class);
+
+                continue;
+            }
             $pattern = $owner['package'] === 'core' ? '/^[a-z][a-z0-9_]*$/' : '/^'.preg_quote($slug, '/').'\.[a-z][a-z0-9_]*$/';
             expect($case->value)->toMatch($pattern)->and($seen)->not->toHaveKey($case->value)
                 ->and($case->category())->toBeInstanceOf(ErrorCategory::class);

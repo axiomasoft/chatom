@@ -50,6 +50,7 @@
         "stale_revision": "core",
         "stale_scope": "core",
         "storage_driver_unavailable": "core",
+        "testkit.unsafe_database": "testkit",
         "unauthenticated": "core",
         "unauthorized": "core",
         "unknown_actor_type": "core",

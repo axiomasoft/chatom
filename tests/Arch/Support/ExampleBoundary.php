@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Support;
 
-use Chatom\Attributes\Api;
-use Chatom\Attributes\Spi;
+use Packman\Attributes\Api;
+use Packman\Attributes\Spi;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;

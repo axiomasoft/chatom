@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\ChatManager;
 use Chatom\Plugins\Enums\DriverKind;
 use Chatom\Testkit\Internal\Plugins\FixtureDriverFactory;
@@ -14,6 +12,8 @@ use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Install a test driver factory through the plugin graph; runtime resolution still checks its contract. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

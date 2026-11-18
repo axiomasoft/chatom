@@ -3,17 +3,20 @@
 declare(strict_types=1);
 
 namespace Chatom\Tests\Unit\Plugins\Support {
-    use Chatom\Plugins\Contracts\Plugin;
+    use Chatom\Plugins\Contracts\ChatomExtension;
     use Chatom\Plugins\PluginManifest;
     use Chatom\Plugins\PluginRegistrar;
     use Closure;
     use LogicException;
+    use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+    use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+    use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
     /**
      * A fixture plugin configured per test: the static map holds the manifest and the registrar callback of each
      * concrete class, because the compiler instantiates plugins with `new $class()`.
      */
-    abstract class FixturePlugin implements Plugin
+    abstract class FixturePlugin implements ChatomExtension, ExtensionPlugin
     {
         /** @var array<class-string, array{0: PluginManifest, 1: Closure(PluginRegistrar): void}> */
         public static array $definitions = [];
@@ -40,12 +43,21 @@ namespace Chatom\Tests\Unit\Plugins\Support {
             self::$instances = [];
         }
 
-        public function manifest(): PluginManifest
+        public function manifest(): PackmanPluginManifest
         {
-            return (self::$definitions[static::class] ?? throw new LogicException('Undefined fixture plugin '.static::class))[0];
+            $manifest = (self::$definitions[static::class] ?? throw new LogicException('Undefined fixture plugin '.static::class))[0];
+
+            return new PackmanPluginManifest(
+                id: $manifest->id,
+                version: '1.0.0',
+                resourceRoot: $manifest->resourceRoot,
+                databases: $manifest->databases,
+            );
         }
 
-        public function register(PluginRegistrar $registrar): void
+        public function register(PackmanPluginRegistrar $registrar): void {}
+
+        public function contribute(PluginRegistrar $registrar): void
         {
             (self::$definitions[static::class][1])($registrar);
         }

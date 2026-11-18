@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
@@ -17,6 +16,7 @@ use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Illuminate\Support\Facades\DB;
+use Packman\Config\Data\CompileContext;
 
 pest()->group('database-free');
 
@@ -29,9 +29,9 @@ function compileTestConfiguration(array $config, array $components = []): Runtim
 {
     $plugins = app(RuntimeDefinitions::class)->plugins;
     $context = new CompileContext('testing', config('database.default'), array_keys(config('database.connections')), config('auth.providers.users.model'), false,
-        stages: $plugins->stages,
         connectionIdentities: array_map(static fn (string $name): string => ConnectionIdentity::of($name, config("database.connections.{$name}")), array_combine(array_keys(config('database.connections')), array_keys(config('database.connections')))),
         connectionPrefixes: array_map(static fn (array $connection): string => (string) ($connection['prefix'] ?? ''), config('database.connections')),
+        extras: ['stages' => $plugins->stages],
     );
     $registered = [
         ...iterator_to_array(app()->tagged(SectionRegistrar::TAG), false),

@@ -16,9 +16,8 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Exceptions\DeliveryIntentConflict;
 use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Internal\PluginContributions;
-use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -33,6 +32,9 @@ use Chatom\Tests\Fixtures\Audit\FaultAuditSink;
 use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use RuntimeException;
 
 final class ForumFlagAuditIntentTest extends ForumEventTestCase
@@ -209,14 +211,16 @@ final class DuplicateFlagConsumer implements OutboxConsumer
     }
 }
 
-final class DuplicateFlagPlugin implements Plugin
+final class DuplicateFlagPlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('test.duplicate');
+        return new PackmanPluginManifest('test.duplicate');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->outboxConsumer(DuplicateFlagConsumer::class);
     }

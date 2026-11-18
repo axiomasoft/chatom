@@ -353,6 +353,7 @@
         "tests/Golden",
         "tests/Arch/AfterCommitStagesTest.php",
         "tests/Arch/ApiManifestTest.php",
+        "tests/Arch/ApiTransitionMapTest.php",
         "tests/Arch/ContainerLifecycleTest.php",
         "tests/Arch/FrozenIdentitiesTest.php",
         "tests/Arch/LogicalOwnershipTest.php",
@@ -383,6 +384,7 @@
         "phpunit.xml",
         "composer.json",
         "composer.lock",
+        "packman.json",
         "testbench.yaml",
         "packages/*/composer.json",
         "packages/*/phpunit.xml",
@@ -403,6 +405,7 @@
         "scripts/slowest-tests.php"
     ],
     "ignore": [
+        "bin/php84",
         "plans",
         "art",
         "audits",

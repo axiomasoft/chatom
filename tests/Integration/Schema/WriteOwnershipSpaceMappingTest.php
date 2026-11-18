@@ -200,8 +200,8 @@ it('keeps disabled Poll contributions absent while preserving installed data and
         ChatomConfig::set('chatom.plugins.disabled', ['chatom.poll']);
         $proofObservations['disabled'] = ['plugin_node_present' => array_key_exists('chatom.poll', app(RuntimeDefinitions::class)->plugins->nodes),
             'schema_component_present' => array_key_exists('poll', app(CompiledSchema::class)->components), 'table_exists' => Schema::hasTable('chatom_polls'),
-            'row_unchanged' => DB::table('chatom_polls')->where('id', $poll->getKey())->first() == $before,
-            'journal_unchanged' => DB::table('migrations')->orderBy('migration')->get()->all() == $journal];
+            'row_unchanged' => json_encode(DB::table('chatom_polls')->where('id', $poll->getKey())->first(), JSON_THROW_ON_ERROR) === json_encode($before, JSON_THROW_ON_ERROR),
+            'journal_unchanged' => json_encode(DB::table('migrations')->orderBy('migration')->get()->all(), JSON_THROW_ON_ERROR) === json_encode($journal, JSON_THROW_ON_ERROR)];
         expect(app(RuntimeDefinitions::class)->plugins->nodes)->not->toHaveKey('chatom.poll')
             ->and(app(CompiledSchema::class)->components)->not->toHaveKey('poll')
             ->and(Schema::hasTable('chatom_polls'))->toBeTrue()
@@ -209,8 +209,8 @@ it('keeps disabled Poll contributions absent while preserving installed data and
             ->and(DB::table('migrations')->orderBy('migration')->get()->all())->toEqual($journal);
         ChatomConfig::set('chatom.plugins.disabled', []);
         $proofObservations['reenabled'] = ['plugin_node_present' => array_key_exists('chatom.poll', app(RuntimeDefinitions::class)->plugins->nodes), 'migrate_exit' => Artisan::call('migrate'),
-            'journal_unchanged' => DB::table('migrations')->orderBy('migration')->get()->all() == $journal,
-            'row_unchanged' => DB::table('chatom_polls')->where('id', $poll->getKey())->first() == $before];
+            'journal_unchanged' => json_encode(DB::table('migrations')->orderBy('migration')->get()->all(), JSON_THROW_ON_ERROR) === json_encode($journal, JSON_THROW_ON_ERROR),
+            'row_unchanged' => json_encode(DB::table('chatom_polls')->where('id', $poll->getKey())->first(), JSON_THROW_ON_ERROR) === json_encode($before, JSON_THROW_ON_ERROR)];
         expect(app(RuntimeDefinitions::class)->plugins->nodes)->toHaveKey('chatom.poll')
             ->and($proofObservations['reenabled']['migrate_exit'])->toBe(0)
             ->and(DB::table('migrations')->orderBy('migration')->get()->all())->toEqual($journal)

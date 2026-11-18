@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Plugins;
 
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Plugins;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
 use Packman\Attributes\Internal;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use ReflectionClass;
 
 /** Test declarations become ordinary, immutable plugin classes, including their namespace and cache key. */
@@ -19,7 +19,7 @@ final class FixturePlugins
 {
     /**
      * @param  list<array{string, list<mixed>}>  $calls  registrar method and arguments
-     * @return class-string<Plugin>
+     * @return class-string<ExtensionPlugin>
      */
     public static function add(Application $app, string $namespace, array $calls, string $kind = 'fixture'): string
     {
@@ -43,14 +43,16 @@ declare(strict_types=1);
 
 namespace {{namespace}};
 
-final class {{class}} implements \Chatom\Plugins\Contracts\Plugin
+final class {{class}} implements \Chatom\Plugins\Contracts\ChatomExtension, \Packman\Plugins\Contracts\Registry\ExtensionPlugin
 {
-    public function manifest(): \Chatom\Plugins\PluginManifest
+    public function manifest(): \Packman\Plugins\Data\Plugin\PluginManifest
     {
-        return new \Chatom\Plugins\PluginManifest({{id}});
+        return new \Packman\Plugins\Data\Plugin\PluginManifest({{id}});
     }
 
-    public function register(\Chatom\Plugins\PluginRegistrar $registrar): void
+    public function register(\Packman\Plugins\Laravel\PluginRegistrar $registrar): void {}
+
+    public function contribute(\Chatom\Plugins\PluginRegistrar $registrar): void
     {
         foreach (\Chatom\Configuration\Testing\ChatomConfig::decodeFixture({{data}}) as [$method, $arguments]) {
             $registrar->$method(...$arguments);
@@ -73,7 +75,7 @@ PLUGIN, ['{{namespace}}' => $namespace, '{{class}}' => $short, '{{id}}' => $id, 
         ChatomConfig::resetFixtures($app);
         Plugins::add($app, $class);
 
-        /** @var class-string<Plugin> $class */
+        /** @var class-string<ExtensionPlugin> $class */
         return $class;
     }
 

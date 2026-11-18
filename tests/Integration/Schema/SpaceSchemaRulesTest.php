@@ -203,7 +203,7 @@ it('keeps a populated space with its stored identity and does not rename its obj
         expect(SchemaDump::normalize(DB::connection('testing'), 'sales_'))->toBe($before)
             ->and(DB::table('migrations')->get()->all())->toEqual($journal)
             ->and(DB::table('sales_fixture')->value('label'))->toBe('keep original identity');
-        ConformanceProofControl::verify('tests/Integration/Schema/SpaceSchemaRulesTest.php::keeps a populated space with its stored identity and does not rename its objects', 'schema-identity-twin/v1', ['schema_unchanged' => SchemaDump::normalize(DB::connection('testing'), 'sales_') === $before, 'journal_unchanged' => DB::table('migrations')->get()->all() == $journal, 'label' => DB::table('sales_fixture')->value('label'), 'outcome' => 'accepted', 'diagnostic' => '']);
+        ConformanceProofControl::verify('tests/Integration/Schema/SpaceSchemaRulesTest.php::keeps a populated space with its stored identity and does not rename its objects', 'schema-identity-twin/v1', ['schema_unchanged' => SchemaDump::normalize(DB::connection('testing'), 'sales_') === $before, 'journal_unchanged' => json_encode(DB::table('migrations')->get()->all(), JSON_THROW_ON_ERROR) === json_encode($journal, JSON_THROW_ON_ERROR), 'label' => DB::table('sales_fixture')->value('label'), 'outcome' => 'accepted', 'diagnostic' => '']);
     } finally {
         Harness::shutdown($directory);
     }

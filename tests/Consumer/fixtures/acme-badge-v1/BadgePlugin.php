@@ -21,15 +21,17 @@ use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-final class BadgePlugin implements Plugin
+final class BadgePlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(id: 'acme.badge', resourceRoot: dirname(__DIR__).'/resources');
+        return new PackmanPluginManifest(id: 'acme.badge', resourceRoot: dirname(__DIR__).'/resources');
     }
 
     public static function node(): NodeDefinition
@@ -43,7 +45,9 @@ final class BadgePlugin implements Plugin
             ->after(CoreStages::VALIDATE_CONTENT)->handledBy(RejectEmptyBadge::class);
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->node(self::node())
             ->schema(BadgeSchemaComponent::class)

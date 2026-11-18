@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * Observable result of one intent expansion. Empty audience is terminal.
  */

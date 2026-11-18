@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
+use Chatom\Testkit\PackageTestCase;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
-use Chatom\Testkit\PackageTestCase;
 
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class ProjectionContractTestCase extends PackageTestCase

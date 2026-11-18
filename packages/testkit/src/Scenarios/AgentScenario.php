@@ -14,8 +14,6 @@ use Chatom\Agents\Triggers\CommandTrigger;
 use Chatom\Agents\Triggers\DirectChannelTrigger;
 use Chatom\Agents\Triggers\MentionTrigger;
 use Chatom\Agents\Triggers\TextMentionTrigger;
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -37,6 +35,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Testing\Fakes\QueueFake;
 use Illuminate\Testing\PendingCommand;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use PHPUnit\Framework\Attributes\Test;
 
 /** The consumer fixture supplies actual users and bots tables with overlapping ids. */

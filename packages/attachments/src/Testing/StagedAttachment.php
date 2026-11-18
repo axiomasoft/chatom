@@ -10,12 +10,12 @@ use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Test fixture for send semantics; no bytes are written by this fixture. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

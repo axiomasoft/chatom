@@ -13,9 +13,15 @@ it('ships Boost guidelines and skills that name only real symbols and commands',
     expect($files)->not->toBeEmpty();
 
     $commands = [];
-    foreach ((glob($root.'/packages/*/resources/contracts/php-api.json') ?: []) as $manifest) {
-        preg_match_all('/"name": "(chatom:[^"]+)"/', (string) file_get_contents($manifest), $m);
-        $commands = [...$commands, ...$m[1]];
+    foreach (glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [] as $src) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (! $file->isFile() || ! str_ends_with($file->getFilename(), 'Command.php')) {
+                continue;
+            }
+            if (preg_match('/\$signature\s*=\s*[\'"](chatom:[a-z0-9:-]+)/', (string) file_get_contents($file->getPathname()), $m) === 1) {
+                $commands[] = $m[1];
+            }
+        }
     }
 
     foreach ($files as $file) {

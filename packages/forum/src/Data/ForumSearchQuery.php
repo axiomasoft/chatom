@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Forum\Data;
 
 use Chatom\Actors\Data\ActorRef;
-use Packman\Attributes\Api;
 use Chatom\Forum\Enums\ForumSearchOrder;
 use Chatom\Forum\Topics\Internal\Services\ForumReadInput;
 use Chatom\Spaces\Data\SpaceId;
 use InvalidArgumentException;
+use Packman\Attributes\Api;
 
 #[Api(since: '1.0')]
 final readonly class ForumSearchQuery

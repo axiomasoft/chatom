@@ -84,14 +84,14 @@ function recoverExactly(Projection $projection, string $space, string $id, Closu
     expect($preview->drifted)->toBe(1);
     $scope = recoveryScope($projection, $space, $id, $preview->digest);
     $first = $repair->apply($scope)->outcome;
-    $afterFirst = $snapshot() == $expected;
+    $afterFirst = json_encode($snapshot(), JSON_THROW_ON_ERROR) === json_encode($expected, JSON_THROW_ON_ERROR);
     $driftAfter = $repair->dryRun(recoveryScope($projection, $space, $id))->drifted;
     expect($first)->toBe(RepairOutcome::Applied)
         ->and($snapshot())->toEqual($expected)
         ->and($driftAfter)->toBe(0);
     $second = $repair->apply($scope)->outcome;
-    $afterSecond = $snapshot() == $expected;
-    $effectsUnchanged = recoveryEffects() == $effects;
+    $afterSecond = json_encode($snapshot(), JSON_THROW_ON_ERROR) === json_encode($expected, JSON_THROW_ON_ERROR);
+    $effectsUnchanged = json_encode(recoveryEffects(), JSON_THROW_ON_ERROR) === json_encode($effects, JSON_THROW_ON_ERROR);
     $observed[] = ['projection' => $projection->name, 'space' => $space, 'drifted_before' => $preview->drifted, 'first_apply' => $first->value,
         'snapshot_matches_after_first' => $afterFirst, 'drifted_after' => $driftAfter, 'second_apply' => $second->value,
         'snapshot_matches_after_second' => $afterSecond, 'effects_unchanged' => $effectsUnchanged];

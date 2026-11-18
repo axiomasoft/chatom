@@ -76,6 +76,10 @@
       "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
       "test": "packages/voice-message/tests/Unit/VoiceDataTest.php"
     },
+    "Chatom\\Attachments\\Configuration\\AttachmentsOptions::fromArray#param:config": {
+      "reason": "Closed-schema Packman OptionsFactory entry point validates untyped user configuration arrays and collects typed errors via ConfigurationValidator.",
+      "test": "packages/attachments/tests/Feature/PackmanIntegrationTest.php"
+    },
     "Chatom\\Capabilities\\Contracts\\CapabilityEvaluator::state#param:config": {
       "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
       "test": "tests/Integration/OptionalCapabilityMatrixTest.php"
@@ -104,13 +108,33 @@
       "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
       "test": "tests/Integration/DomainViewWireTest.php"
     },
-    "Chatom\\Configuration\\Contracts\\ConfigReader::subtree#param:default": {
-      "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
-      "test": "tests/Unit/Configuration/SectionCompilerTest.php"
+    "Chatom\\Configuration\\ChatomOptions::__construct#param:raw": {
+      "reason": "Retains validated raw subtree snapshots needed by runtime feature section compilers without re-reading Laravel config().",
+      "test": "packages/core/tests/Feature/PackmanIntegrationTest.php"
     },
-    "Chatom\\Configuration\\Contracts\\ConfigReader::subtree#return": {
-      "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
-      "test": "tests/Unit/Configuration/SectionCompilerTest.php"
+    "Chatom\\Configuration\\ChatomOptions::fromArray#param:config": {
+      "reason": "Closed-schema Packman OptionsFactory entry point validates untyped root configuration arrays and collects typed errors via ConfigurationValidator.",
+      "test": "packages/core/tests/Feature/PackmanIntegrationTest.php"
+    },
+    "Chatom\\Forum\\Configuration\\ForumOptions::fromArray#param:config": {
+      "reason": "Closed-schema Packman OptionsFactory entry point validates untyped forum configuration arrays and collects typed errors via ConfigurationValidator.",
+      "test": "packages/forum/tests/Feature/PackmanIntegrationTest.php"
+    },
+    "Chatom\\Poll\\Data\\PollData::rules#return": {
+      "reason": "Returns Laravel Validation rule map keyed by attribute name (mixed arrays/closures per MessageNodePayload::rules contract).",
+      "test": "tests/Integration/Composition/Packages/poll/Feature/PollDefinitionRegistrationTest.php"
+    },
+    "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions::fromArray#param:config": {
+      "reason": "Closed-schema Packman OptionsFactory entry point validates untyped voice-message configuration arrays and collects typed errors via ConfigurationValidator.",
+      "test": "packages/voice-message/tests/Feature/PackmanIntegrationTest.php"
+    },
+    "Chatom\\Webhooks\\Configuration\\WebhooksOptions::__construct#param:egressProfiles": {
+      "reason": "Stores normalized webhooks egress profile sub-options array validated by WebhooksOptions::fromArray().",
+      "test": "packages/webhooks/tests/Feature/PackmanIntegrationTest.php"
+    },
+    "Chatom\\Webhooks\\Configuration\\WebhooksOptions::fromArray#param:config": {
+      "reason": "Closed-schema Packman OptionsFactory entry point validates untyped webhooks configuration arrays and collects typed errors via ConfigurationValidator.",
+      "test": "packages/webhooks/tests/Feature/PackmanIntegrationTest.php"
     },
     "Chatom\\Configuration\\Testing\\ChatomConfig::override#param:values": {
       "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",

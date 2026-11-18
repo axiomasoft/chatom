@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\WebhooksServiceProvider;
+use Packman\Config\Data\CompileContext;
 
 function companionSectionsFixture(array $roots = []): object
 {

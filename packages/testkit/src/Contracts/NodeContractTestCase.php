@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\ChatomServiceProvider;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\NodeDefinition;
@@ -14,6 +12,8 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Chatom\Testkit\PackageTestCase;
 use Generator;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class NodeContractTestCase extends PackageTestCase

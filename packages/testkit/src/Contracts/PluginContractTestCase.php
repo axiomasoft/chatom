@@ -6,7 +6,6 @@ namespace Chatom\Testkit\Contracts;
 
 use Chatom\Plugins\ChatomCorePlugin;
 use Chatom\Plugins\Contracts\GraphView;
-use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Plugins;
 use Chatom\Plugins\Testing\PluginTesting;
@@ -36,7 +35,7 @@ use Throwable;
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
 abstract class PluginContractTestCase extends PackageTestCase
 {
-    /** @return class-string<ExtensionPlugin|Plugin> */
+    /** @return class-string<ExtensionPlugin> */
     abstract protected function plugin(): string;
 
     /** @return list<class-string<ExtensionPlugin>> */
@@ -63,19 +62,16 @@ abstract class PluginContractTestCase extends PackageTestCase
         self::assertContains($manifest->id, $graph->order);
         self::assertSame($manifest->resourceRoot, $graph->resourceRoot($manifest->id));
 
-        if ($instance instanceof ExtensionPlugin) {
-            $classes = array_values(array_unique([...$this->dependencyPluginClasses(), $plugin]));
-            $registry = PluginGraph::compile($this->application(), $classes);
-            $compiledIds = array_map(static fn (PluginDescription $description): string => $description->id, $registry->describe());
-            $packmanManifest = $instance->manifest();
-            self::assertContains($packmanManifest->id, $compiledIds);
-            self::assertNotSame('', $packmanManifest->version);
-
-            $profile = ExtensionInspector::inspect($instance);
-            if ($instance instanceof WithConfiguration) {
-                self::assertTrue($profile->hasConfiguration);
-            }
+        if ($instance instanceof WithConfiguration) {
+            self::assertTrue(ExtensionInspector::inspect($instance)->hasConfiguration);
         }
+
+        $classes = array_values(array_unique([...$this->dependencyPluginClasses(), $plugin]));
+        $registry = PluginGraph::compile($this->application(), $classes);
+        $compiledIds = array_map(static fn (PluginDescription $description): string => $description->id, $registry->describe());
+        $packmanManifest = $instance->manifest();
+        self::assertContains($packmanManifest->id, $compiledIds);
+        self::assertNotSame('', $packmanManifest->version);
     }
 
     public function test_namespace_boundary(): void

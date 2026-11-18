@@ -336,7 +336,7 @@ $encoded = json_encode($receipt, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n
 if (is_file($out)) {
     $previous = json_decode((string) file_get_contents($out), true);
 
-    if (is_array($previous) && consumerReceiptProof($previous) == consumerReceiptProof($receipt)) {
+    if (is_array($previous) && consumerReceiptProof($previous) === consumerReceiptProof($receipt)) {
         fwrite(STDOUT, "receipt: {$out} unchanged\n");
 
         return;

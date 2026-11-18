@@ -26,8 +26,7 @@ use Chatom\Messages\Data\SendMessageResult;
 use Chatom\Outbox\Internal\DeliveryClock;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRelay;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -36,6 +35,9 @@ use Chatom\Tests\Support\Security\MatrixAgentProvider;
 use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 final class AgentFixture
 {
@@ -159,14 +161,16 @@ final class SelectedAgentTrigger implements TriggerPolicy
     }
 }
 
-final class AgentFixturePlugin implements Plugin
+final class AgentFixturePlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('test.durable-agent');
+        return new PackmanPluginManifest('test.durable-agent');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->agent(new AgentDefinition('matrixbot', AgentFixture::$handler, SelectedAgentTrigger::class,
             durable: AgentFixture::$durable, handlerKey: AgentFixture::$key, version: AgentFixture::$version,

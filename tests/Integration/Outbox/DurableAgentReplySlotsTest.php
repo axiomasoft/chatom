@@ -51,7 +51,7 @@ it('replays the first reply after a crash between two replies despite changed LL
     $crashed = ['status' => F::rows()->value('status'), 'journal' => F::journal()->count()];
     expect(F::rows()->value('status'))->toBe('pending')->and(F::journal()->count())->toBe(1);
     F::retry();
-    $replayed = ['same_first_reply_id' => $ids[0] == $ids[1], 'messages' => Message::query()->count(), 'first_reply_body' => Message::query()->findOrFail($ids[0]->value)->body,
+    $replayed = ['same_first_reply_id' => $ids[0]->value === $ids[1]->value, 'messages' => Message::query()->count(), 'first_reply_body' => Message::query()->findOrFail($ids[0]->value)->body,
         'committed_journal' => F::journal()->where('state', 'committed')->count(), 'status' => F::rows()->value('status')];
     expect($ids[0])->toEqual($ids[1])->and(Message::query()->count())->toBe(3)
         ->and(Message::query()->findOrFail($ids[0]->value)->body)->toBe('nondeterministic answer 1')

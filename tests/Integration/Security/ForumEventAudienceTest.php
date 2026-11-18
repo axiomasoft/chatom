@@ -39,8 +39,7 @@ use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Enums\DeliveryOutcome;
 use Chatom\Outbox\Internal\DeliveryRelay;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Realtime\Contracts\BroadcastDriver;
@@ -56,6 +55,9 @@ use Closure;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 
@@ -77,14 +79,16 @@ final class ForumAudienceHandler implements IntegrationEventHandler
     }
 }
 
-final class ForumAudiencePlugin implements Plugin
+final class ForumAudiencePlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.audience');
+        return new PackmanPluginManifest('acme.audience');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         foreach ([
             'channel' => [['topic.created', 'answer.accepted', 'vote.changed', 'post.hidden', 'post.restored'], EventRecipientPolicy::Channel],

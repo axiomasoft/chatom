@@ -94,7 +94,7 @@ it('binds seek cursors to the viewer and filters using only the returned visible
     $request = corePortRequest(query: ['limit' => 1]);
     $response = app(ChannelController::class)->index($request)->toResponse($request)->getData(true);
     $cursor = $response['meta']['next_cursor'];
-    $envelope = base64_decode(strtr($cursor, '-_', '+/'));
+    $envelope = base64_decode(strtr($cursor, '-_', '+/'), true);
     [, $payload] = explode('.', $envelope, 2);
     $body = json_decode($payload, true, 64, JSON_THROW_ON_ERROR);
     $seek = Cursor::fromEncoded($body['c']);

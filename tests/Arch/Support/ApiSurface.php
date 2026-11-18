@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Support;
 
-use Chatom\Attributes\Api;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Api;
+use Packman\Attributes\Internal as InternalAttribute;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
@@ -134,11 +135,19 @@ final class ApiSurface
 
         try {
             if ($api !== []) {
-                return ['layer' => 'api', 'kind' => null, 'since' => $api[0]->newInstance()->since, 'error' => null];
+                $attr = $api[0]->newInstance();
+                if (preg_match('/^\d+\.\d+$/', $attr->since) !== 1) {
+                    return ['layer' => 'none', 'kind' => null, 'since' => null, 'error' => "invalid-marker: Api since [{$attr->since}] must be MAJOR.MINOR."];
+                }
+
+                return ['layer' => 'api', 'kind' => null, 'since' => $attr->since, 'error' => null];
             }
 
             if ($spi !== []) {
                 $attr = $spi[0]->newInstance();
+                if (preg_match('/^\d+\.\d+$/', $attr->since) !== 1) {
+                    return ['layer' => 'none', 'kind' => null, 'since' => null, 'error' => "invalid-marker: Spi since [{$attr->since}] must be MAJOR.MINOR."];
+                }
 
                 return ['layer' => 'spi', 'kind' => $attr->kind->value, 'since' => $attr->since, 'error' => null];
             }
@@ -151,7 +160,15 @@ final class ApiSurface
 
     public static function isInternal(string $fqcn): bool
     {
-        return str_contains($fqcn, self::INTERNAL_SEGMENT);
+        if (str_contains($fqcn, self::INTERNAL_SEGMENT)) {
+            return true;
+        }
+
+        if (class_exists($fqcn) || interface_exists($fqcn) || trait_exists($fqcn)) {
+            return new ReflectionClass($fqcn)->getAttributes(InternalAttribute::class) !== [];
+        }
+
+        return false;
     }
 
     /**
@@ -390,6 +407,10 @@ final class ApiSurface
             $target = $this->classify($name)['layer'];
 
             return $layer === 'api' && $target === 'spi' ? 'spi in api signature' : null;
+        }
+
+        if (str_starts_with($name, 'Packman\\')) {
+            return self::isInternal($name) ? 'internal' : null;
         }
 
         if ((class_exists($name) || interface_exists($name) || enum_exists($name)) && (new ReflectionClass($name))->isInternal()) {

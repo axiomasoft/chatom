@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Preserve the timeout diagnostic even when the ffprobe executable path is long.
+
 - Reject invalid or overflowing media durations and bound probe output and waveform memory. Restrict playback URLs to HTTP and HTTPS.
 
 - Finish ffprobe/ffmpeg cleanup before returning from output-limit or timeout failures so a later garbage collection cannot repeat the failed output callback.

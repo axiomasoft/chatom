@@ -12,10 +12,12 @@ use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Plugins\ChatomCorePlugin;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Presence\Internal\PresencePlugin;
 use Chatom\Search\Internal\SearchPlugin;
 use Chatom\Search\SearchProjectionSource;
 use Chatom\Search\SearchProjectionWriter;
+use Chatom\Testkit\Contracts\PluginContractTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Packman\Config\Contracts\OptionsFactory;
 use Packman\Config\Exceptions\InvalidConfiguration;
@@ -25,7 +27,6 @@ use Packman\Doctor\Contracts\DoctorRegistryContract;
 use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
-use Packman\Extensions\Contracts\Persistence\WithDatabaseRegistration;
 use Packman\Extensions\ExtensionInspector;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
@@ -78,7 +79,6 @@ it('registers ChatomCorePlugin and core adapters as strict code ExtensionPlugins
     $profile = ExtensionInspector::inspect($corePlugin);
 
     expect($corePlugin)->toBeInstanceOf(ExtensionPlugin::class)
-        ->and($corePlugin)->not->toBeInstanceOf(WithDatabaseRegistration::class)
         ->and($profile->persistsInDatabase)->toBeFalse()
         ->and($profile->hasConfiguration)->toBeTrue()
         ->and($profile->optionsClass)->toBe(ChatomOptions::class)
@@ -87,7 +87,7 @@ it('registers ChatomCorePlugin and core adapters as strict code ExtensionPlugins
 
     foreach ([ChatomCorePlugin::class, BroadcastingPlugin::class, PresencePlugin::class, SearchPlugin::class] as $pluginClass) {
         expect(is_a($pluginClass, ExtensionPlugin::class, true))->toBeTrue()
-            ->and(is_a($pluginClass, WithDatabaseRegistration::class, true))->toBeFalse();
+            ->and(ExtensionInspector::inspect(new $pluginClass)->persistsInDatabase)->toBeFalse();
     }
 
     $described = array_map(
@@ -134,4 +134,24 @@ it('keeps public SPI constructors hidden when dependencies are internal', functi
         expect($constructor?->isPublic())->toBeFalse()
             ->and(app($class))->toBeInstanceOf($class);
     }
+
+    expect(is_a(PluginContractTestCase::class, ChatomExtension::class, true))->toBeFalse()
+        ->and((new class('probe') extends PluginContractTestCase
+        {
+            protected function chatomProviders(): array
+            {
+                return [];
+            }
+
+            protected function plugin(): string
+            {
+                return ChatomCorePlugin::class;
+            }
+
+            /** @return list<class-string<ExtensionPlugin>> */
+            public function dependencies(): array
+            {
+                return $this->dependencyPluginClasses();
+            }
+        })->dependencies())->toBe([ChatomCorePlugin::class]);
 });

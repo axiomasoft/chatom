@@ -18,10 +18,10 @@ use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\CursorPaginator;
-use Packman\Attributes\Internal;
 use Illuminate\Routing\Controller as HttpController;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 
 /**
  * Thin HTTP entry for forum search. It resolves the request's facet SLUGS to ids

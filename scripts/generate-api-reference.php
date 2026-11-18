@@ -108,6 +108,37 @@ function chatomApiRefPhpMarkdown(array $payload): string
     return implode("\n", $lines);
 }
 
+/**
+ * Format a php-api/1 method array into a canonical signature line.
+ *
+ * @param  array<string, mixed>  $method
+ */
+function chatomApiRefFormatMethod(string $name, array $method): string
+{
+    $params = [];
+    foreach ($method['parameters'] ?? [] as $param) {
+        $typeStr = (string) ($param['type'] ?? '');
+        $piece = $typeStr !== '' ? $typeStr.' ' : '';
+        $piece .= ($param['by_reference'] ?? false) ? '&' : '';
+        $piece .= ($param['variadic'] ?? false) ? '...' : '';
+        $piece .= '$'.($param['name'] ?? '');
+
+        if (($param['optional'] ?? false) && array_key_exists('default', $param) && $param['default'] !== null) {
+            $piece .= ' = '.$param['default'];
+        }
+        $params[] = trim($piece);
+    }
+
+    $prefix = implode(' ', array_filter([
+        ($method['visibility'] ?? 'public') === 'protected' ? 'protected' : null,
+        ($method['static'] ?? false) ? 'static' : null,
+        ($method['abstract'] ?? false) ? 'abstract' : null,
+    ]));
+    $return = $method['return'] ?? null;
+
+    return trim($prefix.' '.$name.'('.implode(', ', $params).')'.(is_string($return) && $return !== '' ? ': '.$return : ''));
+}
+
 /** Generate the PHP surface only from package-owned manifests. */
 function chatomApiRefPublicMarkdown(string $root): string
 {
@@ -115,7 +146,7 @@ function chatomApiRefPublicMarkdown(string $root): string
     foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $path) {
         $manifest = chatomApiRefLoadJson($path);
         $composer = chatomApiRefLoadJson(dirname($path, 3).'/composer.json');
-        $packages[$composer['name']] = $manifest['types'];
+        $packages[$composer['name']] = $manifest['symbols'] ?? $manifest['types'] ?? [];
     }
 
     ksort($packages, SORT_STRING);
@@ -137,7 +168,11 @@ function chatomApiRefPublicMarkdown(string $root): string
     foreach ($packages as $package => $types) {
         ksort($types, SORT_STRING);
         foreach ($layers as $layer => $label) {
-            $selected = array_filter($types, static fn (array $type): bool => ($type['layer'] === 'spi' ? 'spi-'.$type['spiKind'] : $type['layer']) === $layer);
+            $selected = array_filter($types, static function (array $type) use ($layer): bool {
+                $spiKind = $type['spi_kind'] ?? $type['spiKind'] ?? null;
+
+                return ($type['layer'] === 'spi' ? 'spi-'.$spiKind : $type['layer']) === $layer;
+            });
 
             if ($selected === []) {
                 continue;
@@ -147,22 +182,62 @@ function chatomApiRefPublicMarkdown(string $root): string
             foreach ($selected as $fqcn => $type) {
                 $lines[] = '### `'.$fqcn.'` <Badge text="since '.$type['since'].'" />';
                 $lines[] = '';
-                $lines[] = implode(' ', [...($type['modifiers'] ?? []), $type['kind']]);
+                $modifiers = $type['modifiers'] ?? array_values(array_filter([
+                    ($type['abstract'] ?? false) && $type['kind'] !== 'interface' ? 'abstract' : null,
+                    ($type['final'] ?? false) && $type['kind'] !== 'enum' ? 'final' : null,
+                    ($type['readonly'] ?? false) && $type['kind'] !== 'enum' ? 'readonly' : null,
+                ]));
+                $lines[] = implode(' ', [...$modifiers, $type['kind']]);
                 $lines[] = '';
 
-                if (isset($type['extends'])) {
-                    $lines[] = 'Extends `'.$type['extends'].'`.';
+                $extendsRaw = $type['extends'] ?? [];
+                $extends = is_array($extendsRaw) ? $extendsRaw : ($extendsRaw === '' ? [] : [$extendsRaw]);
+                if ($extends !== []) {
+                    $lines[] = 'Extends '.implode(', ', array_map(static fn (string $name): string => '`'.$name.'`', $extends)).'.';
                     $lines[] = '';
                 }
 
-                if (isset($type['implements'])) {
-                    $lines[] = 'Implements '.implode(', ', array_map(static fn (string $name): string => '`'.$name.'`', $type['implements'])).'.';
+                $implements = $type['implements'] ?? [];
+                if ($implements !== []) {
+                    $lines[] = 'Implements '.implode(', ', array_map(static fn (string $name): string => '`'.$name.'`', $implements)).'.';
                     $lines[] = '';
                 }
+
                 foreach (['constants' => 'Constants', 'properties' => 'Properties', 'methods' => 'Methods', 'cases' => 'Enum cases'] as $key => $heading) {
-                    $entries = $type[$key] ?? [];
+                    $entries = $key === 'cases' ? ($type['enum_cases'] ?? $type['cases'] ?? []) : ($type[$key] ?? []);
 
                     if ($entries === []) {
+                        continue;
+                    }
+
+                    if ($key === 'constants' && array_is_list($entries)) {
+                        usort($entries, static fn (array $a, array $b): int => strcmp((string) $a['name'], (string) $b['name']));
+                        $lines[] = $heading.':';
+                        $lines[] = '';
+                        foreach ($entries as $entry) {
+                            $prefix = implode(' ', array_filter([
+                                ($entry['visibility'] ?? 'public') === 'protected' ? 'protected' : null,
+                                ($entry['final'] ?? false) ? 'final' : null,
+                                'const',
+                                is_string($entry['type'] ?? null) && $entry['type'] !== '' ? $entry['type'] : null,
+                            ]));
+                            $lines[] = '- `'.$prefix.' '.$entry['name'].'`';
+                        }
+                        $lines[] = '';
+
+                        continue;
+                    }
+
+                    if ($key === 'cases' && array_is_list($entries)) {
+                        $lines[] = $heading.':';
+                        $lines[] = '';
+                        foreach ($entries as $entry) {
+                            $val = $entry['value'] ?? null;
+                            $rendered = is_string($val) ? $val : ($val === null ? null : var_export($val, true));
+                            $lines[] = '- `'.$entry['name'].($rendered === null ? '' : ' = '.$rendered).'`';
+                        }
+                        $lines[] = '';
+
                         continue;
                     }
 
@@ -172,12 +247,24 @@ function chatomApiRefPublicMarkdown(string $root): string
                     $lines[] = $heading.':';
                     $lines[] = '';
                     foreach ($entries as $name => $value) {
-                        $signature = match ($key) {
-                            'constants' => 'const '.$name.' = '.$value,
-                            'properties' => $value.' $'.$name,
-                            'cases' => $name.($value === null ? '' : ' = '.var_export($value, true)),
-                            default => $value,
-                        };
+                        if ($key === 'properties' && is_array($value)) {
+                            $propPrefix = trim(implode(' ', array_filter([
+                                ($value['visibility'] ?? 'public') === 'protected' ? 'protected' : null,
+                                ($value['static'] ?? false) ? 'static' : null,
+                                ($value['readonly'] ?? false) ? 'readonly' : null,
+                                (string) ($value['type'] ?? ''),
+                            ])));
+                            $signature = ($propPrefix !== '' ? $propPrefix.' ' : '').'$'.$name;
+                        } elseif ($key === 'methods' && is_array($value)) {
+                            $signature = chatomApiRefFormatMethod((string) $name, $value);
+                        } else {
+                            $signature = match ($key) {
+                                'constants' => 'const '.$name.' = '.$value,
+                                'properties' => $value.' $'.$name,
+                                'cases' => $name.($value === null ? '' : ' = '.var_export($value, true)),
+                                default => $value,
+                            };
+                        }
                         $lines[] = '- `'.$signature.'`';
                     }
                     $lines[] = '';

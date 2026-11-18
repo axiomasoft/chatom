@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Plugins\PluginRegistrar;
 use Chatom\Webhooks\Configuration\WebhooksOptions;
 use Chatom\Webhooks\Diagnostics\WebhooksDoctorCheck;
 use Chatom\Webhooks\Enums\WebhooksErrorCode;
@@ -15,7 +16,6 @@ use Packman\Doctor\Contracts\DoctorRegistryContract;
 use Packman\Doctor\Data\DoctorContext;
 use Packman\Doctor\Enums\CheckStatus;
 use Packman\Errors\Contracts\ProblemRegistry;
-use Packman\Extensions\Contracts\Persistence\WithDatabaseRegistration;
 use Packman\Extensions\ExtensionInspector;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
@@ -53,7 +53,6 @@ it('registers WebhooksPlugin facets, SchemaSets, and WebhooksDoctorCheck', funct
     $profile = ExtensionInspector::inspect($plugin);
 
     expect($plugin)->toBeInstanceOf(ExtensionPlugin::class)
-        ->and($plugin)->not->toBeInstanceOf(WithDatabaseRegistration::class)
         ->and($profile->hasConfiguration)->toBeTrue()
         ->and($profile->slotContributions)->not->toBeEmpty()
         ->and($profile->hasSchema)->toBeTrue()
@@ -82,4 +81,17 @@ it('registers WebhooksPlugin facets, SchemaSets, and WebhooksDoctorCheck', funct
     $staticFindings = $checks[0]->run(new DoctorContext(production: false, probeStorage: false, sampleLimit: 10));
     expect($staticFindings)->not->toBeEmpty()
         ->and($staticFindings[0]->status)->toBe(CheckStatus::Ok);
+
+    $registrar = new PluginRegistrar('chatom.webhooks');
+    $plugin->contribute($registrar);
+    expect($plugin->configRoot())->toBe('chatom-webhooks')
+        ->and($plugin->defaultConfigPath())->toBeFile()
+        ->and($plugin->optionsClass())->toBe(WebhooksOptions::class)
+        ->and($plugin->slotContributions())->not->toBeEmpty()
+        ->and($plugin->tablePrefix())->toBe('chatom')
+        ->and($plugin->tableNouns())->toBe(['webhook_endpoints', 'webhook_deliveries'])
+        ->and($plugin->schemaSetProviders())->not->toBeEmpty()
+        ->and($plugin->schemaComponents())->not->toBeEmpty()
+        ->and($plugin->healthChecks())->toBe([WebhooksDoctorCheck::class])
+        ->and($plugin->problemProviders())->not->toBeEmpty();
 });

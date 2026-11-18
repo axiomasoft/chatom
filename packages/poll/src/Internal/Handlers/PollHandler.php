@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Poll\Internal\Handlers;
 
 use Chatom\Actors\Data\ActorRef;
-use Packman\Attributes\Internal;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
@@ -22,6 +21,7 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use Packman\Attributes\Internal;
 use stdClass;
 
 /**

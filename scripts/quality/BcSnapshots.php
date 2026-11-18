@@ -18,6 +18,12 @@ use RuntimeException;
 use Symfony\Component\Process\Process;
 use Throwable;
 
+use function brPackageResolve;
+use function releaseSemver;
+use function releaseSlug;
+use function sdCollect;
+use function sdRun;
+
 require_once dirname(__DIR__).'/release/baseline-ref.php';
 require_once dirname(__DIR__).'/release/surface-diff.php';
 
@@ -42,13 +48,13 @@ final class BcSnapshots
     public function requireTag(string $ref, ?string $package = null): void
     {
         if ($package !== null) {
-            \releaseSlug($package);
+            releaseSlug($package);
             $tag = preg_replace('#^refs/tags/#', '', $ref);
 
             if (! str_starts_with($tag, $package.'/v')) {
                 throw new RuntimeException('Enforce requires an explicit release tag for '.$package);
             }
-            \releaseSemver(substr($tag, strlen($package) + 2));
+            releaseSemver(substr($tag, strlen($package) + 2));
             self::command(['git', 'show-ref', '--verify', 'refs/tags/'.$tag], $this->root);
 
             return;
@@ -255,7 +261,7 @@ final class BcSnapshots
             if (! is_string($release)) {
                 throw new RuntimeException('Missing side package version for '.$owner.' at '.$revision);
             }
-            \releaseSemver($release);
+            releaseSemver($release);
             $versions[$manifest['name']] = $release;
             $manifest['version'] = $release;
             $dependencies[$owner] = ['name' => $manifest['name'], 'version' => $manifest['version'], 'source' => $revision, 'tree' => trim(self::command(['git', 'rev-parse', $revision.':packages/'.$owner], $this->root))];
@@ -492,7 +498,7 @@ final class BcSnapshots
             throw new RuntimeException('Enforce requires --package=<slug> and its explicit release tag');
         }
         foreach ($selected as $owner) {
-            $baseline = \brPackageResolve($this->root, $owner, $toSha);
+            $baseline = brPackageResolve($this->root, $owner, $toSha);
 
             if ($mode === 'prepare' && $baseline !== null) {
                 throw new RuntimeException('Package tags exist: use enforce for '.$owner);
@@ -528,7 +534,7 @@ final class BcSnapshots
                 if ($mode === 'prepare') {
                     $new = $this->snapshot($owner, $toSha, $scratch.'/to');
                     copy($scratch.'/to-install.log', $output.'/'.$owner.'-to-install.log');
-                    $report['packages'][$owner] = ['baseline' => 'none', 'to' => $new, 'surfaces' => array_keys(\sdCollect($this->root, $toSha, $owner))];
+                    $report['packages'][$owner] = ['baseline' => 'none', 'to' => $new, 'surfaces' => array_keys(sdCollect($this->root, $toSha, $owner))];
 
                     continue;
                 }
@@ -555,7 +561,7 @@ final class BcSnapshots
                     $commits[$side] = self::commit($repo, 'source-'.$sha);
                 }
                 $comparison = $this->compare($repo, $commits['from'], $commits['to'], $old['declarations'] + $new['declarations'], $output.'/'.$owner);
-                $surfaces = \sdRun($this->root, $from, $toSha, $owner);
+                $surfaces = sdRun($this->root, $from, $toSha, $owner);
                 $effectiveExit = ! $surfaces['major'] && ($comparison['exit'] === 3 || $surfaces['breaking'] !== []) ? 3 : 0;
                 $report['packages'][$owner] = ['from' => $old, 'to' => $new, 'comparison' => $comparison, 'surfaces' => $surfaces, 'exit' => $effectiveExit];
                 self::writeJson($output.'/report.json', $report);

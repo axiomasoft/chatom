@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 it('proves the complete installed V1 baseline clean', function (): void {
     if (! Harness::provable()) {
-        $this->markTestSkipped('PostgreSQL 17/18 and MySQL 8.4/9.7 catalog capabilities');
+        $this->markTestSkipped('PostgreSQL 16/17/18 and MySQL 8.4/9.7 catalog capabilities');
     }
     Harness::migrateApplication();
 

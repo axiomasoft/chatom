@@ -23,20 +23,22 @@ use Chatom\Forum\Internal\Events\ForumFact;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
-use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
 use Error;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use ReflectionClass;
 use stdClass;
 
-final class WirePlugin implements Plugin
+final class WirePlugin implements ChatomExtension, ExtensionPlugin
 {
     public static string $owner = 'acme.events';
 
@@ -46,12 +48,14 @@ final class WirePlugin implements Plugin
 
     public static string $resources;
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(self::$owner, resourceRoot: self::$resources);
+        return new PackmanPluginManifest(self::$owner, resourceRoot: self::$resources);
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         foreach (self::$families as $family) {
             $registrar->eventFamily($family);

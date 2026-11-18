@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use Chatom\Testkit\Exceptions\UnsafeTestDatabaseException;
+use Chatom\Testkit\Internal\Errors\TestkitProblemDefinitions;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Packman\Errors\Enums\ErrorCategory;
+use Packman\Errors\Exceptions\CodedException;
 
 beforeEach(function (): void {
     $this->guardEnvironment = [];
@@ -21,6 +24,21 @@ afterEach(function (): void {
             $_SERVER[$key] = $value;
         }
     }
+});
+
+it('describes unsafe test databases without exposing connection diagnostics', function (): void {
+    $exception = new UnsafeTestDatabaseException('Refusing a private database connection.');
+    $descriptor = $exception->errorDescriptor();
+    $definitions = iterator_to_array((new TestkitProblemDefinitions)->definitions());
+
+    expect($exception)->toBeInstanceOf(RuntimeException::class)
+        ->toBeInstanceOf(CodedException::class)
+        ->and($exception->getMessage())->toBe('Refusing a private database connection.')
+        ->and($descriptor->code)->toBe('testkit.unsafe_database')
+        ->and($descriptor->category)->toBe(ErrorCategory::Internal)
+        ->and($descriptor->retryable)->toBeFalse()
+        ->and($descriptor->details)->toBe([])
+        ->and($definitions[0]->code)->toBe($descriptor->errorCode);
 });
 
 it('accepts a configured local disposable server identity without opening a connection', function (string $driver): void {

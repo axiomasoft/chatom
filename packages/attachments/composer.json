@@ -65,7 +65,11 @@
             ]
         },
         "packman": {
-            "error-prefix": "attachments"
+            "schema-version": 1,
+            "package-type": "addon",
+            "stability": "stable",
+            "error-prefix": "attachments",
+            "owns": []
         },
         "chatom": {
             "owns": {

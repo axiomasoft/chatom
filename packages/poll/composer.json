@@ -54,7 +54,11 @@
             ]
         },
         "packman": {
-            "error-prefix": "poll"
+            "schema-version": 1,
+            "package-type": "addon",
+            "stability": "stable",
+            "error-prefix": "poll",
+            "owns": []
         },
         "chatom": {
             "owns": {

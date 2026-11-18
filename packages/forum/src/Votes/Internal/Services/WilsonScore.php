@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Services;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * Pure read-only evaluator of the Wilson 80% lower confidence bound — the
  * comment-best ranking key (plan §ranking: "Comment best: Wilson 80% lower bound,

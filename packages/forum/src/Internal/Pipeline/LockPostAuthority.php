@@ -19,7 +19,6 @@ use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
-use Packman\Attributes\Internal;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
@@ -28,6 +27,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use LogicException;
+use Packman\Attributes\Internal;
 
 /** Lock through core ports only; all Forum row writes remain in the owner Persist. */
 #[Internal]

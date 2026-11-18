@@ -24,8 +24,6 @@ use Acme\ChatomBadge\Tests\Implementers\AcmeTenantContext;
 use Acme\ChatomBadge\Tests\Implementers\HeaderSpaceSelector;
 use Acme\ChatomBadge\Tests\Support\BadgeActors;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
 use Chatom\Channels\Contracts\Channels;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\CreateChannel;
@@ -52,6 +50,8 @@ use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 use ReflectionClass;
 
 /**

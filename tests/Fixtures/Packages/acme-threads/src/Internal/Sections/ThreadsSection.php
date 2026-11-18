@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Acme\Threads\Internal\Sections;
 
 use Acme\Threads\Internal\Settings\ThreadsSettings;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
 final class ThreadsSection implements ConfigSection
 {

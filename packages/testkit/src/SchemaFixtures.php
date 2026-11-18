@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Schema\Data\SchemaSpace;
@@ -17,6 +15,8 @@ use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use LogicException;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Applies the real baseline to an isolated, ad hoc test space. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

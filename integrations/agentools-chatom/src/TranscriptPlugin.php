@@ -25,23 +25,27 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Outbox\Data\OutboxConsumerDefinition;
-use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Data\PurgeMemberDefinition;
 use Chatom\Plugins\Data\SchemaDefinition;
-use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-final class TranscriptPlugin implements Plugin
+final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
 {
     public const array CODECS = ['agentools.ai-citation' => CitationCodec::class, 'agentools.artifact-ref' => ArtifactCodec::class,
         'agentools.action-ref' => ActionCodec::class, 'agentools.response' => ResponseCodec::class];
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(id: 'agentools.chatom', resourceRoot: dirname(__DIR__).'/resources');
+        return new PackmanPluginManifest(id: 'agentools.chatom', requires: ['chatom.core'], resourceRoot: dirname(__DIR__).'/resources');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->schemaDefinition(new SchemaDefinition('agentools_chatom', LifecycleSchema::class));
         $registrar->purgeMemberDefinition(new PurgeMemberDefinition('agentools.chatom.lifecycle', LifecyclePurge::class));

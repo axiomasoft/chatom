@@ -36,7 +36,7 @@ final class ArchitectureGateScanner
      */
     public const CORE_MODULES = [
         'Actors', 'Agents', 'Attributes', 'Audit', 'Authorization', 'Broadcasting', 'Capabilities', 'Channels', 'Configuration',
-        'Diagnostics', 'Documents', 'Errors', 'Events', 'Facades', 'Http', 'Internal', 'Members',
+        'Diagnostics', 'Documents', 'Errors', 'Events', 'Facades', 'Http', 'Internal', 'Laravel', 'Members',
         'Mentions', 'Messages', 'Notifications', 'Operations', 'Outbox', 'Pins', 'Plugins', 'Presence',
         'Reactions', 'ReadState', 'Realtime', 'Repair', 'Retention', 'Schema', 'Search', 'Spaces', 'Storage', 'Support',
         'Telemetry',

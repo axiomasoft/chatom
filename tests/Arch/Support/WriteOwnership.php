@@ -782,7 +782,7 @@ final class WriteOwnership
             $changed = [];
 
             foreach ($hints as $callee => $parameters) {
-                if (($this->hints[$callee] ?? null) != $parameters) {
+                if (($this->hints[$callee] ?? null) !== $parameters) {
                     $changed[$this->classes[explode('::', $callee)[0]]['path']] = true;
                 }
             }

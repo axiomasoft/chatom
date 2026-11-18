@@ -197,7 +197,7 @@
         "tests/Unit/Operations/UnconditionalPersistTest.php::normalizes in Prepare and Validate while retaining identity and exact-class write-once facts": {
             "kind": "positive",
             "detector_version": "unconditional-persist/v1",
-            "input": {},
+            "input": [],
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
@@ -326,7 +326,7 @@
         "tests/Unit/Operations/UnconditionalPersistTest.php::rejects a sole foreign Persist despite valid owner authorization": {
             "kind": "negative",
             "detector_version": "unconditional-persist/v1",
-            "input": {},
+            "input": [],
             "outcome": "rejected",
             "diagnostic": "Invalid operation pipeline (2 problems):\n - probe.persist: phase [persist] holds only the core write; write derived rows in [project]\n - probe.write: a plugin operation needs exactly one [persist] stage of its plugin, has 0\nFix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline",
             "assertions": {
@@ -648,16 +648,16 @@
                 "valid_1": [],
                 "valid_2": [],
                 "invalid_0": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:58 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:60 non-protocol stored source_type"
                 ],
                 "invalid_1": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:58 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:60 non-protocol stored source_type"
                 ],
                 "invalid_2": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:58 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:60 non-protocol stored source_type"
                 ],
                 "invalid_3": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:58 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:60 non-protocol stored source_type"
                 ],
                 "outcome": "accepted",
                 "diagnostic": ""
@@ -677,27 +677,27 @@
                 ]
             },
             "outcome": "rejected",
-            "diagnostic": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 non-protocol schema default source_type\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column package_name\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column deployment_id",
+            "diagnostic": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 non-protocol schema default source_type\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 deployment identity column package_name\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 deployment identity column deployment_id",
             "assertions": {
                 "injection_sites": 1,
                 "valid_alias": [],
                 "invalid_0": [
-                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 non-protocol schema default source_type"
+                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 non-protocol schema default source_type"
                 ],
                 "invalid_1": [
-                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column package_name"
+                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 deployment identity column package_name"
                 ],
                 "invalid_2": [
-                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column deployment_id"
+                    "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 deployment identity column deployment_id"
                 ],
                 "outcome": "rejected",
-                "diagnostic": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 non-protocol schema default source_type\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column package_name\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:25 deployment identity column deployment_id"
+                "diagnostic": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 non-protocol schema default source_type\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 deployment identity column package_name\npackages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php:27 deployment identity column deployment_id"
             }
         },
         "tests/Unit/Events/ExplicitWireTypeTest.php::keeps the readonly envelope deeply immutable without retaining object or reference inputs": {
             "kind": "positive",
             "detector_version": "event-wire/v1",
-            "input": {},
+            "input": [],
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
@@ -725,7 +725,7 @@
         "tests/Unit/Events/ExplicitWireTypeTest.php::preserves all legacy names and separates explicit unsuffixed v1 from v2 with cache parity": {
             "kind": "positive",
             "detector_version": "event-wire/v1",
-            "input": {},
+            "input": [],
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
@@ -751,7 +751,7 @@
         "tests/Unit/Events/ExplicitWireTypeTest.php::keeps broadcast delivery metadata and viewer projections out of the shared webhook wire": {
             "kind": "positive",
             "detector_version": "event-wire/v1",
-            "input": {},
+            "input": [],
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
@@ -768,7 +768,7 @@
         "tests/Unit/Events/ExplicitWireTypeTest.php::catalogues ten versioned Forum facts with separate revision audience and recipient semantics": {
             "kind": "positive",
             "detector_version": "event-wire/v1",
-            "input": {},
+            "input": [],
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
@@ -886,7 +886,7 @@
         "tests/Integration/Security/ForumEventAudienceTest.php::test_published_schema_rejects_wrong_version_unknown_fields_and_invalid_aggregate_types": {
             "kind": "negative",
             "detector_version": "forum-event-audience/v1",
-            "input": {},
+            "input": [],
             "outcome": "rejected",
             "diagnostic": "INTEGRATION_EVENT_SCHEMA_INVALID\nINTEGRATION_EVENT_PAYLOAD_INVALID",
             "assertions": {
@@ -909,7 +909,7 @@
         "tests/Integration/Security/ForumEventAudienceTest.php::test_shared_aggregate_delivery_cancels_after_hide_but_tombstone_has_a_distinct_identity": {
             "kind": "negative",
             "detector_version": "forum-event-audience/v1",
-            "input": {},
+            "input": [],
             "outcome": "rejected",
             "diagnostic": "cancelled",
             "assertions": {
@@ -930,7 +930,7 @@
         "tests/Integration/Security/ForumEventAudienceTest.php::test_accept_answer_sanitizes_a_withheld_previous_pointer": {
             "kind": "negative",
             "detector_version": "forum-event-audience/v1",
-            "input": {},
+            "input": [],
             "outcome": "rejected",
             "diagnostic": "Message is unavailable.",
             "assertions": {
@@ -947,7 +947,7 @@
         "tests/Integration/Security/ForumEventAudienceTest.php::test_moderators_are_selected_by_current_grants_and_rechecked_between_sends": {
             "kind": "negative",
             "detector_version": "forum-event-audience/v1",
-            "input": {},
+            "input": [],
             "outcome": "rejected",
             "diagnostic": "current-owner",
             "assertions": {
@@ -961,7 +961,7 @@
         "tests/Integration/Security/ForumEventAudienceTest.php::test_process_facts_are_refused_by_generic_broadcast_webhooks_and_shared_envelopes": {
             "kind": "negative",
             "detector_version": "forum-event-audience/v1",
-            "input": {},
+            "input": [],
             "outcome": "rejected",
             "diagnostic": "WEBHOOK_SHARED_AUDIENCE_REQUIRED\nUnknown chatom event [chatom.forum.flag.created].",
             "assertions": {
@@ -990,7 +990,7 @@
         "tests/Integration/Security/ForumEventAudienceTest.php::test_durable_broadcast_cancels_stale_body_and_emits_a_distinct_metadata_tombstone": {
             "kind": "negative",
             "detector_version": "forum-event-audience/v1",
-            "input": {},
+            "input": [],
             "outcome": "rejected",
             "diagnostic": "cancelled",
             "assertions": {
@@ -1290,32 +1290,32 @@
             "assertions": {
                 "manifests": {
                     "attachments": {
-                        "generated_sha256": "2f72e15e3ca6df74bb34e9ee0e0d94f4860546e366ad4291dc0834c3326ef1ec",
-                        "published_sha256": "2f72e15e3ca6df74bb34e9ee0e0d94f4860546e366ad4291dc0834c3326ef1ec"
+                        "generated_sha256": "908b5e55c827c23628e1701c447bf5b0efed534990dbe72d1a53ce86819a0f6e",
+                        "published_sha256": "908b5e55c827c23628e1701c447bf5b0efed534990dbe72d1a53ce86819a0f6e"
                     },
                     "core": {
-                        "generated_sha256": "c3fdc79030e8ef65b5342bfcae0757953f77ebd08c81d5f7d8ded2d2e72b5e76",
-                        "published_sha256": "c3fdc79030e8ef65b5342bfcae0757953f77ebd08c81d5f7d8ded2d2e72b5e76"
+                        "generated_sha256": "0fce427efebc9a7f4fccda3157a5bb9339e03be26a9333fe0d71f73231b6f750",
+                        "published_sha256": "0fce427efebc9a7f4fccda3157a5bb9339e03be26a9333fe0d71f73231b6f750"
                     },
                     "forum": {
-                        "generated_sha256": "9443a99bcdae57145d8e86d2a4fb3e094e9ea3f5c17e2cad62ebf32a40ed3924",
-                        "published_sha256": "9443a99bcdae57145d8e86d2a4fb3e094e9ea3f5c17e2cad62ebf32a40ed3924"
+                        "generated_sha256": "74b465a7c72cbcce8c16a480ff010d467b2508598e92acb49c9aa3c35181c38a",
+                        "published_sha256": "74b465a7c72cbcce8c16a480ff010d467b2508598e92acb49c9aa3c35181c38a"
                     },
                     "poll": {
-                        "generated_sha256": "88d9d1c6e1bf5af04149c7f4317cce147ae74fbf07391fd09dab1236b11f88b4",
-                        "published_sha256": "88d9d1c6e1bf5af04149c7f4317cce147ae74fbf07391fd09dab1236b11f88b4"
+                        "generated_sha256": "e17e73cbecde01cba47a8b08a877a582695a0e35c19287abd1dc04830504cc36",
+                        "published_sha256": "e17e73cbecde01cba47a8b08a877a582695a0e35c19287abd1dc04830504cc36"
                     },
                     "testkit": {
-                        "generated_sha256": "bec41e7cb6e2c1b314e4dc5d75f0f89e6ce6ee4ac895b9b831746999194b8489",
-                        "published_sha256": "bec41e7cb6e2c1b314e4dc5d75f0f89e6ce6ee4ac895b9b831746999194b8489"
+                        "generated_sha256": "88c51e7351a09064ccefa17df963102d35fdc61510c35b7443e309ed8dcb0866",
+                        "published_sha256": "88c51e7351a09064ccefa17df963102d35fdc61510c35b7443e309ed8dcb0866"
                     },
                     "voice-message": {
-                        "generated_sha256": "e0bacf37556040f2f0e53d9b6539cbfd12e44de367b7f6ff131c17d3b8e0abb8",
-                        "published_sha256": "e0bacf37556040f2f0e53d9b6539cbfd12e44de367b7f6ff131c17d3b8e0abb8"
+                        "generated_sha256": "2ac493dcd3295310cc094198fcd1a1a76bb1d34345e19a67a7955b2e1d9dacc3",
+                        "published_sha256": "2ac493dcd3295310cc094198fcd1a1a76bb1d34345e19a67a7955b2e1d9dacc3"
                     },
                     "webhooks": {
-                        "generated_sha256": "f5edaf8398f4a8f3547db32ad35062e2c55aa14677812577c92eee25140e40fd",
-                        "published_sha256": "f5edaf8398f4a8f3547db32ad35062e2c55aa14677812577c92eee25140e40fd"
+                        "generated_sha256": "87f83bc4104a36447f5dff905001b428a8276b5e59319a49fcf1bb868218210e",
+                        "published_sha256": "87f83bc4104a36447f5dff905001b428a8276b5e59319a49fcf1bb868218210e"
                     }
                 },
                 "orphans": [],
@@ -2950,10 +2950,10 @@
                             "testing": 1
                         },
                         "candidate": {
-                            "api": 3,
+                            "api": 4,
                             "spi.call": 5,
                             "spi.implement": 1,
-                            "wire": 7,
+                            "wire": 0,
                             "testing": 1
                         }
                     },
@@ -2966,10 +2966,10 @@
                             "testing": 9
                         },
                         "candidate": {
-                            "api": 186,
-                            "spi.call": 165,
-                            "spi.implement": 76,
-                            "wire": 90,
+                            "api": 187,
+                            "spi.call": 161,
+                            "spi.implement": 75,
+                            "wire": 0,
                             "testing": 9
                         }
                     },
@@ -2982,10 +2982,10 @@
                             "testing": 0
                         },
                         "candidate": {
-                            "api": 10,
+                            "api": 11,
                             "spi.call": 7,
                             "spi.implement": 1,
-                            "wire": 33,
+                            "wire": 0,
                             "testing": 0
                         }
                     },
@@ -2998,10 +2998,10 @@
                             "testing": 0
                         },
                         "candidate": {
-                            "api": 1,
+                            "api": 3,
                             "spi.call": 3,
                             "spi.implement": 1,
-                            "wire": 1,
+                            "wire": 0,
                             "testing": 0
                         }
                     },
@@ -3030,10 +3030,10 @@
                             "testing": 1
                         },
                         "candidate": {
-                            "api": 2,
+                            "api": 4,
                             "spi.call": 2,
                             "spi.implement": 1,
-                            "wire": 5,
+                            "wire": 0,
                             "testing": 1
                         }
                     },
@@ -3046,10 +3046,10 @@
                             "testing": 0
                         },
                         "candidate": {
-                            "api": 8,
+                            "api": 10,
                             "spi.call": 2,
                             "spi.implement": 1,
-                            "wire": 21,
+                            "wire": 0,
                             "testing": 0
                         }
                     }
@@ -5686,7 +5686,7 @@
                 ]
             },
             "outcome": "rejected",
-            "diagnostic": "{\"inventory\":[\"forum illuminate/collections stale constraint\"]}\n{\"inventory\":[\"forum illuminate/collections witness is not owned production PHP\"]}\n{\"inventory\":[\"dependency inventory requires the explicit testkit exclusion contract\"]}\n{\"inventory\":[\"poll axiomasoft/chatom missing necessity witness\",\"poll illuminate/database missing necessity witness\",\"poll illuminate/support missing necessity witness\",\"poll illuminate/validation missing necessity witness\",\"poll php missing necessity witness\"]}\n{\"inventory\":[\"forum illuminate/collections missing necessity witness\"]}\n{\"token-scan\":[],\"inventory\":[\"forum predis/predis missing necessity witness\"]}\n{\"inventory\":[\"forum stale dependency witness illuminate/collections\"]}\n{\"inventory\":[\"removed stale package inventory\"]}\n{\"inventory\":[\"forum stale dependency witness unused/package\"]}\n{\"inventory\":[\"forum illuminate/collections missing executable or typed contract reference packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php\"]}\n{\"inventory\":[\"forum illuminate/collections symbol belongs to another dependency\"]}",
+            "diagnostic": "{\"inventory\":[\"forum illuminate/collections stale constraint\"]}\n{\"inventory\":[\"forum illuminate/collections witness is not owned production PHP\"]}\n{\"inventory\":[\"dependency inventory requires the explicit testkit exclusion contract\"]}\n{\"inventory\":[\"poll axiomasoft/chatom missing necessity witness\",\"poll axiomasoft/packman missing necessity witness\",\"poll axiomasoft/packman-plugins missing necessity witness\",\"poll axiomasoft/packman-schema missing necessity witness\",\"poll illuminate/contracts missing necessity witness\",\"poll illuminate/database missing necessity witness\",\"poll illuminate/support missing necessity witness\",\"poll illuminate/validation missing necessity witness\",\"poll php missing necessity witness\"]}\n{\"inventory\":[\"forum illuminate/collections missing necessity witness\"]}\n{\"token-scan\":[],\"inventory\":[\"forum predis/predis missing necessity witness\"]}\n{\"inventory\":[\"forum stale dependency witness illuminate/collections\"]}\n{\"inventory\":[\"removed stale package inventory\"]}\n{\"inventory\":[\"forum stale dependency witness unused/package\"]}\n{\"inventory\":[\"forum illuminate/collections missing executable or typed contract reference packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php\"]}\n{\"inventory\":[\"forum illuminate/collections symbol belongs to another dependency\"]}",
             "assertions": {
                 "('constraint', 'forum illuminate/collections …traint')": {
                     "inventory": [
@@ -5712,13 +5712,17 @@
                 "('missing package', 'poll illuminate/database miss…itness')": {
                     "inventory": [
                         "poll axiomasoft/chatom missing necessity witness",
+                        "poll axiomasoft/packman missing necessity witness",
+                        "poll axiomasoft/packman-plugins missing necessity witness",
+                        "poll axiomasoft/packman-schema missing necessity witness",
+                        "poll illuminate/contracts missing necessity witness",
                         "poll illuminate/database missing necessity witness",
                         "poll illuminate/support missing necessity witness",
                         "poll illuminate/validation missing necessity witness",
                         "poll php missing necessity witness"
                     ],
                     "outcome": "rejected",
-                    "diagnostic": "{\"inventory\":[\"poll axiomasoft/chatom missing necessity witness\",\"poll illuminate/database missing necessity witness\",\"poll illuminate/support missing necessity witness\",\"poll illuminate/validation missing necessity witness\",\"poll php missing necessity witness\"]}"
+                    "diagnostic": "{\"inventory\":[\"poll axiomasoft/chatom missing necessity witness\",\"poll axiomasoft/packman missing necessity witness\",\"poll axiomasoft/packman-plugins missing necessity witness\",\"poll axiomasoft/packman-schema missing necessity witness\",\"poll illuminate/contracts missing necessity witness\",\"poll illuminate/database missing necessity witness\",\"poll illuminate/support missing necessity witness\",\"poll illuminate/validation missing necessity witness\",\"poll php missing necessity witness\"]}"
                 },
                 "('missing', 'forum illuminate/collections …itness')": {
                     "inventory": [
@@ -11455,7 +11459,7 @@
             "assertions": {
                 "graph_sha256": "cb726ecc9f1391e4d9932fb6595b80f8cdae560c6fd34eae9b6b0e837b091866",
                 "core_graph_sha256": "946bb4fe66f2ca289a9af1cc7ebaf021830bced381fb0fccd97e01494521e8e5",
-                "surface_sha256": "d168c0474ec30cfda7e113382df1c1c56c29fd90a0db2eb264b60cb644861fb4",
+                "surface_sha256": "4a50251922555eeda6f26624af9bc8770f9283ffa33d7f8bfdcfc7be2561b5b0",
                 "forum_operations": [
                     "forum.accept-answer",
                     "forum.cast-vote",
@@ -12842,6 +12846,126 @@
                 "real_counterpart": [],
                 "outcome": "rejected",
                 "diagnostic": "APPLICABLE_CASE_NOT_PROVEN"
+            }
+        }
+    },
+    "controls": {
+        "tests/Arch/PublicBudgetTest.php::requires an exact live necessity record for every real addition": {
+            "assertions": {
+                "counts": {
+                    "attachments": {
+                        "base": {
+                            "api": 3,
+                            "spi.call": 5,
+                            "spi.implement": 1,
+                            "wire": 7,
+                            "testing": 1
+                        },
+                        "candidate": {
+                            "api": 4,
+                            "spi.call": 5,
+                            "spi.implement": 1,
+                            "wire": 0,
+                            "testing": 1
+                        }
+                    },
+                    "core": {
+                        "base": {
+                            "api": 185,
+                            "spi.call": 117,
+                            "spi.implement": 65,
+                            "wire": 84,
+                            "testing": 9
+                        },
+                        "candidate": {
+                            "api": 187,
+                            "spi.call": 161,
+                            "spi.implement": 75,
+                            "wire": 0,
+                            "testing": 9
+                        }
+                    },
+                    "forum": {
+                        "base": {
+                            "api": 2,
+                            "spi.call": 4,
+                            "spi.implement": 1,
+                            "wire": 33,
+                            "testing": 0
+                        },
+                        "candidate": {
+                            "api": 11,
+                            "spi.call": 7,
+                            "spi.implement": 1,
+                            "wire": 0,
+                            "testing": 0
+                        }
+                    },
+                    "poll": {
+                        "base": {
+                            "api": 1,
+                            "spi.call": 3,
+                            "spi.implement": 1,
+                            "wire": 1,
+                            "testing": 0
+                        },
+                        "candidate": {
+                            "api": 3,
+                            "spi.call": 3,
+                            "spi.implement": 1,
+                            "wire": 0,
+                            "testing": 0
+                        }
+                    },
+                    "testkit": {
+                        "base": {
+                            "api": 0,
+                            "spi.call": 0,
+                            "spi.implement": 0,
+                            "wire": 0,
+                            "testing": 16
+                        },
+                        "candidate": {
+                            "api": 0,
+                            "spi.call": 0,
+                            "spi.implement": 0,
+                            "wire": 0,
+                            "testing": 16
+                        }
+                    },
+                    "voice-message": {
+                        "base": {
+                            "api": 2,
+                            "spi.call": 2,
+                            "spi.implement": 1,
+                            "wire": 5,
+                            "testing": 1
+                        },
+                        "candidate": {
+                            "api": 4,
+                            "spi.call": 2,
+                            "spi.implement": 1,
+                            "wire": 0,
+                            "testing": 1
+                        }
+                    },
+                    "webhooks": {
+                        "base": {
+                            "api": 8,
+                            "spi.call": 2,
+                            "spi.implement": 1,
+                            "wire": 21,
+                            "testing": 0
+                        },
+                        "candidate": {
+                            "api": 10,
+                            "spi.call": 2,
+                            "spi.implement": 1,
+                            "wire": 0,
+                            "testing": 0
+                        }
+                    }
+                }
             }
         }
     }

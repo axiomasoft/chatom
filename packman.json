@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
     "name": "axiomasoft/chatom-monorepo",
-    "profile": "modular-platform",
+    "profile": "laravel-package",
     "php": ">=8.4 <8.6",
     "phpstan_level": "max",
     "provider_max_lines": 80,

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Data;
 
-use Packman\Attributes\Api;
 use InvalidArgumentException;
 use JsonSerializable;
 use LogicException;
+use Packman\Attributes\Api;
 use SensitiveParameter;
 use SensitiveParameterValue;
 use Stringable;

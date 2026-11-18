@@ -31,6 +31,7 @@ use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\TenantKey;
+use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Outbox\AgentFixture as F;
 use Chatom\Tests\Support\Outbox\AgentFixturePlugin;
@@ -52,7 +53,7 @@ it('records selected invocation before commit and recovers a lost wake with the 
     $invocation = InvocationPayload::decode(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR));
     $legacy = new AgentTrigger($invocation->space, $invocation->channel, $sent->message, $invocation->agent)->withInvocation('matrix');
     $staged = ['invocation_key_matches_legacy' => $invocation->invocationKey === $legacy->invocationKey(), 'handler_version' => $invocation->handlerVersion,
-        'content_matches_sent' => $invocation->message->content->toArray() == $sent->message->content->toArray(),
+        'content_matches_sent' => CanonicalJson::of($invocation->message->content->toArray()) === CanonicalJson::of($sent->message->content->toArray()),
         'destination_matches_legacy_key' => $row->destination_key === 'matrixbot:'.$legacy->invocationKey(), 'status' => $row->status,
         'leaked_internal_fields' => array_values(array_filter(['contributions', 'extra_data', 'credentials'], static fn (string $needle): bool => str_contains($row->payload, $needle))),
         'invocations' => F::$invocations];
@@ -169,9 +170,9 @@ it('bounds agent execution timeout below its lease and preserves append-only sch
     $changes = '2026_10_24_000011_create_agent_reply_changes';
     $joinPosition = '2026_10_24_000020_add_notification_join_position';
     expect($steps)->toContain('2026_10_24_000001_create_outbox_deliveries', $slots, $changes, $joinPosition)
-        ->and(array_search('2026_10_24_000001_create_outbox_deliveries', $steps))->toBeLessThan(array_search($slots, $steps))
-        ->and(array_search($slots, $steps))->toBeLessThan(array_search($changes, $steps))
-        ->and(array_search($changes, $steps))->toBeLessThan(array_search($joinPosition, $steps));
+        ->and(array_search('2026_10_24_000001_create_outbox_deliveries', $steps, true))->toBeLessThan(array_search($slots, $steps, true))
+        ->and(array_search($slots, $steps, true))->toBeLessThan(array_search($changes, $steps, true))
+        ->and(array_search($changes, $steps, true))->toBeLessThan(array_search($joinPosition, $steps, true));
     $runner = app(SchemaStepRunner::class);
     $schema = app(SpaceTransactions::class)->schema(F::space());
     $runner->down('default', 'core', $changes);

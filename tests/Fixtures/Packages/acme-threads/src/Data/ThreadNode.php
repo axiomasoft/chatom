@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Acme\Threads\Data;
 
-use Chatom\Attributes\Spi;
-use Chatom\Attributes\SpiKind;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** One node of a reply tree. A tombstone keeps its place and counters and carries no text. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

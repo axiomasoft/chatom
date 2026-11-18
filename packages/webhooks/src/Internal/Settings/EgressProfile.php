@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Settings;
 
-
 use Packman\Attributes\Internal;
+
 /** Compiled operator configuration; endpoints may reference only its name. */
 #[Internal]
 final readonly class EgressProfile

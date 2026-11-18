@@ -6,12 +6,14 @@ namespace Chatom\Tests\Fixtures\Composition;
 
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Messages\Data\MessageSnapshot;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Data\SpaceId;
 use LogicException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 final class PortViewContributor implements MessageViewContributor
 {
@@ -59,14 +61,16 @@ final class PortOtherContributor implements MessageViewContributor
     }
 }
 
-final class PortContributorsPlugin implements Plugin
+final class PortContributorsPlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('fixture.ports');
+        return new PackmanPluginManifest('fixture.ports');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->messageContributor(PortViewContributor::class)->messageContributor(PortOtherContributor::class);
     }

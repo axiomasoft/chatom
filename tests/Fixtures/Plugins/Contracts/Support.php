@@ -7,20 +7,24 @@ namespace Chatom\Tests\Fixtures\Plugins\Contracts;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Illuminate\Support\ServiceProvider;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-class ValidPlugin implements Plugin
+class ValidPlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('tests.fixture');
+        return new PackmanPluginManifest('tests.fixture');
     }
 
-    public function register(PluginRegistrar $registrar): void {}
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void {}
 }
 
 final class FixtureProvider extends ServiceProvider
@@ -33,12 +37,12 @@ final class FixtureProvider extends ServiceProvider
 
 final class DuplicatePlugin extends ValidPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('tests.duplicate');
+        return new PackmanPluginManifest('tests.duplicate');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->node(NodeDefinition::make('tests.same'))
             ->node(NodeDefinition::make('tests.same'));

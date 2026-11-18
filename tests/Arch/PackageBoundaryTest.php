@@ -61,10 +61,14 @@ test('feature archives declare only their real core minimum and do not path-impo
         }
 
         foreach ($manifest['repositories'] ?? [] as $repository) {
-            expect((string) ($repository['url'] ?? ''))->not->toContain('packages/');
+            $url = (string) ($repository['url'] ?? '');
 
-            if (str_contains((string) ($repository['url'] ?? ''), 'packages/')) {
-                $proofObservations['path_repositories'][$slug][] = $repository['url'];
+            if (! str_contains($url, 'packman/packages/')) {
+                expect($url)->not->toContain('packages/');
+
+                if (str_contains($url, 'packages/')) {
+                    $proofObservations['path_repositories'][$slug][] = $url;
+                }
             }
         }
     }
@@ -106,7 +110,7 @@ test('every production manifest requirement has an owned executable or runtime c
     $inventory = json_decode((string) file_get_contents($root.'/tests/Fixtures/Architecture/dependency-necessity.json'), true, flags: JSON_THROW_ON_ERROR);
     expect(ConformanceProofControl::observeFindings(FeatureDependencyOwnership::inventoryProblems($root), $proofObservations, 'attempt-1'))->toBe([])
         ->and(array_keys($inventory['packages']))->toBe(['attachments', 'core', 'forum', 'poll', 'voice-message', 'webhooks'])
-        ->and(array_sum(array_map('count', $inventory['packages'])))->toBe(78);
+        ->and(array_sum(array_map('count', $inventory['packages'])))->toBe(97);
     ConformanceProofControl::verifyFindings('tests/Arch/PackageBoundaryTest.php::every production manifest requirement has an owned executable or runtime contract necessity witness', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 

@@ -66,7 +66,11 @@
             ]
         },
         "packman": {
-            "error-prefix": "webhooks"
+            "schema-version": 1,
+            "package-type": "addon",
+            "stability": "stable",
+            "error-prefix": "webhooks",
+            "owns": []
         },
         "chatom": {
             "owns": {

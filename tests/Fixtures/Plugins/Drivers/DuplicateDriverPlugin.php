@@ -4,21 +4,30 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Plugins\Drivers;
 
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\Enums\DriverKind;
-use Chatom\Plugins\PluginManifest;
-use Chatom\Plugins\PluginRegistrar;
+use Chatom\Plugins\Contracts\DriverFactory;
+use Packman\Extensions\Concerns\Composition\ContributesToSlots;
+use Packman\Extensions\Contracts\Composition\WithSlots;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Declares the same (kind, name) as DriversPlugin. */
-final class DuplicateDriverPlugin implements Plugin
+final class DuplicateDriverPlugin implements ExtensionPlugin, WithSlots
 {
-    public function manifest(): PluginManifest
+    use ContributesToSlots;
+
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('test.duplicate-driver');
+        return new PackmanPluginManifest('test.duplicate-driver');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    /** @return list<array{slot: class-string, id: string, implementation: class-string, priority?: int, key?: string|null}> */
+    public function slotContributions(): array
     {
-        $registrar->driver(DriverKind::Push, 'recording', RecordingPushFactory::class);
+        return [
+            ['slot' => DriverFactory::class, 'id' => 'push.recording', 'implementation' => RecordingPushFactory::class, 'key' => 'push.recording'],
+        ];
     }
 }

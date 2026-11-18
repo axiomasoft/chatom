@@ -5,19 +5,23 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\Files;
 
 use Chatom\Capabilities\Data\CapabilityDefinition;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Provides the files of messages instead of the attachments module. */
-final class AcmeFilesPlugin implements Plugin
+final class AcmeFilesPlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(id: 'acme.files');
+        return new PackmanPluginManifest(id: 'acme.files');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
             ->capability(new CapabilityDefinition('attachments', defaultEnabled: true))

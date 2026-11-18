@@ -30,8 +30,7 @@ use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Internal\DeliveryRelay;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -44,6 +43,9 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use InvalidArgumentException;
 use LogicException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use RuntimeException;
 
 uses(DatabaseMigrations::class);
@@ -160,18 +162,20 @@ final class LegacyConsumer implements OutboxConsumer
     }
 }
 
-final class RecordingPlugin implements Plugin
+final class RecordingPlugin implements ChatomExtension, ExtensionPlugin
 {
     public static string $root;
 
     public static Phase $phase = Phase::Record;
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.recording', resourceRoot: self::$root);
+        return new PackmanPluginManifest('acme.recording', resourceRoot: self::$root);
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $key = 'acme.recording.created';
         $registrar->eventFamily(new EventFamily($key, $key, EventKind::DomainFact, EventAudience::Process, $key, 'none', 'view',

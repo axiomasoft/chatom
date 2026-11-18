@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * Result of one URL check. Pin is the address the client must connect to.
  */

@@ -56,7 +56,11 @@
             ]
         },
         "packman": {
-            "error-prefix": "voicemessage"
+            "schema-version": 1,
+            "package-type": "addon",
+            "stability": "stable",
+            "error-prefix": "voicemessage",
+            "owns": []
         },
         "chatom": {
             "owns": {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 use Orchestra\Testbench\TestCase;
 
 // A private subprocess of measure-package-budgets.php; product classes must come from the installed archives.
-$input = json_decode(base64_decode($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+$input = json_decode(base64_decode($argv[1], true), true, flags: JSON_THROW_ON_ERROR);
 $started = hrtime(true);
 require $input['root'].'/vendor/autoload.php';
 require_once __DIR__.'/measure-package-budgets.php';

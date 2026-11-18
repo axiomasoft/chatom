@@ -14,16 +14,18 @@ use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /**
  * Reply trees over the messages of any channel type the host lists in `acme-threads.channel_types`. The package owns no
  * channel type and no space: a space of another package switches the `acme_threads` capability on, and only then do
  * the tables exist and the stages run.
  */
-final class ThreadsPlugin implements Plugin
+final class ThreadsPlugin implements ChatomExtension, ExtensionPlugin
 {
     public const string ID = 'acme.threads';
 
@@ -33,12 +35,14 @@ final class ThreadsPlugin implements Plugin
 
     public const string ATTACH_NODE = 'acme-threads.attach-node';
 
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest(id: self::ID);
+        return new PackmanPluginManifest(id: self::ID);
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
             ->config(ThreadsSection::class)

@@ -14,8 +14,6 @@ use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAppendResult;
 use Chatom\Channels\Contracts\GrantableAction;
-use Chatom\Configuration\Contracts\ConfigReader;
-use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Contracts\NodeCodec;
@@ -63,6 +61,8 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use LogicException;
+use Packman\Config\Contracts\ConfigReader;
+use Packman\Config\Contracts\ConfigSection;
 
 final class OwnerPlugin extends FixturePlugin {}
 final class OtherPlugin extends FixturePlugin {}

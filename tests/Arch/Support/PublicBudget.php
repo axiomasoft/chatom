@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Support;
 
+use function sdNormalizePhpApiManifest;
+use function sdPublicAdditions;
+use function sdPublicCategory;
+
 require_once dirname(__DIR__, 3).'/scripts/release/surface-diff.php';
 
 /** Necessity records explain additions; they can never waive a compatibility break. */
@@ -80,11 +84,13 @@ final class PublicBudget
         $errors = [];
         $expected = [];
         foreach ($candidate as $package => $manifest) {
-            foreach (\sdPublicAdditions($base[$package] ?? [], $manifest) as $identity => $addition) {
+            $normalizedBase = sdNormalizePhpApiManifest($base[$package] ?? []);
+            $normalizedManifest = sdNormalizePhpApiManifest($manifest);
+            foreach (sdPublicAdditions($base[$package] ?? [], $manifest) as $identity => $addition) {
                 $expected[$package.'|'.$identity] = $addition;
             }
-            foreach ($base[$package]['types'] ?? [] as $symbol => $type) {
-                if (isset($manifest['types'][$symbol]) && \sdPublicCategory($symbol, $type) !== \sdPublicCategory($symbol, $manifest['types'][$symbol])) {
+            foreach ($normalizedBase['types'] ?? [] as $symbol => $type) {
+                if (isset($normalizedManifest['types'][$symbol]) && sdPublicCategory($symbol, $type) !== sdPublicCategory($symbol, $normalizedManifest['types'][$symbol])) {
                     $errors[] = 'category changed: '.$package.'|'.$symbol;
                 }
             }

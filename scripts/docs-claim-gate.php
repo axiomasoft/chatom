@@ -155,30 +155,104 @@ function chatomDocsResolveLink(string $fromFile, string $href, string $docsDir):
     return '__missing__';
 }
 
+/**
+ * Format a php-api/1 method array into the canonical signature string used by doc claims.
+ *
+ * @param  array<string, mixed>  $method
+ */
+function chatomDocsFormatMethod(string $name, array $method): string
+{
+    $canonicalType = static function (?string $type): string {
+        if ($type === null || $type === '') {
+            return '';
+        }
+
+        if (str_contains($type, '|')) {
+            $parts = explode('|', $type);
+            sort($parts, SORT_STRING);
+
+            return implode('|', $parts);
+        }
+
+        return $type;
+    };
+
+    $params = [];
+    foreach ($method['parameters'] ?? [] as $param) {
+        $typeStr = $canonicalType($param['type'] ?? null);
+        $piece = $typeStr !== '' ? $typeStr.' ' : '';
+        $piece .= ($param['by_reference'] ?? false) ? '&' : '';
+        $piece .= ($param['variadic'] ?? false) ? '...' : '';
+        $piece .= '$'.($param['name'] ?? '');
+
+        if (($param['optional'] ?? false) && array_key_exists('default', $param) && $param['default'] !== null) {
+            $piece .= ' = '.$param['default'];
+        }
+        $params[] = trim($piece);
+    }
+
+    $prefix = implode(' ', array_filter([
+        ($method['visibility'] ?? 'public') === 'protected' ? 'protected' : null,
+        ($method['static'] ?? false) ? 'static' : null,
+        ($method['abstract'] ?? false) ? 'abstract' : null,
+    ]));
+    $return = $canonicalType($method['return'] ?? null);
+
+    return trim($prefix.' '.$name.'('.implode(', ', $params).')'.($return !== '' ? ': '.$return : ''));
+}
+
 /** Snapshot-shaped view of the php-api manifests for the claim assertions. */
 function chatomDocsSurface(string $root): array
 {
     $view = ['contracts' => [], 'exceptions' => [], 'facade' => [], 'commands' => [], 'packages' => []];
     foreach ((glob($root.'/packages/*/resources/contracts/php-api.json') ?: []) as $file) {
         $m = chatomDocsLoadJson($file);
-        foreach ($m['types'] as $fqcn => $t) {
+        $types = $m['symbols'] ?? $m['types'] ?? [];
+        foreach ($types as $fqcn => $t) {
             if ($t['kind'] === 'interface') {
-                $view['contracts'][$fqcn] = array_values($t['methods'] ?? []);
+                $methods = [];
+                foreach ($t['methods'] ?? [] as $methodName => $method) {
+                    $methods[] = is_string($method) ? $method : chatomDocsFormatMethod((string) $methodName, $method);
+                }
+                $view['contracts'][$fqcn] = $methods;
             }
 
             if ($t['kind'] === 'class' && str_contains($fqcn, '\\Exceptions\\')) {
-                $view['exceptions'][$fqcn] = $t['extends'] ?? '';
+                $extends = $t['extends'] ?? '';
+                $view['exceptions'][$fqcn] = is_array($extends) ? (string) ($extends[0] ?? '') : (string) $extends;
             }
         }
-        foreach ($m['platform']['commands'] ?? [] as $c) {
-            $view['commands'][] = $c;
+
+        $packageRoot = dirname($file, 3);
+        $composer = chatomDocsLoadJson($packageRoot.'/composer.json');
+        foreach ($composer['extra']['laravel']['providers'] ?? [] as $provider) {
+            $view['packages'][] = ['name' => $composer['name'], 'provider' => $provider];
         }
-        foreach ($m['platform']['providers'] ?? [] as $p) {
-            $view['packages'][] = ['name' => $m['platform']['composer'], 'provider' => $p];
+
+        $srcDir = $packageRoot.'/src';
+        if (is_dir($srcDir)) {
+            $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($srcDir, FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $entry) {
+                if (! $entry instanceof SplFileInfo || $entry->getExtension() !== 'php') {
+                    continue;
+                }
+                $path = str_replace('\\', '/', $entry->getPathname());
+                if (! str_contains($path, '/Console/') || ! str_ends_with($path, 'Command.php')) {
+                    continue;
+                }
+                $src = (string) file_get_contents($path);
+                if (preg_match("/\\\$signature\s*=\s*'([^']+)'/", $src, $cm) === 1) {
+                    $sig = preg_split('/\s+/', trim($cm[1]))[0] ?? '';
+                    if ($sig !== '') {
+                        $view['commands'][] = ['name' => $sig];
+                    }
+                }
+            }
         }
     }
     $core = chatomDocsLoadJson($root.'/packages/core/resources/contracts/php-api.json');
-    $view['facade'] = array_keys($core['types']['Chatom\\Chatom']['methods'] ?? []);   // accessor names
+    $coreTypes = $core['symbols'] ?? $core['types'] ?? [];
+    $view['facade'] = array_keys($coreTypes['Chatom\\Chatom']['methods'] ?? []);   // accessor names
 
     return $view;
 }

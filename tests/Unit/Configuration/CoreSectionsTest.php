@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Chatom\ChatomServiceProvider;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Sections\ActorsSection;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Illuminate\Foundation\Auth\User;
+use Packman\Config\Data\CompileContext;
 
 it('compiles the core sections with bounded message defaults', function (): void {
     $sections = array_map(static fn (string $class): object => new $class, ChatomServiceProvider::CONFIG_SECTIONS);

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Data;
 
+use Chatom\Documents\Contracts\MessageNodePayload;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
-use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
  * Payload for the `chatom.voice-message` extension: a render-only voice_message node that

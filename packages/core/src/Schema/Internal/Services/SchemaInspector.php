@@ -91,7 +91,7 @@ final class SchemaInspector
         // New versions remain valid execution matrix targets but unverified until their catalog proof is tested.
         $version = $connection->getServerVersion();
 
-        return ($connection->getDriverName() === 'pgsql' && (str_starts_with($version, '17.') || str_starts_with($version, '18.')))
+        return ($connection->getDriverName() === 'pgsql' && (str_starts_with($version, '16.') || str_starts_with($version, '17.') || str_starts_with($version, '18.')))
             || ($connection->getDriverName() === 'mysql' && (str_starts_with($version, '8.4.') || str_starts_with($version, '9.7.')));
     }
 

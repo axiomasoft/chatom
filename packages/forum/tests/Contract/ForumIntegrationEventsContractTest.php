@@ -16,14 +16,18 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Testkit\ContractSchema;
 use Illuminate\Validation\ValidationException;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+
+use function chatomConformanceProof;
 
 final class WithholdFirstPost implements Stage
 {
@@ -34,14 +38,16 @@ final class WithholdFirstPost implements Stage
     }
 }
 
-final class WithholdFirstPostPlugin implements Plugin
+final class WithholdFirstPostPlugin implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.withholding');
+        return new PackmanPluginManifest('acme.withholding');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->stage(StageDefinition::make('withholding.project')
             ->for(ForumPlugin::CREATE_TOPIC)->in(Phase::Project)
@@ -98,7 +104,7 @@ final class ForumIntegrationEventsContractTest extends ForumEventTestCase
         if (function_exists('chatomConformanceProof')) {
             $dataFields = array_keys($event['data']);
             sort($dataFields, SORT_STRING);
-            \chatomConformanceProof('packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields', 'forum-event-schema/v1', [
+            chatomConformanceProof('packages/forum/tests/Contract/ForumIntegrationEventsContractTest.php::test_changed_noop_and_receipt_replay_have_exact_versioned_schema_and_no_private_fields', 'forum-event-schema/v1', [
                 'type' => $event['type'], 'dataschema' => $event['dataschema'], 'specversion' => $event['specversion'], 'space' => $event['chatomspace'],
                 'data_fields' => $dataFields, 'replay_fact_count' => count($this->facts($name)) - $before,
                 'outcome' => count($this->facts($name)) === $before + 1 ? 'accepted' : 'rejected', 'diagnostic' => '',

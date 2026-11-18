@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Enums;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * The watch level of a forum subscription (plan §notif). Levels are an escalating
  * scale of how much a subscriber wants to hear about a target:

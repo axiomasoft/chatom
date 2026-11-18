@@ -13,7 +13,7 @@ pest()->group('shared-baseline');
 
 beforeEach(function (): void {
     if (! Harness::provable()) {
-        $this->markTestSkipped('the catalog proof covers PostgreSQL 17/18 and MySQL 8.4/9.7 only');
+        $this->markTestSkipped('the catalog proof covers PostgreSQL 16/17/18 and MySQL 8.4/9.7 only');
     }
     $this->directory = Harness::boot($this->app, CompilesTestSpaces::proofComponents());
     Harness::migrate($this->directory);

@@ -87,16 +87,19 @@ final class BadgeRepairContractTest extends PackageTestCase
         $manifest = json_decode((string) file_get_contents($package.'/vendor/axiomasoft/chatom/resources/contracts/php-api.json'), true, flags: JSON_THROW_ON_ERROR);
         $composer = json_decode((string) file_get_contents($package.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
         self::assertArrayHasKey('axiomasoft/chatom', $composer['require']);
+        $symbols = $manifest['symbols'] ?? $manifest['types'] ?? [];
         $references = 0;
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($package.'/src')) as $file) {
             if (! $file->isFile() || $file->getExtension() !== 'php') {
                 continue;
             }
             $source = (string) file_get_contents($file->getPathname());
-            preg_match_all('/use (Chatom\\\\[A-Za-z0-9_\\\\]+);/', $source, $imports);
+            preg_match_all('/use ((?:Chatom|Packman)\\\\[A-Za-z0-9_\\\\]+);/', $source, $imports);
             foreach ($imports[1] as $type) {
                 self::assertStringNotContainsString('\\Internal\\', $type, $file->getPathname());
-                self::assertArrayHasKey($type, $manifest['types'], $file->getPathname());
+                if (str_starts_with($type, 'Chatom\\')) {
+                    self::assertArrayHasKey($type, $symbols, $file->getPathname());
+                }
                 $references++;
             }
         }

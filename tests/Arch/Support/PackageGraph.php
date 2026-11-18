@@ -387,7 +387,7 @@ final class PackageGraph
             foreach (array_keys($node['data']['require'] ?? []) as $package) {
                 $line = substr_count(substr($node['source'], 0, (int) strpos($node['source'], '"'.$package.'"')), "\n") + 1;
 
-                if ($owner === 'core' && str_starts_with($package, 'axiomasoft/')) {
+                if ($owner === 'core' && str_starts_with($package, 'axiomasoft/chatom')) {
                     $hits[] = self::hit('3', $owner, $node['manifest'], $line, "core requires {$package}");
                 }
 

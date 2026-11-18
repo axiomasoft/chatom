@@ -335,6 +335,14 @@ final class MutationCoverage
                 $attribute = $node->tagName === 'testsuite' ? 'name' : 'class';
                 $name = $node->getAttribute($attribute);
                 $path = explode('::', $node->getAttribute('file'), 2)[0];
+                // Shared vendors make Pest report paths relative to the vendor owner's checkout.
+                $autoload = realpath($this->root.'/vendor/autoload.php');
+                $vendorRelative = $autoload === false ? false : realpath(dirname($autoload, 2).'/'.$path);
+
+                if (! str_starts_with($path, '/') && $vendorRelative !== false
+                    && str_starts_with($vendorRelative, $testRoot.'/') && is_file($vendorRelative)) {
+                    $path = $vendorRelative;
+                }
                 // Pest writes the path relative to the working directory (the repository root) when it lives under it.
                 $path = str_starts_with($path, '/') ? $path : (is_file($this->root.'/'.$path) ? $this->root.'/'.$path : $testRoot.'/'.$path);
 

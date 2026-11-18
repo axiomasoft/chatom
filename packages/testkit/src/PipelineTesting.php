@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Illuminate\Contracts\Foundation\Application;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /** Add a test stage through the plugin graph, with the same checks as a companion contribution. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]

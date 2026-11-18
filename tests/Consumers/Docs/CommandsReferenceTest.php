@@ -55,11 +55,17 @@ it('keeps docs/reference/artisan-commands.md in sync with the registered chatom 
         }
     }
 
-    // Cross-check against the SemVer snapshot.
+    // Cross-check against the shipped Console command sources.
     $manifest = [];
-    foreach ([...glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], ...glob($root.'/packages/core/modules/*/resources/contracts/php-api.json') ?: []] as $file) {
-        preg_match_all('/"name": "(chatom:[^"]+)"/', (string) file_get_contents($file), $m);
-        $manifest = [...$manifest, ...$m[1]];
+    foreach (glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [] as $src) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (! $file->isFile() || ! str_ends_with($file->getFilename(), 'Command.php')) {
+                continue;
+            }
+            if (preg_match('/\$signature\s*=\s*[\'"](chatom:[a-z0-9:-]+)/', (string) file_get_contents($file->getPathname()), $m) === 1) {
+                $manifest[] = $m[1];
+            }
+        }
     }
     sort($manifest);
     sort($names);

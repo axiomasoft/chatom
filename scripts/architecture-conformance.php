@@ -504,6 +504,14 @@ function conformanceJUnitCases(string $root, array $reports, array $inapplicable
                 $method = (string) preg_replace('/[^a-zA-Z0-9_\x80-\xff]/', '_', $method);
                 $runnerId = 'P\\'.$class.'::'.$method.$dataset;
             }
+            // Pest's shared vendor can belong to an enclosing checkout. Accept only an existing file in this proof root.
+            $autoload = realpath($root.'/vendor/autoload.php');
+            $vendorRelative = $autoload === false ? false : realpath(dirname($autoload, 2).'/'.$file);
+
+            if (! str_starts_with($file, '/') && $vendorRelative !== false
+                && str_starts_with($vendorRelative, $root.'/') && is_file($vendorRelative)) {
+                $file = $vendorRelative;
+            }
             $absolute = str_starts_with($file, '/');
             foreach ([$root.'/', '/app/'] as $prefix) {
                 if (str_starts_with($file, $prefix)) {
@@ -1781,7 +1789,8 @@ function conformanceDocumentationFindings(string $root): array
 {
     $types = [];
     foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $manifest) {
-        foreach (array_keys((array) (conformanceReadJson($manifest)['types'] ?? [])) as $type) {
+        $data = conformanceReadJson($manifest);
+        foreach (array_keys((array) ($data['types'] ?? $data['symbols'] ?? [])) as $type) {
             $types[$type] = true;
         }
     }

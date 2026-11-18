@@ -18,7 +18,6 @@ use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryRelay;
-use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Schema\Migrations\StepMigration;
 use Chatom\Spaces\Data\SpaceId;
@@ -27,6 +26,7 @@ use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use PHPUnit\Framework\Assert;
 use PHPUnit\TextUI\CliArguments\Builder;
 use PHPUnit\TextUI\Configuration\Registry;
@@ -34,7 +34,7 @@ use PHPUnit\TextUI\XmlConfiguration\DefaultConfiguration;
 
 // Private child of forum-paired.php. The framework lock and this probe are shared;
 // every product class must load from the requested immutable Git archive.
-$input = json_decode(base64_decode($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+$input = json_decode(base64_decode($argv[1], true), true, flags: JSON_THROW_ON_ERROR);
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 Registry::init(
     (new Builder)->fromParameters([]),
@@ -252,7 +252,7 @@ foreach (get_declared_classes() as $class) {
 
     if (preg_match('/^Chatom\\\\Testkit\\\\ChatomFixture([a-f0-9]{64})$/', $class, $match) === 1
         && $file === sys_get_temp_dir().'/chatom-fixture-plugins-'.getmypid().'/'.$match[1].'.php'
-        && is_subclass_of($class, Plugin::class)) {
+        && is_subclass_of($class, ExtensionPlugin::class)) {
         $generated['plugin-'.basename($file)] = hash_file('sha256', $file);
 
         continue;

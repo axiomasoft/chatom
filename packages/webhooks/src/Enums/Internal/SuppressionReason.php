@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Enums\Internal;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * Bounded reasons stored on a suppressed delivery. These are metric labels:
  * never an exception message, URL, or secret.

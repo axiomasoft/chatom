@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Plugin;
 
-use Packman\Attributes\Internal;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
@@ -15,6 +14,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Illuminate\Database\Query\Builder;
+use Packman\Attributes\Internal;
 
 /** Contribution registered through the plugin registrar. */
 #[Internal]

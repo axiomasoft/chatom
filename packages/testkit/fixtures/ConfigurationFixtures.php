@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
-use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -15,6 +14,7 @@ use Chatom\Spaces\Space;
 use Chatom\Spaces\Testing\SpaceRegistryView;
 use Chatom\Spaces\Testing\SpaceTesting;
 use Illuminate\Support\Facades\DB;
+use Packman\Config\Contracts\ConfigReader;
 
 /**
  * Run a section factory over a test config and enforce its aggregate diagnostics.

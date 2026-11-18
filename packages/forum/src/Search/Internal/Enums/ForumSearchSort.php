@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Enums;
 
-
 use Packman\Attributes\Internal;
+
 /**
  * The sort modes behind GET /forum/search?sort= (plan §notif_search_seo).
  *

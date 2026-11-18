@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Forum;
 
-use Packman\Attributes\Spi;
-use Packman\Attributes\SpiKind;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Forum\Internal\Models\ForumChannel;
@@ -17,6 +15,8 @@ use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
+use Packman\Attributes\Spi;
+use Packman\Attributes\SpiKind;
 
 /**
  * The forum's OWN chatom space (per-space opt-in). The forum is a distinct,

@@ -22,7 +22,7 @@ require_once __DIR__.'/package-metadata.php';
 const SD_DESCRIPTIVE = ['description', 'summary', 'doc', 'title', 'example', 'examples', 'since', 'externalDocs', 'deprecated'];
 
 /** Containers whose keys are names a consumer uses (properties, methods, paths...): a key spelled like an annotation is still a member. */
-const SD_NAME_CONTAINERS = ['properties', 'methods', 'cases', 'constants', 'paths', 'exports', 'types', 'vocabularies', 'frozen', 'components', 'schemas', 'responses', 'parameters', 'patternProperties', '$defs', 'definitions', 'platform'];
+const SD_NAME_CONTAINERS = ['properties', 'methods', 'cases', 'enum_cases', 'constants', 'paths', 'exports', 'types', 'symbols', 'vocabularies', 'frozen', 'components', 'schemas', 'responses', 'parameters', 'patternProperties', '$defs', 'definitions', 'platform'];
 
 /** JSON Schema / OpenAPI keywords that narrow what a client may send: adding one to a request is breaking. */
 const SD_NARROWING = ['maxLength', 'minLength', 'pattern', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'minItems', 'maxItems', 'uniqueItems', 'multipleOf', 'minProperties', 'maxProperties', 'format', 'enum', 'const', 'additionalProperties', 'required', 'security', 'type'];
@@ -529,9 +529,13 @@ function sdCompare(array $old, array $new): SdReport
         }
         $before = sdDecode($surface, $path, $old[$path]);
         $after = sdDecode($surface, $path, $new[$path]);
+        if ($surface === 'php-api' && is_array($before) && is_array($after)) {
+            $before = sdNormalizePhpApiManifest($before);
+            $after = sdNormalizePhpApiManifest($after);
+        }
         sdWalk($report, $surface, '/'.$path, $before, $after);
 
-        if ($surface === 'php-api') {
+        if ($surface === 'php-api' && is_array($before) && is_array($after)) {
             foreach ($before['types'] ?? [] as $symbol => $type) {
                 if (($type['kind'] ?? '') !== 'interface' || ($type['spiKind'] ?? '') !== 'implement') {
                     continue;
@@ -730,9 +734,182 @@ function sdRun(string $repo, string $from, string $to, string $package = 'core')
         'public_additions' => sdPublicAdditions($before, $after), 'public_counts' => ['base' => sdPublicCounts($before), 'candidate' => sdPublicCounts($after)]];
 }
 
+/**
+ * Format a Packman php-api/1 method array into a canonical signature string for diffs.
+ *
+ * @param  array<string, mixed>  $method
+ */
+function sdPhpApiMethodSignature(string $name, array $method): string
+{
+    $params = [];
+    foreach ($method['parameters'] ?? [] as $param) {
+        $typeStr = (string) ($param['type'] ?? '');
+        $piece = $typeStr !== '' ? $typeStr.' ' : '';
+        $piece .= ($param['by_reference'] ?? false) ? '&' : '';
+        $piece .= ($param['variadic'] ?? false) ? '...' : '';
+        $piece .= '$'.($param['name'] ?? '');
+
+        if (($param['optional'] ?? false) && array_key_exists('default', $param) && $param['default'] !== null) {
+            $piece .= ' = '.$param['default'];
+        }
+        $params[] = trim($piece);
+    }
+
+    $prefix = implode(' ', array_filter([
+        ($method['visibility'] ?? 'public') === 'protected' ? 'protected' : null,
+        ($method['static'] ?? false) ? 'static' : null,
+        ($method['abstract'] ?? false) ? 'abstract' : null,
+    ]));
+    $return = $method['return'] ?? null;
+
+    return trim($prefix.' '.$name.'('.implode(', ', $params).')'.(is_string($return) && $return !== '' ? ': '.$return : ''));
+}
+
+/**
+ * Normalize Packman php-api/1 manifest shape (`symbols`) into comparable `types` shape.
+ *
+ * @param  array<string, mixed>  $manifest
+ * @return array<string, mixed>
+ */
+function sdNormalizePhpApiManifest(array $manifest): array
+{
+    if (! isset($manifest['symbols']) || isset($manifest['types'])) {
+        return $manifest;
+    }
+
+    $types = [];
+    foreach ($manifest['symbols'] as $symbol => $raw) {
+        if (! is_array($raw)) {
+            continue;
+        }
+        $isFinal = (bool) ($raw['final'] ?? false);
+        $isEnum = ($raw['kind'] ?? '') === 'enum';
+        $isInterface = ($raw['kind'] ?? '') === 'interface';
+        $modifiers = array_values(array_filter([
+            $isFinal && ! $isEnum ? 'final' : null,
+            ($raw['abstract'] ?? false) && ! $isInterface ? 'abstract' : null,
+            ($raw['readonly'] ?? false) && ! $isEnum ? 'readonly' : null,
+        ]));
+
+        $methods = [];
+        foreach ($raw['methods'] ?? [] as $name => $method) {
+            if (! is_array($method)) {
+                $methods[(string) $name] = $method;
+
+                continue;
+            }
+            if ($isFinal && ($method['visibility'] ?? 'public') === 'protected') {
+                continue;
+            }
+            $methods[(string) $name] = sdPhpApiMethodSignature((string) $name, $method);
+        }
+
+        $properties = [];
+        foreach ($raw['properties'] ?? [] as $name => $prop) {
+            if (! is_array($prop)) {
+                $properties[(string) $name] = $prop;
+
+                continue;
+            }
+            if ($isFinal && ($prop['visibility'] ?? 'public') === 'protected') {
+                continue;
+            }
+            $propPrefix = trim(implode(' ', array_filter([
+                ($prop['visibility'] ?? 'public') === 'protected' ? 'protected' : null,
+                ($prop['static'] ?? false) ? 'static' : null,
+                ($prop['readonly'] ?? false) ? 'readonly' : null,
+                (string) ($prop['type'] ?? ''),
+            ])));
+            $properties[(string) $name] = $propPrefix;
+        }
+        foreach ($raw['methods']['__construct']['parameters'] ?? [] as $param) {
+            $flags = (int) ($param['flags'] ?? 0);
+            $isPromotedPublic = ($flags & 1) !== 0;
+            $isPromotedProtected = ($flags & 2) !== 0 && ! $isFinal;
+            if (! ($isPromotedPublic || $isPromotedProtected)) {
+                continue;
+            }
+            $name = (string) ($param['name'] ?? '');
+            if ($name === '' || isset($properties[$name])) {
+                continue;
+            }
+            $properties[$name] = trim(implode(' ', array_filter([
+                $isPromotedProtected ? 'protected' : null,
+                ($raw['readonly'] ?? false) || ($flags & 128) !== 0 ? 'readonly' : null,
+                (string) ($param['type'] ?? ''),
+            ])));
+        }
+
+        $constants = [];
+        foreach ($raw['constants'] ?? [] as $key => $const) {
+            if (is_array($const) && isset($const['name'])) {
+                if ($isFinal && ($const['visibility'] ?? 'public') === 'protected') {
+                    continue;
+                }
+                $constants[(string) $const['name']] = (string) ($const['type'] ?? '');
+            } else {
+                $constants[(string) $key] = $const;
+            }
+        }
+
+        $cases = [];
+        foreach ($raw['enum_cases'] ?? [] as $key => $case) {
+            if (is_array($case) && isset($case['name'])) {
+                $cases[(string) $case['name']] = $case['value'] ?? null;
+            } else {
+                $cases[(string) $key] = $case;
+            }
+        }
+
+        $entry = [
+            'kind' => $raw['kind'] ?? 'class',
+            'layer' => $raw['layer'] ?? 'api',
+            'since' => $raw['since'] ?? '1.0',
+        ];
+        if (($entry['layer'] === 'spi') && isset($raw['spi_kind'])) {
+            $entry['spiKind'] = $raw['spi_kind'];
+        }
+        if ($modifiers !== []) {
+            $entry['modifiers'] = $modifiers;
+        }
+        if (isset($raw['extends']) && is_array($raw['extends']) && $raw['extends'] !== []) {
+            $entry['extends'] = count($raw['extends']) === 1 ? $raw['extends'][0] : $raw['extends'];
+        }
+        if (isset($raw['implements']) && is_array($raw['implements']) && $raw['implements'] !== []) {
+            $entry['implements'] = $raw['implements'];
+        }
+        if ($cases !== []) {
+            $entry['cases'] = $cases;
+        }
+        if ($constants !== []) {
+            $entry['constants'] = $constants;
+        }
+        if ($properties !== []) {
+            $entry['properties'] = $properties;
+        }
+        if ($methods !== []) {
+            $entry['methods'] = $methods;
+        }
+
+        $types[(string) $symbol] = $entry;
+    }
+
+    return [
+        'schema' => $manifest['schema'] ?? 'php-api/1',
+        'package' => $manifest['package'] ?? '',
+        'types' => $types,
+        'platform' => $manifest['platform'] ?? [],
+        '_php_api_v1' => true,
+    ];
+}
+
 /** Stable manifest identities, shared with the public necessity gate. A new type lists its members explicitly. */
 function sdPublicAdditions(array $before, array $after): array
 {
+    $isV1 = isset($after['symbols']) && ! isset($after['types']);
+    $before = sdNormalizePhpApiManifest($before);
+    $after = sdNormalizePhpApiManifest($after);
+
     $added = [];
     foreach ($after['types'] ?? [] as $symbol => $type) {
         $category = sdPublicCategory($symbol, $type);
@@ -755,23 +932,25 @@ function sdPublicAdditions(array $before, array $after): array
             }
         }
     }
-    // Non-PHP host surfaces already owned by each package's authoritative manifest.
-    foreach (['config', 'routes', 'commands', 'providers'] as $family) {
-        $index = static function (array $values) use ($family): array {
-            if ($family === 'config') {
-                return $values;
-            }
-            $out = [];
-            foreach ($values as $value) {
-                $out[is_array($value) ? ($value['name'] ?? json_encode($value)) : $value] = $value;
-            }
+    if (! $isV1) {
+        // Non-PHP host surfaces already owned by each package's authoritative manifest.
+        foreach (['config', 'routes', 'commands', 'providers'] as $family) {
+            $index = static function (array $values) use ($family): array {
+                if ($family === 'config') {
+                    return $values;
+                }
+                $out = [];
+                foreach ($values as $value) {
+                    $out[is_array($value) ? ($value['name'] ?? json_encode($value)) : $value] = $value;
+                }
 
-            return $out;
-        };
-        $old = $index($before['platform'][$family] ?? []);
-        foreach (array_diff_key($index($after['platform'][$family] ?? []), $old) as $key => $_value) {
-            $pointer = sdPointer('/platform/'.$family, $key);
-            $added[$pointer] = ['symbol' => $pointer, 'category' => 'wire', 'members' => [], 'compatibility' => 'additive'];
+                return $out;
+            };
+            $old = $index($before['platform'][$family] ?? []);
+            foreach (array_diff_key($index($after['platform'][$family] ?? []), $old) as $key => $_value) {
+                $pointer = sdPointer('/platform/'.$family, $key);
+                $added[$pointer] = ['symbol' => $pointer, 'category' => 'wire', 'members' => [], 'compatibility' => 'additive'];
+            }
         }
     }
     ksort($added);
@@ -783,13 +962,14 @@ function sdPublicCategory(string $symbol, array $type): string
 {
     return match (true) {
         str_contains($symbol, '\\Testing\\'), str_starts_with($symbol, 'Chatom\\Testkit\\') => 'testing',
-        ($type['layer'] ?? '') === 'spi' => 'spi.'.($type['spiKind'] ?? 'invalid'),
+        ($type['layer'] ?? '') === 'spi' => 'spi.'.($type['spiKind'] ?? $type['spi_kind'] ?? 'invalid'),
         default => $type['layer'] ?? 'invalid',
     };
 }
 
 function sdPublicCounts(array $manifest): array
 {
+    $manifest = sdNormalizePhpApiManifest($manifest);
     $counts = array_fill_keys(['api', 'spi.call', 'spi.implement', 'wire', 'testing'], 0);
     foreach ($manifest['types'] ?? [] as $symbol => $type) {
         $category = sdPublicCategory($symbol, $type);

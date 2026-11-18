@@ -6,19 +6,23 @@ namespace Chatom\Tests\Arch\Fixtures\Plugins;
 
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\Contracts\Plugin;
-use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Positive control: the same registrations with declarations instead of closures analyse clean. */
-final class TypedRegistrar implements Plugin
+final class TypedRegistrar implements ChatomExtension, ExtensionPlugin
 {
-    public function manifest(): PluginManifest
+    public function manifest(): PackmanPluginManifest
     {
-        return new PluginManifest('acme.typed');
+        return new PackmanPluginManifest('acme.typed');
     }
 
-    public function register(PluginRegistrar $registrar): void
+    public function register(PackmanPluginRegistrar $registrar): void {}
+
+    public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->stage(StageDefinition::make('acme.validate')->for('message.send')->in(Phase::Validate));
         $registrar->routes(__DIR__.'/routes.php');
