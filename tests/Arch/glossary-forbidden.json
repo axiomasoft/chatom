@@ -1941,6 +1941,16 @@
             "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
         },
         {
+            "path": "examples/acme-badge/composer.json",
+            "regex": "/packman-panels/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels package name."
+        },
+        {
+            "path": "examples/echo-bot/composer.json",
+            "regex": "/packman-panels/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels package name."
+        },
+        {
             "path": "tests/Integration/Composition/PackmanDomainParityTest.php",
             "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
             "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."

@@ -78,8 +78,8 @@ function publishedManifestViolations(array $manifest, string $slug): array
                 if ($url === '../../../packman/packages/*') {
                     foreach ($versions as $package => $version) {
                         if (! str_starts_with($package, 'axiomasoft/packman') || ! is_string($version)
-                            || preg_match('/^0\.\d+\.x-dev$/D', $version) !== 1) {
-                            $errors[] = "repositories version for {$package} must be a Packman dev release";
+                            || preg_match('/^\d+\.\d+\.\d+$/D', $version) !== 1) {
+                            $errors[] = "repositories version for {$package} must be a stable release";
                         }
                         $allVersions[$package] = $version;
                     }
@@ -161,6 +161,7 @@ test('published manifests reject development requirements and repository overrid
     'foreign repository' => [['repositories' => [['type' => 'vcs', 'url' => 'https://example.com']]]],
     'missing versions' => [['repositories' => [['type' => 'path', 'url' => '../*', 'options' => ['symlink' => true]]]]],
     'development version' => [['repositories' => [['type' => 'path', 'url' => '../*', 'options' => ['symlink' => true, 'versions' => ['axiomasoft/chatom' => 'dev-main']]]]]],
+    'packman development version' => [['repositories' => [['type' => 'path', 'url' => '../../../packman/packages/*', 'options' => ['symlink' => true, 'versions' => ['axiomasoft/packman' => '0.1.x-dev']]]]]],
     'extra repository option' => [['repositories' => [['type' => 'path', 'url' => '../*', 'options' => ['symlink' => true, 'reference' => 'none', 'versions' => ['axiomasoft/chatom' => '1.0.0']]]]]],
     'missing dependency version' => [['repositories' => [['type' => 'path', 'url' => '../*', 'options' => ['symlink' => true, 'versions' => ['axiomasoft/chatom-testkit' => '1.0.0']]]]]],
 ]);
