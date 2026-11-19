@@ -36,7 +36,7 @@ final class AttachmentsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->bootPackageRegistrars();
-        if ($this->app->make('config')->get('packman.schema.auto_load_migrations', true)
+        if ($this->app->make('config')->get('packman.schema.auto_load_migrations', true) === true
             && $this->app->make(PluginInspector::class)->facetsOf(AttachmentsPlugin::ID) !== null) {
             $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         }

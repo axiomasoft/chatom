@@ -51,7 +51,7 @@ final class SchemaBootstrap
     /** @param Closure(string): void $loadMigrationsFrom */
     public static function boot(Application $app, string $coreMigrations, Closure $loadMigrationsFrom): void
     {
-        $autoLoad = (bool) $app->make('config')->get('packman.schema.auto_load_migrations', true);
+        $autoLoad = $app->make('config')->get('packman.schema.auto_load_migrations', true) === true;
         if ($autoLoad) {
             $loadMigrationsFrom($coreMigrations);
             $spaceMigrations = $app->make(SchemaPaths::class)->spaceMigrations;

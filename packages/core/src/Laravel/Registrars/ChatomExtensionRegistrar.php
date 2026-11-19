@@ -60,7 +60,7 @@ final class ChatomExtensionRegistrar implements PackageRegistrar
                 continue;
             }
 
-            foreach ($plugin->facets?->panelProviders ?? [] as $class) {
+            foreach ($plugin->facets->panelProviders ?? [] as $class) {
                 if (! isset($tagged[$class]) && is_subclass_of($class, BuilderPanelProvider::class) && is_subclass_of($class, PanelProvider::class)) {
                     $app->singletonIf($class, static fn (Application $app): PanelProvider => new $class($app));
                     $app->tag([$class], $tag);
