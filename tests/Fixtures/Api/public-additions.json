@@ -1807,7 +1807,8 @@
             "manifest_symbol": "/types/Chatom\\Outbox\\Data\\DeliveryId",
             "members": [
                 "methods/__toString",
-                "methods/from"
+                "methods/from",
+                "properties/value"
             ],
             "introduced_source": {
                 "path": "packages/core/src/Outbox/Data/DeliveryId.php",
@@ -1871,7 +1872,11 @@
                 "methods/continued",
                 "methods/permanentFailure",
                 "methods/retry",
-                "methods/succeeded"
+                "methods/succeeded",
+                "properties/availableAt",
+                "properties/errorCode",
+                "properties/outcome",
+                "properties/reason"
             ],
             "introduced_source": {
                 "path": "packages/core/src/Outbox/Data/DeliveryResult.php",

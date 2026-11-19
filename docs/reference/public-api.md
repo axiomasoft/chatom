@@ -23,6 +23,11 @@ Constants:
 - `const string TYPE_PATTERN`
 - `const string USER`
 
+Properties:
+
+- `readonly string $id`
+- `readonly string $type`
+
 Methods:
 
 - `__toString(): string`
@@ -70,6 +75,12 @@ Methods:
 ### `Chatom\Authorization\Data\LockedChannel` <Badge text="since 1.0" />
 
 final readonly class
+
+Properties:
+
+- `readonly string $operationId`
+- `readonly Chatom\Channels\Data\ChannelSnapshot $snapshot`
+- `readonly Chatom\Spaces\Data\SpaceId $space`
 
 Methods:
 
@@ -160,6 +171,10 @@ Methods:
 final readonly class
 
 Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
 
 Methods:
 
@@ -1084,6 +1099,10 @@ Methods:
 
 final readonly class
 
+Properties:
+
+- `readonly Chatom\Messages\Data\MessageSnapshot $snapshot`
+
 Methods:
 
 - `__serialize(): array`
@@ -1102,6 +1121,10 @@ Methods:
 final readonly class
 
 Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
 
 Methods:
 
@@ -1952,6 +1975,10 @@ final readonly class
 
 Implements `Stringable`.
 
+Properties:
+
+- `readonly string $value`
+
 Methods:
 
 - `__toString(): string`
@@ -1971,6 +1998,10 @@ Methods:
 final readonly class
 
 Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
 
 Methods:
 
@@ -3169,6 +3200,13 @@ Methods:
 
 final readonly class
 
+Properties:
+
+- `readonly ?Chatom\Channels\Contracts\GrantableAction $action`
+- `readonly Chatom\Authorization\Enums\ChannelAccessIntent $intent`
+- `readonly Chatom\Members\Data\MemberView $member`
+- `readonly Chatom\Channels\Data\ChannelSnapshot $snapshot`
+
 Methods:
 
 - `__serialize(): array`
@@ -3843,6 +3881,10 @@ Methods:
 
 final readonly class
 
+Properties:
+
+- `readonly bool $includesWithheld`
+
 Methods:
 
 - `constrain(Illuminate\Database\Eloquent\Builder|Illuminate\Database\Query\Builder $query, ?string $table = null): void`
@@ -4114,6 +4156,10 @@ final readonly class
 
 Implements `Stringable`.
 
+Properties:
+
+- `readonly string $value`
+
 Methods:
 
 - `__toString(): string`
@@ -4137,6 +4183,13 @@ Methods:
 ### `Chatom\Outbox\Data\DeliveryResult` <Badge text="since 1.0" />
 
 final readonly class
+
+Properties:
+
+- `readonly ?DateTimeImmutable $availableAt`
+- `readonly ?string $errorCode`
+- `readonly Chatom\Outbox\Enums\DeliveryOutcome $outcome`
+- `readonly ?string $reason`
 
 Methods:
 
@@ -5779,6 +5832,10 @@ Methods:
 final readonly class
 
 Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
 
 Methods:
 

@@ -1294,8 +1294,8 @@
                         "published_sha256": "ef234cbf077db41d5e67ac05aa959cfe64ec54d119c4ef70b6a4a85004f3ee8f"
                     },
                     "core": {
-                        "generated_sha256": "3760e28ecc474c92dd8d56bd3be7ec4953f8b6fa9cacb44e33a37d9e9c7b1bac",
-                        "published_sha256": "3760e28ecc474c92dd8d56bd3be7ec4953f8b6fa9cacb44e33a37d9e9c7b1bac"
+                        "generated_sha256": "aab2d6b2f54fcf387ec25696d20c42b23c13f4384fc4d9894fd20f0a14b36f60",
+                        "published_sha256": "aab2d6b2f54fcf387ec25696d20c42b23c13f4384fc4d9894fd20f0a14b36f60"
                     },
                     "forum": {
                         "generated_sha256": "b7ac0b8c9f8d7ce4183d5563d90e21a7becd619adb0c9f7c8e0ff19df85b8061",
@@ -1314,8 +1314,8 @@
                         "published_sha256": "04ce620349f65e55c0c4d10e4ed70dbec3cce1a2ecd195d6a88edae04c4cb256"
                     },
                     "webhooks": {
-                        "generated_sha256": "5ab5e80463c0de38ddda7f6d63b5603b0045fcb57b44070e03d7476bfd9a82bd",
-                        "published_sha256": "5ab5e80463c0de38ddda7f6d63b5603b0045fcb57b44070e03d7476bfd9a82bd"
+                        "generated_sha256": "35c71f69fc95188ad35ec5f1418a92a07151b723a85f68ecb89bf4f6a1e81d0c",
+                        "published_sha256": "35c71f69fc95188ad35ec5f1418a92a07151b723a85f68ecb89bf4f6a1e81d0c"
                     }
                 },
                 "orphans": [],
