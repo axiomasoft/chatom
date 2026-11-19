@@ -51,18 +51,19 @@ final class SchemaBootstrap
     /** @param Closure(string): void $loadMigrationsFrom */
     public static function boot(Application $app, string $coreMigrations, Closure $loadMigrationsFrom): void
     {
-        $loadMigrationsFrom($coreMigrations);
-
-        $spaceMigrations = $app->make(SchemaPaths::class)->spaceMigrations;
-
-        if (is_dir($spaceMigrations)) {
-            $loadMigrationsFrom($spaceMigrations);
+        $autoLoad = (bool) $app->make('config')->get('packman.schema.auto_load_migrations', true);
+        if ($autoLoad) {
+            $loadMigrationsFrom($coreMigrations);
+            $spaceMigrations = $app->make(SchemaPaths::class)->spaceMigrations;
+            if (is_dir($spaceMigrations)) {
+                $loadMigrationsFrom($spaceMigrations);
+            }
         }
 
         // After every provider has added its paths: a disabled plugin contributes no migration directory.
-        $app->booted(static function () use ($app): void {
-            $filter = static function (Migrator $migrator, Application $container): void {
-                self::withoutDisabledMigrations($container, $migrator);
+        $app->booted(static function () use ($app, $autoLoad): void {
+            $filter = static function (Migrator $migrator, Application $container) use ($autoLoad): void {
+                self::withoutDisabledMigrations($container, $migrator, $autoLoad);
             };
             $app->afterResolving('migrator', $filter);
 
@@ -77,7 +78,7 @@ final class SchemaBootstrap
      * database that has not run them yet. Its migration directory (`database/migrations` next to the declared resource
      * root) is taken off the migrator, so `migrate` skips the steps and enabling the plugin later applies them.
      */
-    private static function withoutDisabledMigrations(Application $app, Migrator $migrator): void
+    private static function withoutDisabledMigrations(Application $app, Migrator $migrator, bool $autoLoad): void
     {
         $disabled = $app->make(RuntimeDefinitions::class)->plugins->disabled;
         $directories = [];
@@ -85,7 +86,7 @@ final class SchemaBootstrap
         foreach (Plugins::registered($app) as $class) {
             $manifest = (new $class)->manifest();
 
-            if ($manifest->resourceRoot !== null && in_array($manifest->id, $disabled, true)) {
+            if ($manifest->resourceRoot !== null && (! $autoLoad || in_array($manifest->id, $disabled, true))) {
                 $directories[] = self::realPath(dirname($manifest->resourceRoot).'/database/migrations');
             }
         }

@@ -10,21 +10,24 @@ use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Internal\Services\EncryptedColumnSecretStore;
 use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
 use Chatom\Webhooks\Internal\Services\WebhookEndpointsApi;
+use Chatom\Webhooks\WebhooksPlugin;
 use Illuminate\Contracts\Foundation\Application;
 use Packman\Attributes\Internal;
-use Packman\Foundation\Concerns\RegistersNothingOnBoot;
 use Packman\Foundation\Contracts\PackageRegistrar;
+use Packman\Plugins\Contracts\Registry\PluginInspector;
 
 /** Registers runtime service bindings for Chatom webhooks. */
 #[Internal('Package registrar invoked by WebhooksServiceProvider.')]
 final class WebhooksBindingsRegistrar implements PackageRegistrar
 {
-    use RegistersNothingOnBoot;
+    public function register(Application $app): void {}
 
-    public function register(Application $app): void
+    public function boot(Application $app): void
     {
-        $app->bind(DnsResolver::class, SystemDnsResolver::class);
-        $app->bindIf(WebhookSecretStore::class, EncryptedColumnSecretStore::class);
-        $app->bind(WebhookEndpoints::class, WebhookEndpointsApi::class);
+        if ($app->make(PluginInspector::class)->facetsOf(WebhooksPlugin::ID) !== null) {
+            $app->bind(DnsResolver::class, SystemDnsResolver::class);
+            $app->bindIf(WebhookSecretStore::class, EncryptedColumnSecretStore::class);
+            $app->bind(WebhookEndpoints::class, WebhookEndpointsApi::class);
+        }
     }
 }

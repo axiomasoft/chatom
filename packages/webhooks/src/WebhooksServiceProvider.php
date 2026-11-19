@@ -10,6 +10,7 @@ use Illuminate\Support\ServiceProvider;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Foundation\Concerns\RegistersPackageRegistrars;
+use Packman\Plugins\Contracts\Registry\PluginInspector;
 
 /**
  * Webhooks package service provider. Delegates wiring to focused PackageRegistrars.
@@ -29,17 +30,19 @@ final class WebhooksServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/chatom-webhooks.php', 'chatom-webhooks');
         $this->registerPackageRegistrars();
     }
 
     public function boot(): void
     {
         $this->bootPackageRegistrars();
-        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        if ($this->app->make('config')->get('packman.schema.auto_load_migrations', true)
+            && $this->app->make(PluginInspector::class)->facetsOf(WebhooksPlugin::ID) !== null) {
+            $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        }
 
         if ($this->app->runningInConsole()) {
-            $this->publishes([__DIR__.'/../config/chatom-webhooks.php' => config_path('chatom-webhooks.php')], 'chatom-webhooks-config');
+            $this->publishes([__DIR__.'/../config/chatom-webhooks.php' => $this->app->configPath('chatom-webhooks.php')], 'chatom-webhooks-config');
         }
     }
 }

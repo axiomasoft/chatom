@@ -5,19 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Poll\Laravel\Registrars;
 
 use Chatom\Plugins\Plugins;
-use Chatom\Poll\Panels\PollPanelProvider;
 use Chatom\Poll\PollPlugin;
 use Illuminate\Contracts\Foundation\Application;
 use Packman\Attributes\Internal;
-use Packman\Extensions\Laravel\ExtensionFacetRegistrar;
 use Packman\Foundation\Concerns\RegistersNothingOnBoot;
 use Packman\Foundation\Contracts\PackageRegistrar;
-use Packman\Panels\Contracts\Registry\PanelRegistry;
-use Packman\Panels\Laravel\PanelsServiceProvider;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
-use Packman\Plugins\Exceptions\Registry\RegistryFrozenException;
 use Packman\Plugins\Laravel\ExtensionRegistrar;
-use Packman\Schema\Laravel\SchemaExtensions;
 
 /** Registers Chatom poll Packman extension facets, schema sets, panels, problems, and doctor check. */
 #[Internal('Package registrar invoked by PollServiceProvider.')]
@@ -27,25 +21,9 @@ final class PollExtensionRegistrar implements PackageRegistrar
 
     public function register(Application $app): void
     {
-        $plugin = new PollPlugin;
-        $manifestPath = dirname(__DIR__, 3).'/composer.json';
-
-        if (! $app->bound(PanelRegistry::class) && class_exists(PanelsServiceProvider::class)) {
-            $app->register(PanelsServiceProvider::class);
+        if (! $app->resolved(PluginInspector::class) || ! in_array(PollPlugin::class, Plugins::registered($app), true)) {
+            ExtensionRegistrar::builtInFor($app, PollPlugin::class);
         }
-
-        if (! $app->resolved(PluginInspector::class)) {
-            try {
-                ExtensionRegistrar::builtInFor($app, PollPlugin::class);
-            } catch (RegistryFrozenException) {
-                // Re-running register() after Packman sealed its plugin catalog is an idempotent no-op.
-            }
-        }
-
-        ExtensionFacetRegistrar::register($app, $plugin, $manifestPath);
-        SchemaExtensions::register($app, $plugin, $plugin->manifest()->id);
-        $app->bind(PollPanelProvider::class, static fn (Application $app): PollPanelProvider => new PollPanelProvider($app));
-        $app->tag([PollPanelProvider::class], 'packman.panels.providers');
         Plugins::add($app, PollPlugin::class);
     }
 }

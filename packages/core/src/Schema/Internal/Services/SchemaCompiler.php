@@ -23,8 +23,9 @@ final class SchemaCompiler
      * @param  list<SchemaComponent>  $components
      * @param  list<SchemaSpace>  $spaces
      * @param  array<string, string>  $identities  connection name => ConnectionIdentity::of()
+     * @param  string|null  $unconfiguredDefault  Laravel's default name in a host without any storage connections
      */
-    public function compile(array $components, array $spaces, array $identities): CompiledSchema
+    public function compile(array $components, array $spaces, array $identities, ?string $unconfiguredDefault = null): CompiledSchema
     {
         $problems = [];
         $declared = [];
@@ -107,13 +108,13 @@ final class SchemaCompiler
 
             $identity = $identities[$space->connection] ?? null;
 
-            if ($identity === null) {
+            if ($identity === null && $space->connection !== $unconfiguredDefault) {
                 $problems[] = "space [{$space->id}]: connection [{$space->connection}] is not configured";
 
                 continue;
             }
 
-            if (! ConnectionIdentity::isSupported($identity)) {
+            if ($identity !== null && ! ConnectionIdentity::isSupported($identity)) {
                 $problems[] = "space [{$space->id}]: connection [{$space->connection}] uses an unsupported driver (pgsql, mysql, sqlite)";
 
                 continue;
@@ -136,7 +137,7 @@ final class SchemaCompiler
                         $problems[] = "space [{$space->id}]: table [{$physical}] must be an identifier of at most 63 bytes";
                     }
 
-                    $claims[] = ['identity' => $identity, 'table' => $physical, 'owner' => "{$space->id}/{$componentId}"];
+                    $claims[] = ['identity' => $identity ?? $space->connection, 'table' => $physical, 'owner' => "{$space->id}/{$componentId}"];
                 }
             }
 

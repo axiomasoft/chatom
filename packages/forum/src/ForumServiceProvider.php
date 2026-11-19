@@ -34,7 +34,6 @@ final class ForumServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
         $this->registerPackageRegistrars();
     }
 
@@ -43,7 +42,7 @@ final class ForumServiceProvider extends ServiceProvider
         $this->bootPackageRegistrars();
 
         if ($this->app->runningInConsole()) {
-            $this->publishes([__DIR__.'/../config/chatom-forum.php' => config_path('chatom-forum.php')], 'chatom-forum-config');
+            $this->publishes([__DIR__.'/../config/chatom-forum.php' => $this->app->configPath('chatom-forum.php')], 'chatom-forum-config');
         }
     }
 }

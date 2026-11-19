@@ -320,9 +320,9 @@
             },
             "axiomasoft/packman-schema": {
                 "constraint": "^0.1",
-                "path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
-                "kind": "static",
-                "symbol": "Packman\\Schema\\Laravel\\SchemaExtensions"
+                "path": "packages/forum/src/Schema/ForumSchemaSets.php",
+                "kind": "inheritance",
+                "symbol": "Packman\\Schema\\Contracts\\Migration\\SchemaSetProvider"
             },
             "illuminate/collections": {
                 "constraint": "^13.0",

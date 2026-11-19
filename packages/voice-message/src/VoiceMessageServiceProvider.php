@@ -32,7 +32,6 @@ final class VoiceMessageServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/chatom-voice-message.php', 'chatom-voice-message');
         $this->registerPackageRegistrars();
     }
 
@@ -41,7 +40,7 @@ final class VoiceMessageServiceProvider extends ServiceProvider
         $this->bootPackageRegistrars();
 
         if ($this->app->runningInConsole()) {
-            $this->publishes([__DIR__.'/../config/chatom-voice-message.php' => config_path('chatom-voice-message.php')], 'chatom-voice-message-config');
+            $this->publishes([__DIR__.'/../config/chatom-voice-message.php' => $this->app->configPath('chatom-voice-message.php')], 'chatom-voice-message-config');
         }
     }
 }

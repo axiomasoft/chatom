@@ -197,20 +197,21 @@ final readonly class DefinitionsLoader
             : $config->get('packman.disabled_plugins', []);
 
         // A malformed value is reported by PluginsSection; the graph compiles without it.
-        $disabled = [
-            ...(is_array($chatomDisabled) ? array_values(array_filter($chatomDisabled, is_string(...))) : []),
-            ...(is_array($packmanDisabled) ? array_values(array_filter($packmanDisabled, is_string(...))) : []),
-        ];
+        $disabled = is_array($chatomDisabled) ? array_values(array_filter($chatomDisabled, is_string(...))) : [];
+        $globalDisabled = is_array($packmanDisabled) ? array_values(array_filter($packmanDisabled, is_string(...))) : [];
 
-        // The requested Chatom overrides were already applied above. Keep every other package and host policy.
+        // The host list spans every product. Only this graph's members participate in its dependency checks.
         $gate = ExtensionRegistrar::activationGateFor($this->app, except: ChatomPluginActivationGate::class);
-        if ($gate !== null) {
+        if (in_array('chatom.core', $globalDisabled, true) || in_array('chatom.core', $disabled, true) || $gate?->isEnabled('chatom.core') === false) {
+            throw InvalidPluginGraphException::fromProblems(['PLUGIN_DISABLED_DEPENDENCY Chatom requires chatom.core']);
+        }
+        if ($gate !== null || $globalDisabled !== []) {
             foreach ($plugins as $pluginClass) {
                 $reflection = new ReflectionClass($pluginClass);
 
                 if ($reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0) {
                     $pluginId = (new $pluginClass)->manifest()->id;
-                    if (! $gate->isEnabled($pluginId)) {
+                    if (in_array($pluginId, $globalDisabled, true) || $gate?->isEnabled($pluginId) === false) {
                         $disabled[] = $pluginId;
                     }
                 }

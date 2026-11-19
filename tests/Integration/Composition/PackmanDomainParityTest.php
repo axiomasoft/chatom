@@ -4,31 +4,49 @@ declare(strict_types=1);
 
 use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attachments\Panels\AttachmentsPanelProvider;
+use Chatom\ChatomServiceProvider;
+use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Panels\ForumPanelProvider;
 use Chatom\Panels\ChatomPanelProvider;
 use Chatom\Plugins\ChatomCorePlugin;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Poll\Panels\PollPanelProvider;
 use Chatom\Poll\PollPlugin;
+use Chatom\Poll\PollServiceProvider;
 use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Exceptions\UnknownSpaceConnectionException;
 use Chatom\Spaces\Space;
+use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Chatom\VoiceMessage\Panels\VoiceMessagePanelProvider;
 use Chatom\VoiceMessage\VoiceMessagePlugin;
 use Chatom\Webhooks\Panels\WebhooksPanelProvider;
 use Chatom\Webhooks\WebhooksPlugin;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Auth\User;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Facade;
 use Packman\Context\Contracts\ContextScopeInterface;
 use Packman\Extensions\ExtensionInspector;
 use Packman\Panels\Contracts\Registry\PanelCatalogue;
 use Packman\Panels\Contracts\Registry\PanelRegistry;
 use Packman\Panels\Data\Panel\PanelContext;
 use Packman\Panels\Data\Panel\PanelReference;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Contracts\Registry\PluginActivationGate;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
+use Packman\Plugins\Data\Plugin\PluginManifest;
 use Packman\Plugins\Laravel\ExtensionRegistrar;
+use Packman\Plugins\Laravel\PluginRegistrar;
 use Packman\Schema\Contracts\Compiler\SchemaOwnership;
 use Packman\Schema\Contracts\Migration\SchemaSets;
 
@@ -194,6 +212,78 @@ it('exposes headless PanelProviders across all 6 domain plugins and resolves all
             ->and($catalogue->access($guestContext, $reference)->view)->toBeFalse();
     }
 });
+
+it('keeps a product-local disable strict and requires Chatom core', function (): void {
+    $loader = app(DefinitionsLoader::class);
+    expect(fn () => $loader->compileWith(['chatom.plugins.disabled' => ['host.other']]))
+        ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_UNKNOWN_DISABLED host.other')
+        ->and(fn () => $loader->compileWith(['packman.disabled_plugins' => ['chatom.core']]))
+        ->toThrow(InvalidPluginGraphException::class, 'Chatom requires chatom.core');
+});
+
+it('keeps poll operations, descriptors, commands and migration selection isolated across live hosts', function (): void {
+    $fixture = HostApplication::create('packman-scope-'.getmypid(), true, HostApplication::PACKAGE_IDS);
+    $boot = static function (bool $enabled) use ($fixture): Application {
+        $app = require $fixture->base.'/bootstrap/app.php';
+        ExtensionRegistrar::builtInFor($app, PackmanParityHostPlugin::class);
+        $app->afterBootstrapping(LoadConfiguration::class, static function (Application $app) use ($enabled): void {
+            $config = $app->make('config');
+            $config->set('auth.providers.users.model', User::class);
+            $config->set('database.connections', []);
+            $config->set('packman.panels.provider_tag', 'host.panels');
+            $config->set('packman.disabled_plugins', $enabled ? ['host.other'] : ['host.other', 'chatom.poll', 'chatom.webhooks']);
+            $config->set('packman.schema.auto_load_migrations', $enabled);
+        });
+        $app->make(Kernel::class)->bootstrap();
+
+        return $app;
+    };
+
+    try {
+        $first = $boot(true);
+        $second = $boot(false);
+        foreach ([$first, $second, $first] as $app) {
+            $enabled = $app === $first;
+            $app->register(ChatomServiceProvider::class, true);
+            $app->register(PollServiceProvider::class, true);
+            $app->make(PanelCatalogue::class);
+            $descriptors = array_map(static fn ($panel): string => $panel->descriptor()->key, iterator_to_array($app->tagged('host.panels')));
+            $nodes = $app->make(NodeRegistry::class);
+            $paths = array_filter($app->make('migrator')->paths(), static fn (string $path): bool => str_contains($path, '/chatom/'));
+            $commands = $app->make(Kernel::class)->all();
+            $sets = array_column($app->make(SchemaSets::class)->all(), 'package');
+
+            expect(array_values(array_intersect($descriptors, ['chatom.poll'])))->toBe($enabled ? ['chatom.poll'] : [])
+                ->and(in_array('axiomasoft/chatom-poll', $sets, true))->toBe($enabled)
+                ->and(isset($commands['chatom:webhooks:list']))->toBe($enabled)
+                ->and($nodes->has('chatom.poll'))->toBe($enabled)
+                ->and($paths !== [])->toBe($enabled);
+            if ($enabled) {
+                $options = [['id' => 'yes', 'label' => 'Yes'], ['id' => 'no', 'label' => 'No']];
+                $payload = $nodes->decode($nodes->get('chatom.poll'), ['question' => 'Continue?', 'options' => $options]);
+                expect($payload->optionIds())->toBe(['yes', 'no']);
+            }
+            expect(fn () => $app->make(SpaceTransactions::class)->connection(SpaceId::from('default')))
+                ->toThrow(UnknownSpaceConnectionException::class)
+                ->and($app->make('db')->getConnections())->toBe([]);
+        }
+    } finally {
+        Container::setInstance($this->app);
+        Facade::clearResolvedInstances();
+        Facade::setFacadeApplication($this->app);
+        (new Filesystem)->deleteDirectory($fixture->base);
+    }
+});
+
+final class PackmanParityHostPlugin implements ExtensionPlugin
+{
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest('host.other', '1.0.0');
+    }
+
+    public function register(PluginRegistrar $registrar): void {}
+}
 
 final class PackmanParityCustomSpaceProvider extends ChatSpaceProvider
 {

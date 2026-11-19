@@ -154,7 +154,12 @@ final class ConfigurationCompiler
             if ($problems !== []) {
                 throw InvalidSchemaException::fromProblems($problems);
             }
-            $compiledSchema = (new SchemaCompiler)->compile($components, $schemaSpaces, $context->connectionIdentities);
+            $compiledSchema = (new SchemaCompiler)->compile(
+                $components,
+                $schemaSpaces,
+                $context->connectionIdentities,
+                unconfiguredDefault: $context->connections === [] && $context->connectionIdentities === [] ? $context->defaultConnection : null,
+            );
         }
         foreach ($spaces->all() as $space) {
             $alias = $space->aliasOfId();

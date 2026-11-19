@@ -11,6 +11,8 @@ use Chatom\Laravel\Registrars\ChatomExtensionRegistrar;
 use Chatom\Laravel\Registrars\ChatomPackmanRegistrar;
 use Chatom\Laravel\Registrars\ChatomRuntimeRegistrar;
 use Chatom\Schema\Internal\Bootstrap\SchemaBootstrap;
+use Illuminate\Console\Events\ArtisanStarting;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\ServiceProvider;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
@@ -38,12 +40,19 @@ final class ChatomServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        if ($this->app->bound('chatom.provider.registered')) {
+            return;
+        }
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
         $this->registerPackageRegistrars();
+        $this->app->instance('chatom.provider.registered', true);
     }
 
     public function boot(): void
     {
+        if ($this->app->bound('chatom.provider.booted')) {
+            return;
+        }
         $this->bootPackageRegistrars();
         SchemaBootstrap::boot($this->app, __DIR__.'/../database/migrations', function (string $path): void {
             $this->loadMigrationsFrom($path);
@@ -55,7 +64,10 @@ final class ChatomServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->optimizes(optimize: 'chatom:optimize', clear: 'chatom:clear', key: 'chatom');
             $this->publishes([__DIR__.'/../config/chatom.php' => $this->app->configPath('chatom.php')], 'chatom-config');
-            $this->commands(ChatomRuntimeRegistrar::consoleCommands($this->app));
+            $this->app->make(Dispatcher::class)->listen(ArtisanStarting::class, static function (ArtisanStarting $event): void {
+                $event->artisan->resolveCommands(ChatomRuntimeRegistrar::consoleCommands($event->artisan->getLaravel()));
+            });
         }
+        $this->app->instance('chatom.provider.booted', true);
     }
 }
