@@ -7,6 +7,7 @@ out="$root/var/bench-sensitivity"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out" "$tmp/repo"
+ln -s "$(cd "$root/../packman" && pwd -P)" "$tmp/packman"
 git -C "$root" status --porcelain > "$tmp/status-before"
 tar -C "$root" --exclude=node_modules --exclude=__snapshots__ -cf - \
   composer.json phpunit.xml testbench.yaml tests packages vendor scripts \

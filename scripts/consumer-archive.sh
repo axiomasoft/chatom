@@ -42,3 +42,21 @@ stage_package_archives() {
     stage_package_archive "$(dirname "$manifest")" "$artifact_basename"
   done
 }
+
+# Composer ignores repositories declared by dependencies. Give each fresh host the same
+# Packman packages and versions used by the checkout, as installable release archives.
+stage_packman_archives() {
+  local packman_root manifest name version
+  packman_root="$(cd "$ROOT/../packman" && pwd -P)"
+  for manifest in "$packman_root"/packages/*/composer.json; do
+    name="$(php -r 'echo json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR)["name"];' "$manifest")"
+    version="$(php -r '
+      $root = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+      foreach ($root["repositories"] as $repository) {
+          if ($version = $repository["options"]["versions"][$argv[2]] ?? null) { echo $version; break; }
+      }
+    ' "$ROOT/composer.json" "$name")"
+    [[ -n "$version" ]] || continue
+    ROOT="$packman_root" PACKAGE_VERSION="$version" stage_package_archive "$(dirname "$manifest")" "${name//\//-}"
+  done
+}

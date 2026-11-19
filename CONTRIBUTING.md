@@ -6,7 +6,10 @@ PHP 8.4, Composer 2, Node 26 and pnpm 9.
 
 ## Setup
 
+Composer and the packed consumer tests use the Packman release in a sibling checkout. From the Chatom root, set up both workspaces with:
+
 ```bash
+git clone --branch v0.1.1 --depth 1 https://github.com/axiomasoft/packman.git ../packman
 composer install
 pnpm install
 cd docs && npm ci

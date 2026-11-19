@@ -60,7 +60,11 @@ services:
 
   app:
     image: *app_image
-    build: { context: .., dockerfile: bench/docker/app/Dockerfile }
+    build:
+      context: ..
+      dockerfile: bench/docker/app/Dockerfile
+      additional_contexts:
+        packman: ../../packman/packages
     environment: *app_env
     depends_on: { pg: { condition: service_healthy }, valkey: { condition: service_healthy } }
     cpus: 4

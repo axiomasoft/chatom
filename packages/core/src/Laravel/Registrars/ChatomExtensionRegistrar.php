@@ -14,7 +14,6 @@ use Chatom\Schema\ChatomSchemaSets;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Search\Internal\SearchPlugin;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Packman\Attributes\Internal;
 use Packman\Doctor\Laravel\DoctorChecks;
@@ -35,24 +34,16 @@ final class ChatomExtensionRegistrar implements PackageRegistrar
         $manifestPath = dirname(__DIR__, 3).'/composer.json';
 
         if (! $app->resolved(PluginInspector::class)) {
-            $previous = Container::getInstance();
-            Container::setInstance($app);
-
             try {
-                ExtensionRegistrar::builtIn(
+                ExtensionRegistrar::builtInFor(
+                    $app,
                     ChatomCorePlugin::class,
                     BroadcastingPlugin::class,
                     PresencePlugin::class,
                     SearchPlugin::class,
                 );
-
-                if (ExtensionRegistrar::hasPendingPlugins($app)) {
-                    (new ExtensionRegistrar)->register($app);
-                }
             } catch (RegistryFrozenException) {
                 // Re-running register() after Packman sealed its plugin catalog is an idempotent no-op.
-            } finally {
-                Container::setInstance($previous);
             }
         }
 

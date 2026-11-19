@@ -36,11 +36,7 @@ final class WebhooksExtensionRegistrar implements PackageRegistrar
 
         if (! $app->resolved(PluginInspector::class)) {
             try {
-                ExtensionRegistrar::builtIn(WebhooksPlugin::class);
-
-                if (ExtensionRegistrar::hasPendingPlugins($app)) {
-                    (new ExtensionRegistrar)->register($app);
-                }
+                ExtensionRegistrar::builtInFor($app, WebhooksPlugin::class);
             } catch (RegistryFrozenException) {
                 // Re-running register() after Packman sealed its plugin catalog is an idempotent no-op.
             }

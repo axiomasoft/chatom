@@ -129,6 +129,7 @@ build_artifacts() {
     PACKAGE_VERSION="$version" stage_package_archive "$(dirname "$manifest")" "$artifact_basename"
   done
   stage_package_archive "$ROOT/examples/acme-badge" acme-chatom-badge
+  stage_packman_archives
   php "${ROOT}/tests/Consumer/archive-check.php" "${ARTIFACTS}/axiomasoft-chatom-${PACKAGE_VERSION}.zip" "$ROOT" | tee "${ARTIFACTS}/archive-check.txt"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {

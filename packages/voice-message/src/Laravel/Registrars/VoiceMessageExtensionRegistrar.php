@@ -35,11 +35,7 @@ final class VoiceMessageExtensionRegistrar implements PackageRegistrar
 
         if (! $app->resolved(PluginInspector::class)) {
             try {
-                ExtensionRegistrar::builtIn(VoiceMessagePlugin::class);
-
-                if (ExtensionRegistrar::hasPendingPlugins($app)) {
-                    (new ExtensionRegistrar)->register($app);
-                }
+                ExtensionRegistrar::builtInFor($app, VoiceMessagePlugin::class);
             } catch (RegistryFrozenException) {
                 // Re-running register() after Packman sealed its plugin catalog is an idempotent no-op.
             }

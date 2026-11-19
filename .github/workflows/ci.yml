@@ -46,6 +46,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -178,6 +179,7 @@ jobs:
           # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
           fetch-depth: 0
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -245,6 +247,7 @@ jobs:
           # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
           fetch-depth: 0
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -323,6 +326,7 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -382,6 +386,7 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -409,6 +414,7 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -455,6 +461,7 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -530,6 +537,7 @@ jobs:
           # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
           fetch-depth: 0
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -624,6 +632,7 @@ jobs:
           # The bench launcher controls resolve fixed historical revisions.
           fetch-depth: 0
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -667,6 +676,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -689,6 +699,7 @@ jobs:
           gate=scripts/release/bc-gate.sh
           # A base that predates the gate has no tools to trust: this tree's own gate runs, once, until the base has them.
           if [[ "$EVENT_NAME" == pull_request ]] && git cat-file -e "${BASE_SHA}:scripts/release/bc-gate.sh" 2>/dev/null; then
+            ln -s "$GITHUB_WORKSPACE/../packman" var/packman
             git worktree add --detach var/bc-base "$BASE_SHA"
             composer --working-dir=var/bc-base install --prefer-dist --no-interaction --no-progress --no-scripts
             composer --working-dir=var/bc-base/tools/bc-check install --prefer-dist --no-interaction --no-progress --no-scripts
@@ -714,6 +725,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
@@ -765,6 +777,7 @@ jobs:
           persist-credentials: false
           # The suite resolves fixed historical revisions (tests/Unit/Bench/CompareGateTest), so it needs the full history.
           fetch-depth: 0
+      - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
@@ -843,6 +856,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
@@ -895,6 +909,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
@@ -929,6 +944,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -971,6 +987,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'

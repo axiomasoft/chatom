@@ -10,7 +10,7 @@
             "kind": "initial-source-baseline",
             "claims_historical_release": false,
             "source_ref": "workspace:packages/core",
-            "package_sha256": "b3bd7ff6e46be02ede0ec055be9f0179b9bfb620c39156e9fdbaa8e95e459fcb"
+            "package_sha256": "1caa2d69ed821552899532acab7d9a61026b49e2d105d9db25933f055f0e07d9"
         }
     ]
 }

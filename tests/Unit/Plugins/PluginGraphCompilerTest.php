@@ -32,6 +32,7 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Plugins\Plugins;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Components\RegistrySchemaComponent;
@@ -39,10 +40,14 @@ use Chatom\Testkit\ContractSchema;
 use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 use Chatom\Tests\Unit\Plugins\Support\NeedsArguments;
 use Composer\InstalledVersions;
+use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Application;
 use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
+use Packman\Plugins\Contracts\Registry\PluginInspector;
 use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
+use Packman\Plugins\Laravel\ExtensionRegistrar;
 use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 require_once __DIR__.'/Support/plugins.php';
@@ -86,6 +91,35 @@ function validateStage(string $handler): Closure
 }
 
 // §Ex-2 worked examples: one it() per table row.
+
+it('registers native plugins in the supplied application and preserves its frozen catalogue', function (): void {
+    $current = Container::getInstance();
+    try {
+        $other = new Application;
+        $target = new Application;
+        $other->instance('config', new Repository);
+        $target->instance('config', new Repository);
+        Container::setInstance($other);
+        $registrar = new ExtensionRegistrar;
+        $registrar->register($other);
+        $registrar->register($target);
+
+        BaseNativePlugin::define(new PackmanPluginManifest(id: 'acme.first'));
+        Plugins::add($target, BaseNativePlugin::class);
+        $inspector = $target->make(PluginInspector::class);
+
+        expect(array_column($inspector->describe(), 'id'))->toBe(['acme.first'])
+            ->and($other->make(PluginInspector::class)->describe())->toBe([]);
+
+        DependentNativePlugin::define(new PackmanPluginManifest(id: 'acme.late'));
+        Plugins::add($target, DependentNativePlugin::class);
+
+        expect(Plugins::registered($target))->toBe([BaseNativePlugin::class, DependentNativePlugin::class])
+            ->and(array_column($inspector->describe(), 'id'))->toBe(['acme.first']);
+    } finally {
+        Container::setInstance($current);
+    }
+});
 
 it('orders plugins by id regardless of registration order', function (): void {
     $a = APlugin::define(new PluginManifest('acme.a'));

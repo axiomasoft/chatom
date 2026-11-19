@@ -27,6 +27,7 @@ stage_engine_zip() {
   require_cmd rsync
   log "staging ${CORE_ZIP} from packages/core"
   stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
+  stage_packman_archives
 }
 
 guard_disposable_target() {

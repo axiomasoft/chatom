@@ -38,11 +38,7 @@ final class ForumExtensionRegistrar implements PackageRegistrar
 
         if (! $app->resolved(PluginInspector::class)) {
             try {
-                ExtensionRegistrar::builtIn(ForumPlugin::class);
-
-                if (ExtensionRegistrar::hasPendingPlugins($app)) {
-                    (new ExtensionRegistrar)->register($app);
-                }
+                ExtensionRegistrar::builtInFor($app, ForumPlugin::class);
             } catch (RegistryFrozenException) {
                 // Re-running register() after Packman sealed its plugin catalog is an idempotent no-op.
             }

@@ -1,0 +1,13 @@
+name: Set up Packman
+description: Check out the release used by the Chatom Composer path repositories.
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: axiomasoft/packman
+        ref: v0.1.1
+        path: var/packman-checkout
+        persist-credentials: false
+    - shell: bash
+      run: mv "$GITHUB_WORKSPACE/var/packman-checkout" "$GITHUB_WORKSPACE/../packman"

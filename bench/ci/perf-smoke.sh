@@ -34,12 +34,14 @@ cleanup() {
   "$php_bin" "$root/bench/ci/databases.php" drop "$ledger" || code=1
   local tree
   for tree in "${worktrees[@]}"; do git -C "$root" worktree remove --force "$tree" || code=1; done
+  rm -f "$out/packman"
   exit "$code"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 if [[ "$mode" == pr ]]; then
+  ln -s "$(cd "$root/../packman" && pwd -P)" "$out/packman"
   base_tree="$out/base-tree"
   head_tree="$out/head-tree"
   git -C "$root" worktree add --detach "$base_tree" "$base_ref"

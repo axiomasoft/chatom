@@ -39,6 +39,7 @@ jobs:
           persist-credentials: false
           ref: ${{ github.ref }}
 
+      - uses: ./.github/actions/setup-packman
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -131,9 +132,9 @@ jobs:
           VERSION: ${{ needs.qualify.outputs.version }}
           HAS_NPM: ${{ needs.qualify.outputs.has_npm }}
         run: |
-          export ROOT="$PWD" ARTIFACTS="$PWD/dist/release" PACKAGE_VERSION="$VERSION"
+          export ROOT="$PWD" ARTIFACTS="$PWD/dist/release" PACKAGE_VERSION="${VERSION:?missing release version}"
           source "$ROOT/scripts/consumer-archive.sh"
-          artifact_basename="axiomasoft-chatom-$SLUG"
+          artifact_basename="axiomasoft-chatom-${SLUG:?missing release slug}"
           [[ "$SLUG" != core ]] || artifact_basename=axiomasoft-chatom
           stage_package_archive "$ROOT/packages/$SLUG" "$artifact_basename"
           if [[ "$HAS_NPM" == true ]]; then
@@ -188,10 +189,10 @@ jobs:
         run: |
           sha256sum --check SHA256SUMS
           # Nothing may ride along that the checksums do not list.
-          diff <(awk '{ print $2 }' SHA256SUMS | LC_ALL=C sort) <(LC_ALL=C ls -1 | grep -v '^SHA256SUMS$' | LC_ALL=C sort)
-          for archive in $(awk '{ print $2 }' SHA256SUMS); do
+          diff <(awk '{ print $2 }' SHA256SUMS | LC_ALL=C sort) <(find . -mindepth 1 -maxdepth 1 ! -name SHA256SUMS -printf '%f\n' | LC_ALL=C sort)
+          while read -r _ archive; do
             gh attestation verify "$archive" --repo "$GH_REPO"
-          done
+          done < SHA256SUMS
 
       - name: The tag still points at the qualified commit
         env:

@@ -7,6 +7,7 @@ head_ref="${2:?candidate revision required}"
 run="$(date -u +%Y%m%d%H%M%S)_$$_${RANDOM}"
 out="$root/var/bench/nightly-$run"
 mkdir -p "$out"
+ln -s "$(cd "$root/../packman" && pwd -P)" "$out/packman"
 worktrees=()
 active_tree=''
 active_project=''
@@ -16,6 +17,7 @@ cleanup() {
   if [[ -n "$active_tree" ]]; then docker compose -p "$active_project" -f "$active_tree/bench/compose.yaml" down -v || code=1; fi
   local tree
   for tree in "${worktrees[@]}"; do git -C "$root" worktree remove --force "$tree" || code=1; done
+  rm -f "$out/packman"
   exit "$code"
 }
 trap cleanup EXIT

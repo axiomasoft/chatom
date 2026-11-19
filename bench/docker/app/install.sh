@@ -14,6 +14,17 @@ foreach (["/repo/packages/core/composer.json"] as $file) {
 }
 echo json_encode(["type" => "path", "url" => "/repo/packages/core", "options" => ["versions" => $versions]], JSON_UNESCAPED_SLASHES);
 ' > /tmp/chatom-repository.json
+php -r '
+$root = json_decode(file_get_contents("/repo/composer.json"), true, flags: JSON_THROW_ON_ERROR);
+foreach ($root["repositories"] as $repository) {
+    if ($repository["url"] === "../packman/packages/*") {
+        $repository["url"] = "/packman/packages/*";
+        echo json_encode($repository, JSON_THROW_ON_ERROR);
+        break;
+    }
+}
+' > /tmp/packman-repository.json
+composer config repositories.packman --json "$(cat /tmp/packman-repository.json)"
 composer config repositories.chatom --json "$(cat /tmp/chatom-repository.json)"
 composer config minimum-stability dev && composer config prefer-stable true
 php -r '$f="composer.json";$j=json_decode(file_get_contents($f),true);$j["autoload"]["psr-4"]["Chatom\\Bench\\"]="/repo/bench/src/";file_put_contents($f,json_encode($j,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");'
