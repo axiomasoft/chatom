@@ -123,7 +123,7 @@ final readonly class ChatomCorePlugin implements ExtensionPlugin, WithCapabiliti
         ];
     }
 
-    /** @return array<class-string, array{kind: string, cardinality?: string}> */
+    /** @return array<class-string, array{kind: string, cardinality?: string, shared?: bool}> */
     public function definedSlots(): array
     {
         return [
@@ -144,6 +144,7 @@ final readonly class ChatomCorePlugin implements ExtensionPlugin, WithCapabiliti
                 'cardinality' => Cardinality::Many->value,
             ],
             DoctorCheck::class => [
+                'shared' => true,
                 'kind' => SlotKind::Contributor->value,
                 'cardinality' => Cardinality::Many->value,
             ],

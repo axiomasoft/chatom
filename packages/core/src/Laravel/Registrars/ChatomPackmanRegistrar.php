@@ -10,7 +10,7 @@ use Packman\Attributes\Internal;
 use Packman\Foundation\Contracts\PackageRegistrar;
 use Packman\PackmanServiceProvider;
 use Packman\Panels\Laravel\PanelsServiceProvider;
-use Packman\Plugins\Contracts\Registry\PluginActivationGate;
+use Packman\Plugins\Laravel\ExtensionRegistrar;
 use Packman\Plugins\Laravel\PluginsServiceProvider;
 use Packman\Schema\Laravel\SchemaServiceProvider;
 
@@ -20,10 +20,7 @@ final class ChatomPackmanRegistrar implements PackageRegistrar
 {
     public function register(Application $app): void
     {
-        $app->singletonIf(
-            PluginActivationGate::class,
-            static fn (Application $app): PluginActivationGate => new ChatomPluginActivationGate($app),
-        );
+        ExtensionRegistrar::addActivationGate($app, ChatomPluginActivationGate::class);
 
         foreach ([
             PackmanServiceProvider::class,

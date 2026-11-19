@@ -28,6 +28,7 @@ use Packman\Panels\Data\Panel\PanelContext;
 use Packman\Panels\Data\Panel\PanelReference;
 use Packman\Plugins\Contracts\Registry\PluginActivationGate;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
+use Packman\Plugins\Laravel\ExtensionRegistrar;
 use Packman\Schema\Contracts\Compiler\SchemaOwnership;
 use Packman\Schema\Contracts\Migration\SchemaSets;
 
@@ -60,13 +61,20 @@ it('resolves PluginInspector followed by SchemaOwnership across all 6 domain pro
 });
 
 it('synchronizes disabled plugin state between chatom.plugins.disabled and Packman PluginInspector', function (): void {
+    app()->instance(PluginActivationGate::class, new class implements PluginActivationGate
+    {
+        public function isEnabled(string $pluginId): bool
+        {
+            return true;
+        }
+    });
     ChatomConfig::override([
         'chatom.plugins.disabled' => ['chatom.attachments'],
         // Forum does not require attachments unless the host enables the attachments feature; keep default forum clean.
         'chatom-forum.features' => ['attachments' => false],
     ]);
 
-    $gate = app(PluginActivationGate::class);
+    $gate = ExtensionRegistrar::activationGateFor(app());
     $definitions = app(RuntimeDefinitions::class);
     $describedIds = array_map(
         static fn ($description): string => $description->id,

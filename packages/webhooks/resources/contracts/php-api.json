@@ -829,7 +829,18 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "value": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": []

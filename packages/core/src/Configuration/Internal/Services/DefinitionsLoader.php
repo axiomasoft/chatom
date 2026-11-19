@@ -26,7 +26,7 @@ use Packman\Attributes\Internal;
 use Packman\Config\Contracts\ConfigSection;
 use Packman\Config\Data\CompileContext;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
-use Packman\Plugins\Contracts\Registry\PluginActivationGate;
+use Packman\Plugins\Laravel\ExtensionRegistrar;
 use ReflectionClass;
 use ReflectionNamedType;
 
@@ -202,21 +202,16 @@ final readonly class DefinitionsLoader
             ...(is_array($packmanDisabled) ? array_values(array_filter($packmanDisabled, is_string(...))) : []),
         ];
 
-        if (! array_key_exists('chatom.plugins.disabled', $overrides) && $this->app->bound(PluginActivationGate::class)) {
-            /** @var string $gateAbstract */
-            $gateAbstract = PluginActivationGate::class;
-            $gate = $this->app->make($gateAbstract);
+        // The requested Chatom overrides were already applied above. Keep every other package and host policy.
+        $gate = ExtensionRegistrar::activationGateFor($this->app, except: ChatomPluginActivationGate::class);
+        if ($gate !== null) {
+            foreach ($plugins as $pluginClass) {
+                $reflection = new ReflectionClass($pluginClass);
 
-            if ($gate instanceof PluginActivationGate && ! $gate instanceof ChatomPluginActivationGate) {
-                foreach ($plugins as $pluginClass) {
-                    $reflection = new ReflectionClass($pluginClass);
-
-                    if ($reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0) {
-                        $pluginId = (new $pluginClass)->manifest()->id;
-
-                        if (! $gate->isEnabled($pluginId)) {
-                            $disabled[] = $pluginId;
-                        }
+                if ($reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0) {
+                    $pluginId = (new $pluginClass)->manifest()->id;
+                    if (! $gate->isEnabled($pluginId)) {
+                        $disabled[] = $pluginId;
                     }
                 }
             }

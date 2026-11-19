@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Require Packman Plugins 0.1.1 for application-scoped registration, shared diagnostic slots, and composition of Chatom and host activation policies.
+
 - Verify PostgreSQL 16 catalog definitions with the same index, constraint, trigger, and function checks used on 17/18; unknown catalog versions remain unverified.
 
 - Adopt Packman kernel foundations (`axiomasoft/packman`, `axiomasoft/packman-panels`, `axiomasoft/packman-plugins`, `axiomasoft/packman-schema`) for attributes, coded error registry integration, configuration compilation/sections (including explicit `chatom.audit` and `chatom.search_projection` published defaults), plugin dependency/activation parity, schema sets (including configured spaces), headless panel descriptors (`ChatomPanelProvider`), diagnostics (`Packman\Doctor\Contracts\HealthCheck`), and Laravel package registrars (`ChatomOptions`, `ChatomCorePlugin`, `ChatomProblemDefinitions`, `ChatomSchemaSets`, `ChatomDoctorCheck`).

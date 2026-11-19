@@ -41,7 +41,7 @@
                 "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
-                "constraint": "^0.1",
+                "constraint": "^0.1.1",
                 "path": "packages/attachments/src/AttachmentsPlugin.php",
                 "kind": "inheritance",
                 "symbol": "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"
@@ -132,7 +132,7 @@
                 "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
-                "constraint": "^0.1",
+                "constraint": "^0.1.1",
                 "path": "packages/core/src/Broadcasting/Internal/BroadcastingPlugin.php",
                 "kind": "inheritance",
                 "symbol": "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"
@@ -313,7 +313,7 @@
                 "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
-                "constraint": "^0.1",
+                "constraint": "^0.1.1",
                 "path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
                 "kind": "static",
                 "symbol": "Packman\\Plugins\\Laravel\\ExtensionRegistrar"
@@ -422,7 +422,7 @@
                 "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
-                "constraint": "^0.1",
+                "constraint": "^0.1.1",
                 "path": "packages/poll/src/PollPlugin.php",
                 "kind": "inheritance",
                 "symbol": "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"
@@ -489,7 +489,7 @@
                 "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
-                "constraint": "^0.1",
+                "constraint": "^0.1.1",
                 "path": "packages/voice-message/src/Laravel/Registrars/VoiceMessageExtensionRegistrar.php",
                 "kind": "static",
                 "symbol": "Packman\\Plugins\\Laravel\\ExtensionRegistrar"
@@ -562,7 +562,7 @@
                 "symbol": "Packman\\Panels\\Builder\\PanelProvider"
             },
             "axiomasoft/packman-plugins": {
-                "constraint": "^0.1",
+                "constraint": "^0.1.1",
                 "path": "packages/webhooks/src/WebhooksPlugin.php",
                 "kind": "inheritance",
                 "symbol": "Packman\\Plugins\\Contracts\\Registry\\ExtensionPlugin"

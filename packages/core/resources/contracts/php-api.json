@@ -363,7 +363,28 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "id": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "type": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [
                 {
                     "name": "USER",
@@ -3150,7 +3171,48 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "action": {
+                    "flags": 1,
+                    "type": "?Chatom\\Channels\\Contracts\\GrantableAction",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "intent": {
+                    "flags": 1,
+                    "type": "Chatom\\Authorization\\Enums\\ChannelAccessIntent",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "member": {
+                    "flags": 1,
+                    "type": "Chatom\\Members\\Data\\MemberView",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "snapshot": {
+                    "flags": 1,
+                    "type": "Chatom\\Channels\\Data\\ChannelSnapshot",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": [],
@@ -3199,7 +3261,38 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "operationId": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "snapshot": {
+                    "flags": 1,
+                    "type": "Chatom\\Channels\\Data\\ChannelSnapshot",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "space": {
+                    "flags": 1,
+                    "type": "Chatom\\Spaces\\Data\\SpaceId",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": []
@@ -4606,7 +4699,18 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "value": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": []
@@ -18050,7 +18154,18 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "snapshot": {
+                    "flags": 1,
+                    "type": "Chatom\\Messages\\Data\\MessageSnapshot",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": []
@@ -18185,7 +18300,18 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "value": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": []
@@ -20583,7 +20709,18 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "includesWithheld": {
+                    "flags": 1,
+                    "type": "bool",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": [],
@@ -23570,7 +23707,18 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "value": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": [],
@@ -23858,7 +24006,48 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "availableAt": {
+                    "flags": 1,
+                    "type": "?DateTimeImmutable",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "errorCode": {
+                    "flags": 1,
+                    "type": "?string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "outcome": {
+                    "flags": 1,
+                    "type": "Chatom\\Outbox\\Enums\\DeliveryOutcome",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                },
+                "reason": {
+                    "flags": 1,
+                    "type": "?string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": [],
@@ -33224,7 +33413,18 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "value": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": []
@@ -33360,7 +33560,18 @@
                     "doc": []
                 }
             },
-            "properties": {},
+            "properties": {
+                "value": {
+                    "flags": 1,
+                    "type": "string",
+                    "readonly": true,
+                    "visibility": "public",
+                    "static": false,
+                    "default": null,
+                    "doc": [],
+                    "hooks": []
+                }
+            },
             "constants": [],
             "enum_backing": null,
             "enum_cases": []
