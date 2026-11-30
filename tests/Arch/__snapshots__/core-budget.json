@@ -1,9 +1,9 @@
 {
     "runtime_require": {
-        "axiomasoft/packman": "^0.1",
-        "axiomasoft/packman-panels": "^0.1",
-        "axiomasoft/packman-plugins": "^0.1.1",
-        "axiomasoft/packman-schema": "^0.1",
+        "axiomasoft/packman": "^0.1.2",
+        "axiomasoft/packman-panels": "^0.1.2",
+        "axiomasoft/packman-plugins": "^0.1.2",
+        "axiomasoft/packman-schema": "^0.1.2",
         "ext-filter": "*",
         "ext-mbstring": "*",
         "illuminate/auth": "^13.0",

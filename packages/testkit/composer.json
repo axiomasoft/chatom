@@ -6,9 +6,9 @@
     "require": {
         "php": ">=8.4 <8.7",
         "axiomasoft/chatom": "^1.0",
-        "axiomasoft/packman": "^0.1",
-        "axiomasoft/packman-plugins": "^0.1",
-        "axiomasoft/packman-testkit": "^0.1",
+        "axiomasoft/packman": "^0.1.2",
+        "axiomasoft/packman-plugins": "^0.1.2",
+        "axiomasoft/packman-testkit": "^0.1.2",
         "orchestra/testbench": "^11.3",
         "pestphp/pest": "^5.0",
         "symfony/process": "^7.0|^8.0",
