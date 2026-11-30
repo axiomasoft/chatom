@@ -15377,6 +15377,66 @@
             "action": "new",
             "phase": "P4",
             "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Contracts\\AgentReplyPruner",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Contracts/AgentReplyPruner.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Data\\AgentReplyPruneResult",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Data/AgentReplyPruneResult.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Internal\\Services\\AgentReplyRetentionPruner",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/AgentReplyRetentionPruner.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Messages\\Contracts\\MessagePurge",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessagePurge.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Messages\\Data\\PurgeMessage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/PurgeMessage.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Messages\\Internal\\Services\\MessagePurgeService",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Services/MessagePurgeService.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
         }
     ]
 }

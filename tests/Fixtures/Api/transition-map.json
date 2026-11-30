@@ -229,6 +229,72 @@
     "types": [
         {
             "baseline": null,
+            "target": "Chatom\\Agents\\Contracts\\AgentReplyPruner",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P0.6: batched TTL retention pruner for chatom_agent_reply_{slots,changes}",
+            "target_sha256": "74e6049b0d89fe8cc2e626e124757ba590e58779013d8c0331c22ba4171493be"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Contracts\\DurableAgentHandler",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "2333a1c6a6080ed6eee4d882e8daba37d528d8ce8d8c5d6c11f490acb42e6a20"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Contracts\\DurableAgentReply",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "277fd473fef2ab24e6165588c0f1fa43a2c55fefc8ba2026bd229ff3086aa48c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Data\\AgentInvocation",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "2bf7fafe5c3bc6bf25dc3f92494e9d408cfde4fd5e978c32090ca71cc04bbf9c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Data\\AgentMessageSnapshot",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "965ccbd80a0357aadf3263c6298f6120ee57ab9b823e4fc0e032ce9130879158"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Agents\\Data\\AgentReplyPruneResult",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P0.6: result DTO for AgentReplyPruner::prune()",
+            "target_sha256": "ad591b18be9ff83661a69ec44f5ef397a1ed05ea588bb7e7675a5baf8f65a8ca"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Agents\\Testing\\AgentJob",
             "marker": null,
             "target_marker": "SpiC",
@@ -283,6 +349,17 @@
             "target_sha256": null
         },
         {
+            "baseline": null,
+            "target": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "30704969e13ca9c5f4b92f743dff3bfd2563a9d05c0b5abc6cde542511c07bc4"
+        },
+        {
             "baseline": "Chatom\\Attachments\\Contracts\\AttachmentProbe",
             "target": null,
             "marker": "SpiI",
@@ -316,15 +393,15 @@
             "target_sha256": null
         },
         {
-            "baseline": "Chatom\\Testkit\\StagedAttachment",
-            "target": "Chatom\\Attachments\\Testing\\StagedAttachment",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "move",
-            "phase": "P2",
+            "baseline": "Chatom\\Attributes\\Api",
+            "target": null,
+            "marker": "Api",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
             "surface": null,
-            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
-            "target_sha256": "7fa8e3d93ac2e6561407812becef41cc13a098c257678d82de1279a6848d861b"
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": null
         },
         {
             "baseline": "Chatom\\Attributes\\Spi",
@@ -336,6 +413,94 @@
             "surface": null,
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
             "target_sha256": null
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\AuditIntents",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "03062af40dbc19adf5abb36c56bb2c998a4311757df99fff906e7b55a682c0bc"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Contracts\\AuditIds",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "6ff08b8be02aae6c4da1187b5b032cdbd10ffe98ff7e066e586aa942b4eef8ec"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "316c6fccb9532a3f7bad44320e5a6eaa598cc7f4f7afb0e93e6e8100f23209a3"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Data\\AuditId",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "c776601d56e4d02e39535e49f90e6c713c6a9db35c60a8c91d924a30180c67ce"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Data\\AuditIntent",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "31b4aa88ae3571c7569194d480f1b7bf164216e29046af3387c73a387f093f25"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Data\\AuditSinkDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "d0e0e8cd561f37b0b7f672eafd8f42542a796abb42e7c8634908c5972d7c1192"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Enums\\AuditAppendResult",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "79b2ed064b46a43edfd74c8812f3f104cc5245ffc3563361b92f02608d0f31e4"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Audit\\Exceptions\\AuditContentConflict",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "1d0ff81596845b33720498cc94e9df7337edd7b180fb514e09c59d73a60ea673"
         },
         {
             "baseline": null,
@@ -426,22 +591,22 @@
             "target_sha256": "81ae1cf37ec7e6f54e19812bcceb5cc761980bd37229b8aceed4c2e6f40f1996"
         },
         {
-            "baseline": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
-            "target": null,
+            "baseline": "Chatom\\Broadcasting\\BroadcastingPlugin",
+            "target": "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin",
             "marker": "SpiC",
             "target_marker": "internal",
-            "action": "retire",
+            "action": "close+move",
             "phase": "P3",
             "surface": null,
             "basis": "type-map",
             "target_sha256": null
         },
         {
-            "baseline": "Chatom\\Broadcasting\\BroadcastingPlugin",
-            "target": "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin",
+            "baseline": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
+            "target": null,
             "marker": "SpiC",
             "target_marker": "internal",
-            "action": "close+move",
+            "action": "retire",
             "phase": "P3",
             "surface": null,
             "basis": "type-map",
@@ -514,6 +679,50 @@
             "target_sha256": "c508acfe5299fc4a9064f16c5d3aac17697bb9d6dbe3d9c9b29de942945a775d"
         },
         {
+            "baseline": null,
+            "target": "Chatom\\Configuration\\ChatomOptions",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "2406a527d53e32fcc48d40a2464f907abac3b3cc0e19ef70cc6bbd0caf340f30"
+        },
+        {
+            "baseline": "Chatom\\Configuration\\Contracts\\ConfigReader",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Configuration\\Contracts\\ConfigSection",
+            "target": null,
+            "marker": "SpiI",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Configuration\\Contracts\\SettingsLookup",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": null
+        },
+        {
             "baseline": "Chatom\\Configuration\\Data\\CompileContext",
             "target": null,
             "marker": "SpiC",
@@ -523,6 +732,39 @@
             "surface": null,
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
             "target_sha256": null
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Configuration\\Data\\PushSettings",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "2731eab5851d9280eac63f6093712f22f85af368c5bfbb1d4aac6070df7beb4f"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "938684705c6069eb3148adc28dd6341a9e8f15509a783fe86ddd424690ff9ee2"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Diagnostics\\Data\\HealthCheckDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "99ca7964aa66ce9c43282c105b53c384bfd5d8ac8d78bec27b3950bdf76fae9e"
         },
         {
             "baseline": null,
@@ -545,6 +787,17 @@
             "surface": null,
             "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
             "target_sha256": "9b37b3ada0ae5a682aa57c56e5f7e6a0bff36f27ef2030b16c4dbb24930a2a31"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "AI-transcript",
+            "surface": null,
+            "basis": "Approved AI transcript contract: docs/architecture/durable-delivery-conformance.md; additive owner projection/content facts and separate technical cleanup authority; existing Implement interfaces unchanged.",
+            "target_sha256": "5553c2f4e47149d5de0f5c25763f8c4d79cc9deb2525e933099be1ef2176ae56"
         },
         {
             "baseline": null,
@@ -691,6 +944,17 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Errors\\Enums\\ChatomErrorCode",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "ae9deaef9db7d1e23eb0b73ba6c7be9e5bb3ffd57dc8c662102315d13c200b48"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Events\\Contracts\\EventEnvelopeFactory",
             "marker": null,
             "target_marker": "SpiC",
@@ -699,6 +963,50 @@
             "basis": "D10",
             "surface": null,
             "target_sha256": "4eeaf30d31c0f76e7212a46129654b6ec0866e0c820dc103d05b7f3ef0ae27af"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\Contracts\\IntegrationEventHandler",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "d21622794c515d78c279513f3aa4c0969342e2a0d5fd0ae25d35271929c71b6a"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\Contracts\\IntegrationEvents",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "5e8fac43488e1bf3e6ea9e45d5faed839afeb777447c0d3ce832ce1414853d59"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\Enums\\EventRecipientPolicy",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "7844b62b11b5d1b07c9f50c2bf9cd57f5501978b4d3a7f77cc46078219548c26"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\EventDelivery",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "19ebe35d0f4367264b3a4966d1e0f4ccff18db2c285d5e70869c47c99f72e9b3"
         },
         {
             "baseline": "Chatom\\Events\\EventEnvelope",
@@ -721,6 +1029,50 @@
             "surface": "members",
             "basis": "type-map; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
             "target_sha256": "9ba1dee8fb19ebeed28129bf4c6de9519df9b11ae4041d412da8206e857b2276"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\EventId",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "4b587ce9ab5ab120a9336c017ee30c03daeb4c51edb8e1c9f17832401318d577"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\EventSubscription",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "781342ac2edb5d8bcf6e36ba65fc4237997b9fb56e4b4cea74922320b6fd701c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Events\\IntegrationEvent",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "4ed3226ae97f9aff40f4d4c14b9d710b85978347e11517629fa1d21c85afc239"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Forum\\Configuration\\ForumOptions",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "4d94571024642369421d2351469c797ae237cd89b5508f0f30573b11569fe16f"
         },
         {
             "baseline": null,
@@ -878,6 +1230,17 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Http\\EndpointGroups",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "b7ac1852bbb29c0d0a8e4477f7274c8861f4862c4d7d574cd45d95ee38f69501"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Http\\Enums\\EndpointGroup",
             "marker": null,
             "target_marker": "Api",
@@ -886,6 +1249,39 @@
             "surface": null,
             "basis": "type-map",
             "target_sha256": "7ffeb0ff4ab4b9468188fad708516f964db3fa641667537e1d177b799db8b7cc"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Http\\RouteContribution",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "6cc7de91e4113a573ea7394859a9a999d4ec50740a5a5308dc6a90bf39185d3c"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Http\\RouteDependencyProfile",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "a4cdeace09a13f4afbdb56eb62a101eb3e3e74a7f4d6a3eadd2407974bc956d0"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessageContentData",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "AI-transcript",
+            "surface": null,
+            "basis": "Approved AI transcript contract: docs/architecture/durable-delivery-conformance.md; additive owner projection/content facts and separate technical cleanup authority; existing Implement interfaces unchanged.",
+            "target_sha256": "286508f695739b360acc6b580b16c892699e5cdc05b55ddfe82c4f8a85db3698"
         },
         {
             "baseline": "Chatom\\Messages\\Contracts\\MessageContributor",
@@ -908,6 +1304,17 @@
             "surface": null,
             "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
             "target_sha256": "7c49c9a45030cb8f79d403a1c17781ec82be9dfca5ea94bd2f754c7896fea761"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Contracts\\MessagePurge",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P0.6: public MessagePurge SPI wrapping internal MessageService::purge()",
+            "target_sha256": "47959a712a89902d23c1a0c07cbbedf75e503f2248b3ad70e9bc17b0dabb01ef"
         },
         {
             "baseline": null,
@@ -1076,6 +1483,17 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Messages\\Data\\MessageStreamCursor",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
+            "target_sha256": "aaf3e91c94d8fbc1c5242dbb4f45f95a98e7af29b75df195ef506c407f239c2c"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Messages\\Data\\MessageTransitionResult",
             "marker": null,
             "target_marker": "Api",
@@ -1095,6 +1513,17 @@
             "surface": null,
             "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
             "target_sha256": "8783e797e6202b3688570115eeb67c93894d2711a968a4cdd6c51cf84583fc2f"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Messages\\Data\\PurgeMessage",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P0.6: command DTO for MessagePurge::purge() and Messages::purge()",
+            "target_sha256": "94e824ed53d22906ad34764b4d4498af31d126971dc80efb62c04064ada2e19f"
         },
         {
             "baseline": null,
@@ -1262,6 +1691,17 @@
             "target_sha256": "3546c6ded45bab4e0c8d382c4da7b7304e9c91385d4024e3c6039ed90db470fe"
         },
         {
+            "baseline": null,
+            "target": "Chatom\\Notifications\\Contracts\\IdempotentPushDriver",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "a341c4848eda74d07c3fb2af3c1fb62538b286cbf2a630d73037961e54b7d9b8"
+        },
+        {
             "baseline": "Chatom\\Notifications\\Contracts\\PushDriver",
             "target": "Chatom\\Notifications\\Contracts\\PushDriver",
             "marker": "SpiI",
@@ -1271,6 +1711,17 @@
             "surface": "members",
             "basis": "type-map",
             "target_sha256": "78298c9c09ca134ec383e73fb3d46aa60cbe99c4252dd3cc9eb3f37cf0ba3f99"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Notifications\\Enums\\PushDeliveryMode",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "a1fdce971faa9d742ca5910b33d306260dba8f8fbf60e01e3f2b8048d02520b0"
         },
         {
             "baseline": null,
@@ -1295,446 +1746,6 @@
             "target_sha256": null
         },
         {
-            "baseline": "Chatom\\Outbox\\OutboxRelay",
-            "target": "Chatom\\Outbox\\Internal\\OutboxRelay",
-            "marker": "SpiC",
-            "target_marker": "internal",
-            "action": "close+move",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Outbox\\OutboxWriter",
-            "target": "Chatom\\Outbox\\OutboxWriter",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map; completeLocked() is @internal (docblock; the manifest lists public members regardless) D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
-            "target_sha256": "144a9640247d9f2a3316122c7ecbd93ca02b2d56215b859648af6c870371a89b"
-        },
-        {
-            "baseline": "Chatom\\Storage\\Contracts\\DriverFactory",
-            "target": "Chatom\\Plugins\\Contracts\\DriverFactory",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "move+change",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "40adaadbf0f907392b6507f4f8527d850ffd0661a00b780062a273c93ad36c0b"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Plugins\\Contracts\\GraphView",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
-            "target_sha256": "b16cfc12fbcc5bb4ecc25ee1edd1378fecbae453541a97ee95af9c8473f305ff"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Plugins\\Enums\\DriverKind",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "eb9de8722453c4d65da4d765a1872d9fb18c1287d406719debf6fe555be9cdbd"
-        },
-        {
-            "baseline": "Chatom\\Plugins\\PluginManifest",
-            "target": "Chatom\\Plugins\\PluginManifest",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map",
-            "target_sha256": "3f5e4a9825442a31b38c51c837c9dffa9fb2f3e6715576e9b0d170651fb296d4"
-        },
-        {
-            "baseline": "Chatom\\Plugins\\PluginRegistrar",
-            "target": "Chatom\\Plugins\\PluginRegistrar",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.; P3.1 additive delivery(DeliveryDefinition), retaining all existing methods.; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "54cd2e58a27d4e587a6c8911194c58faafac5f4cfa60c163c93d10daceba4d19"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Plugins\\Testing\\PluginTesting",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
-            "target_sha256": "14d0060ab7184707c6f388cea7815b5d89da304f8849adfb143b976025233cca"
-        },
-        {
-            "baseline": "Chatom\\Poll\\PollServiceProvider",
-            "target": "Chatom\\Poll\\PollServiceProvider",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2",
-            "surface": "semantic",
-            "basis": "type-map; registered via Plugins::add (D5)",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Presence\\PresencePlugin",
-            "target": "Chatom\\Presence\\Internal\\PresencePlugin",
-            "marker": "SpiC",
-            "target_marker": "internal",
-            "action": "close+move",
-            "phase": "P3",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Presence\\PresenceServiceProvider",
-            "target": null,
-            "marker": "SpiC",
-            "target_marker": "internal",
-            "action": "retire",
-            "phase": "P3",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
-            "target": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map",
-            "target_sha256": "6c9f16e46bcf51192b722e64533cf9ba3d8bf0d3fe2c1e5b3f1548ecf8ae0d31"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Realtime\\Contracts\\ChannelNamer",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "ab1183a62a10447053f2f98f3a7133747902cc238a762ac717329d140285e147"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Repair\\Contracts\\EnumeratesProjectionTargets",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "ae253546265a4439393af764d34039f06d2be2319ad23965e40d1064d159e852"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Repair\\Data\\ScanPage",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "29364f32f3a3396cc31edafa4530d7048d3374a403dfadadeda72361107cddc9"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Schema\\Testing\\SchemaTesting",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
-            "target_sha256": "f1a8a40f531d0906a0eb9e6f3c104668a443f8d4b34bb1c9c2fa357ebbebd3d1"
-        },
-        {
-            "baseline": "Chatom\\Search\\SearchPlugin",
-            "target": "Chatom\\Search\\Internal\\SearchPlugin",
-            "marker": "SpiC",
-            "target_marker": "internal",
-            "action": "close+move",
-            "phase": "P3",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Search\\SearchServiceProvider",
-            "target": null,
-            "marker": "SpiC",
-            "target_marker": "internal",
-            "action": "retire",
-            "phase": "P3",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": null
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Spaces\\Concerns\\CapturesTenantContext",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P2",
-            "basis": "D27",
-            "surface": null,
-            "target_sha256": "873fbf738f5e70458ce54badd2326a18201e9cd18a28fb917c061eded05d84cb"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Spaces\\Contracts\\SpaceSelector",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "8df15fb4d86d4053899209e07d4fc2dde604cceea1ecea038b51783364b7bf98"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Spaces\\Contracts\\TenantContext",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "7837d6d24b36f1986eba9cd455ead1dad304b71d346e875e0d324d415a4eef5a"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Spaces\\Data\\TenantKey",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "e94d6c395c52a57650ca2289cbce718d995074330d694b98ce67bf66fde11292"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Spaces\\Exceptions\\TenantContextMismatchException",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "c9e5b5e82e86123b1354e6259a0d02ea8d50fe975ddbbdb268fcd8f372a45472"
-        },
-        {
-            "baseline": "Chatom\\Support\\Models\\Concerns\\HasChatomKey",
-            "target": "Chatom\\Spaces\\Models\\Concerns\\HasChatomKey",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "move",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "213e45e339e712b1ba1d35bb7841c218367639fe2b2d8d6bf8994f819622a3d8"
-        },
-        {
-            "baseline": "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel",
-            "target": "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "move",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "3e9956b51bd0a360984b1c58e24ce6a8db31dabfb9166984652885df413adc9b"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Spaces\\Testing\\SpaceRegistryView",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
-            "target_sha256": "0c59e9291c2be138a6e64337393e46ebc96b32a98ea6221df584b9d4549e0cf7"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Spaces\\Testing\\SpaceTesting",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
-            "target_sha256": "2b203440046c9d40c4ca0a9deaf250cbcdd923f0a78a6c193d387bc8ede69816"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Storage\\Contracts\\MediaProbe",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "36520a8e5df28b3c831ce5167206074b12428be2000ae5ce1db4676506155268"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Storage\\Contracts\\MessageFileSource",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "6bf6d10f84d1668c4ecbf8aa56353eeb81e6d93ed15e5a1d66d851ee2a7bd2a5"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Storage\\Data\\FileReference",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "a2e8dacb2db091ca82a4564556617d16d4b8a01a1ad6dc672aa3151f0390912e"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Storage\\Data\\MediaProbeResult",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "7321054eb932eca58f72eadc9642821b1c7f34563f416bb03c7376a35078c576"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Storage\\Enums\\MediaKind",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "b58eb03524000c3c8cd22b265dbde522767c7235ae1ffe17f9c9449fbc7542c1"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Support\\Contracts\\ScopedCursorCodec",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P2",
-            "surface": null,
-            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
-            "target_sha256": "9511e571a8c20f52aa51bbabd427fdf1151aff1f5df1d74e4aa666741a889203"
-        },
-        {
-            "baseline": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
-            "target": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
-            "marker": "Api",
-            "target_marker": "Api",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map; message names Chatom\\Storage\\Contracts\\MediaProbe; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "a64b3b915120c5da08fe9f7ab60b54997a8f7f4de73b70665c4262e0983fb33d"
-        },
-        {
-            "baseline": "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe",
-            "target": "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "rename",
-            "phase": "P2",
-            "surface": null,
-            "basis": "D28: implements MediaProbe [SpiI], returns MediaProbeResult [SpiC] (R5)",
-            "target_sha256": "ee3e54af01b323b0bf11752a28f6c486dead19b945e8e6208f864be534ddef4d"
-        },
-        {
-            "baseline": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
-            "target": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map; no requires; declares mediaProbe(MediaKind::Voice, ...); Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "7570d5159f903b115782ed902131cb8723129dfca8c8c8e5e9819e678b196f07"
-        },
-        {
-            "baseline": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-            "target": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2",
-            "surface": "semantic",
-            "basis": "type-map; registered via Plugins::add; no AttachmentProbe binding",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
-            "target": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
-            "marker": "SpiI",
-            "target_marker": "SpiI",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map",
-            "target_sha256": "f386732f4f9d3308b4f134926fdf40a22b30157fb421c456c76b48aefd45166b"
-        },
-        {
-            "baseline": "Chatom\\Webhooks\\Enums\\WebhookEvent",
-            "target": "Chatom\\Webhooks\\Enums\\WebhookEvent",
-            "marker": "Api",
-            "target_marker": "Api",
-            "action": "change",
-            "phase": "P2",
-            "surface": "members",
-            "basis": "type-map",
-            "target_sha256": "8d9cdae86a1a80d4dd3bf0fd657588c17a0d4c9e1d89eee7545f6cf64468bb53"
-        },
-        {
-            "baseline": "Chatom\\Webhooks\\WebhooksServiceProvider",
-            "target": "Chatom\\Webhooks\\WebhooksServiceProvider",
-            "marker": "SpiC",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2",
-            "surface": "semantic",
-            "basis": "type-map; registered via Plugins::add; 'enabled' key retired (D9)",
-            "target_sha256": null
-        },
-        {
             "baseline": null,
             "target": "Chatom\\Outbox\\Contracts\\DeliveryHandler",
             "marker": null,
@@ -1744,6 +1755,17 @@
             "surface": null,
             "basis": "P3.1 additive durable delivery storage and typed handler SPI; docs/upgrade.md#durable-delivery-storage. Existing Implement signatures and source/schema identities retained.",
             "target_sha256": "3cf5c65fe7a1d6a92c952a51ef067068a9a071dfb46817b3c27e2a876f617de6"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "bf24a80169690044b7617b95f18e320c33615a254ced1cff117b2a72b2d0c96a"
         },
         {
             "baseline": null,
@@ -1802,6 +1824,17 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "731967c68bcf4fc77c9714382fb4821d5dc692e55d0c00ddf6a9b557ffa21c0e"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Outbox\\DeliveryWriter",
             "marker": null,
             "target_marker": "SpiC",
@@ -1845,411 +1878,70 @@
             "target_sha256": "1d0ff81596845b33720498cc94e9df7337edd7b180fb514e09c59d73a60ea673"
         },
         {
-            "baseline": null,
-            "target": "Chatom\\Agents\\Contracts\\DurableAgentHandler",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P3",
+            "baseline": "Chatom\\Outbox\\OutboxRelay",
+            "target": "Chatom\\Outbox\\Internal\\OutboxRelay",
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "close+move",
+            "phase": "P2",
             "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "2333a1c6a6080ed6eee4d882e8daba37d528d8ce8d8c5d6c11f490acb42e6a20"
+            "basis": "type-map",
+            "target_sha256": null
         },
         {
-            "baseline": null,
-            "target": "Chatom\\Agents\\Contracts\\DurableAgentReply",
-            "marker": null,
+            "baseline": "Chatom\\Outbox\\OutboxWriter",
+            "target": "Chatom\\Outbox\\OutboxWriter",
+            "marker": "SpiC",
             "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "277fd473fef2ab24e6165588c0f1fa43a2c55fefc8ba2026bd229ff3086aa48c"
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map; completeLocked() is @internal (docblock; the manifest lists public members regardless) D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
+            "target_sha256": "144a9640247d9f2a3316122c7ecbd93ca02b2d56215b859648af6c870371a89b"
         },
         {
             "baseline": null,
-            "target": "Chatom\\Agents\\Data\\AgentInvocation",
+            "target": "Chatom\\Plugins\\ChatomCorePlugin",
             "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "2bf7fafe5c3bc6bf25dc3f92494e9d408cfde4fd5e978c32090ca71cc04bbf9c"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Agents\\Data\\AgentMessageSnapshot",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "965ccbd80a0357aadf3263c6298f6120ee57ab9b823e4fc0e032ce9130879158"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Audit\\AuditIntents",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "03062af40dbc19adf5abb36c56bb2c998a4311757df99fff906e7b55a682c0bc"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "316c6fccb9532a3f7bad44320e5a6eaa598cc7f4f7afb0e93e6e8100f23209a3"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Audit\\Data\\AuditId",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "c776601d56e4d02e39535e49f90e6c713c6a9db35c60a8c91d924a30180c67ce"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Audit\\Data\\AuditIntent",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "31b4aa88ae3571c7569194d480f1b7bf164216e29046af3387c73a387f093f25"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Audit\\Data\\AuditSinkDefinition",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "d0e0e8cd561f37b0b7f672eafd8f42542a796abb42e7c8634908c5972d7c1192"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Audit\\Enums\\AuditAppendResult",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "79b2ed064b46a43edfd74c8812f3f104cc5245ffc3563361b92f02608d0f31e4"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Audit\\Exceptions\\AuditContentConflict",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "1d0ff81596845b33720498cc94e9df7337edd7b180fb514e09c59d73a60ea673"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Configuration\\Data\\PushSettings",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "2731eab5851d9280eac63f6093712f22f85af368c5bfbb1d4aac6070df7beb4f"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Events\\Contracts\\IntegrationEventHandler",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "d21622794c515d78c279513f3aa4c0969342e2a0d5fd0ae25d35271929c71b6a"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Events\\Contracts\\IntegrationEvents",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "5e8fac43488e1bf3e6ea9e45d5faed839afeb777447c0d3ce832ce1414853d59"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Events\\Enums\\EventRecipientPolicy",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "7844b62b11b5d1b07c9f50c2bf9cd57f5501978b4d3a7f77cc46078219548c26"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Events\\EventDelivery",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "19ebe35d0f4367264b3a4966d1e0f4ccff18db2c285d5e70869c47c99f72e9b3"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Events\\EventId",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "4b587ce9ab5ab120a9336c017ee30c03daeb4c51edb8e1c9f17832401318d577"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Events\\EventSubscription",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "781342ac2edb5d8bcf6e36ba65fc4237997b9fb56e4b4cea74922320b6fd701c"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Events\\IntegrationEvent",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "4ed3226ae97f9aff40f4d4c14b9d710b85978347e11517629fa1d21c85afc239"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Notifications\\Contracts\\IdempotentPushDriver",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "a341c4848eda74d07c3fb2af3c1fb62538b286cbf2a630d73037961e54b7d9b8"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Notifications\\Enums\\PushDeliveryMode",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "a1fdce971faa9d742ca5910b33d306260dba8f8fbf60e01e3f2b8048d02520b0"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "bf24a80169690044b7617b95f18e320c33615a254ced1cff117b2a72b2d0c96a"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Search\\Contracts\\SearchProjectionSink",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "a9748eec681b0c83941ed8e48599a15364b50c7fd5e5cc59f14fdaa26680f5c6"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Search\\Data\\SearchProjectionDefinition",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "d0e0e8cd561f37b0b7f672eafd8f42542a796abb42e7c8634908c5972d7c1192"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Search\\Data\\SearchProjectionMutation",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "5a35697fbe6e7896692c399d30a9430edf95d464e6a593bba3fe5182cfa61df9"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Search\\Enums\\ProjectionMutationKind",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "5b9c8f938ad9227e7fc36b99114dd0943da11c6387b584e9043821502ae6b7e8"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Search\\Enums\\ProjectionWriteResult",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "2a4fe1198dbe2deb808eb7fc88197a6d492e29cd64213763d4e20e47ecd830a9"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Search\\Exceptions\\ProjectionContentConflict",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "3654ddc6cf5c33481226bc3ffb05fd8c7d9148dd01c3d6113d04bf24c75190ee"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Search\\SearchProjectionSource",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "06ccfd50f8f84b0afdd8f0e06e338aebeceb30725a67e9b7fe982e80ebb0876b"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Search\\SearchProjectionWriter",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "cdc58fe911f8799a2f10d361207ad0ab5f9275e539a1a73dd1c4dd65a8e4f580"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Audit\\Contracts\\AuditIds",
-            "marker": null,
-            "target_marker": "SpiC",
+            "target_marker": "Api",
             "action": "new",
             "phase": "P4",
             "surface": null,
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "6ff08b8be02aae6c4da1187b5b032cdbd10ffe98ff7e066e586aa942b4eef8ec"
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "2384aa550b160ce4527bb26c4511754adc7f26f9b9b805654cdf88ac8f1d2621"
         },
         {
             "baseline": null,
-            "target": "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck",
+            "target": "Chatom\\Plugins\\Contracts\\ChatomExtension",
             "marker": null,
             "target_marker": "SpiI",
             "action": "new",
             "phase": "P4",
             "surface": null,
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "938684705c6069eb3148adc28dd6341a9e8f15509a783fe86ddd424690ff9ee2"
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "22dd878cad8e151b88c016f2e336df338ad824dba712d7285021909046575ce7"
         },
         {
             "baseline": null,
-            "target": "Chatom\\Diagnostics\\Data\\HealthCheckDefinition",
+            "target": "Chatom\\Plugins\\Contracts\\GraphView",
             "marker": null,
             "target_marker": "SpiC",
             "action": "new",
-            "phase": "P4",
+            "phase": "P3",
             "surface": null,
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "99ca7964aa66ce9c43282c105b53c384bfd5d8ac8d78bec27b3950bdf76fae9e"
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "b16cfc12fbcc5bb4ecc25ee1edd1378fecbae453541a97ee95af9c8473f305ff"
         },
         {
-            "baseline": null,
-            "target": "Chatom\\Http\\EndpointGroups",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
+            "baseline": "Chatom\\Plugins\\Contracts\\Plugin",
+            "target": null,
+            "marker": "SpiI",
+            "target_marker": "internal",
+            "action": "retire",
             "phase": "P4",
             "surface": null,
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "b7ac1852bbb29c0d0a8e4477f7274c8861f4862c4d7d574cd45d95ee38f69501"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Http\\RouteContribution",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "6cc7de91e4113a573ea7394859a9a999d4ec50740a5a5308dc6a90bf39185d3c"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Http\\RouteDependencyProfile",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "a4cdeace09a13f4afbdb56eb62a101eb3e3e74a7f4d6a3eadd2407974bc956d0"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "731967c68bcf4fc77c9714382fb4821d5dc692e55d0c00ddf6a9b557ffa21c0e"
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -2330,168 +2022,47 @@
         },
         {
             "baseline": null,
-            "target": "Chatom\\Repair\\Data\\RebuilderDefinition",
+            "target": "Chatom\\Plugins\\Enums\\DriverKind",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "eb9de8722453c4d65da4d765a1872d9fb18c1287d406719debf6fe555be9cdbd"
+        },
+        {
+            "baseline": "Chatom\\Plugins\\PluginManifest",
+            "target": "Chatom\\Plugins\\PluginManifest",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map",
+            "target_sha256": "3f5e4a9825442a31b38c51c837c9dffa9fb2f3e6715576e9b0d170651fb296d4"
+        },
+        {
+            "baseline": "Chatom\\Plugins\\PluginRegistrar",
+            "target": "Chatom\\Plugins\\PluginRegistrar",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.; P3.1 additive delivery(DeliveryDefinition), retaining all existing methods.; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "54cd2e58a27d4e587a6c8911194c58faafac5f4cfa60c163c93d10daceba4d19"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Plugins\\Testing\\PluginTesting",
             "marker": null,
             "target_marker": "SpiC",
             "action": "new",
-            "phase": "P4",
+            "phase": "P3",
             "surface": null,
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "8962dcec385f662859274378d332a15150ce965f25007dd46f95ee5fca906370"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "AI-transcript",
-            "surface": null,
-            "basis": "Approved AI transcript contract: docs/architecture/durable-delivery-conformance.md; additive owner projection/content facts and separate technical cleanup authority; existing Implement interfaces unchanged.",
-            "target_sha256": "5553c2f4e47149d5de0f5c25763f8c4d79cc9deb2525e933099be1ef2176ae56"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Messages\\Contracts\\MessageContentData",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "AI-transcript",
-            "surface": null,
-            "basis": "Approved AI transcript contract: docs/architecture/durable-delivery-conformance.md; additive owner projection/content facts and separate technical cleanup authority; existing Implement interfaces unchanged.",
-            "target_sha256": "286508f695739b360acc6b580b16c892699e5cdc05b55ddfe82c4f8a85db3698"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Messages\\Data\\MessageStreamCursor",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
-            "target_sha256": "aaf3e91c94d8fbc1c5242dbb4f45f95a98e7af29b75df195ef506c407f239c2c"
-        },
-        {
-            "baseline": "Chatom\\Attributes\\Api",
-            "target": null,
-            "marker": "Api",
-            "target_marker": "internal",
-            "action": "retire",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Configuration\\Contracts\\ConfigReader",
-            "target": null,
-            "marker": "SpiC",
-            "target_marker": "internal",
-            "action": "retire",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Configuration\\Contracts\\ConfigSection",
-            "target": null,
-            "marker": "SpiI",
-            "target_marker": "internal",
-            "action": "retire",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Configuration\\Contracts\\SettingsLookup",
-            "target": null,
-            "marker": "SpiC",
-            "target_marker": "internal",
-            "action": "retire",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": null
-        },
-        {
-            "baseline": "Chatom\\Plugins\\Contracts\\Plugin",
-            "target": null,
-            "marker": "SpiI",
-            "target_marker": "internal",
-            "action": "retire",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": null
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "30704969e13ca9c5f4b92f743dff3bfd2563a9d05c0b5abc6cde542511c07bc4"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Configuration\\ChatomOptions",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "2406a527d53e32fcc48d40a2464f907abac3b3cc0e19ef70cc6bbd0caf340f30"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Errors\\Enums\\ChatomErrorCode",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "ae9deaef9db7d1e23eb0b73ba6c7be9e5bb3ffd57dc8c662102315d13c200b48"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Forum\\Configuration\\ForumOptions",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "4d94571024642369421d2351469c797ae237cd89b5508f0f30573b11569fe16f"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Plugins\\ChatomCorePlugin",
-            "marker": null,
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "2384aa550b160ce4527bb26c4511754adc7f26f9b9b805654cdf88ac8f1d2621"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Plugins\\Contracts\\ChatomExtension",
-            "marker": null,
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P4",
-            "surface": null,
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
-            "target_sha256": "22dd878cad8e151b88c016f2e336df338ad824dba712d7285021909046575ce7"
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "14d0060ab7184707c6f388cea7815b5d89da304f8849adfb143b976025233cca"
         },
         {
             "baseline": null,
@@ -2516,6 +2087,402 @@
             "target_sha256": "1b7fd78b80f3e86c099aa315608dd89a5c02e01646f03212163e8eb010ed9e1b"
         },
         {
+            "baseline": "Chatom\\Poll\\PollServiceProvider",
+            "target": "Chatom\\Poll\\PollServiceProvider",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; registered via Plugins::add (D5)",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Presence\\PresencePlugin",
+            "target": "Chatom\\Presence\\Internal\\PresencePlugin",
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "close+move",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Presence\\PresenceServiceProvider",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
+            "target": "Chatom\\Realtime\\Contracts\\BroadcastDriver",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map",
+            "target_sha256": "6c9f16e46bcf51192b722e64533cf9ba3d8bf0d3fe2c1e5b3f1548ecf8ae0d31"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Realtime\\Contracts\\ChannelNamer",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "ab1183a62a10447053f2f98f3a7133747902cc238a762ac717329d140285e147"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Repair\\Contracts\\EnumeratesProjectionTargets",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "ae253546265a4439393af764d34039f06d2be2319ad23965e40d1064d159e852"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Repair\\Data\\RebuilderDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4",
+            "surface": null,
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
+            "target_sha256": "8962dcec385f662859274378d332a15150ce965f25007dd46f95ee5fca906370"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Repair\\Data\\ScanPage",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "29364f32f3a3396cc31edafa4530d7048d3374a403dfadadeda72361107cddc9"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Schema\\Testing\\SchemaTesting",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "f1a8a40f531d0906a0eb9e6f3c104668a443f8d4b34bb1c9c2fa357ebbebd3d1"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Contracts\\SearchProjectionSink",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "a9748eec681b0c83941ed8e48599a15364b50c7fd5e5cc59f14fdaa26680f5c6"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Data\\SearchProjectionDefinition",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "d0e0e8cd561f37b0b7f672eafd8f42542a796abb42e7c8634908c5972d7c1192"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Data\\SearchProjectionMutation",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "5a35697fbe6e7896692c399d30a9430edf95d464e6a593bba3fe5182cfa61df9"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Enums\\ProjectionMutationKind",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "5b9c8f938ad9227e7fc36b99114dd0943da11c6387b584e9043821502ae6b7e8"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Enums\\ProjectionWriteResult",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "2a4fe1198dbe2deb808eb7fc88197a6d492e29cd64213763d4e20e47ecd830a9"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\Exceptions\\ProjectionContentConflict",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
+            "target_sha256": "3654ddc6cf5c33481226bc3ffb05fd8c7d9148dd01c3d6113d04bf24c75190ee"
+        },
+        {
+            "baseline": "Chatom\\Search\\SearchPlugin",
+            "target": "Chatom\\Search\\Internal\\SearchPlugin",
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "close+move",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\SearchProjectionSource",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "06ccfd50f8f84b0afdd8f0e06e338aebeceb30725a67e9b7fe982e80ebb0876b"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Search\\SearchProjectionWriter",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "cdc58fe911f8799a2f10d361207ad0ab5f9275e539a1a73dd1c4dd65a8e4f580"
+        },
+        {
+            "baseline": "Chatom\\Search\\SearchServiceProvider",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P3",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": null
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Concerns\\CapturesTenantContext",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "basis": "D27",
+            "surface": null,
+            "target_sha256": "873fbf738f5e70458ce54badd2326a18201e9cd18a28fb917c061eded05d84cb"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Contracts\\SpaceSelector",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "8df15fb4d86d4053899209e07d4fc2dde604cceea1ecea038b51783364b7bf98"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Contracts\\TenantContext",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "7837d6d24b36f1986eba9cd455ead1dad304b71d346e875e0d324d415a4eef5a"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Data\\TenantKey",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "e94d6c395c52a57650ca2289cbce718d995074330d694b98ce67bf66fde11292"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Exceptions\\TenantContextMismatchException",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "c9e5b5e82e86123b1354e6259a0d02ea8d50fe975ddbbdb268fcd8f372a45472"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Testing\\SpaceRegistryView",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "0c59e9291c2be138a6e64337393e46ebc96b32a98ea6221df584b9d4549e0cf7"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Spaces\\Testing\\SpaceTesting",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
+            "target_sha256": "2b203440046c9d40c4ca0a9deaf250cbcdd923f0a78a6c193d387bc8ede69816"
+        },
+        {
+            "baseline": "Chatom\\Storage\\Contracts\\DriverFactory",
+            "target": "Chatom\\Plugins\\Contracts\\DriverFactory",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move+change",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "40adaadbf0f907392b6507f4f8527d850ffd0661a00b780062a273c93ad36c0b"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Contracts\\MediaProbe",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "36520a8e5df28b3c831ce5167206074b12428be2000ae5ce1db4676506155268"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Contracts\\MessageFileSource",
+            "marker": null,
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "6bf6d10f84d1668c4ecbf8aa56353eeb81e6d93ed15e5a1d66d851ee2a7bd2a5"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Data\\FileReference",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "a2e8dacb2db091ca82a4564556617d16d4b8a01a1ad6dc672aa3151f0390912e"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Data\\MediaProbeResult",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "7321054eb932eca58f72eadc9642821b1c7f34563f416bb03c7376a35078c576"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Storage\\Enums\\MediaKind",
+            "marker": null,
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "b58eb03524000c3c8cd22b265dbde522767c7235ae1ffe17f9c9449fbc7542c1"
+        },
+        {
+            "baseline": null,
+            "target": "Chatom\\Support\\Contracts\\ScopedCursorCodec",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P2",
+            "surface": null,
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "9511e571a8c20f52aa51bbabd427fdf1151aff1f5df1d74e4aa666741a889203"
+        },
+        {
+            "baseline": "Chatom\\Support\\Models\\Concerns\\HasChatomKey",
+            "target": "Chatom\\Spaces\\Models\\Concerns\\HasChatomKey",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "213e45e339e712b1ba1d35bb7841c218367639fe2b2d8d6bf8994f819622a3d8"
+        },
+        {
+            "baseline": "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel",
+            "target": "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map",
+            "target_sha256": "3e9956b51bd0a360984b1c58e24ce6a8db31dabfb9166984652885df413adc9b"
+        },
+        {
+            "baseline": "Chatom\\Testkit\\StagedAttachment",
+            "target": "Chatom\\Attachments\\Testing\\StagedAttachment",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "move",
+            "phase": "P2",
+            "surface": null,
+            "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
+            "target_sha256": "7fa8e3d93ac2e6561407812becef41cc13a098c257678d82de1279a6848d861b"
+        },
+        {
             "baseline": null,
             "target": "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
             "marker": null,
@@ -2538,6 +2505,50 @@
             "target_sha256": "231ceeaea63935ae392b18515543daafa97bb752aa2ac2a0db4b7c6323e9e74b"
         },
         {
+            "baseline": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
+            "target": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
+            "marker": "Api",
+            "target_marker": "Api",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map; message names Chatom\\Storage\\Contracts\\MediaProbe; Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "a64b3b915120c5da08fe9f7ab60b54997a8f7f4de73b70665c4262e0983fb33d"
+        },
+        {
+            "baseline": "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe",
+            "target": "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "rename",
+            "phase": "P2",
+            "surface": null,
+            "basis": "D28: implements MediaProbe [SpiI], returns MediaProbeResult [SpiC] (R5)",
+            "target_sha256": "ee3e54af01b323b0bf11752a28f6c486dead19b945e8e6208f864be534ddef4d"
+        },
+        {
+            "baseline": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
+            "target": "Chatom\\VoiceMessage\\VoiceMessagePlugin",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map; no requires; declares mediaProbe(MediaKind::Voice, ...); Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
+            "target_sha256": "7570d5159f903b115782ed902131cb8723129dfca8c8c8e5e9819e678b196f07"
+        },
+        {
+            "baseline": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "target": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; registered via Plugins::add; no AttachmentProbe binding",
+            "target_sha256": null
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
             "marker": null,
@@ -2549,6 +2560,28 @@
             "target_sha256": "2e294dcb485f463095f1f783d06be91e52777257540118ea164123b91da0965e"
         },
         {
+            "baseline": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
+            "target": "Chatom\\Webhooks\\Contracts\\WebhookSecretStore",
+            "marker": "SpiI",
+            "target_marker": "SpiI",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map",
+            "target_sha256": "f386732f4f9d3308b4f134926fdf40a22b30157fb421c456c76b48aefd45166b"
+        },
+        {
+            "baseline": "Chatom\\Webhooks\\Enums\\WebhookEvent",
+            "target": "Chatom\\Webhooks\\Enums\\WebhookEvent",
+            "marker": "Api",
+            "target_marker": "Api",
+            "action": "change",
+            "phase": "P2",
+            "surface": "members",
+            "basis": "type-map",
+            "target_sha256": "8d9cdae86a1a80d4dd3bf0fd657588c17a0d4c9e1d89eee7545f6cf64468bb53"
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Webhooks\\Enums\\WebhooksErrorCode",
             "marker": null,
@@ -2558,6 +2591,17 @@
             "surface": null,
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages.",
             "target_sha256": "c9b3ff78295b921603f339a6078302c43d4423bf69dd1eb819b216f22d5fa2a6"
+        },
+        {
+            "baseline": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "target": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "marker": "SpiC",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2",
+            "surface": "semantic",
+            "basis": "type-map; registered via Plugins::add; 'enabled' key retired (D9)",
+            "target_sha256": null
         }
     ],
     "members": [
@@ -3777,6 +3821,12 @@
             "change": "added",
             "to": "tablePrefix(): string",
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "type": "Chatom\\Messages\\Contracts\\Messages",
+            "member": "methods.purge",
+            "change": "added",
+            "basis": "P0.6: public Messages::purge() delegating to MessagePurge SPI"
         }
     ],
     "platform": [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Internal\Console;
 
+use Chatom\Agents\Contracts\AgentReplyPruner;
 use Chatom\Outbox\Internal\DeliveryStorage;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -32,7 +33,7 @@ final class PruneCommand extends Command
 
     protected $description = 'Prune settled outbox rows and terminal companion deliveries past the retention window';
 
-    public function handle(SpaceDefinitions $spaces): int
+    public function handle(SpaceDefinitions $spaces, AgentReplyPruner $agentReplyPruner): int
     {
         $cutoff = now()->subDays($this->days());
 
@@ -50,8 +51,10 @@ final class PruneCommand extends Command
             $outbox += $this->pruneOutbox(space: $space, cutoff: $cutoff);
         }
         $protected = $this->protectedReceipts(spaces: $spaces);
+        $agentReplies = $agentReplyPruner->prune($cutoff);
 
         $this->components->info("Pruned {$outbox} outbox row(s). Kept {$protected} idempotency receipt(s).");
+        $this->components->info("Pruned {$agentReplies->slots} agent reply slot(s) and {$agentReplies->changes} agent reply change(s).");
 
         foreach (resolve(PluginContributions::class)->pruners() as $pruner) {
             $this->components->info($pruner->prune($spaces, $cutoff));
