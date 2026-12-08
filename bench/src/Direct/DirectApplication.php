@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Bench\Direct;
 
+use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\Bench\Guard\DisposableDatabase;
 use Chatom\Bench\Http\BenchServiceProvider;
 use Chatom\Bench\Results\Values;
+use Chatom\Forum\ForumServiceProvider;
+use Chatom\Poll\PollServiceProvider;
+use Chatom\VoiceMessage\VoiceMessageServiceProvider;
+use Chatom\Webhooks\WebhooksServiceProvider;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Foundation\Application;
 use Orchestra\Testbench\Foundation\Application as Testbench;
@@ -15,17 +20,37 @@ use Symfony\Component\Yaml\Yaml;
 
 /**
  * Boots the packages in a Testbench application so the direct profiles run without Docker (`bench/bin/direct.php`):
- * the providers of `testbench.yaml`, the bench provider in direct mode (in-process presence, no storage, one space) and
- * the database of the `DB_*` environment, which must pass the disposable-database guard.
+ * the providers of `testbench.yaml`, the companion package providers, the bench provider in direct mode (in-process
+ * presence, no storage, one space) and the database of the `DB_*` environment, which must pass the disposable-database guard.
  */
 final class DirectApplication
 {
+    /** @var list<class-string> */
+    private const array COMPANION_PROVIDERS = [
+        AttachmentsServiceProvider::class,
+        ForumServiceProvider::class,
+        PollServiceProvider::class,
+        VoiceMessageServiceProvider::class,
+        WebhooksServiceProvider::class,
+    ];
+
     public static function create(): Application
     {
         BenchServiceProvider::useDirectDrivers();
         $root = dirname(__DIR__, 3);
         /** @var array{providers: list<string>} $config */
         $config = Yaml::parseFile($root.'/testbench.yaml');
+        $providers = array_values(array_unique([
+            ...array_map(static fn (string $provider): string => str_replace('\\\\', '\\', $provider), $config['providers']),
+            ...self::COMPANION_PROVIDERS,
+            BenchServiceProvider::class,
+        ]));
+
+        foreach ($providers as $provider) {
+            if (! class_exists($provider)) {
+                throw new RuntimeException('Missing bench provider '.$provider);
+            }
+        }
 
         return Testbench::create(
             resolvingCallback: static function (Application $app): void {
@@ -39,15 +64,7 @@ final class DirectApplication
                     $app->make(Repository::class)->set('packman.schema.auto_load_migrations', true);
                 });
             },
-            options: ['extra' => ['providers' => [...array_map(static function (string $provider): string {
-                $provider = str_replace('\\\\', '\\', $provider);
-
-                if (! class_exists($provider)) {
-                    throw new RuntimeException('Missing bench provider '.$provider);
-                }
-
-                return $provider;
-            }, $config['providers']), BenchServiceProvider::class]]],
+            options: ['extra' => ['providers' => $providers]],
         );
     }
 
