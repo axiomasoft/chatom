@@ -213,7 +213,16 @@ jobs:
           composer show orchestra/testbench | grep -E '^(name|versions)'
 
       - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
-        run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+        env:
+          PHP_LANE: ${{ matrix.php }}
+        run: |
+          # No roave/backward-compatibility-check release allows PHP 8.6 yet (8.27 declares ~8.4.0 || ~8.5.0). The 8.6 lane
+          # installs the isolated tool past that one constraint so its tests still run there; the BC gate itself runs on 8.4.
+          platform=()
+          if [[ "$PHP_LANE" == 8.6 ]]; then
+            platform=(--ignore-platform-req=php)
+          fi
+          composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress "${platform[@]}"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
