@@ -14,6 +14,7 @@ use Chatom\Schema\ChatomSchemaSets;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Search\Internal\SearchPlugin;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Foundation\Application;
 use Packman\Attributes\Internal;
 use Packman\Doctor\Laravel\DoctorChecks;
@@ -28,6 +29,9 @@ use Packman\Plugins\Laravel\ExtensionRegistrar;
 #[Internal('Package registrar invoked by ChatomServiceProvider.')]
 final class ChatomExtensionRegistrar implements PackageRegistrar
 {
+    /** Container id of the host's panel provider tag, bound by ChatomServiceProvider::register(). */
+    public const string PANEL_PROVIDER_TAG = 'chatom.panels.provider-tag';
+
     public function register(Application $app): void
     {
         ExtensionRegistrar::builtInFor($app, ChatomCorePlugin::class, BroadcastingPlugin::class, PresencePlugin::class, SearchPlugin::class);
@@ -52,8 +56,7 @@ final class ChatomExtensionRegistrar implements PackageRegistrar
             return;
         }
 
-        $config = $app->make('config');
-        $tag = $config->get('packman.panels.provider_tag', $config->get('packman-panels.provider_tag', 'packman.panels.providers'));
+        $tag = Values::string($app->make(self::PANEL_PROVIDER_TAG));
         $tagged = [];
         foreach ($app->make(PluginInspector::class)->describe() as $plugin) {
             if ($plugin->class !== ChatomCorePlugin::class && ! is_a($plugin->class, ChatomExtension::class, true)) {

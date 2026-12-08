@@ -13,6 +13,7 @@ use Chatom\Laravel\Registrars\ChatomRuntimeRegistrar;
 use Chatom\Schema\Internal\Bootstrap\SchemaBootstrap;
 use Illuminate\Console\Events\ArtisanStarting;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
@@ -44,6 +45,14 @@ final class ChatomServiceProvider extends ServiceProvider
             return;
         }
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
+        // packman-panels compiles its provider tag only into its internal PanelsOptions, so the host's tag is read here,
+        // where raw config reads are allowed, with the same precedence (packman.panels over packman-panels).
+        $this->app->bindIf(ChatomExtensionRegistrar::PANEL_PROVIDER_TAG, static function (Application $app): string {
+            $config = $app->make('config');
+            $tag = $config->get('packman.panels.provider_tag', $config->get('packman-panels.provider_tag'));
+
+            return is_string($tag) && $tag !== '' ? $tag : 'packman.panels.providers';
+        });
         $this->registerPackageRegistrars();
         $this->app->instance('chatom.provider.registered', true);
     }
