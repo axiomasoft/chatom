@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Messages\Contracts\MessagePurge;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Data\EditMessage;
@@ -16,6 +17,7 @@ use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
+use Chatom\Messages\Data\PurgeMessage;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Data\SendMessageResult;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
@@ -44,6 +46,7 @@ final readonly class MessagesApi implements Messages
         private PlainTextRenderer $plainText,
         private MessageViewMapper $views,
         private MessageBatchReader $batch,
+        private MessagePurge $purger,
     ) {}
 
     public function send(SendMessage $command): SendMessageResult
@@ -97,6 +100,11 @@ final readonly class MessagesApi implements Messages
             scope: $command->scope,
             expectedRevision: $command->expectedRevision,
         );
+    }
+
+    public function purge(PurgeMessage $command): void
+    {
+        $this->purger->purge($command);
     }
 
     public function find(FindMessage $query): MessageView

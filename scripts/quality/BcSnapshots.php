@@ -293,7 +293,8 @@ final class BcSnapshots
         $publicManifest = $destination.'/resources/contracts/php-api.json';
 
         if (is_file($publicManifest)) {
-            $public = array_keys(self::json($publicManifest)['types']);
+            $manifestData = self::json($publicManifest);
+            $public = array_keys(is_array($manifestData['symbols'] ?? null) ? $manifestData['symbols'] : (is_array($manifestData['types'] ?? null) ? $manifestData['types'] : []));
 
             if (array_diff($public, $exports['classes']) !== []) {
                 throw new RuntimeException('Public manifest classes missing from owning Roave autoload');

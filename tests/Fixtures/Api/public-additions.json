@@ -4627,6 +4627,128 @@
             "compatibility": "additive",
             "compatibility_test": "packages/webhooks/tests/Feature/PackmanIntegrationTest.php",
             "decision_reference": "docs/plans/projects/03-chatom.md; Stage 4 Packman integration"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Agents\\Contracts\\AgentReplyPruner",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Agents\\Contracts\\AgentReplyPruner",
+            "members": [
+                "methods/prune"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Agents/Contracts/AgentReplyPruner.php",
+                "start_line": 11,
+                "end_line": 15
+            },
+            "category": "api",
+            "caller": "packages/core/src/Agents/Internal/Services/AgentReplyRetentionPruner.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Chatom\\Agents\\Contracts\\AgentReplyPruner: No public contract existed to prune chatom_agent_reply_slots and chatom_agent_reply_changes in bounded TTL batches.",
+            "why_internal_is_insufficient": "Hosts and scheduled pruning need a public API entry point to reclaim bounded agent reply retention tables without importing internals.",
+            "alternative_considered": "Leaving agent reply logs unpruned causes unbounded table growth.",
+            "evolution_strategy": "Additive public API contract; existing signatures remain stable.",
+            "compatibility": "additive",
+            "compatibility_test": "packages/core/tests/Feature/AgentReplyRetentionPrunerTest.php",
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; P0.6"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Agents\\Data\\AgentReplyPruneResult",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Agents\\Data\\AgentReplyPruneResult",
+            "members": [
+                "methods/__construct",
+                "properties/changes",
+                "properties/slots"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Agents/Data/AgentReplyPruneResult.php",
+                "start_line": 9,
+                "end_line": 16
+            },
+            "category": "api",
+            "caller": "packages/core/src/Agents/Internal/Services/AgentReplyRetentionPruner.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Chatom\\Agents\\Data\\AgentReplyPruneResult: Typed result DTO returned by AgentReplyPruner::prune().",
+            "why_internal_is_insufficient": "Callers of AgentReplyPruner::prune() require a public immutable result DTO.",
+            "alternative_considered": "Returning an untyped associative array violates typed contract policy.",
+            "evolution_strategy": "Additive immutable value object.",
+            "compatibility": "additive",
+            "compatibility_test": "packages/core/tests/Feature/AgentReplyRetentionPrunerTest.php",
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; P0.6"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Contracts\\MessagePurge",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessagePurge",
+            "members": [
+                "methods/purge"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Contracts/MessagePurge.php",
+                "start_line": 11,
+                "end_line": 15
+            },
+            "category": "spi.implement",
+            "caller": "packages/core/src/Messages/Internal/Services/MessagesApi.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Chatom\\Messages\\Contracts\\MessagePurge: MessageService::purge() was internal and not exposed as a public SPI.",
+            "why_internal_is_insufficient": "Host orchestrators must invoke or customize message erasure without importing internal MessageService.",
+            "alternative_considered": "Calling internal MessageService directly violates package boundary rules.",
+            "evolution_strategy": "Additive SPI wrapping internal MessageService::purge() and MessagePurgeMemberV2.",
+            "compatibility": "additive",
+            "compatibility_test": "packages/core/tests/Feature/MessagePurgeAndChannelNamerTest.php",
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; P0.6"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Contracts\\Messages::purge",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\Messages/methods/purge",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Contracts/Messages.php",
+                "start_line": 26,
+                "end_line": 28
+            },
+            "category": "api",
+            "caller": "packages/core/tests/Feature/MessagePurgeAndChannelNamerTest.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Chatom\\Messages\\Contracts\\Messages::purge: Public Messages contract lacked purge() for permanent erasure.",
+            "why_internal_is_insufficient": "Host consumers interact through Messages rather than internal MessageService.",
+            "alternative_considered": "Requiring hosts to resolve internal MessageService.",
+            "evolution_strategy": "Additive method on Api interface.",
+            "compatibility": "additive",
+            "compatibility_test": "packages/core/tests/Feature/MessagePurgeAndChannelNamerTest.php",
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; P0.6"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Data\\PurgeMessage",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Data\\PurgeMessage",
+            "members": [
+                "methods/__construct",
+                "properties/message",
+                "properties/space"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Data/PurgeMessage.php",
+                "start_line": 10,
+                "end_line": 17
+            },
+            "category": "api",
+            "caller": "packages/core/src/Messages/Internal/Services/MessagesApi.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Chatom\\Messages\\Data\\PurgeMessage: Typed command DTO for MessagePurge::purge() and Messages::purge().",
+            "why_internal_is_insufficient": "Public command DTO required at the package boundary.",
+            "alternative_considered": "Passing raw strings without SpaceId/MessageId typing.",
+            "evolution_strategy": "Additive immutable command DTO.",
+            "compatibility": "additive",
+            "compatibility_test": "packages/core/tests/Feature/MessagePurgeAndChannelNamerTest.php",
+            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; P0.6"
         }
     ]
 }

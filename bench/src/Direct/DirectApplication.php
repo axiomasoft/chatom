@@ -36,6 +36,7 @@ final class DirectApplication
                     $app->make(Repository::class)->set('database.default', 'bench');
                     $app->make(Repository::class)->set('database.connections.bench', $connection);
                     $app->make(Repository::class)->set('app.key', 'base64:'.base64_encode(str_repeat('b', 32)));
+                    $app->make(Repository::class)->set('packman.schema.auto_load_migrations', true);
                 });
             },
             options: ['extra' => ['providers' => [...array_map(static function (string $provider): string {

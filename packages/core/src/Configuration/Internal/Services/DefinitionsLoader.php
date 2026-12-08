@@ -26,6 +26,7 @@ use Packman\Attributes\Internal;
 use Packman\Config\Contracts\ConfigSection;
 use Packman\Config\Data\CompileContext;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Contracts\Registry\PluginActivationGate;
 use Packman\Plugins\Laravel\ExtensionRegistrar;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -205,7 +206,7 @@ final readonly class DefinitionsLoader
         if (in_array('chatom.core', $globalDisabled, true) || in_array('chatom.core', $disabled, true) || $gate?->isEnabled('chatom.core') === false) {
             throw InvalidPluginGraphException::fromProblems(['PLUGIN_DISABLED_DEPENDENCY Chatom requires chatom.core']);
         }
-        if ($gate !== null || $globalDisabled !== []) {
+        if ($gate instanceof PluginActivationGate || $globalDisabled !== []) {
             foreach ($plugins as $pluginClass) {
                 $reflection = new ReflectionClass($pluginClass);
 

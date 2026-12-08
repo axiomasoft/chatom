@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom",
-    "description": "Embeddable, transport-agnostic Laravel chat domain core — spaces, channels, members, messages, swappable drivers.",
+    "description": "Embeddable, transport-agnostic Laravel chat domain core \u2014 spaces, channels, members, messages, swappable drivers.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -23,11 +23,11 @@
         "source": "https://github.com/axiomasoft/chatom"
     },
     "require": {
-        "php": ">=8.4 <8.6",
-        "axiomasoft/packman": "^0.1",
-        "axiomasoft/packman-panels": "^0.1",
-        "axiomasoft/packman-plugins": "^0.1.1",
-        "axiomasoft/packman-schema": "^0.1",
+        "php": ">=8.4 <8.7",
+        "axiomasoft/packman": "^0.1.2",
+        "axiomasoft/packman-panels": "^0.1.2",
+        "axiomasoft/packman-plugins": "^0.1.2",
+        "axiomasoft/packman-schema": "^0.1.2",
         "illuminate/cache": "^13.0",
         "illuminate/console": "^13.0",
         "illuminate/contracts": "^13.0",
@@ -218,7 +218,7 @@
         }
     },
     "require-dev": {
-        "axiomasoft/packman-testkit": "^0.1",
+        "axiomasoft/packman-testkit": "^0.1.2",
         "orchestra/testbench": "^11.3",
         "orchestra/testbench-core": "^11.3",
         "pestphp/pest": "^5.2",
@@ -242,11 +242,11 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "axiomasoft/packman": "0.1.1",
-                    "axiomasoft/packman-panels": "0.1.1",
-                    "axiomasoft/packman-plugins": "0.1.1",
-                    "axiomasoft/packman-schema": "0.1.1",
-                    "axiomasoft/packman-testkit": "0.1.1"
+                    "axiomasoft/packman": "0.1.2",
+                    "axiomasoft/packman-panels": "0.1.2",
+                    "axiomasoft/packman-plugins": "0.1.2",
+                    "axiomasoft/packman-schema": "0.1.2",
+                    "axiomasoft/packman-testkit": "0.1.2"
                 }
             }
         },

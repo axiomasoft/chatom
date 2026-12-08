@@ -165,7 +165,7 @@ trait ResolvesChatomHttp
             ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName()));
         $policy = $space->policyFor('channel') ?? ChannelPolicy::class;
 
-        if ((new ReflectionMethod($policy, 'view'))->class === ChannelPolicy::class) {
+        if (new ReflectionMethod($policy, 'view')->class === ChannelPolicy::class) {
             return $seated;
         }
 

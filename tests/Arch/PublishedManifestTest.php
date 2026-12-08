@@ -12,7 +12,7 @@ function publishedManifestViolations(array $manifest, string $slug): array
     foreach (['require', 'require-dev'] as $section) {
         foreach ($manifest[$section] ?? [] as $package => $constraint) {
             if (str_starts_with($package, 'axiomasoft/packman')) {
-                $minimum = $package === 'axiomasoft/packman-plugins' && $slug !== 'testkit' ? '^0.1.1' : '^0.1';
+                $minimum = '^0.1.2';
                 if ($constraint !== $minimum) {
                     $errors[] = "{$section}.{$package} must be {$minimum}; got {$constraint}";
                 }

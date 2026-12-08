@@ -1294,8 +1294,8 @@
                         "published_sha256": "ef234cbf077db41d5e67ac05aa959cfe64ec54d119c4ef70b6a4a85004f3ee8f"
                     },
                     "core": {
-                        "generated_sha256": "aab2d6b2f54fcf387ec25696d20c42b23c13f4384fc4d9894fd20f0a14b36f60",
-                        "published_sha256": "aab2d6b2f54fcf387ec25696d20c42b23c13f4384fc4d9894fd20f0a14b36f60"
+                        "generated_sha256": "427cde8cd2b75bb3a716a43300c016cf6e6bf2731a97544f8a6362c0942d66e5",
+                        "published_sha256": "427cde8cd2b75bb3a716a43300c016cf6e6bf2731a97544f8a6362c0942d66e5"
                     },
                     "forum": {
                         "generated_sha256": "b7ac0b8c9f8d7ce4183d5563d90e21a7becd619adb0c9f7c8e0ff19df85b8061",
@@ -2966,9 +2966,9 @@
                             "testing": 9
                         },
                         "candidate": {
-                            "api": 187,
+                            "api": 190,
                             "spi.call": 161,
-                            "spi.implement": 75,
+                            "spi.implement": 76,
                             "wire": 0,
                             "testing": 9
                         }
@@ -12879,9 +12879,9 @@
                             "testing": 9
                         },
                         "candidate": {
-                            "api": 187,
+                            "api": 190,
                             "spi.call": 161,
-                            "spi.implement": 75,
+                            "spi.implement": 76,
                             "wire": 0,
                             "testing": 9
                         }

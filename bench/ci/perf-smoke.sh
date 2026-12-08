@@ -67,7 +67,7 @@ export DB_CONNECTION=pgsql APP_ENV=testing BENCH_PROFILE=0 BENCH_LIMITS_MODE=ser
 base_db="chatom_perf_${run}_base_bench"
 head_db="chatom_perf_${run}_head_bench"
 "$php_bin" "$root/bench/ci/databases.php" create "$ledger" "$base_db" "$head_db"
-"$php_bin" "$root/bench/bin/host-profile.php" init "$out/host.local.json" "ci-$run" 'Same-job paired runner'
+"$php_bin" "$head_tree/bench/bin/host-profile.php" init "$out/host.local.json" "ci-$run" 'Same-job paired runner'
 for side in base head; do
   tree="$base_tree"; db="$base_db"
   if [[ "$side" == head ]]; then tree="$head_tree"; db="$head_db"; fi
@@ -95,7 +95,7 @@ for pair in {1..7}; do
 done
 printf '%s\n' "$((SECONDS-start))" > "$out/measurement-seconds.txt"
 code=0
-"$php_bin" "$root/bench/bin/compare.php" --gate=pr --policy="$policy" --profiles="$profiles_csv" --threshold="$threshold" --pairs="$out/pairs" --host-config="$out/host.local.json" --out="$out/comparison.json" || code=$?
+"$php_bin" "$head_tree/bench/bin/compare.php" --gate=pr --policy="$policy" --profiles="$profiles_csv" --threshold="$threshold" --pairs="$out/pairs" --host-config="$out/host.local.json" --out="$out/comparison.json" || code=$?
 printf '%s\n' "$code" > "$out/comparison-exit.txt"
 if [[ "$code" == 78 ]]; then
   echo '::warning::Performance comparison is INCONCLUSIVE; evidence retained, no retry.'
