@@ -7,6 +7,10 @@ use Symfony\Component\Process\Process;
 
 it('types Eloquent instance forwarding without disabling strict call checks', function (): void {
     $root = dirname(__DIR__, 3);
+    // Larastan boots the Testbench skeleton. On a fresh checkout it has no bootstrap/cache/packages.php and no vendor link, and
+    // its first boot then caches an empty package manifest, so no Chatom provider is registered and ForumSettings stays unbound.
+    // Discovering the packages first makes the result independent of whether an earlier test or run already warmed the skeleton.
+    (new Process([PHP_BINARY, 'vendor/bin/testbench', 'package:discover'], $root, timeout: 120))->mustRun();
     $positive = new Process([
         PHP_BINARY, 'vendor/bin/phpstan', 'analyse', '-c', 'phpstan.strict.neon',
         '--no-progress', '--memory-limit=1G', '--error-format=json',
