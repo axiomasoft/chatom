@@ -195,7 +195,10 @@
                 "core",
                 "testkit",
                 "attachments",
-                "forum"
+                "forum",
+                "poll",
+                "voice-message",
+                "webhooks"
             ]
         },
         "quality": {
