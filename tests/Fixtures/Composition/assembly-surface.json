@@ -92,6 +92,12 @@
             "concrete": "factory"
         },
         {
+            "abstract": "Chatom\\Agents\\Contracts\\AgentReplyPruner",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Agents\\Internal\\Services\\AgentReplyRetentionPruner"
+        },
+        {
             "abstract": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
             "shared": true,
             "scoped": false,
@@ -111,12 +117,6 @@
         },
         {
             "abstract": "Chatom\\Attachments\\Internal\\Settings\\AttachmentSettings",
-            "shared": false,
-            "scoped": false,
-            "concrete": "factory"
-        },
-        {
-            "abstract": "Chatom\\Attachments\\Panels\\AttachmentsPanelProvider",
             "shared": false,
             "scoped": false,
             "concrete": "factory"
@@ -488,12 +488,6 @@
             "concrete": "factory"
         },
         {
-            "abstract": "Chatom\\Forum\\Panels\\ForumPanelProvider",
-            "shared": false,
-            "scoped": false,
-            "concrete": "factory"
-        },
-        {
             "abstract": "Chatom\\Forum\\Schema\\ForumSchemaSets",
             "shared": true,
             "scoped": false,
@@ -528,6 +522,12 @@
             "shared": false,
             "scoped": false,
             "concrete": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageLookup"
+        },
+        {
+            "abstract": "Chatom\\Messages\\Contracts\\MessagePurge",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Messages\\Internal\\Services\\MessagePurgeService"
         },
         {
             "abstract": "Chatom\\Messages\\Contracts\\MessageReadLocks",
@@ -662,12 +662,6 @@
             "concrete": "factory"
         },
         {
-            "abstract": "Chatom\\Panels\\ChatomPanelProvider",
-            "shared": false,
-            "scoped": false,
-            "concrete": "factory"
-        },
-        {
             "abstract": "Chatom\\Pins\\Contracts\\Pins",
             "shared": false,
             "scoped": false,
@@ -696,12 +690,6 @@
             "shared": true,
             "scoped": false,
             "concrete": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck"
-        },
-        {
-            "abstract": "Chatom\\Poll\\Panels\\PollPanelProvider",
-            "shared": false,
-            "scoped": false,
-            "concrete": "factory"
         },
         {
             "abstract": "Chatom\\Poll\\Schema\\PollSchemaSets",
@@ -902,12 +890,6 @@
             "concrete": "factory"
         },
         {
-            "abstract": "Chatom\\VoiceMessage\\Panels\\VoiceMessagePanelProvider",
-            "shared": false,
-            "scoped": false,
-            "concrete": "factory"
-        },
-        {
             "abstract": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
             "shared": true,
             "scoped": false,
@@ -956,16 +938,16 @@
             "concrete": "factory"
         },
         {
-            "abstract": "Chatom\\Webhooks\\Panels\\WebhooksPanelProvider",
-            "shared": false,
-            "scoped": false,
-            "concrete": "factory"
-        },
-        {
             "abstract": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets",
             "shared": true,
             "scoped": false,
             "concrete": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets"
+        },
+        {
+            "abstract": "chatom.panels.provider-tag",
+            "shared": false,
+            "scoped": false,
+            "concrete": "factory"
         },
         {
             "abstract": "chatom.repair.verify.PRJ-ATTEMPT",
