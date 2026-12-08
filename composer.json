@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-monorepo",
-    "description": "Development monorepo for chatom — embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
+    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
     "license": "MIT",
     "type": "project",
     "authors": [
@@ -10,12 +10,12 @@
         }
     ],
     "require": {
-        "php": ">=8.4 <8.6",
-        "axiomasoft/packman": "^0.1",
-        "axiomasoft/packman-panels": "^0.1",
-        "axiomasoft/packman-plugins": "^0.1.1",
-        "axiomasoft/packman-schema": "^0.1",
-        "axiomasoft/chatom": "^1.0@RC",
+        "php": ">=8.4 <8.7",
+        "axiomasoft/packman": "^0.1.2",
+        "axiomasoft/packman-panels": "^0.1.2",
+        "axiomasoft/packman-plugins": "^0.1.2",
+        "axiomasoft/packman-schema": "^0.1.2",
+        "axiomasoft/chatom": "1.0.0",
         "axiomasoft/chatom-attachments": "^1.0",
         "axiomasoft/chatom-forum": "^1.0",
         "axiomasoft/chatom-poll": "^1.0",
@@ -23,8 +23,8 @@
         "axiomasoft/chatom-webhooks": "^1.0"
     },
     "require-dev": {
-        "axiomasoft/packman-devtools": "^0.1",
-        "axiomasoft/packman-testkit": "^0.1",
+        "axiomasoft/packman-devtools": "^0.1.2",
+        "axiomasoft/packman-testkit": "^0.1.2",
         "laravel/pint": "^1.18",
         "rector/rector": "^2.6",
         "pestphp/pest": "^5.2",
@@ -74,12 +74,12 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "axiomasoft/packman": "0.1.1",
-                    "axiomasoft/packman-panels": "0.1.1",
-                    "axiomasoft/packman-plugins": "0.1.1",
-                    "axiomasoft/packman-schema": "0.1.1",
-                    "axiomasoft/packman-testkit": "0.1.1",
-                    "axiomasoft/packman-devtools": "0.1.1"
+                    "axiomasoft/packman": "0.1.2",
+                    "axiomasoft/packman-panels": "0.1.2",
+                    "axiomasoft/packman-plugins": "0.1.2",
+                    "axiomasoft/packman-schema": "0.1.2",
+                    "axiomasoft/packman-testkit": "0.1.2",
+                    "axiomasoft/packman-devtools": "0.1.2"
                 }
             }
         },

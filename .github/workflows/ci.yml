@@ -164,7 +164,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
+        php: ['8.4', '8.5', '8.6']
         laravel: ['13.*']
         include:
           - laravel: '13.*'
@@ -698,7 +698,7 @@ jobs:
         run: |
           gate=scripts/release/bc-gate.sh
           # A base that predates the gate has no tools to trust: this tree's own gate runs, once, until the base has them.
-          if [[ "$EVENT_NAME" == pull_request ]] && git cat-file -e "${BASE_SHA}:scripts/release/bc-gate.sh" 2>/dev/null; then
+          if [[ "$EVENT_NAME" == pull_request ]] && git cat-file -e "${BASE_SHA}:scripts/release/bc-gate.sh" 2>/dev/null && git grep -qF "['symbols']" "${BASE_SHA}" -- scripts/quality/BcSnapshots.php 2>/dev/null; then
             ln -s "$GITHUB_WORKSPACE/../packman" var/packman
             git worktree add --detach var/bc-base "$BASE_SHA"
             composer --working-dir=var/bc-base install --prefer-dist --no-interaction --no-progress --no-scripts

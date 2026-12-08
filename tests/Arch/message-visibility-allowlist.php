@@ -104,6 +104,7 @@ return [
         'Chatom\\Messages\\Internal\\Pipeline\\ValidateReferences::target' => 'helper: inChannel() decides with MessageVisibility for the sender (D19)',
         'Chatom\\Messages\\Internal\\Services\\MessagesApi::findMany' => 'trusted PHP API by id; each view carries its status; HTTP callers pass ids they narrowed',
         'Chatom\\Messages\\Internal\\Services\\MessagesApi::message' => 'trusted PHP API by id: find() returns the view with its status; edit() and delete() are decided by the Authorize stages on the locked row',
+        'Chatom\\Messages\\Internal\\Services\\MessagePurgeService::purge' => 'trusted PHP API / MessagePurge SPI: looks up a message (including soft-deleted) solely to execute permanent GDPR/152-FZ erasure with no reader output',
         'Chatom\\Messages\\Internal\\Services\\RepositoryMessageLookup::find' => 'the MessageLookup contract: a lookup by id; its callers decide',
         'Chatom\\Pins\\Internal\\Services\\PinsApi::pin' => 'trusted PHP API: AuthorizePin decides on the locked row',
         'Chatom\\Pins\\Internal\\Services\\PinsApi::unpin' => 'trusted PHP API: AuthorizePin decides on the locked row',

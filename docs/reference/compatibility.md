@@ -13,7 +13,7 @@ Every chatom package of one application is installed at the same version. These 
 
 | Component | Supported versions |
 | --- | --- |
-| PHP | `8.4`, `8.5` |
+| PHP | `8.4`, `8.5`, `8.6` |
 | Laravel | `13` |
 | Node (TypeScript clients) | `26` |
 
@@ -42,3 +42,4 @@ Every PHP version is combined with every Laravel version.
 | --- | --- | --- |
 | `8.4` | `13` | `^11.3` |
 | `8.5` | `13` | `^11.3` |
+| `8.6` | `13` | `^11.3` |

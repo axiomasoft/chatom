@@ -890,10 +890,12 @@ This section is generated from the API transition map. It lists every supported 
 
 | Type |
 | --- |
+| `Chatom\Agents\Contracts\AgentReplyPruner` |
 | `Chatom\Agents\Contracts\DurableAgentHandler` |
 | `Chatom\Agents\Contracts\DurableAgentReply` |
 | `Chatom\Agents\Data\AgentInvocation` |
 | `Chatom\Agents\Data\AgentMessageSnapshot` |
+| `Chatom\Agents\Data\AgentReplyPruneResult` |
 | `Chatom\Agents\Testing\AgentJob` |
 | `Chatom\Agents\Testing\AgentJobs` |
 | `Chatom\Agents\Triggers\TextMentionTrigger` |
@@ -965,6 +967,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Http\RouteDependencyProfile` |
 | `Chatom\Messages\Contracts\MessageContentData` |
 | `Chatom\Messages\Contracts\MessageListingScope` |
+| `Chatom\Messages\Contracts\MessagePurge` |
 | `Chatom\Messages\Contracts\MessagePurgeMemberV2` |
 | `Chatom\Messages\Contracts\MessageReadLocks` |
 | `Chatom\Messages\Contracts\MessageSnapshotReader` |
@@ -982,6 +985,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Messages\Data\MessageStreamCursor` |
 | `Chatom\Messages\Data\MessageTransitionResult` |
 | `Chatom\Messages\Data\OwnedMessageMetric` |
+| `Chatom\Messages\Data\PurgeMessage` |
 | `Chatom\Messages\Data\SearchQuery` |
 | `Chatom\Messages\Data\SearchResult` |
 | `Chatom\Messages\Data\TransitionMessageStatus` |
@@ -1213,6 +1217,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Members\Exceptions\MembershipTransitionException` | `@implements` | changed |
 | `Chatom\Members\Exceptions\NotAMemberException` | `@implements` | changed |
 | `Chatom\Messages\Contracts\MessagePipeData` | `methods.parentId` | added |
+| `Chatom\Messages\Contracts\Messages` | `methods.purge` | added |
 | `Chatom\Messages\Data\MessageView` | `methods.__construct` | changed |
 | `Chatom\Messages\Data\MessageView` | `properties.attachments` | added |
 | `Chatom\Messages\Data\MessageView` | `properties.threadRoot` | added |

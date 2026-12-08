@@ -360,6 +360,13 @@
             "sha256": "9ca393ce8992879ffc3bb23d62e994e7fccbbc939c67a9ce01861345557eb73c"
         },
         {
+            "path": "packages/core/src/Agents/Contracts/AgentReplyPruner.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "66eb0fbe600de877dfa20fb8e912ca44728322f70c5eb251782e46e0d69dd974"
+        },
+        {
             "path": "packages/core/src/Agents/Contracts/AgentTrigger.php",
             "package": "core",
             "zone": "general"
@@ -393,6 +400,11 @@
         },
         {
             "path": "packages/core/src/Agents/Data/AgentMessageSnapshot.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Data/AgentReplyPruneResult.php",
             "package": "core",
             "zone": "general"
         },
@@ -443,6 +455,11 @@
         },
         {
             "path": "packages/core/src/Agents/Internal/Services/AgentReplyGuard.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Agents/Internal/Services/AgentReplyRetentionPruner.php",
             "package": "core",
             "zone": "general"
         },
@@ -2599,6 +2616,13 @@
             "sha256": "054b6e99c726a42460f9f294c1c5fca8f524a70d37bd013ccf345893144c12d7"
         },
         {
+            "path": "packages/core/src/Messages/Contracts/MessagePurge.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "0b7bd5282ee3f40eac697385112828f85fe519af34e85d376841b6d8fdd43f34"
+        },
+        {
             "path": "packages/core/src/Messages/Contracts/MessagePurgeMember.php",
             "package": "core",
             "zone": "general",
@@ -2652,7 +2676,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "335a7020e62742f247e31c43af98887a6c55908bd035122ac5f6d31981748169"
+            "sha256": "b587d216035838d913149284fab6714a9023d3417eb2fc006cae525c49e47d28"
         },
         {
             "path": "packages/core/src/Messages/Contracts/RejectionReason.php",
@@ -2745,6 +2769,11 @@
         },
         {
             "path": "packages/core/src/Messages/Data/OwnedMessageMetric.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Data/PurgeMessage.php",
             "package": "core",
             "zone": "general"
         },
@@ -3206,6 +3235,11 @@
             "path": "packages/core/src/Messages/Internal/Services/CapturedMessageCleanup.php",
             "package": "core",
             "zone": "security"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Services/MessagePurgeService.php",
+            "package": "core",
+            "zone": "general"
         },
         {
             "path": "packages/core/src/Messages/Internal/Services/MessageService.php",

@@ -21,13 +21,13 @@
         "source": "https://github.com/axiomasoft/chatom"
     },
     "require": {
-        "php": ">=8.4 <8.6",
+        "php": ">=8.4 <8.7",
         "ext-mbstring": "*",
         "axiomasoft/chatom": "^1.0",
-        "axiomasoft/packman": "^0.1",
-        "axiomasoft/packman-panels": "^0.1",
-        "axiomasoft/packman-plugins": "^0.1.1",
-        "axiomasoft/packman-schema": "^0.1",
+        "axiomasoft/packman": "^0.1.2",
+        "axiomasoft/packman-panels": "^0.1.2",
+        "axiomasoft/packman-plugins": "^0.1.2",
+        "axiomasoft/packman-schema": "^0.1.2",
         "illuminate/collections": "^13.0",
         "illuminate/console": "^13.0",
         "illuminate/contracts": "^13.0",
@@ -144,11 +144,11 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "axiomasoft/packman": "0.1.1",
-                    "axiomasoft/packman-panels": "0.1.1",
-                    "axiomasoft/packman-plugins": "0.1.1",
-                    "axiomasoft/packman-schema": "0.1.1",
-                    "axiomasoft/packman-testkit": "0.1.1"
+                    "axiomasoft/packman": "0.1.2",
+                    "axiomasoft/packman-panels": "0.1.2",
+                    "axiomasoft/packman-plugins": "0.1.2",
+                    "axiomasoft/packman-schema": "0.1.2",
+                    "axiomasoft/packman-testkit": "0.1.2"
                 }
             }
         },

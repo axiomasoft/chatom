@@ -48,7 +48,7 @@ final class ChatomExtensionRegistrar implements PackageRegistrar
     /** Packman's builder registration and the descriptor catalogue are separate surfaces. */
     private static function registerPanelDescriptors(Application $app): void
     {
-        if ($app->bound('chatom.panel-descriptors.registered')) {
+        if ($app->bound('chatom.space-descriptors.registered')) {
             return;
         }
 
@@ -68,7 +68,7 @@ final class ChatomExtensionRegistrar implements PackageRegistrar
                 }
             }
         }
-        $app->instance('chatom.panel-descriptors.registered', true);
+        $app->instance('chatom.space-descriptors.registered', true);
     }
 
     public function boot(Application $app): void {}
