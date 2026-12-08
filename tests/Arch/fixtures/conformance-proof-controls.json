@@ -11460,7 +11460,7 @@
             "assertions": {
                 "graph_sha256": "cb726ecc9f1391e4d9932fb6595b80f8cdae560c6fd34eae9b6b0e837b091866",
                 "core_graph_sha256": "946bb4fe66f2ca289a9af1cc7ebaf021830bced381fb0fccd97e01494521e8e5",
-                "surface_sha256": "7ad6bc39fc3c99e3564e16a1f8bde325bb908250c6bbad71fb661a79b3ea3c4b",
+                "surface_sha256": "4fa97772eeeeb17e6c3ade035b11448b11f8ab2948675df9307276db679df536",
                 "forum_operations": [
                     "forum.accept-answer",
                     "forum.cast-vote",

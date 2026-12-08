@@ -1736,6 +1736,11 @@
             "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
         },
         {
+            "path": "packages/core/src/ChatomServiceProvider.php",
+            "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
+            "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."
+        },
+        {
             "path": "packages/core/src/Laravel/Registrars/ChatomExtensionRegistrar.php",
             "regex": "/(?:Packman\\\\Panels|\\\\Panels\\b|PanelExtensionBridge|WithPanels|ProvidesPanels|PanelsServiceProvider|[A-Za-z]*PanelProvider|PanelBuilder|PanelDescriptor|PanelSlot|PanelAccess|PanelContext|PanelReference|PanelRegistry|PanelCatalogue|\\\"Panels\\\"|'Panels'|Packman panel|panels,|panelProviders|panelId|panel\\(|\\$panel\\b|\\->panel\\b|packman[-.]panels|panel\\/1|panels and descriptors|administration surface)/",
             "reason": "Stage 4 Packman integration: upstream axiomasoft/packman-panels contract and facet identifiers."

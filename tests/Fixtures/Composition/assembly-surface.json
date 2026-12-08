@@ -944,7 +944,7 @@
             "concrete": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets"
         },
         {
-            "abstract": "chatom.panels.provider-tag",
+            "abstract": "chatom.packman-panels.provider-tag",
             "shared": false,
             "scoped": false,
             "concrete": "factory"

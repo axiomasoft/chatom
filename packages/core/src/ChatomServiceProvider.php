@@ -47,7 +47,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
         // packman-panels compiles its provider tag only into its internal PanelsOptions, so the host's tag is read here,
         // where raw config reads are allowed, with the same precedence (packman.panels over packman-panels).
-        $this->app->bindIf(ChatomExtensionRegistrar::PANEL_PROVIDER_TAG, static function (Application $app): string {
+        $this->app->bindIf(ChatomExtensionRegistrar::PROVIDER_TAG, static function (Application $app): string {
             $config = $app->make('config');
             $tag = $config->get('packman.panels.provider_tag', $config->get('packman-panels.provider_tag'));
 

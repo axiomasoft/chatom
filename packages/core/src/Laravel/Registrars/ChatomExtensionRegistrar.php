@@ -29,8 +29,8 @@ use Packman\Plugins\Laravel\ExtensionRegistrar;
 #[Internal('Package registrar invoked by ChatomServiceProvider.')]
 final class ChatomExtensionRegistrar implements PackageRegistrar
 {
-    /** Container id of the host's panel provider tag, bound by ChatomServiceProvider::register(). */
-    public const string PANEL_PROVIDER_TAG = 'chatom.panels.provider-tag';
+    /** Container id of the host's packman-panels provider tag, bound by ChatomServiceProvider::register(). */
+    public const string PROVIDER_TAG = 'chatom.packman-panels.provider-tag';
 
     public function register(Application $app): void
     {
@@ -56,7 +56,7 @@ final class ChatomExtensionRegistrar implements PackageRegistrar
             return;
         }
 
-        $tag = Values::string($app->make(self::PANEL_PROVIDER_TAG));
+        $tag = Values::string($app->make(self::PROVIDER_TAG));
         $tagged = [];
         foreach ($app->make(PluginInspector::class)->describe() as $plugin) {
             if ($plugin->class !== ChatomCorePlugin::class && ! is_a($plugin->class, ChatomExtension::class, true)) {
