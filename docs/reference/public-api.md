@@ -64,6 +64,22 @@ Methods:
 
 - `static forMessage(string $message, array $context = []): self`
 
+### `Chatom\Agents\Contracts\AgentReplyPruner` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `prune(Carbon\CarbonInterface $cutoff, int $batchSize = 500): Chatom\Agents\Data\AgentReplyPruneResult`
+
+### `Chatom\Agents\Data\AgentReplyPruneResult` <Badge text="since 1.0" />
+
+final readonly class
+
+Methods:
+
+- `__construct(int $slots, int $changes)`
+
 ### `Chatom\Authorization\Data\AccessDecision` <Badge text="since 1.0" />
 
 final readonly class
@@ -1049,6 +1065,7 @@ Methods:
 - `find(Chatom\Messages\Data\FindMessage $query): Chatom\Messages\Data\MessageView`
 - `findMany(Chatom\Messages\Data\FindMessages $query): array`
 - `history(Chatom\Messages\Data\MessageHistory $query): Chatom\Support\Data\Page`
+- `purge(Chatom\Messages\Data\PurgeMessage $command): void`
 - `send(Chatom\Messages\Data\SendMessage $command): Chatom\Messages\Data\SendMessageResult`
 
 ### `Chatom\Messages\Contracts\RejectionReason` <Badge text="since 1.0" />
@@ -1206,6 +1223,14 @@ final readonly class
 Methods:
 
 - `__construct(string $ownerAlias, string $messageIdColumn, string $integerValueColumn)`
+
+### `Chatom\Messages\Data\PurgeMessage` <Badge text="since 1.0" />
+
+final readonly class
+
+Methods:
+
+- `__construct(Chatom\Messages\Data\MessageId $message, ?Chatom\Spaces\Data\SpaceId $space = null)`
 
 ### `Chatom\Messages\Data\SendMessage` <Badge text="since 1.0" />
 
@@ -2469,6 +2494,14 @@ Methods:
 - `hydrate(Chatom\Spaces\Space $space, array $messages): array`
 - `key(): string`
 - `sendRules(): array`
+
+### `Chatom\Messages\Contracts\MessagePurge` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `purge(Chatom\Messages\Data\PurgeMessage $command): void`
 
 ### `Chatom\Messages\Contracts\MessagePurgeMember` <Badge text="since 1.0" />
 
