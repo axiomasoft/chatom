@@ -2,16 +2,17 @@
 
 ## Prerequisites
 
-PHP 8.4, Composer 2, Node 26 and pnpm 9.
+PHP 8.4–8.6, Composer 2, Node 26 and pnpm 12.6.0 (pinned in `package.json`).
 
 ## Setup
 
-Composer and the packed consumer tests use the Packman release in a sibling checkout. From the Chatom root, set up both workspaces with:
+Composer and the packed consumer tests use Packman in a sibling checkout. Run these commands from the Chatom root to use the revision pinned in CI.
 
 ```bash
-git clone --branch v0.1.1 --depth 1 https://github.com/axiomasoft/packman.git ../packman
+git clone https://github.com/axiomasoft/packman.git ../packman
+git -C ../packman checkout --detach "$(awk '$1 == "ref:" {print $2}' .github/actions/setup-packman/action.yml)"
 composer install
-pnpm install
+pnpm install --frozen-lockfile
 cd docs && npm ci
 ```
 

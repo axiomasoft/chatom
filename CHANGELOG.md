@@ -13,6 +13,10 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- Keep first pages independent of the host request cursor across core and forum. Preserve newer edits during client reconciliation and propagate the latest channel reload result to all waiting consumers.
+
+- Batch attachment locks, poll reads and message visibility checks. Fix webhook retry exhaustion, short voice waveforms and nested query measurements. Preserve numeric space names in the AgenTools bridge and skip duplicate owner lookups.
+
 - A `mention` node names its actor only by `attrs.actorType` and `attrs.actorId`; the former `userId` attribute is no longer read, and a node without both is rejected (`mention_missing_actor_id`).
 
 - Support only the current Node LTS, 26, for the TypeScript packages and tooling: `engines.node` is `>=26`, `@types/node` follows it and CI runs one Node 26 lane.
