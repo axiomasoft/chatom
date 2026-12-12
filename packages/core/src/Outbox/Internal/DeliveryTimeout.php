@@ -15,13 +15,7 @@ final class DeliveryTimeout
 {
     public static function isAvailable(): bool
     {
-        foreach (['pcntl_alarm', 'pcntl_async_signals', 'pcntl_signal', 'pcntl_signal_get_handler'] as $function) {
-            if (! function_exists($function)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(['pcntl_alarm', 'pcntl_async_signals', 'pcntl_signal', 'pcntl_signal_get_handler'], fn (string $function): bool => function_exists($function));
     }
 
     public static function assertAvailable(): void

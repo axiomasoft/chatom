@@ -176,7 +176,7 @@
             "tablename": "chatom_forum_message_hides"
         },
         {
-            "indexdef": "CREATE INDEX chatom_forum_outbox_prune_idx ON public.chatom_forum_outbox USING btree (status, dispatched_at, id)",
+            "indexdef": "CREATE INDEX chatom_forum_outbox_prune_idx ON public.chatom_forum_outbox USING btree (status, created_at, id)",
             "indexname": "chatom_forum_outbox_prune_idx",
             "tablename": "chatom_forum_outbox"
         },
@@ -221,7 +221,8 @@
             "tablename": "chatom_forum_webhook_deliveries"
         },
         {
-            "indexdef": "CREATE INDEX chatom_forum_webhook_deliveries_prune_idx ON public.chatom_forum_webhook_deliveries USING btree (status, updated_at, id)",
+            "indexdef": "CREATE INDEX chatom_forum_webhook_deliveries_prune_idx ON public.chatom_forum_webhook_deliveries USING btree (status, created_at, id)",
+            "indexname": "chatom_forum_webhook_deliveries_prune_idx",
             "indexname": "chatom_forum_webhook_deliveries_prune_idx",
             "tablename": "chatom_forum_webhook_deliveries"
         },
@@ -241,7 +242,7 @@
             "tablename": "chatom_message_hides"
         },
         {
-            "indexdef": "CREATE INDEX chatom_outbox_prune_idx ON public.chatom_outbox USING btree (status, dispatched_at, id)",
+            "indexdef": "CREATE INDEX chatom_outbox_prune_idx ON public.chatom_outbox USING btree (status, created_at, id)",
             "indexname": "chatom_outbox_prune_idx",
             "tablename": "chatom_outbox"
         },
@@ -266,7 +267,7 @@
             "tablename": "chatom_webhook_deliveries"
         },
         {
-            "indexdef": "CREATE INDEX chatom_webhook_deliveries_prune_idx ON public.chatom_webhook_deliveries USING btree (status, updated_at, id)",
+            "indexdef": "CREATE INDEX chatom_webhook_deliveries_prune_idx ON public.chatom_webhook_deliveries USING btree (status, created_at, id)",
             "indexname": "chatom_webhook_deliveries_prune_idx",
             "tablename": "chatom_webhook_deliveries"
         },

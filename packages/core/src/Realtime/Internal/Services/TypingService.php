@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Realtime\Internal\Services;
 
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Data\ChannelId;
@@ -59,7 +60,7 @@ final readonly class TypingService
 
         $coalesceWindow = max(1, intdiv($ttl, 2));
 
-        if ($lastTouched !== null && (CarbonImmutable::now()->getTimestamp() - $lastTouched->getTimestamp()) < $coalesceWindow) {
+        if ($lastTouched instanceof CarbonInterface && (CarbonImmutable::now()->getTimestamp() - $lastTouched->getTimestamp()) < $coalesceWindow) {
             return;
         }
 

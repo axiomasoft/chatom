@@ -2967,7 +2967,7 @@
                         },
                         "candidate": {
                             "api": 190,
-                            "spi.call": 161,
+                            "spi.call": 162,
                             "spi.implement": 76,
                             "wire": 0,
                             "testing": 9
@@ -12886,7 +12886,7 @@
                         },
                         "candidate": {
                             "api": 190,
-                            "spi.call": 161,
+                            "spi.call": 162,
                             "spi.implement": 76,
                             "wire": 0,
                             "testing": 9

@@ -127,7 +127,7 @@ final readonly class PollStateStore implements NodeStateStore
         }
 
         $result = [];
-        foreach (array_chunk($references, 500) as $chunk) {
+        foreach (array_chunk($references, 500, true) as $chunk) {
             $messageKeys = array_values(array_unique(array_map(
                 fn (NodeStateReference $reference): string|int => $this->messageKey($model, $reference->message->value),
                 $chunk,
@@ -146,7 +146,7 @@ final readonly class PollStateStore implements NodeStateStore
             }
 
             foreach ($query->get() as $row) {
-                $reference = $references[$row->message_id."\0".$row->instance_id] ?? null;
+                $reference = $chunk[$row->message_id."\0".$row->instance_id] ?? null;
 
                 if ($reference !== null) {
                     $result[] = new NodeStateSnapshot($reference, $row->version, $row->data ?? []);

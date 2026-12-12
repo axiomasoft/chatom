@@ -201,7 +201,7 @@ final readonly class OperationRunner
 
             try {
                 // An outer transaction may commit after the original host frame has ended.
-                if ($this->tenants !== null) {
+                if ($this->tenants instanceof TenantContext) {
                     TenantSnapshot::verify($operation->tenant(), $this->tenants);
                 }
                 $this->executeStage($stage, $operation, $pipeline);

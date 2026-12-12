@@ -224,7 +224,7 @@ trait ResolvesChatomHttp
             // A valid old envelope omitted tenant, actor type, storage and filters. Never reinterpret its seek key.
             try {
                 HistoryCursor::unwrap($input,
-                    $feed.':'.($this->space($request) ?? 'default').':'.(string) $this->actor($request)->getChatomId());
+                    $feed.':'.($this->space($request) ?? 'default').':'.$this->actor($request)->getChatomId());
             } catch (HttpResponseException) {
                 throw $error;
             }

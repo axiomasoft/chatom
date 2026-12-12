@@ -56,6 +56,7 @@ export function createForumVote(
   const error = ref<unknown>(null);
   const latestPostVotes = new Map<string, number>();
   let sequence = 0;
+  let inFlight = 0;
 
   async function vote(
     post: ForumPost,
@@ -67,6 +68,7 @@ export function createForumVote(
     const optimistic = project(before, value);
     apply(post.id, optimistic);
 
+    inFlight += 1;
     pending.value = true;
     error.value = null;
     try {
@@ -83,9 +85,11 @@ export function createForumVote(
       }
       return before;
     } finally {
-      if (token === sequence) {
-        pending.value = false;
+      if (latestPostVotes.get(post.id) === token) {
+        latestPostVotes.delete(post.id);
       }
+      inFlight -= 1;
+      pending.value = inFlight > 0;
     }
   }
 

@@ -333,10 +333,10 @@ export class ChatomStore {
         members: omit(s.members, channelId),
         typing: omit(s.typing, channelId),
         presence: omit(s.presence, channelId),
-        unreadCounts: omit(s.unreadCounts ?? {}, channelId),
+        unreadCounts: omit(s.unreadCounts, channelId),
         cursors: omit(s.cursors, channelId),
-        pins: omit(s.pins ?? {}, channelId),
-        viewerReadPositions: omit(s.viewerReadPositions ?? {}, channelId),
+        pins: omit(s.pins, channelId),
+        viewerReadPositions: omit(s.viewerReadPositions, channelId),
       };
     });
   }
@@ -349,7 +349,8 @@ export class ChatomStore {
    * ordering by `created_at` then id; ties keep existing position.
    */
   upsertMessage(message: Message): void {
-    this.upsertMessages(message.channel_id, [message]);
+    if (this.deletedMessages.has(this.messageKey(message.channel_id, message.id))) return;
+    this.insertBatch(message.channel_id, [toStored(message)], false);
   }
 
   /** Insert/merge a page of server messages (history load) in a single batched state transition. */
@@ -359,7 +360,7 @@ export class ChatomStore {
     for (const message of messages) {
       if (!this.deletedMessages.has(this.messageKey(channelId, message.id))) items.push(toStored(message));
     }
-    if (items.length > 0) this.insertBatch(channelId, items, false);
+    if (items.length > 0) this.insertBatch(channelId, items, false, false);
   }
 
   /**
@@ -371,8 +372,8 @@ export class ChatomStore {
     this.insertBatch(message.channel_id, [message], false);
   }
 
-  private insertBatch(channelId: ChannelId, items: StoredMessage[], replace: boolean): void {
-    this.signal.update((s) => insertMessagesBatch(s, channelId, items, this.maxMessagesPerChannel, replace));
+  private insertBatch(channelId: ChannelId, items: StoredMessage[], replace: boolean, trim = true): void {
+    this.signal.update((s) => insertMessagesBatch(s, channelId, items, trim ? this.maxMessagesPerChannel : undefined, replace));
   }
 
   /**
@@ -412,57 +413,40 @@ export class ChatomStore {
       ) {
         return next;
       }
-      if (!existing) {
-        return insertMessagesBatch(
-          next,
-          channelId,
-          [{
-            content: notice.content ?? null,
+      const merged: StoredMessage = existing
+        ? { ...existing }
+        : {
+            content: null,
             nodes: [],
-            position: notice.position ?? 0,
-            revision: notice.revision ?? 1,
+            position: 0,
+            revision: 1,
             viewer_state: null,
-
             id: notice.id,
             channel_id: notice.channel_id,
             sender: notice.sender,
-            ...(notice.chatomorigin !== undefined ? { chatomorigin: notice.chatomorigin } : {}),
-            ...(notice.chatomactor !== undefined ? { chatomactor: notice.chatomactor } : {}),
             type: notice.type,
             status: "sent",
-            body: notice.body ?? null,
+            body: null,
             silent: false,
             reply_to_id: null,
             parent_id: null,
             reaction_summary: null,
-            client_message_id: notice.client_message_id ?? null,
+            client_message_id: null,
             extra_data: null,
             edited_at: null,
             created_at: null,
             updated_at: null,
             extra: null,
-          }],
-          this.maxMessagesPerChannel,
-          false,
-        );
-      }
-      const merged: StoredMessage = { ...existing };
-      if (notice.chatomorigin !== undefined) merged.chatomorigin = notice.chatomorigin;
-      if (notice.chatomactor !== undefined) merged.chatomactor = notice.chatomactor;
-      if (notice.body !== undefined) {
-        merged.body = notice.body;
-      }
-      if (notice.content !== undefined) merged.content = notice.content;
+          };
       merged.type = notice.type;
       merged.sender = notice.sender;
+      if (notice.chatomorigin !== undefined) merged.chatomorigin = notice.chatomorigin;
+      if (notice.chatomactor !== undefined) merged.chatomactor = notice.chatomactor;
+      if (notice.body !== undefined) merged.body = notice.body;
+      if (notice.content !== undefined) merged.content = notice.content;
       if (notice.position !== undefined) merged.position = notice.position;
-      if (notice.client_message_id !== undefined) {
-        merged.client_message_id = notice.client_message_id;
-      }
-      if (
-        notice.revision !== undefined &&
-        (notice.revision >= existing.revision)
-      ) {
+      if (notice.client_message_id !== undefined) merged.client_message_id = notice.client_message_id;
+      if (notice.revision !== undefined && (!existing || notice.revision >= existing.revision)) {
         merged.revision = notice.revision;
       }
       return insertMessagesBatch(next, channelId, [merged], this.maxMessagesPerChannel, false);
@@ -568,6 +552,7 @@ export class ChatomStore {
       counts[reaction.emoji] = (counts[reaction.emoji] ?? 0) + 1;
       reactionCounts.set(reaction.message_id, counts);
     }
+    const previousMessages = this.signal.get().messages[channelId] ?? {};
     const byId: Record<MessageId, StoredMessage> = {};
     const ids: MessageId[] = [];
     for (const row of snapshot.messages) {
@@ -577,7 +562,7 @@ export class ChatomStore {
         continue;
       }
       this.deletedMessages.delete(this.messageKey(channelId, row.id));
-      const previous = this.snapshot().messages[channelId]?.[row.id];
+      const previous = previousMessages[row.id];
       const sameSender = previous !== undefined && actorKey(previous.sender) === actorKey(row.sender);
       byId[row.id] = {
         nodes: row.nodes ?? [],
@@ -612,7 +597,6 @@ export class ChatomStore {
       };
       ids.push(row.id);
     }
-    const previousMessages = this.snapshot().messages[channelId] ?? {};
     const settledClientIds = new Set(Object.values(byId).map((message) => message.client_message_id).filter((id): id is string => id !== null));
     const pendingIds: MessageId[] = [];
     for (const [id, message] of Object.entries(previousMessages)) {
@@ -629,6 +613,8 @@ export class ChatomStore {
     for (const member of snapshot.members) {
       members[actorKey(member.member)] = member;
     }
+    pendingIds.push(...ids);
+    trimWindowInPlace(byId, pendingIds, this.maxMessagesPerChannel);
     this.signal.update((state) => ({
       ...state,
       channels: { ...state.channels, [channelId]: channel },
@@ -636,7 +622,7 @@ export class ChatomStore {
         ? state.channelIds
         : [...state.channelIds, channelId],
       messages: { ...state.messages, [channelId]: byId },
-      messageIds: { ...state.messageIds, [channelId]: [...pendingIds, ...ids] },
+      messageIds: { ...state.messageIds, [channelId]: pendingIds },
       members: { ...state.members, [channelId]: members },
       pins: {
         ...state.pins,
@@ -702,15 +688,7 @@ export class ChatomStore {
     if (this.deletedMessages.has(this.messageKey(patch.channel_id, patch.id))) {
       return;
     }
-    const previousRevision =
-      this.signal.get().messages[patch.channel_id]?.[patch.id]?.revision;
-    if (
-      previousRevision !== undefined &&
-      patch.revision !== undefined &&
-      patch.revision > previousRevision + 1
-    ) {
-      this.recoveryByChannel.set(patch.channel_id, "gap");
-    }
+    this.noteRevisionGap(patch.channel_id, patch.id, patch.revision);
     this.patchMessage(patch.channel_id, patch.id, (existing) =>
       patch.revision !== undefined && patch.revision <= existing.revision
         ? undefined
@@ -731,15 +709,22 @@ export class ChatomStore {
     messageId: MessageId,
     revision?: number,
   ): void {
-    const previousRevision =
-      this.signal.get().messages[channelId]?.[messageId]?.revision;
-    if (previousRevision !== undefined && revision !== undefined) {
-      if (revision <= previousRevision) return;
-      if (revision > previousRevision + 1)
-        this.recoveryByChannel.set(channelId, "gap");
-    }
+    const previousRevision = this.noteRevisionGap(channelId, messageId, revision);
+    if (previousRevision !== undefined && revision !== undefined && revision <= previousRevision) return;
     addBounded(this.deletedMessages, this.messageKey(channelId, messageId), MAX_TOMBSTONES);
     this.signal.update((s) => removeMessageFrom(s, channelId, messageId));
+  }
+
+  private noteRevisionGap(
+    channelId: ChannelId,
+    messageId: MessageId,
+    revision: number | undefined,
+  ): number | undefined {
+    const previous = this.signal.get().messages[channelId]?.[messageId]?.revision;
+    if (previous !== undefined && revision !== undefined && revision > previous + 1) {
+      this.recoveryByChannel.set(channelId, "gap");
+    }
+    return previous;
   }
 
   /** Register (or clear) the single consumer that hydrates partially delivered messages. */
@@ -988,30 +973,23 @@ export class ChatomStore {
 
   /** Add a user to a channel's typing set (idempotent). */
   setTyping(channelId: ChannelId, userId: UserId): void {
-    this.signal.update((s) => {
-      const current = s.typing[channelId] ?? [];
-      if (current.includes(userId)) {
-        return s;
-      }
-      return {
-        ...s,
-        typing: { ...s.typing, [channelId]: [...current, userId] },
-      };
-    });
+    this.patchTyping(channelId, userId, true);
   }
 
   /** Remove a user from a channel's typing set (idempotent). */
   clearTyping(channelId: ChannelId, userId: UserId): void {
+    this.patchTyping(channelId, userId, false);
+  }
+
+  private patchTyping(channelId: ChannelId, userId: UserId, active: boolean): void {
     this.signal.update((s) => {
-      const current = s.typing[channelId];
-      if (!current?.includes(userId)) {
-        return s;
-      }
+      const current = s.typing[channelId] ?? [];
+      if (current.includes(userId) === active) return s;
       return {
         ...s,
         typing: {
           ...s.typing,
-          [channelId]: current.filter((id) => id !== userId),
+          [channelId]: active ? [...current, userId] : current.filter((id) => id !== userId),
         },
       };
     });
@@ -1111,7 +1089,7 @@ function synthMember(
 }
 
 function normCap(n: number | undefined): number | undefined {
-  return typeof n === "number" && Number.isFinite(n) && n >= 1 ? Math.floor(n) : undefined;
+  return n !== undefined && n >= 1 && Number.isFinite(n) ? Math.floor(n) : undefined;
 }
 
 function echoKey(key: string, target?: ExtensionEchoTarget): string {
@@ -1138,7 +1116,7 @@ function insertMessagesBatch(
   replace: boolean,
 ): NormalizedState {
   const nextById: Record<MessageId, StoredMessage> = replace ? {} : { ...(state.messages[channelId] ?? {}) };
-  let nextIds: MessageId[] | undefined;
+  let nextIds: MessageId[] | undefined = replace ? [] : undefined;
   let changed = replace;
 
   for (const message of messages) {
@@ -1148,9 +1126,8 @@ function insertMessagesBatch(
     }
     let merged: StoredMessage;
     if (existing) {
-      const base = { ...existing, ...message };
-      Reflect.deleteProperty(base, "_local");
-      merged = message._local !== undefined ? { ...base, _local: message._local } : base;
+      merged = { ...existing, ...message };
+      if (message._local === undefined) Reflect.deleteProperty(merged, "_local");
     } else {
       merged = message;
       nextIds ??= replace ? [] : [...(state.messageIds[channelId] ?? [])];
@@ -1160,12 +1137,10 @@ function insertMessagesBatch(
     changed = true;
   }
 
-  if (maxMessages !== undefined) {
-    const candidateIds = nextIds ?? [...(state.messageIds[channelId] ?? [])];
-    if (trimWindowInPlace(nextById, candidateIds, maxMessages)) {
-      nextIds = candidateIds;
-      changed = true;
-    }
+  const candidateIds = nextIds ?? [...(state.messageIds[channelId] ?? [])];
+  if (trimWindowInPlace(nextById, candidateIds, maxMessages)) {
+    nextIds = candidateIds;
+    changed = true;
   }
   if (!changed) {
     return state;
@@ -1222,12 +1197,12 @@ function insertOrderedInPlace(
 function trimWindowInPlace(
   byId: Record<MessageId, StoredMessage>,
   ids: MessageId[],
-  maxMessages: number,
+  maxMessages: number | undefined,
 ): boolean {
+  if (maxMessages === undefined || ids.length <= maxMessages) return false;
   let trimmed = false;
   for (let i = ids.length - 1; i >= 0 && ids.length > maxMessages; i -= 1) {
-    const id = ids[i];
-    if (id === undefined) continue;
+    const id = required(ids[i]);
     const st = byId[id]?._local?.status;
     if (st === "pending" || st === "failed") continue;
     ids.splice(i, 1);
@@ -1284,9 +1259,9 @@ function findByClientMessageId(
   return undefined;
 }
 
-function omit<T>(record: Record<string, T>, key: string): Record<string, T> {
-  if (record[key] === undefined) {
-    return record;
+function omit<T>(record: Record<string, T> | undefined, key: string): Record<string, T> {
+  if (record?.[key] === undefined) {
+    return record ?? {};
   }
   const rest = { ...record };
   Reflect.deleteProperty(rest, key);

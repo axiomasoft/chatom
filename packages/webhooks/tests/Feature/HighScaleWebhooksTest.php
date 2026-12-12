@@ -12,7 +12,9 @@ use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Data\TenantKey;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
@@ -121,6 +123,37 @@ it('defers deliveries without burning attempts when endpoint circuit breaker is 
     // Explicit success closes circuit again
     $breaker->recordSuccess($space, $endpointId);
     expect($breaker->isOpen($space, $endpointId))->toBeFalse();
+});
+
+it('isolates webhook circuit-breaker state across tenants sharing endpoint ids and space', function (): void {
+    $activeTenant = 'tenant-alpha';
+    app()->instance(TenantContext::class, new class($activeTenant) implements TenantContext
+    {
+        public function __construct(private string &$tenant) {}
+
+        public function current(): ?TenantKey
+        {
+            return TenantKey::from($this->tenant);
+        }
+    });
+
+    $space = SpaceId::from('default');
+    $endpointId = '42';
+    $breaker = app(WebhookCircuitBreaker::class);
+
+    for ($i = 0; $i < WebhookCircuitBreaker::FAILURE_THRESHOLD; $i++) {
+        $breaker->recordFailure($space, $endpointId);
+    }
+    expect($breaker->isOpen($space, $endpointId))->toBeTrue();
+
+    // Switching to another tenant with identical space and numeric endpoint id stays closed.
+    $activeTenant = 'tenant-beta';
+    expect($breaker->isOpen($space, $endpointId))->toBeFalse();
+
+    // Success on tenant-beta does not clear tenant-alpha's open breaker.
+    $breaker->recordSuccess($space, $endpointId);
+    $activeTenant = 'tenant-alpha';
+    expect($breaker->isOpen($space, $endpointId))->toBeTrue();
 });
 
 it('rejects oversized webhook responses above 64 KiB and debounces frequent last_triggered_at writes', function (): void {

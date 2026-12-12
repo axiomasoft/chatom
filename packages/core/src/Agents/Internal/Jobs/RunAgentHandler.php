@@ -14,6 +14,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
+use Chatom\Members\Data\MemberView;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\ViewerMessageReader;
@@ -25,6 +26,7 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Concerns\CapturesTenantContext;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
+use DateTimeImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -83,11 +85,11 @@ final class RunAgentHandler implements AgentJob, ShouldBeUnique, ShouldQueue
 
         $member = $authorizer->memberOf($this->trigger->channel, $this->trigger->agent, $this->trigger->space);
 
-        if ($member === null) {
+        if (! $member instanceof MemberView) {
             throw NotAMemberException::forMessage('Agent is no longer an active channel member.');
         }
 
-        if ($member->mutedUntil !== null && Carbon::instance($member->mutedUntil)->isFuture()) {
+        if ($member->mutedUntil instanceof DateTimeImmutable && Carbon::instance($member->mutedUntil)->isFuture()) {
             throw new MessageRejectedException(RejectionCode::Muted);
         }
 

@@ -20,7 +20,7 @@ final class AddHighScaleCoreIndexes implements SchemaStep
         });
 
         $schema->alter('outbox', static function (Blueprint $table) use ($schema): void {
-            $schema->index($table, ['status', 'dispatched_at', 'id'], 'prune_idx');
+            $schema->index($table, ['status', 'created_at', 'id'], 'prune_idx');
         });
 
         $schema->alter('outbox_deliveries', static function (Blueprint $table) use ($schema): void {

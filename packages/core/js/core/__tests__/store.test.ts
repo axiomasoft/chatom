@@ -529,4 +529,26 @@ describe("ChatomStore high-scale batching and windowing", () => {
     unsub();
     expect(presenceTicks).toBe(1);
   });
+
+  it("clears messageIds on replaceChannelMessages(channelId, []) and keeps upsertMessages history pages intact", () => {
+    const store = new ChatomStore(undefined, { maxMessagesPerChannel: 3 });
+    store.upsertMessage(msg({ id: "m1", channel_id: "c", created_at: "2026-01-01T00:00:01.000Z" }));
+    expect(store.messages("c").map((m) => m.id)).toEqual(["m1"]);
+
+    store.replaceChannelMessages("c", []);
+    expect(store.state.get().messageIds.c).toEqual([]);
+    expect(store.messages("c")).toEqual([]);
+
+    // Paging older history via upsertMessages retains loaded page even past maxMessagesPerChannel.
+    const page: Message[] = [];
+    for (let i = 0; i < 5; i += 1) {
+      page.push(msg({ id: `p-${String(i)}`, channel_id: "c", created_at: `2026-01-01T00:00:0${String(i)}.000Z` }));
+    }
+    store.upsertMessages("c", page);
+    expect(store.messages("c")).toHaveLength(5);
+
+    // Live upsertMessage enforces window cap.
+    store.upsertMessage(msg({ id: "live", channel_id: "c", created_at: "2026-01-02T00:00:00.000Z" }));
+    expect(store.messages("c")).toHaveLength(3);
+  });
 });

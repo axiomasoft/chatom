@@ -20,7 +20,7 @@ final class AddHighScaleWebhookIndexes implements SchemaStep
         });
 
         $schema->alter('webhook_deliveries', static function (Blueprint $table) use ($schema): void {
-            $schema->index($table, ['status', 'updated_at', 'id'], 'prune_idx');
+            $schema->index($table, ['status', 'created_at', 'id'], 'prune_idx');
             $schema->index($table, ['endpoint_id', 'status', 'created_at'], 'endpoint_status_idx');
         });
     }

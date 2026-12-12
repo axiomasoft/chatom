@@ -379,7 +379,7 @@ Primary key: `id`.
 | --- | --- | --- |
 | `chatom_outbox_event_id_unique` | `event_id` | yes |
 | `chatom_outbox_status_available_at_idx` | `status`, `available_at` | no |
-| `chatom_outbox_prune_idx` | `status`, `dispatched_at`, `id` | no |
+| `chatom_outbox_prune_idx` | `status`, `created_at`, `id` | no |
 
 #### `chatom_audit_records` — component `audit`
 
@@ -495,7 +495,7 @@ Primary key: `id`.
 | `chatom_webhook_deliveries_endpoint_id_idx` | `endpoint_id` | no |
 | `chatom_webhook_deliveries_status_next_retry_idx` | `status`, `next_retry_at` | no |
 | `chatom_webhook_deliveries_status_lease_idx` | `status`, `lease_expires_at` | no |
-| `chatom_webhook_deliveries_prune_idx` | `status`, `updated_at`, `id` | no |
+| `chatom_webhook_deliveries_prune_idx` | `status`, `created_at`, `id` | no |
 | `chatom_webhook_deliveries_endpoint_status_idx` | `endpoint_id`, `status`, `created_at` | no |
 
 | Foreign key | Columns | References | On delete |

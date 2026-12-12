@@ -143,11 +143,14 @@ final readonly class CachePresenceStore implements HighScalePresenceStore
     private function liveShard(string $shard): array
     {
         $shardKey = $this->shardKey($shard);
+        $becameEmpty = false;
 
-        return $this->withLock($shardKey.':lock', function () use ($shardKey): array {
+        $live = $this->withLock($shardKey.':lock', function () use ($shardKey, &$becameEmpty): array {
             $index = $this->shardIndex($shardKey);
 
             if ($index === []) {
+                $becameEmpty = true;
+
                 return [];
             }
 
@@ -157,12 +160,21 @@ final readonly class CachePresenceStore implements HighScalePresenceStore
                 static fn (string $key): bool => $liveMap[$key] ?? false,
             ));
 
-            if (count($live) !== count($index)) {
+            if ($live === []) {
+                $this->cache->forget($shardKey);
+                $becameEmpty = true;
+            } elseif (count($live) !== count($index)) {
                 $this->cache->forever(key: $shardKey, value: $live);
             }
 
             return $live;
         });
+
+        if ($becameEmpty) {
+            $this->unregisterShard($shard);
+        }
+
+        return $live;
     }
 
     private function addToShard(string $key): void
@@ -190,12 +202,16 @@ final readonly class CachePresenceStore implements HighScalePresenceStore
 
     private function removeFromShard(string $key): void
     {
-        $shardKey = $this->shardKey($this->shardForKey($key));
+        $shard = $this->shardForKey($key);
+        $shardKey = $this->shardKey($shard);
+        $becameEmpty = false;
 
-        $this->withLock($shardKey.':lock', function () use ($key, $shardKey): void {
+        $this->withLock($shardKey.':lock', function () use ($key, $shardKey, &$becameEmpty): void {
             $existing = $this->shardIndex($shardKey);
 
             if ($existing === []) {
+                $becameEmpty = true;
+
                 return;
             }
 
@@ -204,10 +220,17 @@ final readonly class CachePresenceStore implements HighScalePresenceStore
                 static fn (string $indexed): bool => $indexed !== $key,
             ));
 
-            if (count($index) !== count($existing)) {
+            if ($index === []) {
+                $this->cache->forget($shardKey);
+                $becameEmpty = true;
+            } elseif (count($index) !== count($existing)) {
                 $this->cache->forever(key: $shardKey, value: $index);
             }
         });
+
+        if ($becameEmpty) {
+            $this->unregisterShard($shard);
+        }
     }
 
     private function registerShard(string $shard): void
@@ -228,6 +251,34 @@ final readonly class CachePresenceStore implements HighScalePresenceStore
             }
 
             $current[$shard] = true;
+            $this->cache->forever(key: self::DIRECTORY_KEY, value: $current);
+        });
+    }
+
+    private function unregisterShard(string $shard): void
+    {
+        /** @var array<string, true> $directory */
+        $directory = $this->cache->get(key: self::DIRECTORY_KEY, default: []);
+
+        if (! isset($directory[$shard])) {
+            return;
+        }
+
+        $shardKey = $this->shardKey($shard);
+
+        $this->withLock(self::DIRECTORY_KEY.':lock', function () use ($shard, $shardKey): void {
+            if ($this->shardIndex($shardKey) !== []) {
+                return;
+            }
+
+            /** @var array<string, true> $current */
+            $current = $this->cache->get(key: self::DIRECTORY_KEY, default: []);
+
+            if (! isset($current[$shard])) {
+                return;
+            }
+
+            unset($current[$shard]);
             $this->cache->forever(key: self::DIRECTORY_KEY, value: $current);
         });
     }

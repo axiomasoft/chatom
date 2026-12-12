@@ -21,6 +21,8 @@ use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Internal\Support\StoredValue;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -91,7 +93,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         if ($context->actionId === self::ACTION_CLOSE) {
             $this->close(instance: $instance);
         } else {
-            $this->vote(instance: $instance, actor: $context->actor, value: $context->value, config: $config);
+            $this->vote(space: $context->key->space, instance: $instance, actor: $context->actor, value: $context->value, config: $config);
         }
 
         $projection = $this->projection($instance, $context->actor, $config);
@@ -266,7 +268,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         $instance->save();
     }
 
-    private function vote(PollExtension $instance, ActorRef $actor, mixed $value, PollData $config): void
+    private function vote(SpaceId $space, PollExtension $instance, ActorRef $actor, mixed $value, PollData $config): void
     {
         if (($this->data(instance: $instance)['closed'] ?? false) === true) {
             throw ValidationException::withMessages([
@@ -277,6 +279,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         $chosen = $this->normalizeChosen(value: $value, config: $config);
 
         $deltas = $this->writeVotes(
+            space: $space,
             instance: $instance,
             actor: $actor,
             chosen: $chosen,
@@ -292,17 +295,17 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
      * @param  array<int, string>  $chosen  validated, non-empty option ids
      * @return array<string, int>
      */
-    private function writeVotes(PollExtension $instance, ActorRef $actor, array $chosen, bool $allowMultiselect): array
+    private function writeVotes(SpaceId $space, PollExtension $instance, ActorRef $actor, array $chosen, bool $allowMultiselect): array
     {
         $userId = $actor;
 
         if (! $allowMultiselect) {
-            return $this->writeSingleSelect(instance: $instance, userId: $userId, optionId: $chosen[0]);
+            return $this->writeSingleSelect(space: $space, instance: $instance, userId: $userId, optionId: $chosen[0]);
         }
 
         $deltas = [];
         foreach ($chosen as $optionId) {
-            $delta = $this->toggleVote(instance: $instance, userId: $userId, optionId: $optionId);
+            $delta = $this->toggleVote(space: $space, instance: $instance, userId: $userId, optionId: $optionId);
 
             if ($delta !== 0) {
                 $deltas[$optionId] = ($deltas[$optionId] ?? 0) + $delta;
@@ -318,7 +321,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
      *
      * @return array<string, int>
      */
-    private function writeSingleSelect(PollExtension $instance, ActorRef $userId, string $optionId): array
+    private function writeSingleSelect(SpaceId $space, PollExtension $instance, ActorRef $userId, string $optionId): array
     {
         $deltas = [];
         $priorQuery = $this->votes($instance)->newQuery()
@@ -342,7 +345,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             'option_id' => $optionId,
         ];
 
-        if (! $this->votes($instance)->newQuery()->where($key)->exists() && $this->insertVoteSavepoint($instance, $key)) {
+        if (! $this->votes($instance)->newQuery()->where($key)->exists() && $this->insertVoteSavepoint($space, $instance, $key)) {
             $deltas[$optionId] = ($deltas[$optionId] ?? 0) + 1;
         }
 
@@ -353,7 +356,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
      * Multiselect: toggle a single option for the actor — remove the ballot if it
      * exists, otherwise add it — returning +1, -1, or 0 on concurrent no-op.
      */
-    private function toggleVote(PollExtension $instance, ActorRef $userId, string $optionId): int
+    private function toggleVote(SpaceId $space, PollExtension $instance, ActorRef $userId, string $optionId): int
     {
         $key = [
             'poll_instance_id' => $this->instanceKey($instance),
@@ -367,21 +370,21 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             return -$deleted;
         }
 
-        return $this->insertVoteSavepoint($instance, $key) ? 1 : 0;
+        return $this->insertVoteSavepoint($space, $instance, $key) ? 1 : 0;
     }
 
     /**
-     * Insert one ballot row inside a nested savepoint so a concurrent unique-key
-     * collision never aborts the outer transaction.
+     * Insert one ballot row inside a nested savepoint via SpaceTransactions so a
+     * concurrent unique-key collision never aborts the outer transaction.
      *
      * @param  array<string, string|int>  $key
      */
-    private function insertVoteSavepoint(PollExtension $instance, array $key): bool
+    private function insertVoteSavepoint(SpaceId $space, PollExtension $instance, array $key): bool
     {
         $voteModel = $this->votes($instance);
 
         try {
-            $voteModel->getConnection()->transaction(function () use ($voteModel, $key): void {
+            resolve(SpaceTransactions::class)->run($space, static function () use ($voteModel, $key): void {
                 $voteModel->newQuery()->create($key);
             });
 
@@ -403,9 +406,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         $current = $this->data(instance: $instance);
         $aggregate = $this->applyDeltas($current, $config, $deltas);
 
-        if ($aggregate === null) {
-            $aggregate = $this->computeAggregate(instance: $instance, config: $config);
-        }
+        $aggregate ??= $this->computeAggregate(instance: $instance, config: $config);
 
         if (($current['closed'] ?? false) === true) {
             $aggregate['closed'] = true;

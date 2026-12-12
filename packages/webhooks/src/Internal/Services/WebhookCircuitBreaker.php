@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
+use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Packman\Attributes\Internal;
 
-/** Short-lived per-endpoint circuit breaker backed by cache to shield workers during downstream outages. */
+/** Short-lived per-tenant, per-endpoint circuit breaker backed by cache to shield workers during downstream outages. */
 #[Internal]
 final readonly class WebhookCircuitBreaker
 {
@@ -18,7 +19,10 @@ final readonly class WebhookCircuitBreaker
 
     public const int COOLDOWN_SECONDS = 30;
 
-    public function __construct(private CacheFactory $cache) {}
+    public function __construct(
+        private CacheFactory $cache,
+        private TenantContext $tenants,
+    ) {}
 
     public function isOpen(SpaceId $space, string $endpointId): bool
     {
@@ -38,9 +42,17 @@ final readonly class WebhookCircuitBreaker
     {
         $store = $this->cache->store();
         $key = $this->failureKey($space, $endpointId);
-        $current = $store->get($key);
-        $failures = (is_int($current) ? $current : 0) + 1;
-        $store->put($key, $failures, self::FAILURE_WINDOW_SECONDS);
+        // Initialize fixed window once with add() and increment atomically so concurrent workers do not lose counts.
+        $store->add($key, 0, self::FAILURE_WINDOW_SECONDS);
+        $incremented = $store->increment($key);
+
+        if (is_int($incremented)) {
+            $failures = $incremented;
+        } else {
+            $current = $store->get($key);
+            $failures = (is_int($current) ? $current : 0) + 1;
+            $store->put($key, $failures, self::FAILURE_WINDOW_SECONDS);
+        }
 
         if ($failures >= self::FAILURE_THRESHOLD) {
             $store->put(
@@ -57,11 +69,19 @@ final readonly class WebhookCircuitBreaker
 
     private function failureKey(SpaceId $space, string $endpointId): string
     {
-        return 'chatom:webhook:cb:fail:'.hash('sha256', $space->value."\0".$endpointId);
+        return 'chatom:webhook:cb:fail:'.$this->scopeHash($space, $endpointId);
     }
 
     private function openKey(SpaceId $space, string $endpointId): string
     {
-        return 'chatom:webhook:cb:open:'.hash('sha256', $space->value."\0".$endpointId);
+        return 'chatom:webhook:cb:open:'.$this->scopeHash($space, $endpointId);
+    }
+
+    private function scopeHash(SpaceId $space, string $endpointId): string
+    {
+        $tenant = $this->tenants->current()?->value;
+        $tenantScope = $tenant === null ? 'central' : 'tenant:'.$tenant;
+
+        return hash('sha256', $tenantScope."\0".$space->value."\0".$endpointId);
     }
 }
