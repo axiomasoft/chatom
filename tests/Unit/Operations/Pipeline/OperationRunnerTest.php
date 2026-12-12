@@ -7,11 +7,13 @@ use Chatom\Actors\Enums\ActorKind;
 use Chatom\Messages\Internal\Services\RejectionReasons;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
+use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
@@ -19,6 +21,7 @@ use Chatom\Spaces\Exceptions\TenantContextMismatchException;
 use Chatom\Tests\Unit\Operations\Pipeline\Support\Resolver;
 use Chatom\Tests\Unit\Operations\Pipeline\Support\ScriptedStage;
 use Chatom\Tests\Unit\Operations\Pipeline\Support\SendInput;
+use Packman\Context\Exceptions\ScopeUnavailableException;
 
 use function Chatom\Tests\Unit\Operations\Pipeline\Support\compile;
 use function Chatom\Tests\Unit\Operations\Pipeline\Support\expectedSection;
@@ -227,3 +230,79 @@ it('rechecks the host before deferred effects without undoing committed rows', f
             ->and($observer->failed)->toHaveKey('broadcasting.message-created');
     }
 })->with([['007', '7'], ['0', null], [null, '0'], ['0', '0'], [null, null]]);
+
+it('blocks subsequent after-commit handlers when the host context shifts mid-commit or disappears', function (bool $unavailable): void {
+    [$db, $receipts] = initialize();
+    $tenants = new class implements TenantContext
+    {
+        public ?string $key = '007';
+
+        public bool $unavailable = false;
+
+        public function current(): ?TenantKey
+        {
+            if ($this->unavailable) {
+                throw new ScopeUnavailableException;
+            }
+
+            return $this->key === null ? null : TenantKey::from($this->key);
+        }
+    };
+    $observer = new class implements OperationObserver
+    {
+        public array $failed = [];
+
+        public function completed(OperationContext $context): void {}
+
+        public function afterCommitFailed(OperationContext $context, string $stage, Throwable $exception): void
+        {
+            $this->failed[$stage] = $exception::class;
+        }
+    };
+    $inner = new Resolver;
+    $firstAfterCommit = stageClass('broadcasting.message-created');
+    $resolver = new class($inner, $tenants, $firstAfterCommit, $unavailable) implements StageResolver
+    {
+        public function __construct(
+            private readonly Resolver $inner,
+            private readonly object $tenants,
+            private readonly string $flipOn,
+            private readonly bool $unavailable,
+        ) {}
+
+        public function make(string $class): object
+        {
+            $stage = $this->inner->make($class);
+            if ($class !== $this->flipOn || ! $stage instanceof Stage) {
+                return $stage;
+            }
+
+            return new class($stage, $this->tenants, $this->unavailable) implements Stage
+            {
+                public function __construct(
+                    private readonly Stage $stage,
+                    private readonly object $tenants,
+                    private readonly bool $unavailable,
+                ) {}
+
+                public function handle(OperationContext $context): void
+                {
+                    $this->stage->handle($context);
+                    if ($this->unavailable) {
+                        $this->tenants->unavailable = true;
+                    } else {
+                        $this->tenants->key = 'other';
+                    }
+                }
+            };
+        }
+    };
+    $runner = new OperationRunner(compile(plugins()), $resolver, $db, $receipts, $observer, new RejectionReasons([]), static fn (Closure $work): mixed => $work(), tenants: $tenants);
+    $actual = trace(fn () => $runner->run(new OperationStart('message.send', 'mid-commit-shift', SpaceId::from('default'), 'main', ActorRef::of('user', 7), ActorKind::Human, new SendInput(null, 'value'), 'messaging', ['attachments'])));
+
+    expect($db->rows)->toHaveCount(3)
+        ->and($actual)->toContain('network: sent')
+        ->and($observer->failed)->not->toHaveKey('broadcasting.message-created')
+        ->and($observer->failed)->toHaveKey('core.dispatch-events')
+        ->and($observer->failed['core.dispatch-events'])->toBe($unavailable ? ScopeUnavailableException::class : TenantContextMismatchException::class);
+})->with([false, true]);

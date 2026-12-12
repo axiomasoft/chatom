@@ -14,6 +14,7 @@ use Chatom\Tests\Consumers\Tenancy\SpatieTenantContext;
 use Chatom\Tests\Consumers\Tenancy\StanclTenantContext;
 use Chatom\Tests\TestCase;
 use Packman\Context\Contracts\ContextResolverInterface;
+use Packman\Context\Contracts\ContextScopeInterface;
 use Packman\Context\Data\ScopeRef;
 use Packman\Context\Exceptions\ScopeUnavailableException;
 use Spatie\Multitenancy\Models\Tenant;
@@ -83,13 +84,31 @@ it('reaches the cache keys, channel names and queued jobs through the recipe', f
 
 it('refuses to capture a central job when the configured host has no active frame', function (): void {
     expect(fn () => app(PackmanTenantContext::class)->current())->toThrow(ScopeUnavailableException::class);
+
+    app(TestScopeResolver::class)->scope = new class implements ContextScopeInterface
+    {
+        public function id(): string
+        {
+            return '';
+        }
+    };
+    expect(fn () => app(PackmanTenantContext::class)->current())->toThrow(ScopeUnavailableException::class);
+
+    foreach (['global', 'system'] as $central) {
+        app(TestScopeResolver::class)->scope = new ScopeRef($central);
+        expect(app(PackmanTenantContext::class)->current())->toBeNull();
+    }
+    foreach (['0', '007'] as $opaque) {
+        app(TestScopeResolver::class)->scope = new ScopeRef($opaque);
+        expect(app(PackmanTenantContext::class)->current()?->value)->toBe($opaque);
+    }
 });
 
 final class TestScopeResolver implements ContextResolverInterface
 {
-    public ?ScopeRef $scope = null;
+    public ?ContextScopeInterface $scope = null;
 
-    public function current(): ?ScopeRef
+    public function current(): ?ContextScopeInterface
     {
         return $this->scope;
     }
