@@ -338,4 +338,17 @@ describe("module plugins", () => {
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatchObject({ name: "ChatomRegistryError" });
   });
+
+  it("clears config keys when observed HTML attributes are removed", () => {
+    const el = document.createElement(TAG_NAME) as ChatomWidgetElement;
+    el.setAttribute("space", "support");
+    el.setAttribute("theme", "dark");
+    expect(el.getConfig().space).toBe("support");
+    expect(el.getConfig().theme).toBe("dark");
+
+    el.removeAttribute("space");
+    el.removeAttribute("theme");
+    expect(el.getConfig().space).toBeUndefined();
+    expect(el.getConfig().theme).toBeUndefined();
+  });
 });

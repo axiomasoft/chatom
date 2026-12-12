@@ -5,7 +5,7 @@
  * concern owned by the consumer/transport, not this composable.
  */
 
-import { computed, readonly, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
+import { computed, shallowReadonly, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 import type { ChannelId, UserId } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
 
@@ -32,5 +32,5 @@ export function usePresence(channelId: MaybeRefOrGetter<ChannelId>): UsePresence
     ));
   }, { immediate: true });
 
-  return { onlineUserIds: readonly(onlineUserIds) };
+  return { onlineUserIds: shallowReadonly(onlineUserIds) };
 }

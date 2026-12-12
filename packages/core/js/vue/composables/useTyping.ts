@@ -5,7 +5,7 @@
  * to the core, which fans the event back out. Thin over `ChannelHandle`.
  */
 
-import { computed, readonly, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
+import { computed, shallowReadonly, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 import type { ChannelId, UserId } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
 
@@ -35,7 +35,7 @@ export function useTyping(channelId: MaybeRefOrGetter<ChannelId>): UseTyping {
   }, { immediate: true });
 
   return {
-    typingUserIds: readonly(typingUserIds),
+    typingUserIds: shallowReadonly(typingUserIds),
     start: () => chat.channel(id.value).startTyping(),
     stop: () => chat.channel(id.value).stopTyping(),
   };

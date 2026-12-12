@@ -21,6 +21,7 @@
  */
 import { computed } from "vue";
 import type { ChatomExtensionNode } from "@axiomasoft/chatom";
+import { safeLinkUrl, safeMediaUrl } from "../../core/url.js";
 
 const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data` snapshot, `fallbackText`). */
@@ -32,27 +33,12 @@ const props = defineProps<{
   state?: Record<string, unknown> | undefined;
 }>();
 
-/**
- * Allowlisted protocols for the card's clickable link — EXACTLY `LinkNode`'s
- * `SAFE_PROTOCOL` so the guard is identical across the renderer surface. (Cards
- * never link to `mailto:`, but matching the constant keeps the seam consistent;
- * the server emits only http(s) here.)
- */
-const SAFE_PROTOCOL = /^(https?:|mailto:)/i;
-
-/** The effective payload: resolved state when present, else the node snapshot. */
 const payload = computed<Record<string, unknown>>(
-  () => props.state ?? props.node.attrs.data,
+  () => props.state ?? ((props.node.attrs as { data?: Record<string, unknown> } | undefined)?.data ?? {}),
 );
 
-/** A protocol-allowlisted, trimmed url, or `null` when unsafe/absent. */
-function safeUrl(value: unknown): string | null {
-  const raw = typeof value === "string" ? value.trim() : "";
-  return SAFE_PROTOCOL.test(raw) ? raw : null;
-}
-
-const url = computed<string | null>(() => safeUrl(payload.value.url));
-const imageUrl = computed<string | null>(() => safeUrl(payload.value.imageUrl));
+const url = computed<string | null>(() => safeLinkUrl(payload.value.url) ?? null);
+const imageUrl = computed<string | null>(() => safeMediaUrl(payload.value.imageUrl) ?? null);
 
 const title = computed<string | null>(() => {
   const value = payload.value.title;

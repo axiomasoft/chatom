@@ -39,18 +39,18 @@ const props = defineProps<{
   attachments?: readonly Attachment[] | undefined;
 }>();
 
-/** Allowlisted protocols — EXACTLY `LinkNode`'s `SAFE_PROTOCOL`. */
-const SAFE_PROTOCOL = /^(https?:|mailto:)/i;
+/** Allowlisted image protocols (http/https only; never mailto:/javascript:/data:/control chars). */
+const SAFE_PROTOCOL = /^https?:\/\/\S/i;
 
 /** The effective payload: resolved state when present, else the node snapshot. */
 const payload = computed<Record<string, unknown>>(
-  () => props.state ?? props.node.attrs.data,
+  () => props.state ?? ((props.node.attrs as { data?: Record<string, unknown> } | undefined)?.data ?? {}),
 );
 
 /** A protocol-allowlisted, trimmed url, or `null` when unsafe/absent. */
 function safeUrl(value: unknown): string | null {
   const raw = typeof value === "string" ? value.trim() : "";
-  return SAFE_PROTOCOL.test(raw) ? raw : null;
+  return raw !== "" && !/[\u0000-\u001F\u007F]/.test(raw) && SAFE_PROTOCOL.test(raw) ? raw : null;
 }
 
 /** The referenced attachment, when `attachmentIndex` is in range. */

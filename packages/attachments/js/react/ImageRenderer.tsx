@@ -15,10 +15,12 @@ export function ImageRenderer({
     typeof index === "number" && Number.isInteger(index) && index >= 0
       ? attachments?.[index]
       : undefined;
-  const safe = (value: unknown) =>
-    typeof value === "string" && /^(https?:|mailto:)/i.test(value.trim())
-      ? value.trim()
+  const safe = (value: unknown) => {
+    const raw = typeof value === "string" ? value.trim() : "";
+    return raw !== "" && !/[\u0000-\u001F\u007F]/.test(raw) && /^https?:\/\/\S/i.test(raw)
+      ? raw
       : undefined;
+  };
   const src = safe(attachment?.url) ?? safe(data.url);
   const alt =
     typeof data.alt === "string" ? data.alt : (attachment?.name ?? "");

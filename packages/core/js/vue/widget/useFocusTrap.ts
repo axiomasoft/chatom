@@ -82,7 +82,12 @@ export function useFocusTrap(
     }
     const first = required(items[0]);
     const last = required(items[items.length - 1]);
-    const activeEl = document.activeElement as HTMLElement | null;
+    const rootNode = root.getRootNode();
+    const activeEl = (
+      rootNode instanceof ShadowRoot || rootNode instanceof Document
+        ? rootNode.activeElement
+        : document.activeElement
+    ) as HTMLElement | null;
 
     if (event.shiftKey) {
       // Backwards off the first (or off something outside) → wrap to the last.

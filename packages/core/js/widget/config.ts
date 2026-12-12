@@ -115,6 +115,21 @@ export const OBSERVED_ATTRIBUTES = [
   "theme",
 ] as const;
 
+export const ATTRIBUTE_CONFIG_KEYS: Record<(typeof OBSERVED_ATTRIBUTES)[number], keyof WidgetConfig> = {
+  "base-url": "baseUrl",
+  "actor-id": "actorId",
+  "auth-token": "authToken",
+  "actor-header": "actorHeader",
+  space: "space",
+  tenant: "tenant",
+  variant: "variant",
+  corner: "corner",
+  side: "side",
+  title: "title",
+  "launcher-label": "launcherLabel",
+  theme: "theme",
+};
+
 /** Read the string attributes off an element into a partial config. */
 export function configFromAttributes(el: Element): WidgetConfig {
   const read = (name: string): string | undefined => {

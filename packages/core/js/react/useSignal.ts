@@ -64,10 +64,14 @@ export function useSelector<T, U>(
 function readAdapter<T, U>(signal: ReadableSignal<T>, selector: (value: T) => U) {
   let value = selector(signal.get());
   return {
-    subscribe: (onStoreChange: () => void) => signal.subscribe((next) => {
-      value = selector(next);
-      onStoreChange();
-    }),
+    subscribe: (onStoreChange: () => void) =>
+      signal.subscribe((next) => {
+        const nextValue = selector(next);
+        if (!Object.is(value, nextValue)) {
+          value = nextValue;
+          onStoreChange();
+        }
+      }),
     getSnapshot: () => value,
   };
 }

@@ -28,6 +28,8 @@ import type { Attachment, ChatomExtensionNode } from "@axiomasoft/chatom";
 
 /** The number of bars a peak-less voice message renders as a flat placeholder. */
 const PLACEHOLDER_BAR_COUNT = 32;
+/** Cap rendered waveform bars so oversized payloads cannot flood the DOM. */
+const MAX_WAVEFORM_BARS = 128;
 
 /** The speed steps the speed control cycles through, in order. */
 const SPEED_STEPS = [1, 1.5, 2] as const;
@@ -56,7 +58,7 @@ const props = defineProps<{
 
 /** The node `data` snapshot (`{ attachmentIndex }`), tolerating an absent object. */
 const data = computed<Record<string, unknown>>(
-  () => props.node.attrs.data,
+  () => (props.node.attrs as { data?: Record<string, unknown> } | undefined)?.data ?? {},
 );
 
 /** Which attachment this voice node points at (default 0, non-negative integer). */
@@ -114,7 +116,15 @@ const peaks = computed<number[]>(() => {
       result.push(Math.min(100, Math.max(0, value)));
     }
   }
-  return result;
+  if (result.length <= MAX_WAVEFORM_BARS) {
+    return result;
+  }
+  const sampled: number[] = [];
+  const step = result.length / MAX_WAVEFORM_BARS;
+  for (let i = 0; i < MAX_WAVEFORM_BARS; i += 1) {
+    sampled.push(result[Math.floor(i * step)] ?? 0);
+  }
+  return sampled;
 });
 
 /** Whether we render real peaks or the flat placeholder strip. */
@@ -207,6 +217,9 @@ function teardownAudio(): void {
 /** http(s) and a same-origin path. Rejects javascript:, data:, and protocol-relative URLs. */
 function playableVoiceUrl(url: string): string | undefined {
   const trimmed = url.trim();
+  if (trimmed === "" || /[\u0000-\u001F\u007F]/.test(trimmed)) {
+    return undefined;
+  }
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
     return trimmed;
   }

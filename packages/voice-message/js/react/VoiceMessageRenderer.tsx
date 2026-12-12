@@ -3,6 +3,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NodeProps } from "@axiomasoft/chatom/react";
 import "./style.css";
 
+const MAX_WAVEFORM_BARS = 128;
+
+function playableVoiceUrl(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (trimmed === "" || /[\u0000-\u001F\u007F]/.test(trimmed)) return undefined;
+  if (/^https?:\/\/\S/i.test(trimmed)) return trimmed;
+  return trimmed.startsWith("/") && !trimmed.startsWith("//") ? trimmed : undefined;
+}
+
 /** Local audio playback only; no transport or message state is owned here. */
 export function VoiceMessageRenderer({
   node,
@@ -17,10 +27,7 @@ export function VoiceMessageRenderer({
       ? data.attachmentIndex
       : 0;
   const attachment = attachments?.[index];
-  const url =
-    attachment?.type === "voice" && /^https?:/i.test(attachment.url.trim())
-      ? attachment.url.trim()
-      : undefined;
+  const url = attachment?.type === "voice" ? playableVoiceUrl(attachment.url) : undefined;
   const meta =
     attachment?.meta && typeof attachment.meta === "object"
       ? (attachment.meta as Record<string, unknown>)
@@ -29,7 +36,7 @@ export function VoiceMessageRenderer({
     typeof meta.duration_ms === "number" && Number.isFinite(meta.duration_ms)
       ? Math.max(0, meta.duration_ms) / 1000
       : 0;
-  const peaks = Array.isArray(meta.waveform_peaks)
+  const rawPeaks = Array.isArray(meta.waveform_peaks)
     ? meta.waveform_peaks
         .filter(
           (value): value is number =>
@@ -37,6 +44,9 @@ export function VoiceMessageRenderer({
         )
         .map((value) => Math.min(100, Math.max(0, value)))
     : [];
+  const peaks = rawPeaks.length <= MAX_WAVEFORM_BARS
+    ? rawPeaks
+    : Array.from({ length: MAX_WAVEFORM_BARS }, (_, i) => rawPeaks[Math.floor((i * rawPeaks.length) / MAX_WAVEFORM_BARS)] ?? 0);
   return <VoicePlayer key={url ?? "inert"} url={url} duration={duration} peaks={peaks} node={node} />;
 }
 

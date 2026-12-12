@@ -73,14 +73,18 @@ async function onDelete(): Promise<void> {
 }
 
 const chat = useChatom();
-const state = shallowRef(chat.store.snapshot());
-onScopeDispose(chat.store.subscribe((next) => { state.value = next; }));
+const pins = shallowRef(chat.store.snapshot().pins?.[channelId.value]);
+onScopeDispose(chat.store.subscribe((next) => {
+  const nextPins = next.pins?.[channelId.value];
+  if (nextPins !== pins.value) pins.value = nextPins;
+}));
 const localPinned = ref(false);
 const pinPending = ref(false);
 let pinGeneration = 0;
-watch([channelId, messageId, () => state.value.pins?.[channelId.value]], () => {
+watch([channelId, messageId, pins], ([chId, msgId], [prevChId]) => {
+  if (chId !== prevChId) pins.value = chat.store.snapshot().pins?.[chId];
   pinGeneration += 1;
-  localPinned.value = state.value.pins?.[channelId.value]?.includes(messageId.value) ?? false;
+  localPinned.value = chat.store.snapshot().pins?.[chId]?.includes(msgId) ?? false;
   pinPending.value = false;
 }, { immediate: true });
 async function pinClick(): Promise<void> {

@@ -8,7 +8,7 @@
  * in sync afterwards — including realtime-driven mutations to existing channels.
  */
 
-import { onMounted, onScopeDispose, readonly, ref, type Ref } from "vue";
+import { onMounted, onScopeDispose, readonly, ref, shallowReadonly, type Ref } from "vue";
 import type { Channel } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
 import { useSignal } from "../reactivity.js";
@@ -53,7 +53,7 @@ export function useChannels(): UseChannels {
   });
 
   return {
-    channels: readonly(channels),
+    channels: shallowReadonly(channels),
     loading: readonly(loading),
     error: readonly(error),
     reload,

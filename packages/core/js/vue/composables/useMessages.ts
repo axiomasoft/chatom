@@ -17,6 +17,7 @@ import {
   onScopeDispose,
   readonly,
   ref,
+  shallowReadonly,
   shallowRef,
   toValue,
   watch,
@@ -142,7 +143,7 @@ export function useMessages(channelId: MaybeRefOrGetter<ChannelId>): UseMessages
   onScopeDispose(teardown);
 
   return {
-    messages: readonly(messages) as Readonly<Ref<readonly StoredMessage[]>>,
+    messages: shallowReadonly(messages),
     loading: readonly(loading),
     hasMore: readonly(hasMore),
     error: readonly(error),

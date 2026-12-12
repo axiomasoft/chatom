@@ -293,4 +293,31 @@ describe("adapter components", () => {
     await waitFor(() => { expect(calls.some((call) => call.url.endsWith("/typing/start"))).toBe(true); });
     chat.disconnect();
   });
+
+  it("blocks unsafe avatar protocols and suppresses redundant useSelector re-renders", () => {
+    const view = render(<Avatar id="alice" name="Alice" src="javascript:alert(1)" />);
+    expect(view.container.querySelector("img")).toBeNull();
+    expect(view.container.textContent).toBe("A");
+    view.rerender(<Avatar id="alice" name="Alice" src="mailto:alice@example.test" />);
+    expect(view.container.querySelector("img")).toBeNull();
+
+    const { chat } = makeChat(makeFetch([]).fetch);
+    let renders = 0;
+    const { result } = renderHook(() => {
+      renders += 1;
+      return useSelector(chat.store.state, (s) => s.channels.c1?.name ?? "");
+    });
+    expect(result.current).toBe("");
+    const baseRenders = renders;
+    act(() => {
+      chat.store.setTyping("other", "u1");
+    });
+    expect(renders).toBe(baseRenders);
+    act(() => {
+      chat.store.upsertChannel(channelRecord("c1", "General"));
+    });
+    expect(result.current).toBe("General");
+    expect(renders).toBe(baseRenders + 1);
+    chat.disconnect();
+  });
 });

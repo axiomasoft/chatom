@@ -14,6 +14,7 @@
  */
 
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { safeMedia } from "../content/nodes.js";
 
 /** Props for {@link Avatar} — also the override contract. */
 export interface AvatarProps {
@@ -46,12 +47,12 @@ export function Avatar({
   size = "md",
 }: AvatarProps): ReactNode {
   const [brokenSource, setBrokenSource] = useState<string | null>(null);
-  const broken = brokenSource === src;
+  const safeSrc = safeMedia(src);
+  const broken = safeSrc !== undefined && brokenSource === safeSrc;
 
   const label = name ?? id ?? "";
   const initial = label.trim().charAt(0).toUpperCase() || "?";
-  const showImage =
-    typeof src === "string" && src.length > 0 && !broken;
+  const showImage = safeSrc !== undefined && !broken;
 
   const hue = useMemo(() => hueFor(id ?? label), [id, label]);
 
@@ -59,10 +60,10 @@ export function Avatar({
     return (
       <img
         className={`chatom-avatar chatom-avatar--image${size === "sm" ? " chatom-avatar--sm" : ""}`}
-        src={src}
+        src={safeSrc}
         alt={label}
         loading="lazy"
-        onError={() => { setBrokenSource(src); }}
+        onError={() => { setBrokenSource(safeSrc); }}
       />
     );
   }

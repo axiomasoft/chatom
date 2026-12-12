@@ -222,6 +222,21 @@ describe("VoiceMessageRenderer (chatom.voice-message) — graceful degradation",
       mountVoice([voiceAttachment({ meta: null })]);
     }).not.toThrow();
   });
+
+  it("caps oversized waveform peak arrays at 128 rendered bars and ignores control characters in URL", () => {
+    const peaks = Array.from({ length: 500 }, (_, i) => i % 101);
+    const wrapper = mountVoice([
+      voiceAttachment({ url: "https://cdn.example.test/clip.ogg", meta: { duration_ms: 1000, waveform_peaks: peaks } }),
+    ]);
+    expect(wrapper.findAll('[data-testid="voice-bar"]')).toHaveLength(128);
+
+    const dirty = mountVoice([
+      voiceAttachment({ url: "/audio/clip.ogg\u0007", meta: { duration_ms: 1000, waveform_peaks: [10] } }),
+    ]);
+    expect(dirty.find('[data-testid="voice-play"]').exists()).toBe(true);
+    void dirty.find('[data-testid="voice-play"]').trigger("click");
+    expect(StubAudio.last).toBeUndefined();
+  });
 });
 
 /** Narrow an expected value and fail at the owning boundary if absent. */

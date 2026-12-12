@@ -15,6 +15,7 @@
  * the default slot — recursion lives in the walker, not here.
  */
 import { computed } from "vue";
+import { safeLinkUrl } from "../../core/url.js";
 
 const props = defineProps<{
   /**
@@ -26,14 +27,7 @@ const props = defineProps<{
   href?: string | undefined;
 }>();
 
-/** Allowlisted protocols — matches the server's link validation. */
-const SAFE_PROTOCOL = /^(https?:|mailto:)/i;
-
-const safeHref = computed<string | null>(() => {
-  const h = props.href;
-  const t = typeof h === "string" ? h.trim() : "";
-  return SAFE_PROTOCOL.test(t) ? t : null;
-});
+const safeHref = computed<string | null>(() => safeLinkUrl(props.href) ?? null);
 </script>
 
 <template>

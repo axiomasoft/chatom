@@ -286,6 +286,50 @@ describe("ChatWindow — focus trap keeps Tab inside the dialog", () => {
 
     wrapper.unmount();
   });
+
+  it("reads activeElement from ShadowRoot when mounted inside a shadow host", async () => {
+    const host = document.createElement("div");
+    const shadow = host.attachShadow({ mode: "open" });
+    document.body.appendChild(host);
+    const mountTarget = document.createElement("div");
+    shadow.appendChild(mountTarget);
+
+    const { fetch } = makeFetch([{ json: channelPage([channelRecord("a", "Alpha")]) }]);
+    const { chat } = makeChat(fetch, { userId: "u-me" });
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(ChatProvider, { chat } as never, {
+              default: () =>
+                h(ChatWindow, {
+                  open: true,
+                  activeChannelId: null,
+                  dialogId: "shadow-dlg",
+                }),
+            });
+        },
+      }),
+      { attachTo: mountTarget },
+    );
+    await flush();
+    await nextTick();
+
+    const root = required(shadow.querySelector<HTMLElement>('[role="dialog"]'));
+    const focusables = Array.from(root.querySelectorAll<HTMLElement>("button"));
+    const first = required(focusables[0]);
+    const last = required(focusables[focusables.length - 1]);
+    last.focus();
+    expect(shadow.activeElement).toBe(last);
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    await nextTick();
+    expect(shadow.activeElement).toBe(first);
+
+    wrapper.unmount();
+    host.remove();
+  });
 });
 
 describe("ChatWindow — polite live region announces incoming messages", () => {
