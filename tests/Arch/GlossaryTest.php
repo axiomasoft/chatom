@@ -175,22 +175,23 @@ test('ignored runner evidence leaves tracked artifacts and product files fully s
     $files->ensureDirectoryExists($root.'/artifacts');
     $files->ensureDirectoryExists($root.'/packages/core/src');
     $files->ensureDirectoryExists($root.'/docs/.claude');
+    $files->ensureDirectoryExists($root.'/.claude');
     $files->ensureDirectoryExists($root.'/.agents');
     file_put_contents($root.'/.gitignore', "/artifacts/private.log\n/artifacts/tracked.log\n.claude/\n.agents/\n/standalone.php\n");
     $term = 'Pan'.'elRegistry';
     foreach (['artifacts/private.log', 'artifacts/tracked.log', 'artifacts/current.md', 'packages/core/src/Current.php',
-        'docs/.claude/local.json', '.agents/private.md', '.agents/tracked.md', 'standalone.php'] as $path) {
+        'docs/.claude/local.json', '.claude/tracked.md', '.agents/private.md', '.agents/tracked.md', 'standalone.php'] as $path) {
         file_put_contents($root.'/'.$path, $term);
     }
 
     try {
         exec('git -C '.escapeshellarg($root).' init -q', $output, $exit);
         expect($exit)->toBe(0);
-        exec('git -C '.escapeshellarg($root).' add -f artifacts/tracked.log .agents/tracked.md', $output, $exit);
+        exec('git -C '.escapeshellarg($root).' add -f artifacts/tracked.log .claude/tracked.md .agents/tracked.md', $output, $exit);
         expect($exit)->toBe(0);
         $hits = GlossaryScanner::scan($root, glossaryGateData());
-        expect($hits)->toHaveCount(10)
-            ->and(implode("\n", $hits))->toContain('artifacts/tracked.log', 'artifacts/current.md', 'packages/core/src/Current.php', '.agents/tracked.md', 'standalone.php')
+        expect($hits)->toHaveCount(12)
+            ->and(implode("\n", $hits))->toContain('artifacts/tracked.log', 'artifacts/current.md', 'packages/core/src/Current.php', '.claude/tracked.md', '.agents/tracked.md', 'standalone.php')
             ->and(implode("\n", $hits))->not->toContain('artifacts/private.log', '.agents/private.md', 'docs/.claude/local.json');
     } finally {
         $files->deleteDirectory($root);

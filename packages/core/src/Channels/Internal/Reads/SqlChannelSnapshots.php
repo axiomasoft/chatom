@@ -40,8 +40,19 @@ final readonly class SqlChannelSnapshots implements ChannelSnapshotReader
             throw new InvalidArgumentException('Channel snapshot batch requires at most 100 ChannelId values.');
         }
 
-        return $this->storage->snapshots(
-            $space, 'channels', $ids, static fn (array $row): ChannelSnapshot => SnapshotMapper::channel($space, $row),
+        if ($ids === []) {
+            return [];
+        }
+
+        $keys = ReadStorage::bindings($this->storage->spaces->get($space)->idStrategyKey(), $ids);
+        if ($keys === []) {
+            return [];
+        }
+
+        $rows = $this->storage->query($space, 'channels')->whereIn('id', $keys)->whereNull('deleted_at')->get()->keyBy('id');
+
+        return ReadStorage::orderedSnapshots(
+            $rows, $keys, static fn (array $row): ChannelSnapshot => SnapshotMapper::channel($space, $row),
         );
     }
 }

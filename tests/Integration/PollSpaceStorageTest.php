@@ -51,7 +51,7 @@ it('retains poll space and key strategy through hydration and related ballot wri
             ->and(PollVote::forSpace($space)->newQuery()->where('actor_type', 'bot')->value('option_id'))->toBe('B');
     }
     $resolver = Mockery::mock(SchemaSpaceResolver::class);
-    $resolver->shouldReceive('resolve')->with('a')->andReturn($spaces[0]);
+    $resolver->shouldReceive('resolve')->with('a')->times(4)->andReturn($spaces[0]);
     app()->instance(SchemaSpaceResolver::class, $resolver);
     $transactions = Mockery::mock(SpaceTransactions::class);
     $transactions->shouldReceive('connection')->andReturn(DB::connection('poll_storage'));
@@ -60,10 +60,16 @@ it('retains poll space and key strategy through hydration and related ballot wri
     $spaceId = SpaceId::from('a');
     $alias = new NodeStateReference(MessageId::from('01'), 'chatom.poll', 'poll-1');
     $canonical = new NodeStateReference(MessageId::from('1'), 'chatom.poll', 'poll-1');
+    $foreign = new NodeStateReference(MessageId::from('1'), 'acme.other', 'other-1');
     expect($store->exists(new NodeStateKey($spaceId, $alias->message, $alias->nodeSlug, $alias->instanceId)))->toBeFalse()
         ->and($store->readMany(new NodeStateReadBatch($spaceId, [$alias])))->toBe([]);
     $states = $store->readMany(new NodeStateReadBatch($spaceId, [$alias, $canonical]));
-    expect($states)->toHaveCount(1)->and($states[0]->reference)->toBe($canonical);
+    expect($states)->toHaveCount(1)->and($states[0]->reference)->toBe($canonical)
+        ->and(fn () => $store->readMany(new NodeStateReadBatch($spaceId, [$canonical, $foreign])))->toThrow(LogicException::class);
+
+    $rebuilderResolver = Mockery::mock(SchemaSpaceResolver::class);
+    $rebuilderResolver->shouldReceive('resolve')->with('a')->andReturn($spaces[0]);
+    app()->instance(SchemaSpaceResolver::class, $rebuilderResolver);
 
     $messages = Mockery::mock(MessageSnapshotReader::class);
     $messages->shouldReceive('find')->andReturnNull();

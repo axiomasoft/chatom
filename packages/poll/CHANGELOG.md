@@ -2,7 +2,7 @@
 
 ## [1.0.0] - Unreleased
 
-- Resolve the space once per batch of poll states and skip noncanonical integer IDs before querying storage.
+- Resolve the space once per batch of poll states and skip noncanonical message IDs before querying storage.
 
 - Repair tallies in their owning space with strict numeric drift checks, preserve authored poll content, and keep closed polls and multiselect votes consistent across both UI adapters.
 

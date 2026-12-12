@@ -30,16 +30,11 @@ final readonly class PollStateStore implements NodeStateStore
 {
     public function __construct(private SchemaSpaceResolver $spaces, private MessageReadLocks $locks) {}
 
-    private function assertOwner(string $slug): void
-    {
-        if ($slug !== PollNode::SLUG) {
-            throw new LogicException('Poll state requires its registered owner and schema component.');
-        }
-    }
-
     private function model(NodeStateKey $key): PollExtension
     {
-        $this->assertOwner($key->nodeSlug);
+        if ($key->nodeSlug !== PollNode::SLUG) {
+            throw new LogicException('Poll state requires its registered owner and schema component.');
+        }
 
         $model = PollExtension::forSpace($this->spaces->resolve($key->space->value));
 
@@ -147,6 +142,13 @@ final readonly class PollStateStore implements NodeStateStore
         }
 
         return $result;
+    }
+
+    private function assertOwner(string $slug): void
+    {
+        if ($slug !== PollNode::SLUG) {
+            throw new LogicException('Poll state requires its registered owner and schema component.');
+        }
     }
 
     private function messageKey(PollExtension $model, string $id): string|int

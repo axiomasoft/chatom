@@ -24,6 +24,17 @@ final readonly class SqlMessageSnapshots implements MessageSnapshotReader
     {
         ReadInputs::bounded($ids, MessageId::class);
 
-        return $this->storage->snapshots($space, 'messages', $ids, SnapshotMapper::message(...));
+        if ($ids === []) {
+            return [];
+        }
+
+        $keys = ReadStorage::bindings($this->storage->spaces->get($space)->idStrategyKey(), $ids);
+        if ($keys === []) {
+            return [];
+        }
+
+        $rows = $this->storage->query($space, 'messages')->whereIn('id', $keys)->whereNull('deleted_at')->get()->keyBy('id');
+
+        return ReadStorage::orderedSnapshots($rows, $keys, SnapshotMapper::message(...));
     }
 }

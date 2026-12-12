@@ -12,6 +12,7 @@ use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -34,18 +35,18 @@ final readonly class WebhookDeliveryAttempt
         $token = Str::random(32);
         $now = now();
         $maxAttempts = $this->policy->maxAttempts;
-        $due = $delivery->newQuery()->whereKey($delivery->getKey())->getQuery()
-            ->where(static function (Builder $query) use ($now): void {
-                $query->where(static function (Builder $ready) use ($now): void {
-                    $ready->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed))
-                        ->where('next_retry_at', '<=', $now);
-                })->orWhere(static function (Builder $expired) use ($now): void {
-                    $expired->where('status', WebhookDeliveryStatus::Leased->value)
-                        ->where('lease_expires_at', '<=', $now);
-                });
+        $due = static function (Builder $query) use ($now): void {
+            $query->where(static function (Builder $ready) use ($now): void {
+                $ready->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed))
+                    ->where('next_retry_at', '<=', $now);
+            })->orWhere(static function (Builder $expired) use ($now): void {
+                $expired->where('status', WebhookDeliveryStatus::Leased->value)
+                    ->where('lease_expires_at', '<=', $now);
             });
+        };
 
-        $updated = (clone $due)
+        $updated = $delivery->newQuery()->whereKey($delivery->getKey())->getQuery()
+            ->where($due)
             ->where('attempts', '<', $maxAttempts)
             ->update([
                 'status' => WebhookDeliveryStatus::Leased->value,
@@ -59,11 +60,17 @@ final readonly class WebhookDeliveryAttempt
             return $token;
         }
 
-        $this->persistOutcome($due->where('attempts', '>=', $maxAttempts), [
-            'status' => WebhookDeliveryStatus::Dead->value,
-            'next_retry_at' => null,
-            'last_error' => 'webhook_attempts_exhausted',
-        ]);
+        $this->persistOutcome(
+            delivery: $delivery,
+            scope: static function (Builder $query) use ($due, $maxAttempts): void {
+                $query->where($due)->where('attempts', '>=', $maxAttempts);
+            },
+            values: [
+                'status' => WebhookDeliveryStatus::Dead->value,
+                'next_retry_at' => null,
+                'last_error' => 'webhook_attempts_exhausted',
+            ],
+        );
 
         return null;
     }
@@ -125,20 +132,27 @@ final readonly class WebhookDeliveryAttempt
      */
     private function transition(WebhookDelivery $delivery, string $token, array $values): bool
     {
-        $lease = $delivery->getConnection()->table($delivery->getTable())
-            ->where($delivery->getKeyName(), $delivery->getKey())
-            ->where('status', WebhookDeliveryStatus::Leased->value)
-            ->where('lease_token', $token);
-
-        return $this->persistOutcome($lease, $values);
+        return $this->persistOutcome(
+            delivery: $delivery,
+            scope: static function (Builder $query) use ($token): void {
+                $query->where('status', WebhookDeliveryStatus::Leased->value)
+                    ->where('lease_token', $token);
+            },
+            values: $values,
+        );
     }
 
-    /** @param array<string, mixed> $values */
-    private function persistOutcome(Builder $query, array $values): bool
+    /**
+     * @param  Closure(Builder): void  $scope
+     * @param  array<string, mixed>  $values
+     */
+    private function persistOutcome(WebhookDelivery $delivery, Closure $scope, array $values): bool
     {
         $values['lease_token'] = null;
         $values['lease_expires_at'] = null;
         $values['updated_at'] = now();
+        $query = $delivery->newQuery()->whereKey($delivery->getKey())->getQuery();
+        $scope($query);
         $ok = $query->update($values) === 1;
 
         if ($ok) {

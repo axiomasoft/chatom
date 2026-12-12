@@ -61,3 +61,18 @@ it('ends a refill when the driver cycles back to an earlier cursor', function ()
         ->and($result->messageIds)->toBe([])
         ->and($result->nextCursor)->toBeNull();
 });
+
+it('returns an empty page without querying when the limit or ceiling is non-positive', function (int $limit, int $ceiling): void {
+    $driver = $this->createMock(SearchDriver::class);
+    $driver->expects($this->never())->method('search');
+
+    $result = RankedSearchPage::read(
+        $driver,
+        new SearchQuery(SpaceId::from('default'), 'channel', 'match', $limit),
+        $ceiling,
+        static fn (array $ids): array => $ids,
+    );
+
+    expect($result->messageIds)->toBe([])
+        ->and($result->nextCursor)->toBeNull();
+})->with([[0, 10], [-1, 10], [5, 0], [5, -1]]);

@@ -25,7 +25,13 @@ trait ValidatesDocumentSize
             }
 
             $encoded = json_encode($value);
-            if ($encoded !== false && $limits->exceedsBytes(strlen($encoded))) {
+            if ($encoded === false) {
+                $fail('The message content must be valid JSON.');
+
+                return;
+            }
+
+            if ($limits->exceedsBytes(strlen($encoded))) {
                 $fail("The message content may not exceed {$limits->maxContentBytes} bytes.");
             }
         };

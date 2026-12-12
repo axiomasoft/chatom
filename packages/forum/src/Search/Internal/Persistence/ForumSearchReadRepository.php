@@ -305,13 +305,19 @@ final readonly class ForumSearchReadRepository
         }
         $pointers = [];
         foreach ($rows as $row) {
-            $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from((string) $row->message_id));
+            $channelId = (string) $row->channel_id;
+            $messageId = (string) $row->message_id;
+            $pointers[$channelId."\0".$messageId] = new MessageReferenceId(ChannelId::from($channelId), MessageId::from($messageId));
 
             if ($row->getAttribute('topic_accepted_message_id') !== null) {
-                $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from(StoredValue::string($row->getAttribute('topic_accepted_message_id'))));
+                $acceptedId = StoredValue::string($row->getAttribute('topic_accepted_message_id'));
+                $pointers[$channelId."\0".$acceptedId] = new MessageReferenceId(ChannelId::from($channelId), MessageId::from($acceptedId));
             }
         }
-        $visible = $this->viewers->visibilityOf($space, $query->viewer, $pointers);
+        $visible = [];
+        foreach (array_chunk(array_values($pointers), 200) as $chunk) {
+            $visible += $this->viewers->visibilityOf($space, $query->viewer, $chunk);
+        }
         $current = [];
         foreach ($rows as $row) {
             $snapshot = $byId[(string) $row->message_id] ?? null;

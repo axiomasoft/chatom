@@ -24,6 +24,8 @@ use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagReadRepository;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Tests\Support\FakeForumReads;
 use Chatom\Forum\Tests\Support\TestActor;
@@ -217,15 +219,25 @@ final class ForumReadPortsContractTest extends TestCase
     public function test_feed_and_search_ignore_an_unrelated_host_request_cursor(): void
     {
         $topic = $this->topic();
+        $viewer = $this->viewer();
+        $flag = ForumFlag::query()->create([
+            'message_id' => $topic->first_message_id,
+            'flagger_member_type' => $viewer->type,
+            'flagger_member_id' => $viewer->id,
+            'reason' => 'Review',
+        ]);
         $space = SpaceId::from('forum');
         $board = $this->board();
         request()->merge(['cursor' => (new Cursor(['unrelated' => 42]))->encode()]);
 
         $feed = $board->feed($space, $this->viewer(), ForumFeedOrder::Hot);
         $search = $board->search($space, $this->viewer(), 'needle', ForumSearchOrder::Recent);
+        $flags = app(ForumFlagReadRepository::class)->openQueue((string) $topic->channel_id, $this->viewer());
 
         expect($feed->items[0]->slug)->toBe($topic->slug)
-            ->and($search->items[0]->topicSlug)->toBe($topic->slug);
+            ->and($search->items[0]->topicSlug)->toBe($topic->slug)
+            ->and($flags->items())->toHaveCount(1)
+            ->and($flags->items()[0]->getKey())->toBe($flag->getKey());
     }
 
     public function test_search_refills_a_page_after_hits_fail_the_current_visibility_check(): void

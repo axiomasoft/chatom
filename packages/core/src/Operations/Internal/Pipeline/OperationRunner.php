@@ -135,7 +135,7 @@ final readonly class OperationRunner
             $this->persist($pipeline, $operation);
         };
 
-        if ($policy === null) {
+        if (! $policy instanceof ReceiptStrategy) {
             $work();
 
             return ReceiptOutcome::ran();
@@ -161,7 +161,7 @@ final readonly class OperationRunner
 
         $this->runPhase($pipeline, Phase::Project, $operation);
 
-        if ($this->complete !== null) {
+        if ($this->complete instanceof Closure) {
             ($this->complete)($operation);
         }
 

@@ -74,12 +74,12 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
             if (! $model->acceptsChatomKey($attachment->url) || isset($tokens[$attachment->url])) {
                 throw new MessageRejectedException(reason: RejectionCode::AttachmentNotValidated);
             }
-            $tokens[$attachment->url] = true;
+            $tokens[$attachment->url] = $model->getKeyType() === 'int' ? (int) $attachment->url : $attachment->url;
         }
 
         // Lock in key order even when two requests list the same uploads in reverse.
         $stagedById = $model->newQuery()
-            ->whereKey(array_keys($tokens))
+            ->whereKey(array_values($tokens))
             ->orderBy($model->getKeyName())
             ->lockForUpdate()
             ->get()

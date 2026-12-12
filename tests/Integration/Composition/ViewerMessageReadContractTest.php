@@ -19,6 +19,7 @@ use Chatom\Tests\Fixtures\Composition\PortRows;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Pagination\Cursor;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
@@ -130,17 +131,24 @@ it('bounds pointer classification in a page-sized batch and rejects oversized in
     $message = PortRows::message($channel, 'pending');
     $reference = new MessageReferenceId(ChannelId::from($channel->getKey()), MessageId::from($message->getKey()));
     $reader = app(ViewerMessageReader::class);
+    Carbon::setTestNow('2026-12-12 12:00:00');
     DB::enableQueryLog();
     DB::flushQueryLog();
-    $space = SpaceId::from('default');
-    $viewer = PortRows::viewer();
-    $one = $reader->visibilityOf($space, $viewer, [$reference]);
-    $bindings = DB::getQueryLog()[0]['bindings'];
-    DB::flushQueryLog();
-    $many = $reader->visibilityOf($space, $viewer, array_fill(0, 200, $reference));
-    expect($many)->toBe($one)
-        ->and(DB::getQueryLog())->toHaveCount(1)
-        ->and(DB::getQueryLog()[0]['bindings'])->toBe($bindings)
-        ->and(fn () => $reader->visibilityOf(SpaceId::from('default'), PortRows::viewer(), array_fill(0, 201, $reference)))
-        ->toThrow(InvalidArgumentException::class);
+    try {
+        $space = SpaceId::from('default');
+        $viewer = PortRows::viewer();
+        $one = $reader->visibilityOf($space, $viewer, [$reference]);
+        $bindings = DB::getQueryLog()[0]['bindings'];
+        DB::flushQueryLog();
+        $many = $reader->visibilityOf($space, $viewer, array_fill(0, 200, $reference));
+        expect($many)->toBe($one)
+            ->and(DB::getQueryLog())->toHaveCount(1)
+            ->and(DB::getQueryLog()[0]['bindings'])->toEqual($bindings)
+            ->and(fn () => $reader->visibilityOf(SpaceId::from('default'), PortRows::viewer(), array_fill(0, 201, $reference)))
+            ->toThrow(InvalidArgumentException::class);
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+        Carbon::setTestNow();
+    }
 });

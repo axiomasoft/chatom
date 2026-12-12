@@ -29,6 +29,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
+use Closure;
 use InvalidArgumentException;
 use LogicException;
 use Packman\Attributes\Internal;
@@ -93,7 +94,7 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
         }
 
         $filter = $this->storage->referenceFilter($space, $references, 'requested_message');
-        if ($filter === null) {
+        if (! $filter instanceof Closure) {
             return $result;
         }
 

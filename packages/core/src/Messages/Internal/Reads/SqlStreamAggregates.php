@@ -24,6 +24,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
+use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Contracts\Container\Container;
@@ -182,7 +183,7 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
             return [];
         }
         $filter = $this->storage->referenceFilter($space, $references, 'aggregate_message');
-        if ($filter === null) {
+        if (! $filter instanceof Closure) {
             return [];
         }
         $query = $this->stream($space)->where($filter);

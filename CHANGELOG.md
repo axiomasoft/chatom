@@ -29,7 +29,7 @@ Release notes live with each package:
 
 - Add optional AgenTools PLAN2 PostgreSQL intake, assistant mapping, immutable encrypted response/delivery and source-fencing adapters. Verify installed PHP 8.5 / Laravel 13.35 / Opis 2.6 with real owner stores, native Chatom delivery, lease/CAS, restart and lost-ACK replay. The owner integration is committed in the canonical AgenTools `main`; the current transcript handoff records qualified host/cleanup behavior and the remaining Actions, full lifecycle/resource and live voice gates.
 
-- Allow core runtime Opis 2.3 and later compatible 2.x releases so the private AgenTools SDK's ^2.6 constraint can coexist. Keep the root development lock at 2.3.0 and verify contracts against 2.6.0; no new runtime package or frozen artifact baseline.
+- Allow core runtime Opis JSON Schema `^2.4` and later compatible 2.x releases so the AgenTools SDK can coexist; no new runtime package or frozen artifact baseline.
 
 - Harden the candidate AI transcript adapter after independent I1–I5 review: reserve host STT receipt keys, preserve channel-pair ACL grants in mixed batches, and attach cleanup retries to content-free native facts. Recheck broadcast/search leases before transport and serialize webhook purge against every claimable retry state.
 

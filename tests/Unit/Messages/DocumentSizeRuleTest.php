@@ -29,3 +29,17 @@ it('applies the document byte limit to the encoded payload with an inclusive bou
         expect($validator->errors()->first('content'))->toBe("The message content may not exceed {$max} bytes.");
     }
 })->with([[0, false, true], [-1, false, false], [-1, true, true]]);
+
+it('fails validation when the document payload cannot be JSON encoded', function (): void {
+    $container = new Container;
+    $container->instance(MessageLimits::class, new MessageLimits(100, 10, 1024, 5, false));
+    $request = (new EditMessageRequest)->setContainer($container);
+    $validator = new Validator(
+        new Translator(new ArrayLoader, 'en'),
+        ['content' => ['type' => 'doc', 'content' => [['type' => 'text', 'text' => "\xB1\x31"]]], 'revision' => 1],
+        $request->rules(),
+    );
+
+    expect($validator->passes())->toBeFalse()
+        ->and($validator->errors()->first('content'))->toBe('The message content must be valid JSON.');
+});

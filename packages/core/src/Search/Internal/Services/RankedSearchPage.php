@@ -16,6 +16,10 @@ final class RankedSearchPage
     /** @param Closure(list<string>): list<string> $shown */
     public static function read(SearchDriver $driver, SearchQuery $query, int $ceiling, Closure $shown): SearchResult
     {
+        if ($query->limit < 1 || $ceiling < 1) {
+            return new SearchResult([]);
+        }
+
         $found = [];
         $examined = 0;
         $seen = [];

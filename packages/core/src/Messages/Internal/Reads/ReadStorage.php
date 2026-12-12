@@ -14,8 +14,10 @@ use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use Packman\Attributes\Internal;
+use stdClass;
 
 /** Owner-local queries, never returned by the public ports. */
 #[Internal]
@@ -46,7 +48,7 @@ final readonly class ReadStorage
             $channel = $reference->channel->value;
             $id = $reference->message->value;
             if (KeyShape::accepts($strategy, $id) && KeyShape::accepts($strategy, $channel)) {
-                $groups[$channel][$id] = true;
+                $groups[$channel][$id] = KeyShape::bind($strategy, $id);
             }
         }
 
@@ -54,10 +56,10 @@ final readonly class ReadStorage
             return null;
         }
 
-        return static function (Builder $query) use ($groups, $alias): void {
+        return static function (Builder $query) use ($groups, $alias, $strategy): void {
             foreach ($groups as $channel => $ids) {
-                $query->orWhere(fn (Builder $group) => $group->where($alias.'.channel_id', $channel)
-                    ->whereIn($alias.'.id', array_keys($ids)));
+                $query->orWhere(fn (Builder $group) => $group->where($alias.'.channel_id', KeyShape::bind($strategy, $channel))
+                    ->whereIn($alias.'.id', array_values($ids)));
             }
         };
     }
@@ -81,30 +83,17 @@ final readonly class ReadStorage
     }
 
     /**
-     * Read a bounded batch in caller order.
+     * Map queried snapshot rows back into caller key order.
      *
      * @template T of object
      *
-     * @param  'channels'|'messages'  $table
-     * @param  list<ChannelId|MessageId>  $ids
+     * @param  Collection<int|string, stdClass>  $rows
+     * @param  list<int|string>  $keys
      * @param  Closure(array<string, mixed>): T  $map
      * @return list<T>
      */
-    public function snapshots(SpaceId $space, string $table, array $ids, Closure $map): array
+    public static function orderedSnapshots(Collection $rows, array $keys, Closure $map): array
     {
-        if ($ids === []) {
-            return [];
-        }
-
-        $definition = $this->spaces->get($space);
-        $keys = self::bindings($definition->idStrategyKey(), $ids);
-
-        if ($keys === []) {
-            return [];
-        }
-
-        $rows = $this->transactions->connection($space)->table($definition->table($table))
-            ->whereIn('id', $keys)->whereNull('deleted_at')->get()->keyBy('id');
         $snapshots = [];
         foreach ($keys as $key) {
             if (isset($rows[$key])) {

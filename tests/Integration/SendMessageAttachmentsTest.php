@@ -216,17 +216,18 @@ it('locks all staged rows in one read and keeps the requested order', function (
     $first = attachStaged(new AttachmentData(MediaKind::Image, 'https://cdn.test/a.jpg', 10), $sender, $channel);
     $second = attachStaged(new AttachmentData(MediaKind::Image, 'https://cdn.test/b.jpg', 20), $sender, $channel);
 
-    $reads = 0;
+    $reads = [];
     DB::listen(function ($query) use (&$reads): void {
         if (str_starts_with($query->sql, 'select') && str_contains($query->sql, 'attachments')) {
-            $reads++;
+            $reads[] = $query->sql;
         }
     });
     DB::transaction(fn () => app(EloquentAttachmentStoreRepository::class)->finalizeForMessage(
         (string) $message->getKey(), [$second, $first], $sender, $channelId,
     ));
 
-    expect($reads)->toBe(1)
+    expect($reads)->toHaveCount(1)
+        ->and($reads[0])->toMatch('/order by [`"]?id[`"]?/i')
         ->and(Attachment::query()->where('message_id', $message->getKey())->orderBy('position')->pluck('url')->all())
         ->toBe(['https://cdn.test/b.jpg', 'https://cdn.test/a.jpg']);
 });
