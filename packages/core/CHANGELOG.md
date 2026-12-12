@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
+- Added the optional `PackmanTenantContext` adapter. Outbox and search use one tenant fingerprint encoder with the existing wire format.
+
 - Keep channel, member, message, pin and mention pages independent of the host request cursor. Skip noncanonical IDs in snapshot and stream reads. Group message references by channel for visibility checks and stream aggregates while preserving input order.
 
 - Reject malformed document blocks with the standard content error and apply the same byte limit to edits and sends. Deduplicate ranked search hits within a page, stop cursor cycles and count repeats against the scan limit.

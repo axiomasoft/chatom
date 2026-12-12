@@ -9,9 +9,13 @@ use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\TenantContextMismatchException;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Spaces\PackmanTenantContext;
 use Chatom\Tests\Consumers\Tenancy\SpatieTenantContext;
 use Chatom\Tests\Consumers\Tenancy\StanclTenantContext;
 use Chatom\Tests\TestCase;
+use Packman\Context\Contracts\ContextResolverInterface;
+use Packman\Context\Data\ScopeRef;
+use Packman\Context\Exceptions\ScopeUnavailableException;
 use Spatie\Multitenancy\Models\Tenant;
 
 require_once __DIR__.'/Stubs/libraries.php';
@@ -19,9 +23,14 @@ require_once __DIR__.'/Stubs/libraries.php';
 uses(TestCase::class);
 
 /**
- * The docs recipes for stancl/tenancy and spatie/laravel-multitenancy bound as `chatom.tenancy.context` (dev-only
+ * The docs recipes for Packman, stancl and spatie bound as `chatom.tenancy.context` (dev-only
  * consumer fixture): the library's current tenant reaches the cache keys, the channel names and the queued jobs.
  */
+beforeEach(function (): void {
+    app()->singleton(TestScopeResolver::class);
+    app()->alias(TestScopeResolver::class, ContextResolverInterface::class);
+});
+
 afterEach(function (): void {
     tenancy()->initialized = false;
     tenancy()->tenant = null;
@@ -30,6 +39,9 @@ afterEach(function (): void {
 
 /** @return array<string, array{class-string<TenantContext>, Closure(?string): void}> */
 dataset('tenancy libraries', [
+    'packman' => [PackmanTenantContext::class, static function (?string $tenant): void {
+        app(TestScopeResolver::class)->scope = new ScopeRef($tenant ?? 'global');
+    }],
     'stancl/tenancy' => [StanclTenantContext::class, static function (?string $tenant): void {
         tenancy()->initialized = $tenant !== null;
         tenancy()->tenant = $tenant;
@@ -68,3 +80,17 @@ it('reaches the cache keys, channel names and queued jobs through the recipe', f
     $initialize('globex');
     expect(fn () => app()->call([$job, 'handle']))->toThrow(TenantContextMismatchException::class);
 })->with('tenancy libraries');
+
+it('refuses to capture a central job when the configured host has no active frame', function (): void {
+    expect(fn () => app(PackmanTenantContext::class)->current())->toThrow(ScopeUnavailableException::class);
+});
+
+final class TestScopeResolver implements ContextResolverInterface
+{
+    public ?ScopeRef $scope = null;
+
+    public function current(): ?ScopeRef
+    {
+        return $this->scope;
+    }
+}

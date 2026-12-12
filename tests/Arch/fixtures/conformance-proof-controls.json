@@ -1294,8 +1294,8 @@
                         "published_sha256": "ef234cbf077db41d5e67ac05aa959cfe64ec54d119c4ef70b6a4a85004f3ee8f"
                     },
                     "core": {
-                        "generated_sha256": "427cde8cd2b75bb3a716a43300c016cf6e6bf2731a97544f8a6362c0942d66e5",
-                        "published_sha256": "427cde8cd2b75bb3a716a43300c016cf6e6bf2731a97544f8a6362c0942d66e5"
+                        "generated_sha256": "ef2ff4162bd025f47d0cea6e0fb85224eb2ebe0a1d4095f12c073dbe3a14df6a",
+                        "published_sha256": "ef2ff4162bd025f47d0cea6e0fb85224eb2ebe0a1d4095f12c073dbe3a14df6a"
                     },
                     "forum": {
                         "generated_sha256": "b7ac0b8c9f8d7ce4183d5563d90e21a7becd619adb0c9f7c8e0ff19df85b8061",

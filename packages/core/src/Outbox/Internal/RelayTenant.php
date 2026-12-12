@@ -22,8 +22,9 @@ final readonly class RelayTenant
 
     public function verify(?string $expected): void
     {
-        if ($this->current() !== $expected) {
-            throw TenantContextMismatchException::between($expected === null ? null : TenantKey::from($expected), $this->tenants->current());
+        $current = $this->tenants->current();
+        if ($current?->value !== $expected) {
+            throw TenantContextMismatchException::between($expected === null ? null : TenantKey::from($expected), $current);
         }
     }
 

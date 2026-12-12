@@ -32,6 +32,18 @@ A tenant key is opaque: never a model, a domain or a database name. A key outsid
 
 The chatom configuration is the same for all tenants: definitions compile once per process. Maintenance commands (`chatom:relay`, `chatom:prune`, `chatom:repair`) work in the current context; run them per tenant with your library (for example `php artisan tenants:run chatom:relay`).
 
+## Packman and Axiomasoft Tenant
+
+Set `chatom.tenancy.context` to `Chatom\Spaces\PackmanTenantContext::class` when the host
+binds `Packman\Context\Contracts\ContextResolverInterface`. For example, with
+`Tenant\Runtime\RuntimeScopeResolver`, select `namespace: 'org'` to retain existing local keys.
+The default qualified form includes the namespace and must fit Chatom's 128-byte limit.
+
+The adapter reads the current scope for each operation. Explicit `global` and `system` scopes
+map to central. A missing frame raises `ScopeUnavailableException`. Initialize the frame and
+database connection before running HTTP handlers, polling the outbox or processing queued jobs.
+Existing keys, subscriptions and queued work depend on a stable mapping.
+
 ## stancl/tenancy
 
 ```php class=illustrative
