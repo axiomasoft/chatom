@@ -29,8 +29,14 @@ final readonly class SourceAccess
             return [];
         }
 
-        return $this->owners->revisions($space, $viewer, array_values(array_filter($sources,
-            static fn (SourceReference $source): bool => $source->owner !== 'chatom')));
+        $external = [];
+        foreach ($sources as $source) {
+            if ($source->owner !== 'chatom') {
+                $external[$source->key()] = $source;
+            }
+        }
+
+        return $external === [] ? [] : $this->owners->revisions($space, $viewer, array_values($external));
     }
 
     /**
@@ -40,14 +46,15 @@ final readonly class SourceAccess
     {
         $external = $chatom = $result = $channelGrants = [];
         foreach ($sources as $source) {
-            $result[$source->key()] = false;
+            $key = $source->key();
+            $result[$key] = false;
 
             if ($source->owner !== 'chatom') {
-                $external[$source->key()] = $source;
+                $external[$key] = $source;
 
                 continue;
             }
-            $chatom[$source->key()] = $source;
+            $chatom[$key] = $source;
         }
 
         if ($external !== []) {
@@ -57,27 +64,29 @@ final readonly class SourceAccess
             }
         }
         // A remote owner call can outlive a native revoke. Check native grants after it returns.
+        $references = [];
         foreach ($chatom as $key => $native) {
             $channel = ChannelId::from($native->channelId());
             $channelGrants[$channel->value] ??= $this->channels->view($space, $channel, $viewer);
 
             if (! $channelGrants[$channel->value]) {
-                unset($chatom[$key]);
+                continue;
             }
+            $references[$key] = new MessageReferenceId($channel, MessageId::from($native->id));
         }
-        foreach (array_chunk($chatom, 200) as $chunk) {
+        foreach (array_chunk($references, 200, true) as $chunk) {
             // visibilityOf is keyed by message ID, so each query must contain only one channel claim per ID.
             $batches = $occurrences = [];
-            foreach ($chunk as $source) {
-                $batch = $occurrences[$source->id] ?? 0;
-                $occurrences[$source->id] = $batch + 1;
-                $batches[$batch][] = $source;
+            foreach ($chunk as $key => $reference) {
+                $id = $reference->message->value;
+                $batch = $occurrences[$id] ?? 0;
+                $occurrences[$id] = $batch + 1;
+                $batches[$batch][$key] = $reference;
             }
             foreach ($batches as $batch) {
-                $visibility = $this->messages->visibilityOf($space, $viewer, array_map(
-                    static fn (SourceReference $source): MessageReferenceId => new MessageReferenceId(ChannelId::from($source->channelId()), MessageId::from($source->id)), $batch));
-                foreach ($batch as $source) {
-                    $result[$source->key()] = ($visibility[$source->id] ?? null) === MessageReadVisibility::Visible;
+                $visibility = $this->messages->visibilityOf($space, $viewer, array_values($batch));
+                foreach ($batch as $key => $reference) {
+                    $result[$key] = ($visibility[$reference->message->value] ?? null) === MessageReadVisibility::Visible;
                 }
             }
         }

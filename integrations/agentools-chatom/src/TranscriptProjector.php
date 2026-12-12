@@ -44,21 +44,22 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
             $groups[$instance['space']][$instance['actorType']][] = $instance;
         }
         foreach ($groups as $spaceName => $types) {
+            $space = SpaceId::from((string) $spaceName);
             foreach ($types as $type => $pairs) {
-                $space = SpaceId::from($spaceName);
                 $viewer = ActorRef::of($type, $viewerId);
                 $wanted = array_fill_keys(array_map(static fn (array $p): string => $p['messageId']."\0".$p['instanceId'], $pairs), true);
                 $ids = array_values(array_unique(array_column($pairs, 'messageId')));
                 foreach (array_chunk($ids, 200) as $chunk) {
-                    $rows = $this->messages->findMany($space, array_map(MessageId::from(...), $chunk));
+                    $messageIds = array_map(MessageId::from(...), $chunk);
+                    $rows = $this->messages->findMany($space, $messageIds);
                     $outer = array_map(static fn (MessageSnapshot $row): SourceReference => SourceReference::fromArray([
                         'owner' => 'chatom', 'id' => $row->id->value, 'channel_id' => $row->channel->value]), $rows);
                     $outerGrants = $this->sources->visible($space, $viewer, $outer);
                     $candidates = $refs = [];
-                    foreach ($rows as $row) {
-                        $outerRef = SourceReference::fromArray(['owner' => 'chatom', 'id' => $row->id->value, 'channel_id' => $row->channel->value]);
+                    foreach ($rows as $index => $row) {
+                        $outerKey = $outer[$index]->key();
 
-                        if (! ($outerGrants[$outerRef->key()] ?? false)) {
+                        if (! ($outerGrants[$outerKey] ?? false)) {
                             continue;
                         }
                         foreach ($row->content->extensionNodes() as $attrs) {
@@ -97,20 +98,24 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                             if ($reference instanceof SourceReference) {
                                 $refs[$reference->key()] = $reference;
                             }
-                            $candidates[] = [$row->id->value, $instance, $response, $reference, $row->revision, $row->channel->value,
-                                $data['source_revision'] ?? null];
+                            $candidates[] = [$outer[$index], $instance, $response, $reference, $row->revision,
+                                $data['source_revision'] ?? null, $outerKey];
                         }
                     }
-                    $grants = $this->sources->visible($space, $viewer, array_values($refs));
-                    $externalVersions = $this->sources->externalRevisions($space, $viewer, array_values($refs));
+                    if ($candidates === []) {
+                        continue;
+                    }
+                    $references = array_values($refs);
+                    $grants = $this->sources->visible($space, $viewer, $references);
+                    $externalVersions = $this->sources->externalRevisions($space, $viewer, $references);
                     // Owner IO may race a local hide/edit/revoke. Never project the pre-call snapshot afterward.
                     $current = [];
-                    foreach ($this->messages->findMany($space, array_map(MessageId::from(...), $chunk)) as $row) {
+                    foreach ($this->messages->findMany($space, $messageIds) as $row) {
                         $current[$row->id->value] = $row;
                     }
                     $currentGrants = $this->sources->visible($space, $viewer, $outer);
                     $pinned = [];
-                    foreach ($candidates as [, , , $reference, , , $sourceRevision]) {
+                    foreach ($candidates as [, , , $reference, , $sourceRevision]) {
                         if ($sourceRevision !== null && $reference instanceof SourceReference && $reference->owner === 'chatom') {
                             $pinned[$reference->id] = MessageId::from($reference->id);
                         }
@@ -122,12 +127,12 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                         }
                     }
                     // Raw source rows only attest an already authorized exact version after the last owner IO.
-                    foreach ($candidates as [$message, $instance, $response, $reference, $revision, $channel, $sourceRevision]) {
+                    foreach ($candidates as [$outerRef, $instance, $response, $reference, $revision, $sourceRevision, $outerKey]) {
+                        $message = $outerRef->id;
                         $row = $current[$message] ?? null;
-                        $outerRef = SourceReference::fromArray(['owner' => 'chatom', 'id' => $message, 'channel_id' => $channel]);
 
-                        if ($row === null || $row->revision !== $revision || $row->channel->value !== $channel
-                            || ! ($currentGrants[$outerRef->key()] ?? false)) {
+                        if ($row === null || $row->revision !== $revision || $row->channel->value !== $outerRef->channel
+                            || ! ($currentGrants[$outerKey] ?? false)) {
                             continue;
                         }
 

@@ -43,35 +43,35 @@ final readonly class IncomingConsumer implements OutboxConsumer
         if (! is_string($id) || ! is_string($channel) || ! is_int($revision)) {
             return false;
         }
+        $origin = $space->spaceId();
         $source = SourceReference::fromArray(['owner' => 'chatom', 'id' => $id, 'channel_id' => $channel]);
 
         if (in_array($record->event, ['message.updated', 'message.hidden', 'message.deleted'], true)) {
             // Explicit cancellation policy: source edits/redaction never reopen the original Turn or auto-generate.
-            $this->lifecycle->invalidate($space->spaceId(), $source, $revision, $record->eventId, $record->event);
+            $this->lifecycle->invalidate($origin, $source, $revision, $record->eventId, $record->event);
 
             return true;
         }
-        $message = $this->messages->find($space->spaceId(), MessageId::from($id));
+        $message = $this->messages->find($origin, MessageId::from($id));
 
         if (! $message instanceof MessageSnapshot || $message->channel->value !== $channel || $message->revision !== $revision
             || $message->status->isHiddenFromStream() || $message->type !== MessageType::Regular
             || $message->sender->type === AssistantProvider::TYPE) {
             return false;
         }
-        $targets = $this->selection->targets($space->spaceId(), $message);
+        $targets = $this->selection->targets($origin, $message);
 
-        if ($targets === [] || ! $this->lifecycle->admit($space->spaceId(), $source, $revision)) {
+        if ($targets === [] || ! $this->lifecycle->admit($origin, $source, $revision)) {
             return false;
         }
-        $worked = false;
+        $tenant = $this->scope->tenant();
+        $canonical = $this->scope->canonical($origin);
+        $event = DeliverySource::event($record->eventId);
         foreach ($targets as $target) {
-            $input = new IncomingInput($this->scope->tenant(), $space->spaceId(), $this->scope->canonical($space->spaceId()),
-                $record->eventId, $record->event, SourceReference::fromArray(['owner' => 'chatom', 'id' => $id, 'channel_id' => $channel]),
-                $revision, $target);
-            $this->deliveries->stage($space->spaceId(), DeliverySource::event($record->eventId), self::KEY, $input->key(), $input->toArray());
-            $worked = true;
+            $input = new IncomingInput($tenant, $origin, $canonical, $record->eventId, $record->event, $source, $revision, $target);
+            $this->deliveries->stage($origin, $event, self::KEY, $input->key(), $input->toArray());
         }
 
-        return $worked;
+        return true;
     }
 }
