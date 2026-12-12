@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Read the attempt count from the writer after claiming a delivery. Move exhausted leases to the dead-letter queue once and clear the lease consistently on settlement.
+
 - Preserve fanout integrity failures, fence invalid payload attempts, and report pending outbox age through the core owner port. Keep pinned delivery independent of ambient proxies and refuse additional nonpublic address ranges.
 
 - Recheck the current endpoint revision, subscription, scope and disable/revocation state after DNS and signing-store IO, immediately before each HTTP request including redirects. Suppress stale deliveries through the existing ledger without sending their payloads.

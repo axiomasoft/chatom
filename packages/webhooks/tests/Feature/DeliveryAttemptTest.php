@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -52,6 +56,68 @@ it('rejects a stale token and keeps the newer lease', function (): void {
         ->and($delivery->refresh()->status)->toBe('leased')
         ->and($attempts->ackSuccess(delivery: $delivery->refresh(), token: (string) $second))->toBeTrue()
         ->and($delivery->refresh()->status)->toBe('delivered');
+});
+
+it('reports an expired last attempt exactly once when moving it to the dead-letter queue', function (): void {
+    $delivery = attemptDelivery();
+    $policy = app(WebhookDeliveryPolicy::class);
+    $signals = Mockery::spy(SignalRecorder::class);
+    $attempts = new WebhookDeliveryAttempt($signals, $policy);
+    $delivery->forceFill(['attempts' => $policy->maxAttempts - 1])->save();
+    $token = $attempts->claim($delivery);
+
+    expect($token)->not->toBeNull()
+        ->and($attempts->claim($delivery))->toBeNull()
+        ->and($delivery->refresh()->status)->toBe('leased');
+    $signals->shouldNotHaveReceived('count');
+
+    $delivery->forceFill(['lease_expires_at' => now()->subSecond()])->save();
+
+    expect($attempts->claim($delivery))->toBeNull()
+        ->and($delivery->refresh()->status)->toBe('dead')
+        ->and($delivery->attempts)->toBe($policy->maxAttempts)
+        ->and($delivery->lease_token)->toBeNull()
+        ->and($delivery->next_retry_at)->toBeNull()
+        ->and($attempts->claim($delivery))->toBeNull()
+        ->and($attempts->ackSuccess($delivery, (string) $token))->toBeFalse();
+
+    $signals->shouldHaveReceived('count')->with(SignalName::DeliveryOutcome, 1, ['outcome' => 'dead'])->once();
+    $signals->shouldHaveReceived('count')->with(SignalName::Dlq, 1, ['outcome' => 'dead'])->once();
+});
+
+it('uses the committed attempt count when a read replica lags behind the last claim', function (): void {
+    $delivery = attemptDelivery();
+    $policy = app(WebhookDeliveryPolicy::class);
+    $attempts = app(WebhookDeliveryAttempt::class);
+    $delivery->forceFill(['attempts' => $policy->maxAttempts - 1])->save();
+    $token = $attempts->claim($delivery);
+    expect($token)->toBeString();
+
+    // Keep the real delivery on the writer and expose its pre-claim count on the reader.
+    if ($delivery->getConnection()->getDriverName() !== 'sqlite') {
+        $this->markTestSkipped('The simulated reader uses a separate in-memory SQLite database.');
+    }
+    $name = 'webhook_replica_lag';
+    DB::build(['name' => $name, 'driver' => 'sqlite', 'database' => ':memory:']);
+
+    try {
+        $split = DB::connection($name);
+        $split->getSchemaBuilder()->create($delivery->getTable(), static function (Blueprint $table): void {
+            $table->string('id')->primary();
+            $table->integer('attempts');
+        });
+        $split->table($delivery->getTable())->insert(['id' => $delivery->getKey(), 'attempts' => $policy->maxAttempts - 1]);
+        $split->setReadPdo($split->getPdo());
+        $split->setPdo($delivery->getConnection()->getPdo());
+        $delivery->setConnection($name);
+
+        expect($delivery->newQuery()->whereKey($delivery->getKey())->value('attempts'))->toBe($policy->maxAttempts - 1)
+            ->and($attempts->ackFailure($delivery, (string) $token, 'http', 'HTTP 503'))->toBeTrue()
+            ->and($delivery->refresh()->status)->toBe('dead')
+            ->and($delivery->next_retry_at)->toBeNull();
+    } finally {
+        DB::purge($name);
+    }
 });
 
 it('fails early when the lease does not outlive the HTTP timeout', function (): void {
