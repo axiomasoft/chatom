@@ -37,6 +37,8 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class ForumSearchReadRepository
 {
+    private const int MAX_REFILL_ROUNDS = 5;
+
     public function __construct(
         private MessageListingScope $visibility,
         private MessageSnapshotReader $messages,
@@ -64,7 +66,9 @@ final readonly class ForumSearchReadRepository
         // A null cursor would let Laravel resume an unrelated host request.
         $next = $initial ?? '';
         $items = [];
+        $rounds = 0;
         do {
+            $rounds++;
             $page = (clone $builder)->cursorPaginate(perPage: $limit + 1, cursor: $next);
             $visible = $this->projectCurrent(array_values($page->items()), $query);
 
@@ -73,9 +77,9 @@ final readonly class ForumSearchReadRepository
             }
             array_push($items, ...$visible);
             $next = $backwards ? $page->previousCursor() : $page->nextCursor();
-        } while (count($items) <= $limit && $next !== null);
+        } while ($rounds < self::MAX_REFILL_ROUNDS && count($items) <= $limit && $next !== null);
 
-        return new CursorPaginator($items, $limit, $initial, $page->getOptions());
+        return new CursorPaginator(array_slice($items, 0, $limit + 1), $limit, $initial, $page->getOptions());
     }
 
     /**
@@ -101,11 +105,13 @@ final readonly class ForumSearchReadRepository
         $limit = min(100, max(1, $limit));
         $offset = 0;
         $items = [];
+        $rounds = 0;
         do {
+            $rounds++;
             $batch = (clone $builder)->offset($offset)->limit($limit)->get();
             array_push($items, ...$this->projectCurrent(array_values($batch->all()), $query));
             $offset += $batch->count();
-        } while (count($items) < $limit && $batch->count() === $limit);
+        } while ($rounds < self::MAX_REFILL_ROUNDS && count($items) < $limit && $batch->count() === $limit);
 
         return new Collection(array_slice($items, 0, $limit));
     }

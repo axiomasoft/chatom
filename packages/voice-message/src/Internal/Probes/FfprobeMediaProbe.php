@@ -13,6 +13,7 @@ use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
 use Closure;
 use finfo;
 use Illuminate\Http\UploadedFile;
+use JsonException;
 use Packman\Attributes\Internal;
 use RuntimeException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
@@ -204,8 +205,12 @@ final readonly class FfprobeMediaProbe implements MediaProbe
      */
     private function parse(string $output): array
     {
-        /** @var array<string, mixed>|null $decoded */
-        $decoded = json_decode($output, associative: true);
+        try {
+            /** @var mixed $decoded */
+            $decoded = json_decode($output, associative: true, depth: 16, flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw MediaProbeUnavailableException::probeFailed(reason: 'invalid json in ffprobe output');
+        }
 
         $format = is_array($decoded) && is_array($decoded['format'] ?? null) ? $decoded['format'] : [];
         $duration = $format['duration'] ?? null;
@@ -222,7 +227,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
 
         $meta = ['duration_ms' => (int) $milliseconds];
 
-        $codec = $this->firstCodec(decoded: is_array($decoded) ? $decoded : []);
+        $codec = $this->firstCodec(decoded: is_array($decoded) && ! array_is_list($decoded) ? $decoded : []);
 
         if ($codec !== null) {
             $meta['codec'] = $codec;
@@ -234,7 +239,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
     /**
      * The codec name of the first stream, when ffprobe reported one.
      *
-     * @param  array<string, mixed>  $decoded
+     * @param  array<array-key, mixed>  $decoded
      */
     private function firstCodec(array $decoded): ?string
     {
@@ -242,7 +247,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
         $first = is_array($streams[0] ?? null) ? $streams[0] : [];
         $codec = $first['codec_name'] ?? null;
 
-        return is_string($codec) && $codec !== '' ? $codec : null;
+        return is_string($codec) && preg_match('/^[A-Za-z0-9._:-]{1,64}$/D', $codec) === 1 ? $codec : null;
     }
 
     /**

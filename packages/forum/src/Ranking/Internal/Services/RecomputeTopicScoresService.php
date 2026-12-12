@@ -103,8 +103,12 @@ final readonly class RecomputeTopicScoresService
 
         // Only after live aggregates/writes succeed; the caller holds each tombstone
         // channel lock and its current topic lock until the whole chunk commits.
-        foreach ($deletedTopics as $topic) {
-            $this->store->settleDeletedTopic((string) $topic->channel_id);
+        if ($deletedTopics->isNotEmpty()) {
+            $deletedIds = array_values(array_map(
+                static fn (ForumTopic $topic): string => StoredValue::string($topic->channel_id),
+                $deletedTopics->all(),
+            ));
+            $this->store->settleDeletedTopics($deletedIds);
         }
 
         return $rescored;

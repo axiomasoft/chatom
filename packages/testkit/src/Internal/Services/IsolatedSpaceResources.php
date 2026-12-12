@@ -50,32 +50,34 @@ final class IsolatedSpaceResources
 
     public function tearDown(): void
     {
-        foreach ($this->postgresSchemas as $entry) {
-            try {
-                DB::connection($entry['connection'])->statement(
-                    'DROP SCHEMA IF EXISTS '.$entry['schema'].' CASCADE',
-                );
-            } catch (Throwable) {
+        try {
+            foreach ($this->postgresSchemas as $entry) {
+                try {
+                    DB::connection($entry['connection'])->statement(
+                        'DROP SCHEMA IF EXISTS '.$entry['schema'].' CASCADE',
+                    );
+                } catch (Throwable) {
+                }
+
+                $this->forget($entry['connection']);
+            }
+        } finally {
+            $this->postgresSchemas = [];
+
+            foreach ($this->sqliteConnections as $name) {
+                $this->forget($name);
             }
 
-            $this->forget($entry['connection']);
-        }
+            $this->sqliteConnections = [];
 
-        $this->postgresSchemas = [];
-
-        foreach ($this->sqliteConnections as $name) {
-            $this->forget($name);
-        }
-
-        $this->sqliteConnections = [];
-
-        foreach ($this->sqliteFiles as $path) {
-            if (is_file($path)) {
-                File::delete($path);
+            foreach ($this->sqliteFiles as $path) {
+                if (is_file($path)) {
+                    File::delete($path);
+                }
             }
-        }
 
-        $this->sqliteFiles = [];
+            $this->sqliteFiles = [];
+        }
     }
 
     private function registerSqliteFile(string $name): void

@@ -168,6 +168,19 @@ final readonly class ValidateTranscript implements Stage
             }
         }
         // A citation pin is an integrity condition, never an alternative source grant.
+        $chatomPinIds = [];
+        foreach ($pins as [$reference]) {
+            if ($reference->owner === 'chatom') {
+                $chatomPinIds[$reference->id] = MessageId::from($reference->id);
+            }
+        }
+        $pinnedSnapshots = [];
+        foreach (array_chunk(array_values($chatomPinIds), 200) as $chunk) {
+            foreach ($this->messages->findMany($context->space(), $chunk) as $snapshot) {
+                $pinnedSnapshots[$snapshot->id->value] = $snapshot;
+            }
+        }
+
         foreach ($pins as [$reference, $revision]) {
             if ($reference->owner !== 'chatom') {
                 if (! $this->authority instanceof ReferenceResponseAuthority && ($external[$reference->key()] ?? null) !== $revision) {
@@ -176,7 +189,7 @@ final readonly class ValidateTranscript implements Stage
 
                 continue;
             }
-            $source = $this->messages->find($context->space(), MessageId::from($reference->id));
+            $source = $pinnedSnapshots[$reference->id] ?? null;
 
             if (! $source instanceof MessageSnapshot || $source->channel->value !== $reference->channel || $source->revision !== $revision
                 || $source->type !== MessageType::Regular || $source->status->isHiddenFromStream()) {

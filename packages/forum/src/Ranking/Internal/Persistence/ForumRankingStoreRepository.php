@@ -33,7 +33,18 @@ final readonly class ForumRankingStoreRepository
     {
         ForumTopic::query()
             ->whereKey($channelId)
+            ->where('needs_rerank', false)
             ->update(['needs_rerank' => true]);
+    }
+
+    /** Settle already locked deleted-channel topics in bulk without rewriting stored ranking data.
+     * @param  list<string>  $channelIds
+     */
+    public function settleDeletedTopics(array $channelIds): void
+    {
+        foreach (array_chunk($channelIds, 200) as $chunk) {
+            ForumTopic::query()->whereKey($chunk)->where('needs_rerank', true)->update(['needs_rerank' => false]);
+        }
     }
 
     /** Settle an already locked deleted-channel topic without rewriting stored ranking data. */
