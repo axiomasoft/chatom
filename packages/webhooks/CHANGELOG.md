@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Add append-only V2 composite delivery indexes (`2026_12_12_000201_add_high_scale_webhook_indexes`), debounce `last_triggered_at` updates, chunk `WebhookDeliveryPruner` deletions and `WebhookPurgeGuard` status updates, bound `retry` command batches, support optional space scoping in `DlqRedrive`, add `WebhookCircuitBreaker` for repeated endpoint failures, and enforce response body size, connect timeout, wall-clock redirect deadline, and explicit IPv4-mapped IPv6 egress checks.
+
 - Read the attempt count from the writer after claiming a delivery. Move exhausted leases to the dead-letter queue once and clear the lease consistently on settlement.
 
 - Preserve fanout integrity failures, fence invalid payload attempts, and report pending outbox age through the core owner port. Keep pinned delivery independent of ambient proxies and refuse additional nonpublic address ranges.

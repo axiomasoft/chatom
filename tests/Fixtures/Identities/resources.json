@@ -104,7 +104,9 @@
                 "2026_10_24_000011_chatom_default_core_create_agent_reply_changes": "core/2026_10_24_000011_create_agent_reply_changes",
                 "2026_10_24_000020_chatom_default_core_add_notification_join_position": "core/2026_10_24_000020_add_notification_join_position",
                 "2026_11_14_000001_chatom_default_core_create_message_hides": "core/2026_11_14_000001_create_message_hides",
-                "2026_11_14_000102_chatom_default_attachments_add_attachment_position": "attachments/2026_11_14_000102_add_attachment_position"
+                "2026_11_14_000102_chatom_default_attachments_add_attachment_position": "attachments/2026_11_14_000102_add_attachment_position",
+                "2026_12_12_000001_chatom_default_core_add_high_scale_core_indexes": "core/2026_12_12_000001_add_high_scale_core_indexes",
+                "2026_12_12_000201_chatom_default_webhooks_add_high_scale_webhook_indexes": "webhooks/2026_12_12_000201_add_high_scale_webhook_indexes"
             },
             "unfrozen": {}
         },
@@ -138,7 +140,8 @@
                         "2026_10_24_000010_create_agent_reply_slots",
                         "2026_10_24_000011_create_agent_reply_changes",
                         "2026_10_24_000020_add_notification_join_position",
-                        "2026_11_14_000001_create_message_hides"
+                        "2026_11_14_000001_create_message_hides",
+                        "2026_12_12_000001_add_high_scale_core_indexes"
                     ],
                     "retired": [
                         "2026_10_07_000001_drop_reply_count"
@@ -162,7 +165,8 @@
                         "2026_10_01_000414_create_member_trust",
                         "2026_10_01_000415_create_search_document",
                         "2026_10_27_000416_create_search_projection_state",
-                        "2026_11_14_000417_add_read_position"
+                        "2026_11_14_000417_add_read_position",
+                        "2026_12_12_000418_add_high_scale_forum_indexes"
                     ],
                     "retired": []
                 },
@@ -184,7 +188,8 @@
                 "webhooks": {
                     "steps": [
                         "2026_10_01_000201_create_webhook_endpoints",
-                        "2026_10_01_000202_create_webhook_deliveries"
+                        "2026_10_01_000202_create_webhook_deliveries",
+                        "2026_12_12_000201_add_high_scale_webhook_indexes"
                     ],
                     "retired": [
                         "2026_10_03_000203_replace_private_network_flag"

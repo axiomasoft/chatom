@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Lock poll rows in `PollHandler`, replace O(N) vote recounting with incremental delta tallying and nested savepoint duplicate-vote handling, reject unknown actions with 422 and authorize author/moderator close actions, batch `PollStateStore::readMany()` queries by chunk, group mixed actor types cleanly in `projectForViewer()`, and sort canonical poll keys consistently with `SORT_STRING`.
+
 - Resolve the space once per batch of poll states and skip noncanonical message IDs before querying storage.
 
 - Repair tallies in their owning space with strict numeric drift checks, preserve authored poll content, and keep closed polls and multiselect votes consistent across both UI adapters.

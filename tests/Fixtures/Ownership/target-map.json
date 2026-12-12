@@ -12105,6 +12105,26 @@
             "phase": "P2"
         },
         {
+            "fqcn": "Chatom\\Spaces\\Internal\\TenantSnapshot",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\Internal\\TenantSnapshot",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Internal/TenantSnapshot.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Spaces\\PackmanTenantContext",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\PackmanTenantContext",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/PackmanTenantContext.php",
+            "target_marker": "SpiC",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Spaces\\Contracts\\SpaceDefinitions",
             "owner": "core",
             "target": "Chatom\\Spaces\\Contracts\\SpaceDefinitions",

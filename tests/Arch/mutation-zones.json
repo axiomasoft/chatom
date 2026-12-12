@@ -5480,6 +5480,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Spaces/Internal/TenantSnapshot.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Spaces/Internal/Views/SpaceViewMapper.php",
             "package": "core",
             "zone": "general"
@@ -5496,6 +5501,11 @@
         },
         {
             "path": "packages/core/src/Spaces/Models/Concerns/ResolvesConfiguredModel.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Spaces/PackmanTenantContext.php",
             "package": "core",
             "zone": "general"
         },

@@ -6,6 +6,10 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 - Added the optional `PackmanTenantContext` adapter. Outbox and search use one tenant fingerprint encoder with the existing wire format.
 
+- Optimize high-scale hot paths and workers: add append-only V2 composite indexes (`2026_12_12_000001_add_high_scale_core_indexes`), paginate rosters by actor type, guard slow-mode checks before idempotent lookups, chunk mention inserts, shard cache/Redis presence stores with SCAN/MGET/Lua atomic TTL scripts, coalesce typing heartbeats, batch delivery relay queries, cache route policy fingerprints per runtime definitions, and stream batched pruning.
+- Harden boundary isolation and request safety: bind history cursors to tenant scope, reject future/malformed recovery checkpoints and overflowing/multi-value ETags, enforce JSON unknown-field rejection and payload size/depth caps, verify soft-deleted channels in `MemberAuthorizer` and `RunAgentHandler`, block replies to hidden messages, and sort canonical JSON keys with `SORT_STRING`.
+- Optimize TypeScript client store and UI bindings: batch history insertion with binary-search ordering, add optional `maxMessagesPerChannel` windowing/eviction and bounded deletion tombstones, harden link/media URL sanitization, fix Shadow DOM `useFocusTrap`, use `shallowReadonly` for large Vue collections, add `Object.is` snapshot checks in React `useSignal`, clear removed HTML attributes in `<chatom-widget>`, and disable Vue Options API in widget builds.
+
 - Keep channel, member, message, pin and mention pages independent of the host request cursor. Skip noncanonical IDs in snapshot and stream reads. Group message references by channel for visibility checks and stream aggregates while preserving input order.
 
 - Reject malformed document blocks with the standard content error and apply the same byte limit to edits and sends. Deduplicate ranked search hits within a page, stop cursor cycles and count repeats against the scan limit.

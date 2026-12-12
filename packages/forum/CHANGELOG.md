@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Add append-only V2 composite indexes (`2026_12_12_000418_add_high_scale_forum_indexes`), cap search visibility refill rounds, enforce string length bounds on `SearchRequest` facets and `sort`, skip redundant dirty marks and forward-read unread counts, batch `ForumRankingReadRepository::lockDirtyChunk()` and `settleDeletedTopics()`, and discard stale out-of-order responses in Vue `useForumSearch` and `useForumVote`.
+
 - Resolve topic, moderation and search pages from the supplied cursor only. Keep rank keys stable when the process locale uses a decimal comma.
 
 - Track unread posts with durable message/time cursors, decoding persisted watermarks in UTC. Preserve visible reply counts when the opening post is withheld, reject overlong moderation reasons, and serialize taxonomy parent changes.

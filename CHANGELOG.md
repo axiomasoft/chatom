@@ -13,6 +13,10 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- Optimize high-scale workloads across core, add-ons, and JS clients: add append-only V2 composite database indexes, paginate rosters by actor type, eliminate O(N) poll vote recomputation, chunk attachment sweeps and webhook delivery pruning, add Redis SCAN/MGET/Lua presence storage with channel prefix sharding, and add delivery circuit-breaking for consistently failing webhook endpoints.
+- Harden JSON validation, payload bounds, soft-deleted channel authorization, tenant cursor isolation, webhook SSRF/redirect bounds, and URL/media sanitization across PHP and TypeScript renderers.
+- Improve TypeScript store and client UI performance with binary-search batched history insertion, optional channel history windowing/eviction, bounded deletion tombstones, Shadow DOM focus-trap support, Vue shallow readonly reactivity, and stripped Options API in the CDN widget bundle.
+
 - Keep first pages independent of the host request cursor across core and forum. Preserve newer edits during client reconciliation and propagate the latest channel reload result to all waiting consumers.
 
 - Batch attachment locks, poll reads and message visibility checks. Fix webhook retry exhaustion, short voice waveforms and nested query measurements. Preserve numeric space names in the AgenTools bridge and skip duplicate owner lookups.

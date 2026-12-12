@@ -4730,6 +4730,17 @@ Methods:
 - `run(Chatom\Spaces\Data\SpaceId $space, Closure $work): mixed`
 - `schema(Chatom\Spaces\Data\SpaceId $space): Illuminate\Database\Schema\Builder`
 
+### `Chatom\Spaces\PackmanTenantContext` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Chatom\Spaces\Contracts\TenantContext`.
+
+Methods:
+
+- `__construct(Packman\Context\Contracts\ContextResolverInterface $context)`
+- `current(): ?Chatom\Spaces\Data\TenantKey`
+
 ### `Chatom\Spaces\Space` <Badge text="since 1.0" />
 
 final class

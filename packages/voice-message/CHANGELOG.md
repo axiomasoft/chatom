@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Harden JSON decoding depth/error handling and codec name validation in `FfprobeMediaProbe`, cap rendered client waveform bars to 128 peaks, and reject control characters in playback URLs.
+
 - Preserve the requested waveform resolution for short clips with enough samples. Ignore late playback failures from superseded requests in React and Vue.
 
 - Preserve the timeout diagnostic even when the ffprobe executable path is long.
