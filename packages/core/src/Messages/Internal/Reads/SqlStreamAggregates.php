@@ -35,9 +35,18 @@ use Packman\Attributes\Internal;
 use stdClass;
 
 #[Internal]
-final readonly class SqlStreamAggregates implements MessageStreamAggregates
+final class SqlStreamAggregates implements MessageStreamAggregates
 {
-    public function __construct(private ReadStorage $storage, private MessageReadLocks $locks, private CompiledSchema $schema, private PluginContributions $plugins, private Container $app) {}
+    /** @var array<string, list<string>> */
+    private array $validatedOwnedCache = [];
+
+    public function __construct(
+        private readonly ReadStorage $storage,
+        private readonly MessageReadLocks $locks,
+        private readonly CompiledSchema $schema,
+        private readonly PluginContributions $plugins,
+        private readonly Container $app,
+    ) {}
 
     /**
      * @param  list<ChannelId>  $channels
@@ -269,9 +278,23 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
         while ($compiledSpace->aliasOfId() !== null) {
             $compiledSpace = $this->storage->spaces->get(SpaceId::from($compiledSpace->aliasOfId()));
         }
+        $runtime = $this->app->make(RuntimeDefinitions::class);
+        $connection = $this->storage->transactions->connection($space);
+        $cacheKey = implode(':', [
+            (string) spl_object_id($runtime),
+            (string) spl_object_id($this->schema),
+            $compiledSpace->getId(),
+            $connection->getName() ?? '',
+            $match[1],
+            $consistency->value,
+        ]);
+
+        if (isset($this->validatedOwnedCache[$cacheKey])) {
+            return $this->validatedOwnedCache[$cacheKey];
+        }
+
         $schemaSpace = $this->schema->space($compiledSpace->getId());
         $ownerComponents = [];
-        $runtime = $this->app->make(RuntimeDefinitions::class);
         $sections = new CompiledSections($runtime->settings, $runtime->schema, $runtime->unsafePaths);
         foreach ($this->plugins->graph()->schemaOwners as $class => $owner) {
             $ownerComponents[Values::makeAs($this->app, $class, SchemaComponent::class, ['sections' => $sections])->id()] = $owner;
@@ -286,7 +309,7 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
         $primary = [];
 
         if ($consistency === MessageReadConsistency::CurrentLocked) {
-            foreach ($this->storage->transactions->connection($space)->getSchemaBuilder()->getIndexes($match[1]) as $index) {
+            foreach ($connection->getSchemaBuilder()->getIndexes($match[1]) as $index) {
                 if ($index['primary'] === true) {
                     $primary = Values::strings($index['columns']);
                 }
@@ -297,7 +320,7 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
             }
         }
 
-        return $primary;
+        return $this->validatedOwnedCache[$cacheKey] = $primary;
     }
 
     /**

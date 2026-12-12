@@ -10,6 +10,7 @@ use Chatom\Actors\Enums\ActorKind;
 use Chatom\Agents\Contracts\Agent;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
+use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Agents\Internal\Data\AgentDepth;
 use Chatom\Agents\Internal\Jobs\RunAgentHandler;
 use Chatom\Agents\Internal\Services\AgentInvocationFactory;
@@ -40,7 +41,10 @@ final readonly class TriggerAgents implements Stage
 
     public function handle(OperationContext $context): void
     {
-        $definitions = $this->plugins->graph()->agents;
+        $definitions = array_filter(
+            $this->plugins->graph()->agents,
+            static fn (AgentDefinition $definition): bool => ! $definition->durable,
+        );
 
         // An agent answers what the stream shows: a message withheld at send (pending) triggers none.
         if ($definitions === [] || $context->get(CompletedMessage::class)->message->status->isHiddenFromStream()) {
@@ -51,9 +55,10 @@ final readonly class TriggerAgents implements Stage
         $depth = $context->origin() === ActorKind::Agent ? ($message->extraData['chatom.agent.depth'] ?? 0) : 0;
         $depth = is_int($depth) && $depth >= 0 ? $depth : 0;
         $context->put(new AgentDepth($depth));
+        $agentTypes = array_keys($definitions);
         $cursor = null;
         do {
-            $members = $this->channels->paginateMembers($message->channel->value, $cursor, 100, $space->getId());
+            $members = $this->channels->paginateMembersByActorTypes($message->channel->value, $agentTypes, $cursor, 100, $space->getId());
             foreach ($members->items() as $member) {
                 $agent = ActorRef::of(Values::string($member->getAttribute('actor_type')), Values::string($member->getAttribute('actor_id')));
                 $definition = $definitions[$agent->type] ?? null;

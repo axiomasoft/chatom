@@ -24,6 +24,8 @@ use Packman\Attributes\Internal;
 #[Internal]
 final class PruneCommand extends Command
 {
+    private const int BATCH_SIZE = 500;
+
     public function __construct(private readonly SpaceTransactions $transactions)
     {
         parent::__construct();
@@ -38,22 +40,29 @@ final class PruneCommand extends Command
         $cutoff = now()->subDays($this->days());
 
         $outbox = 0;
-        $visited = [];
+        $deliveries = 0;
+        $visitedOutbox = [];
+        $visitedDeliveries = [];
 
         foreach ($spaces->all() as $space) {
-            $storage = $space->connectionName().':'.DeliveryStorage::table($spaces, $space->spaceId(), 'outbox');
+            $outboxStorage = $space->connectionName().':'.DeliveryStorage::table($spaces, $space->spaceId(), 'outbox');
 
-            if (isset($visited[$storage])) {
-                continue;
+            if (! isset($visitedOutbox[$outboxStorage])) {
+                $visitedOutbox[$outboxStorage] = true;
+                $outbox += $this->pruneOutbox(space: $space, cutoff: $cutoff);
             }
 
-            $visited[$storage] = true;
-            $outbox += $this->pruneOutbox(space: $space, cutoff: $cutoff);
+            $deliveryStorage = $space->connectionName().':'.DeliveryStorage::table($spaces, $space->spaceId());
+
+            if (! isset($visitedDeliveries[$deliveryStorage])) {
+                $visitedDeliveries[$deliveryStorage] = true;
+                $deliveries += $this->pruneDeliveries(space: $space, cutoff: $cutoff);
+            }
         }
         $protected = $this->protectedReceipts(spaces: $spaces);
         $agentReplies = $agentReplyPruner->prune($cutoff);
 
-        $this->components->info("Pruned {$outbox} outbox row(s). Kept {$protected} idempotency receipt(s).");
+        $this->components->info("Pruned {$outbox} outbox row(s) and {$deliveries} delivery row(s). Kept {$protected} idempotency receipt(s).");
         $this->components->info("Pruned {$agentReplies->slots} agent reply slot(s) and {$agentReplies->changes} agent reply change(s).");
 
         foreach (resolve(PluginContributions::class)->pruners() as $pruner) {
@@ -65,8 +74,9 @@ final class PruneCommand extends Command
 
     private function pruneOutbox(Space $space, Carbon $cutoff): int
     {
+        $spaces = resolve(SpaceDefinitions::class);
         $connection = $this->transactions->connection($space->spaceId());
-        $table = DeliveryStorage::table(resolve(SpaceDefinitions::class), $space->spaceId(), 'outbox');
+        $table = DeliveryStorage::table($spaces, $space->spaceId(), 'outbox');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return 0;
@@ -75,7 +85,7 @@ final class PruneCommand extends Command
         $query = $connection->table($table)
             ->whereIn('status', ['settled', 'fanned', 'dispatched'])
             ->where('created_at', '<', $cutoff);
-        $deliveries = DeliveryStorage::table(resolve(SpaceDefinitions::class), $space->spaceId());
+        $deliveries = DeliveryStorage::table($spaces, $space->spaceId());
 
         if ($connection->getSchemaBuilder()->hasTable($deliveries)) {
             $query->whereNotExists(fn (Builder $q) => $q->selectRaw('1')->from($deliveries)
@@ -83,7 +93,44 @@ final class PruneCommand extends Command
                 ->whereIn('status', ['pending', 'leased', 'dead']));
         }
 
-        return $query->delete();
+        $deleted = 0;
+        do {
+            $ids = (clone $query)->orderBy('id')->limit(self::BATCH_SIZE)->pluck('id')->all();
+
+            if ($ids === []) {
+                break;
+            }
+            $deleted += $connection->table($table)->whereIn('id', $ids)->delete();
+        } while (count($ids) === self::BATCH_SIZE);
+
+        return $deleted;
+    }
+
+    private function pruneDeliveries(Space $space, Carbon $cutoff): int
+    {
+        $spaces = resolve(SpaceDefinitions::class);
+        $connection = $this->transactions->connection($space->spaceId());
+        $table = DeliveryStorage::table($spaces, $space->spaceId());
+
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return 0;
+        }
+
+        $query = $connection->table($table)
+            ->whereIn('status', ['succeeded', 'cancelled'])
+            ->where('updated_at', '<', $cutoff);
+
+        $deleted = 0;
+        do {
+            $ids = (clone $query)->orderBy('id')->limit(self::BATCH_SIZE)->pluck('id')->all();
+
+            if ($ids === []) {
+                break;
+            }
+            $deleted += $connection->table($table)->whereIn('id', $ids)->delete();
+        } while (count($ids) === self::BATCH_SIZE);
+
+        return $deleted;
     }
 
     /**
@@ -110,10 +157,12 @@ final class PruneCommand extends Command
                 continue;
             }
 
-            $protected += $connection->table($table)
+            $sample = $connection->table($table)
+                ->select('id')
                 ->whereIn('state', ['in_flight', 'committed', 'rolled_back'])
                 ->whereIn('retention', ['active', 'resource_deleted', 'resource_purged'])
-                ->count();
+                ->limit(10000);
+            $protected += $connection->query()->fromSub($sample, 'receipt_probe')->count();
         }
 
         return $protected;

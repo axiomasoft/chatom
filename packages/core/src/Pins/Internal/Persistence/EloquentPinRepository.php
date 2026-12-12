@@ -101,7 +101,7 @@ final readonly class EloquentPinRepository implements PinRepository
         ]);
 
         try {
-            $pin->save();
+            $this->transactions->run($this->spaces->get($context->space ?? 'default')->spaceId(), static fn (): bool => $pin->save());
         } catch (UniqueConstraintViolationException $exception) {
             if (! $this->isPinIdentity($exception)) {
                 throw $exception;

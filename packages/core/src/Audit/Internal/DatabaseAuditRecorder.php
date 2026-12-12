@@ -12,6 +12,8 @@ use Chatom\Audit\Enums\AuditAction;
 use Chatom\Audit\Enums\AuditAppendResult;
 use Chatom\Audit\Exceptions\AuditContentConflict;
 use Chatom\Outbox\Internal\DeliveryJson;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Services\ConnectionWork;
 use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Internal\Services\Redactor;
@@ -61,11 +63,12 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
     public function __construct(
         private ConnectionInterface $connection,
         private string $table = 'chatom_audit_records',
+        private ?SpaceTransactions $transactions = null,
     ) {}
 
     public function usesConnection(ConnectionInterface $connection): bool
     {
-        return $this->connection === $connection;
+        return $this->resolvedConnection() === $connection;
     }
 
     public function append(AuditRecord $record, string $contentHash): AuditAppendResult
@@ -75,10 +78,12 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
             throw new InvalidArgumentException('AUDIT_CANONICAL_RECORD_REQUIRED');
         }
 
-        return ConnectionWork::run($this->connection, function () use ($record, $contentHash): AuditAppendResult {
+        $connection = $this->resolvedConnection();
+
+        return ConnectionWork::run($connection, function () use ($connection, $record, $contentHash): AuditAppendResult {
             // ON CONFLICT DO NOTHING is essential on PostgreSQL: catching a duplicate INSERT would
             // leave the caller's transaction aborted. Never classify an arbitrary SQL exception as a replay.
-            $inserted = $this->connection->table($this->table)->insertOrIgnore([
+            $inserted = $connection->table($this->table)->insertOrIgnore([
                 'id' => $record->id, 'action' => $record->action->value,
                 'actor_type' => $record->actor->type, 'actor_id' => $record->actor->id,
                 'target' => json_encode($record->target, JSON_THROW_ON_ERROR), 'outcome' => $record->outcome,
@@ -88,7 +93,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
             if ($inserted === 1) {
                 return AuditAppendResult::Appended;
             }
-            $row = $this->connection->table($this->table)->where('id', $record->id)->lockForUpdate()->first();
+            $row = $connection->table($this->table)->where('id', $record->id)->lockForUpdate()->first();
 
             if ($row === null) {
                 throw new AuditContentConflict;
@@ -110,8 +115,8 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
 
     public function record(AuditRecord $record): void
     {
-        $this->connection->table($this->table)->insert([
-            'id' => $record->id ?? (string) Str::uuid(),
+        $this->resolvedConnection()->table($this->table)->insert([
+            'id' => $record->id ?? (string) Str::uuid7(),
             'action' => $record->action->value,
             'actor_type' => $record->actor->type,
             'actor_id' => $record->actor->id,
@@ -124,7 +129,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
 
     public function recorded(): array
     {
-        return array_values($this->connection->table($this->table)
+        return array_values($this->resolvedConnection()->table($this->table)
             ->oldest('occurred_at')
             ->get()
             ->map(fn (object $row): AuditRecord => new AuditRecord(
@@ -139,6 +144,11 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
                 id: Values::string($row->id),
             ))
             ->all());
+    }
+
+    private function resolvedConnection(): ConnectionInterface
+    {
+        return $this->transactions?->connection(SpaceId::from('default')) ?? $this->connection;
     }
 
     /**

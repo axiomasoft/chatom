@@ -29,6 +29,7 @@ final readonly class EnforceRateLimit implements Stage
         private ChannelTypeRegistry $types,
         private MessageRepository $messages,
         private ScopeResolver $scopes,
+        private ActorDirectory $actors,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -36,14 +37,14 @@ final readonly class EnforceRateLimit implements Stage
         $data = $context->command();
         assert($data instanceof SendMessageInput);
 
-        if ($this->isIdempotentRetry(data: $data)) {
-            return;
-        }
-
         $space = $this->scopes->space($data->space);
         $slowMode = Values::integer($space->settingValue('slow_mode') ?? $this->definition($context->channelType() ?? $this->channelType(data: $data))->slowModeSeconds);
 
         if ($slowMode <= 0) {
+            return;
+        }
+
+        if ($this->isIdempotentRetry(data: $data)) {
             return;
         }
 
@@ -72,7 +73,7 @@ final readonly class EnforceRateLimit implements Stage
             channelId: $data->channelId,
             clientMessageId: $data->clientMessageId,
             space: $data->space,
-            senderId: resolve(ActorDirectory::class)->refOf($data->sender),
+            senderId: $this->actors->refOf($data->sender),
         ) instanceof Message;
     }
 
@@ -86,11 +87,13 @@ final readonly class EnforceRateLimit implements Stage
 
     private function key(SendMessageInput $data, Space $space): string
     {
+        $sender = $this->actors->refOf($data->sender);
+
         return $this->scopes->cacheKey(
             'slowmode',
             $space->getId(),
             $data->channelId,
-            (string) $data->sender->getChatomId(),
+            $sender->type.':'.$sender->id,
         );
     }
 

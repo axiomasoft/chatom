@@ -103,6 +103,7 @@ interface MessageRepository
         string $channelId,
         string $messageId,
         ?string $space = null,
+        ?Channel $lockedChannel = null,
     ): MessageTransitionContext;
 
     /**

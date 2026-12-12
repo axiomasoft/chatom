@@ -64,9 +64,10 @@ final readonly class CaptureAgentInvocations
         }
         $depth = $context->origin() === ActorKind::Agent ? ($message->extraData['chatom.agent.depth'] ?? 0) : 0;
         $depth = is_int($depth) && $depth >= 0 ? $depth : 0;
+        $agentTypes = array_keys($definitions);
         $cursor = null;
         do {
-            $members = $this->channels->paginateMembers($message->channel->value, $cursor, 100, $context->space()->value);
+            $members = $this->channels->paginateMembersByActorTypes($message->channel->value, $agentTypes, $cursor, 100, $context->space()->value);
             foreach ($members->items() as $member) {
                 $agent = ActorRef::of(Values::string($member->getAttribute('actor_type')), Values::string($member->getAttribute('actor_id')));
                 $definition = $definitions[$agent->type] ?? null;

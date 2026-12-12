@@ -151,7 +151,7 @@ final class TransactionEpochs
     {
         // Capture the transaction frame before publishing the operation token.
         $scope = $this->issue($connection, $context->space(), []);
-        $token = (object) ['nonce' => random_bytes(32)];
+        $token = (object) ['seq' => ++$this->sequence];
         $entry = $this->scopes[$scope];
         $entry['operation'] = $token;
         $this->scopes[$scope] = $entry;

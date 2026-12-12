@@ -30,6 +30,7 @@ use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\CursorPaginator as ConcreteCursorPaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
@@ -232,7 +233,34 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $model = $this->member(space: $space);
 
         return $model->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->whereNull('left_at')
+            ->orderBy($model->getKeyName())
+            ->cursorPaginate(
+                perPage: $limit,
+                cursor: $cursor ?? '',
+            );
+    }
+
+    public function paginateMembersByActorTypes(
+        string $channelId,
+        array $actorTypes,
+        ?string $cursor = null,
+        int $limit = 50,
+        ?string $space = null,
+    ): CursorPaginator {
+        $limit = $this->pagination->clamp($limit);
+        $types = array_values(array_unique(array_filter($actorTypes, static fn (string $type): bool => $type !== '')));
+
+        if ($types === []) {
+            return new ConcreteCursorPaginator([], $limit);
+        }
+
+        $model = $this->member(space: $space);
+
+        return $model->newQuery()
+            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->whereIn('actor_type', $types)
             ->whereNull('left_at')
             ->orderBy($model->getKeyName())
             ->cursorPaginate(
@@ -626,11 +654,16 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     private function activeOwnerCount(MembershipTransitionContext $context): int
     {
-        return $this->member(space: $context->space)->newQuery()
-            ->where('channel_id', Values::string($context->channel->getKey()))
+        $model = $this->member(space: $context->space);
+
+        return count($model->newQuery()
+            ->where('channel_id', $this->bindKey($context->space, Values::string($context->channel->getKey())))
             ->whereNull('left_at')
             ->where('channel_role', MemberRole::Owner)
-            ->count();
+            ->toBase()
+            ->limit(2)
+            ->get([$model->getKeyName()])
+            ->all());
     }
 
     public function isMember(string $channelId, ActorRef $userId, ?string $space = null): bool

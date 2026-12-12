@@ -66,16 +66,13 @@ final readonly class PublicReadRebuilder implements ProjectionRebuilder
     public function applyOne(Space $space, string $id): void
     {
         $connection = $this->transactions->connection($space->spaceId());
-        $members = $space->table('members');
-        $exists = $connection->table($space->table('channels'))->where('id', $id)->exists();
+        $exists = $connection->table($space->table('channels'))
+            ->where('id', $id)
+            ->lockForUpdate()
+            ->exists();
 
         if (! $exists) {
             throw RepairRefusedException::forMessage('unknown_id');
         }
-
-        $connection->table($members)
-            ->where('channel_id', $id)
-            ->lockForUpdate()
-            ->get(['id', 'last_read_position']);
     }
 }

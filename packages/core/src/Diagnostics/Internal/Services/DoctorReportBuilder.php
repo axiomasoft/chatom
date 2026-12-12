@@ -289,12 +289,16 @@ final readonly class DoctorReportBuilder
         }
 
         try {
-            $seats = $connection->table($members)
+            $seatCounts = $connection->table($members)
                 ->select('channel_id')
                 ->selectRaw('count(*) as seats')
                 ->whereNull('left_at')
-                ->groupBy('channel_id')
-                ->pluck('seats', 'channel_id');
+                ->groupBy('channel_id');
+
+            $drifted = $connection->table($channels.' as c')
+                ->leftJoinSub($seatCounts, 's', 's.channel_id', '=', 'c.id')
+                ->whereRaw('coalesce(s.seats, 0) <> c.member_count')
+                ->count();
         } catch (QueryException) {
             return [[new DoctorFinding(
                 code: 'DOC-DRIFT-010',
@@ -303,16 +307,6 @@ final readonly class DoctorReportBuilder
                 message: 'The member counts could not be checked: the members table could not be read.',
                 remediation: 'Run chatom:schema:doctor for this space and fix the members table.',
             )], ['projection' => ProjectionCode::MemberCount->value, 'drifted_channels' => 0]];
-        }
-
-        $drifted = 0;
-
-        foreach ($connection->table($channels)->select(['id', 'member_count'])->get() as $row) {
-            $actual = Values::integer($seats[$row->id] ?? 0);
-
-            if (Values::integer($row->member_count) !== $actual) {
-                $drifted++;
-            }
         }
 
         if ($drifted > 0) {

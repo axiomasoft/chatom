@@ -234,8 +234,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
         string $channelId,
         string $messageId,
         ?string $space = null,
+        ?Channel $lockedChannel = null,
     ): MessageTransitionContext {
-        $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
+        if ($lockedChannel instanceof Channel && (Values::string($lockedChannel->getKey()) !== $channelId || $lockedChannel->getConnectionName() !== $this->spaces->get($space ?? 'default')->connectionName())) {
+            throw new LogicException('A locked message transition requires its own locked channel and connection.');
+        }
+        $channel = $lockedChannel ?? $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
         $model = $this->query(space: $space);
         $message = $model->newQuery()
             ->withTrashed()
@@ -272,11 +276,15 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $shown = MessageVisibility::stream()->shows($message);
 
         $message->forceFill(array_replace($attributes, ['revision' => $expectedRevision + 1]));
+        $dirty = $message->getDirty();
+        $payload = $dirty !== [] ? $dirty : ['revision' => $expectedRevision + 1];
+        $payload['updated_at'] = $message->freshTimestampString();
 
         $updated = $message->newQuery()
             ->where($message->getKeyName(), $this->bindKey($context->space, Values::string($message->getKey())))
             ->where('revision', $expectedRevision)
-            ->update($message->getAttributes());
+            ->toBase()
+            ->update($payload);
 
         if ($updated !== 1) {
             return MessageMutationResult::rejected(MessageTransitionCode::StaleRevision);
@@ -329,8 +337,9 @@ final readonly class EloquentMessageRepository implements MessageRepository
             $this->bindKey($context->space, Values::string($message->getKey())),
         )->first() ?? $message;
 
-        // A deleted message that was shown is no longer the channel's latest.
-        if ($shown) {
+        // A deleted message that was the channel's latest changes the channel's activity; non-tail deletes do not.
+        $lastMessageId = $context->channel->getAttribute('last_message_id');
+        if ($shown && ($lastMessageId === null || Values::string($lastMessageId) === Values::string($deleted->getKey()))) {
             $this->refreshActivity($context, $deleted);
         }
 
