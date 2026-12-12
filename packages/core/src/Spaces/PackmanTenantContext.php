@@ -19,7 +19,10 @@ final readonly class PackmanTenantContext implements TenantContext
 
     public function current(): ?TenantKey
     {
-        $id = $this->context->current()?->id() ?? throw new ScopeUnavailableException;
+        $id = $this->context->current()?->id();
+        if ($id === null || $id === '') {
+            throw new ScopeUnavailableException;
+        }
 
         return in_array($id, ['global', 'system'], true) ? null : TenantKey::from($id);
     }

@@ -23,6 +23,7 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\TenantContext;
+use Chatom\Spaces\Internal\TenantSnapshot;
 use Closure;
 use LogicException;
 use Packman\Attributes\Internal;
@@ -199,6 +200,10 @@ final readonly class OperationRunner
             }
 
             try {
+                // An outer transaction may commit after the original host frame has ended.
+                if ($this->tenants !== null) {
+                    TenantSnapshot::verify($operation->tenant(), $this->tenants);
+                }
                 $this->executeStage($stage, $operation, $pipeline);
             } catch (Throwable $exception) {
                 try {

@@ -44,6 +44,10 @@ map to central. A missing frame raises `ScopeUnavailableException`. Initialize t
 database connection before running HTTP handlers, polling the outbox or processing queued jobs.
 Existing keys, subscriptions and queued work depend on a stable mapping.
 
+Keep the frame active through the outermost transaction commit. Before each deferred stage,
+Chatom checks the original tenant again. A mismatch skips that stage and reaches the operation
+observer as an after-commit failure. The completed write remains committed.
+
 ## stancl/tenancy
 
 ```php class=illustrative

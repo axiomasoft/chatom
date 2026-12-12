@@ -12,7 +12,10 @@ use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
+use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Data\TenantKey;
+use Chatom\Spaces\Exceptions\TenantContextMismatchException;
 use Chatom\Tests\Unit\Operations\Pipeline\Support\Resolver;
 use Chatom\Tests\Unit\Operations\Pipeline\Support\ScriptedStage;
 use Chatom\Tests\Unit\Operations\Pipeline\Support\SendInput;
@@ -185,3 +188,42 @@ it('cleans up after-commit transaction leaks and preserves the committed rows', 
     expect($actual)->toContain('reported after-commit failure: broadcasting.message-created', 'left the transaction level at 1, expected 0', 'network: sent', 'core--dispatch-events')
         ->and($db->rows)->toHaveCount(3)->and($db->level('main'))->toBe(0);
 });
+
+it('rechecks the host before deferred effects without undoing committed rows', function (?string $before, ?string $after): void {
+    [$db, $receipts] = initialize();
+    $tenants = new class implements TenantContext
+    {
+        public ?string $key = null;
+
+        public function current(): ?TenantKey
+        {
+            return $this->key === null ? null : TenantKey::from($this->key);
+        }
+    };
+    $tenants->key = $before;
+    $observer = new class implements OperationObserver
+    {
+        public array $failed = [];
+
+        public function completed(OperationContext $context): void {}
+
+        public function afterCommitFailed(OperationContext $context, string $stage, Throwable $exception): void
+        {
+            $this->failed[$stage] = $exception::class;
+        }
+    };
+    $runner = new OperationRunner(compile(plugins()), new Resolver, $db, $receipts, $observer, new RejectionReasons([]), static fn (Closure $work): mixed => $work(), tenants: $tenants);
+    $actual = trace(fn () => $db->transaction('main', function () use ($runner, $tenants, $after): void {
+        $runner->run(new OperationStart('message.send', 'deferred', SpaceId::from('default'), 'main', ActorRef::of('user', 7), ActorKind::Human, new SendInput(null, 'value'), 'messaging', ['attachments']));
+        $tenants->key = $after;
+    }));
+
+    expect($db->rows)->toHaveCount(3)->and($db->level('main'))->toBe(0);
+    if ($before === $after) {
+        expect($actual)->toContain('network: sent')->and($observer->failed)->toBe([]);
+    } else {
+        expect($actual)->not->toContain('network: sent')
+            ->and(array_values(array_unique($observer->failed)))->toBe([TenantContextMismatchException::class])
+            ->and($observer->failed)->toHaveKey('broadcasting.message-created');
+    }
+})->with([['007', '7'], ['0', null], [null, '0'], ['0', '0'], [null, null]]);
