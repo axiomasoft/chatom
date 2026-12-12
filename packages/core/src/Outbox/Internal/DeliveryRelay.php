@@ -21,26 +21,34 @@ use Throwable;
 
 /** At-least-once transport. A lost acknowledgement can repeat the same idempotency key. */
 #[Internal]
-final readonly class DeliveryRelay
+final class DeliveryRelay
 {
+    /** @var array<string, true> */
+    private array $readyTables = [];
+
     public function __construct(
-        private DeliveryLeases $leases,
-        private SpaceTransactions $transactions,
-        private SpaceDefinitions $spaces,
-        private Container $container,
-        private Signals $signals,
-        private SignalRecorder $recorder,
-        private RelayTenant $tenants,
-        private RelayHeartbeat $heartbeat,
-        private PluginContributions $plugins,
+        private readonly DeliveryLeases $leases,
+        private readonly SpaceTransactions $transactions,
+        private readonly SpaceDefinitions $spaces,
+        private readonly Container $container,
+        private readonly Signals $signals,
+        private readonly SignalRecorder $recorder,
+        private readonly RelayTenant $tenants,
+        private readonly RelayHeartbeat $heartbeat,
+        private readonly PluginContributions $plugins,
     ) {}
 
     public function processSpace(SpaceId $space, int $limit, bool $allOrigins = false): int
     {
         $connection = $this->transactions->connection($space);
+        $table = DeliveryStorage::table($this->spaces, $space);
+        $tableKey = ($connection->getName() ?? '').':'.$table;
 
-        if (! $connection->getSchemaBuilder()->hasTable(DeliveryStorage::table($this->spaces, $space))) {
-            return 0;
+        if (! isset($this->readyTables[$tableKey])) {
+            if (! $connection->getSchemaBuilder()->hasTable($table)) {
+                return 0;
+            }
+            $this->readyTables[$tableKey] = true;
         }
         $this->heartbeat->advertise($this->spaces->get($space), $this->plugins->graph()->deliveries);
         $this->leases->recover($space, $limit, $allOrigins);
@@ -53,7 +61,6 @@ final readonly class DeliveryRelay
         // Claim one at a time: the second lease never expires while the first handler is running.
         $processed = 0;
         for ($i = 0; $i < $limit; $i++) {
-            $this->heartbeat->advertise($this->spaces->get($space), $this->plugins->graph()->deliveries);
             $claims = $this->leases->claim($space, allOrigins: $allOrigins);
 
             if ($claims === []) {

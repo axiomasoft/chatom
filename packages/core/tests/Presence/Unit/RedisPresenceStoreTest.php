@@ -81,18 +81,53 @@ it('exists reports a miss as absent', function (): void {
     expect(presenceStoreOver($connection)->exists('presence:ch-1:u-1'))->toBeFalse();
 });
 
-it('keys issues a namespaced KEYS and strips the namespace from the results', function (): void {
+it('keys issues a namespaced SCAN loop and strips the namespace from the results', function (): void {
     $connection = Mockery::mock(Connection::class);
     $connection->shouldReceive('command')
         ->once()
-        ->with('keys', ['chatom:presence:presence:ch-1:*'])
+        ->with('scan', [0, ['match' => 'chatom:presence:presence:ch-1:*', 'count' => 200]])
         ->andReturn([
-            'chatom:presence:presence:ch-1:u-1',
-            'chatom:presence:presence:ch-1:u-2',
+            '12',
+            ['chatom:presence:presence:ch-1:u-1'],
+        ]);
+    $connection->shouldReceive('command')
+        ->once()
+        ->with('scan', [12, ['match' => 'chatom:presence:presence:ch-1:*', 'count' => 200]])
+        ->andReturn([
+            '0',
+            ['chatom:presence:presence:ch-1:u-2'],
         ]);
 
     expect(presenceStoreOver($connection)->keys('presence:ch-1:*'))
         ->toBe(['presence:ch-1:u-1', 'presence:ch-1:u-2']);
+});
+
+it('existsMany issues a batched MGET and maps presence keys cleanly', function (): void {
+    $connection = Mockery::mock(Connection::class);
+    $connection->shouldReceive('command')
+        ->once()
+        ->with('mget', [['chatom:presence:online:u-1', 'chatom:presence:online:u-2']])
+        ->andReturn(['1700000000', null]);
+
+    expect(presenceStoreOver($connection)->existsMany(['online:u-1', 'online:u-2']))
+        ->toBe(['online:u-1' => true, 'online:u-2' => false]);
+});
+
+it('touchIfAbsent issues an atomic Lua eval and returns transition state', function (): void {
+    Carbon::setTestNow('2026-06-29 12:00:00');
+    $expectedTimestamp = (string) CarbonImmutable::now()->getTimestamp();
+
+    $connection = Mockery::mock(Connection::class);
+    $connection->shouldReceive('command')
+        ->once()
+        ->withArgs(static fn (string $method, array $args): bool => $method === 'eval'
+            && $args[1] === 1
+            && $args[2] === 'chatom:presence:online:u-1'
+            && $args[3] === 30
+            && $args[4] === $expectedTimestamp)
+        ->andReturn(1);
+
+    expect(presenceStoreOver($connection)->touchIfAbsent('online:u-1', 30))->toBeTrue();
 });
 
 it('lastTouchedAt issues a namespaced GET and parses the stored timestamp', function (): void {

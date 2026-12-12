@@ -10975,6 +10975,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Realtime\\Internal\\Contracts\\HighScalePresenceStore",
+            "owner": "core",
+            "target": "Chatom\\Realtime\\Internal\\Contracts\\HighScalePresenceStore",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Realtime/Internal/Contracts/HighScalePresenceStore.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": null,
             "owner": null,
             "target": "Chatom\\Realtime\\Internal\\DefaultChannelNamer",

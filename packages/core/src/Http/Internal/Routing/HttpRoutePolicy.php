@@ -16,6 +16,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Packman\Attributes\Internal;
 use Packman\Config\Contracts\ConfigSection;
+use WeakMap;
 
 /** Effective config generation. No env/file reads during dispatch. */
 #[Internal]
@@ -97,7 +98,10 @@ final class HttpRoutePolicy
 
     public static function fingerprint(RuntimeDefinitions $definitions): string
     {
-        return hash('sha256', serialize((new DefinitionsCodec)->encode([
+        /** @var WeakMap<RuntimeDefinitions, string> $fingerprints */
+        static $fingerprints = new WeakMap;
+
+        return $fingerprints[$definitions] ??= hash('sha256', serialize((new DefinitionsCodec)->encode([
             $definitions->get(RouteSettings::class), $definitions->plugins->routeGroups,
             array_filter($definitions->settings, static fn (object $value): bool => $value instanceof RouteDependencyProfile),
         ])));

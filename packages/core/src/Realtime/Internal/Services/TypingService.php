@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Realtime\Internal\Services;
 
+use Carbon\CarbonImmutable;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Data\ChannelId;
@@ -51,10 +52,16 @@ final readonly class TypingService
      */
     public function start(Channel $channel, Actor $actor): void
     {
-        $this->presence->touch(
-            $this->key(channel: $channel, actor: $actor),
-            $this->settings->typingTtl,
-        );
+        $key = $this->key(channel: $channel, actor: $actor);
+        $ttl = $this->settings->typingTtl;
+        $lastTouched = $this->presence->lastTouchedAt($key);
+        $this->presence->touch($key, $ttl);
+
+        $coalesceWindow = max(1, intdiv($ttl, 2));
+
+        if ($lastTouched !== null && (CarbonImmutable::now()->getTimestamp() - $lastTouched->getTimestamp()) < $coalesceWindow) {
+            return;
+        }
 
         $this->events->dispatch(new TypingStarted(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from(Values::string($channel->getKey())), actor: $this->actors->refOf($actor)));
 
@@ -63,11 +70,17 @@ final readonly class TypingService
 
     /**
      * Clear an actor's typing key in a channel, fire TypingStopped and broadcast
-     * it.
+     * it when the actor was actually typing.
      */
     public function stop(Channel $channel, Actor $actor): void
     {
-        $this->presence->forget($this->key(channel: $channel, actor: $actor));
+        $key = $this->key(channel: $channel, actor: $actor);
+
+        if (! $this->presence->exists($key)) {
+            return;
+        }
+
+        $this->presence->forget($key);
 
         $this->events->dispatch(new TypingStopped(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from(Values::string($channel->getKey())), actor: $this->actors->refOf($actor)));
 
@@ -124,7 +137,7 @@ final readonly class TypingService
 
     private function key(Channel $channel, Actor $actor): string
     {
-        return $this->prefix($channel).resolve(ActorDirectory::class)->refOf($actor);
+        return $this->prefix($channel).$this->actors->refOf($actor);
     }
 
     private function prefix(Channel $channel): string

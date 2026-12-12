@@ -263,7 +263,7 @@ final class CoreBindings
             ...EventFamilyRegistry::withDefaults()->all(),
             ...$app->make(RuntimeDefinitions::class)->plugins->eventFamilies,
         ]));
-        $app->singleton(EventEnvelopeFactory::class, ContainerEventEnvelopeFactory::class);
+        $app->bind(EventEnvelopeFactory::class, ContainerEventEnvelopeFactory::class);
         $app->scoped(IntegrationEvents::class, IntegrationEventRecorder::class);
         $app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
         $app->bind(MediaProbes::class, static fn (Application $app): MediaProbes => $app->make(PluginContributions::class)->mediaProbes());

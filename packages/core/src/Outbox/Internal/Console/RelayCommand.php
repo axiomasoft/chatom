@@ -17,6 +17,8 @@ use Packman\Attributes\Internal;
 #[Internal]
 final class RelayCommand extends Command
 {
+    private const int LIMIT_CAP = 500;
+
     protected $signature = 'chatom:relay {--limit= : Max outbox rows to drain this tick}
         {--expect-tenant= : Verify the tenant already initialized by the host}
         {--central : Require a central context without an initialized tenant}';
@@ -49,6 +51,6 @@ final class RelayCommand extends Command
     {
         $limit = $this->option('limit');
 
-        return is_numeric($limit) && (int) $limit > 0 ? (int) $limit : 100;
+        return is_numeric($limit) && (int) $limit > 0 ? min((int) $limit, self::LIMIT_CAP) : 100;
     }
 }

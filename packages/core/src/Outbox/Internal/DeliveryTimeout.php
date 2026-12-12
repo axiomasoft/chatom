@@ -13,12 +13,21 @@ use RuntimeException;
 #[Internal]
 final class DeliveryTimeout
 {
-    public static function assertAvailable(): void
+    public static function isAvailable(): bool
     {
         foreach (['pcntl_alarm', 'pcntl_async_signals', 'pcntl_signal', 'pcntl_signal_get_handler'] as $function) {
             if (! function_exists($function)) {
-                throw new RuntimeException('DELIVERY_WORKER_TIMEOUT_UNAVAILABLE');
+                return false;
             }
+        }
+
+        return true;
+    }
+
+    public static function assertAvailable(): void
+    {
+        if (! self::isAvailable()) {
+            throw new RuntimeException('DELIVERY_WORKER_TIMEOUT_UNAVAILABLE');
         }
     }
 

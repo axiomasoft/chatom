@@ -14,9 +14,19 @@ use Packman\Attributes\Internal;
 
 /** Host cache persists round-robin position and tenant/space-specific polling coverage. */
 #[Internal]
-final readonly class RelayHeartbeat
+final class RelayHeartbeat
 {
-    public function __construct(private Repository $cache, private RelayTenant $tenants, private SpaceDefinitions $spaces, private PluginContributions $plugins) {}
+    private const int ADVERTISE_THROTTLE_NS = 15_000_000_000;
+
+    /** @var array<string, int|float> */
+    private array $advertisedAt = [];
+
+    public function __construct(
+        private readonly Repository $cache,
+        private readonly RelayTenant $tenants,
+        private readonly SpaceDefinitions $spaces,
+        private readonly PluginContributions $plugins,
+    ) {}
 
     /** @return list<string> Logical audience order for one physical ledger, rotated across claims. */
     public function origins(Space $owner, string $kind): array
@@ -70,9 +80,24 @@ final readonly class RelayHeartbeat
     /** @param array<string, DeliveryDefinition> $definitions */
     public function advertise(Space $owner, array $definitions): void
     {
+        $table = DeliveryStorage::table($this->spaces, $owner->spaceId());
+        $throttleKey = implode(':', [
+            (string) spl_object_id($this->cache),
+            RelayTenant::fingerprint($this->tenants->current()),
+            $owner->connectionName(),
+            $table,
+            (string) spl_object_id($this->plugins),
+            (string) count($definitions),
+        ]);
+        $now = hrtime(true);
+
+        if (isset($this->advertisedAt[$throttleKey]) && ($now - $this->advertisedAt[$throttleKey]) < self::ADVERTISE_THROTTLE_NS) {
+            return;
+        }
+
         foreach ($this->spaces->all() as $space) {
             if ($space->connectionName() !== $owner->connectionName()
-                || DeliveryStorage::table($this->spaces, $space->spaceId()) !== DeliveryStorage::table($this->spaces, $owner->spaceId())) {
+                || DeliveryStorage::table($this->spaces, $space->spaceId()) !== $table) {
                 continue;
             }
             foreach ($definitions as $definition) {
@@ -92,6 +117,8 @@ final readonly class RelayHeartbeat
                 }
             }
         }
+
+        $this->advertisedAt[$throttleKey] = $now;
     }
 
     public function supported(string $space, string $consumer, int $version, string $destination = ''): bool

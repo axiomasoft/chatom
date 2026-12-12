@@ -4698,6 +4698,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Realtime/Internal/Contracts/HighScalePresenceStore.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Realtime/Internal/DefaultChannelNamer.php",
             "package": "core",
             "zone": "general"

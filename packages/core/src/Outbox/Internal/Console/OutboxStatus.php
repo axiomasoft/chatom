@@ -62,10 +62,17 @@ final readonly class OutboxStatus
             $query->whereIn('delivery_id', $ids);
         }
 
+        $matched = $query->get($this->columns());
+
+        if ($matched->isEmpty()) {
+            return [];
+        }
+
+        [$now, $horizon] = $this->clockWindow($space);
         $rows = [];
 
-        foreach ($query->get($this->columns()) as $row) {
-            $rows[] = $this->present($space, $row);
+        foreach ($matched as $row) {
+            $rows[] = $this->present($row, $now, $horizon);
         }
 
         return $rows;
@@ -85,6 +92,7 @@ final readonly class OutboxStatus
             }
         }
         $rows = [];
+        [$now, $horizon] = $found === [] ? ['', ''] : $this->clockWindow($space);
 
         foreach ($ids as $id) {
             if (count($rows) >= max(1, min($limit, self::LIMIT_CAP))) {
@@ -108,7 +116,8 @@ final readonly class OutboxStatus
 
                 continue;
             }
-            $presented = $this->present($space, $row);
+
+            $presented = $this->present($row, $now, $horizon);
             $eligible = $presented['safe_action'] === 'redrive';
             $rows[] = [
                 ...$presented,
@@ -137,13 +146,22 @@ final readonly class OutboxStatus
         return $connection->getSchemaBuilder()->hasTable(DeliveryStorage::table($this->spaces, $space));
     }
 
-    /** @return StatusRow */
-    private function present(SpaceId $space, stdClass $row): array
+    /** @return array{0: string, 1: string} */
+    private function clockWindow(SpaceId $space): array
     {
         $connection = $this->transactions->connection($space);
-        $now = DeliveryClock::read($connection)->format('Y-m-d H:i:s');
+
+        return [
+            DeliveryClock::read($connection)->format('Y-m-d H:i:s'),
+            DeliveryClock::offset($connection, -self::REDRIVE_HORIZON_SECONDS),
+        ];
+    }
+
+    /** @return StatusRow */
+    private function present(stdClass $row, string $now, string $horizon): array
+    {
         $lease = $this->lease($row, $now);
-        $expired = is_string($row->created_at) && $row->created_at < DeliveryClock::offset($connection, -self::REDRIVE_HORIZON_SECONDS);
+        $expired = is_string($row->created_at) && $row->created_at < $horizon;
         $stale = DeliveryRows::scopeStale($row, RelayTenant::fingerprint($this->tenants->current()));
         $status = is_string($row->status) ? $row->status : 'other';
 

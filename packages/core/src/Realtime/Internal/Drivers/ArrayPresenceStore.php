@@ -6,7 +6,7 @@ namespace Chatom\Realtime\Internal\Drivers;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Realtime\Internal\Contracts\HighScalePresenceStore;
 use Packman\Attributes\Internal;
 
 /**
@@ -15,8 +15,10 @@ use Packman\Attributes\Internal;
  * evaluated lazily on read: a key past its TTL reports as absent and is pruned.
  */
 #[Internal]
-final class ArrayPresenceStore implements PresenceStore
+final class ArrayPresenceStore implements HighScalePresenceStore
 {
+    private const int PRUNE_THRESHOLD = 1024;
+
     /**
      * Keyed presence entries: key => [touched_at unix seconds, expires_at unix seconds].
      *
@@ -28,10 +30,26 @@ final class ArrayPresenceStore implements PresenceStore
     {
         $now = $this->now();
 
+        if (count($this->entries) >= self::PRUNE_THRESHOLD) {
+            foreach ($this->entries as $existingKey => $entry) {
+                if ($entry['expires_at'] <= $now) {
+                    unset($this->entries[$existingKey]);
+                }
+            }
+        }
+
         $this->entries[$key] = [
             'touched_at' => $now,
             'expires_at' => $now + $ttlSeconds,
         ];
+    }
+
+    public function touchIfAbsent(string $key, int $ttlSeconds): bool
+    {
+        $wasAbsent = $this->liveEntry($key) === null;
+        $this->touch($key, $ttlSeconds);
+
+        return $wasAbsent;
     }
 
     public function forget(string $key): void
@@ -42,6 +60,17 @@ final class ArrayPresenceStore implements PresenceStore
     public function exists(string $key): bool
     {
         return $this->liveEntry($key) !== null;
+    }
+
+    public function existsMany(array $keys): array
+    {
+        $result = [];
+
+        foreach ($keys as $key) {
+            $result[$key] = $this->liveEntry($key) !== null;
+        }
+
+        return $result;
     }
 
     public function keys(string $pattern): array

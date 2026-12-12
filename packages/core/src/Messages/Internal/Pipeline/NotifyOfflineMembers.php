@@ -18,6 +18,7 @@ use Chatom\Notifications\Internal\WakePushRelay;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Realtime\Internal\Contracts\HighScalePresenceStore;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Packman\Attributes\Internal;
 
@@ -75,13 +76,36 @@ final readonly class NotifyOfflineMembers implements Stage
      */
     private function offlineRecipients(SendMessageInput $data): array
     {
-        return array_values($this->channels->notifiableMembers(
+        $members = $this->channels->notifiableMembers(
             channelId: $data->channelId,
             except: resolve(ActorDirectory::class)->refOf($data->sender),
             space: $data->space,
-        )
-            ->reject(fn (ActorRef $member): bool => $this->isOnline($member))
-            ->all());
+        )->all();
+
+        if ($members === []) {
+            return [];
+        }
+
+        if (! $this->presence instanceof HighScalePresenceStore) {
+            return array_values(array_filter($members, fn (ActorRef $member): bool => ! $this->isOnline($member)));
+        }
+
+        $offline = [];
+
+        foreach (array_chunk($members, 500) as $chunk) {
+            $keys = [];
+            foreach ($chunk as $member) {
+                $keys[] = $this->scopes->actorKey('online', $member);
+            }
+            $online = $this->presence->existsMany($keys);
+            foreach ($chunk as $index => $member) {
+                if (! ($online[$keys[$index]] ?? false)) {
+                    $offline[] = $member;
+                }
+            }
+        }
+
+        return $offline;
     }
 
     /**

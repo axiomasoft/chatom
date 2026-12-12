@@ -255,13 +255,13 @@ final readonly class DeliveryLeases
     }
 
     /** Agent payload contracts belong to each declared recipient type, not the union of other handlers' support. */
-    private function compatible(Builder $query): void
+    public static function applyCompatible(Builder $query, PluginContributions $plugins): void
     {
         // An empty definition set must match nothing, including under whereNot().
         $query->whereRaw('1 = 0');
-        foreach ($this->plugins->graph()->deliveries as $definition) {
+        foreach ($plugins->graph()->deliveries as $definition) {
             if ($definition->key === 'core.agent') {
-                foreach ($this->plugins->graph()->agents as $type => $agent) {
+                foreach ($plugins->graph()->agents as $type => $agent) {
                     if ($agent->durable) {
                         $prefix = str_replace(['!', '_', '%'], ['!!', '!_', '!%'], $type).':%';
                         $query->orWhere(fn (Builder $q) => $q->where('consumer_key', 'core.agent')
@@ -272,6 +272,11 @@ final readonly class DeliveryLeases
                 $query->orWhere(fn (Builder $q) => $q->where('consumer_key', $definition->key)->whereIn('handler_version', $definition->supportedVersions));
             }
         }
+    }
+
+    private function compatible(Builder $query): void
+    {
+        self::applyCompatible($query, $this->plugins);
     }
 
     private function live(DeliveryClaim $claim): Builder
@@ -317,9 +322,13 @@ final readonly class DeliveryLeases
             'source_event_id' => $record->sourceEventId, 'consumer_key' => $record->key, 'destination_key' => $record->destinationKey,
             'handler_version' => $record->version, 'payload' => $record->payload, 'scope' => $scope];
 
-        return ($scope['tenant_fingerprint'] ?? null) === $expected['tenant_fingerprint']
+        $compatibility = $scope['compatibility_fingerprint'] ?? null;
+
+        return is_string($scope['tenant_fingerprint'] ?? null)
+            && hash_equals($expected['tenant_fingerprint'], $scope['tenant_fingerprint'])
             && ($scope['originating_space'] ?? null) === $record->space->value
-            && ($scope['compatibility_fingerprint'] ?? null) === hash('sha256', DeliveryJson::encode($expected))
+            && is_string($compatibility)
+            && hash_equals(hash('sha256', DeliveryJson::encode($expected)), $compatibility)
             && hash_equals($hash, hash('sha256', DeliveryJson::encode($content)));
     }
 

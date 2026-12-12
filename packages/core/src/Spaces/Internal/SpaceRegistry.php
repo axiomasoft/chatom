@@ -8,7 +8,6 @@ use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\Testing\SpaceRegistryView;
 use Packman\Attributes\Internal;
-use ReflectionClass;
 
 /**
  * The central registry of resolved spaces: one place that owns every Space
@@ -20,25 +19,10 @@ use ReflectionClass;
 #[Internal]
 final class SpaceRegistry implements SpaceRegistryView
 {
-    /** @var array<class-string, ?string> */
-    private array $entityKeys = [];
-
     /**
      * @param  array<string, Space>  $spaces
      */
     public function __construct(private array $spaces = []) {}
-
-    /** @param  class-string  $modelClass */
-    public function entityTableKey(string $modelClass): ?string
-    {
-        if (array_key_exists($modelClass, $this->entityKeys)) {
-            return $this->entityKeys[$modelClass];
-        }
-
-        $key = (new ReflectionClass($modelClass))->getDefaultProperties()['chatomEntity'] ?? null;
-
-        return $this->entityKeys[$modelClass] = is_string($key) && $key !== '' ? $key : null;
-    }
 
     public function get(string $name): Space
     {

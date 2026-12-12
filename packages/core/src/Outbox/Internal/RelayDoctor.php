@@ -10,6 +10,7 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Signals;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -49,33 +50,49 @@ final readonly class RelayDoctor
         $stale = 0;
         $compiled = $this->compiled();
 
+        $clockNow = null;
+
         if ($connection->getSchemaBuilder()->hasTable($table)) {
+            $clockNow = DeliveryClock::read($connection);
+            $now = $clockNow->format('Y-m-d H:i:s');
             $rows = $connection->table($table)->where('originating_space', $space->getId());
-            $oldest = (clone $rows)->whereIn('status', DeliveryRowStatus::values(DeliveryRowStatus::Pending, DeliveryRowStatus::Leased, DeliveryRowStatus::Dead))->min('created_at');
-            $due = (clone $rows)->where('status', DeliveryRowStatus::Pending->value)->where('available_at', '<=', DeliveryClock::now($connection))->count();
-            $query = (clone $rows)->whereIn('status', DeliveryRowStatus::values(DeliveryRowStatus::Pending, DeliveryRowStatus::Dead))->whereNot(function (Builder $query): void {
-                $query->whereRaw('1 = 0');
-                foreach ($this->plugins->graph()->deliveries as $definition) {
-                    if ($definition->key === 'core.agent') {
-                        // Match claim eligibility; another recipient's version support cannot unblock this invocation.
-                        foreach ($this->plugins->graph()->agents as $type => $agent) {
-                            if ($agent->durable) {
-                                $prefix = str_replace(['!', '_', '%'], ['!!', '!_', '!%'], $type).':%';
-                                $query->orWhere(fn (Builder $q) => $q->where('consumer_key', 'core.agent')
-                                    ->whereRaw("destination_key LIKE ? ESCAPE '!'", [$prefix])->whereIn('handler_version', $agent->supportedVersions));
-                            }
-                        }
-                    } else {
-                        $query->orWhere(fn (Builder $q) => $q->where('consumer_key', $definition->key)->whereIn('handler_version', $definition->supportedVersions));
-                    }
-                }
-            });
-            $unsupported = $query->min('created_at');
-            $pending = (clone $rows)->where('status', DeliveryRowStatus::Pending->value)->count();
-            $dead = (clone $rows)->where('status', DeliveryRowStatus::Dead->value)->count();
-            $leased = (clone $rows)->where('status', DeliveryRowStatus::Leased->value)->count();
-            $expiredLeases = (clone $rows)->where('status', DeliveryRowStatus::Leased->value)->where('leased_until', '<', DeliveryClock::now($connection))->count();
-            $oldestLease = (clone $rows)->where('status', DeliveryRowStatus::Leased->value)->whereNotNull('leased_until')->min('leased_until');
+            $stats = (clone $rows)->selectRaw(
+                'min(case when status in (?, ?, ?) then created_at end) as oldest_at, '
+                .'sum(case when status = ? and available_at <= ? then 1 else 0 end) as due_count, '
+                .'sum(case when status = ? then 1 else 0 end) as pending_count, '
+                .'sum(case when status = ? then 1 else 0 end) as dead_count, '
+                .'sum(case when status = ? then 1 else 0 end) as leased_count, '
+                .'sum(case when status = ? and leased_until < ? then 1 else 0 end) as expired_lease_count, '
+                .'min(case when status = ? and leased_until is not null then leased_until end) as oldest_lease_at',
+                [
+                    DeliveryRowStatus::Pending->value,
+                    DeliveryRowStatus::Leased->value,
+                    DeliveryRowStatus::Dead->value,
+                    DeliveryRowStatus::Pending->value,
+                    $now,
+                    DeliveryRowStatus::Pending->value,
+                    DeliveryRowStatus::Dead->value,
+                    DeliveryRowStatus::Leased->value,
+                    DeliveryRowStatus::Leased->value,
+                    $now,
+                    DeliveryRowStatus::Leased->value,
+                ],
+            )->first();
+
+            if ($stats !== null) {
+                $oldest = $stats->oldest_at;
+                $due = Values::integer($stats->due_count ?? 0);
+                $pending = Values::integer($stats->pending_count ?? 0);
+                $dead = Values::integer($stats->dead_count ?? 0);
+                $leased = Values::integer($stats->leased_count ?? 0);
+                $expiredLeases = Values::integer($stats->expired_lease_count ?? 0);
+                $oldestLease = $stats->oldest_lease_at;
+            }
+
+            $unsupported = (clone $rows)
+                ->whereIn('status', DeliveryRowStatus::values(DeliveryRowStatus::Pending, DeliveryRowStatus::Dead))
+                ->whereNot(fn (Builder $q) => DeliveryLeases::applyCompatible($q, $this->plugins))
+                ->min('created_at');
             $stale = $this->staleScope($rows);
         }
 
@@ -102,7 +119,9 @@ final readonly class RelayDoctor
                 'Restore the captured tenant, originating space and compatibility contract, then redrive the same delivery id. Do not substitute a destination.');
         }
 
-        $age = ! is_string($oldest) ? 0 : max(0, DeliveryClock::read($connection)->getTimestamp() - new DateTimeImmutable($oldest, new DateTimeZone('UTC'))->getTimestamp());
+        $age = ! is_string($oldest)
+            ? 0
+            : max(0, $clockNow->getTimestamp() - new DateTimeImmutable($oldest, new DateTimeZone('UTC'))->getTimestamp());
         resolve(Signals::class)->outboxAge($age, $due);
 
         return [$findings, ['polling_qualified' => $qualified, 'heartbeat' => $heartbeat,

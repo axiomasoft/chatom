@@ -55,7 +55,9 @@ final readonly class DeliveryRows
             return true;
         }
 
-        return ($scope['compatibility_fingerprint'] ?? null) !== $expected;
+        $fingerprint = $scope['compatibility_fingerprint'] ?? null;
+
+        return ! is_string($fingerprint) || ! hash_equals($expected, $fingerprint);
     }
 
     /**
@@ -78,7 +80,7 @@ final readonly class DeliveryRows
         foreach ($entries as $entry) {
             $row = $this->prepare($space, $source, 'core.push', $entry['destination'], $entry['payload']);
 
-            if (isset($rows[$entry['destination']]) && $rows[$entry['destination']]['content_hash'] !== $row['content_hash']) {
+            if (isset($rows[$entry['destination']]) && ! hash_equals(Values::string($rows[$entry['destination']]['content_hash']), Values::string($row['content_hash']))) {
                 throw new DeliveryIntentConflict;
             }
             $rows[$entry['destination']] = $row;

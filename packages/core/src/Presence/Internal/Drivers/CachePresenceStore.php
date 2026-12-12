@@ -6,7 +6,7 @@ namespace Chatom\Presence\Internal\Drivers;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Realtime\Internal\Contracts\HighScalePresenceStore;
 use Closure;
 use Illuminate\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Cache\Lock;
@@ -19,24 +19,16 @@ use Packman\Attributes\Internal;
  * Cache-backed PresenceStore. TTL is delegated to the cache store via put/has,
  * so an entry self-expires without explicit cleanup.
  *
- * keys(pattern) cannot rely on the cache store: most drivers (array, database,
- * memcached, and Redis through Laravel's tagged abstraction) expose no key
- * scan. We therefore keep an auxiliary index — a namespaced cache entry holding
- * the set of live keys — refreshed on every touch/forget. keys() reads that
- * index, re-validates each member against the store (dropping any the store has
- * already expired), prunes them, and applies fnmatch.
- *
- * Compromise: the index entry is itself an ordinary cache value. If the cache
- * is flushed or the index entry is independently evicted, keys() degrades to
- * "no live keys" until the next touch repopulates it — exists()/lastTouchedAt()
- * for an individual key stay correct regardless, since they read the key
- * directly. Suitable for presence/typing where a missed enumeration only delays
- * a heartbeat, never corrupts state.
+ * Sharded auxiliary index: keys(pattern) shards the live-key index by the
+ * logical prefix before the final ":" segment so per-channel typing and
+ * per-prefix presence traffic never serialize on a single global lock.
  */
 #[Internal]
-final readonly class CachePresenceStore implements PresenceStore
+final readonly class CachePresenceStore implements HighScalePresenceStore
 {
-    private const string INDEX_KEY = 'chatom:presence:index';
+    private const string DIRECTORY_KEY = 'chatom:presence:shards';
+
+    private const string SHARD_PREFIX = 'chatom:presence:idx:';
 
     private const string ENTRY_PREFIX = 'chatom:presence:';
 
@@ -52,14 +44,36 @@ final readonly class CachePresenceStore implements PresenceStore
             ttl: $ttlSeconds,
         );
 
-        $this->addToIndex($key);
+        $this->addToShard($key);
+    }
+
+    public function touchIfAbsent(string $key, int $ttlSeconds): bool
+    {
+        $payload = ['touched_at' => CarbonImmutable::now()->getTimestamp()];
+        $added = $this->cache->add(
+            key: $this->entryKey($key),
+            value: $payload,
+            ttl: $ttlSeconds,
+        );
+
+        if (! $added) {
+            $this->cache->put(
+                key: $this->entryKey($key),
+                value: $payload,
+                ttl: $ttlSeconds,
+            );
+        }
+
+        $this->addToShard($key);
+
+        return $added;
     }
 
     public function forget(string $key): void
     {
         $this->cache->forget(key: $this->entryKey($key));
 
-        $this->removeFromIndex($key);
+        $this->removeFromShard($key);
     }
 
     public function exists(string $key): bool
@@ -67,13 +81,42 @@ final readonly class CachePresenceStore implements PresenceStore
         return $this->cache->has(key: $this->entryKey($key));
     }
 
+    public function existsMany(array $keys): array
+    {
+        if ($keys === []) {
+            return [];
+        }
+
+        $prefixed = [];
+
+        foreach ($keys as $key) {
+            $prefixed[] = $this->entryKey($key);
+        }
+        $uniquePrefixed = array_values(array_unique($prefixed));
+        $values = [];
+        foreach ($this->cache->getMultiple($uniquePrefixed) as $cacheKey => $value) {
+            $values[$cacheKey] = $value;
+        }
+        $result = [];
+
+        foreach ($keys as $key) {
+            $result[$key] = ($values[$this->entryKey($key)] ?? null) !== null;
+        }
+
+        return $result;
+    }
+
     public function keys(string $pattern): array
     {
         $matched = [];
+        $directShard = $this->directShardForPattern($pattern);
+        $shards = $directShard !== null ? [$directShard] : $this->matchingShards($pattern);
 
-        foreach ($this->liveIndex() as $key) {
-            if (fnmatch($pattern, $key)) {
-                $matched[] = $key;
+        foreach ($shards as $shard) {
+            foreach ($this->liveShard($shard) as $key) {
+                if (fnmatch($pattern, $key)) {
+                    $matched[] = $key;
+                }
             }
         }
 
@@ -93,71 +136,166 @@ final readonly class CachePresenceStore implements PresenceStore
     }
 
     /**
-     * Reads the index and prunes any members the store has already expired,
-     * rewriting the index when it shrinks.
+     * Reads one shard index and prunes expired members.
      *
      * @return array<int, string>
      */
-    private function liveIndex(): array
+    private function liveShard(string $shard): array
     {
-        return $this->withIndex(function (): array {
-            $index = $this->index();
+        $shardKey = $this->shardKey($shard);
 
+        return $this->withLock($shardKey.':lock', function () use ($shardKey): array {
+            $index = $this->shardIndex($shardKey);
+
+            if ($index === []) {
+                return [];
+            }
+
+            $liveMap = $this->existsMany($index);
             $live = array_values(array_filter(
                 $index,
-                fn (string $key): bool => $this->cache->has(key: $this->entryKey($key)),
+                static fn (string $key): bool => $liveMap[$key] ?? false,
             ));
 
             if (count($live) !== count($index)) {
-                $this->cache->forever(key: self::INDEX_KEY, value: $live);
+                $this->cache->forever(key: $shardKey, value: $live);
             }
 
             return $live;
         });
     }
 
-    private function addToIndex(string $key): void
+    private function addToShard(string $key): void
     {
-        $this->withIndex(function () use ($key): void {
-            $index = $this->index();
+        $shard = $this->shardForKey($key);
+        $shardKey = $this->shardKey($shard);
+        $added = false;
+
+        $this->withLock($shardKey.':lock', function () use ($key, $shardKey, &$added): void {
+            $index = $this->shardIndex($shardKey);
 
             if (in_array($key, $index, strict: true)) {
                 return;
             }
 
             $index[] = $key;
+            $this->cache->forever(key: $shardKey, value: $index);
+            $added = true;
+        });
 
-            $this->cache->forever(key: self::INDEX_KEY, value: $index);
+        if ($added) {
+            $this->registerShard($shard);
+        }
+    }
+
+    private function removeFromShard(string $key): void
+    {
+        $shardKey = $this->shardKey($this->shardForKey($key));
+
+        $this->withLock($shardKey.':lock', function () use ($key, $shardKey): void {
+            $existing = $this->shardIndex($shardKey);
+
+            if ($existing === []) {
+                return;
+            }
+
+            $index = array_values(array_filter(
+                $existing,
+                static fn (string $indexed): bool => $indexed !== $key,
+            ));
+
+            if (count($index) !== count($existing)) {
+                $this->cache->forever(key: $shardKey, value: $index);
+            }
         });
     }
 
-    private function removeFromIndex(string $key): void
+    private function registerShard(string $shard): void
     {
-        $this->withIndex(function () use ($key): void {
-            $index = array_values(array_filter(
-                $this->index(),
-                fn (string $indexed): bool => $indexed !== $key,
-            ));
+        /** @var array<string, true> $directory */
+        $directory = $this->cache->get(key: self::DIRECTORY_KEY, default: []);
 
-            $this->cache->forever(key: self::INDEX_KEY, value: $index);
+        if (isset($directory[$shard])) {
+            return;
+        }
+
+        $this->withLock(self::DIRECTORY_KEY.':lock', function () use ($shard): void {
+            /** @var array<string, true> $current */
+            $current = $this->cache->get(key: self::DIRECTORY_KEY, default: []);
+
+            if (isset($current[$shard])) {
+                return;
+            }
+
+            $current[$shard] = true;
+            $this->cache->forever(key: self::DIRECTORY_KEY, value: $current);
         });
+    }
+
+    /** @return list<string> */
+    private function matchingShards(string $pattern): array
+    {
+        /** @var array<string, true> $directory */
+        $directory = $this->cache->get(key: self::DIRECTORY_KEY, default: []);
+        $shards = [];
+        $wildcardPos = strcspn($pattern, '*?[');
+        $fixedPrefix = substr($pattern, 0, $wildcardPos);
+
+        foreach (array_keys($directory) as $shard) {
+            $shardPrefix = $shard === 'default' ? '' : $shard.':';
+
+            if ($fixedPrefix === '' || str_starts_with($shardPrefix, $fixedPrefix) || str_starts_with($fixedPrefix, $shardPrefix)) {
+                $shards[] = $shard;
+            }
+        }
+
+        return $shards;
+    }
+
+    private function shardForKey(string $key): string
+    {
+        $pos = strrpos($key, ':');
+
+        return $pos === false ? 'default' : substr($key, 0, $pos);
+    }
+
+    private function directShardForPattern(string $pattern): ?string
+    {
+        $pos = strrpos($pattern, ':');
+
+        if ($pos === false) {
+            return null;
+        }
+
+        $prefix = substr($pattern, 0, $pos);
+
+        if (strpbrk($prefix, '*?[') !== false) {
+            return null;
+        }
+
+        return $prefix;
+    }
+
+    private function shardKey(string $shard): string
+    {
+        return self::SHARD_PREFIX.hash('sha256', $shard);
     }
 
     /** @template T
      * @param  Closure(): T  $change
      * @return T
      */
-    private function withIndex(Closure $change): mixed
+    private function withLock(string $lockKey, Closure $change): mixed
     {
         if ($this->cache instanceof CacheRepository && $this->cache->getStore() instanceof LockProvider) {
-            return $this->cache->getStore()->lock(self::INDEX_KEY.':lock', 5)->block(5, $change);
+            return $this->cache->getStore()->lock($lockKey, 5)->block(5, $change);
         }
 
         if (! method_exists($this->cache, 'lock')) {
             return $change();
         }
 
-        $lock = $this->cache->lock(self::INDEX_KEY.':lock', 5);
+        $lock = $this->cache->lock($lockKey, 5);
 
         if (! $lock instanceof Lock) {
             throw new LogicException('Presence index requires a cache lock.');
@@ -167,14 +305,14 @@ final readonly class CachePresenceStore implements PresenceStore
     }
 
     /**
-     * @return array<int, string>
+     * @return list<string>
      */
-    private function index(): array
+    private function shardIndex(string $shardKey): array
     {
         /** @var array<int, string> $index */
-        $index = $this->cache->get(key: self::INDEX_KEY, default: []);
+        $index = $this->cache->get(key: $shardKey, default: []);
 
-        return $index;
+        return array_values($index);
     }
 
     private function entryKey(string $key): string
