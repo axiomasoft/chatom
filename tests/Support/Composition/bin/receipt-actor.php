@@ -18,7 +18,6 @@ use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
-use PDO;
 
 require getcwd().'/vendor/autoload.php';
 

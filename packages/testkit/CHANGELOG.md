@@ -4,6 +4,8 @@ All notable changes to `axiomasoft/chatom-testkit` are documented here. The form
 
 ## [1.0.0] - Unreleased
 
+- Preserve active query logs during nested captures. When logging starts disabled, clear the temporary log after capture, including any previous entries. Continue walking PostgreSQL plans after malformed entries.
+
 - Describe unsafe database refusals through Packman's coded-error contract while preserving RuntimeException compatibility and diagnostic messages. Publish the error catalogue and a closed empty configuration schema.
 
 - Enable SQLite foreign-key checks, preserve materialized fixture table mappings, and exclude the incompatible ParaTest 7.28.0 runner.
