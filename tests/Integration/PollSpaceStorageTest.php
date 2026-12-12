@@ -3,9 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Documents\Data\NodeStateKey;
+use Chatom\Documents\Data\NodeStateReadBatch;
+use Chatom\Documents\Data\NodeStateReference;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Poll\Internal\Persistence\PollStateStore;
 use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Repair\Data\RepairScope;
@@ -13,6 +18,8 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Tests\Support\Schema\SchemaDdl;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +53,18 @@ it('retains poll space and key strategy through hydration and related ballot wri
     $resolver = Mockery::mock(SchemaSpaceResolver::class);
     $resolver->shouldReceive('resolve')->with('a')->andReturn($spaces[0]);
     app()->instance(SchemaSpaceResolver::class, $resolver);
+    $transactions = Mockery::mock(SpaceTransactions::class);
+    $transactions->shouldReceive('connection')->andReturn(DB::connection('poll_storage'));
+    app()->instance(SpaceTransactions::class, $transactions);
+    $store = app(PollStateStore::class);
+    $spaceId = SpaceId::from('a');
+    $alias = new NodeStateReference(MessageId::from('01'), 'chatom.poll', 'poll-1');
+    $canonical = new NodeStateReference(MessageId::from('1'), 'chatom.poll', 'poll-1');
+    expect($store->exists(new NodeStateKey($spaceId, $alias->message, $alias->nodeSlug, $alias->instanceId)))->toBeFalse()
+        ->and($store->readMany(new NodeStateReadBatch($spaceId, [$alias])))->toBe([]);
+    $states = $store->readMany(new NodeStateReadBatch($spaceId, [$alias, $canonical]));
+    expect($states)->toHaveCount(1)->and($states[0]->reference)->toBe($canonical);
+
     $messages = Mockery::mock(MessageSnapshotReader::class);
     $messages->shouldReceive('find')->andReturnNull();
     app()->instance(MessageSnapshotReader::class, $messages);

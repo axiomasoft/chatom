@@ -7,6 +7,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -205,6 +206,29 @@ it('persists one attachment row per AttachmentData linked by message_id', functi
         ->and($row->size_bytes)->toBe(2048)
         ->and($row->name)->toBe('p.jpg')
         ->and($row->meta)->toBe(['width' => 800, 'height' => 600]);
+});
+
+it('locks all staged rows in one read and keeps the requested order', function (): void {
+    $sender = attachSender();
+    $channel = attachChannel($sender);
+    $channelId = (string) $channel->getKey();
+    $message = attachService()->send(new SendMessageInput(channelId: $channelId, sender: $sender, body: 'files'));
+    $first = attachStaged(new AttachmentData(MediaKind::Image, 'https://cdn.test/a.jpg', 10), $sender, $channel);
+    $second = attachStaged(new AttachmentData(MediaKind::Image, 'https://cdn.test/b.jpg', 20), $sender, $channel);
+
+    $reads = 0;
+    DB::listen(function ($query) use (&$reads): void {
+        if (str_starts_with($query->sql, 'select') && str_contains($query->sql, 'attachments')) {
+            $reads++;
+        }
+    });
+    DB::transaction(fn () => app(EloquentAttachmentStoreRepository::class)->finalizeForMessage(
+        (string) $message->getKey(), [$second, $first], $sender, $channelId,
+    ));
+
+    expect($reads)->toBe(1)
+        ->and(Attachment::query()->where('message_id', $message->getKey())->orderBy('position')->pluck('url')->all())
+        ->toBe(['https://cdn.test/b.jpg', 'https://cdn.test/a.jpg']);
 });
 
 it('persists two attachments preserving order (index 0/1 map to the right rows)', function (): void {

@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Resolve the space once per batch of poll states and skip noncanonical integer IDs before querying storage.
+
 - Repair tallies in their owning space with strict numeric drift checks, preserve authored poll content, and keep closed polls and multiselect votes consistent across both UI adapters.
 
 - Tally repair restores zero-vote option IDs from the authoritative message document and removes invented tally keys. Ballots and the authored closed state are preserved; legacy rows without a matching document node retain their existing option keys.

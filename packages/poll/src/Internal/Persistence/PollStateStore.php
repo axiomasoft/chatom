@@ -30,11 +30,16 @@ final readonly class PollStateStore implements NodeStateStore
 {
     public function __construct(private SchemaSpaceResolver $spaces, private MessageReadLocks $locks) {}
 
-    private function model(NodeStateKey $key): PollExtension
+    private function assertOwner(string $slug): void
     {
-        if ($key->nodeSlug !== PollNode::SLUG) {
+        if ($slug !== PollNode::SLUG) {
             throw new LogicException('Poll state requires its registered owner and schema component.');
         }
+    }
+
+    private function model(NodeStateKey $key): PollExtension
+    {
+        $this->assertOwner($key->nodeSlug);
 
         $model = PollExtension::forSpace($this->spaces->resolve($key->space->value));
 
@@ -78,7 +83,7 @@ final readonly class PollStateStore implements NodeStateStore
         $this->locks->assertValid($reconciliation->locks, $reconciliation->space, [$reconciliation->channel]);
         $model = $this->model(new NodeStateKey($reconciliation->space, $reconciliation->message, $reconciliation->nodeSlugs[0], 'validation'));
         foreach ($reconciliation->nodeSlugs as $slug) {
-            $this->model(new NodeStateKey($reconciliation->space, $reconciliation->message, $slug, 'validation'));
+            $this->assertOwner($slug);
         }
         $query = $model->newQuery()->where('message_id', $this->messageKey($model, $reconciliation->message->value));
 
@@ -92,6 +97,10 @@ final readonly class PollStateStore implements NodeStateStore
     public function exists(NodeStateKey $key): bool
     {
         $model = $this->model($key);
+
+        if (! $model->acceptsChatomKey($key->message->value)) {
+            return false;
+        }
 
         return $model->newQuery()->where('message_id', $this->messageKey($model, $key->message->value))->where('instance_id', $key->instanceId)->exists();
     }
@@ -112,9 +121,16 @@ final readonly class PollStateStore implements NodeStateStore
         $first = $batch->references[0];
         $model = $this->model(new NodeStateKey($batch->space, $first->message, $first->nodeSlug, $first->instanceId));
         foreach ($batch->references as $reference) {
-            $this->model(new NodeStateKey($batch->space, $reference->message, $reference->nodeSlug, $reference->instanceId));
+            $this->assertOwner($reference->nodeSlug);
+            if (! $model->acceptsChatomKey($reference->message->value)) {
+                continue;
+            }
             $references[$reference->message->value."\0".$reference->instanceId] = $reference;
         }
+        if ($references === []) {
+            return [];
+        }
+
         $query = $model->newQuery()->where(function ($query) use ($references, $model): void {
             foreach ($references as $reference) {
                 $query->orWhere(fn ($pair) => $pair->where(['message_id' => $this->messageKey($model, $reference->message->value), 'instance_id' => $reference->instanceId]));

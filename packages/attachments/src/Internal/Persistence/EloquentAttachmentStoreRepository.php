@@ -70,16 +70,23 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         $kept = [];
         $tokens = [];
 
-        foreach ($attachments as $position => $attachment) {
+        foreach ($attachments as $attachment) {
             if (! $model->acceptsChatomKey($attachment->url) || isset($tokens[$attachment->url])) {
                 throw new MessageRejectedException(reason: RejectionCode::AttachmentNotValidated);
             }
             $tokens[$attachment->url] = true;
+        }
 
-            $staged = $model->newQuery()
-                ->whereKey($model->getKeyType() === 'int' ? (int) $attachment->url : $attachment->url)
-                ->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())
-                ->first();
+        // Lock in key order even when two requests list the same uploads in reverse.
+        $stagedById = $model->newQuery()
+            ->whereKey(array_keys($tokens))
+            ->orderBy($model->getKeyName())
+            ->lockForUpdate()
+            ->get()
+            ->keyBy($model->getKeyName());
+
+        foreach ($attachments as $position => $attachment) {
+            $staged = $stagedById->get($attachment->url);
 
             if (! $staged instanceof Attachment
                 // A bigint space reads its key columns back as integers; the command carries them as strings.
