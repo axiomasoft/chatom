@@ -60,17 +60,19 @@ final readonly class ForumSearchReadRepository
             ->orderByDesc("{$document}.created_at")
             ->orderByDesc("{$document}.message_id");
         $initial = $cursor === null ? null : Cursor::fromEncoded($cursor);
-        $next = $cursor;
+        $backwards = $initial?->pointsToPreviousItems() === true;
+        // A null cursor would let Laravel resume an unrelated host request.
+        $next = $initial ?? '';
         $items = [];
         do {
             $page = (clone $builder)->cursorPaginate(perPage: $limit + 1, cursor: $next);
             $visible = $this->projectCurrent(array_values($page->items()), $query);
 
-            if ($initial?->pointsToPreviousItems() === true) {
+            if ($backwards) {
                 $visible = array_reverse($visible);
             }
             array_push($items, ...$visible);
-            $next = $initial?->pointsToPreviousItems() === true ? $page->previousCursor()?->encode() : $page->nextCursor()?->encode();
+            $next = $backwards ? $page->previousCursor() : $page->nextCursor();
         } while (count($items) <= $limit && $next !== null);
 
         return new CursorPaginator($items, $limit, $initial, $page->getOptions());

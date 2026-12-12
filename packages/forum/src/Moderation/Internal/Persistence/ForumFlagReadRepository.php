@@ -62,7 +62,7 @@ final readonly class ForumFlagReadRepository
         return $query
             ->orderByDesc("{$flagsTable}.created_at")
             ->orderByDesc("{$flagsTable}.{$keyName}")
-            ->cursorPaginate(perPage: $limit, cursor: $cursor);
+            ->cursorPaginate(perPage: $limit, cursor: $cursor ?? '');
     }
 
     /**

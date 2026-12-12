@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Resolve topic, moderation and search pages from the supplied cursor only. Keep rank keys stable when the process locale uses a decimal comma.
+
 - Track unread posts with durable message/time cursors, decoding persisted watermarks in UTC. Preserve visible reply counts when the opening post is withheld, reject overlong moderation reasons, and serialize taxonomy parent changes.
 
 - Keep flag queues and subscription listings type-correct on PostgreSQL by passing Forum topic channel keys to the core visibility predicates. Polymorphic subscription targets remain text; existing schema, route and wire identities are unchanged.

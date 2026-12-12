@@ -41,6 +41,7 @@ use Error;
 use Example\Forum\ForumBoard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\Cursor;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use LogicException;
@@ -211,6 +212,20 @@ final class ForumReadPortsContractTest extends TestCase
                 'outcome' => 'accepted', 'diagnostic' => '',
             ]);
         }
+    }
+
+    public function test_feed_and_search_ignore_an_unrelated_host_request_cursor(): void
+    {
+        $topic = $this->topic();
+        $space = SpaceId::from('forum');
+        $board = $this->board();
+        request()->merge(['cursor' => (new Cursor(['unrelated' => 42]))->encode()]);
+
+        $feed = $board->feed($space, $this->viewer(), ForumFeedOrder::Hot);
+        $search = $board->search($space, $this->viewer(), 'needle', ForumSearchOrder::Recent);
+
+        expect($feed->items[0]->slug)->toBe($topic->slug)
+            ->and($search->items[0]->topicSlug)->toBe($topic->slug);
     }
 
     public function test_search_refills_a_page_after_hits_fail_the_current_visibility_check(): void
