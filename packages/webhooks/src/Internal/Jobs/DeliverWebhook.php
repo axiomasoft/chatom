@@ -19,8 +19,10 @@ use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
 use Chatom\Webhooks\Internal\Services\SharedIntegrationPayload;
+use Chatom\Webhooks\Internal\Services\WebhookCircuitBreaker;
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
+use Chatom\Webhooks\Internal\Services\WebhookRedirectUrl;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
@@ -34,6 +36,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Http;
 use Packman\Attributes\Internal;
+use RuntimeException;
 use Throwable;
 use TypeError;
 
@@ -48,6 +51,8 @@ final class DeliverWebhook implements ShouldQueue
     use CapturesTenantContext;
     use InteractsWithQueue;
     use Queueable;
+
+    private const int MAX_RESPONSE_BYTES = 65536;
 
     private readonly string $spaceId;
 
@@ -91,6 +96,21 @@ final class DeliverWebhook implements ShouldQueue
             ->newQuery()->find($delivery->endpoint_id);
 
         if (! $endpoint instanceof WebhookEndpoint) {
+            return;
+        }
+
+        $endpointId = StoredValue::string($endpoint->getKey());
+        $breaker = resolve(WebhookCircuitBreaker::class);
+
+        if ($breaker->isOpen($this->space(), $endpointId)) {
+            $delivery->newQuery()
+                ->whereKey($delivery->getKey())
+                ->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed))
+                ->update([
+                    'next_retry_at' => now()->addSeconds(WebhookCircuitBreaker::COOLDOWN_SECONDS),
+                    'updated_at' => now(),
+                ]);
+
             return;
         }
 
@@ -141,6 +161,7 @@ final class DeliverWebhook implements ShouldQueue
         try {
             $response = $this->send(delivery: $delivery, endpoint: $endpoint, body: $body, decision: $decision);
         } catch (Throwable) {
+            $breaker->recordFailure($this->space(), $endpointId);
             $recorded = $attempts->ackFailure(
                 delivery: $delivery,
                 token: $token,
@@ -166,9 +187,13 @@ final class DeliverWebhook implements ShouldQueue
         }
 
         if ($response->successful()) {
+            $breaker->recordSuccess($this->space(), $endpointId);
             $recorded = $attempts->ackSuccess(delivery: $delivery, token: $token);
 
-            if ($recorded) {
+            if ($recorded && ($endpoint->failure_count > 0
+                || $endpoint->last_triggered_at === null
+                || $endpoint->last_triggered_at->lt(now()->subSeconds(60)))
+            ) {
                 $endpoint->newQuery()->whereKey($endpoint->getKey())->update([
                     'last_triggered_at' => now(),
                     'failure_count' => 0,
@@ -176,6 +201,10 @@ final class DeliverWebhook implements ShouldQueue
             }
 
             return;
+        }
+
+        if ($response->status() === 429 || $response->status() >= 500) {
+            $breaker->recordFailure($this->space(), $endpointId);
         }
 
         $recorded = $attempts->ackFailure(
@@ -249,7 +278,9 @@ final class DeliverWebhook implements ShouldQueue
         $port = (int) $decision->port;
         $pin = StoredValue::string($decision->pin);
         $redirects = 0;
-        $limit = resolve(WebhookDeliveryPolicy::class)->maxRedirects;
+        $policy = resolve(WebhookDeliveryPolicy::class);
+        $limit = $policy->maxRedirects;
+        $deadline = microtime(true) + max(1, $policy->timeout);
         $gate = resolve(DeliveryGate::class);
         $currentEndpoint = $endpoint->newQuery()->find($endpoint->getKey());
         $denial = $this->currentDenial($delivery, $endpoint, $currentEndpoint, $gate);
@@ -279,12 +310,18 @@ final class DeliverWebhook implements ShouldQueue
         ];
 
         while (true) {
-            // DNS, host secret stores and redirects may outlive the endpoint grant used to prepare this request.
+            // Re-check endpoint grant after external secret-store or redirect IO before every POST.
             $currentEndpoint = $endpoint->newQuery()->find($endpoint->getKey());
             $denial = $this->currentDenial($delivery, $endpoint, $currentEndpoint, $gate);
 
             if ($denial !== null) {
                 return EgressDecision::deny($denial);
+            }
+
+            $remaining = $deadline - microtime(true);
+
+            if ($remaining <= 0) {
+                throw new RuntimeException('Webhook request deadline exceeded.');
             }
 
             $response = $this->post(
@@ -294,6 +331,7 @@ final class DeliverWebhook implements ShouldQueue
                 host: $host,
                 port: $port,
                 pin: $pin,
+                timeoutSeconds: max(1, (int) ceil($remaining)),
             );
 
             if (! $this->isRedirect($response)) {
@@ -319,9 +357,9 @@ final class DeliverWebhook implements ShouldQueue
                 return EgressDecision::deny('redirect_denied');
             }
 
-            $next = $this->resolveReference(base: $url, reference: $location);
+            $next = WebhookRedirectUrl::resolveReference(base: $url, reference: $location);
 
-            if ($next === null || $this->origin($next) === null || $this->origin($next) !== $this->origin($url)) {
+            if ($next === null || WebhookRedirectUrl::origin($next) === null || WebhookRedirectUrl::origin($next) !== WebhookRedirectUrl::origin($url)) {
                 return EgressDecision::deny('redirect_denied');
             }
 
@@ -353,137 +391,47 @@ final class DeliverWebhook implements ShouldQueue
         string $host,
         int $port,
         string $pin,
+        int $timeoutSeconds,
     ): Response {
-        $options = [
-            'allow_redirects' => false,
-            // An omitted proxy option falls through to HTTPS_PROXY. The proxy resolves the
-            // hostname itself, so CURLOPT_RESOLVE would no longer be the connection.
-            'proxy' => '',
+        $curl = [
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_MAXFILESIZE => self::MAX_RESPONSE_BYTES,
         ];
 
         // A literal address is already the URL curl will open. CURLOPT_RESOLVE cannot
         // express [ipv6]:port:[ipv6], and curl 8 rejects that entry before the POST.
         if (filter_var($host, FILTER_VALIDATE_IP) === false) {
-            $options['curl'] = [
-                CURLOPT_RESOLVE => [
-                    $host.':'.$port.':'.(str_contains($pin, ':') ? '['.$pin.']' : $pin),
-                ],
+            $curl[CURLOPT_RESOLVE] = [
+                $host.':'.$port.':'.(str_contains($pin, ':') ? '['.$pin.']' : $pin),
             ];
         }
 
-        return Http::timeout(resolve(WebhookDeliveryPolicy::class)->timeout)
+        $options = [
+            'allow_redirects' => false,
+            // An omitted proxy option falls through to HTTPS_PROXY. The proxy resolves the
+            // hostname itself, so CURLOPT_RESOLVE would no longer be the connection.
+            'proxy' => '',
+            'curl' => $curl,
+        ];
+
+        $response = Http::connectTimeout(min(5, $timeoutSeconds))
+            ->timeout($timeoutSeconds)
             ->withOptions($options)
             ->withHeaders($headers)
             ->withBody($body, 'application/cloudevents+json; charset=utf-8')
             ->post($url);
+
+        if (strlen($response->body()) > self::MAX_RESPONSE_BYTES) {
+            throw new RuntimeException('Webhook response exceeded maximum allowed bytes.');
+        }
+
+        return $response;
     }
 
     private function isRedirect(Response $response): bool
     {
         return in_array($response->status(), [301, 302, 303, 307, 308], true);
-    }
-
-    /** scheme://host:port with the default port made explicit, or null for a URL without both. */
-    private function origin(string $url): ?string
-    {
-        $parts = parse_url($url);
-
-        if (! is_array($parts) || ! isset($parts['scheme'], $parts['host'])) {
-            return null;
-        }
-
-        $scheme = strtolower($parts['scheme']);
-        $port = $parts['port'] ?? match ($scheme) {
-            'https' => 443,
-            'http' => 80,
-            default => null,
-        };
-
-        return $port === null ? null : $scheme.'://'.strtolower($parts['host']).':'.$port;
-    }
-
-    /** RFC 3986 section 5.2.2 reference resolution; a fragment is never sent, so it is dropped. */
-    private function resolveReference(string $base, string $reference): ?string
-    {
-        $baseParts = parse_url($base);
-        $refParts = parse_url($reference);
-
-        if (! is_array($baseParts) || ! is_array($refParts) || ! isset($baseParts['scheme'], $baseParts['host'])) {
-            return null;
-        }
-
-        $authority = static function (array $parts): string {
-            $userinfo = isset($parts['user']) ? $parts['user'].(isset($parts['pass']) ? ':'.$parts['pass'] : '').'@' : '';
-            $host = $parts['host'];
-
-            // parse_url keeps the brackets of an IPv6 literal in the host.
-            return $userinfo.$host.(isset($parts['port']) ? ':'.$parts['port'] : '');
-        };
-
-        if (isset($refParts['scheme'])) {
-            if (! isset($refParts['host'])) {
-                return null;
-            }
-
-            $scheme = $refParts['scheme'];
-            $auth = $authority($refParts);
-            $path = $this->removeDotSegments($refParts['path'] ?? '');
-            $query = $refParts['query'] ?? null;
-        } elseif (isset($refParts['host'])) {
-            $scheme = $baseParts['scheme'];
-            $auth = $authority($refParts);
-            $path = $this->removeDotSegments($refParts['path'] ?? '');
-            $query = $refParts['query'] ?? null;
-        } else {
-            $scheme = $baseParts['scheme'];
-            $auth = $authority($baseParts);
-            $refPath = $refParts['path'] ?? '';
-
-            if ($refPath === '') {
-                $path = $baseParts['path'] ?? '';
-                $query = $refParts['query'] ?? ($baseParts['query'] ?? null);
-            } else {
-                $query = $refParts['query'] ?? null;
-
-                if (str_starts_with($refPath, '/')) {
-                    $path = $this->removeDotSegments($refPath);
-                } else {
-                    $basePath = $baseParts['path'] ?? '';
-                    $merged = $basePath === '' ? '/'.$refPath : substr($basePath, 0, (int) strrpos($basePath, '/') + 1).$refPath;
-                    $path = $this->removeDotSegments($merged);
-                }
-            }
-        }
-
-        return $scheme.'://'.$auth.$path.($query !== null ? '?'.$query : '');
-    }
-
-    /** RFC 3986 section 5.2.4. */
-    private function removeDotSegments(string $path): string
-    {
-        $output = [];
-        $segments = explode('/', $path);
-        $last = count($segments) - 1;
-
-        foreach ($segments as $index => $segment) {
-            if ($segment === '.' || $segment === '..') {
-                if ($segment === '..' && count($output) > 1) {
-                    array_pop($output);
-                }
-
-                if ($index === $last) {
-                    $output[] = '';
-                }
-
-                continue;
-            }
-
-            $output[] = $segment;
-        }
-
-        $result = implode('/', $output);
-
-        return str_starts_with($path, '/') && ! str_starts_with($result, '/') ? '/'.$result : $result;
     }
 
     private function currentDenial(

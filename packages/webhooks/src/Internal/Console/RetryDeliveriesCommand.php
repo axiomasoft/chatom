@@ -82,6 +82,7 @@ final class RetryDeliveriesCommand extends Command
             ->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
             ->where('next_retry_at', '<=', now())
             ->unionAll($expired)
+            ->orderBy('id')
             ->limit(max($limit, 0))
             ->get();
 
@@ -98,7 +99,7 @@ final class RetryDeliveriesCommand extends Command
         $limit = $this->option('limit');
 
         if (is_numeric($limit) && (int) $limit > 0) {
-            return (int) $limit;
+            return min((int) $limit, 1000);
         }
 
         return 100;

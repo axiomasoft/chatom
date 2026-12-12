@@ -7597,6 +7597,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/webhooks/src/Internal/Services/WebhookCircuitBreaker.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
             "path": "packages/webhooks/src/Internal/Services/WebhookDeliveryAttempt.php",
             "package": "webhooks",
             "zone": "general"
@@ -7618,6 +7623,11 @@
         },
         {
             "path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Services/WebhookRedirectUrl.php",
             "package": "webhooks",
             "zone": "general"
         },

@@ -13849,6 +13849,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookCircuitBreaker",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookCircuitBreaker",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookCircuitBreaker.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookDeliveryAttempt",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookDeliveryAttempt",
@@ -13897,6 +13907,16 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookRedirectUrl",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookRedirectUrl",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookRedirectUrl.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
         },
         {
             "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookSignature",

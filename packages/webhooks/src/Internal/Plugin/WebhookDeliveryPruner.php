@@ -51,9 +51,29 @@ final readonly class WebhookDeliveryPruner implements RetentionPruner
             return 0;
         }
 
-        return $connection->table($table)
-            ->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Delivered, WebhookDeliveryStatus::Dead))
-            ->where('created_at', '<', $cutoff)
-            ->delete();
+        $statuses = WebhookDeliveryStatus::values(
+            WebhookDeliveryStatus::Delivered,
+            WebhookDeliveryStatus::Dead,
+            WebhookDeliveryStatus::Suppressed,
+        );
+        $deleted = 0;
+
+        while (true) {
+            $ids = $connection->table($table)
+                ->whereIn('status', $statuses)
+                ->where('created_at', '<', $cutoff)
+                ->orderBy('id')
+                ->limit(500)
+                ->pluck('id')
+                ->all();
+
+            if ($ids === []) {
+                break;
+            }
+
+            $deleted += $connection->table($table)->whereIn('id', $ids)->delete();
+        }
+
+        return $deleted;
     }
 }
