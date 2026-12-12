@@ -335,16 +335,26 @@ final readonly class FfprobeMediaProbe implements MediaProbe
 
         $sampleCount = intdiv($bytes, 2);
         $bucketCount = min($bucketCount, $sampleCount);
-        $bucketSize = max(1, (int) ceil($sampleCount / $bucketCount));
+        $bucketSize = intdiv($sampleCount, $bucketCount);
+        $remainder = $sampleCount % $bucketCount;
 
         $peaks = [];
 
         // Walk the bounded PCM buffer directly: unpacking it into a PHP array
         // multiplies memory by tens of bytes for each two-byte sample.
-        for ($start = 0; $start < $sampleCount; $start += $bucketSize) {
+        $offset = 0;
+        $carry = 0;
+        for ($bucket = 0; $bucket < $bucketCount; $bucket++) {
+            // Distribute leftover samples evenly without dropping the last buckets.
+            $end = $offset + $bucketSize * 2;
+            $carry += $remainder;
+            if ($carry >= $bucketCount) {
+                $end += 2;
+                $carry -= $bucketCount;
+            }
             $peak = 0;
 
-            for ($offset = $start * 2, $end = min($sampleCount, $start + $bucketSize) * 2; $offset < $end; $offset += 2) {
+            for (; $offset < $end; $offset += 2) {
                 $sample = ord($pcm[$offset]) | (ord($pcm[$offset + 1]) << 8);
                 // Map the unsigned 16-bit LE value back to its signed magnitude:
                 // v in 0..32767 is 0..+32767; v in 32768..65535 is -32768..-1, whose

@@ -43,11 +43,13 @@ export function VoiceMessageRenderer({
 function VoicePlayer({ url, duration, peaks, node }: { url: string | undefined; duration: number; peaks: number[]; node: NodeProps["node"] }): ReactNode {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+  const playAttempt = useRef(0);
   const [time, setTime] = useState(0);
   const [speed, setSpeed] = useState(1);
   useEffect(() => {
     const element = audio.current;
     return () => {
+      playAttempt.current += 1;
       element?.pause();
     };
   }, [url]);
@@ -73,16 +75,18 @@ function VoicePlayer({ url, duration, peaks, node }: { url: string | undefined; 
   async function toggle(): Promise<void> {
     const element = audio.current;
     if (!element) return;
+    const attempt = ++playAttempt.current;
     if (playing) {
       element.pause();
       setPlaying(false);
       return;
     }
+    // A second click can pause while the browser is still starting playback.
+    setPlaying(true);
     try {
       await element.play();
-      setPlaying(true);
     } catch {
-      setPlaying(false);
+      if (attempt === playAttempt.current) setPlaying(false);
     }
   }
   return (

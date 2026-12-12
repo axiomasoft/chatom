@@ -155,6 +155,7 @@ const durationLabel = computed<string>(() => formatDuration(durationMs.value));
 
 const audio = ref<HTMLAudioElement | null>(null);
 const playing = ref(false);
+let playAttempt = 0;
 const currentTimeMs = ref(0);
 const speedIndex = ref(0);
 
@@ -193,6 +194,7 @@ function onEnded(): void {
 
 /** Detach listeners + pause the current element (idempotent). */
 function teardownAudio(): void {
+  playAttempt += 1;
   const el = audio.value;
   if (!el) {
     return;
@@ -242,6 +244,7 @@ async function togglePlay(): Promise<void> {
   if (!el) {
     return;
   }
+  const attempt = ++playAttempt;
   if (playing.value) {
     el.pause();
     playing.value = false;
@@ -251,8 +254,8 @@ async function togglePlay(): Promise<void> {
   try {
     await el.play();
   } catch {
-    // Autoplay/policy rejection — reflect the failed start, never throw.
-    playing.value = false;
+    // A paused or replaced clip may reject after another start.
+    if (attempt === playAttempt) playing.value = false;
   }
 }
 

@@ -2,6 +2,8 @@
 
 ## [1.0.0] - Unreleased
 
+- Preserve the requested waveform resolution for short clips with enough samples. Ignore late playback failures from superseded requests in React and Vue.
+
 - Preserve the timeout diagnostic even when the ffprobe executable path is long.
 
 - Reject invalid or overflowing media durations and bound probe output and waveform memory. Restrict playback URLs to HTTP and HTTPS.
