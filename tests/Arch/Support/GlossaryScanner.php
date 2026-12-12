@@ -9,6 +9,7 @@ use RecursiveCallbackFilterIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Symfony\Component\Process\Process;
 
 /**
  * Glossary v1 gate: retired names must not reappear anywhere in shipped
@@ -28,27 +29,15 @@ final class GlossaryScanner
     {
         $hits = [];
         $root = rtrim($root, '/');
-        $artifactPaths = null;
-
-        // Git-ignored runner outputs are private evidence, outside shipped code/contracts/docs.
-        // Tracked artifacts and new nonignored artifacts retain the same glossary checks as product files.
-        if (is_dir($root.'/.git') || is_file($root.'/.git')) {
-            $listed = (string) shell_exec('git -C '.escapeshellarg($root).' ls-files -z --cached --others --exclude-standard -- artifacts');
-            $artifactPaths = [];
-            foreach (array_filter(explode("\0", $listed)) as $path) {
-                $artifactPaths[$path] = true;
-                while (($path = dirname($path)) !== '.' && $path !== 'artifacts') {
-                    $artifactPaths[$path] = true;
-                }
-                $artifactPaths['artifacts'] = true;
-            }
-        }
+        $ignored = self::ignoredEvidence($root);
         $directory = new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS);
         $files = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
             $directory,
-            static fn (SplFileInfo $file): bool => ! $file->isLink()
-                && ($artifactPaths === null || ! str_starts_with(substr($file->getPathname(), strlen($root) + 1), 'artifacts') || isset($artifactPaths[substr($file->getPathname(), strlen($root) + 1)]))
-                && preg_match(self::SKIP, substr($file->getPathname(), strlen($root) + 1)) !== 1,
+            static function (SplFileInfo $file) use ($root, $ignored): bool {
+                $path = substr($file->getPathname(), strlen($root) + 1);
+
+                return ! $file->isLink() && ! isset($ignored[$path]) && preg_match(self::SKIP, $path) !== 1;
+            },
         ));
 
         foreach ($files as $file) {
@@ -81,6 +70,26 @@ final class GlossaryScanner
         sort($hits);
 
         return $hits;
+    }
+
+    /** @return array<string, true> */
+    private static function ignoredEvidence(string $root): array
+    {
+        if (! file_exists($root.'/.git')) {
+            return [];
+        }
+
+        // Skip private runner outputs and local tool state only when Git ignores them.
+        // Tracked files and ignored product sources remain subject to the same rules.
+        $git = new Process(['git', 'ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'], $root);
+        $ignored = [];
+        foreach (explode("\0", $git->mustRun()->getOutput()) as $path) {
+            if (preg_match('~(?:^artifacts|(?:^|/)\.(?:agents|ai|claude|codex|cursor|gemini|grok|serena|skm|swissknife|swissknifeman|windsurf))(/|$)~', $path) === 1) {
+                $ignored[rtrim($path, '/')] = true;
+            }
+        }
+
+        return $ignored;
     }
 
     /** @param list<array{rule: string, path: string, contains: string, term: string}> $entries */
