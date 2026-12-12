@@ -126,19 +126,32 @@ final readonly class PollStateStore implements NodeStateStore
             return [];
         }
 
-        $query = $model->newQuery()->where(function ($query) use ($references, $model): void {
-            foreach ($references as $reference) {
-                $query->orWhere(fn ($pair) => $pair->where(['message_id' => $this->messageKey($model, $reference->message->value), 'instance_id' => $reference->instanceId]));
-            }
-        });
-
-        if ($current) {
-            $query->sharedLock();
-        }
         $result = [];
-        foreach ($query->get() as $row) {
-            $reference = $references[$row->message_id."\0".$row->instance_id];
-            $result[] = new NodeStateSnapshot($reference, $row->version, $row->data ?? []);
+        foreach (array_chunk($references, 500) as $chunk) {
+            $messageKeys = array_values(array_unique(array_map(
+                fn (NodeStateReference $reference): string|int => $this->messageKey($model, $reference->message->value),
+                $chunk,
+            ), SORT_REGULAR));
+            $instanceIds = array_values(array_unique(array_map(
+                static fn (NodeStateReference $reference): string => $reference->instanceId,
+                $chunk,
+            ), SORT_STRING));
+
+            $query = $model->newQuery()
+                ->whereIn('message_id', $messageKeys)
+                ->whereIn('instance_id', $instanceIds);
+
+            if ($current) {
+                $query->sharedLock();
+            }
+
+            foreach ($query->get() as $row) {
+                $reference = $references[$row->message_id."\0".$row->instance_id] ?? null;
+
+                if ($reference !== null) {
+                    $result[] = new NodeStateSnapshot($reference, $row->version, $row->data ?? []);
+                }
+            }
         }
 
         return $result;

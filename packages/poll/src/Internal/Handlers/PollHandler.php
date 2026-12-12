@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Poll\Internal\Handlers;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
@@ -18,6 +21,7 @@ use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Internal\Support\StoredValue;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -66,15 +70,27 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
     public function handle(NodeActionContext $context): ExtensionActionResult
     {
         resolve(MessageReadLocks::class)->assertValid($context->locks, $context->key->space, [$context->message->channel]);
-        $instance = $this->instance($context);
+
+        if (! in_array($context->actionId, [self::ACTION_VOTE, self::ACTION_CLOSE], true)) {
+            throw ValidationException::withMessages([
+                'action_id' => ["Unknown poll action [{$context->actionId}]."],
+            ]);
+        }
+
+        if ($context->actionId === self::ACTION_CLOSE
+            && ! $context->message->sender->equals($context->actor)
+            && ! resolve(Authorizer::class)->can($context->actor, ChannelAction::DeleteAnyMessage, $context->message->channel, $context->key->space)
+        ) {
+            throw ActionNotAllowedException::forMessage('Only the poll author or a channel moderator may close this poll.');
+        }
+
+        $instance = $this->instance($context, forUpdate: true);
         $before = $instance->data;
         $config = $this->config($context->message, $context->key->instanceId);
 
         if ($context->actionId === self::ACTION_CLOSE) {
             $this->close(instance: $instance);
-        }
-
-        if ($context->actionId === self::ACTION_VOTE) {
+        } else {
             $this->vote(instance: $instance, actor: $context->actor, value: $context->value, config: $config);
         }
 
@@ -86,7 +102,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
     public function projectAction(NodeActionReadContext $context): NodeActionProjection
     {
         resolve(MessageReadLocks::class)->assertValid($context->locks, $context->key->space, [$context->message->channel]);
-        $instance = $this->instance($context);
+        $instance = $this->instance($context, forUpdate: false);
         $projection = $this->projection($instance, $context->actor, $this->config($context->message, $context->key->instanceId));
 
         return new NodeActionProjection($projection['response'], $context->state->data, $projection['viewer']);
@@ -127,7 +143,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
                 throw new InvalidArgumentException('A viewer projection cannot represent the same message id from different spaces.');
             }
             $messageSpaces[$pair['messageId']] = $pair['space'];
-            $groups[$pair['space']][] = $pair;
+            $groups[$pair['space']."\0".$pair['actorType']][] = $pair;
         }
 
         if (count($groups) > 1) {
@@ -135,10 +151,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             $result = [];
             foreach ($groups as $pairs) {
                 foreach ($this->projectForViewer($viewerId, $pairs) as $messageId => $overlays) {
-                    // Message ids are unambiguous across these space groups.
-                    if (! array_key_exists($messageId, $result)) {
-                        $result[$messageId] = $overlays;
-                    }
+                    $result[$messageId] = array_replace($result[$messageId] ?? [], $overlays);
                 }
             }
 
@@ -225,12 +238,14 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
      * frozen document node, NOT the instance `data` — the instance `data` is strictly
      * the aggregate { tallies, totalVotes }, the broadcast shape.
      */
-    private function instance(NodeActionContext|NodeActionReadContext $context): PollExtension
+    private function instance(NodeActionContext|NodeActionReadContext $context, bool $forUpdate = false): PollExtension
     {
         $model = PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($context->key->space->value));
+        $query = $model->newQuery()
+            ->where('message_id', $model->getKeyType() === 'int' ? (int) $context->key->message->value : $context->key->message->value)
+            ->where('instance_id', $context->key->instanceId);
 
-        return $model->newQuery()->where('message_id', $model->getKeyType() === 'int' ? (int) $context->key->message->value : $context->key->message->value)->where('instance_id', $context->key->instanceId)
-            ->sharedLock()->firstOrFail();
+        return ($forUpdate ? $query->lockForUpdate() : $query->sharedLock())->firstOrFail();
     }
 
     private function votes(PollExtension $instance): PollVote
@@ -261,69 +276,84 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
 
         $chosen = $this->normalizeChosen(value: $value, config: $config);
 
-        $this->writeVotes(
+        $deltas = $this->writeVotes(
             instance: $instance,
             actor: $actor,
             chosen: $chosen,
             allowMultiselect: $config->allowMultiselect,
         );
 
-        $this->refreshAggregate(instance: $instance, config: $config);
+        $this->refreshAggregate(instance: $instance, config: $config, deltas: $deltas);
     }
 
     /**
-     * Persist the actor's ballots in chatom_poll_votes.
-     *
-     *   - single-select: clear the actor's prior ballots for this instance, then
-     *     insert the single chosen one (firstOrCreate keeps a re-vote of the SAME
-     *     option a no-op once the prior delete left it in place — but we clear first
-     *     so switching options replaces cleanly).
-     *   - multiselect: toggle each chosen option — delete it if already cast,
-     *     otherwise insert it.
+     * Persist the actor's ballots in chatom_poll_votes and return net count deltas by optionId.
      *
      * @param  array<int, string>  $chosen  validated, non-empty option ids
+     * @return array<string, int>
      */
-    private function writeVotes(PollExtension $instance, ActorRef $actor, array $chosen, bool $allowMultiselect): void
+    private function writeVotes(PollExtension $instance, ActorRef $actor, array $chosen, bool $allowMultiselect): array
     {
         $userId = $actor;
 
         if (! $allowMultiselect) {
-            $this->writeSingleSelect(instance: $instance, userId: $userId, optionId: $chosen[0]);
-
-            return;
+            return $this->writeSingleSelect(instance: $instance, userId: $userId, optionId: $chosen[0]);
         }
 
+        $deltas = [];
         foreach ($chosen as $optionId) {
-            $this->toggleVote(instance: $instance, userId: $userId, optionId: $optionId);
+            $delta = $this->toggleVote(instance: $instance, userId: $userId, optionId: $optionId);
+
+            if ($delta !== 0) {
+                $deltas[$optionId] = ($deltas[$optionId] ?? 0) + $delta;
+            }
         }
+
+        return $deltas;
     }
 
     /**
      * Single-select: the actor holds at most one ballot. Re-voting the same option is
-     * a no-op (delete-then-insert reproduces the identical row, so the recomputed
-     * tally is unchanged and the service fires no event); switching options replaces
-     * the prior ballot.
+     * a no-op; switching options replaces the prior ballot and returns net deltas.
+     *
+     * @return array<string, int>
      */
-    private function writeSingleSelect(PollExtension $instance, ActorRef $userId, string $optionId): void
+    private function writeSingleSelect(PollExtension $instance, ActorRef $userId, string $optionId): array
     {
-        $this->votes($instance)->newQuery()
+        $deltas = [];
+        $priorQuery = $this->votes($instance)->newQuery()
             ->where('poll_instance_id', $this->instanceKey($instance))
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
-            ->where('option_id', '!=', $optionId)
-            ->delete();
+            ->where('option_id', '!=', $optionId);
 
-        $this->votes($instance)->newQuery()->firstOrCreate([
+        /** @var list<string> $removedOptions */
+        $removedOptions = $priorQuery->clone()->pluck('option_id')->all();
+
+        if ($removedOptions !== []) {
+            $priorQuery->delete();
+            foreach ($removedOptions as $removed) {
+                $deltas[$removed] = ($deltas[$removed] ?? 0) - 1;
+            }
+        }
+
+        $key = [
             'poll_instance_id' => $this->instanceKey($instance),
             'actor_type' => $userId->type, 'actor_id' => $userId->id,
             'option_id' => $optionId,
-        ]);
+        ];
+
+        if (! $this->votes($instance)->newQuery()->where($key)->exists() && $this->insertVoteSavepoint($instance, $key)) {
+            $deltas[$optionId] = ($deltas[$optionId] ?? 0) + 1;
+        }
+
+        return array_filter($deltas, static fn (int $delta): bool => $delta !== 0);
     }
 
     /**
      * Multiselect: toggle a single option for the actor — remove the ballot if it
-     * exists, otherwise add it.
+     * exists, otherwise add it — returning +1, -1, or 0 on concurrent no-op.
      */
-    private function toggleVote(PollExtension $instance, ActorRef $userId, string $optionId): void
+    private function toggleVote(PollExtension $instance, ActorRef $userId, string $optionId): int
     {
         $key = [
             'poll_instance_id' => $this->instanceKey($instance),
@@ -331,26 +361,51 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             'option_id' => $optionId,
         ];
 
-        $existing = $this->votes($instance)->newQuery()->where($key)->first();
+        $deleted = StoredValue::integer($this->votes($instance)->newQuery()->where($key)->delete());
 
-        if ($existing instanceof PollVote) {
-            $existing->delete();
-
-            return;
+        if ($deleted > 0) {
+            return -$deleted;
         }
 
-        $this->votes($instance)->newQuery()->create($key);
+        return $this->insertVoteSavepoint($instance, $key) ? 1 : 0;
     }
 
     /**
-     * Recompute the aggregate { tallies, totalVotes } from the ballots and write it
-     * to the instance `data` ONLY when it actually changed — the transition-or-noop
-     * seam the service's wasChanged() gate reads to decide whether to broadcast.
+     * Insert one ballot row inside a nested savepoint so a concurrent unique-key
+     * collision never aborts the outer transaction.
+     *
+     * @param  array<string, string|int>  $key
      */
-    private function refreshAggregate(PollExtension $instance, PollData $config): void
+    private function insertVoteSavepoint(PollExtension $instance, array $key): bool
     {
-        $aggregate = $this->computeAggregate(instance: $instance, config: $config);
+        $voteModel = $this->votes($instance);
+
+        try {
+            $voteModel->getConnection()->transaction(function () use ($voteModel, $key): void {
+                $voteModel->newQuery()->create($key);
+            });
+
+            return true;
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+    }
+
+    /**
+     * Maintain the aggregate { tallies, totalVotes } incrementally in O(options)
+     * when prior tallies are initialized, falling back to full ballot aggregation
+     * only on first write or if a delta underflows.
+     *
+     * @param  array<string, int>  $deltas
+     */
+    private function refreshAggregate(PollExtension $instance, PollData $config, array $deltas): void
+    {
         $current = $this->data(instance: $instance);
+        $aggregate = $this->applyDeltas($current, $config, $deltas);
+
+        if ($aggregate === null) {
+            $aggregate = $this->computeAggregate(instance: $instance, config: $config);
+        }
 
         if (($current['closed'] ?? false) === true) {
             $aggregate['closed'] = true;
@@ -362,6 +417,43 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
 
         $instance->setAttribute('data', $aggregate);
         $instance->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $current
+     * @param  array<string, int>  $deltas
+     * @return array{tallies: array<string, int>, totalVotes: int}|null
+     */
+    private function applyDeltas(array $current, PollData $config, array $deltas): ?array
+    {
+        $existingTallies = $current['tallies'] ?? null;
+
+        if (! is_array($existingTallies) || ! is_int($current['totalVotes'] ?? null)) {
+            return null;
+        }
+
+        $tallies = [];
+        $totalVotes = 0;
+
+        foreach ($config->optionIds() as $optionId) {
+            if (! is_int($existingTallies[$optionId] ?? null)) {
+                return null;
+            }
+
+            $next = $existingTallies[$optionId] + ($deltas[$optionId] ?? 0);
+
+            if ($next < 0) {
+                return null;
+            }
+
+            $tallies[$optionId] = $next;
+            $totalVotes += $next;
+        }
+
+        return [
+            'tallies' => $tallies,
+            'totalVotes' => $totalVotes,
+        ];
     }
 
     /**
@@ -563,7 +655,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         }
 
         if (! array_is_list($data)) {
-            ksort($data);
+            ksort($data, SORT_STRING);
         }
 
         return $data;
