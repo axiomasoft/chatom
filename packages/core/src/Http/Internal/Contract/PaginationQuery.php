@@ -33,10 +33,10 @@ final class PaginationQuery
             return $limit;
         }
 
-        if (is_string($limit) && preg_match('/^[1-9]\d*$/', $limit) === 1) {
-            $value = (int) $limit;
+        if (is_string($limit) && preg_match('/^[1-9]\d*$/D', $limit) === 1) {
+            $value = filter_var($limit, FILTER_VALIDATE_INT);
 
-            if ($value > $max) {
+            if ($value === false || $value > $max) {
                 HttpError::validation(['limit' => ["The limit must be an integer in 1..{$max}."]]);
             }
 

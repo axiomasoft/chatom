@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
@@ -11,11 +12,13 @@ use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Persistence\MessageHides;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Packman\Attributes\Internal;
 
@@ -100,6 +103,13 @@ final readonly class ValidateReferences implements Stage
     private function inChannel(?Message $target, string $channelId, SendMessageInput $data): bool
     {
         if (! $target instanceof Message || Values::string($target->channel_id) !== $channelId) {
+            return false;
+        }
+
+        $space = SpaceId::from($data->space ?? 'default');
+        $senderRef = resolve(ActorDirectory::class)->refOf($data->sender);
+
+        if (resolve(MessageHides::class)->contains($space, Values::string($target->getKey()), $senderRef)) {
             return false;
         }
 

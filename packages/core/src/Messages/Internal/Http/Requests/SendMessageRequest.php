@@ -8,6 +8,7 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Http\Internal\Requests\BoundedJsonPayload;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Plugins\Internal\PluginContributions;
@@ -56,13 +57,13 @@ final class SendMessageRequest extends ChatomFormRequest
 
         return array_merge([
             'content' => ['required_without_all:'.implode(',', ['body', ...$keys]), 'nullable', 'array', $this->contentSizeRule()],
-            'body' => ['required_without_all:'.implode(',', ['content', ...$keys]), 'nullable', 'string'],
+            'body' => ['required_without_all:'.implode(',', ['content', ...$keys]), 'nullable', 'string', $this->bodySizeRule()],
             'type' => ['sometimes', new Enum(MessageType::class)],
-            'reply_to_id' => ['sometimes', 'nullable', 'string'],
-            'parent_id' => ['sometimes', 'nullable', 'string'],
-            'client_message_id' => ['sometimes', 'nullable', 'string'],
+            'reply_to_id' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'parent_id' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'client_message_id' => ['sometimes', 'nullable', 'string', 'max:128'],
             'silent' => ['sometimes', 'boolean'],
-            'extra_data' => ['sometimes', 'array'],
+            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule()],
         ], $contributed);
     }
 

@@ -295,7 +295,7 @@ final readonly class DoctorReportBuilder
                 ->whereNull('left_at')
                 ->groupBy('channel_id');
 
-            $drifted = $connection->table($channels.' as c')
+            $drifted = $connection->table($channels, 'c')
                 ->leftJoinSub($seatCounts, 's', 's.channel_id', '=', 'c.id')
                 ->whereRaw('coalesce(s.seats, 0) <> c.member_count')
                 ->count();

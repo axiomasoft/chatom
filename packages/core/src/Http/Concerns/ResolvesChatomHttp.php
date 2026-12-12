@@ -200,7 +200,7 @@ trait ResolvesChatomHttp
 
     protected function listScope(Request $request, string $feed, string $subject): string
     {
-        return $feed.':'.($this->space($request) ?? 'default').':'.$subject;
+        return resolve(ScopeResolver::class)->tenantSegment().':'.$feed.':'.($this->space($request) ?? 'default').':'.$subject;
     }
 
     /** @param array<string, scalar|null> $criteria */
@@ -221,10 +221,10 @@ trait ResolvesChatomHttp
                 throw $error;
             }
 
-            // A valid old envelope omitted actor type, storage and filters. Never reinterpret its seek key.
+            // A valid old envelope omitted tenant, actor type, storage and filters. Never reinterpret its seek key.
             try {
                 HistoryCursor::unwrap($input,
-                    $this->listScope($request, $feed, (string) $this->actor($request)->getChatomId()));
+                    $feed.':'.($this->space($request) ?? 'default').':'.(string) $this->actor($request)->getChatomId());
             } catch (HttpResponseException) {
                 throw $error;
             }

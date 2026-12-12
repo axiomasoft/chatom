@@ -184,23 +184,30 @@ final class DocumentValidator
         $this->editing = $editing;
         $this->storedNodes = [];
 
-        foreach ($stored?->extensionNodes() ?? [] as $attrs) {
-            if (is_string($attrs['instanceId'] ?? null)) {
-                $this->storedNodes[$attrs['instanceId']] = $attrs;
+        try {
+            foreach ($stored?->extensionNodes() ?? [] as $attrs) {
+                if (is_string($attrs['instanceId'] ?? null)) {
+                    $this->storedNodes[$attrs['instanceId']] = $attrs;
+                }
             }
-        }
 
-        $this->enforceByteBound(document: $document);
+            $this->enforceByteBound(document: $document);
 
-        if ($document->schemaVersion > MessageDocument::SCHEMA_VERSION) {
-            $this->reject(
-                detail: 'unsupported_schema_version',
-                message: "Unsupported chatom document schemaVersion [{$document->schemaVersion}].",
-            );
-        }
+            if ($document->schemaVersion > MessageDocument::SCHEMA_VERSION) {
+                $this->reject(
+                    detail: 'unsupported_schema_version',
+                    message: "Unsupported chatom document schemaVersion [{$document->schemaVersion}].",
+                );
+            }
 
-        foreach ($document->content as $node) {
-            $this->validateBlockNode(node: $node, depth: 1);
+            foreach ($document->content as $node) {
+                $this->validateBlockNode(node: $node, depth: 1);
+            }
+        } finally {
+            $this->nodeCount = 0;
+            $this->seenInstanceIds = [];
+            $this->editing = false;
+            $this->storedNodes = [];
         }
     }
 
@@ -220,7 +227,7 @@ final class DocumentValidator
 
         $encoded = json_encode($document->toArray());
 
-        if ($encoded !== false && strlen($encoded) > $max) {
+        if ($encoded === false || strlen($encoded) > $max) {
             $this->reject(
                 detail: 'content_too_large',
                 message: "A chatom document may not exceed {$max} bytes when serialized.",

@@ -118,8 +118,11 @@ final readonly class EloquentMentionRepository implements MentionRepository
     private function visibleMessageIds(ActorRef $userId, ?string $space, Builder|array|null $channelIds): Builder
     {
         $resolved = $this->spaces->get($space ?? 'default');
-        $message = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'message');
-        assert($message instanceof Message);
+        /** @var class-string<Message> $messageClass */
+        $messageClass = $resolved->model('message');
+        $message = new $messageClass;
+        $message->setConnection($this->transactions->connection($resolved->spaceId())->getName());
+        $message->setTable($resolved->table('messages'));
 
         $visible = $message->newQuery()->select($message->getKeyName());
         MessageVisibility::forActor($userId, SpaceId::from($space ?? 'default'))->constrain($visible);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Http\Requests;
 
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Http\Internal\Requests\BoundedJsonPayload;
 use Chatom\Http\Internal\Requests\Concerns\ReadsExpectedRevision;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Internal\Data\EditMessageInput;
@@ -31,8 +32,8 @@ final class EditMessageRequest extends ChatomFormRequest
     {
         return [
             'content' => ['required_without:body', 'nullable', 'array', $this->contentSizeRule()],
-            'body' => ['required_without:content', 'nullable', 'string'],
-            'extra_data' => ['sometimes', 'nullable', 'array'],
+            'body' => ['required_without:content', 'nullable', 'string', $this->bodySizeRule()],
+            'extra_data' => ['sometimes', 'nullable', 'array', BoundedJsonPayload::rule()],
             'revision' => ['required', 'integer', 'min:1'],
         ];
     }

@@ -8,6 +8,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Http\Internal\Contract\HistoryCursor;
+use Chatom\Http\Internal\Contract\HttpError;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
@@ -72,7 +73,15 @@ final class SearchController extends HttpController
     {
         $query = $request->input('q');
 
-        return is_string($query) ? $query : '';
+        if (! is_string($query)) {
+            return '';
+        }
+
+        if (mb_strlen($query) > 512) {
+            HttpError::validation(['q' => ['The search query may not exceed 512 characters.']]);
+        }
+
+        return $query;
     }
 
     /**

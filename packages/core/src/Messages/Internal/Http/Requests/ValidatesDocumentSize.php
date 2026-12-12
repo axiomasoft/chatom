@@ -36,4 +36,25 @@ trait ValidatesDocumentSize
             }
         };
     }
+
+    /**
+     * Reject multi-megabyte plain-text bodies at the HTTP validation edge before
+     * wrapping into a MessageDocument.
+     *
+     * @return Closure(string, mixed, Closure(string): void): void
+     */
+    private function bodySizeRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $limits = $this->container->make(MessageLimits::class);
+
+            if ($limits->unbounded || ! is_string($value)) {
+                return;
+            }
+
+            if ($limits->exceedsBytes(strlen($value))) {
+                $fail("The message body may not exceed {$limits->maxContentBytes} bytes.");
+            }
+        };
+    }
 }

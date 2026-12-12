@@ -7,6 +7,7 @@ use Chatom\Broadcasting\Internal\Services\BroadcastWakeup;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Core\Tests\Fixtures\CoreQueryCapture;
 use Chatom\Http\Internal\Routing\HttpRoutePolicy;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -25,7 +26,6 @@ use Chatom\Realtime\Internal\Services\TypingService;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Testkit\Internal\Services\QueryProbe;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -204,7 +204,7 @@ it('throttles RelayHeartbeat::advertise in-process and aggregates RelayDoctor st
     ]);
 
     $slice = null;
-    $trace = QueryProbe::capture(function () use ($space, &$slice): void {
+    $trace = CoreQueryCapture::capture(function () use ($space, &$slice): void {
         $slice = app(RelayDoctor::class)->slice($space);
     });
 

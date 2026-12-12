@@ -17,6 +17,8 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class OperationFingerprint
 {
+    private const int MAX_DEPTH = 64;
+
     private function __construct(
         public int $version,
         public string $digest,
@@ -53,8 +55,12 @@ final readonly class OperationFingerprint
         return $this->version === $other->version && hash_equals($this->digest, $other->digest);
     }
 
-    private static function canonicalize(mixed $value): mixed
+    private static function canonicalize(mixed $value, int $depth = 1): mixed
     {
+        if ($depth > self::MAX_DEPTH) {
+            throw new InvalidArgumentException('Fingerprint payload exceeds maximum nesting depth.');
+        }
+
         if ($value === null || is_bool($value) || is_int($value) || is_string($value)) {
             return $value;
         }
@@ -72,7 +78,7 @@ final readonly class OperationFingerprint
         }
 
         if (array_is_list($value)) {
-            return array_map(self::canonicalize(...), $value);
+            return array_map(static fn (mixed $item): mixed => self::canonicalize($item, $depth + 1), $value);
         }
 
         $keys = array_map(strval(...), array_keys($value));
@@ -80,7 +86,7 @@ final readonly class OperationFingerprint
         $canonical = [];
 
         foreach ($keys as $key) {
-            $canonical[$key] = self::canonicalize($value[$key]);
+            $canonical[$key] = self::canonicalize($value[$key], $depth + 1);
         }
 
         return $canonical;

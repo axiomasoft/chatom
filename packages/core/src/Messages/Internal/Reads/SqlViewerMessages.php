@@ -25,6 +25,7 @@ use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
+use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\KeyShape;
@@ -53,7 +54,8 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$query->channel->value}].");
         }
         $space = $this->storage->spaces->get($query->space);
-        $scope = implode(':', ['viewer-message-history', hash('sha256', $space->storageFingerprint()), $query->space->value,
+        $scope = implode(':', ['viewer-message-history', resolve(ScopeResolver::class)->tenantSegment(),
+            hash('sha256', $space->storageFingerprint()), $query->space->value,
             (string) $query->viewer, $query->channel->value, $query->order->value]);
         $cursor = HistoryCursor::unwrap($query->cursor, $scope);
         $model = $this->messageModel($query->space);

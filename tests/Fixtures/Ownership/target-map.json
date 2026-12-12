@@ -6490,6 +6490,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Http\\Internal\\Requests\\BoundedJsonPayload",
+            "owner": "core",
+            "target": "Chatom\\Http\\Internal\\Requests\\BoundedJsonPayload",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Requests/BoundedJsonPayload.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Http\\Internal\\Requests\\Concerns\\ReadsExpectedRevision",
             "owner": "core",
             "target": "Chatom\\Http\\Internal\\Requests\\Concerns\\ReadsExpectedRevision",

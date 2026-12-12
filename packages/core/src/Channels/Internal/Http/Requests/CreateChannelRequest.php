@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Channels\Internal\Http\Requests;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Http\Internal\Requests\BoundedJsonPayload;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Packman\Attributes\Internal;
 
@@ -24,14 +25,14 @@ final class CreateChannelRequest extends ChatomFormRequest
             'type' => ['required', 'string'],
             'name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'space' => ['sometimes', 'nullable', 'string'],
-            'member_ids' => ['sometimes', 'array'],
-            'member_ids.*' => ['string'],
-            'members' => ['sometimes', 'array'],
+            'member_ids' => ['sometimes', 'array', 'max:1000'],
+            'member_ids.*' => ['string', 'min:1', 'max:64'],
+            'members' => ['sometimes', 'array', 'max:1000'],
             'members.*' => ['array:type,id'],
             'members.*.type' => ['required', 'string', 'regex:'.ActorRef::TYPE_PATTERN],
             'members.*.id' => ['required', 'string', 'min:1', 'max:64'],
-            'settings' => ['sometimes', 'array'],
-            'extra_data' => ['sometimes', 'array'],
+            'settings' => ['sometimes', 'array', BoundedJsonPayload::rule()],
+            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule()],
         ];
     }
 

@@ -169,13 +169,14 @@ final readonly class RecoveryService
             return 'version_mismatch';
         }
 
-        if ($parts[2] !== $context->spaceId || $parts[3] !== $context->channelId) {
+        if ($parts[2] !== $context->spaceId || $parts[3] !== $context->channelId || preg_match('/^\d+\z/', $parts[4]) !== 1) {
             return 'version_mismatch';
         }
 
         $issued = (int) $parts[4];
+        $now = now()->getTimestamp();
 
-        if ($issued <= 0 || now()->getTimestamp() - $issued > self::FRESH_SECONDS) {
+        if ($issued <= 0 || $issued > $now + 5 || ($now - $issued) > self::FRESH_SECONDS) {
             return 'expired';
         }
 

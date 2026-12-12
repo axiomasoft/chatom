@@ -17,6 +17,8 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Core\Tests\Fixtures\CoreQueryCapture;
+use Chatom\Core\Tests\Fixtures\CoreTestActor;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -37,8 +39,6 @@ use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Testkit\Internal\Actors\TestActor;
-use Chatom\Testkit\Internal\Services\QueryProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -63,12 +63,12 @@ beforeEach(function (): void {
 
             public function resolveMany(array $ids): array
             {
-                return array_combine($ids, array_map(static fn (string $id): TestActor => new TestActor($id), $ids));
+                return array_combine($ids, array_map(static fn (string $id): CoreTestActor => new CoreTestActor($id), $ids));
             }
 
             public function recognizes(Actor $actor): bool
             {
-                return $actor instanceof TestActor;
+                return $actor instanceof CoreTestActor;
             }
 
             public function fromRequest(Request $request): ?Actor
@@ -113,7 +113,7 @@ beforeEach(function (): void {
 
             public function recognizes(Actor $actor): bool
             {
-                return ! $actor instanceof TestActor && $actor->getChatomName() === 'Bot';
+                return ! $actor instanceof CoreTestActor && $actor->getChatomName() === 'Bot';
             }
 
             public function fromRequest(Request $request): ?Actor
@@ -152,7 +152,7 @@ it('paginates channel members by actor types without scanning human members', fu
     ]);
 
     $page = null;
-    $trace = QueryProbe::capture(function () use ($channel, &$page): void {
+    $trace = CoreQueryCapture::capture(function () use ($channel, &$page): void {
         $page = app(ChannelRepository::class)->paginateMembersByActorTypes(
             channelId: $channel->id->value,
             actorTypes: ['bot'],
@@ -165,7 +165,7 @@ it('paginates channel members by actor types without scanning human members', fu
         ->and($trace->count())->toBe(1);
 
     $emptyPage = null;
-    $empty = QueryProbe::capture(function () use ($channel, &$emptyPage): void {
+    $empty = CoreQueryCapture::capture(function () use ($channel, &$emptyPage): void {
         $emptyPage = app(ChannelRepository::class)->paginateMembersByActorTypes(
             channelId: $channel->id->value,
             actorTypes: [],
@@ -180,7 +180,7 @@ it('paginates channel members by actor types without scanning human members', fu
 it('skips idempotent lookup when slow mode is disabled and isolates rate limits by actor type', function (): void {
     $channel = hotPathChannel(2, 'slowmode-isolation');
 
-    $trace = QueryProbe::capture(fn () => app(Chatom::class)->messages()->send(new SendMessage(
+    $trace = CoreQueryCapture::capture(fn () => app(Chatom::class)->messages()->send(new SendMessage(
         channel: $channel->id,
         sender: hotPathActor(1),
         content: MessageDocument::fromPlainText('fast send'),
@@ -225,7 +225,7 @@ it('stores mentions in bulk with insertOrIgnore and ignores duplicates', functio
     $mentions = array_map(static fn (int $n): ActorRef => hotPathActor($n), range(1, 10));
     $mentions[] = hotPathActor(1);
 
-    $trace = QueryProbe::capture(fn () => app(MentionRepository::class)->storeForMessage(
+    $trace = CoreQueryCapture::capture(fn () => app(MentionRepository::class)->storeForMessage(
         messageId: (string) $message->getKey(),
         userIds: $mentions,
     ));
@@ -285,7 +285,7 @@ it('locks channel once on edit and skips activity refresh on non-tail message de
     app(Chatom::class)->messages()->send(SendMessage::text($channel->id, hotPathActor(1), 'second'));
 
     $edited = null;
-    $editTrace = QueryProbe::capture(function () use ($first, &$edited): void {
+    $editTrace = CoreQueryCapture::capture(function () use ($first, &$edited): void {
         $edited = app(Chatom::class)->messages()->edit(new EditMessage(
             message: $first->message->id,
             actor: hotPathActor(1),
@@ -301,7 +301,7 @@ it('locks channel once on edit and skips activity refresh on non-tail message de
     );
     expect(count($channelLockQueries))->toBeLessThanOrEqual(1);
 
-    $deleteTrace = QueryProbe::capture(fn () => app(Chatom::class)->messages()->delete(new DeleteMessage(
+    $deleteTrace = CoreQueryCapture::capture(fn () => app(Chatom::class)->messages()->delete(new DeleteMessage(
         message: $first->message->id,
         actor: hotPathActor(1),
         scope: DeleteScope::Everyone,

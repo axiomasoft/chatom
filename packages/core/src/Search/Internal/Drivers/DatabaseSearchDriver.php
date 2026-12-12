@@ -31,6 +31,8 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class DatabaseSearchDriver implements SearchDriver
 {
+    private const int MAX_QUERY_LENGTH = 512;
+
     public function __construct(private SpaceDefinitions $spaces) {}
 
     public function search(SearchQuery $query): SearchResult
@@ -39,6 +41,10 @@ final readonly class DatabaseSearchDriver implements SearchDriver
 
         if ($trimmed === '' || $query->limit < 1) {
             return new SearchResult(messageIds: []);
+        }
+
+        if (mb_strlen($trimmed) > self::MAX_QUERY_LENGTH) {
+            $trimmed = mb_substr($trimmed, 0, self::MAX_QUERY_LENGTH);
         }
 
         $model = $this->message($query);
@@ -56,7 +62,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
             // still belong to a dedicated engine driver. The escape is `!`, not a backslash: `ESCAPE '\'` is a
             // syntax error on MySQL.
             ->whereRaw("LOWER(body) LIKE LOWER(?) ESCAPE '!'", [$pattern]);
-        $this->after($builder, $key, $query->cursor);
+        $this->after($builder, $key, $query->cursor, $strategy);
 
         // One row more than asked tells whether another page exists without a count.
         $rows = $builder->latest()
@@ -82,7 +88,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
      *
      * @param  Builder<Message>  $builder
      */
-    private function after(Builder $builder, string $key, ?string $cursor): void
+    private function after(Builder $builder, string $key, ?string $cursor, string $strategy): void
     {
         $position = $cursor === null ? null : json_decode((string) base64_decode(strtr($cursor, '-_', '+/'), true), true);
 
@@ -91,14 +97,16 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         }
         [$createdAt, $id] = $position;
 
-        if (! $builder->getModel()->acceptsChatomKey($id)) {
+        if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?\z/', $createdAt) !== 1
+            || ! $builder->getModel()->acceptsChatomKey($id)) {
             return;
         }
+        $boundId = KeyShape::bind($strategy, $id);
 
-        $builder->where(static function (Builder $where) use ($key, $createdAt, $id): void {
+        $builder->where(static function (Builder $where) use ($key, $createdAt, $boundId): void {
             $where->where('created_at', '<', $createdAt)
-                ->orWhere(static function (Builder $tie) use ($key, $createdAt, $id): void {
-                    $tie->where('created_at', '=', $createdAt)->where($key, '<', $id);
+                ->orWhere(static function (Builder $tie) use ($key, $createdAt, $boundId): void {
+                    $tie->where('created_at', '=', $createdAt)->where($key, '<', $boundId);
                 });
         });
     }

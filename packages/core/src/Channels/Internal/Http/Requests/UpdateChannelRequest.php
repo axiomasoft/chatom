@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Http\Requests;
 
+use Chatom\Http\Internal\Requests\BoundedJsonPayload;
 use Chatom\Http\Internal\Requests\Concerns\ReadsExpectedRevision;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Packman\Attributes\Internal;
@@ -24,8 +25,8 @@ final class UpdateChannelRequest extends ChatomFormRequest
     {
         return [
             'name' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'settings' => ['sometimes', 'array'],
-            'extra_data' => ['sometimes', 'array'],
+            'settings' => ['sometimes', 'array', BoundedJsonPayload::rule()],
+            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule()],
             'revision' => ['required', 'integer', 'min:1'],
         ];
     }

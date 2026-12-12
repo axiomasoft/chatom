@@ -37,9 +37,11 @@ final readonly class EloquentUserProvider implements ActorProvider
         }
 
         $resolved = [];
-        foreach ($model::query()->findMany($ids) as $actor) {
-            if ($actor instanceof Actor) {
-                $resolved[(string) $actor->getChatomId()] = $actor;
+        foreach (array_chunk(array_values(array_unique($ids)), 500) as $chunk) {
+            foreach ($model::query()->findMany($chunk) as $actor) {
+                if ($actor instanceof Actor) {
+                    $resolved[(string) $actor->getChatomId()] = $actor;
+                }
             }
         }
 

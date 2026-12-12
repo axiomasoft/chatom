@@ -26,20 +26,30 @@ final class EntityTag
             return null;
         }
 
-        $token = trim(explode(',', $header, 2)[0]);
+        $trimmed = trim($header);
 
-        if ($token === '*') {
+        if (str_contains($trimmed, ',')) {
+            HttpError::validation(['If-Match' => ['If-Match must be a single strong quoted integer ETag.']]);
+        }
+
+        if ($trimmed === '*') {
             HttpError::abort(ErrorCode::InvalidIntent, 'If-Match * is not an observed revision.');
         }
 
-        if (preg_match('/^W\/"(\d+)"$/', $token) === 1) {
+        if (preg_match('/^W\/"(\d+)"$/D', $trimmed) === 1) {
             HttpError::abort(ErrorCode::InvalidIntent, 'Weak ETags are not accepted for revision preconditions.');
         }
 
-        if (preg_match('/^"(\d+)"$/', $token, $matches) !== 1) {
+        if (preg_match('/^"(\d+)"$/D', $trimmed, $matches) !== 1) {
             HttpError::validation(['If-Match' => ['If-Match must be a strong quoted integer ETag.']]);
         }
 
-        return (int) $matches[1];
+        $parsed = filter_var($matches[1], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($parsed === false) {
+            HttpError::validation(['If-Match' => ['If-Match must be a strong quoted positive integer ETag.']]);
+        }
+
+        return $parsed;
     }
 }

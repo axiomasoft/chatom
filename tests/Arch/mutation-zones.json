@@ -1035,7 +1035,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "cb1cbc2819421f30978a7bb29645c023d5c84e823793021c76bc6100a3234e1d"
+            "sha256": "6e0a9fd5c2a900c3feb39f81e99ec308f854bae8da7a4db8d556a10a4b8c7579"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -2218,6 +2218,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Http/Internal/Requests/BoundedJsonPayload.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php",
             "package": "core",
             "zone": "general"
@@ -2921,7 +2926,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "c36c7d1c367b6bb81413b8b1ba6f5e5b2ada20fc8ec5c1de5f15e2b90d1651b8"
+            "sha256": "80574325518e50f319d9706f5f7c37bb70ca49a596431649aec3b99435220668"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",
