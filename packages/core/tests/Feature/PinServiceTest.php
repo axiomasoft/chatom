@@ -296,6 +296,8 @@ it('paginates channel pins newest-first with the message eager-loaded', function
         'pinned_at' => now(),
     ]);
 
+    $first = pinService()->pinsFor($channel, limit: 1);
+    request()->merge(['cursor' => $first->nextCursor()->encode()]);
     $page = pinService()->pinsFor($channel);
 
     expect($page)->toBeInstanceOf(CursorPaginator::class);

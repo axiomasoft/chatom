@@ -15,6 +15,7 @@ use Chatom\Operations\Internal\Pipeline\Contracts\CommittedReceiptGate;
 use Chatom\Operations\Internal\Pipeline\Contracts\CommittedReceiptStrategy;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
@@ -69,7 +70,6 @@ final readonly class OperationRunner
 
     private function runOperation(CompiledPipeline $pipeline, RunningOperation $operation): RunningOperation
     {
-
         foreach (self::BEFORE_TRANSACTION as $phase) {
             $this->runPhase($pipeline, $phase, $operation);
         }
@@ -87,51 +87,12 @@ final readonly class OperationRunner
             throw ReceiptIntentException::forMessage('A committed receipt replay requires a supported receipt gate and strategy.');
         }
 
+        $execute = fn (): ReceiptOutcome => $this->runLocked($pipeline, $operation, $policy, $committedOnly);
         $outcome = $this->transactions->transaction(
             $operation->connection(),
-            function () use ($pipeline, $operation, $policy, $committedOnly): ReceiptOutcome {
-                $execute = function () use ($pipeline, $operation, $policy, $committedOnly): ReceiptOutcome {
-                    $this->runPhase($pipeline, Phase::Lock, $operation);
-                    // Before the receipt claim: a refusal rolls back the whole transaction and leaves no receipt row, as an
-                    // Authorize refusal does. A replay is admitted against the current state either way: its seat reads lock
-                    // the row, as committed now, never an older snapshot of a transaction the host opened before.
-                    ($this->currentReads)(fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation));
-                    $work = function () use ($pipeline, $operation, $committedOnly): void {
-                        if ($committedOnly) {
-                            throw ReceiptIntentException::forMessage('Committed receipt replay cannot run domain work.');
-                        }
-                        $this->runPhase($pipeline, Phase::Persist, $operation);
-
-                        if ($operation->changed()) {
-                            $this->runPhase($pipeline, Phase::Project, $operation);
-                            ($this->complete ?? static fn (): null => null)($operation);
-                            $this->runPhase($pipeline, Phase::Record, $operation);
-
-                            if ($operation->has(OutboxIntents::class)
-                                && ! array_any($pipeline->phase(Phase::Record), static fn (CompiledStage $stage): bool => $stage->handler === RecordOutboxIntents::class)) {
-                                // Typed core transitions may be invoked by a plugin owner. Core still owns its ledger.
-                                $this->executeStage(new CompiledStage('core.record-outbox', Phase::Record, RecordOutboxIntents::class, Effects::Db, null, [], [], true), $operation, $pipeline);
-                            }
-                        }
-                    };
-
-                    if ($policy === null) {
-                        $work();
-
-                        return ReceiptOutcome::ran();
-                    }
-
-                    $outcome = ($this->receipts ?? throw new LogicException('No receipt gate is installed.'))->execute($policy, $operation, $work);
-
-                    if ($committedOnly && ($outcome->ran || ! $operation->has(ReceiptVerdict::class) || $operation->get(ReceiptVerdict::class)->ranNow)) {
-                        throw ReceiptIntentException::forMessage('Committed receipt replay did not produce a replay verdict.');
-                    }
-
-                    return $outcome;
-                };
-
-                return $this->handles instanceof OperationHandles ? $this->handles->run($operation, $execute) : $execute();
-            },
+            fn (): ReceiptOutcome => $this->handles instanceof OperationHandles
+                ? $this->handles->run($operation, $execute)
+                : $execute(),
         );
 
         $operation->finish();
@@ -154,6 +115,63 @@ final readonly class OperationRunner
         }
 
         return $operation;
+    }
+
+    private function runLocked(
+        CompiledPipeline $pipeline,
+        RunningOperation $operation,
+        ?ReceiptStrategy $policy,
+        bool $committedOnly,
+    ): ReceiptOutcome {
+        $this->runPhase($pipeline, Phase::Lock, $operation);
+        // A replay must also pass the current seat check. A refusal here leaves no receipt row.
+        ($this->currentReads)(fn () => $this->runPhase($pipeline, Phase::Reauthorize, $operation));
+
+        $work = function () use ($pipeline, $operation, $committedOnly): void {
+            if ($committedOnly) {
+                throw ReceiptIntentException::forMessage('Committed receipt replay cannot run domain work.');
+            }
+
+            $this->persist($pipeline, $operation);
+        };
+
+        if ($policy === null) {
+            $work();
+
+            return ReceiptOutcome::ran();
+        }
+
+        $gate = $this->receipts ?? throw new LogicException('No receipt gate is installed.');
+        $outcome = $gate->execute($policy, $operation, $work);
+
+        if ($committedOnly && ($outcome->ran || ! $operation->has(ReceiptVerdict::class) || $operation->get(ReceiptVerdict::class)->ranNow)) {
+            throw ReceiptIntentException::forMessage('Committed receipt replay did not produce a replay verdict.');
+        }
+
+        return $outcome;
+    }
+
+    private function persist(CompiledPipeline $pipeline, RunningOperation $operation): void
+    {
+        $this->runPhase($pipeline, Phase::Persist, $operation);
+
+        if (! $operation->changed()) {
+            return;
+        }
+
+        $this->runPhase($pipeline, Phase::Project, $operation);
+
+        if ($this->complete !== null) {
+            ($this->complete)($operation);
+        }
+
+        $this->runPhase($pipeline, Phase::Record, $operation);
+
+        if ($operation->has(OutboxIntents::class)
+            && ! array_any($pipeline->phase(Phase::Record), static fn (CompiledStage $stage): bool => $stage->handler === RecordOutboxIntents::class)) {
+            // Typed core transitions may be invoked by a plugin owner. Core still owns its ledger.
+            $this->executeStage(new CompiledStage('core.record-outbox', Phase::Record, RecordOutboxIntents::class, Effects::Db, null, [], [], true), $operation, $pipeline);
+        }
     }
 
     private function runPhase(CompiledPipeline $pipeline, Phase $phase, RunningOperation $operation): void

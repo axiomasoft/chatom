@@ -48,12 +48,15 @@ final readonly class ReadVisibilityRule
     /** What $viewer is shown in $channel: the stream, plus its withheld messages when $viewer moderates $channel. */
     public static function forViewer(Actor $viewer, Channel $channel): self
     {
+        $actor = resolve(ActorDirectory::class)->refOf($viewer);
+        $space = SpaceId::from($channel->chatomSpaceId());
+
         return new self(includesWithheld: resolve(Authorizer::class)->can(
-            actor: resolve(ActorDirectory::class)->refOf($viewer),
+            actor: $actor,
             action: ChannelAction::DeleteAnyMessage,
             channel: ChannelId::from(Values::string($channel->getKey())),
-            space: SpaceId::from($channel->chatomSpaceId()),
-        ), viewer: resolve(ActorDirectory::class)->refOf($viewer), space: SpaceId::from($channel->chatomSpaceId()));
+            space: $space,
+        ), viewer: $actor, space: $space);
     }
 
     /** A viewer's ordinary stream, without granting moderation visibility. */

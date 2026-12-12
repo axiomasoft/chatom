@@ -199,19 +199,7 @@ export class ChatomStore {
   /** Ordered messages for a channel (newest-first), as stored. */
   messages(channelId: ChannelId): readonly StoredMessage[] {
     const s = this.signal.get();
-    const ids = s.messageIds[channelId];
-    const byId = s.messages[channelId];
-    if (!ids || !byId) {
-      return EMPTY_MESSAGES;
-    }
-    const out: StoredMessage[] = [];
-    for (const id of ids) {
-      const m = byId[id];
-      if (m) {
-        out.push(m);
-      }
-    }
-    return out;
+    return orderedMessages(s.messageIds[channelId], s.messages[channelId]);
   }
 
   /** Members of a channel. */
@@ -253,22 +241,20 @@ export class ChatomStore {
   selectMessages(
     channelId: ChannelId,
   ): ReadableSignal<readonly StoredMessage[]> {
+    let ids: MessageId[] | undefined;
+    let byId: Record<MessageId, StoredMessage> | undefined;
+    let result = EMPTY_MESSAGES;
     return derive(
       this.signal,
       (s) => {
-        const ids = s.messageIds[channelId];
-        const byId = s.messages[channelId];
-        if (!ids || !byId) {
-          return EMPTY_MESSAGES;
+        // Both slices are immutable. Typing, cursor and other channel updates
+        // can reuse this projection without walking the history.
+        if (ids !== s.messageIds[channelId] || byId !== s.messages[channelId]) {
+          ids = s.messageIds[channelId];
+          byId = s.messages[channelId];
+          result = orderedMessages(ids, byId);
         }
-        const out: StoredMessage[] = [];
-        for (const id of ids) {
-          const m = byId[id];
-          if (m) {
-            out.push(m);
-          }
-        }
-        return out;
+        return result;
       },
       shallowArrayEquals,
     );
@@ -1153,6 +1139,19 @@ export class ChatomStore {
 // Pure helpers (no `this`) — keep mutators small and the logic testable.
 // ---------------------------------------------------------------------------
 
+function orderedMessages(
+  ids: MessageId[] | undefined,
+  byId: Record<MessageId, StoredMessage> | undefined,
+): readonly StoredMessage[] {
+  if (!ids || !byId) return EMPTY_MESSAGES;
+  const result: StoredMessage[] = [];
+  for (const id of ids) {
+    const message = byId[id];
+    if (message) result.push(message);
+  }
+  return result;
+}
+
 function toStored(message: Message): StoredMessage {
   return { ...message };
 }
@@ -1189,6 +1188,8 @@ function insertMessage(
   const byId = state.messages[channelId] ?? {};
   const ids = state.messageIds[channelId] ?? [];
   const existing = byId[message.id];
+  // A page or send acknowledgement may arrive after a newer live edit.
+  if (existing && message.revision < existing.revision) return state;
 
   // Merge: server fields win. The `_local` envelope comes only from the incoming
   // row — a server reconcile (no `_local`) flips pending → settled by dropping it,

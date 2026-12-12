@@ -377,7 +377,8 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $decoded = $cursor !== null ? Cursor::fromEncoded($cursor) : null;
 
         if ($decoded === null) {
-            return $query->cursorPaginate(perPage: $limit);
+            // A null cursor lets Laravel resolve an unrelated cursor from the host request.
+            return $query->cursorPaginate(perPage: $limit, cursor: '');
         }
 
         $position = Values::integer($decoded->parameter('position'));

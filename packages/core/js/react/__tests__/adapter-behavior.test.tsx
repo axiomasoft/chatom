@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@t
 import type { ReactNode } from "react";
 import type { ChatomChat, FetchLike } from "@axiomasoft/chatom";
 import { ChatomProvider } from "../context.js";
+import { useChannels } from "../hooks/useChannels.js";
 import { useChannel } from "../hooks/useChannel.js";
 import { usePresence } from "../hooks/usePresence.js";
 import { useReactions } from "../hooks/useReactions.js";
@@ -25,6 +26,32 @@ function wrap(chat: ChatomChat) {
 }
 
 describe("reactive adapter hooks", () => {
+  it("keeps a channel reload pending when the initial request fails late", async () => {
+    let fail!: (error: Error) => void;
+    let finish!: (response: Response) => void;
+    const initial = new Promise<Response>((_, reject) => { fail = reject; });
+    const next = new Promise<Response>((resolve) => { finish = resolve; });
+    const fetch = vi.fn<FetchLike>().mockReturnValueOnce(initial).mockReturnValueOnce(next);
+    const { chat } = makeChat(fetch);
+    const { result } = renderHook(() => useChannels(), { wrapper: wrap(chat) });
+    await waitFor(() => { expect(fetch).toHaveBeenCalledOnce(); });
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = result.current.reload();
+      fail(new Error("obsolete"));
+      await initial.catch(() => undefined);
+    });
+    expect(result.current.loading).toBe(true);
+    expect(result.current.error).toBeNull();
+    await act(async () => {
+      finish(new Response(JSON.stringify({ data: [], meta: { next_cursor: null } })));
+      await pending;
+    });
+    expect(result.current.loading).toBe(false);
+    expect(result.current.error).toBeNull();
+    chat.disconnect();
+  });
+
   it("replays online and offline notices over the initial presence snapshot", async () => {
     let resolve!: (response: Response) => void;
     const response = new Promise<Response>((done) => { resolve = done; });

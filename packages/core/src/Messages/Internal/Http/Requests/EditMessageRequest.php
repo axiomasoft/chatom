@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Http\Requests;
 
-use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Http\Internal\Requests\Concerns\ReadsExpectedRevision;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Internal\Data\EditMessageInput;
-use Closure;
 use Packman\Attributes\Internal;
 
 /**
@@ -24,6 +22,7 @@ use Packman\Attributes\Internal;
 final class EditMessageRequest extends ChatomFormRequest
 {
     use ReadsExpectedRevision;
+    use ValidatesDocumentSize;
 
     /**
      * @return array<string, mixed>
@@ -79,31 +78,5 @@ final class EditMessageRequest extends ChatomFormRequest
         $body = $this->validated('body');
 
         return is_string($body) ? $body : '';
-    }
-
-    /**
-     * Bound the serialized (JSON-encoded) size of the `content` payload at the
-     * HTTP edge so an oversized edit is turned away before it reaches the service
-     * (the DocumentValidator byte bound is the authoritative server-side guard).
-     * Only the explicit unsafe switch disables the bound.
-     *
-     * @return Closure(string, mixed, Closure(string): void): void
-     */
-    private function contentSizeRule(): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail): void {
-            $limits = $this->container->make(MessageLimits::class);
-            $max = $limits->maxContentBytes;
-
-            if ($limits->unbounded || ! is_array($value)) {
-                return;
-            }
-
-            $encoded = json_encode($value);
-
-            if ($encoded !== false && strlen($encoded) > $max) {
-                $fail("The message content may not exceed {$max} bytes.");
-            }
-        };
     }
 }

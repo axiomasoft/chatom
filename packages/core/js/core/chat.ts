@@ -105,6 +105,7 @@ export interface ChannelsFacade {
 // Read tokens are private to this module so channel handles can share lifecycle fencing without new public API.
 const readVersions = new WeakMap<ChatomChat, Map<ChannelId, object>>();
 const historyVersions = new WeakMap<ChatomChat, Map<ChannelId, object>>();
+const channelListings = new WeakMap<ChatomChat, (next?: Promise<void>) => void>();
 function currentRead(chat: ChatomChat, channelId: ChannelId): () => boolean {
   const channels = readVersions.get(chat) ?? new Map<ChannelId, object>();
   readVersions.set(chat, channels);
@@ -189,6 +190,8 @@ export class ChatomChat {
     this.actorTransitions += 1;
     try {
       this.actorVersion += 1;
+      stopChannelListing(this);
+      historyVersions.delete(this);
       for (const channelId of this.recoveryBuffers.keys()) this.store.requireRecovery(channelId);
       this.recoveryRequests.clear();
       this.recoveryBuffers.clear();
@@ -231,6 +234,7 @@ export class ChatomChat {
 
   /** Tear down all subscriptions and close the transport. */
   disconnect(): void {
+    stopChannelListing(this);
     readVersions.delete(this);
     historyVersions.delete(this);
     for (const unsub of this.channelSubs.values()) {
@@ -342,8 +346,8 @@ export class ChatomChat {
    * @internal
    */
   acquireChannelWatch(channelId: ChannelId): void {
-    this.channelWatchers.set(channelId, (this.channelWatchers.get(channelId) ?? 0) + 1);
     this.ensureChannelSubscription(channelId);
+    this.channelWatchers.set(channelId, (this.channelWatchers.get(channelId) ?? 0) + 1);
   }
 
   /**
@@ -379,22 +383,17 @@ export class ChatomChat {
     channels: ReadableSignal<Channel[]>;
     unsubscribe: Unsubscribe;
   }> {
-    const generation = currentRead(this, "");
-    let cursor: string | undefined;
-    const seen = new Set<string>();
-    do {
-      const page = await this.client.channels.list({
-        ...(this.space !== undefined ? { space: this.space } : {}),
-        ...(cursor !== undefined ? { cursor } : {}),
+    // All consumers waiting on the same actor follow the newest reload, including its errors.
+    const previous = channelListings.get(this);
+    const current = new Promise<void>((resolve, reject) => {
+      channelListings.set(this, resolve);
+      const active = () => channelListings.get(this) === resolve;
+      void loadChannelPages(this, active).then(resolve, reject).finally(() => {
+        if (active()) channelListings.delete(this);
       });
-      if (!generation()) break;
-      this.store.upsertChannels(page.data);
-      cursor = page.meta.next_cursor ?? undefined;
-      if (cursor !== undefined) {
-        if (seen.has(cursor)) throw new Error("Channel pagination repeated a cursor.");
-        seen.add(cursor);
-      }
-    } while (cursor !== undefined);
+    });
+    previous?.(current);
+    await current;
     return {
       channels: this.store.selectChannels(),
       unsubscribe: () => { /* No operation is required for this lifecycle callback. */ },
@@ -503,6 +502,46 @@ export class ChatomChat {
   }
 }
 
+function stopChannelListing(chat: ChatomChat): void {
+  channelListings.get(chat)?.();
+  channelListings.delete(chat);
+}
+
+async function loadChannelPages(chat: ChatomChat, active: () => boolean): Promise<void> {
+  const seen = new Set<string>();
+  const space = chat.effectiveSpace;
+  let cursor: string | undefined;
+  do {
+    const page = await chat.client.channels.list({
+      ...(space !== undefined ? { space } : {}),
+      ...(cursor !== undefined ? { cursor } : {}),
+    });
+    if (!active()) return;
+    chat.store.upsertChannels(page.data);
+    cursor = page.meta.next_cursor ?? undefined;
+    if (cursor !== undefined) {
+      if (seen.has(cursor)) throw new Error("Channel pagination repeated a cursor.");
+      seen.add(cursor);
+    }
+  } while (cursor !== undefined && active());
+}
+
+async function loadHistoryPage(chat: ChatomChat, id: ChannelId, cursor: string | null): Promise<boolean> {
+  const isCurrent = currentHistoryRead(chat, id);
+  const page = await chat.client.messages.list(id, {
+    limit: chat.effectivePageSize,
+    ...(cursor !== null ? { cursor } : {}),
+    ...(chat.effectiveSpace !== undefined ? { space: chat.effectiveSpace } : {}),
+  });
+  if (!isCurrent()) return false;
+  chat.store.upsertMessages(id, page.data);
+  // Synchronous message listeners can release the watch or start another read.
+  if (!isCurrent()) return false;
+  const nextCursor = page.meta.next_cursor ?? null;
+  chat.store.setCursor(id, { nextCursor, hasMore: nextCursor !== null, loaded: true });
+  return page.data.length > 0;
+}
+
 function unorderedDurableNotice(event: string, payload: unknown): boolean {
   if (!isChatomEnvelope(payload) || !KNOWN_EVENT_TYPES.includes(payload.type as ChatomEvent["type"]) || !/^(chatom\.)?(reaction\.|member\.|message\.|extension\.|channel\.)/.test(payload.type)) {
     return false;
@@ -578,20 +617,7 @@ export class ChannelHandle {
 
   /** Load the first (newest) history page and set the cursor. */
   async loadFirstPage(): Promise<void> {
-    const isCurrent = currentHistoryRead(this.chat, this.id);
-    const page = await this.chat.client.messages.list(this.id, {
-      limit: this.chat.effectivePageSize,
-      ...(this.chat.effectiveSpace !== undefined
-        ? { space: this.chat.effectiveSpace }
-        : {}),
-    });
-    if (!isCurrent()) return;
-    this.chat.store.upsertMessages(this.id, page.data);
-    this.chat.store.setCursor(this.id, {
-      nextCursor: page.meta.next_cursor ?? null,
-      hasMore: page.meta.next_cursor != null,
-      loaded: true,
-    });
+    await loadHistoryPage(this.chat, this.id, null);
   }
 
   /**
@@ -603,22 +629,7 @@ export class ChannelHandle {
     if (current.loaded && !current.hasMore) {
       return false;
     }
-    const isCurrent = currentHistoryRead(this.chat, this.id);
-    const page = await this.chat.client.messages.list(this.id, {
-      limit: this.chat.effectivePageSize,
-      ...(current.nextCursor !== null ? { cursor: current.nextCursor } : {}),
-      ...(this.chat.effectiveSpace !== undefined
-        ? { space: this.chat.effectiveSpace }
-        : {}),
-    });
-    if (!isCurrent()) return false;
-    this.chat.store.upsertMessages(this.id, page.data);
-    this.chat.store.setCursor(this.id, {
-      nextCursor: page.meta.next_cursor ?? null,
-      hasMore: page.meta.next_cursor != null,
-      loaded: true,
-    });
-    return page.data.length > 0;
+    return loadHistoryPage(this.chat, this.id, current.nextCursor);
   }
 
   /**

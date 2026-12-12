@@ -10,7 +10,6 @@ use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Messages\Internal\Reads\ReadStorage;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Support\Internal\Values;
 use InvalidArgumentException;
 use Packman\Attributes\Internal;
 
@@ -28,9 +27,7 @@ final readonly class SqlChannelSnapshots implements ChannelSnapshotReader
 
     public function find(SpaceId $space, ChannelId $id): ?ChannelSnapshot
     {
-        $row = $this->storage->query($space, 'channels')->where('id', $id->value)->whereNull('deleted_at')->first();
-
-        return $row === null ? null : SnapshotMapper::channel($space, Values::record((array) $row));
+        return $this->findMany($space, [$id])[0] ?? null;
     }
 
     /**
@@ -43,18 +40,8 @@ final readonly class SqlChannelSnapshots implements ChannelSnapshotReader
             throw new InvalidArgumentException('Channel snapshot batch requires at most 100 ChannelId values.');
         }
 
-        if ($ids === []) {
-            return [];
-        }
-        $keys = array_values(array_unique(array_map(static fn (ChannelId $id): string => $id->value, $ids)));
-        $rows = $this->storage->query($space, 'channels')->whereIn('id', $keys)->whereNull('deleted_at')->get()->keyBy('id');
-        $result = [];
-        foreach ($keys as $key) {
-            if (isset($rows[$key])) {
-                $result[] = SnapshotMapper::channel($space, Values::record((array) $rows[$key]));
-            }
-        }
-
-        return $result;
+        return $this->storage->snapshots(
+            $space, 'channels', $ids, static fn (array $row): ChannelSnapshot => SnapshotMapper::channel($space, $row),
+        );
     }
 }

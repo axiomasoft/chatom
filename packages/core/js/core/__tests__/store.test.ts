@@ -121,6 +121,34 @@ describe("ChatomStore — messages", () => {
     expect(store.messages("c").map((m) => m.id)).toEqual(["m2", "m1", "m0"]);
   });
 
+  it("keeps live edits when history or a send response arrives late", () => {
+    const store = new ChatomStore();
+    const stale = msg({ id: "a", channel_id: "c", revision: 1, body: "old" });
+    const updated = { ...stale, revision: 2, body: "edited" };
+    store.upsertMessage(updated);
+    store.upsertMessages("c", [stale, msg({ id: "b", channel_id: "c" })]);
+    expect(store.messages("c")).toContainEqual(updated);
+    store.reconcileMessage("c", stale);
+    expect(store.messages("c")).toContainEqual(updated);
+    store.upsertMessage(stale);
+    expect(store.messages("c")).toContainEqual(updated);
+  });
+
+  it("reuses a message projection across unrelated changes and refreshes it on edits", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c", body: "before" }));
+    const messages = store.selectMessages("c");
+    const initial = messages.get();
+    store.setTyping("c", "alice");
+    store.upsertMessage(msg({ id: "b", channel_id: "other" }));
+    expect(messages.get()).toBe(initial);
+    store.upsertMessage(msg({ id: "a", channel_id: "c", body: "after" }));
+    expect(messages.get()[0]?.body).toBe("after");
+    expect(initial[0]?.body).toBe("before");
+    store.removeChannel("c");
+    expect(messages.get()).toEqual([]);
+  });
+
   it("applies message.updated edit patch in place", () => {
     const store = new ChatomStore();
     store.upsertMessage(msg({ id: "a", channel_id: "c", body: "before" }));

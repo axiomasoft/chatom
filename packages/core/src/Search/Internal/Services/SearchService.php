@@ -48,38 +48,25 @@ final readonly class SearchService
      */
     public function search(Channel $channel, Actor $viewer, string $text, ?int $limit = null, ?string $cursor = null): SearchResult
     {
+        $limit = $this->pagination->clamp($limit);
+        if ($limit < 1 || trim($text) === '') {
+            return new SearchResult([]);
+        }
+
         $space = $this->spaces->get(SpaceId::from($channel->chatomSpaceId()));
         $driver = $this->manager->searchDriver($space->driverOverride('search'));
         $visibility = MessageVisibility::forViewer($viewer, $channel);
-        $limit = $this->pagination->clamp($limit);
         $ceiling = $this->pagination->maxLimit * self::REFILL_FACTOR;
         /** @var int|string $key Persisted channel primary key. */
         $key = $channel->getKey();
         $channelId = (string) $key;
 
-        $found = [];
-        $examined = 0;
-        $next = $cursor;
-
-        do {
-            $ask = min($limit - count($found), $ceiling - $examined);
-            $answer = $driver->search(new SearchQuery(
-                space: $space->spaceId(),
-                channelId: $channelId,
-                text: $text,
-                limit: $ask,
-                cursor: $next,
-            ));
-            $ids = array_slice(array_values(array_unique($answer->messageIds)), 0, $ask);
-            $examined += count($ids);
-            $next = $answer->nextCursor;
-
-            foreach ($this->shown($space, $channelId, $visibility, $ids) as $id) {
-                $found[] = $id;
-            }
-        } while (count($found) < $limit && $next !== null && $ids !== [] && $examined < $ceiling);
-
-        return new SearchResult(messageIds: $found, nextCursor: $next);
+        return RankedSearchPage::read(
+            $driver,
+            new SearchQuery($space->spaceId(), $channelId, $text, $limit, $cursor),
+            $ceiling,
+            fn (array $ids): array => $this->shown($space, $channelId, $visibility, $ids),
+        );
     }
 
     /**

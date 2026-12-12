@@ -109,6 +109,16 @@ it('rejects an envelope whose top-level type is not "doc"', function (): void {
         ->toThrow(MessageRejectedException::class);
 });
 
+it('rejects non-object blocks with the same reason as an invalid envelope', function (mixed $block): void {
+    try {
+        MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph'], $block]]);
+
+        throw new RuntimeException('Expected fromArray to reject a non-object block.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason()->code())->toBe('content_invalid');
+    }
+})->with([[null], [false], ['text'], [42], [['list']]]);
+
 it('rejects a missing top-level type with a content_invalid reason', function (): void {
     try {
         MessageDocument::fromArray(['content' => []]);

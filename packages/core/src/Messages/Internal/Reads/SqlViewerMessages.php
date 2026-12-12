@@ -29,8 +29,6 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Pagination\Cursor;
 use InvalidArgumentException;
 use LogicException;
 use Packman\Attributes\Internal;
@@ -66,8 +64,8 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
             $rows->whereIn('status', SqlMessageListing::streamStatuses());
         }
         $order = $query->order === MessageHistoryOrder::CreatedAtDescending ? 'created_at' : 'position';
-        $page = $rows->orderByDesc($order)->orderByDesc('id')->cursorPaginate($query->limit, ['*'], 'cursor',
-            $cursor === null ? null : Cursor::fromEncoded($cursor));
+        // A null cursor lets Laravel resolve an unrelated cursor from the host request.
+        $page = $rows->orderByDesc($order)->orderByDesc('id')->cursorPaginate($query->limit, cursor: $cursor ?? '');
         $views = $this->views->mapMany($page->items(), $space);
         $items = [];
         foreach ($page->items() as $row) {
@@ -89,28 +87,27 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
         if ($references === []) {
             return [];
         }
-        $rows = $this->storage->query($space, 'messages', 'requested_message');
-        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
-        $rows->where(function (Builder $query) use ($references, $strategy): void {
-            foreach ($references as $reference) {
-                $query->orWhere(fn (Builder $pair) => $pair->where('requested_message.id', KeyShape::bind($strategy, $reference->message->value))
-                    ->where('requested_message.channel_id', KeyShape::bind($strategy, $reference->channel->value)));
-            }
-        });
+        $result = [];
+        foreach ($references as $reference) {
+            $result[$reference->message->value] = MessageReadVisibility::Missing;
+        }
+
+        $filter = $this->storage->referenceFilter($space, $references, 'requested_message');
+        if ($filter === null) {
+            return $result;
+        }
+
+        $rows = $this->storage->query($space, 'messages', 'requested_message')->where($filter);
         $this->channels->constrain($rows, $space, $viewer, new ChannelReference('requested_message'));
         $visible = $this->storage->query($space, 'messages', 'visible_message')->selectRaw('1')
             ->whereColumn('visible_message.id', 'requested_message.id');
         $this->visibility->constrain($visible, $space, $viewer, new MessageReference('visible_message', 'id', 'channel_id'));
         $found = $rows->select(['requested_message.id', 'requested_message.deleted_at'])
             ->selectSub($visible, 'chatom_is_visible')
-            ->get()->keyBy('id');
-        $result = [];
-        foreach ($references as $reference) {
-            $id = $reference->message->value;
-            $row = $found[$id] ?? null;
-            $result[$id] = $row === null ? MessageReadVisibility::Missing
-                : ($row->deleted_at !== null ? MessageReadVisibility::Deleted
-                    : ((bool) $row->chatom_is_visible ? MessageReadVisibility::Visible : MessageReadVisibility::Withheld));
+            ->get();
+        foreach ($found as $row) {
+            $result[Values::string($row->id)] = $row->deleted_at !== null ? MessageReadVisibility::Deleted
+                : ((bool) $row->chatom_is_visible ? MessageReadVisibility::Visible : MessageReadVisibility::Withheld);
         }
 
         return $result;

@@ -5,7 +5,9 @@ declare(strict_types=1);
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\MessageStreamAggregates;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageReadLockScope;
+use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Tests\Fixtures\Composition\PortRows;
@@ -47,6 +49,39 @@ it('counts the stream with zeros and uses bounded locked row chunks instead of a
                 ->toContain('limit 500');
         }
     });
+});
+
+it('groups repeated stream references without crossing channel boundaries or changing caller order', function (): void {
+    $left = PortRows::channel();
+    $right = PortRows::channel();
+    $a = ChannelId::from($left->getKey());
+    $b = ChannelId::from($right->getKey());
+    $first = new MessageReferenceId($a, MessageId::from(PortRows::message($left)->getKey()));
+    $second = new MessageReferenceId($b, MessageId::from(PortRows::message($right)->getKey()));
+    $foreign = new MessageReferenceId($b, MessageId::from(PortRows::message($left)->getKey()));
+    $hidden = new MessageReferenceId($a, MessageId::from(PortRows::message($left, 'hidden')->getKey()));
+    $refs = [$second, $foreign, $hidden, $first, $second];
+    $space = SpaceId::from('default');
+    $stream = app(MessageStreamAggregates::class);
+    $expected = [$second->message, $first->message];
+
+    expect($stream->visibleIds($space, $refs))->toBe($expected);
+    DB::transaction(function () use ($stream, $space, $refs, $expected, $a, $b): void {
+        $scope = app(MessageReadLocks::class)->forTransaction($space, [$a, $b]);
+        expect($stream->visibleIds($space, $refs, MessageReadConsistency::CurrentLocked, $scope))->toBe($expected);
+    });
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+    try {
+        $stream->visibleIds($space, [$first]);
+        $stream->visibleIds($space, array_fill(0, 500, $first));
+        $queries = DB::getQueryLog();
+        expect($queries)->toHaveCount(2)
+            ->and($queries[1]['bindings'])->toBe($queries[0]['bindings']);
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
 });
 
 it('does not revive a rolled-back frame at the same depth and invalidates outer commit and forged scopes', function (): void {

@@ -7,12 +7,10 @@ namespace Chatom\Messages\Internal\Http\Requests;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
-use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Plugins\Internal\PluginContributions;
-use Closure;
 use Illuminate\Validation\Rules\Enum;
 use Packman\Attributes\Internal;
 
@@ -29,6 +27,8 @@ use Packman\Attributes\Internal;
 #[Internal]
 final class SendMessageRequest extends ChatomFormRequest
 {
+    use ValidatesDocumentSize;
+
     /**
      * Files in the body need a provider of message files: without one the `attachments` capability is absent, which is
      * its own error, not an unknown field.
@@ -64,33 +64,6 @@ final class SendMessageRequest extends ChatomFormRequest
             'silent' => ['sometimes', 'boolean'],
             'extra_data' => ['sometimes', 'array'],
         ], $contributed);
-    }
-
-    /**
-     * Bound the serialized (JSON-encoded) size of the `content` payload at the
-     * HTTP edge so an oversized body is turned away before it reaches the pipeline
-     * (the ValidateContent/DocumentValidator byte bound is the authoritative
-     * server-side guard; this is the early, cheap rejection). Disabling it
-     * requires the explicit unsafe switch.
-     *
-     * @return Closure(string, mixed, Closure(string): void): void
-     */
-    private function contentSizeRule(): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail): void {
-            $limits = $this->container->make(MessageLimits::class);
-            $max = $limits->maxContentBytes;
-
-            if ($limits->unbounded || ! is_array($value)) {
-                return;
-            }
-
-            $encoded = json_encode($value);
-
-            if ($encoded !== false && strlen($encoded) > $max) {
-                $fail("The message content may not exceed {$max} bytes.");
-            }
-        };
     }
 
     /**

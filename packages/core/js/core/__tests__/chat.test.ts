@@ -40,7 +40,7 @@ function textDoc(text: string) {
   return { schemaVersion: 1, type: "doc" as const, content: [{ type: "paragraph", content: [{ type: "text", text }] }] };
 }
 
-function page(data: Message[], nextCursor: string | null = null) {
+function page<T>(data: T[], nextCursor: string | null = null) {
   return {
     data,
     links: { first: null, last: null, prev: null, next: nextCursor },
@@ -806,6 +806,49 @@ describe("ChatomChat — reconnect reconcile", () => {
 });
 
 describe("ChatomChat — channels.watch", () => {
+  it("reports a failed refresh to both channel list consumers", async () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const old = deferred<Awaited<ReturnType<typeof client.channels.list>>>();
+    const fresh = deferred<Awaited<ReturnType<typeof client.channels.list>>>();
+    vi.spyOn(client.channels, "list").mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
+    const chat = new ChatomChat({ client });
+    const first = chat.channels.watch();
+    const second = chat.channels.watch();
+    old.resolve(page([]));
+    await old.promise;
+    fresh.reject(new Error("refresh failed"));
+
+    await Promise.all([first, second].map((request) => expect(request).rejects.toThrow("refresh failed")));
+    chat.disconnect();
+  });
+
+  it("finishes both consumers when the newest list arrives before a stalled request", async () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const old = deferred<Awaited<ReturnType<typeof client.channels.list>>>();
+    vi.spyOn(client.channels, "list").mockReturnValueOnce(old.promise).mockResolvedValueOnce(page([]));
+    const chat = new ChatomChat({ client });
+    const first = chat.channels.watch();
+    const second = chat.channels.watch();
+    await second;
+    expect((await first).channels.get()).toEqual([]);
+    old.reject(new Error("obsolete"));
+    chat.disconnect();
+  });
+
+  it("discards a late page and its cursor once a newer listing has started", async () => {
+    const fake = makeFetch([
+      { json: { ...page([], "older"), data: [{ ...recovery([]).channel, name: "stale" }] } },
+      { json: { ...page([]), data: [{ ...recovery([]).channel, name: "current" }] } },
+      { json: page([]) },
+    ]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const chat = new ChatomChat({ client });
+    await Promise.all([chat.channels.watch(), chat.channels.watch()]);
+    expect(fake.calls).toHaveLength(2);
+    expect(chat.store.channel("c")?.name).toBe("current");
+    chat.disconnect();
+  });
+
   it("loads the channel list into a signal", async () => {
     const fake = makeFetch([
       {
@@ -942,6 +985,66 @@ describe("ChannelHandle actions and lifecycle", () => {
     expect(listener).not.toHaveBeenCalled();
     chat.connect(); chat.disconnect();
     expect(transport.state()).toBe("closed");
+  });
+
+  it("does not count a watch if the transport rejects the subscription", async () => {
+    const transport = new FakeTransport();
+    vi.spyOn(transport, "subscribe").mockImplementationOnce(() => { throw new Error("offline"); });
+    const client = new ChatomClient({ baseUrl: BASE });
+    vi.spyOn(client.channels, "recover").mockResolvedValue(recovery([]));
+    const chat = new ChatomChat({ client, transport });
+
+    await expect(chat.channel("c").watch()).rejects.toThrow("offline");
+    const retry = await chat.channel("c").watch();
+    retry.unsubscribe();
+    expect(transport.hasSubscription(channelName("c"))).toBe(false);
+    chat.disconnect();
+  });
+
+  it.each(["first", "more"] as const)("drops pending %s history after an actor change without losing the watch", async (kind) => {
+    const transport = new FakeTransport();
+    const client = new ChatomClient({ baseUrl: BASE });
+    vi.spyOn(client.channels, "recover").mockResolvedValue({ ...recovery([]), history_cursor: "older" });
+    vi.spyOn(client.messages, "list").mockResolvedValue(page([serverMessage({ id: "late" })]));
+    const chat = new ChatomChat({ client, transport, userId: "a" });
+    const channel = chat.channel("c");
+    const watch = await channel.watch();
+    const pending = kind === "first" ? channel.loadFirstPage() : channel.loadMore();
+    chat.setUser("b");
+    chat.setUser("a");
+    await pending;
+
+    expect(chat.store.messages("c")).toEqual([]);
+    expect(chat.store.cursor("c").nextCursor).toBe("older");
+    watch.unsubscribe();
+    expect(transport.hasSubscription(channelName("c"))).toBe(false);
+    chat.disconnect();
+  });
+
+  it("does not commit an older cursor when a message listener releases the watch", async () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    vi.spyOn(client.channels, "recover").mockResolvedValue({ ...recovery([]), history_cursor: "before" });
+    vi.spyOn(client.messages, "list").mockResolvedValue(page([serverMessage({ id: "m1" })], "after"));
+    const chat = new ChatomChat({ client, transport: new FakeTransport() });
+    const handle = chat.channel("c");
+    const watched = await handle.watch();
+    const stop = watched.messages.subscribe(() => { watched.unsubscribe(); });
+    expect(await handle.loadMore()).toBe(false);
+    expect(handle.cursor.get().nextCursor).toBe("before");
+    stop();
+    chat.disconnect();
+  });
+
+  it("stops a pending channel listing when the actor changes", async () => {
+    const fake = makeFetch([{ json: { ...page([], "older"), data: [recovery([]).channel] } }, { json: page([]) }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const chat = new ChatomChat({ client, userId: "a" });
+    const pending = chat.channels.watch();
+    chat.setUser("b");
+    const { channels } = await pending;
+    expect(channels.get()).toEqual([]);
+    expect(fake.calls).toHaveLength(1);
+    chat.disconnect();
   });
 
   it("tears down a failed watch and can try again", async () => {

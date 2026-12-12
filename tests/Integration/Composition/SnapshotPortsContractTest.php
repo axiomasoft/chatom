@@ -37,7 +37,11 @@ it('returns detached snapshots in caller order with missing and duplicate ids om
     $second = MessageRows::message('dddddddd-dddd-7ddd-dddd-dddddddddddd');
     $reader = app(MessageSnapshotReader::class);
     $space = SpaceId::from('default');
-    $ids = [MessageId::from($second->getKey()), MessageId::from('ffffffff-ffff-7fff-8fff-ffffffffffff'), MessageId::from($first->getKey()), MessageId::from($second->getKey())];
+    $ids = [
+        MessageId::from($second->getKey()), MessageId::from('not-a-uuid'),
+        MessageId::from('ffffffff-ffff-7fff-8fff-ffffffffffff'),
+        MessageId::from($first->getKey()), MessageId::from($second->getKey()),
+    ];
     $snapshots = $reader->findMany($space, $ids);
     expect(array_map(fn ($snapshot) => $snapshot->id->value, $snapshots))->toBe([$second->getKey(), $first->getKey()]);
     $first->update(['body' => 'changed']);
@@ -54,7 +58,10 @@ it('keeps channel snapshots detached and excludes deleted channels', function ()
     $space = SpaceId::from('default');
     $id = ChannelId::from($message->channel_id);
     $snapshot = $reader->find($space, $id);
-    expect($snapshot->id)->toEqual($id)->and($snapshot->space)->toEqual($space);
+    $missing = ChannelId::from('not-a-uuid');
+    expect($snapshot->id)->toEqual($id)->and($snapshot->space)->toEqual($space)
+        ->and($reader->find($space, $missing))->toBeNull()
+        ->and($reader->findMany($space, [$missing, $id, $id]))->toEqual([$snapshot]);
     $message->channel()->firstOrFail()->delete();
     expect($reader->find($space, $id))->toBeNull()->and($snapshot->id)->toEqual($id);
 });

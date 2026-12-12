@@ -3005,6 +3005,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Http/Requests/ValidatesDocumentSize.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/MessageExtensionResolver.php",
             "package": "core",
             "zone": "general"
@@ -5261,6 +5266,11 @@
         },
         {
             "path": "packages/core/src/Search/Internal/SearchProjectionSettings.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/Services/RankedSearchPage.php",
             "package": "core",
             "zone": "general"
         },

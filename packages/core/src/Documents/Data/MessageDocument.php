@@ -62,8 +62,18 @@ final readonly class MessageDocument
             );
         }
 
-        /** @var array<int, array<string, mixed>> $content */
-        $content = is_array($document['content'] ?? null) ? array_values($document['content']) : [];
+        $content = [];
+        foreach (is_array($document['content'] ?? null) ? $document['content'] : [] as $block) {
+            if (! is_array($block) || ($block !== [] && array_is_list($block))) {
+                throw new MessageRejectedException(
+                    reason: RejectionCode::ContentInvalid,
+                    message: 'A chatom document block must be a JSON object.',
+                );
+            }
+
+            /** @var array<string, mixed> $block */
+            $content[] = $block;
+        }
 
         $schemaVersion = $document['schemaVersion'] ?? self::SCHEMA_VERSION;
 

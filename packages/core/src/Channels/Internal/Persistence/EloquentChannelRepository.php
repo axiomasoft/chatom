@@ -30,7 +30,6 @@ use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
@@ -202,7 +201,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ?string $space = null,
         Builder|array|null $channelIds = null,
     ): CursorPaginator {
-        $limit = min($limit, $this->pagination->maxLimit);
+        $limit = $this->pagination->clamp($limit);
 
         $channel = $this->channel(space: $space);
 
@@ -219,7 +218,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
         return $query->cursorPaginate(
             perPage: $limit,
-            cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
+            cursor: $cursor ?? '',
         );
     }
 
@@ -229,7 +228,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = min($limit, $this->pagination->maxLimit);
+        $limit = $this->pagination->clamp($limit);
         $model = $this->member(space: $space);
 
         return $model->newQuery()
@@ -238,7 +237,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->orderBy($model->getKeyName())
             ->cursorPaginate(
                 perPage: $limit,
-                cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
+                cursor: $cursor ?? '',
             );
     }
 

@@ -8,6 +8,7 @@ use Chatom\Operations\Contracts\ReceiptPolicy as PublicReceiptPolicy;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Pipeline\Phase;
 use Packman\Attributes\Internal;
+use WeakMap;
 
 #[Internal]
 final readonly class CompiledPipeline
@@ -27,7 +28,20 @@ final readonly class CompiledPipeline
     /** @return list<CompiledStage> */
     public function phase(Phase $phase): array
     {
-        return array_values(array_filter($this->stages, static fn (CompiledStage $stage): bool => $stage->phase === $phase));
+        // Keep derived data outside the definitions codec. Replacing a compiled
+        // graph in a long-lived worker also releases its phase index.
+        /** @var WeakMap<self, array<string, list<CompiledStage>>> $indexes */
+        static $indexes = new WeakMap;
+
+        if (! isset($indexes[$this])) {
+            $byPhase = [];
+            foreach ($this->stages as $stage) {
+                $byPhase[$stage->phase->value][] = $stage;
+            }
+            $indexes[$this] = $byPhase;
+        }
+
+        return $indexes[$this][$phase->value] ?? [];
     }
 
     /**

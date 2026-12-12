@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\ViewerMessageReader;
+use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Messages\Enums\MessageHistoryOrder;
 use Chatom\Messages\Enums\MessageReadVisibility;
+use Chatom\ReadState\Contracts\ReadState;
+use Chatom\ReadState\Data\ReadBy;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Tests\Fixtures\Composition\PortRows;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
@@ -42,6 +47,26 @@ it('filters hidden and deleted boundary rows before created-at and position pagi
     expect($visibility)->toBe([$first->getKey() => MessageReadVisibility::Visible, $hidden->getKey() => MessageReadVisibility::Withheld, $deleted->getKey() => MessageReadVisibility::Deleted]);
 });
 
+it('starts history at its first page even when the host request is paging another list', function (): void {
+    $channel = PortRows::channel();
+    PortRows::seat($channel);
+    $first = PortRows::message($channel, position: 1);
+    $last = PortRows::message($channel, position: 2);
+    $space = SpaceId::from('default');
+    $id = ChannelId::from($channel->getKey());
+    request()->merge(['cursor' => (new Cursor(['position' => 1, 'id' => $first->getKey()]))->encode()]);
+
+    $viewer = app(ViewerMessageReader::class)->history(new ViewerMessageHistory(
+        $space, $id, PortRows::viewer(), MessageHistoryOrder::PositionDescending, limit: 1,
+    ));
+    $history = app(Messages::class)->history(new MessageHistory($id, $space, limit: 1));
+
+    expect($viewer->items)->toHaveCount(1)
+        ->and($viewer->items[0]->id->value)->toBe($last->getKey())
+        ->and($history->items)->toHaveCount(1)
+        ->and($history->items[0]->id->value)->toBe($last->getKey());
+});
+
 it('rejects cross-viewer and cross-order cursors and inaccessible history without disclosing content', function (): void {
     $channel = PortRows::channel();
     PortRows::seat($channel);
@@ -60,6 +85,45 @@ it('rejects cross-viewer and cross-order cursors and inaccessible history withou
         ->toThrow(ChannelNotFoundException::class);
 });
 
+it('returns a list of typed readers who reached the message excluding its author', function (): void {
+    $channel = PortRows::channel();
+    $message = PortRows::message($channel, position: 2);
+    foreach (['writer' => 2, 'before' => 1, 'reader' => 2, 'later' => 3] as $actor => $position) {
+        PortRows::seat($channel, $actor)->forceFill(['last_read_position' => $position])->save();
+    }
+
+    $readers = app(ReadState::class)->readBy(new ReadBy(MessageId::from($message->getKey())));
+
+    expect(array_is_list($readers))->toBeTrue()
+        ->and(array_map(strval(...), $readers))->toEqualCanonicalizing(['user:reader', 'user:later']);
+});
+
+it('keeps message and channel IDs paired when classifying a mixed batch', function (): void {
+    $left = PortRows::channel('left');
+    $right = PortRows::channel('right');
+    PortRows::seat($left);
+    PortRows::seat($right);
+    $first = PortRows::message($left);
+    $second = PortRows::message($right);
+    $wrong = PortRows::message($right);
+    $leftId = ChannelId::from($left->getKey());
+    $rightId = ChannelId::from($right->getKey());
+
+    $result = app(ViewerMessageReader::class)->visibilityOf(SpaceId::from('default'), PortRows::viewer(), [
+        new MessageReferenceId($rightId, MessageId::from($second->getKey())),
+        new MessageReferenceId($leftId, MessageId::from($wrong->getKey())),
+        new MessageReferenceId($leftId, MessageId::from('not-a-uuid')),
+        new MessageReferenceId($leftId, MessageId::from($first->getKey())),
+    ]);
+
+    expect($result)->toBe([
+        $second->getKey() => MessageReadVisibility::Visible,
+        $wrong->getKey() => MessageReadVisibility::Missing,
+        'not-a-uuid' => MessageReadVisibility::Missing,
+        $first->getKey() => MessageReadVisibility::Visible,
+    ]);
+});
+
 it('bounds pointer classification in a page-sized batch and rejects oversized input', function (): void {
     $channel = PortRows::channel();
     PortRows::seat($channel);
@@ -68,8 +132,15 @@ it('bounds pointer classification in a page-sized batch and rejects oversized in
     $reader = app(ViewerMessageReader::class);
     DB::enableQueryLog();
     DB::flushQueryLog();
-    $reader->visibilityOf(SpaceId::from('default'), PortRows::viewer(), array_fill(0, 200, $reference));
-    expect(DB::getQueryLog())->toHaveCount(1)
+    $space = SpaceId::from('default');
+    $viewer = PortRows::viewer();
+    $one = $reader->visibilityOf($space, $viewer, [$reference]);
+    $bindings = DB::getQueryLog()[0]['bindings'];
+    DB::flushQueryLog();
+    $many = $reader->visibilityOf($space, $viewer, array_fill(0, 200, $reference));
+    expect($many)->toBe($one)
+        ->and(DB::getQueryLog())->toHaveCount(1)
+        ->and(DB::getQueryLog()[0]['bindings'])->toBe($bindings)
         ->and(fn () => $reader->visibilityOf(SpaceId::from('default'), PortRows::viewer(), array_fill(0, 201, $reference)))
         ->toThrow(InvalidArgumentException::class);
 });

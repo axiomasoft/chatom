@@ -378,6 +378,14 @@
                 "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy"
             ]
         },
+        "D-review2026-12-12": {
+            "basis": "Share document size validation between message requests and isolate the bounded search refill loop.",
+            "phase": "P4",
+            "types": [
+                "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
+                "Chatom\\Search\\Internal\\Services\\RankedSearchPage"
+            ]
+        },
         "D-stage4-packman": {
             "basis": "Stage 4 Packman alignment: retired duplicate Chatom attribute/config/plugin contracts superseded by axiomasoft/packman and added Packman integration types.",
             "phase": "P4",
@@ -14794,6 +14802,28 @@
             "action": "new",
             "phase": "P4",
             "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Http/Requests/ValidatesDocumentSize.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-12-12 shares document size validation between send and edit requests."
+        },
+        {
+            "fqcn": "Chatom\\Search\\Internal\\Services\\RankedSearchPage",
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\Services\\RankedSearchPage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/Services/RankedSearchPage.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-12-12 isolates the bounded search refill loop."
         },
         {
             "fqcn": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",

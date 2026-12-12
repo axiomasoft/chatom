@@ -8,7 +8,7 @@
  * in sync afterwards — including realtime-driven mutations to existing channels.
  */
 
-import { onMounted, readonly, ref, type Ref } from "vue";
+import { onMounted, onScopeDispose, readonly, ref, type Ref } from "vue";
 import type { Channel } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
 import { useSignal } from "../reactivity.js";
@@ -32,15 +32,19 @@ export function useChannels(): UseChannels {
   const loading = ref(false);
   const error = ref<unknown>(null);
 
+  let generation = 0;
+  onScopeDispose(() => { generation += 1; });
+
   async function reload(): Promise<void> {
+    const request = ++generation;
     loading.value = true;
     error.value = null;
     try {
       await chat.channels.watch();
     } catch (err: unknown) {
-      error.value = err;
+      if (request === generation) error.value = err;
     } finally {
-      loading.value = false;
+      if (request === generation) loading.value = false;
     }
   }
 

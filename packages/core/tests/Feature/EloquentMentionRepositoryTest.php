@@ -149,7 +149,11 @@ it('walks to the next page via the encoded cursor without overlap', function ():
     $firstIds = $first->pluck('id')->all();
     $secondIds = $second->pluck('id')->all();
 
+    request()->merge(['cursor' => $first->nextCursor()->encode()]);
+    $again = mentionRepo()->forUser(userId: ActorRef::of('user', 'd6d77053-92bc-7af6-3332-8bea8c4c6904'), limit: 2);
+
     expect($firstIds)->toHaveCount(2)
+        ->and($again->pluck('id')->all())->toBe($firstIds)
         ->and($secondIds)->toHaveCount(2)
         ->and(array_intersect($firstIds, $secondIds))->toBe([]);
 });

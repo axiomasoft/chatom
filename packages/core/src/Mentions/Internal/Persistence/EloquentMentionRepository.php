@@ -21,7 +21,6 @@ use Chatom\Support\Internal\KeyShape;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\Cursor;
 use Packman\Attributes\Internal;
 
 /**
@@ -64,7 +63,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
         ?string $space = null,
         Builder|array|null $channelIds = null,
     ): CursorPaginator {
-        $limit = min($limit, $this->pagination->maxLimit);
+        $limit = $this->pagination->clamp($limit);
 
         $model = $this->query(space: $space);
 
@@ -76,7 +75,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
             ->orderByDesc($model->getKeyName())
             ->cursorPaginate(
                 perPage: $limit,
-                cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
+                cursor: $cursor ?? '',
             );
     }
 

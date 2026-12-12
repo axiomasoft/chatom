@@ -24,7 +24,6 @@ use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Pagination\Cursor;
 use Packman\Attributes\Internal;
 
 /**
@@ -141,7 +140,7 @@ final readonly class EloquentPinRepository implements PinRepository
         ?string $space = null,
         ?ActorRef $viewer = null,
     ): CursorPaginator {
-        $limit = min($limit, $this->pagination->maxLimit);
+        $limit = $this->pagination->clamp($limit);
 
         $model = $this->query(space: $space);
         $message = $this->message($space);
@@ -157,7 +156,7 @@ final readonly class EloquentPinRepository implements PinRepository
             ->orderByDesc($model->getKeyName())
             ->cursorPaginate(
                 perPage: $limit,
-                cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
+                cursor: $cursor ?? '',
             );
     }
 

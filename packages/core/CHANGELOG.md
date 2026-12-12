@@ -4,7 +4,15 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 ## [1.0.0] - Unreleased
 
-- Require Packman Plugins 0.1.1 for application-scoped registration, shared diagnostic slots, and composition of Chatom and host activation policies.
+- Keep channel, member, message, pin and mention pages independent of the host request cursor. Skip noncanonical IDs in snapshot and stream reads. Group message references by channel for visibility checks and stream aggregates while preserving input order.
+
+- Reject malformed document blocks with the standard content error and apply the same byte limit to edits and sends. Deduplicate ranked search hits within a page, stop cursor cycles and count repeats against the scan limit.
+
+- Reuse the compiled stage order for each operation phase. Keep transaction, idempotency and after-commit behavior unchanged.
+
+- In TypeScript, preserve newer message revisions when history or send responses arrive late. Invalidate stale reads on actor changes and share the latest channel reload outcome across waiting consumers. React and Vue expose the current loading and error state.
+
+- Require Packman packages `^0.1.2` for application-scoped registration, shared diagnostic slots and composition of Chatom and host activation policies.
 
 - Verify PostgreSQL 16 catalog definitions with the same index, constraint, trigger, and function checks used on 17/18; unknown catalog versions remain unverified.
 
@@ -24,7 +32,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 
 - Older persisted optimistic rows without an exact request remain visible but return `undefined` from `retryOptimistic`. Applications can offer an explicit new send; reconstructing a retry from display fields would change the payload associated with the existing client key.
 
-- Allow compatible Opis JSON Schema 2.x releases from 2.3 onward so consumers can install the AgenTools SDK alongside core. The development lock retains 2.3.0 as the minimum lane; integration validation also exercises 2.6.0. No runtime dependency, schema, or API is added.
+- Allow compatible Opis JSON Schema 2.x releases from 2.4 onward so consumers can install the AgenTools SDK alongside core.
 
 - Expose the send client key through the unreleased optional `MessageContentData` Call capability so owner plugins can reserve trusted key namespaces. Recheck broadcast and search delivery claims at the final transport boundary after handler preflight; preserve possible earlier effects after cancellation.
 

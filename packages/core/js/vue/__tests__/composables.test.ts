@@ -50,6 +50,33 @@ describe("useChatom", () => {
 });
 
 describe("useChannels", () => {
+  it("keeps a channel reload pending when the initial request fails late", async () => {
+    let fail!: (error: Error) => void;
+    let finish!: (response: Response) => void;
+    const initial = new Promise<Response>((_, reject) => { fail = reject; });
+    const next = new Promise<Response>((resolve) => { finish = resolve; });
+    let calls = 0;
+    const { chat } = makeChat(() => ++calls === 1 ? initial : next);
+    let api!: ReturnType<typeof useChannels>;
+    const wrapper = mountUnderChat(chat, defineComponent({
+      setup() {
+        api = useChannels();
+        return () => h("div");
+      },
+    }));
+    const pending = api.reload();
+    fail(new Error("obsolete"));
+    await flush();
+    expect(api.loading.value).toBe(true);
+    expect(api.error.value).toBeNull();
+    finish(new Response(JSON.stringify(channelPage([]))));
+    await pending;
+    expect(api.loading.value).toBe(false);
+    expect(api.error.value).toBeNull();
+    wrapper.unmount();
+    chat.disconnect();
+  });
+
   it("loads the channel list and reacts to store changes", async () => {
     const { fetch } = makeFetch([
       { json: channelPage([channelRecord("a", "Alpha")]) },
