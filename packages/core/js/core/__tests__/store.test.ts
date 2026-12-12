@@ -448,3 +448,85 @@ describe("ChatomStore — optimistic reconcile", () => {
     expect(store.messages("c")[0]?._local?.status).toBe("failed");
   });
 });
+
+describe("ChatomStore high-scale batching and windowing", () => {
+  it("batches upsertMessages into a single notification and keeps newest-first order on large histories", () => {
+    const store = new ChatomStore();
+    let notifications = 0;
+    const unsubscribe = store.selectMessages("c").subscribe(() => {
+      notifications += 1;
+    });
+
+    const batch: Message[] = [];
+    const baseMs = Date.parse("2026-01-01T00:00:00.000Z");
+    for (let i = 0; i < 2000; i += 1) {
+      batch.push(
+        msg({
+          id: `m-${String(i).padStart(4, "0")}`,
+          channel_id: "c",
+          created_at: new Date(baseMs + i * 1000).toISOString(),
+        }),
+      );
+    }
+
+    store.upsertMessages("c", batch);
+    unsubscribe();
+
+    const list = store.messages("c");
+    expect(list).toHaveLength(2000);
+    expect(list[0]?.id).toBe("m-1999");
+    expect(list[1999]?.id).toBe("m-0000");
+    expect(notifications).toBe(1);
+  });
+
+  it("evicts oldest settled messages beyond maxMessagesPerChannel while preserving pending/failed optimistic rows", () => {
+    const store = new ChatomStore(undefined, { maxMessagesPerChannel: 5 });
+    store.insertOptimistic({
+      ...msg({ id: "opt-1", channel_id: "c", created_at: "2026-01-01T00:00:00.000Z" }),
+      client_message_id: "cmid-opt-1",
+      _local: { status: "pending", clientMessageId: "cmid-opt-1" },
+    });
+
+    const baseMs = Date.parse("2026-02-01T00:00:00.000Z");
+    for (let i = 0; i < 8; i += 1) {
+      store.upsertMessage(
+        msg({
+          id: `s-${String(i)}`,
+          channel_id: "c",
+          created_at: new Date(baseMs + i * 1000).toISOString(),
+        }),
+      );
+    }
+
+    const ids = store.messages("c").map((m) => m.id);
+    expect(ids).toContain("opt-1");
+    expect(ids).toHaveLength(5);
+    expect(ids).toContain("s-7");
+    expect(ids).not.toContain("s-0");
+
+    store.trimChannelMessages("c", 3);
+    expect(store.messages("c").map((m) => m.id)).toContain("opt-1");
+    expect(store.messages("c")).toHaveLength(3);
+  });
+
+  it("bounds deleted tombstones and ignores redundant presence updates", () => {
+    const store = new ChatomStore();
+    for (let i = 0; i < 2050; i += 1) {
+      store.removeMessage("c", `del-${String(i)}`);
+    }
+    // Oldest deleted message tombstone (del-0) was evicted after >2000 tombstones, while latest remains blocked.
+    store.upsertMessage(msg({ id: "del-0", channel_id: "c" }));
+    store.upsertMessage(msg({ id: "del-2049", channel_id: "c" }));
+    expect(store.messages("c").map((m) => m.id)).toEqual(["del-0"]);
+
+    let presenceTicks = 0;
+    const unsub = store.selectPresence("c").subscribe(() => {
+      presenceTicks += 1;
+    });
+    store.applyPresenceChange("c", "user:1", true);
+    store.applyPresenceChange("c", "user:1", true);
+    store.applyPresenceChange("c", "user:2", false);
+    unsub();
+    expect(presenceTicks).toBe(1);
+  });
+});

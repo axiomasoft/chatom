@@ -86,6 +86,8 @@ export interface ChatomChatOptions {
   generateId?: ClientMessageIdFactory;
   /** Bounded recovery window and explicit history page size. */
   pageSize?: number;
+  /** Optional cap on retained settled messages per channel in the store. */
+  maxMessagesPerChannel?: number;
 }
 
 /** The channel-list sub-facade. */
@@ -165,7 +167,7 @@ export class ChatomChat {
   constructor(options: ChatomChatOptions) {
     this.client = options.client;
     this.onNotice = options.onNotice;
-    this.store = options.store ?? new ChatomStore();
+    this.store = options.store ?? new ChatomStore(undefined, { maxMessagesPerChannel: options.maxMessagesPerChannel });
     this.transport = options.transport ?? new NullTransport();
     this.space = options.space;
     this.tenant = options.tenant;
