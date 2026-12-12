@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Schema;
 
 use Chatom\Forum\Internal\Schema\Steps\V1;
+use Chatom\Forum\Internal\Schema\Steps\V2\AddHighScaleForumIndexes;
 use Chatom\Forum\Internal\Schema\Steps\V2\AddReadPosition;
 use Chatom\Forum\Search\Internal\Schema\V1\CreateSearchProjectionState;
 use Chatom\Schema\Contracts\SchemaComponent;
@@ -54,6 +55,7 @@ final readonly class ForumSchemaComponent implements SchemaComponent
             '2026_10_01_000415_create_search_document' => V1\CreateSearchDocument::class,
             '2026_10_27_000416_create_search_projection_state' => CreateSearchProjectionState::class,
             '2026_11_14_000417_add_read_position' => AddReadPosition::class,
+            '2026_12_12_000418_add_high_scale_forum_indexes' => AddHighScaleForumIndexes::class,
         ];
     }
 

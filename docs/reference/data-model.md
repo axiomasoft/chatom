@@ -212,6 +212,7 @@ Primary key: `id`.
 | `chatom_members_actor_left_at_idx` | `actor_type`, `actor_id`, `left_at` | no |
 | `chatom_members_roster_idx` | `channel_id`, `id` | no |
 | `chatom_members_last_read_message_id_idx` | `last_read_message_id` | no |
+| `chatom_members_actor_type_active_idx` | `channel_id`, `actor_type`, `left_at`, `id` | no |
 
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
@@ -352,6 +353,8 @@ Primary key: —.
 | Index | Columns | Unique |
 | --- | --- | --- |
 | `chatom_receipts_receipt_key` | `actor_type`, `actor_id`, `operation`, `target_key`, `client_key` | yes |
+| `chatom_receipts_prune_idx` | `state`, `retention`, `updated_at` | no |
+| `chatom_receipts_delivery_intent_idx` | `delivery_intent_id` | no |
 
 #### `chatom_outbox` — component `core`
 
@@ -376,6 +379,7 @@ Primary key: `id`.
 | --- | --- | --- |
 | `chatom_outbox_event_id_unique` | `event_id` | yes |
 | `chatom_outbox_status_available_at_idx` | `status`, `available_at` | no |
+| `chatom_outbox_prune_idx` | `status`, `dispatched_at`, `id` | no |
 
 #### `chatom_audit_records` — component `audit`
 
@@ -459,6 +463,10 @@ Primary key: `id`.
 
 Primary key: `id`.
 
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_webhook_endpoints_space_active_idx` | `space`, `is_active`, `revoked_at` | no |
+
 #### `chatom_webhook_deliveries` — component `webhooks`
 
 | Column | Type | Null | Default |
@@ -487,6 +495,8 @@ Primary key: `id`.
 | `chatom_webhook_deliveries_endpoint_id_idx` | `endpoint_id` | no |
 | `chatom_webhook_deliveries_status_next_retry_idx` | `status`, `next_retry_at` | no |
 | `chatom_webhook_deliveries_status_lease_idx` | `status`, `lease_expires_at` | no |
+| `chatom_webhook_deliveries_prune_idx` | `status`, `updated_at`, `id` | no |
+| `chatom_webhook_deliveries_endpoint_status_idx` | `endpoint_id`, `status`, `created_at` | no |
 
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
@@ -598,6 +608,7 @@ Primary key: `id`.
 | `chatom_outbox_deliveries_available_idx` | `status`, `available_at`, `id` | no |
 | `chatom_outbox_deliveries_lease_idx` | `status`, `leased_until`, `id` | no |
 | `chatom_outbox_deliveries_source_idx` | `source_kind`, `source_id` | no |
+| `chatom_outbox_deliveries_prune_idx` | `status`, `updated_at`, `id` | no |
 
 #### `chatom_agent_reply_slots` — component `core`
 
@@ -797,6 +808,9 @@ Primary key: `channel_id`.
 | `chatom_forum_topics_category_id_idx` | `category_id` | no |
 | `chatom_forum_topics_first_message_id_idx` | `first_message_id` | no |
 | `chatom_forum_topics_accepted_message_id_idx` | `accepted_message_id` | no |
+| `chatom_forum_topics_cat_hot_key_idx` | `category_id`, `hot_rank_key`, `channel_id` | no |
+| `chatom_forum_topics_cat_top_key_idx` | `category_id`, `top_rank_key`, `channel_id` | no |
+| `chatom_forum_topics_rerank_chan_idx` | `needs_rerank`, `channel_id` | no |
 
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
@@ -962,6 +976,7 @@ Primary key: `id`.
 | --- | --- | --- |
 | `chatom_forum_flags_message_flagger_unique` | `message_id`, `flagger_member_type`, `flagger_member_id` | yes |
 | `chatom_forum_flags_message_resolved_idx` | `message_id`, `resolved_at` | no |
+| `chatom_forum_flags_open_queue_idx` | `resolved_at`, `created_at` | no |
 
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
@@ -1046,5 +1061,9 @@ Primary key: `message_id`.
 | `source_id` | uuid | yes | — |
 
 Primary key: `message_id`, `destination_id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_search_projection_state_chan_dest_idx` | `channel_id`, `destination_id` | no |
 
 <!-- /generated:data-model -->

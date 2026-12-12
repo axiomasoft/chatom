@@ -5190,6 +5190,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Schema/Internal/Steps/V2/AddHighScaleCoreIndexes.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Schema/Internal/Steps/V2/CreateMessageHides.php",
             "package": "core",
             "zone": "consistency"
@@ -6037,6 +6042,11 @@
         },
         {
             "path": "packages/forum/src/Internal/Schema/Steps/V1/CycleGuard.php",
+            "package": "forum",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/forum/src/Internal/Schema/Steps/V2/AddHighScaleForumIndexes.php",
             "package": "forum",
             "zone": "consistency"
         },
@@ -7503,6 +7513,11 @@
         },
         {
             "path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookEndpoints.php",
+            "package": "webhooks",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Schema/Steps/V2/AddHighScaleWebhookIndexes.php",
             "package": "webhooks",
             "zone": "consistency"
         },

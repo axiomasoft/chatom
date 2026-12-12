@@ -8,6 +8,7 @@ use Chatom\Schema\Contracts\RetiresSteps;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Webhooks\Internal\Schema\Steps\V1;
+use Chatom\Webhooks\Internal\Schema\Steps\V2;
 use Packman\Attributes\Internal;
 
 /** Webhook endpoints and deliveries of every space, next to the space outbox they fan out from. */
@@ -29,6 +30,7 @@ final class WebhooksSchemaComponent implements RetiresSteps, SchemaComponent
         return [
             '2026_10_01_000201_create_webhook_endpoints' => V1\CreateWebhookEndpoints::class,
             '2026_10_01_000202_create_webhook_deliveries' => V1\CreateWebhookDeliveries::class,
+            '2026_12_12_000201_add_high_scale_webhook_indexes' => V2\AddHighScaleWebhookIndexes::class,
         ];
     }
 

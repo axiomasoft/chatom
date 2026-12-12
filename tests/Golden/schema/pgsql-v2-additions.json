@@ -161,14 +161,119 @@
     ],
     "indexes": [
         {
+            "indexdef": "CREATE INDEX chatom_forum_flags_open_queue_idx ON public.chatom_forum_flags USING btree (resolved_at, created_at)",
+            "indexname": "chatom_forum_flags_open_queue_idx",
+            "tablename": "chatom_forum_flags"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_members_actor_type_active_idx ON public.chatom_forum_members USING btree (channel_id, actor_type, left_at, id)",
+            "indexname": "chatom_forum_members_actor_type_active_idx",
+            "tablename": "chatom_forum_members"
+        },
+        {
             "indexdef": "CREATE UNIQUE INDEX chatom_forum_message_hides_message_actor_unique ON public.chatom_forum_message_hides USING btree (message_id, actor_type, actor_id)",
             "indexname": "chatom_forum_message_hides_message_actor_unique",
             "tablename": "chatom_forum_message_hides"
         },
         {
+            "indexdef": "CREATE INDEX chatom_forum_outbox_prune_idx ON public.chatom_forum_outbox USING btree (status, dispatched_at, id)",
+            "indexname": "chatom_forum_outbox_prune_idx",
+            "tablename": "chatom_forum_outbox"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_outbox_deliveries_prune_idx ON public.chatom_forum_outbox_deliveries USING btree (status, updated_at, id)",
+            "indexname": "chatom_forum_outbox_deliveries_prune_idx",
+            "tablename": "chatom_forum_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_receipts_delivery_intent_idx ON public.chatom_forum_receipts USING btree (delivery_intent_id)",
+            "indexname": "chatom_forum_receipts_delivery_intent_idx",
+            "tablename": "chatom_forum_receipts"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_receipts_prune_idx ON public.chatom_forum_receipts USING btree (state, retention, updated_at)",
+            "indexname": "chatom_forum_receipts_prune_idx",
+            "tablename": "chatom_forum_receipts"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_search_projection_state_chan_dest_idx ON public.chatom_forum_search_projection_state USING btree (channel_id, destination_id)",
+            "indexname": "chatom_forum_search_projection_state_chan_dest_idx",
+            "tablename": "chatom_forum_search_projection_state"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_cat_hot_key_idx ON public.chatom_forum_topics USING btree (category_id, hot_rank_key, channel_id)",
+            "indexname": "chatom_forum_topics_cat_hot_key_idx",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_cat_top_key_idx ON public.chatom_forum_topics USING btree (category_id, top_rank_key, channel_id)",
+            "indexname": "chatom_forum_topics_cat_top_key_idx",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_rerank_chan_idx ON public.chatom_forum_topics USING btree (needs_rerank, channel_id)",
+            "indexname": "chatom_forum_topics_rerank_chan_idx",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_webhook_deliveries_endpoint_status_idx ON public.chatom_forum_webhook_deliveries USING btree (endpoint_id, status, created_at)",
+            "indexname": "chatom_forum_webhook_deliveries_endpoint_status_idx",
+            "tablename": "chatom_forum_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_webhook_deliveries_prune_idx ON public.chatom_forum_webhook_deliveries USING btree (status, updated_at, id)",
+            "indexname": "chatom_forum_webhook_deliveries_prune_idx",
+            "tablename": "chatom_forum_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_webhook_endpoints_space_active_idx ON public.chatom_forum_webhook_endpoints USING btree (space, is_active, revoked_at)",
+            "indexname": "chatom_forum_webhook_endpoints_space_active_idx",
+            "tablename": "chatom_forum_webhook_endpoints"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_members_actor_type_active_idx ON public.chatom_members USING btree (channel_id, actor_type, left_at, id)",
+            "indexname": "chatom_members_actor_type_active_idx",
+            "tablename": "chatom_members"
+        },
+        {
             "indexdef": "CREATE UNIQUE INDEX chatom_message_hides_message_actor_unique ON public.chatom_message_hides USING btree (message_id, actor_type, actor_id)",
             "indexname": "chatom_message_hides_message_actor_unique",
             "tablename": "chatom_message_hides"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_outbox_prune_idx ON public.chatom_outbox USING btree (status, dispatched_at, id)",
+            "indexname": "chatom_outbox_prune_idx",
+            "tablename": "chatom_outbox"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_outbox_deliveries_prune_idx ON public.chatom_outbox_deliveries USING btree (status, updated_at, id)",
+            "indexname": "chatom_outbox_deliveries_prune_idx",
+            "tablename": "chatom_outbox_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_receipts_delivery_intent_idx ON public.chatom_receipts USING btree (delivery_intent_id)",
+            "indexname": "chatom_receipts_delivery_intent_idx",
+            "tablename": "chatom_receipts"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_receipts_prune_idx ON public.chatom_receipts USING btree (state, retention, updated_at)",
+            "indexname": "chatom_receipts_prune_idx",
+            "tablename": "chatom_receipts"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_webhook_deliveries_endpoint_status_idx ON public.chatom_webhook_deliveries USING btree (endpoint_id, status, created_at)",
+            "indexname": "chatom_webhook_deliveries_endpoint_status_idx",
+            "tablename": "chatom_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_webhook_deliveries_prune_idx ON public.chatom_webhook_deliveries USING btree (status, updated_at, id)",
+            "indexname": "chatom_webhook_deliveries_prune_idx",
+            "tablename": "chatom_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_webhook_endpoints_space_active_idx ON public.chatom_webhook_endpoints USING btree (space, is_active, revoked_at)",
+            "indexname": "chatom_webhook_endpoints_space_active_idx",
+            "tablename": "chatom_webhook_endpoints"
         }
     ]
 }

@@ -54,6 +54,7 @@ final class CoreSchemaComponent implements RetiresSteps, SchemaComponent
             '2026_10_24_000011_create_agent_reply_changes' => V1\CreateAgentReplyChanges::class,
             '2026_10_24_000020_add_notification_join_position' => V1\AddNotificationJoinPosition::class,
             '2026_11_14_000001_create_message_hides' => V2\CreateMessageHides::class,
+            '2026_12_12_000001_add_high_scale_core_indexes' => V2\AddHighScaleCoreIndexes::class,
         ];
     }
 

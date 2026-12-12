@@ -9554,7 +9554,10 @@
                         "2026_10_27_000416_chatom_forum_forum_create_search_projection_state",
                         "2026_11_14_000001_chatom_forum_core_create_message_hides",
                         "2026_11_14_000102_chatom_forum_attachments_add_attachment_position",
-                        "2026_11_14_000417_chatom_forum_forum_add_read_position"
+                        "2026_11_14_000417_chatom_forum_forum_add_read_position",
+                        "2026_12_12_000001_chatom_forum_core_add_high_scale_core_indexes",
+                        "2026_12_12_000201_chatom_forum_webhooks_add_high_scale_webhook_indexes",
+                        "2026_12_12_000418_chatom_forum_forum_add_high_scale_forum_indexes"
                     ]
                 },
                 "reinstall": {
@@ -9599,7 +9602,10 @@
                         "2026_10_27_000416_chatom_forum_forum_create_search_projection_state",
                         "2026_11_14_000001_chatom_forum_core_create_message_hides",
                         "2026_11_14_000102_chatom_forum_attachments_add_attachment_position",
-                        "2026_11_14_000417_chatom_forum_forum_add_read_position"
+                        "2026_11_14_000417_chatom_forum_forum_add_read_position",
+                        "2026_12_12_000001_chatom_forum_core_add_high_scale_core_indexes",
+                        "2026_12_12_000201_chatom_forum_webhooks_add_high_scale_webhook_indexes",
+                        "2026_12_12_000418_chatom_forum_forum_add_high_scale_forum_indexes"
                     ],
                     "notes": [
                         {
@@ -10483,9 +10489,9 @@
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
-                "fresh_steps": 57,
-                "core_only_steps": 28,
-                "upgraded_steps": 57,
+                "fresh_steps": 62,
+                "core_only_steps": 30,
+                "upgraded_steps": 62,
                 "fresh_tables": [
                     "fu_agent_reply_changes",
                     "fu_agent_reply_slots",

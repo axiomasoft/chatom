@@ -78,10 +78,34 @@ SQL);
         'chatom_forum_attachments' => ['position'],
         'chatom_forum_topic_user_state' => ['last_seen_message_id', 'last_seen_created_at'],
     ];
+    $addedIndexes = [
+        'chatom_forum_flags_open_queue_idx',
+        'chatom_forum_members_actor_type_active_idx',
+        'chatom_forum_outbox_deliveries_prune_idx',
+        'chatom_forum_outbox_prune_idx',
+        'chatom_forum_receipts_delivery_intent_idx',
+        'chatom_forum_receipts_prune_idx',
+        'chatom_forum_search_projection_state_chan_dest_idx',
+        'chatom_forum_topics_cat_hot_key_idx',
+        'chatom_forum_topics_cat_top_key_idx',
+        'chatom_forum_topics_rerank_chan_idx',
+        'chatom_forum_webhook_deliveries_endpoint_status_idx',
+        'chatom_forum_webhook_deliveries_prune_idx',
+        'chatom_forum_webhook_endpoints_space_active_idx',
+        'chatom_members_actor_type_active_idx',
+        'chatom_outbox_deliveries_prune_idx',
+        'chatom_outbox_prune_idx',
+        'chatom_receipts_delivery_intent_idx',
+        'chatom_receipts_prune_idx',
+        'chatom_webhook_deliveries_endpoint_status_idx',
+        'chatom_webhook_deliveries_prune_idx',
+        'chatom_webhook_endpoints_space_active_idx',
+    ];
     $v2 = [];
     foreach (['columns' => 'table_name', 'indexes' => 'tablename', 'constraints' => 'table_name'] as $part => $tableKey) {
         $isAddition = static fn (array $row): bool => in_array($row[$tableKey], $addedTables, true)
-            || ($part === 'columns' && in_array($row['column_name'], $addedColumns[$row[$tableKey]] ?? [], true));
+            || ($part === 'columns' && in_array($row['column_name'], $addedColumns[$row[$tableKey]] ?? [], true))
+            || ($part === 'indexes' && in_array($row['indexname'] ?? '', $addedIndexes, true));
         $v2[$part] = array_values(array_filter($schema[$part], $isAddition));
         $schema[$part] = array_values(array_filter($schema[$part], static fn (array $row): bool => ! $isAddition($row)));
     }

@@ -13689,6 +13689,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Schema\\Steps\\V2\\AddHighScaleWebhookIndexes",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Schema\\Steps\\V2\\AddHighScaleWebhookIndexes",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Schema/Steps/V2/AddHighScaleWebhookIndexes.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Internal\\Schema\\WebhooksSchemaComponent",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Schema\\WebhooksSchemaComponent",
@@ -14681,6 +14691,16 @@
             "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
         },
         {
+            "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddHighScaleForumIndexes",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddHighScaleForumIndexes",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V2/AddHighScaleForumIndexes.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
@@ -14734,6 +14754,16 @@
             "action": "new",
             "phase": "P4",
             "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\AddHighScaleCoreIndexes",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V2\\AddHighScaleCoreIndexes",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V2/AddHighScaleCoreIndexes.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
         },
         {
             "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\CreateMessageHides",
