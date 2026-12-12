@@ -11,7 +11,6 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Illuminate\Console\Command;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Packman\Attributes\Internal;
@@ -94,7 +93,17 @@ final class PruneCommand extends Command
                 ->whereIn('status', ['pending', 'leased', 'dead']));
         }
 
-        return $this->deleteInChunks($connection, $table, $query);
+        $deleted = 0;
+        do {
+            $ids = (clone $query)->orderBy('id')->limit(self::BATCH_SIZE)->pluck('id')->all();
+
+            if ($ids === []) {
+                break;
+            }
+            $deleted += $connection->table($table)->whereIn('id', $ids)->delete();
+        } while (count($ids) === self::BATCH_SIZE);
+
+        return $deleted;
     }
 
     private function pruneDeliveries(Space $space, Carbon $cutoff): int
@@ -111,11 +120,6 @@ final class PruneCommand extends Command
             ->whereIn('status', ['succeeded', 'cancelled'])
             ->where('updated_at', '<', $cutoff);
 
-        return $this->deleteInChunks($connection, $table, $query);
-    }
-
-    private function deleteInChunks(ConnectionInterface $connection, string $table, Builder $query): int
-    {
         $deleted = 0;
         do {
             $ids = (clone $query)->orderBy('id')->limit(self::BATCH_SIZE)->pluck('id')->all();

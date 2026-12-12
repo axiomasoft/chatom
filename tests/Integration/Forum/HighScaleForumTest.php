@@ -136,7 +136,7 @@ it('skips redundant dirty writes and batches topic lock and deleted settle queri
     $scorer = app(RecomputeTopicScoresService::class);
     $locks = app(MessageReadLocks::class);
 
-    // Already marked dirty on topic creation -> markDirtyByChannel executes an UPDATE matching 0 dirty=false rows cleanly.
+    // Already marked dirty on topic creation -> markDirtyByChannel refreshes updated_at without recomputing scores.
     $store->markDirtyByChannel($channelIds[0]);
 
     // Soft-delete two channels so RecomputeTopicScoresService routes them through settleDeletedTopics().

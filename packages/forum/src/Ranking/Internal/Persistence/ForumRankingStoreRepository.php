@@ -33,7 +33,6 @@ final readonly class ForumRankingStoreRepository
     {
         ForumTopic::query()
             ->whereKey($channelId)
-            ->where('needs_rerank', false)
             ->update(['needs_rerank' => true]);
     }
 

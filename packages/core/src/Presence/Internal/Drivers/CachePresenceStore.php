@@ -109,10 +109,8 @@ final readonly class CachePresenceStore implements HighScalePresenceStore
     public function keys(string $pattern): array
     {
         $matched = [];
-        $directShard = $this->directShardForPattern($pattern);
-        $shards = $directShard !== null ? [$directShard] : $this->matchingShards($pattern);
 
-        foreach ($shards as $shard) {
+        foreach ($this->matchingShards($pattern) as $shard) {
             foreach ($this->liveShard($shard) as $key) {
                 if (fnmatch($pattern, $key)) {
                     $matched[] = $key;
@@ -308,23 +306,6 @@ final readonly class CachePresenceStore implements HighScalePresenceStore
         $pos = strrpos($key, ':');
 
         return $pos === false ? 'default' : substr($key, 0, $pos);
-    }
-
-    private function directShardForPattern(string $pattern): ?string
-    {
-        $pos = strrpos($pattern, ':');
-
-        if ($pos === false) {
-            return null;
-        }
-
-        $prefix = substr($pattern, 0, $pos);
-
-        if (strpbrk($prefix, '*?[') !== false) {
-            return null;
-        }
-
-        return $prefix;
     }
 
     private function shardKey(string $shard): string

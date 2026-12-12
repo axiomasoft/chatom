@@ -1047,6 +1047,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Spaces\Contracts\TenantContext` |
 | `Chatom\Spaces\Data\TenantKey` |
 | `Chatom\Spaces\Exceptions\TenantContextMismatchException` |
+| `Chatom\Spaces\PackmanTenantContext` |
 | `Chatom\Spaces\Testing\SpaceRegistryView` |
 | `Chatom\Spaces\Testing\SpaceTesting` |
 | `Chatom\Storage\Contracts\MediaProbe` |

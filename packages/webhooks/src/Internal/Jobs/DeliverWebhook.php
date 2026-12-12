@@ -391,13 +391,10 @@ final class DeliverWebhook implements ShouldQueue
         string $host,
         int $port,
         string $pin,
-        int $timeoutSeconds,
+        ?int $timeoutSeconds = null,
     ): Response {
-        $curl = [
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
-            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
-            CURLOPT_MAXFILESIZE => self::MAX_RESPONSE_BYTES,
-        ];
+        $timeout = max(1, $timeoutSeconds ?? 10);
+        $curl = [];
 
         // A literal address is already the URL curl will open. CURLOPT_RESOLVE cannot
         // express [ipv6]:port:[ipv6], and curl 8 rejects that entry before the POST.
@@ -407,6 +404,10 @@ final class DeliverWebhook implements ShouldQueue
             ];
         }
 
+        $curl[CURLOPT_PROTOCOLS] = CURLPROTO_HTTPS;
+        $curl[CURLOPT_REDIR_PROTOCOLS] = CURLPROTO_HTTPS;
+        $curl[CURLOPT_MAXFILESIZE] = self::MAX_RESPONSE_BYTES;
+
         $options = [
             'allow_redirects' => false,
             // An omitted proxy option falls through to HTTPS_PROXY. The proxy resolves the
@@ -415,8 +416,8 @@ final class DeliverWebhook implements ShouldQueue
             'curl' => $curl,
         ];
 
-        $response = Http::connectTimeout(min(5, $timeoutSeconds))
-            ->timeout($timeoutSeconds)
+        $response = Http::connectTimeout(min(5, $timeout))
+            ->timeout($timeout)
             ->withOptions($options)
             ->withHeaders($headers)
             ->withBody($body, 'application/cloudevents+json; charset=utf-8')
