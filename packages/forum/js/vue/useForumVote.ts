@@ -54,28 +54,42 @@ export function createForumVote(
 ): UseForumVote {
   const pending = ref(false);
   const error = ref<unknown>(null);
+  const latestPostVotes = new Map<string, number>();
+  let sequence = 0;
+  let inFlight = 0;
 
   async function vote(
     post: ForumPost,
     value: ForumVoteValue,
   ): Promise<ForumVoteProjection> {
+    const token = ++sequence;
+    latestPostVotes.set(post.id, token);
     const before = snapshot(post);
     const optimistic = project(before, value);
     apply(post.id, optimistic);
 
+    inFlight += 1;
     pending.value = true;
     error.value = null;
     try {
       const reconciled = await client.vote(post.id, value);
-      apply(post.id, reconciled);
+      if (latestPostVotes.get(post.id) === token) {
+        apply(post.id, reconciled);
+      }
       return reconciled;
     } catch (err: unknown) {
-      // Roll the row back to its pre-vote state.
-      apply(post.id, before);
-      error.value = err;
+      if (latestPostVotes.get(post.id) === token) {
+        // Roll the row back to its pre-vote state.
+        apply(post.id, before);
+        error.value = err;
+      }
       return before;
     } finally {
-      pending.value = false;
+      if (latestPostVotes.get(post.id) === token) {
+        latestPostVotes.delete(post.id);
+      }
+      inFlight -= 1;
+      pending.value = inFlight > 0;
     }
   }
 

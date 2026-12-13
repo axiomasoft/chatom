@@ -29,12 +29,12 @@ const attachments = computed<readonly Attachment[]>(() => props.files);
  * Allowlisted protocols for an attachment url. Attachments are downloadable/viewable
  * binaries, so http/https only (no `mailto:`, never `data:`/`javascript:`).
  */
-const SAFE_PROTOCOL = /^https?:/i;
+const SAFE_PROTOCOL = /^https?:\/\/\S/i;
 
 /** A protocol-allowlisted, trimmed url, or `null` when unsafe/absent. */
 function safeUrl(value: unknown): string | null {
   const raw = typeof value === "string" ? value.trim() : "";
-  return SAFE_PROTOCOL.test(raw) ? raw : null;
+  return raw !== "" && !/[\u0000-\u001F\u007F]/.test(raw) && SAFE_PROTOCOL.test(raw) ? raw : null;
 }
 
 /** A type → emoji icon for the non-image file chip. */

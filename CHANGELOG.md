@@ -13,6 +13,14 @@ Release notes live with each package:
 
 ## [Unreleased]
 
+- Optimize high-scale workloads across core, add-ons, and JS clients: add append-only V2 composite database indexes, paginate rosters by actor type, eliminate O(N) poll vote recomputation, chunk attachment sweeps and webhook delivery pruning, add Redis SCAN/MGET/Lua presence storage with channel prefix sharding, and add delivery circuit-breaking for consistently failing webhook endpoints.
+- Harden JSON validation, payload bounds, soft-deleted channel authorization, tenant cursor isolation, webhook SSRF/redirect bounds, and URL/media sanitization across PHP and TypeScript renderers.
+- Improve TypeScript store and client UI performance with binary-search batched history insertion, optional channel history windowing/eviction, bounded deletion tombstones, Shadow DOM focus-trap support, Vue shallow readonly reactivity, and stripped Options API in the CDN widget bundle.
+
+- Keep first pages independent of the host request cursor across core and forum. Preserve newer edits during client reconciliation and propagate the latest channel reload result to all waiting consumers.
+
+- Batch attachment locks, poll reads and message visibility checks. Fix webhook retry exhaustion, short voice waveforms and nested query measurements. Preserve numeric space names in the AgenTools bridge and skip duplicate owner lookups.
+
 - A `mention` node names its actor only by `attrs.actorType` and `attrs.actorId`; the former `userId` attribute is no longer read, and a node without both is rejected (`mention_missing_actor_id`).
 
 - Support only the current Node LTS, 26, for the TypeScript packages and tooling: `engines.node` is `>=26`, `@types/node` follows it and CI runs one Node 26 lane.
@@ -25,7 +33,7 @@ Release notes live with each package:
 
 - Add optional AgenTools PLAN2 PostgreSQL intake, assistant mapping, immutable encrypted response/delivery and source-fencing adapters. Verify installed PHP 8.5 / Laravel 13.35 / Opis 2.6 with real owner stores, native Chatom delivery, lease/CAS, restart and lost-ACK replay. The owner integration is committed in the canonical AgenTools `main`; the current transcript handoff records qualified host/cleanup behavior and the remaining Actions, full lifecycle/resource and live voice gates.
 
-- Allow core runtime Opis 2.3 and later compatible 2.x releases so the private AgenTools SDK's ^2.6 constraint can coexist. Keep the root development lock at 2.3.0 and verify contracts against 2.6.0; no new runtime package or frozen artifact baseline.
+- Allow core runtime Opis JSON Schema `^2.4` and later compatible 2.x releases so the AgenTools SDK can coexist; no new runtime package or frozen artifact baseline.
 
 - Harden the candidate AI transcript adapter after independent I1–I5 review: reserve host STT receipt keys, preserve channel-pair ACL grants in mixed batches, and attach cleanup retries to content-free native facts. Recheck broadcast/search leases before transport and serialize webhook purge against every claimable retry state.
 

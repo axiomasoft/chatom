@@ -21,15 +21,18 @@ use Packman\Attributes\Internal;
  * SKIP LOCKED on PostgreSQL keeps workers from blocking; it is not an order.
  */
 #[Internal]
-final readonly class OutboxRelay
+final class OutboxRelay
 {
+    /** @var array<string, true> */
+    private array $readyTables = [];
+
     public function __construct(
-        private SpaceTransactions $transactions,
-        private SpaceDefinitions $spaces,
-        private OutboxWriter $writer,
-        private DeliveryRelay $deliveries,
-        private RelayTenant $tenants,
-        private RelayHeartbeat $heartbeat,
+        private readonly SpaceTransactions $transactions,
+        private readonly SpaceDefinitions $spaces,
+        private readonly OutboxWriter $writer,
+        private readonly DeliveryRelay $deliveries,
+        private readonly RelayTenant $tenants,
+        private readonly RelayHeartbeat $heartbeat,
     ) {}
 
     public function process(int $limit = 100, bool $explicitMode = false): int
@@ -80,9 +83,13 @@ final readonly class OutboxRelay
     {
         $connection = $this->transactions->connection($space->spaceId());
         $table = DeliveryStorage::table($this->spaces, $space->spaceId(), 'outbox');
+        $tableKey = ($connection->getName() ?? '').':'.$table;
 
-        if (! $connection->getSchemaBuilder()->hasTable($table)) {
-            return 0;
+        if (! isset($this->readyTables[$tableKey])) {
+            if (! $connection->getSchemaBuilder()->hasTable($table)) {
+                return 0;
+            }
+            $this->readyTables[$tableKey] = true;
         }
 
         $origins = $this->heartbeat->origins($space, 'events');

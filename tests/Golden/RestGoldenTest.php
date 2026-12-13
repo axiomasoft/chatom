@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 uses(RefreshDatabase::class);
 
 afterEach(function (): void {
+    app('url')->forceRootUrl(null);
     Carbon::setTestNow();
     Str::createUuidsNormally();
 });

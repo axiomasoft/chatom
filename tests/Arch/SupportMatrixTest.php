@@ -10,7 +10,7 @@ it('preserves the declared platform requirements and their CI coverage', functio
     $root = dirname(__DIR__, 2);
     $matrix = json_decode((string) file_get_contents($root.'/docs/support-matrix.json'), true, flags: JSON_THROW_ON_ERROR);
 
-    expect($matrix['php'])->toBe(['8.4', '8.5'])
+    expect($matrix['php'])->toBe(['8.4', '8.5', '8.6'])
         ->and($matrix['laravel'])->toBe(['13'])
         ->and($matrix['node'])->toBe(['26'])
         ->and($matrix['databases'])->toBe([

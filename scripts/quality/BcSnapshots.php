@@ -159,9 +159,16 @@ final class BcSnapshots
     /** @return array<string, string> declaration => relative owning file */
     public static function declarations(string $directory): array
     {
+        return self::inspectDeclarations($directory)['symbols'];
+    }
+
+    /** @return array{symbols: array<string, string>, internalClasses: array<string, true>} */
+    private static function inspectDeclarations(string $directory): array
+    {
         $directory = realpath($directory) ?: throw new RuntimeException('Missing owning source directory '.$directory);
         $parser = (new ParserFactory)->createForHostVersion();
         $symbols = [];
+        $internalClasses = [];
         $files = [];
 
         if (is_dir($directory.'/src')) {
@@ -204,12 +211,29 @@ final class BcSnapshots
                         throw new RuntimeException('Duplicate owning declaration '.$name);
                     }
                     $symbols[$name] = substr($file, strlen($directory) + 1);
+                    if ($node instanceof ClassLike && self::hasInternalAttribute($node)) {
+                        $internalClasses[$name] = true;
+                    }
                 }
             }
         }
         ksort($symbols);
+        ksort($internalClasses);
 
-        return $symbols;
+        return ['symbols' => $symbols, 'internalClasses' => $internalClasses];
+    }
+
+    private static function hasInternalAttribute(ClassLike $node): bool
+    {
+        foreach ($node->attrGroups as $group) {
+            foreach ($group->attrs as $attr) {
+                if ($attr->name->toString() === 'Packman\\Attributes\\Internal') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /** @return array<string, mixed> */
@@ -267,7 +291,29 @@ final class BcSnapshots
             $dependencies[$owner] = ['name' => $manifest['name'], 'version' => $manifest['version'], 'source' => $revision, 'tree' => trim(self::command(['git', 'rev-parse', $revision.':packages/'.$owner], $this->root))];
 
             if ($owner === $package) {
-                $manifest['repositories'] = [['type' => 'path', 'url' => '.bc-deps/*', 'options' => ['symlink' => false, 'versions' => $versions]]];
+                $repositories = [['type' => 'path', 'url' => '.bc-deps/*', 'options' => ['symlink' => false, 'versions' => $versions]]];
+                foreach ($rootComposer['repositories'] ?? [] as $repository) {
+                    if (! is_array($repository) || ($repository['type'] ?? null) !== 'path' || ! is_string($repository['url'] ?? null)) {
+                        continue;
+                    }
+                    $url = $repository['url'];
+                    if (str_starts_with($url, 'packages/') || $url === 'packages' || str_starts_with($url, 'examples/')) {
+                        continue;
+                    }
+                    $wildcardPos = strcspn($url, '*?[');
+                    $prefix = rtrim(substr($url, 0, $wildcardPos), '/');
+                    $suffix = ltrim(substr($url, $wildcardPos), '/');
+                    $resolved = realpath($prefix === '' ? $this->root : $this->root.'/'.$prefix);
+                    if ($resolved === false || ! is_dir($resolved)) {
+                        continue;
+                    }
+                    $repository['url'] = $suffix === '' ? $resolved : $resolved.'/'.$suffix;
+                    $options = is_array($repository['options'] ?? null) ? $repository['options'] : [];
+                    $options['symlink'] = false;
+                    $repository['options'] = $options;
+                    $repositories[] = $repository;
+                }
+                $manifest['repositories'] = $repositories;
                 $manifest['config']['allow-plugins'] = false;
                 unset($manifest['scripts']);
             } else {
@@ -277,7 +323,7 @@ final class BcSnapshots
         }
         file_put_contents($destination.'/.gitignore', "/vendor/\n");
         self::baseline($destination, []);
-        $symbols = self::declarations($destination);
+        ['symbols' => $symbols, 'internalClasses' => $internalClasses] = self::inspectDeclarations($destination);
         $inspect = self::command([PHP_BINARY, dirname(__DIR__, 2).'/tools/bc-check/inspect.php', $destination], $this->root);
         $exports = json_decode($inspect, true, flags: JSON_THROW_ON_ERROR);
         // Anonymous classes inside function-only files are reflected by Roave but are not named declarations.
@@ -293,12 +339,16 @@ final class BcSnapshots
         $publicManifest = $destination.'/resources/contracts/php-api.json';
 
         if (is_file($publicManifest)) {
-            $public = array_keys(self::json($publicManifest)['types']);
+            $manifestData = self::json($publicManifest);
+            $public = array_keys(is_array($manifestData['symbols'] ?? null) ? $manifestData['symbols'] : (is_array($manifestData['types'] ?? null) ? $manifestData['types'] : []));
 
             if (array_diff($public, $exports['classes']) !== []) {
                 throw new RuntimeException('Public manifest classes missing from owning Roave autoload');
             }
-            $publicExports = array_filter($exports['classes'], static fn (string $class): bool => ! str_contains($class, '\\Internal\\'));
+            $publicExports = array_filter(
+                $exports['classes'],
+                static fn (string $class): bool => ! str_contains($class, '\\Internal\\') && ! isset($internalClasses[$class]),
+            );
 
             if (array_diff($publicExports, $public) !== []) {
                 throw new RuntimeException('Owning public exports missing from public manifest');
@@ -319,7 +369,7 @@ final class BcSnapshots
             $installed = array_column(self::json($destination.'/composer.lock')['packages'], 'version', 'name');
         }
 
-        return ['source' => $revision, 'package' => $package, 'tree' => $dependencies[$package]['tree'], 'autoload' => $packages[$package]['autoload'] ?? [], 'classes' => $exports['classes'], 'functions' => $exports['functions'], 'publicClasses' => count($public), 'declarations' => $symbols, 'localPackages' => $dependencies, 'installed' => $installed];
+        return ['source' => $revision, 'package' => $package, 'tree' => $dependencies[$package]['tree'], 'autoload' => $packages[$package]['autoload'] ?? [], 'classes' => $exports['classes'], 'functions' => $exports['functions'], 'publicClasses' => count($public), 'declarations' => $symbols, 'internalClasses' => array_keys($internalClasses), 'localPackages' => $dependencies, 'installed' => $installed];
     }
 
     public static function initialize(string $repo): void
@@ -360,8 +410,9 @@ final class BcSnapshots
      * Parse only declaration positions in known Roave 8.23 messages. Unknown messages stay breaking.
      *
      * @param  array<string, string>  $symbols
+     * @param  array<string, true>  $internalClasses
      */
-    public static function internalDeclaration(string $description, array $symbols): bool
+    public static function internalDeclaration(string $description, array $symbols, array $internalClasses = []): bool
     {
         $name = '[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*';
         $owner = '(?<owner>'.$name.')';
@@ -385,7 +436,8 @@ final class BcSnapshots
         ];
         foreach ($patterns as $pattern) {
             if (preg_match('~^'.$pattern.'$~Ds', $description, $match)) {
-                return isset($symbols[$match['owner']]) && str_contains($match['owner'], '\\Internal\\');
+                return isset($symbols[$match['owner']])
+                    && (str_contains($match['owner'], '\\Internal\\') || isset($internalClasses[$match['owner']]));
             }
         }
 
@@ -439,15 +491,18 @@ final class BcSnapshots
         }
     }
 
-    /** @param array<string, string> $symbols */
-    public function compare(string $repo, string $from, string $to, array $symbols, string $output): array
+    /**
+     * @param  array<string, string>  $symbols
+     * @param  array<string, true>  $internalClasses
+     */
+    public function compare(string $repo, string $from, string $to, array $symbols, string $output, array $internalClasses = []): array
     {
         self::baseline($repo, []);
         $raw = $this->roave($repo, $from, $to, $output.'-raw');
         $ignored = [];
         $public = [];
         foreach ($raw['errors'] as $error) {
-            if (self::internalDeclaration($error['description'], $symbols)) {
+            if (self::internalDeclaration($error['description'], $symbols, $internalClasses)) {
                 $ignored[] = '[BC] '.strtoupper($error['modificationType']).': '.$error['description'];
             } else {
                 $public[] = $error;
@@ -468,7 +523,7 @@ final class BcSnapshots
         $supplementalPublic = [];
         $supplementalInternal = [];
         foreach ($supplemental as $error) {
-            if (self::internalDeclaration($error['description'], $symbols)) {
+            if (self::internalDeclaration($error['description'], $symbols, $internalClasses)) {
                 $supplementalInternal[] = $error;
             } else {
                 $supplementalPublic[] = $error;
@@ -560,7 +615,14 @@ final class BcSnapshots
                     self::remove($repo.'/vendor');
                     $commits[$side] = self::commit($repo, 'source-'.$sha);
                 }
-                $comparison = $this->compare($repo, $commits['from'], $commits['to'], $old['declarations'] + $new['declarations'], $output.'/'.$owner);
+                $comparison = $this->compare(
+                    $repo,
+                    $commits['from'],
+                    $commits['to'],
+                    $old['declarations'] + $new['declarations'],
+                    $output.'/'.$owner,
+                    array_fill_keys($old['internalClasses'] ?? [], true),
+                );
                 $surfaces = sdRun($this->root, $from, $toSha, $owner);
                 $effectiveExit = ! $surfaces['major'] && ($comparison['exit'] === 3 || $surfaces['breaking'] !== []) ? 3 : 0;
                 $report['packages'][$owner] = ['from' => $old, 'to' => $new, 'comparison' => $comparison, 'surfaces' => $surfaces, 'exit' => $effectiveExit];

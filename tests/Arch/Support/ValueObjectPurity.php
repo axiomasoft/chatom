@@ -112,6 +112,7 @@ final class ValueObjectPurity
         'Chatom\\Plugins\\PluginManifest' => 'plugin manifest service, not a value',
         'Chatom\\Search\\SearchProjectionSource' => 'search projection source, not a value',
         'Chatom\\Search\\SearchProjectionWriter' => 'search projection writer, not a value',
+        'Chatom\\Spaces\\PackmanTenantContext' => 'tenant context adapter, not a value',
         'Chatom\\Telemetry\\Signals' => 'telemetry service, not a value',
         'Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions' => 'options factory, not a value',
         'Chatom\\Webhooks\\Configuration\\WebhooksOptions' => 'options factory, not a value',

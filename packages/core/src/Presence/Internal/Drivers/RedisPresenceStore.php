@@ -6,9 +6,11 @@ namespace Chatom\Presence\Internal\Drivers;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Realtime\Internal\Contracts\HighScalePresenceStore;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\Connections\PhpRedisConnection;
+use Illuminate\Redis\Connections\PredisConnection;
 use Packman\Attributes\Internal;
 
 /**
@@ -23,22 +25,24 @@ use Packman\Attributes\Internal;
  * factory: building the store never opens a socket, so `presenceStore('redis')`
  * resolves cleanly even where no live Redis is reachable (tests/CI). The actual
  * connection is only touched when a presence operation runs.
- *
- * Keys live under a fixed namespace (chatom:presence:) so enumeration can target
- * just presence entries; the public contract speaks bare logical keys, and this
- * store maps to/from the namespace internally — matching the other stores.
- *
- * keys(pattern): implemented with the Redis KEYS command. KEYS is O(N) over the
- * keyspace and blocks the server, so it is acceptable for the modest presence
- * keyspace but NOT a hot path. A production hardening is to switch to a
- * non-blocking SCAN cursor loop; KEYS is the portable baseline because Laravel's
- * scan() wrapper has divergent cursor semantics between the phpredis and predis
- * clients, which a single implementation cannot paper over cleanly.
  */
 #[Internal]
-final readonly class RedisPresenceStore implements PresenceStore
+final readonly class RedisPresenceStore implements HighScalePresenceStore
 {
     private const string PREFIX = 'chatom:presence:';
+
+    private const int MGET_CHUNK_SIZE = 500;
+
+    private const int SCAN_COUNT = 200;
+
+    private const string TOUCH_IF_ABSENT_LUA = <<<'LUA'
+local created = redis.call('SET', KEYS[1], ARGV[2], 'EX', tonumber(ARGV[1]), 'NX')
+if created then
+  return 1
+end
+redis.call('SETEX', KEYS[1], tonumber(ARGV[1]), ARGV[2])
+return 0
+LUA;
 
     public function __construct(
         private RedisFactory $redis,
@@ -57,6 +61,19 @@ final readonly class RedisPresenceStore implements PresenceStore
         ]);
     }
 
+    public function touchIfAbsent(string $key, int $ttlSeconds): bool
+    {
+        $connection = $this->connection();
+        $namespaced = $this->namespaced(key: $key);
+        $timestamp = (string) CarbonImmutable::now()->getTimestamp();
+
+        $created = $connection instanceof PhpRedisConnection || $connection instanceof PredisConnection
+            ? $connection->eval(self::TOUCH_IF_ABSENT_LUA, 1, $namespaced, $ttlSeconds, $timestamp)
+            : $connection->command('eval', [self::TOUCH_IF_ABSENT_LUA, 1, $namespaced, $ttlSeconds, $timestamp]);
+
+        return (int) (is_scalar($created) ? $created : 0) === 1;
+    }
+
     public function forget(string $key): void
     {
         $this->connection()->command('del', [$this->namespaced(key: $key)]);
@@ -70,15 +87,57 @@ final readonly class RedisPresenceStore implements PresenceStore
         return (int) $exists > 0;
     }
 
+    public function existsMany(array $keys): array
+    {
+        if ($keys === []) {
+            return [];
+        }
+
+        $connection = $this->connection();
+        $result = [];
+
+        foreach (array_chunk(array_values(array_unique($keys)), self::MGET_CHUNK_SIZE) as $chunk) {
+            $namespaced = array_map(fn (string $key): string => $this->namespaced(key: $key), $chunk);
+            /** @var array<int, mixed> $values */
+            $values = $connection->command('mget', [$namespaced]);
+
+            foreach ($chunk as $index => $key) {
+                $value = $values[$index] ?? null;
+                $result[$key] = is_string($value) && $value !== '';
+            }
+        }
+
+        return $result;
+    }
+
     public function keys(string $pattern): array
     {
-        /** @var array<int, string> $found */
-        $found = $this->connection()->command('keys', [self::PREFIX.$pattern]);
+        $connection = $this->connection();
+        $cursor = 0;
+        $matched = [];
 
-        return array_map(
-            fn (string $key): string => $this->stripNamespace(key: $key),
-            $found,
-        );
+        do {
+            $scan = $connection instanceof PhpRedisConnection || $connection instanceof PredisConnection
+                ? $connection->scan($cursor, ['match' => self::PREFIX.$pattern, 'count' => self::SCAN_COUNT])
+                : $connection->command('scan', [$cursor, ['match' => self::PREFIX.$pattern, 'count' => self::SCAN_COUNT]]);
+
+            if (! is_array($scan) || count($scan) < 2) {
+                break;
+            }
+
+            $nextCursor = $scan[0];
+            $batch = is_array($scan[1]) ? $scan[1] : [];
+
+            foreach ($batch as $foundKey) {
+                if (is_string($foundKey)) {
+                    $matched[] = $this->stripNamespace(key: $foundKey);
+                }
+            }
+
+            $cursor = is_int($nextCursor) || is_string($nextCursor) ? (int) $nextCursor : 0;
+        } while ($cursor !== 0);
+
+        return array_values(array_unique($matched));
     }
 
     public function lastTouchedAt(string $key): ?CarbonInterface

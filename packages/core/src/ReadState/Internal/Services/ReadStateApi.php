@@ -9,7 +9,6 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
-use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
@@ -61,10 +60,13 @@ final readonly class ReadStateApi implements ReadState
 
     public function readBy(ReadBy $query): array
     {
-        return array_values($this->readState->readBy($this->message($query->message->value, $query->space?->value))
-            ->map(fn (ChannelMember $member): ActorRef => ActorRef::of($member->actor_type, $member->actor_id))
-            ->values()
-            ->values()->all());
+        $message = $this->message($query->message->value, $query->space?->value);
+        $readers = [];
+        foreach ($this->readState->readBy($message) as $member) {
+            $readers[] = ActorRef::of($member->actor_type, $member->actor_id);
+        }
+
+        return $readers;
     }
 
     private function channel(string $id, ?string $space): Channel

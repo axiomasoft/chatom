@@ -204,7 +204,8 @@ it('acquires FOR UPDATE locks on candidate changes and slots and rechecks cutoff
 
     $deletes = array_values(array_filter($queries, static fn (string $sql): bool => str_starts_with(strtolower($sql), 'delete from')));
     expect($deletes)->not->toBe([]);
+    // Identifier quoting is dialect-specific: MySQL wraps columns in backticks, SQLite and PostgreSQL in double quotes.
     foreach ($deletes as $deleteSql) {
-        expect(strtolower($deleteSql))->toContain('"updated_at" < ?');
+        expect(str_replace(['`', '"'], '', strtolower($deleteSql)))->toContain('updated_at < ?');
     }
 });

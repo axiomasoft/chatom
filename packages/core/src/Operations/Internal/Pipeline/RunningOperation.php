@@ -271,6 +271,10 @@ final class RunningOperation implements OperationContext
      */
     private function changedKeys(array $before, array $after): array
     {
+        if ($before === $after) {
+            return [];
+        }
+
         $keys = array_unique([...array_keys($before), ...array_keys($after)]);
 
         return array_values(array_filter($keys, static fn (string $key): bool => ! array_key_exists($key, $before) || ! array_key_exists($key, $after) || $before[$key] !== $after[$key]));

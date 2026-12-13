@@ -22,7 +22,7 @@ final readonly class MessagePurgeService implements MessagePurge
 
     public function purge(PurgeMessage $command): void
     {
-        $space = $this->spaces->get($command->space !== null ? $command->space->value : 'default');
+        $space = $this->spaces->get($command->space->value ?? 'default');
         $message = $this->repository->findWithTrashed($command->message->value, $space->getId())
             ?? throw MessageNotFoundException::forMessage("Unknown chatom message [{$command->message->value}].");
 

@@ -25,11 +25,11 @@ final class SearchRequest extends ChatomFormRequest
     {
         return [
             'q' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'category' => ['sometimes', 'nullable', 'string'],
-            'tag' => ['sometimes', 'nullable', 'string'],
-            'author' => ['sometimes', 'nullable', 'string'],
+            'category' => ['sometimes', 'nullable', 'string', 'max:128'],
+            'tag' => ['sometimes', 'nullable', 'string', 'max:128'],
+            'author' => ['sometimes', 'nullable', 'string', 'max:128'],
             'solved' => ['sometimes', 'nullable', 'boolean'],
-            'sort' => ['sometimes', 'nullable', 'string'],
+            'sort' => ['sometimes', 'nullable', 'string', 'max:32'],
         ];
     }
 

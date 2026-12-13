@@ -5,7 +5,7 @@
  * bounded top-N with no cursor, so `hasMore` is simply false there.
  */
 
-import { readonly, ref, shallowRef, type Ref } from "vue";
+import { readonly, ref, shallowReadonly, shallowRef, type Ref } from "vue";
 import type { ForumClient, SearchOptions } from "../headless/client.js";
 import type { ForumSearchResult } from "../headless/types.js";
 import { useForumClient } from "./useForumClient.js";
@@ -39,20 +39,23 @@ export function createForumSearch(client: ForumClient): UseForumSearch {
   const loading = ref(false);
   const error = ref<unknown>(null);
   let lastOptions: SearchOptions = {};
+  let epoch = 0;
 
   async function search(options: SearchOptions = {}): Promise<void> {
+    const generation = ++epoch;
     lastOptions = options;
     loading.value = true;
     error.value = null;
     try {
       const page = await client.search(options);
+      if (generation !== epoch) return;
       results.value = page.data;
       cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
     } catch (err: unknown) {
-      error.value = err;
+      if (generation === epoch) error.value = err;
     } finally {
-      loading.value = false;
+      if (generation === epoch) loading.value = false;
     }
   }
 
@@ -60,6 +63,7 @@ export function createForumSearch(client: ForumClient): UseForumSearch {
     if (cursor.value === null || loading.value) {
       return false;
     }
+    const generation = epoch;
     loading.value = true;
     error.value = null;
     try {
@@ -67,20 +71,21 @@ export function createForumSearch(client: ForumClient): UseForumSearch {
         ...lastOptions,
         cursor: cursor.value,
       });
+      if (generation !== epoch) return false;
       results.value = [...results.value, ...page.data];
       cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
       return page.data.length > 0;
     } catch (err: unknown) {
-      error.value = err;
+      if (generation === epoch) error.value = err;
       return false;
     } finally {
-      loading.value = false;
+      if (generation === epoch) loading.value = false;
     }
   }
 
   return {
-    results: readonly(results),
+    results: shallowReadonly(results),
     loading: readonly(loading),
     hasMore: readonly(hasMore),
     error: readonly(error),

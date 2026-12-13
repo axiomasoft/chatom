@@ -7,6 +7,7 @@ namespace Chatom\Telemetry;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Telemetry\Internal\NullSignalRecorder;
 use Chatom\Telemetry\Internal\Services\SignalFields;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
@@ -23,6 +24,10 @@ final readonly class Signals
 
     public function sendOutcome(string $operation, string $outcome): void
     {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $this->recorder->count(
             SignalName::SendOutcome,
             1,
@@ -35,12 +40,20 @@ final readonly class Signals
 
     public function afterCommitFailure(string $operation, string $stage): void
     {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $this->recorder->count(SignalName::AfterCommitFail, 1, ['operation' => $operation]);
         $this->recorder->trace(SignalName::AfterCommitFail->value, ['operation' => $operation, 'stage' => $stage]);
     }
 
     public function delivery(string $status, ?string $failureClass = null): void
     {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $labels = ['outcome' => $status];
 
         if (is_string($failureClass) && $failureClass !== '') {
@@ -56,6 +69,10 @@ final readonly class Signals
 
     public function recoveryFail(string $outcome): void
     {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $this->recorder->count(
             SignalName::RecoveryFail,
             1,
@@ -65,6 +82,10 @@ final readonly class Signals
 
     public function corr(string $operationId, string $operation): void
     {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $this->recorder->trace('SIG-CORR', [
             'correlation_id' => $operationId,
             'operation' => $operation,
@@ -73,6 +94,10 @@ final readonly class Signals
 
     public function outboxAge(float $seconds, int $due): void
     {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $this->recorder->gauge(
             SignalName::OutboxAge,
             $seconds,
@@ -87,6 +112,10 @@ final readonly class Signals
 
     public function drift(Projection $projection): void
     {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $this->recorder->count(
             SignalName::ProjDrift,
             1,
@@ -113,6 +142,10 @@ final readonly class Signals
         string $receipt,
         array $protected = [],
     ): void {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $record = SignalFields::operation(
             id: $id,
             correlation: $correlation,
@@ -148,6 +181,10 @@ final readonly class Signals
         ?string $errorCode,
         array $protected = [],
     ): void {
+        if ($this->recorder instanceof NullSignalRecorder) {
+            return;
+        }
+
         $record = SignalFields::delivery(
             event: $event,
             deliveryId: $deliveryId,

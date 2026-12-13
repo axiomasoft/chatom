@@ -59,7 +59,7 @@ final class RecoveryController extends Controller
         $oldest = is_array($messages) ? end($messages) : false;
         $snapshot['history_cursor'] = $snapshot['history_continuation'] !== null && is_array($oldest)
             ? HistoryCursor::wrap(
-                'messages:'.$spaceId.':'.$channel,
+                $this->listScope($request, 'messages', $channel),
                 new Cursor(['position' => $oldest['position'], 'id' => $oldest['id']], true)->encode(),
             )
             : null;

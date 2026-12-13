@@ -47,7 +47,7 @@ final readonly class DefaultChannelNamer implements ChannelNamer
     /** One channel-name segment: as is when it is channel-pattern safe, otherwise `~` + unpadded base64url. */
     public static function segment(string $value): string
     {
-        if (preg_match('/^[A-Za-z0-9_:@-]+$/', $value) === 1) {
+        if (preg_match('/^[A-Za-z0-9_:@-]+$/D', $value) === 1) {
             return $value;
         }
 

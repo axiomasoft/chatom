@@ -39,9 +39,9 @@ final readonly class PersistMarkRead implements Stage
         $before = $this->reads->watermarksFor($actor, [$channelId])[$channelId] ?? 0;
 
         $postNumber = $this->resolvePostNumber(command: $command, channelId: $channelId);
-        $unreadBefore = $this->reads->unreadCountsFor($actor, [$channelId])[$channelId] ?? 0;
+        $unreadBefore = $postNumber <= $before ? ($this->reads->unreadCountsFor($actor, [$channelId])[$channelId] ?? 0) : null;
         $state = $this->store->advanceWatermark(
-            memberId: $this->actors->refOf($command->reader),
+            memberId: $actor,
             channelId: $channelId,
             postNumber: $postNumber,
             readAt: Date::now(),
@@ -49,7 +49,10 @@ final readonly class PersistMarkRead implements Stage
         );
         $context->put($state);
 
-        if ($state->last_seen_post_number <= $before && ($this->reads->unreadCountsFor($actor, [$channelId])[$channelId] ?? 0) >= $unreadBefore) {
+        if ($state->last_seen_post_number <= $before
+            && $unreadBefore !== null
+            && ($this->reads->unreadCountsFor($actor, [$channelId])[$channelId] ?? 0) >= $unreadBefore
+        ) {
             $context->markUnchanged();
 
             return;

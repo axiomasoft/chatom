@@ -164,7 +164,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
+        php: ['8.4', '8.5', '8.6']
         laravel: ['13.*']
         include:
           - laravel: '13.*'
@@ -213,7 +213,16 @@ jobs:
           composer show orchestra/testbench | grep -E '^(name|versions)'
 
       - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
-        run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+        env:
+          PHP_LANE: ${{ matrix.php }}
+        run: |
+          # No roave/backward-compatibility-check release allows PHP 8.6 yet (8.27 declares ~8.4.0 || ~8.5.0). The 8.6 lane
+          # installs the isolated tool past that one constraint so its tests still run there; the BC gate itself runs on 8.4.
+          platform=()
+          if [[ "$PHP_LANE" == 8.6 ]]; then
+            platform=(--ignore-platform-req=php)
+          fi
+          composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress "${platform[@]}"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -698,7 +707,7 @@ jobs:
         run: |
           gate=scripts/release/bc-gate.sh
           # A base that predates the gate has no tools to trust: this tree's own gate runs, once, until the base has them.
-          if [[ "$EVENT_NAME" == pull_request ]] && git cat-file -e "${BASE_SHA}:scripts/release/bc-gate.sh" 2>/dev/null; then
+          if [[ "$EVENT_NAME" == pull_request ]] && git cat-file -e "${BASE_SHA}:scripts/release/bc-gate.sh" 2>/dev/null && git grep -qF "['symbols']" "${BASE_SHA}" -- scripts/quality/BcSnapshots.php 2>/dev/null; then
             ln -s "$GITHUB_WORKSPACE/../packman" var/packman
             git worktree add --detach var/bc-base "$BASE_SHA"
             composer --working-dir=var/bc-base install --prefer-dist --no-interaction --no-progress --no-scripts

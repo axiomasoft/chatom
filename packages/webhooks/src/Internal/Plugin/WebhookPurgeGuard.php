@@ -54,12 +54,24 @@ final class WebhookPurgeGuard implements MessagePurgeMemberV2
         $connection = $query->getConnection();
         $table = resolve(SpaceDefinitions::class)->get($space)->table('webhook_deliveries');
         $query->orderBy('id')->lockForUpdate()->chunkById(100, function ($rows) use ($connection, $table): void {
+            /** @var array<string, list<int|string>> $buckets */
+            $buckets = [];
             foreach ($rows as $row) {
                 $possible = $row->attempts > 0 || in_array($row->status, WebhookDeliveryStatus::values(WebhookDeliveryStatus::Delivered, WebhookDeliveryStatus::Dead), true);
-                $connection->table($table)->where('id', $row->id)->update([
-                    'payload' => '[]', 'last_error' => null, 'lease_token' => null, 'lease_expires_at' => null,
-                    'status' => $row->status === WebhookDeliveryStatus::Delivered->value ? WebhookDeliveryStatus::Delivered->value : WebhookDeliveryStatus::Suppressed->value,
-                    'failure_class' => $possible ? 'resource_purged_after_dispatch_possible' : 'resource_purged',
+                $status = $row->status === WebhookDeliveryStatus::Delivered->value ? WebhookDeliveryStatus::Delivered->value : WebhookDeliveryStatus::Suppressed->value;
+                $failureClass = $possible ? 'resource_purged_after_dispatch_possible' : 'resource_purged';
+                $buckets[$status."\0".$failureClass][] = $row->id;
+            }
+
+            foreach ($buckets as $key => $ids) {
+                [$status, $failureClass] = explode("\0", $key, 2);
+                $connection->table($table)->whereIn('id', $ids)->update([
+                    'payload' => '[]',
+                    'last_error' => null,
+                    'lease_token' => null,
+                    'lease_expires_at' => null,
+                    'status' => $status,
+                    'failure_class' => $failureClass,
                 ]);
             }
         });

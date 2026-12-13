@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import type { Attachment } from "@axiomasoft/chatom";
 import type { NodeProps } from "@axiomasoft/chatom/react";
 import { VoiceMessageRenderer } from "../index.js";
@@ -78,6 +78,25 @@ it("scrubs pointer input within the clip, ignores a zero width waveform and cycl
     fireEvent.click(view.getByRole("button", { name: `Playback speed ${String(before)}x` }));
     expect(audio.playbackRate).toBe(after);
   }
+});
+
+it("can pause a pending start and ignores its rejection after resuming", async () => {
+  const { play, pause } = mockMedia();
+  let reject!: (error: Error) => void;
+  const first = new Promise<void>((_, fail) => { reject = fail; });
+  play.mockReturnValueOnce(first);
+  const view = render(<VoiceMessageRenderer node={node} attachments={[attachment()]} />);
+  const button = view.getByRole("button", { name: "Play" });
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(pause).toHaveBeenCalledOnce();
+  fireEvent.click(button);
+  await act(async () => {
+    reject(new Error("interrupted"));
+    await first.catch(() => undefined);
+  });
+  expect(play).toHaveBeenCalledTimes(2);
+  expect(button.getAttribute("aria-label")).toBe("Pause");
 });
 
 it("recovers after a rejected play and pauses the old element when the source changes", async () => {

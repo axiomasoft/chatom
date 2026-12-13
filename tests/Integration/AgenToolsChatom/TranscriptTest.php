@@ -49,6 +49,7 @@ use Chatom\ReadState\Contracts\ReadState;
 use Chatom\ReadState\Data\MarkRead;
 use Chatom\ReadState\Data\UnreadCount;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\DriverTesting;
 use Chatom\Tests\Fixtures\AgenToolsChatom\HumanProvider;
@@ -56,6 +57,7 @@ use Chatom\Tests\Fixtures\AgenToolsChatom\OwnerContractsDouble;
 use Chatom\Tests\Fixtures\Spaces\ThreadedDefaultSpace;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 
 require_once __DIR__.'/../../Fixtures/AgenToolsChatom/ContractDoubles.php';
 pest()->group('committed-baseline');
@@ -575,4 +577,45 @@ it('keeps chatom source channel grants distinct when a batch repeats a message i
         'space' => 'default', 'actorType' => 'user', 'messageId' => $saved->id->value, 'instanceId' => $instance], ['valid', 'invalid']));
     expect($state[$saved->id->value]['valid']['source'])->toBe($valid->toArray())
         ->and($state[$saved->id->value]['invalid'])->toBe(['redacted' => true]);
+});
+
+it('batches pinned chatom source revision verification instead of issuing N+1 queries', function (): void {
+    $nodes = [];
+    $sources = [];
+
+    for ($i = 0; $i < 5; $i++) {
+        $msg = app(Messages::class)->send(SendMessage::text(i2Channel(), i2Human(), 'Pinned source '.$i))->message;
+        $ref = ['owner' => 'chatom', 'id' => $msg->id->value, 'channel_id' => i2Channel()->value];
+        $sources[] = ['source' => $ref, 'source_revision' => $msg->revision];
+        $nodes[] = i2Node('agentools.ai-citation', ['source' => $ref, 'source_revision' => $msg->revision], 'pin-'.$i);
+    }
+
+    $identity = i2Identity();
+    $content = i2Document($identity, $nodes);
+
+    $messagesTable = app(SpaceDefinitions::class)->get(i2Space())->table('messages');
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    try {
+        $saved = app(Messages::class)->send(i2Command($identity, $content))->message;
+        $messageQueries = collect(DB::getQueryLog())
+            ->map(static fn (array $q): string => strtolower($q['query']))
+            ->filter(static fn (string $sql): bool => str_starts_with(trim($sql), 'select')
+                && str_contains($sql, '"'.$messagesTable.'"'));
+        $batchedPinSelects = $messageQueries->filter(static fn (string $sql): bool => str_contains($sql, ' in ('))->count();
+        $singleRowLookups = $messageQueries->filter(static fn (string $sql): bool => str_contains($sql, '"id" = ?'))->count();
+    } finally {
+        DB::disableQueryLog();
+    }
+
+    expect($saved->id->value)->not->toBe('')
+        ->and($batchedPinSelects)->toBeGreaterThanOrEqual(2)
+        ->and($singleRowLookups)->toBeLessThanOrEqual(2);
+
+    // Tampered pin revision across multiple nodes still fails closed.
+    $badNodes = $nodes;
+    $badNodes[3] = i2Node('agentools.ai-citation', ['source' => $sources[3]['source'], 'source_revision' => $sources[3]['source_revision'] + 99], 'pin-bad');
+    $badIdentity = i2Identity(2, $saved->id->value);
+    expect(fn () => app(Messages::class)->send(i2Command($badIdentity, i2Document($badIdentity, $badNodes), 'i2:response:2')))
+        ->toThrow(MessageRejectedException::class, 'agentools.chatom.invalid_transcript');
 });

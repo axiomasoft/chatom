@@ -25,6 +25,7 @@ import tokensCss from "@axiomasoft/chatom/vue/theme/tokens.css?inline";
 import chatomCss from "@axiomasoft/chatom/vue/theme/chatom.css?inline";
 import WidgetRoot from "./WidgetRoot.vue";
 import {
+  ATTRIBUTE_CONFIG_KEYS,
   configFromAttributes,
   OBSERVED_ATTRIBUTES,
   type WidgetConfig,
@@ -93,10 +94,14 @@ export class ChatomWidgetElement extends VueChatomElement {
   // attributes through an internal MutationObserver, so there is no super to
   // chain. This callback is purely additive: reflect OUR observed attributes
   // into the reactive config bag whenever one changes.
-  attributeChangedCallback(name: string): void {
-    if ((OBSERVED_ATTRIBUTES as readonly string[]).includes(name)) {
-      Object.assign(hostConfig(this), configFromAttributes(this));
+  attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null): void {
+    if (!(OBSERVED_ATTRIBUTES as readonly string[]).includes(name)) return;
+    const bag = hostConfig(this);
+    if (newValue === null) {
+      const key = ATTRIBUTE_CONFIG_KEYS[name as keyof typeof ATTRIBUTE_CONFIG_KEYS];
+      Reflect.deleteProperty(bag, key);
     }
+    Object.assign(bag, configFromAttributes(this));
   }
 
   /**

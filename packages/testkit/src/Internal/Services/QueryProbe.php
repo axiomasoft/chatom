@@ -19,14 +19,24 @@ final class QueryProbe
      */
     public static function capture(callable $action): QueryTrace
     {
-        DB::flushQueryLog();
-        DB::enableQueryLog();
+        $connection = DB::connection();
+        $wasLogging = $connection->logging();
+        // An enclosing capture owns the log. Slice our window without resetting it.
+        $offset = count($connection->getQueryLog());
+        if (! $wasLogging) {
+            $connection->enableQueryLog();
+        }
 
         try {
             $action();
-            $log = DB::getQueryLog();
+            $log = array_slice($connection->getQueryLog(), $offset);
         } finally {
-            DB::disableQueryLog();
+            if (! $wasLogging) {
+                $connection->disableQueryLog();
+                // Clear the entire previously disabled log, including stale entries,
+                // even on failure. An active caller's log is never cleared.
+                $connection->flushQueryLog();
+            }
         }
 
         $queries = [];
@@ -74,7 +84,7 @@ final class QueryProbe
     /**
      * Walk a PostgreSQL JSON plan for Index Scan / Seq Scan node types.
      *
-     * @param  array<string, mixed>  $plan
+     * @param  array<array-key, mixed>  $plan
      * @return list<string>
      */
     public static function nodeTypes(array $plan): array
@@ -89,7 +99,7 @@ final class QueryProbe
                 continue;
             }
 
-            if (isset($node[0]) && is_array($node[0])) {
+            if (array_is_list($node)) {
                 foreach ($node as $child) {
                     $stack[] = $child;
                 }
@@ -97,30 +107,10 @@ final class QueryProbe
                 continue;
             }
 
-            if (isset($node['Plan']) && is_array($node['Plan'])) {
-                $stack[] = $node['Plan'];
-            }
-
-            if (isset($node['Plans']) && is_array($node['Plans'])) {
-                foreach ($node['Plans'] as $child) {
-                    $stack[] = $child;
+            foreach (['Plan', 'Plans', 'InitPlan', 'SubPlan'] as $nested) {
+                if (isset($node[$nested]) && is_array($node[$nested])) {
+                    $stack[] = $node[$nested];
                 }
-            }
-
-            foreach (['InitPlan', 'SubPlan'] as $nested) {
-                if (! isset($node[$nested]) || ! is_array($node[$nested])) {
-                    continue;
-                }
-                $children = $node[$nested];
-
-                if (isset($children[0]) && is_array($children[0])) {
-                    foreach ($children as $child) {
-                        $stack[] = $child;
-                    }
-
-                    continue;
-                }
-                $stack[] = $children;
             }
 
             if (isset($node['Node Type']) && is_string($node['Node Type'])) {

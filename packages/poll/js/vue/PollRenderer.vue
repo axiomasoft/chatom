@@ -60,7 +60,7 @@ const instanceId = computed(
 // The poll CONFIG snapshot — static across the instance's life. Prefer the node
 // snapshot (config never changes); fall back to walker-passed `state` for robustness.
 const config = computed<Record<string, unknown>>(
-  () => props.node.attrs.data,
+  () => (props.node.attrs as { data?: Record<string, unknown> } | undefined)?.data ?? {},
 );
 
 /** The poll question, or `""` when absent (renders an empty heading, never blank-crashes). */

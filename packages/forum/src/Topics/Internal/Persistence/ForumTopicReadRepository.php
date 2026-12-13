@@ -131,7 +131,7 @@ final readonly class ForumTopicReadRepository
 
         $this->applySort(query: $query, sort: $sort);
 
-        return $query->cursorPaginate(perPage: $limit ?? 20, cursor: $cursor);
+        return $query->cursorPaginate(perPage: $limit ?? 20, cursor: $cursor ?? '');
     }
 
     /**

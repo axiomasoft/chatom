@@ -13,6 +13,7 @@ import {
   serverMessage,
 } from "./helpers.js";
 import { useChatom } from "../composables/useChatom.js";
+import Avatar from "../components/Avatar.vue";
 import ChatProvider from "../components/ChatProvider.vue";
 import ChannelList from "../components/ChannelList.vue";
 import MessageItem from "../components/MessageItem.vue";
@@ -250,5 +251,20 @@ describe("agent message identity", () => {
     expect(wrapper.find('[data-actor-kind="agent"]').exists()).toBe(true);
     expect(wrapper.find('[aria-label="Agent"]').text()).toBe("Agent");
     wrapper.unmount();
+  });
+
+  it("blocks unsafe avatar image URLs in Vue Avatar component", () => {
+    const jsAvatar = mount(Avatar, { props: { id: "a", name: "Alice", src: "javascript:alert(1)" } });
+    expect(jsAvatar.find("img").exists()).toBe(false);
+    expect(jsAvatar.text()).toBe("A");
+    jsAvatar.unmount();
+
+    const mailAvatar = mount(Avatar, { props: { id: "a", name: "Alice", src: "mailto:a@example.test" } });
+    expect(mailAvatar.find("img").exists()).toBe(false);
+    mailAvatar.unmount();
+
+    const safeAvatar = mount(Avatar, { props: { id: "a", name: "Alice", src: "/avatars/alice.png" } });
+    expect(safeAvatar.find("img").attributes("src")).toBe("/avatars/alice.png");
+    safeAvatar.unmount();
   });
 });

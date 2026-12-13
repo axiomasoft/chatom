@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Spaces\Concerns;
 
 use Chatom\Spaces\Contracts\TenantContext;
-use Chatom\Spaces\Data\TenantKey;
 use Chatom\Spaces\Exceptions\TenantContextMismatchException;
+use Chatom\Spaces\Internal\TenantSnapshot;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 
@@ -29,13 +29,6 @@ trait CapturesTenantContext
     /** @throws TenantContextMismatchException */
     protected function verifyTenantContext(): void
     {
-        $current = resolve(TenantContext::class)->current();
-
-        if ($current?->value !== $this->chatomTenant) {
-            throw TenantContextMismatchException::between(
-                $this->chatomTenant === null ? null : TenantKey::from($this->chatomTenant),
-                $current,
-            );
-        }
+        TenantSnapshot::verify($this->chatomTenant, resolve(TenantContext::class));
     }
 }

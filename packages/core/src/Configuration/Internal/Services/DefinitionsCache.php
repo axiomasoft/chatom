@@ -211,8 +211,12 @@ final readonly class DefinitionsCache
         return $versions;
     }
 
-    private static function canonical(mixed $value): mixed
+    private static function canonical(mixed $value, int $depth = 1): mixed
     {
+        if ($depth > 64) {
+            throw new LogicException('chatom config exceeds maximum nesting depth.');
+        }
+
         if (! is_array($value)) {
             if ($value !== null && ! is_scalar($value)) {
                 throw new LogicException('chatom config contains a value that is not config-cache safe: '.get_debug_type($value));
@@ -220,10 +224,10 @@ final readonly class DefinitionsCache
 
             return $value;
         }
-        $value = array_map(self::canonical(...), $value);
+        $value = array_map(static fn (mixed $item): mixed => self::canonical($item, $depth + 1), $value);
 
         if (! array_is_list($value)) {
-            ksort($value);
+            ksort($value, SORT_STRING);
         }
 
         return $value;

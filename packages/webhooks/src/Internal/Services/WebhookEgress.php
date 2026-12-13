@@ -50,6 +50,12 @@ final readonly class WebhookEgress
         }
 
         $pin = $first[0];
+        foreach ($first as $candidate) {
+            if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+                $pin = $candidate;
+                break;
+            }
+        }
         $port = $parsed['port'];
         $authority = str_contains($parsed['host'], ':') ? '['.$parsed['host'].']' : $parsed['host'];
         $normalized = 'https://'.$authority.($port === 443 ? '' : ':'.$port).$parsed['path'];

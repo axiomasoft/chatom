@@ -32,6 +32,6 @@ final class ForumRankKey
     {
         $width = 12 + 1 + self::SCALE;
 
-        return sprintf('%0'.$width.'.'.self::SCALE.'f', $score + self::BIAS);
+        return sprintf('%0'.$width.'.'.self::SCALE.'F', $score + self::BIAS);
     }
 }

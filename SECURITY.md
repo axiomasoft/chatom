@@ -16,7 +16,7 @@ are unsupported. All packages start at `1.0.0`.
 | `axiomasoft/chatom-forum` | `@axiomasoft/chatom-forum` | Latest `1.x` minor |
 | `axiomasoft/chatom-testkit` (dev only) | `@axiomasoft/chatom-testkit` (dev only) | Latest `1.x` minor |
 
-Supported runtimes, from the support matrix: PHP 8.4 and 8.5, Laravel 13.
+The [support matrix](docs/reference/compatibility.md) covers PHP 8.4–8.6 and Laravel 13.
 
 ## Reporting a vulnerability
 

@@ -18,7 +18,7 @@ final class RecordingBroadcastPlugin implements ExtensionPlugin, WithSlots
 
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: 'example.recording-broadcast');
+        return new PluginManifest(id: 'example.recording-broadcast', requires: ['chatom.core']);
     }
 
     public function register(PackmanPluginRegistrar $registrar): void {}

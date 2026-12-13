@@ -51,7 +51,7 @@ final readonly class MemberAuthorizer implements Authorizer
 
         $model = $this->authorization->channelOf($channel->value, $space?->value);
 
-        if (! $model instanceof Channel) {
+        if (! $model instanceof Channel || $model->trashed()) {
             return false;
         }
 

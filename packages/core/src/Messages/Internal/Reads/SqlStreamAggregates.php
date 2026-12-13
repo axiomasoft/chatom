@@ -24,6 +24,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
+use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Contracts\Container\Container;
@@ -34,9 +35,18 @@ use Packman\Attributes\Internal;
 use stdClass;
 
 #[Internal]
-final readonly class SqlStreamAggregates implements MessageStreamAggregates
+final class SqlStreamAggregates implements MessageStreamAggregates
 {
-    public function __construct(private ReadStorage $storage, private MessageReadLocks $locks, private CompiledSchema $schema, private PluginContributions $plugins, private Container $app) {}
+    /** @var array<string, list<string>> */
+    private array $validatedOwnedCache = [];
+
+    public function __construct(
+        private readonly ReadStorage $storage,
+        private readonly MessageReadLocks $locks,
+        private readonly CompiledSchema $schema,
+        private readonly PluginContributions $plugins,
+        private readonly Container $app,
+    ) {}
 
     /**
      * @param  list<ChannelId>  $channels
@@ -54,7 +64,7 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
             $this->locks->assertValid($locks, $space, $channels);
         }
 
-        return array_values(array_unique(array_map(static fn (ChannelId $channel): string => $channel->value, $channels)));
+        return array_map(static fn (ChannelId $channel): string => $channel->value, $channels);
     }
 
     private function stream(SpaceId $space): Builder
@@ -68,10 +78,11 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
         $ids = $this->ids($space, $channels, $consistency, $locks);
         $counts = array_fill_keys($ids, 0);
 
-        if ($ids === []) {
+        $bindings = $ids === [] ? [] : ReadStorage::bindings($this->storage->spaces->get($space)->idStrategyKey(), $channels);
+        if ($bindings === []) {
             return $counts;
         }
-        $query = $this->stream($space)->whereIn('aggregate_message.channel_id', $ids);
+        $query = $this->stream($space)->whereIn('aggregate_message.channel_id', $bindings);
 
         if ($consistency === MessageReadConsistency::Snapshot) {
             foreach ($query->select('aggregate_message.channel_id')->selectRaw('count(*) as aggregate_value')->groupBy('aggregate_message.channel_id')->get() as $row) {
@@ -90,15 +101,22 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
 
     public function ordinal(SpaceId $space, ChannelId $channel, MessageId $message): ?int
     {
-        $target = $this->stream($space)->where('aggregate_message.channel_id', $channel->value)->where('aggregate_message.id', $message->value)->first();
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+        if (! KeyShape::accepts($strategy, $channel->value) || ! KeyShape::accepts($strategy, $message->value)) {
+            return null;
+        }
+        $channelKey = KeyShape::bind($strategy, $channel->value);
+        $messageKey = KeyShape::bind($strategy, $message->value);
+        $stream = $this->stream($space)->where('aggregate_message.channel_id', $channelKey);
+        $target = (clone $stream)->where('aggregate_message.id', $messageKey)->first(['aggregate_message.created_at']);
 
         if ($target === null) {
             return null;
         }
 
-        return $this->stream($space)->where('aggregate_message.channel_id', $channel->value)
+        return $stream
             ->where(fn (Builder $query) => $query->where('aggregate_message.created_at', '<', $target->created_at)
-                ->orWhere(fn (Builder $tie) => $tie->where('aggregate_message.created_at', $target->created_at)->where('aggregate_message.id', '<=', $message->value)))
+                ->orWhere(fn (Builder $tie) => $tie->where('aggregate_message.created_at', $target->created_at)->where('aggregate_message.id', '<=', $messageKey)))
             ->count();
     }
 
@@ -108,6 +126,9 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
             return null;
         }
         $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+        if (! KeyShape::accepts($strategy, $channel->value)) {
+            return null;
+        }
         $row = $this->stream($space)->where('aggregate_message.channel_id', KeyShape::bind($strategy, $channel->value))
             ->oldest('aggregate_message.created_at')->orderBy('aggregate_message.id')->offset($ordinal - 1)->first(['aggregate_message.id', 'aggregate_message.created_at']);
 
@@ -116,16 +137,26 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
 
     public function countsAfterCursors(SpaceId $space, array $cursors, ?ActorRef $viewer = null): array
     {
-        $this->ids($space, array_map(ChannelId::from(...), array_keys($cursors)), MessageReadConsistency::Snapshot, null);
+        $ids = $this->ids($space, array_map(ChannelId::from(...), array_keys($cursors)), MessageReadConsistency::Snapshot, null);
         ReadInputs::bounded(array_values(array_filter($cursors, static fn (mixed $cursor): bool => $cursor !== null)), MessageStreamCursor::class);
-        $counts = array_fill_keys(array_keys($cursors), 0);
+        $counts = array_fill_keys($ids, 0);
 
         if ($cursors === []) {
             return $counts;
         }
         $strategy = $this->storage->spaces->get($space)->idStrategyKey();
-        $query = $this->stream($space)->where(function (Builder $query) use ($cursors, $strategy): void {
-            foreach ($cursors as $id => $cursor) {
+        $valid = [];
+        foreach ($ids as $id) {
+            $cursor = $cursors[$id];
+            if (KeyShape::accepts($strategy, $id) && ($cursor === null || KeyShape::accepts($strategy, $cursor->message->value))) {
+                $valid[$id] = $cursor;
+            }
+        }
+        if ($valid === []) {
+            return $counts;
+        }
+        $query = $this->stream($space)->where(function (Builder $query) use ($valid, $strategy): void {
+            foreach ($valid as $id => $cursor) {
                 $query->orWhere(function (Builder $channel) use ($id, $cursor, $strategy): void {
                     $channel->where('aggregate_message.channel_id', KeyShape::bind($strategy, $id));
 
@@ -160,12 +191,11 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
         if ($references === []) {
             return [];
         }
-        $query = $this->stream($space)->where(function (Builder $query) use ($references): void {
-            foreach ($references as $reference) {
-                $query->orWhere(fn (Builder $pair) => $pair->where('aggregate_message.id', $reference->message->value)
-                    ->where('aggregate_message.channel_id', $reference->channel->value));
-            }
-        });
+        $filter = $this->storage->referenceFilter($space, $references, 'aggregate_message');
+        if (! $filter instanceof Closure) {
+            return [];
+        }
+        $query = $this->stream($space)->where($filter);
         $found = [];
 
         if ($consistency === MessageReadConsistency::CurrentLocked) {
@@ -195,12 +225,16 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
             return $sums;
         }
         $primary = $this->validateOwnedRows($ownedRows, $space, $metric, $consistency);
+        $bindings = ReadStorage::bindings($this->storage->spaces->get($space)->idStrategyKey(), $channels);
+        if ($bindings === []) {
+            return $sums;
+        }
         $query = clone $ownedRows;
         $messages = $this->storage->spaces->get($space)->table('messages');
         $value = $metric->ownerAlias.'.'.$metric->integerValueColumn;
         $query->join($messages.' as aggregate_message', 'aggregate_message.id', '=', $metric->ownerAlias.'.'.$metric->messageIdColumn)
             ->whereNull('aggregate_message.deleted_at')->whereIn('aggregate_message.status', SqlMessageListing::streamStatuses())
-            ->whereIn('aggregate_message.channel_id', $ids);
+            ->whereIn('aggregate_message.channel_id', $bindings);
 
         if ($consistency === MessageReadConsistency::Snapshot) {
             $query->select(['aggregate_message.channel_id as aggregate_channel_id', $value.' as owned_metric_value']);
@@ -244,9 +278,23 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
         while ($compiledSpace->aliasOfId() !== null) {
             $compiledSpace = $this->storage->spaces->get(SpaceId::from($compiledSpace->aliasOfId()));
         }
+        $runtime = $this->app->make(RuntimeDefinitions::class);
+        $connection = $this->storage->transactions->connection($space);
+        $cacheKey = implode(':', [
+            (string) spl_object_id($runtime),
+            (string) spl_object_id($this->schema),
+            $compiledSpace->getId(),
+            $connection->getName() ?? '',
+            $match[1],
+            $consistency->value,
+        ]);
+
+        if (isset($this->validatedOwnedCache[$cacheKey])) {
+            return $this->validatedOwnedCache[$cacheKey];
+        }
+
         $schemaSpace = $this->schema->space($compiledSpace->getId());
         $ownerComponents = [];
-        $runtime = $this->app->make(RuntimeDefinitions::class);
         $sections = new CompiledSections($runtime->settings, $runtime->schema, $runtime->unsafePaths);
         foreach ($this->plugins->graph()->schemaOwners as $class => $owner) {
             $ownerComponents[Values::makeAs($this->app, $class, SchemaComponent::class, ['sections' => $sections])->id()] = $owner;
@@ -261,7 +309,7 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
         $primary = [];
 
         if ($consistency === MessageReadConsistency::CurrentLocked) {
-            foreach ($this->storage->transactions->connection($space)->getSchemaBuilder()->getIndexes($match[1]) as $index) {
+            foreach ($connection->getSchemaBuilder()->getIndexes($match[1]) as $index) {
                 if ($index['primary'] === true) {
                     $primary = Values::strings($index['columns']);
                 }
@@ -272,7 +320,7 @@ final readonly class SqlStreamAggregates implements MessageStreamAggregates
             }
         }
 
-        return $primary;
+        return $this->validatedOwnedCache[$cacheKey] = $primary;
     }
 
     /**

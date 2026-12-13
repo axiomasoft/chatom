@@ -14,9 +14,9 @@ use Chatom\ChatManager;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
 use Chatom\Events\Contracts\EventEnvelopeFactory;
 use Chatom\Events\EventFamilyRegistry;
-use Chatom\Members\Models\ChannelMember;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\PresenceChanged;
+use Chatom\Realtime\Internal\Contracts\HighScalePresenceStore;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Internal\ScopeResolver;
@@ -62,11 +62,14 @@ final readonly class PresenceService
     {
         $key = $this->key($actor);
 
-        $wasOnline = $this->presence->exists($key);
+        if ($this->presence instanceof HighScalePresenceStore) {
+            $becameOnline = $this->presence->touchIfAbsent($key, $this->settings->heartbeatTtl);
+        } else {
+            $becameOnline = ! $this->presence->exists($key);
+            $this->presence->touch($key, $this->settings->heartbeatTtl);
+        }
 
-        $this->presence->touch($key, $this->settings->heartbeatTtl);
-
-        if (! $wasOnline) {
+        if ($becameOnline) {
             try {
                 $this->changed($actor, true, $this->lastSeen($actor));
             } catch (Throwable $error) {
@@ -117,12 +120,54 @@ final readonly class PresenceService
     public function onlineInChannel(Channel $channel): Collection
     {
         $space = $channel->chatomSpaceId();
+        $channelId = Values::string($channel->getKey());
+        $online = [];
+        $cursor = null;
 
-        return $this->channels->activeMembers(channelId: Values::string($channel->getKey()), space: $space)
-            ->map(fn (ChannelMember $member): ActorRef => ActorRef::of($member->actor_type, $member->actor_id))
-            ->filter(fn (ActorRef $member): bool => $this->presence->exists($this->scopes->actorKey('online', $member)))
-            ->map(fn (ActorRef $member): string => (string) $member)
-            ->values();
+        do {
+            $page = $this->channels->paginateMembers($channelId, $cursor, 200, $space);
+            $refsByKey = [];
+            $keys = [];
+
+            foreach ($page->items() as $member) {
+                $ref = ActorRef::of($member->actor_type, $member->actor_id);
+                $key = $this->scopes->actorKey('online', $ref);
+                $refsByKey[$key] = (string) $ref;
+                $keys[] = $key;
+            }
+
+            if ($keys !== []) {
+                $live = $this->existsMany($keys);
+                foreach ($refsByKey as $entryKey => $actorString) {
+                    if ($live[$entryKey] ?? false) {
+                        $online[] = $actorString;
+                    }
+                }
+            }
+
+            $cursor = $page->nextCursor()?->encode();
+        } while ($cursor !== null);
+
+        return collect($online);
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @return array<string, bool>
+     */
+    private function existsMany(array $keys): array
+    {
+        if ($this->presence instanceof HighScalePresenceStore) {
+            return $this->presence->existsMany($keys);
+        }
+
+        $live = [];
+
+        foreach ($keys as $key) {
+            $live[$key] = $this->presence->exists($key);
+        }
+
+        return $live;
     }
 
     /**

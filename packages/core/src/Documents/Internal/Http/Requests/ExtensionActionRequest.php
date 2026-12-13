@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Http\Requests;
 
+use Chatom\Http\Internal\Requests\BoundedJsonPayload;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\ValidationException;
 use Packman\Attributes\Internal;
@@ -26,7 +27,7 @@ final class ExtensionActionRequest extends ChatomFormRequest
     {
         return [
             'action_id' => ['required', 'string', 'max:64'],
-            'value' => ['nullable'],
+            'value' => ['nullable', BoundedJsonPayload::rule()],
             'idempotency_key' => ['required', 'string', 'max:128'],
         ];
     }

@@ -2352,6 +2352,17 @@
         },
         {
             "baseline": null,
+            "target": "Chatom\\Spaces\\PackmanTenantContext",
+            "marker": null,
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P3",
+            "surface": null,
+            "basis": "origin/main 799a1c0d: optional PackmanTenantContext SPI adapter reading ContextResolverInterface for host tenant isolation",
+            "target_sha256": "1cc1700c93c738f860a120a43825ddc9c2aa0e7c0526ec8b0a54bfa71bda9424"
+        },
+        {
+            "baseline": null,
             "target": "Chatom\\Spaces\\Testing\\SpaceRegistryView",
             "marker": null,
             "target_marker": "SpiC",

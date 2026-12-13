@@ -11,6 +11,7 @@ use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Foundation\Concerns\RegistersPackageRegistrars;
 use Packman\Plugins\Contracts\Registry\PluginInspector;
+use Packman\Schema\SchemaMigrationGuard;
 
 /**
  * Registers the poll plugin via PackageRegistrars; the node, tables and rebuilder are the plugin's declarations.
@@ -38,7 +39,7 @@ final class PollServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->bootPackageRegistrars();
-        if ($this->app->make('config')->get('packman.schema.auto_load_migrations', true) === true
+        if (SchemaMigrationGuard::shouldAutoLoad($this->app)
             && $this->app->make(PluginInspector::class)->facetsOf(PollPlugin::ID) !== null) {
             $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         }

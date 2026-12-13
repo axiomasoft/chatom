@@ -15,6 +15,7 @@ use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Migrations\Migrator;
 use Packman\Attributes\Internal;
+use Packman\Schema\SchemaMigrationGuard;
 
 /**
  * Lazy schema factories and the booted migration-path filter. The provider still calls loadMigrationsFrom.
@@ -51,7 +52,7 @@ final class SchemaBootstrap
     /** @param Closure(string): void $loadMigrationsFrom */
     public static function boot(Application $app, string $coreMigrations, Closure $loadMigrationsFrom): void
     {
-        $autoLoad = $app->make('config')->get('packman.schema.auto_load_migrations', true) === true;
+        $autoLoad = SchemaMigrationGuard::shouldAutoLoad($app);
         if ($autoLoad) {
             $loadMigrationsFrom($coreMigrations);
             $spaceMigrations = $app->make(SchemaPaths::class)->spaceMigrations;

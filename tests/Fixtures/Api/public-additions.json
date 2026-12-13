@@ -4749,6 +4749,31 @@
             "compatibility": "additive",
             "compatibility_test": "packages/core/tests/Feature/MessagePurgeAndChannelNamerTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; P0.6"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Spaces\\PackmanTenantContext",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Spaces\\PackmanTenantContext",
+            "members": [
+                "methods/__construct",
+                "methods/current"
+            ],
+            "introduced_source": {
+                "path": "packages/core/src/Spaces/PackmanTenantContext.php",
+                "start_line": 15,
+                "end_line": 29
+            },
+            "category": "spi.call",
+            "caller": "tests/Consumers/Tenancy/TenancyRecipesTest.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Chatom\\Spaces\\PackmanTenantContext: Optional adapter bridging Packman ContextResolverInterface to Chatom TenantContext.",
+            "why_internal_is_insufficient": "Host applications explicitly bind PackmanTenantContext in their container configuration.",
+            "alternative_considered": "Duplicating host context-to-TenantKey projection logic in every multi-tenant consumer.",
+            "evolution_strategy": "Additive optional SPI Call adapter.",
+            "compatibility": "additive",
+            "compatibility_test": "tests/Consumers/Tenancy/TenancyRecipesTest.php",
+            "decision_reference": "docs/advanced/tenancy.md"
         }
     ]
 }

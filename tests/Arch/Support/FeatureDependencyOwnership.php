@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Support;
 
-use Composer\InstalledVersions;
 use Composer\Semver\Semver;
 use FilesystemIterator;
 use OutOfBoundsException;
@@ -186,6 +185,21 @@ final class FeatureDependencyOwnership
         return $cache[$hash] = $references;
     }
 
+    /**
+     * Install path from this workspace's own vendor/composer/installed.php. InstalledVersions::getInstallPath() walks
+     * every registered class loader, so a loader another test registers in the same process (Rector's nested vendor,
+     * pulled in by any Rector\\ class lookup) can answer first with its own, different package copy.
+     */
+    private static function installPath(string $dependency): ?string
+    {
+        /** @var array{versions: array<string, array{install_path?: string}>} $installed */
+        static $installed = null;
+        $installed ??= require dirname(__DIR__, 3).'/vendor/composer/installed.php';
+        $path = $installed['versions'][$dependency]['install_path'] ?? null;
+
+        return is_string($path) ? $path : null;
+    }
+
     private static function ownsSymbol(string $dependency, string $symbol, string $kind): bool
     {
         if (str_starts_with($dependency, 'ext-')) {
@@ -203,11 +217,12 @@ final class FeatureDependencyOwnership
             return $reflection->getExtensionName() === $extension;
         }
         $reflection = new ReflectionClass($symbol);
-        $install = InstalledVersions::getInstallPath($dependency);
+        $install = self::installPath($dependency);
 
         if ($install === null && str_starts_with($dependency, 'illuminate/')) {
             $component = self::studly(substr($dependency, strlen('illuminate/')));
-            $install = InstalledVersions::getInstallPath('laravel/framework').'/src/Illuminate/'.$component;
+            $framework = self::installPath('laravel/framework');
+            $install = $framework === null ? null : $framework.'/src/Illuminate/'.$component;
         }
         $path = $reflection->getFileName();
 

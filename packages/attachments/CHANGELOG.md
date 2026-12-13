@@ -2,6 +2,10 @@
 
 ## [1.0.0] - Unreleased
 
+- Stream `SweepAttachmentsCommand` via `chunkById(200)` instead of loading all abandoned rows into memory, and restrict client `ImageRenderer` and `MessageAttachments` URLs to `http(s)` without control characters.
+
+- Lock staged attachments in a single ordered query and retain the caller's attachment order when finalizing a message.
+
 - Preserve finalized attachment order with an append-only position column. Validate canonical tokens and per-space upload limits, cap send lists and display names, and use unpredictable storage locators for bigint keys.
 
 - `AttachmentData::$meta` is copied through `ImmutableJson` before storage. A nested mutable object is rejected. The constructor signature is unchanged.

@@ -205,3 +205,16 @@ it('ignores anonymous classes declared inside function-only autoload files', fun
     expect($report['classes'])->toBe(['FixtureTestkit\\Foo'])
         ->and($report['functions'])->toBe(['FixtureTestkit\\support']);
 });
+
+it('excludes classes carrying Packman Internal attribute from public manifest completeness', function (): void {
+    bcFixture($this->scratch);
+    file_put_contents(
+        $this->scratch.'/packages/core/src/InternalBridge.php',
+        "<?php\nnamespace FixtureCore;\nuse Packman\\Attributes\\Internal;\n#[Internal('Package wiring.')]\nfinal class InternalBridge {}\n",
+    );
+    $revision = BcSnapshots::commit($this->scratch, 'packman internal attribute');
+    $report = new BcSnapshots($this->scratch)->snapshot('core', $revision, $this->scratch.'/snapshot', false);
+
+    expect($report['publicClasses'])->toBe(1)
+        ->and($report['internalClasses'])->toBe(['FixtureCore\\InternalBridge']);
+});

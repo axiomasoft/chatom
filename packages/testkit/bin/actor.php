@@ -7,10 +7,6 @@ declare(strict_types=1);
  * Boots no Laravel application: one work PDO (open transaction) plus one
  * coordination PDO (arrivals + advisory-lock wait).
  */
-
-use PDO;
-use PDOException;
-
 if ($argc < 2 || ! is_file($argv[1])) {
     fwrite(STDERR, "actor payload file is required\n");
     exit(2);

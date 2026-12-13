@@ -13,6 +13,7 @@ use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
@@ -20,8 +21,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\KeyShape;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\Cursor;
+use Illuminate\Support\Str;
 use Packman\Attributes\Internal;
 
 /**
@@ -41,19 +41,41 @@ final readonly class EloquentMentionRepository implements MentionRepository
 
     public function storeForMessage(string $messageId, array $userIds, ?string $space = null): void
     {
-        $model = $this->query(space: $space);
-        $messageKey = KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $messageId);
+        if ($userIds === []) {
+            return;
+        }
 
-        foreach (array_unique($userIds) as $userId) {
-            $model->newQuery()->firstOrCreate(
-                attributes: [
-                    'message_id' => $messageKey,
-                    'actor_type' => $userId->type, 'actor_id' => $userId->id,
-                ],
-                values: [
-                    'created_at' => now(),
-                ],
-            );
+        $model = $this->query(space: $space);
+        $resolved = $this->spaces->get($space ?? 'default');
+        $strategyKey = $resolved->idStrategyKey();
+        $strategy = IdStrategy::from($strategyKey);
+        $messageKey = KeyShape::bind($strategyKey, $messageId);
+        $now = now();
+        $rows = [];
+        $seen = [];
+
+        foreach ($userIds as $userId) {
+            $dedupe = $userId->type."\0".$userId->id;
+
+            if (isset($seen[$dedupe])) {
+                continue;
+            }
+            $seen[$dedupe] = true;
+            $row = [
+                'message_id' => $messageKey,
+                'actor_type' => $userId->type,
+                'actor_id' => $userId->id,
+                'created_at' => $now,
+            ];
+
+            if ($strategy !== IdStrategy::Bigint) {
+                $row[$model->getKeyName()] = $strategy === IdStrategy::Ulid ? (string) Str::ulid() : (string) Str::uuid7();
+            }
+            $rows[] = $row;
+        }
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            $model->newQuery()->toBase()->insertOrIgnore($chunk);
         }
     }
 
@@ -64,7 +86,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
         ?string $space = null,
         Builder|array|null $channelIds = null,
     ): CursorPaginator {
-        $limit = min($limit, $this->pagination->maxLimit);
+        $limit = $this->pagination->clamp($limit);
 
         $model = $this->query(space: $space);
 
@@ -76,7 +98,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
             ->orderByDesc($model->getKeyName())
             ->cursorPaginate(
                 perPage: $limit,
-                cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
+                cursor: $cursor ?? '',
             );
     }
 
@@ -96,10 +118,10 @@ final readonly class EloquentMentionRepository implements MentionRepository
     private function visibleMessageIds(ActorRef $userId, ?string $space, Builder|array|null $channelIds): Builder
     {
         $resolved = $this->spaces->get($space ?? 'default');
-
         /** @var class-string<Message> $messageClass */
         $messageClass = $resolved->model('message');
         $message = new $messageClass;
+        $message->setConnection($this->transactions->connection($resolved->spaceId())->getName());
         $message->setTable($resolved->table('messages'));
 
         $visible = $message->newQuery()->select($message->getKeyName());

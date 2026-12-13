@@ -439,6 +439,50 @@ it('fills the page from visible hits when an external index ranks a withheld hit
     expect(collect($response->json('data'))->pluck('id')->all())->toBe([(string) $shown->getKey()]);
 });
 
+it('preserves ranking without repeating a hit across overlapping index pages', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = searchChannelWithMember($actor);
+    $first = (string) searchSeedMessage($channel, 'first match')->getKey();
+    $second = (string) searchSeedMessage($channel, 'second match')->getKey();
+    searchIndexRanking([$first, (string) Str::uuid(), $first, $second]);
+
+    $result = app(SearchService::class)->search($channel, searchHttpActor($actor), 'match', limit: 2);
+
+    expect($result->messageIds)->toBe([$first, $second])
+        ->and($result->nextCursor)->toBeNull();
+});
+
+it('counts duplicate index entries against the refill budget and looks each id up once', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = searchChannelWithMember($actor);
+    $ceiling = app(PaginationLimits::class)->maxLimit * 8;
+    $index = searchIndexRanking([...array_fill(0, $ceiling, (string) Str::uuid()), (string) searchSeedMessage($channel, 'match')->getKey()]);
+    $lookups = 0;
+    DB::listen(static function (QueryExecuted $query) use (&$lookups): void {
+        if (str_contains($query->sql, 'chatom_messages')) {
+            $lookups++;
+        }
+    });
+
+    $result = app(SearchService::class)->search($channel, searchHttpActor($actor), 'match', limit: 10);
+
+    expect($result->messageIds)->toBe([])
+        ->and($result->nextCursor)->toBe((string) $ceiling)
+        ->and($index->asked)->toBe($ceiling)
+        ->and($lookups)->toBe(1);
+});
+
+it('skips external indexes for whitespace-only searches', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = searchChannelWithMember($actor);
+    $index = searchIndexRanking([(string) searchSeedMessage($channel, 'match')->getKey()]);
+
+    $result = app(SearchService::class)->search($channel, searchHttpActor($actor), '   ');
+
+    expect($result->messageIds)->toBe([])
+        ->and($index->asked)->toBe(0);
+});
+
 it('fills a full page past the configured maximum of withheld hits ranked first, until the index is exhausted', function (): void {
     $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $max = app(PaginationLimits::class)->maxLimit;

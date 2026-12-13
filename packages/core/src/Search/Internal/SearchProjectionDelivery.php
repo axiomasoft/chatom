@@ -8,8 +8,8 @@ use Chatom\Outbox\Contracts\DeliveryHandler;
 use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Outbox\Internal\DeliveryClaim;
-use Chatom\Outbox\Internal\DeliveryJson;
 use Chatom\Outbox\Internal\DeliveryLeases;
+use Chatom\Outbox\Internal\RelayTenant;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Search\Contracts\SearchProjectionSink;
 use Chatom\Search\Data\SearchProjectionMutation;
@@ -17,7 +17,6 @@ use Chatom\Search\Enums\ProjectionMutationKind;
 use Chatom\Search\Exceptions\ProjectionContentConflict;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
-use Chatom\Spaces\Data\TenantKey;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
@@ -38,7 +37,7 @@ final readonly class SearchProjectionDelivery implements DeliveryHandler
         $definition = $this->plugins->graph()->searchProjections[$delivery->destinationKey] ?? null;
         $payload = $delivery->payload;
         $tenant = $this->tenants->current();
-        $fingerprint = hash('sha256', DeliveryJson::encode($tenant instanceof TenantKey ? ['kind' => 'tenant', 'id' => $tenant->value] : ['kind' => 'central']));
+        $fingerprint = RelayTenant::fingerprint($tenant?->value);
 
         if (($delivery->scope['tenant_fingerprint'] ?? null) !== $fingerprint) {
             return DeliveryResult::permanentFailure('SEARCH_PROJECTION_TENANT_MISMATCH');

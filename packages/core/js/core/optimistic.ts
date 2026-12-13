@@ -106,28 +106,7 @@ export function sendOptimistic(
     request: { body: json, ...(space !== undefined ? { space } : {}) },
   };
   store.insertOptimistic(placeholder);
-  const sendOptions =
-    space !== undefined ? { space } : {};
-
-  const result = client.messages
-    .send(channelId, detached, sendOptions)
-    .then((server) => {
-      // 201 → settle. reconcileMessage drops the placeholder (its id == localId,
-      // server.id differs) and inserts the server row; if the broadcast already
-      // reconciled, this merges idempotently on the server id. A 2xx with an
-      // empty/non-JSON body yields `undefined` here (e.g. a stubbed transport):
-      // the optimistic row stays pending and is reconciled by the
-      // `message.created` broadcast's `client_message_id` — never a crash.
-      const settled = markSettled(server, clientMessageId);
-      if (settled !== undefined) {
-        store.reconcileMessage(channelId, settled);
-      }
-      return server;
-    })
-    .catch((error: unknown) => {
-      store.markMessageFailed(channelId, localId);
-      throw error;
-    });
+  const result = submitOptimistic(client, store, channelId, localId, clientMessageId, detached, space);
 
   return { clientMessageId, localId, result };
 }
@@ -179,11 +158,22 @@ export function retryOptimistic(
     _local: { status: "pending", clientMessageId, request },
   });
 
-  const sendOptions =
-    request.space !== undefined ? { space: request.space } : {};
+  const result = submitOptimistic(client, store, channelId, localId, clientMessageId, body, request.space);
 
-  const result = client.messages
-    .send(channelId, body, sendOptions)
+  return { clientMessageId, localId, result };
+}
+
+function submitOptimistic(
+  client: ChatomClient,
+  store: ChatomStore,
+  channelId: ChannelId,
+  localId: string,
+  clientMessageId: string,
+  body: SendMessageInput,
+  space: string | undefined,
+): Promise<Message> {
+  return client.messages
+    .send(channelId, body, space !== undefined ? { space } : {})
     .then((server) => {
       const settled = markSettled(server, clientMessageId);
       if (settled !== undefined) {
@@ -195,8 +185,6 @@ export function retryOptimistic(
       store.markMessageFailed(channelId, localId);
       throw error;
     });
-
-  return { clientMessageId, localId, result };
 }
 
 // ---------------------------------------------------------------------------

@@ -74,6 +74,8 @@ final class GoldenWorld implements ActorProvider
 
     public function __construct(private readonly TestCase $test, bool $captureWebhooks = false)
     {
+        config(['app.url' => 'http://localhost']);
+        app('url')->forceRootUrl('http://localhost');
         Carbon::setTestNow('2026-01-01 12:00:00');
         $counter = 0;
         Str::createUuidsUsing(function () use (&$counter): string {

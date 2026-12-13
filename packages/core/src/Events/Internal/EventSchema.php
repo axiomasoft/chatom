@@ -33,10 +33,29 @@ final class EventSchema
         if (! $schema instanceof stdClass) {
             throw new InvalidArgumentException('INTEGRATION_EVENT_SCHEMA_INVALID');
         }
-        $value = json_decode(json_encode($data === [] ? (object) [] : $data, JSON_THROW_ON_ERROR), flags: JSON_THROW_ON_ERROR);
+        $value = self::toSchemaValue($data, associativeRoot: true);
 
         if (! (new Validator)->validate($value, $schema)->isValid()) {
             throw new InvalidArgumentException('INTEGRATION_EVENT_PAYLOAD_INVALID');
         }
+    }
+
+    private static function toSchemaValue(mixed $value, bool $associativeRoot = false): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (! $associativeRoot && array_is_list($value)) {
+            return array_map(static fn (mixed $item): mixed => self::toSchemaValue($item), $value);
+        }
+
+        $object = new stdClass;
+
+        foreach ($value as $key => $item) {
+            $object->{(string) $key} = self::toSchemaValue($item);
+        }
+
+        return $object;
     }
 }

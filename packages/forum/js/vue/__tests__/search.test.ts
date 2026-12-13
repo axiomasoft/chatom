@@ -91,6 +91,28 @@ describe("forum search", () => {
     expect(new URL(required(calls[0]).url).searchParams.get("q")).toBe("injected");
     wrapper.unmount();
   });
+
+  it("discards stale out-of-order search responses", async () => {
+    let resolveFirst!: (value: Awaited<ReturnType<ForumClient["search"]>>) => void;
+    let resolveSecond!: (value: Awaited<ReturnType<ForumClient["search"]>>) => void;
+    const { fetch } = makeFetch([]);
+    const forum = makeForum(fetch);
+    vi.spyOn(forum, "search")
+      .mockImplementationOnce(() => new Promise((r) => { resolveFirst = r; }))
+      .mockImplementationOnce(() => new Promise((r) => { resolveSecond = r; }));
+
+    const search = createForumSearch(forum);
+    const first = search.search({ q: "stale" });
+    const second = search.search({ q: "fresh" });
+
+    resolveSecond(page([hit("new")]) as Awaited<ReturnType<ForumClient["search"]>>);
+    await second;
+    resolveFirst(page([hit("old")]) as Awaited<ReturnType<ForumClient["search"]>>);
+    await first;
+
+    expect(search.results.value.map((r) => r.message_id)).toEqual(["new"]);
+    expect(search.loading.value).toBe(false);
+  });
 });
 
 function required<T>(value: T | null | undefined): T {

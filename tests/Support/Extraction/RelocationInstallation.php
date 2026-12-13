@@ -49,6 +49,13 @@ final class RelocationInstallation
             '2026_11_14_000102_chatom_default_attachments_add_attachment_position',
             '2026_11_14_000102_chatom_forum_attachments_add_attachment_position',
             '2026_11_14_000417_chatom_forum_forum_add_read_position',
+            '2026_12_12_000001_chatom_crm_core_add_high_scale_core_indexes',
+            '2026_12_12_000001_chatom_default_core_add_high_scale_core_indexes',
+            '2026_12_12_000001_chatom_forum_core_add_high_scale_core_indexes',
+            '2026_12_12_000201_chatom_crm_webhooks_add_high_scale_webhook_indexes',
+            '2026_12_12_000201_chatom_default_webhooks_add_high_scale_webhook_indexes',
+            '2026_12_12_000201_chatom_forum_webhooks_add_high_scale_webhook_indexes',
+            '2026_12_12_000418_chatom_forum_forum_add_high_scale_forum_indexes',
         ],
     ];
 
@@ -56,6 +63,19 @@ final class RelocationInstallation
     private const array ADDED_COLUMNS = [
         'attachments' => ['position'],
         'topic_user_state' => ['last_seen_message_id', 'last_seen_created_at'],
+    ];
+
+    /** New composite indexes added after the frozen baseline snapshot. */
+    private const array ADDED_INDEXES = [
+        'members' => ['actor_type_active_idx'],
+        'outbox' => ['prune_idx'],
+        'outbox_deliveries' => ['prune_idx'],
+        'receipts' => ['prune_idx', 'delivery_intent_idx'],
+        'webhook_endpoints' => ['space_active_idx'],
+        'webhook_deliveries' => ['prune_idx', 'endpoint_status_idx'],
+        'topics' => ['cat_hot_key_idx', 'cat_top_key_idx', 'rerank_chan_idx'],
+        'flags' => ['open_queue_idx'],
+        'search_projection_state' => ['chan_dest_idx'],
     ];
 
     /** Capture mode: `CHATOM_RELOCATION_CAPTURE=1` writes the snapshot instead of comparing with it (never in CI). */
@@ -213,24 +233,28 @@ final class RelocationInstallation
         foreach ($snapshot['tables'] as $key => &$table) {
             [, $logical] = explode('.', $key, 2);
             $columns = self::ADDED_COLUMNS[$logical] ?? [];
+            $indexes = self::ADDED_INDEXES[$logical] ?? [];
 
-            if ($columns === []) {
+            if ($columns === [] && $indexes === []) {
                 continue;
             }
-            $rows = self::withoutInstallTime($logical, PopulatedBaseline::canonicalRows($connection, $table['table']));
-            $rows = array_map(static function (string $row) use ($columns, $key): string {
-                $values = json_decode($row, true, flags: JSON_THROW_ON_ERROR);
-                foreach ($columns as $column) {
-                    if (! array_key_exists($column, $values) || $values[$column] !== null) {
-                        throw new RuntimeException("Historical relocation comparison requires NULL [{$key}.{$column}].");
-                    }
-                    unset($values[$column]);
-                }
 
-                return json_encode($values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            }, $rows);
-            $table['rows'] = hash('sha256', implode("\n", $rows));
-            $table['ddl'] = hash('sha256', self::historicalDdl($ddl[$connection->getTablePrefix().$table['table']], $columns));
+            if ($columns !== []) {
+                $rows = self::withoutInstallTime($logical, PopulatedBaseline::canonicalRows($connection, $table['table']));
+                $rows = array_map(static function (string $row) use ($columns, $key): string {
+                    $values = json_decode($row, true, flags: JSON_THROW_ON_ERROR);
+                    foreach ($columns as $column) {
+                        if (! array_key_exists($column, $values) || $values[$column] !== null) {
+                            throw new RuntimeException("Historical relocation comparison requires NULL [{$key}.{$column}].");
+                        }
+                        unset($values[$column]);
+                    }
+
+                    return json_encode($values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                }, $rows);
+                $table['rows'] = hash('sha256', implode("\n", $rows));
+            }
+            $table['ddl'] = hash('sha256', self::historicalDdl($ddl[$connection->getTablePrefix().$table['table']], $columns, $indexes));
         }
         unset($table);
 
@@ -252,13 +276,19 @@ final class RelocationInstallation
         return $snapshot;
     }
 
-    /** @param list<string> $columns */
-    private static function historicalDdl(string $ddl, array $columns): string
+    /**
+     * @param  list<string>  $columns
+     * @param  list<string>  $indexes
+     */
+    private static function historicalDdl(string $ddl, array $columns, array $indexes = []): string
     {
         $found = [];
+        $foundIndexes = [];
+        $removedIndexNames = [];
+        $foundCatalogIndexes = [];
         $lines = [];
         foreach (explode("\n", $ddl) as $line) {
-            if (preg_match('/^  C ([a-z_]+) (.+)$/D', $line, $match) === 1 && in_array($match[1], $columns, true)) {
+            if ($columns !== [] && preg_match('/^  C ([a-z_]+) (.+)$/D', $line, $match) === 1 && in_array($match[1], $columns, true)) {
                 $shape = json_decode($match[2], true, flags: JSON_THROW_ON_ERROR);
 
                 if (($shape['nullable'] ?? null) !== true || ($shape['default'] ?? null) !== null || ($shape['generation'] ?? null) !== null) {
@@ -269,8 +299,34 @@ final class RelocationInstallation
                 continue;
             }
 
+            if ($indexes !== [] && preg_match('/^  I ([a-z0-9_]+)\([^)]*\)(?:\[unique\])?$/D', $line, $match) === 1) {
+                $matchedSuffix = null;
+                foreach ($indexes as $suffix) {
+                    if (str_ends_with($match[1], '_'.$suffix)) {
+                        $matchedSuffix = $suffix;
+
+                        break;
+                    }
+                }
+
+                if ($matchedSuffix !== null) {
+                    $foundIndexes[] = $matchedSuffix;
+                    $removedIndexNames[$match[1]] = true;
+
+                    continue;
+                }
+            }
+
             if (str_starts_with($line, '  D ')) {
                 $catalog = json_decode(substr($line, 4), true, flags: JSON_THROW_ON_ERROR);
+
+                if ($indexes !== [] && isset($catalog['name']) && is_string($catalog['name']) && isset($removedIndexNames[$catalog['name']])
+                    && (($catalog['type'] ?? null) === 'index' || str_contains(strtoupper((string) ($catalog['definition'] ?? '')), ' INDEX '))) {
+                    $foundCatalogIndexes[$catalog['name']] = true;
+
+                    continue;
+                }
+
                 foreach (['sql', 'Create Table'] as $field) {
                     if (is_string($catalog[$field] ?? null) && str_starts_with(strtolower($catalog[$field]), 'create table')) {
                         foreach ($columns as $column) {
@@ -285,6 +341,16 @@ final class RelocationInstallation
                                 throw new RuntimeException("Unexpected forward CREATE TABLE column [{$column}]: ".$catalog[$field]);
                             }
                         }
+
+                        if ($field === 'Create Table') {
+                            foreach (array_keys($removedIndexNames) as $indexName) {
+                                $catalog[$field] = preg_replace('/,\\s*KEY `'.preg_quote($indexName, '/').'` \\([^)]+\\)/i', '', $catalog[$field], -1, $removed);
+
+                                if ($removed === 1) {
+                                    $foundCatalogIndexes[$indexName] = true;
+                                }
+                            }
+                        }
                     }
                 }
                 $line = '  D '.json_encode($catalog, JSON_THROW_ON_ERROR);
@@ -296,6 +362,13 @@ final class RelocationInstallation
 
         if ($found !== $columns) {
             throw new RuntimeException('Missing or duplicate forward column catalog.');
+        }
+
+        sort($foundIndexes);
+        sort($indexes);
+
+        if ($foundIndexes !== $indexes || count($foundCatalogIndexes) !== count($indexes)) {
+            throw new RuntimeException('Missing or duplicate forward index catalog.');
         }
 
         return implode("\n", $lines);

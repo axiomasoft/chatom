@@ -10,6 +10,7 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\DeleteMessageInput;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Operations\Data\MessageTransition;
+use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Packman\Attributes\Internal;
@@ -23,8 +24,14 @@ final readonly class LockMessage implements Stage
     {
         $input = $context->command();
         assert($input instanceof EditMessageInput || $input instanceof DeleteMessageInput);
-        $context->put(resolve(ChannelAccess::class)->lock($context, ChannelId::from($input->channelId)));
-        $locked = $this->messages->lockMessageTransition(channelId: $input->channelId, messageId: $input->messageId, space: $context->space()->value);
+        $lockedChannel = resolve(ChannelAccess::class)->lock($context, ChannelId::from($input->channelId));
+        $context->put($lockedChannel);
+        $locked = $this->messages->lockMessageTransition(
+            channelId: $input->channelId,
+            messageId: $input->messageId,
+            space: $context->space()->value,
+            lockedChannel: resolve(OperationHandles::class)->lockedChannelModel($context, $lockedChannel),
+        );
         $context->put(new LockedMessageMutation($locked));
         // The public face of the same locked rows: a module's Project stage learns the target channel and message
         // inside the transaction without another query.

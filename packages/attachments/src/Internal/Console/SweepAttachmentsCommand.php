@@ -71,7 +71,7 @@ final class SweepAttachmentsCommand extends Command
                 continue;
             }
 
-            foreach ($class::query()
+            $class::query()
                 ->tap(static fn (Builder $query) => $query->getQuery()->whereNull('message_id'))
                 ->where(function (Builder $query) use ($cutoff, $validatedCutoff): void {
                     $query->where(function (Builder $unfinished) use ($cutoff): void {
@@ -86,49 +86,51 @@ final class SweepAttachmentsCommand extends Command
                         });
                     }
                 })
-                ->get() as $row) {
-                try {
-                    $outcome = resolve(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
-                        $locked = $class::query()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
+                ->chunkById(200, function ($rows) use ($class, $space, $manager, $drivers, $cutoff, $validatedCutoff, &$cleaned, &$failed): void {
+                    foreach ($rows as $row) {
+                        try {
+                            $outcome = resolve(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
+                                $locked = $class::query()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
 
-                        if (! $locked instanceof Attachment
-                            || $locked->message_id !== null
-                            || $locked->created_at === null) {
-                            return 'skipped';
+                                if (! $locked instanceof Attachment
+                                    || $locked->message_id !== null
+                                    || $locked->created_at === null) {
+                                    return 'skipped';
+                                }
+
+                                $eligible = match ($locked->state) {
+                                    MediaState::Staging, MediaState::Failed => $locked->created_at->lessThanOrEqualTo($cutoff),
+                                    MediaState::Validated => $validatedCutoff !== null && $locked->created_at->lessThanOrEqualTo($validatedCutoff),
+                                    default => false,
+                                };
+
+                                if (! $eligible) {
+                                    return 'skipped';
+                                }
+
+                                $name = (! in_array($locked->storage_driver, [null, '', '0'], true) ? $locked->storage_driver : null) ?? ($space->driverOverride('storage') ?? $drivers->storage);
+                                $driver = $manager->storageDriver($name);
+
+                                if ($locked->storage_key !== null && ! $driver->delete($locked->storage_key)) {
+                                    return 'failed';
+                                }
+
+                                $locked->state = MediaState::Deleted;
+                                $locked->save();
+
+                                return 'cleaned';
+                            });
+
+                            if ($outcome === 'failed') {
+                                $failed++;
+                            } elseif ($outcome === 'cleaned') {
+                                $cleaned++;
+                            }
+                        } catch (Throwable) {
+                            $failed++;
                         }
-
-                        $eligible = match ($locked->state) {
-                            MediaState::Staging, MediaState::Failed => $locked->created_at->lessThanOrEqualTo($cutoff),
-                            MediaState::Validated => $validatedCutoff !== null && $locked->created_at->lessThanOrEqualTo($validatedCutoff),
-                            default => false,
-                        };
-
-                        if (! $eligible) {
-                            return 'skipped';
-                        }
-
-                        $name = (! in_array($locked->storage_driver, [null, '', '0'], true) ? $locked->storage_driver : null) ?? ($space->driverOverride('storage') ?? $drivers->storage);
-                        $driver = $manager->storageDriver($name);
-
-                        if ($locked->storage_key !== null && ! $driver->delete($locked->storage_key)) {
-                            return 'failed';
-                        }
-
-                        $locked->state = MediaState::Deleted;
-                        $locked->save();
-
-                        return 'cleaned';
-                    });
-
-                    if ($outcome === 'failed') {
-                        $failed++;
-                    } elseif ($outcome === 'cleaned') {
-                        $cleaned++;
                     }
-                } catch (Throwable) {
-                    $failed++;
-                }
-            }
+                });
         }
 
         $this->components->info("Cleaned {$cleaned} abandoned attachment(s); {$failed} pending retry.");

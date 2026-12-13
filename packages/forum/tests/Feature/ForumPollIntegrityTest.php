@@ -96,6 +96,24 @@ it('allows the same companion table name on a distinct connection', function ():
 });
 
 it('keeps the rank key identical to the formatted score', function (): void {
-    expect(ForumRankKey::fromFloat(30.0))->toBe(ForumRankKey::fromFloat(30.0))
-        ->and(ForumRankKey::fromFloat(30.0))->not->toBe(ForumRankKey::fromFloat(30.1));
+    expect(ForumRankKey::fromFloat(30.25))->toBe('100000000030.25000000')
+        ->and(ForumRankKey::fromFloat(-0.25))->toBe('099999999999.75000000')
+        ->and(ForumRankKey::zero())->toBe('100000000000.00000000');
+});
+
+it('keeps the decimal point in rank cursor keys under a decimal comma locale', function (): void {
+    $previous = setlocale(LC_NUMERIC, '0');
+    try {
+        if (setlocale(LC_NUMERIC, 'fr_FR.UTF-8', 'de_DE.UTF-8', 'ru_RU.UTF-8', 'en_DK.UTF-8') === false
+            || localeconv()['decimal_point'] !== ',') {
+            $this->markTestSkipped('A locale with a decimal comma is required.');
+        }
+
+        expect(ForumRankKey::fromFloat(30.25))->toBe('100000000030.25000000')
+            ->and(ForumRankKey::zero())->toBe('100000000000.00000000');
+    } finally {
+        if ($previous !== false) {
+            setlocale(LC_NUMERIC, $previous);
+        }
+    }
 });

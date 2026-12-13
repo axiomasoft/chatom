@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Events\ChannelArchived;
 use Chatom\Channels\Events\ChannelCreated;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -207,6 +208,30 @@ it('returns a cursor paginator of the channels the actor belongs to', function (
     $next = channelService()->query($actor, new QueryChannelsInput(cursor: $page->nextCursor()->encode(), limit: 2));
 
     expect($next->items())->toHaveCount(1);
+
+    request()->merge(['cursor' => $page->nextCursor()->encode()]);
+    $again = channelService()->query($actor, new QueryChannelsInput(limit: 2));
+    expect($again->pluck('id')->all())->toBe($page->pluck('id')->all());
+});
+
+it('starts the member list at the first page even when the host request is on another page', function (): void {
+    $channel = channelService()->create(new CreateChannelInput(
+        type: 'messaging',
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+        memberIds: [ActorRef::of('user', 'dc8f4435-2c64-e562-95f3-3e636b555252')],
+    ));
+    $repository = app(ChannelRepository::class);
+    $id = (string) $channel->getKey();
+    $first = $repository->paginateMembers($id, limit: 1);
+    $cursor = $first->nextCursor()->encode();
+
+    request()->merge(['cursor' => $cursor]);
+    $again = $repository->paginateMembers($id, limit: 1);
+    $next = $repository->paginateMembers($id, cursor: $cursor, limit: 1);
+
+    expect($again->items()[0]->getKey())->toBe($first->items()[0]->getKey())
+        ->and($next->items()[0]->getKey())->not->toBe($first->items()[0]->getKey())
+        ->and($next->nextCursor())->toBeNull();
 });
 
 // ---------------------------------------------------------------------------

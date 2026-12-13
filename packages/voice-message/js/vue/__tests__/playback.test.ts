@@ -70,6 +70,24 @@ it("handles native timeupdate and ended events and detaches the stale source", a
   expect(mediaSpies.pause).toHaveBeenCalledTimes(2);
 });
 
+it("ignores a late play rejection after switching to a new clip", async () => {
+  let reject!: (error: Error) => void;
+  const first = new Promise<void>((_, fail) => { reject = fail; });
+  mediaSpies.play.mockReturnValueOnce(first);
+  const wrapper = create();
+  const play = wrapper.get('[data-testid="voice-play"]');
+  await play.trigger("click");
+  await wrapper.setProps({ attachments: [voiceAttachment({ url: "https://cdn.test/next" })] });
+  await play.trigger("click");
+  reject(new Error("old clip interrupted"));
+  await first.catch(() => undefined);
+  await nextTick();
+  expect(play.attributes("aria-label")).toBe("Pause");
+  await play.trigger("click");
+  expect(mediaSpies.play).toHaveBeenCalledTimes(2);
+  expect(mediaSpies.pause).toHaveBeenCalledTimes(2);
+});
+
 it("recovers from rejected playback and applies a speed selected before playback starts", async () => {
   const wrapper = create();
   await wrapper.get('[data-testid="voice-speed"]').trigger("click");

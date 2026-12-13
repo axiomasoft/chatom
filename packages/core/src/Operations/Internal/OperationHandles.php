@@ -135,6 +135,11 @@ final class OperationHandles
         return $entry;
     }
 
+    public function lockedChannelModel(OperationContext $context, LockedChannel $channel): Channel
+    {
+        return $this->channel($context, $channel)['row'];
+    }
+
     public function authorize(OperationContext $context, LockedChannel $locked, AuthorizedChannel $authorized): void
     {
         $this->epochs->assertOperation($context, [Phase::Reauthorize]);

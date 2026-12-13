@@ -37,6 +37,8 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class ForumSearchReadRepository
 {
+    private const int MAX_REFILL_ROUNDS = 5;
+
     public function __construct(
         private MessageListingScope $visibility,
         private MessageSnapshotReader $messages,
@@ -60,20 +62,24 @@ final readonly class ForumSearchReadRepository
             ->orderByDesc("{$document}.created_at")
             ->orderByDesc("{$document}.message_id");
         $initial = $cursor === null ? null : Cursor::fromEncoded($cursor);
-        $next = $cursor;
+        $backwards = $initial?->pointsToPreviousItems() === true;
+        // A null cursor would let Laravel resume an unrelated host request.
+        $next = $initial ?? '';
         $items = [];
+        $rounds = 0;
         do {
+            $rounds++;
             $page = (clone $builder)->cursorPaginate(perPage: $limit + 1, cursor: $next);
             $visible = $this->projectCurrent(array_values($page->items()), $query);
 
-            if ($initial?->pointsToPreviousItems() === true) {
+            if ($backwards) {
                 $visible = array_reverse($visible);
             }
             array_push($items, ...$visible);
-            $next = $initial?->pointsToPreviousItems() === true ? $page->previousCursor()?->encode() : $page->nextCursor()?->encode();
-        } while (count($items) <= $limit && $next !== null);
+            $next = $backwards ? $page->previousCursor() : $page->nextCursor();
+        } while ($rounds < self::MAX_REFILL_ROUNDS && count($items) <= $limit && $next !== null);
 
-        return new CursorPaginator($items, $limit, $initial, $page->getOptions());
+        return new CursorPaginator(array_slice($items, 0, $limit + 1), $limit, $initial, $page->getOptions());
     }
 
     /**
@@ -99,11 +105,13 @@ final readonly class ForumSearchReadRepository
         $limit = min(100, max(1, $limit));
         $offset = 0;
         $items = [];
+        $rounds = 0;
         do {
+            $rounds++;
             $batch = (clone $builder)->offset($offset)->limit($limit)->get();
             array_push($items, ...$this->projectCurrent(array_values($batch->all()), $query));
             $offset += $batch->count();
-        } while (count($items) < $limit && $batch->count() === $limit);
+        } while ($rounds < self::MAX_REFILL_ROUNDS && count($items) < $limit && $batch->count() === $limit);
 
         return new Collection(array_slice($items, 0, $limit));
     }
@@ -303,13 +311,19 @@ final readonly class ForumSearchReadRepository
         }
         $pointers = [];
         foreach ($rows as $row) {
-            $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from((string) $row->message_id));
+            $channelId = (string) $row->channel_id;
+            $messageId = (string) $row->message_id;
+            $pointers[$channelId."\0".$messageId] = new MessageReferenceId(ChannelId::from($channelId), MessageId::from($messageId));
 
             if ($row->getAttribute('topic_accepted_message_id') !== null) {
-                $pointers[] = new MessageReferenceId(ChannelId::from((string) $row->channel_id), MessageId::from(StoredValue::string($row->getAttribute('topic_accepted_message_id'))));
+                $acceptedId = StoredValue::string($row->getAttribute('topic_accepted_message_id'));
+                $pointers[$channelId."\0".$acceptedId] = new MessageReferenceId(ChannelId::from($channelId), MessageId::from($acceptedId));
             }
         }
-        $visible = $this->viewers->visibilityOf($space, $query->viewer, $pointers);
+        $visible = [];
+        foreach (array_chunk(array_values($pointers), 200) as $chunk) {
+            $visible += $this->viewers->visibilityOf($space, $query->viewer, $chunk);
+        }
         $current = [];
         foreach ($rows as $row) {
             $snapshot = $byId[(string) $row->message_id] ?? null;

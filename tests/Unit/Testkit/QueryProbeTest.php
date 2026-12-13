@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 use Chatom\Testkit\Internal\Services\QueryProbe;
 use Illuminate\Container\Container;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
+
+pest()->group('database-free');
 
 it('inventories nested JSON plan nodes without losing duplicate scan types', function (): void {
     $plan = [[
@@ -40,6 +45,11 @@ it('walks supported plan containers and ignores malformed entries and unrelated 
         false,
         ['Plan' => ['Node Type' => 'Seq Scan']],
     ], ['Index Only Scan', 'Seq Scan']],
+    'malformed first root' => [[null, ['Plan' => ['Node Type' => 'Sort']]], ['Sort']],
+    'mixed nested lists' => [[
+        'InitPlan' => [null, ['Node Type' => 'Index Scan']],
+        'SubPlan' => ['Node Type' => 'Result'],
+    ], ['Index Scan', 'Result']],
     'both child containers' => [[
         'Node Type' => 'Result',
         'Plan' => ['Node Type' => 'Limit'],
@@ -74,6 +84,11 @@ function withQueryProbeDatabase(string $driver, array $rows, Closure $assert): v
             return $this->rows;
         }
     };
+    withQueryProbeFacade($database, $assert);
+}
+
+function withQueryProbeFacade(object $database, Closure $assert): void
+{
     $application = Facade::getFacadeApplication();
     $root = $application === null || $application->bound('db') ? DB::getFacadeRoot() : null;
 
@@ -90,6 +105,88 @@ function withQueryProbeDatabase(string $driver, array $rows, Closure $assert): v
         }
     }
 }
+
+function withQueryProbeConnection(Closure $assert): void
+{
+    $connection = new class(static fn (): never => throw new LogicException('No SQL expected.')) extends Connection
+    {
+        public function connection(): self
+        {
+            return $this;
+        }
+    };
+    withQueryProbeFacade($connection, $assert);
+}
+
+it('preserves the caller query log and each nested capture window', function (): void {
+    withQueryProbeConnection(function (Connection $connection): void {
+        $connection->enableQueryLog();
+        $connection->logQuery('select 0', []);
+        $outer = QueryProbe::capture(function () use ($connection): void {
+            $connection->logQuery('select 1', []);
+            $inner = QueryProbe::capture(fn () => $connection->logQuery('select ?', [2], 0.5));
+            expect($inner->queries)->toBe([['sql' => 'select ?', 'bindings' => [2], 'time_ms' => 0.5]]);
+            $connection->logQuery('select 3', []);
+        });
+
+        expect($outer->sqlBlob())->toBe("select 1\nselect ?\nselect 3")
+            ->and($connection->logging())->toBeTrue()
+            ->and(array_column($connection->getQueryLog(), 'query'))->toBe(['select 0', 'select 1', 'select ?', 'select 3']);
+    });
+});
+
+it('clears a disabled log after repeated, nested and failed captures', function (bool $hasEvents): void {
+    withQueryProbeConnection(function (Connection $connection) use ($hasEvents): void {
+        $connection->enableQueryLog();
+        $connection->logQuery('select 0', [], 1.0);
+        $connection->disableQueryLog();
+        $events = $hasEvents ? new Dispatcher : null;
+        $observed = [];
+        if ($events !== null) {
+            $connection->setEventDispatcher($events);
+            $connection->listen(static function (QueryExecuted $event) use (&$observed): void {
+                $observed[] = $event->sql;
+            });
+        }
+
+        for ($i = 0; $i < 2; $i++) {
+            $trace = QueryProbe::capture(function () use ($connection): void {
+                $inner = QueryProbe::capture(fn () => $connection->logQuery('select ?', [1], 0.5));
+                expect($inner->queries)->toBe([['sql' => 'select ?', 'bindings' => [1], 'time_ms' => 0.5]]);
+            });
+            expect($trace->queries)->toBe([['sql' => 'select ?', 'bindings' => [1], 'time_ms' => 0.5]])
+                ->and($connection->logging())->toBeFalse()
+                ->and($connection->getQueryLog())->toBe([]);
+        }
+
+        expect(fn () => QueryProbe::capture(function () use ($connection): void {
+            $connection->logQuery('select 2', [], 1.0);
+            throw new RuntimeException('aborted');
+        }))->toThrow(RuntimeException::class, 'aborted');
+
+        expect($connection->logging())->toBeFalse()
+            ->and($connection->getQueryLog())->toBe([])
+            ->and($connection->getEventDispatcher())->toBe($events)
+            ->and($connection->totalQueryDuration())->toBe(3.0)
+            ->and($observed)->toBe($hasEvents ? ['select ?', 'select ?', 'select 2'] : []);
+    });
+})->with([true, false]);
+
+it('restores query logging after a failing capture', function (bool $logging): void {
+    withQueryProbeConnection(function (Connection $connection) use ($logging): void {
+        if ($logging) {
+            $connection->enableQueryLog();
+        }
+
+        expect(fn () => QueryProbe::capture(function () use ($connection): void {
+            $connection->logQuery('select 1', []);
+            throw new RuntimeException('aborted');
+        }))->toThrow(RuntimeException::class, 'aborted');
+
+        expect($connection->logging())->toBe($logging)
+            ->and(array_column($connection->getQueryLog(), 'query'))->toBe($logging ? ['select 1'] : []);
+    });
+})->with([true, false]);
 
 it('does not issue an EXPLAIN request for non PostgreSQL drivers', function (string $driver): void {
     withQueryProbeDatabase($driver, [], function (object $database): void {

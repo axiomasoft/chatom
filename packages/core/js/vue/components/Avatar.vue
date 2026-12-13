@@ -13,6 +13,7 @@
  * `{ id, name, src, size }` the default does.
  */
 import { computed, ref, watch } from "vue";
+import { safeMediaUrl } from "../../core/url.js";
 
 defineOptions({ name: "ChatomAvatar" });
 
@@ -42,8 +43,10 @@ watch(
   },
 );
 
+const safeSrc = computed(() => safeMediaUrl(props.src));
+
 const showImage = computed(
-  () => typeof props.src === "string" && props.src.length > 0 && !broken.value,
+  () => safeSrc.value !== undefined && !broken.value,
 );
 
 const label = computed(() => props.name ?? props.id ?? "");
@@ -79,7 +82,7 @@ const style = computed(() =>
     v-if="showImage"
     class="chatom-avatar chatom-avatar--image"
     :class="{ 'chatom-avatar--sm': size === 'sm' }"
-    :src="src ?? undefined"
+    :src="safeSrc"
     :alt="label"
     loading="lazy"
     @error="broken = true"

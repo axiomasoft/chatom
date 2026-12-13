@@ -11,6 +11,7 @@ use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Telemetry\Signals;
@@ -38,12 +39,13 @@ final readonly class DlqRedrive
      * @param  list<string>  $identities  event_id|destination_revision
      * @return array{schema: string, count: int, rows: list<array{identity: string, status: string|null, eligible: bool}>, outcome: string}
      */
-    public function dryRun(array $identities, ActorRef $actor): array
+    public function dryRun(array $identities, ActorRef $actor, ?SpaceId $space = null): array
     {
+        $targetSpace = $space ?? SpaceId::from('default');
         $rows = [];
 
         foreach ($this->normalize($identities) as $identity) {
-            $delivery = $this->find($identity);
+            $delivery = $this->find($identity, $targetSpace);
             $rows[] = [
                 'identity' => $identity,
                 'status' => $delivery?->status,
@@ -57,7 +59,7 @@ final readonly class DlqRedrive
             'rows' => $rows,
             'outcome' => RepairOutcome::DryRun->value,
         ];
-        $this->audit($actor, $this->normalize($identities), RepairOutcome::DryRun);
+        $this->audit($actor, $this->normalize($identities), RepairOutcome::DryRun, space: $targetSpace);
 
         return $manifest;
     }
@@ -66,12 +68,13 @@ final readonly class DlqRedrive
      * @param  list<string>  $identities
      * @return array{schema: string, count: int, rows: list<array{identity: string, outcome: string, reason?: string}>}
      */
-    public function apply(array $identities, ActorRef $actor): array
+    public function apply(array $identities, ActorRef $actor, ?SpaceId $space = null): array
     {
+        $targetSpace = $space ?? SpaceId::from('default');
         $results = [];
 
         foreach ($this->normalize($identities) as $identity) {
-            $results[] = $this->applyOne($identity, $actor);
+            $results[] = $this->applyOne($identity, $actor, $targetSpace);
         }
 
         return [
@@ -84,49 +87,50 @@ final readonly class DlqRedrive
     /**
      * @return array{identity: string, outcome: string, reason?: string}
      */
-    private function applyOne(string $identity, ActorRef $actor): array
+    private function applyOne(string $identity, ActorRef $actor, SpaceId $space): array
     {
         $auditId = $this->auditIds->generate();
         $occurredAt = new DateTimeImmutable;
 
-        // This legacy operator entry point addresses the default webhook ledger, never remote endpoint storage.
-        return $this->transactions->run(SpaceId::from('default'),
-            fn (): array => $this->applyLocal($identity, $actor, $auditId, $occurredAt));
+        return $this->transactions->run($space,
+            fn (): array => $this->applyLocal($identity, $actor, $auditId, $occurredAt, $space));
     }
 
     /** @return array{identity: string, outcome: string, reason?: string} */
-    private function applyLocal(string $identity, ActorRef $actor, AuditId $auditId, DateTimeImmutable $occurredAt): array
+    private function applyLocal(string $identity, ActorRef $actor, AuditId $auditId, DateTimeImmutable $occurredAt, SpaceId $space): array
     {
-        $delivery = $this->find($identity);
+        $delivery = $this->find($identity, $space);
 
         if (! $delivery instanceof WebhookDelivery) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_found', $auditId, $occurredAt);
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_found', $auditId, $occurredAt, $space);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'not_found'];
         }
 
         if ($delivery->status === WebhookDeliveryStatus::Leased->value) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, WebhookDeliveryStatus::Leased->value, $auditId, $occurredAt);
+            $this->audit($actor, [$identity], RepairOutcome::Refused, WebhookDeliveryStatus::Leased->value, $auditId, $occurredAt, $space);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => WebhookDeliveryStatus::Leased->value];
         }
 
         if ($delivery->status === WebhookDeliveryStatus::Suppressed->value) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, WebhookDeliveryStatus::Suppressed->value, $auditId, $occurredAt);
+            $this->audit($actor, [$identity], RepairOutcome::Refused, WebhookDeliveryStatus::Suppressed->value, $auditId, $occurredAt, $space);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => WebhookDeliveryStatus::Suppressed->value];
         }
 
         if ($delivery->status !== WebhookDeliveryStatus::Dead->value) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_dead', $auditId, $occurredAt);
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'not_dead', $auditId, $occurredAt, $space);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'not_dead'];
         }
 
-        $endpoint = WebhookEndpoint::query()->find($delivery->endpoint_id);
+        $endpoint = WebhookStorage::endpoint(resolve(SpaceDefinitions::class)->get($space))
+            ->newQuery()
+            ->find($delivery->endpoint_id);
 
         if (! $endpoint instanceof WebhookEndpoint) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'endpoint_missing', $auditId, $occurredAt);
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'endpoint_missing', $auditId, $occurredAt, $space);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'endpoint_missing'];
         }
@@ -142,7 +146,7 @@ final readonly class DlqRedrive
                 'lease_expires_at' => null,
             ]);
             $outcome = $updated ? RepairOutcome::Suppressed : RepairOutcome::Refused;
-            $this->audit($actor, [$identity], $outcome, $denial, $auditId, $occurredAt);
+            $this->audit($actor, [$identity], $outcome, $denial, $auditId, $occurredAt, $space);
 
             return ['identity' => $identity, 'outcome' => $outcome->value, 'reason' => $denial];
         }
@@ -158,12 +162,12 @@ final readonly class DlqRedrive
         ]);
 
         if (! $updated) {
-            $this->audit($actor, [$identity], RepairOutcome::Refused, 'cas_lost', $auditId, $occurredAt);
+            $this->audit($actor, [$identity], RepairOutcome::Refused, 'cas_lost', $auditId, $occurredAt, $space);
 
             return ['identity' => $identity, 'outcome' => RepairOutcome::Refused->value, 'reason' => 'cas_lost'];
         }
 
-        $this->audit($actor, [$identity], RepairOutcome::Applied, null, $auditId, $occurredAt);
+        $this->audit($actor, [$identity], RepairOutcome::Applied, null, $auditId, $occurredAt, $space);
 
         return ['identity' => $identity, 'outcome' => RepairOutcome::Applied->value];
     }
@@ -181,7 +185,7 @@ final readonly class DlqRedrive
             ->update($values) === 1;
     }
 
-    private function find(string $identity): ?WebhookDelivery
+    private function find(string $identity, SpaceId $space): ?WebhookDelivery
     {
         [$eventId, $revision] = array_pad(explode('|', $identity, 2), 2, '');
 
@@ -189,7 +193,8 @@ final readonly class DlqRedrive
             return null;
         }
 
-        return WebhookDelivery::query()
+        return WebhookStorage::delivery(resolve(SpaceDefinitions::class)->get($space))
+            ->newQuery()
             ->where('event_id', $eventId)
             ->where('destination_revision', $revision)
             ->first();
@@ -217,6 +222,7 @@ final readonly class DlqRedrive
         ?string $reason = null,
         ?AuditId $auditId = null,
         ?DateTimeImmutable $occurredAt = null,
+        ?SpaceId $space = null,
     ): void {
         $identity = $identities[0] ?? '';
         [$eventId, $revision] = array_pad(explode('|', $identity, 2), 2, '');
@@ -224,7 +230,7 @@ final readonly class DlqRedrive
         $correlation = $auditId->value;
         $intent = new AuditIntent(
             id: $auditId,
-            space: SpaceId::from('default'),
+            space: $space ?? SpaceId::from('default'),
             action: AuditAction::Redrive,
             actor: $actor,
             target: [

@@ -25,8 +25,17 @@ final readonly class MessageBatchReader
         $class = $space->model('message');
         /** @var Message $model */
         $model = new $class;
+        $model->setTable($space->table('messages'));
         $this->transactions->assertSame(space: $space->spaceId(), model: $model);
 
-        return array_values($model->newQuery()->whereKey($ids)->get()->values()->all());
+        $rows = [];
+
+        foreach (array_chunk(array_values(array_unique($ids)), 500) as $chunk) {
+            foreach ($model->newQuery()->whereKey($chunk)->get() as $row) {
+                $rows[] = $row;
+            }
+        }
+
+        return $rows;
     }
 }

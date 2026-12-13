@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@t
 import type { ReactNode } from "react";
 import type { ChatomChat, FetchLike } from "@axiomasoft/chatom";
 import { ChatomProvider } from "../context.js";
+import { useChannels } from "../hooks/useChannels.js";
 import { useChannel } from "../hooks/useChannel.js";
 import { usePresence } from "../hooks/usePresence.js";
 import { useReactions } from "../hooks/useReactions.js";
@@ -25,6 +26,32 @@ function wrap(chat: ChatomChat) {
 }
 
 describe("reactive adapter hooks", () => {
+  it("keeps a channel reload pending when the initial request fails late", async () => {
+    let fail!: (error: Error) => void;
+    let finish!: (response: Response) => void;
+    const initial = new Promise<Response>((_, reject) => { fail = reject; });
+    const next = new Promise<Response>((resolve) => { finish = resolve; });
+    const fetch = vi.fn<FetchLike>().mockReturnValueOnce(initial).mockReturnValueOnce(next);
+    const { chat } = makeChat(fetch);
+    const { result } = renderHook(() => useChannels(), { wrapper: wrap(chat) });
+    await waitFor(() => { expect(fetch).toHaveBeenCalledOnce(); });
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = result.current.reload();
+      fail(new Error("obsolete"));
+      await initial.catch(() => undefined);
+    });
+    expect(result.current.loading).toBe(true);
+    expect(result.current.error).toBeNull();
+    await act(async () => {
+      finish(new Response(JSON.stringify({ data: [], meta: { next_cursor: null } })));
+      await pending;
+    });
+    expect(result.current.loading).toBe(false);
+    expect(result.current.error).toBeNull();
+    chat.disconnect();
+  });
+
   it("replays online and offline notices over the initial presence snapshot", async () => {
     let resolve!: (response: Response) => void;
     const response = new Promise<Response>((done) => { resolve = done; });
@@ -264,6 +291,33 @@ describe("adapter components", () => {
     expect(view.container.textContent).toContain("1 member");
     fireEvent.change(screen.getByTestId("composer-input"), { target: { value: "draft" } });
     await waitFor(() => { expect(calls.some((call) => call.url.endsWith("/typing/start"))).toBe(true); });
+    chat.disconnect();
+  });
+
+  it("blocks unsafe avatar protocols and suppresses redundant useSelector re-renders", () => {
+    const view = render(<Avatar id="alice" name="Alice" src="javascript:alert(1)" />);
+    expect(view.container.querySelector("img")).toBeNull();
+    expect(view.container.textContent).toBe("A");
+    view.rerender(<Avatar id="alice" name="Alice" src="mailto:alice@example.test" />);
+    expect(view.container.querySelector("img")).toBeNull();
+
+    const { chat } = makeChat(makeFetch([]).fetch);
+    let renders = 0;
+    const { result } = renderHook(() => {
+      renders += 1;
+      return useSelector(chat.store.state, (s) => s.channels.c1?.name ?? "");
+    });
+    expect(result.current).toBe("");
+    const baseRenders = renders;
+    act(() => {
+      chat.store.setTyping("other", "u1");
+    });
+    expect(renders).toBe(baseRenders);
+    act(() => {
+      chat.store.upsertChannel(channelRecord("c1", "General"));
+    });
+    expect(result.current).toBe("General");
+    expect(renders).toBe(baseRenders + 1);
     chat.disconnect();
   });
 });

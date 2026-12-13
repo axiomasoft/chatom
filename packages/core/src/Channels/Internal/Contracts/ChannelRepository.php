@@ -114,6 +114,20 @@ interface ChannelRepository
     ): CursorPaginator;
 
     /**
+     * Cursor-paginated active members restricted to a closed set of actor types (e.g. registered agents).
+     *
+     * @param  list<string>  $actorTypes
+     * @return CursorPaginator<int, ChannelMember>
+     */
+    public function paginateMembersByActorTypes(
+        string $channelId,
+        array $actorTypes,
+        ?string $cursor = null,
+        int $limit = 50,
+        ?string $space = null,
+    ): CursorPaginator;
+
+    /**
      * Unread messages across every active membership of an actor, as one
      * statement. Does not pluck memberships then count
      * per channel.

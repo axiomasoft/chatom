@@ -43,7 +43,7 @@ final readonly class SqlChannelListing implements ChannelListingScope
         $adapter = $policy instanceof ChannelListingPolicy ? $policy
             : ($this->app->bound(ChannelListingPolicy::class) ? $this->app->make(ChannelListingPolicy::class) : null);
 
-        if ($adapter === null && (new ReflectionMethod($policy, 'view'))->class !== ChannelPolicy::class) {
+        if ($adapter === null && new ReflectionMethod($policy, 'view')->class !== ChannelPolicy::class) {
             throw InvalidConfigurationException::forMessage('CHANNEL_LISTING_POLICY_REQUIRED: implement ChannelListingPolicy on the view policy or bind an equivalent adapter.');
         }
         $core->whereNull($alias.'.deleted_at');

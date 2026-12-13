@@ -8,7 +8,7 @@
  * keeps `channels` in sync afterwards — including realtime-driven mutations.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Channel } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 import { useSignal } from "../useSignal.js";
@@ -35,22 +35,24 @@ export function useChannels(): UseChannels {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
+  const generation = useRef(0);
   const reload = useCallback(async (): Promise<void> => {
+    const request = ++generation.current;
     setLoading(true);
     setError(null);
     try {
       await chat.channels.watch();
     } catch (err: unknown) {
-      setError(err);
+      if (request === generation.current) setError(err);
     } finally {
-      setLoading(false);
+      if (request === generation.current) setLoading(false);
     }
   }, [chat]);
 
   useEffect(() => {
-    const controller = { cancelled: false };
-    void Promise.resolve().then(() => { if (!controller.cancelled) return reload(); });
-    return () => { controller.cancelled = true; };
+    const scheduled = generation.current;
+    void Promise.resolve().then(() => { if (scheduled === generation.current) return reload(); });
+    return () => { generation.current += 1; };
   }, [reload]);
 
   return { channels, loading, error, reload };

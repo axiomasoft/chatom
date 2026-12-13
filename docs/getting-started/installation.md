@@ -12,7 +12,7 @@ Install chatom into an existing Laravel application with Composer, then run a si
 
 | Requirement | Constraint |
 | --- | --- |
-| PHP | 8.4 or 8.5 (`^8.4`) |
+| PHP | 8.4–8.6 (`>=8.4 <8.7`) |
 | Laravel | 13 (`illuminate/*` `^13.0`) |
 | Database | PostgreSQL 18 primary; MySQL 9.7 supported; SQLite 3.45+ dev-only; MariaDB unsupported |
 

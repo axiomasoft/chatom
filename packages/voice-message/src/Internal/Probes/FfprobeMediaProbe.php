@@ -13,6 +13,7 @@ use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
 use Closure;
 use finfo;
 use Illuminate\Http\UploadedFile;
+use JsonException;
 use Packman\Attributes\Internal;
 use RuntimeException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
@@ -204,8 +205,12 @@ final readonly class FfprobeMediaProbe implements MediaProbe
      */
     private function parse(string $output): array
     {
-        /** @var array<string, mixed>|null $decoded */
-        $decoded = json_decode($output, associative: true);
+        try {
+            /** @var mixed $decoded */
+            $decoded = json_decode($output, associative: true, depth: 16, flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw MediaProbeUnavailableException::probeFailed(reason: 'invalid json in ffprobe output');
+        }
 
         $format = is_array($decoded) && is_array($decoded['format'] ?? null) ? $decoded['format'] : [];
         $duration = $format['duration'] ?? null;
@@ -222,7 +227,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
 
         $meta = ['duration_ms' => (int) $milliseconds];
 
-        $codec = $this->firstCodec(decoded: is_array($decoded) ? $decoded : []);
+        $codec = $this->firstCodec(decoded: is_array($decoded) && ! array_is_list($decoded) ? $decoded : []);
 
         if ($codec !== null) {
             $meta['codec'] = $codec;
@@ -234,7 +239,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
     /**
      * The codec name of the first stream, when ffprobe reported one.
      *
-     * @param  array<string, mixed>  $decoded
+     * @param  array<array-key, mixed>  $decoded
      */
     private function firstCodec(array $decoded): ?string
     {
@@ -242,7 +247,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
         $first = is_array($streams[0] ?? null) ? $streams[0] : [];
         $codec = $first['codec_name'] ?? null;
 
-        return is_string($codec) && $codec !== '' ? $codec : null;
+        return is_string($codec) && preg_match('/^[A-Za-z0-9._:-]{1,64}$/D', $codec) === 1 ? $codec : null;
     }
 
     /**
@@ -335,16 +340,26 @@ final readonly class FfprobeMediaProbe implements MediaProbe
 
         $sampleCount = intdiv($bytes, 2);
         $bucketCount = min($bucketCount, $sampleCount);
-        $bucketSize = max(1, (int) ceil($sampleCount / $bucketCount));
+        $bucketSize = intdiv($sampleCount, $bucketCount);
+        $remainder = $sampleCount % $bucketCount;
 
         $peaks = [];
 
         // Walk the bounded PCM buffer directly: unpacking it into a PHP array
         // multiplies memory by tens of bytes for each two-byte sample.
-        for ($start = 0; $start < $sampleCount; $start += $bucketSize) {
+        $offset = 0;
+        $carry = 0;
+        for ($bucket = 0; $bucket < $bucketCount; $bucket++) {
+            // Distribute leftover samples evenly without dropping the last buckets.
+            $end = $offset + $bucketSize * 2;
+            $carry += $remainder;
+            if ($carry >= $bucketCount) {
+                $end += 2;
+                $carry -= $bucketCount;
+            }
             $peak = 0;
 
-            for ($offset = $start * 2, $end = min($sampleCount, $start + $bucketSize) * 2; $offset < $end; $offset += 2) {
+            for (; $offset < $end; $offset += 2) {
                 $sample = ord($pcm[$offset]) | (ord($pcm[$offset + 1]) << 8);
                 // Map the unsigned 16-bit LE value back to its signed magnitude:
                 // v in 0..32767 is 0..+32767; v in 32768..65535 is -32768..-1, whose

@@ -49,7 +49,7 @@ abstract class ChatomFormRequest extends FormRequest
         foreach (array_keys($this->validationRules()) as $rule) {
             $allowed[] = explode('.', (string) $rule, 2)[0];
         }
-        $sent = array_merge(array_keys($this->request->all()), array_keys($this->allFiles()));
+        $sent = array_merge(array_keys($this->getInputSource()->all()), array_keys($this->allFiles()));
 
         return array_values(array_diff(array_map(strval(...), array_unique($sent)), $allowed));
     }

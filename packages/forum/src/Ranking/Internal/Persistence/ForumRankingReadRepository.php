@@ -88,12 +88,22 @@ final readonly class ForumRankingReadRepository
             $channels[$channel->value] = null;
         }
         ksort($channels, SORT_STRING);
-        foreach ($channels as $id => $channel) {
-            $topic = ForumTopic::query()->whereKey($id)->lockForUpdate()->first();
 
-            if ($topic instanceof ForumTopic && ($topic->needs_rerank || ($channel !== null && ($topic->score_updated_at === null
-                || ($channel->lastMessageAt !== null && $topic->score_updated_at->lt($channel->lastMessageAt)))))) {
-                $topics->push($topic);
+        if ($channels !== []) {
+            $lockedTopics = ForumTopic::query()
+                ->whereKey(array_keys($channels))
+                ->orderBy('channel_id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('channel_id');
+
+            foreach ($channels as $id => $channel) {
+                $topic = $lockedTopics->get($id);
+
+                if ($topic instanceof ForumTopic && ($topic->needs_rerank || ($channel !== null && ($topic->score_updated_at === null
+                    || ($channel->lastMessageAt !== null && $topic->score_updated_at->lt($channel->lastMessageAt)))))) {
+                    $topics->push($topic);
+                }
             }
         }
 

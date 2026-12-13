@@ -378,6 +378,14 @@
                 "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy"
             ]
         },
+        "D-review2026-12-12": {
+            "basis": "Share document size validation between message requests and isolate the bounded search refill loop.",
+            "phase": "P4",
+            "types": [
+                "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
+                "Chatom\\Search\\Internal\\Services\\RankedSearchPage"
+            ]
+        },
         "D-stage4-packman": {
             "basis": "Stage 4 Packman alignment: retired duplicate Chatom attribute/config/plugin contracts superseded by axiomasoft/packman and added Packman integration types.",
             "phase": "P4",
@@ -6482,6 +6490,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Http\\Internal\\Requests\\BoundedJsonPayload",
+            "owner": "core",
+            "target": "Chatom\\Http\\Internal\\Requests\\BoundedJsonPayload",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Requests/BoundedJsonPayload.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Http\\Internal\\Requests\\Concerns\\ReadsExpectedRevision",
             "owner": "core",
             "target": "Chatom\\Http\\Internal\\Requests\\Concerns\\ReadsExpectedRevision",
@@ -10967,6 +10985,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Realtime\\Internal\\Contracts\\HighScalePresenceStore",
+            "owner": "core",
+            "target": "Chatom\\Realtime\\Internal\\Contracts\\HighScalePresenceStore",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Realtime/Internal/Contracts/HighScalePresenceStore.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": null,
             "owner": null,
             "target": "Chatom\\Realtime\\Internal\\DefaultChannelNamer",
@@ -12075,6 +12103,26 @@
             "target_marker": "SpiI",
             "action": "new",
             "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Spaces\\Internal\\TenantSnapshot",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\Internal\\TenantSnapshot",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Internal/TenantSnapshot.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Spaces\\PackmanTenantContext",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\PackmanTenantContext",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/PackmanTenantContext.php",
+            "target_marker": "SpiC",
+            "action": "keep",
+            "phase": null
         },
         {
             "fqcn": "Chatom\\Spaces\\Contracts\\SpaceDefinitions",
@@ -13661,6 +13709,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Schema\\Steps\\V2\\AddHighScaleWebhookIndexes",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Schema\\Steps\\V2\\AddHighScaleWebhookIndexes",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Schema/Steps/V2/AddHighScaleWebhookIndexes.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Internal\\Schema\\WebhooksSchemaComponent",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Schema\\WebhooksSchemaComponent",
@@ -13811,6 +13869,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookCircuitBreaker",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookCircuitBreaker",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookCircuitBreaker.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookDeliveryAttempt",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookDeliveryAttempt",
@@ -13859,6 +13927,16 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookRedirectUrl",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookRedirectUrl",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookRedirectUrl.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
         },
         {
             "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookSignature",
@@ -14653,6 +14731,16 @@
             "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
         },
         {
+            "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddHighScaleForumIndexes",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddHighScaleForumIndexes",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V2/AddHighScaleForumIndexes.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
@@ -14706,6 +14794,16 @@
             "action": "new",
             "phase": "P4",
             "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\AddHighScaleCoreIndexes",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V2\\AddHighScaleCoreIndexes",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V2/AddHighScaleCoreIndexes.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
         },
         {
             "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\CreateMessageHides",
@@ -14794,6 +14892,28 @@
             "action": "new",
             "phase": "P4",
             "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Http/Requests/ValidatesDocumentSize.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-12-12 shares document size validation between send and edit requests."
+        },
+        {
+            "fqcn": "Chatom\\Search\\Internal\\Services\\RankedSearchPage",
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\Services\\RankedSearchPage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/Services/RankedSearchPage.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-12-12 isolates the bounded search refill loop."
         },
         {
             "fqcn": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",

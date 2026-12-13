@@ -6,6 +6,8 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
 use Chatom\VoiceMessage\Internal\Probes\FfprobeMediaProbe;
+use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
+use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -51,7 +53,10 @@ function makeSineClip(float $seconds): ?UploadedFile
         return null;
     }
 
-    $path = tempnam(sys_get_temp_dir(), 'chatom_wf_').'.wav';
+    $path = tempnam(sys_get_temp_dir(), 'chatom_wf_');
+    if ($path === false) {
+        return null;
+    }
 
     $process = new Process([
         $binary,
@@ -59,11 +64,16 @@ function makeSineClip(float $seconds): ?UploadedFile
         '-f', 'lavfi',
         '-i', 'sine=frequency=440:duration='.$seconds,
         '-ac', '1',
+        '-f', 'wav',
         $path,
     ]);
     $process->run();
 
     if (! $process->isSuccessful() || ! is_file($path) || filesize($path) === 0) {
+        if (is_file($path)) {
+            unlink($path);
+        }
+
         return null;
     }
 
@@ -136,6 +146,20 @@ it('produces a waveform envelope of exactly config bucket count for a real Voice
 
     // A non-silent sine carries real energy — at least one bucket is a clear peak.
     expect(max($meta['waveform_peaks']))->toBeGreaterThan(0);
+})->skip(ffmpegBinariesMissing(), 'ffmpeg/ffprobe not available — the real waveform path needs both binaries.');
+
+it('distributes 80 samples across all 64 waveform buckets', function (): void {
+    $probe = new FfprobeMediaProbe(new VoiceProbeSettings(15.0), new VoiceWaveformSettings(64, 300));
+    $clip = makeSineClip(0.01);
+    expect($clip)->not->toBeNull();
+
+    try {
+        $meta = $probe->probe($clip, MediaKind::Voice, new MediaProbeResult)->facts;
+        expect($meta['waveform_peaks'])->toHaveCount(64)
+            ->and(max($meta['waveform_peaks']))->toBeGreaterThan(0);
+    } finally {
+        unlink($clip->getPathname());
+    }
 })->skip(ffmpegBinariesMissing(), 'ffmpeg/ffprobe not available — the real waveform path needs both binaries.');
 
 // ===========================================================================
