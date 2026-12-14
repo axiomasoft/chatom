@@ -62,6 +62,15 @@ final class TranscriptServiceProvider extends ServiceProvider
                 }
             }
 
+            $legacyWritersFenced = false;
+            if ($app->bound(IncomingDelivery::LEGACY_WRITERS_FENCED_BINDING)) {
+                $fenced = $app->make(IncomingDelivery::LEGACY_WRITERS_FENCED_BINDING);
+                if ($fenced instanceof Closure) {
+                    $fenced = $fenced();
+                }
+                $legacyWritersFenced = $fenced === true;
+            }
+
             return new IncomingDelivery(
                 inbox: $app->make(IncomingInbox::class),
                 access: $app->make(BridgeAccess::class),
@@ -69,6 +78,7 @@ final class TranscriptServiceProvider extends ServiceProvider
                 actors: $app->make(ActorDirectory::class),
                 routeGuard: $app->make(AgentRouteGuard::class),
                 legacyReceiptLookup: $legacyLookup,
+                legacyWritersFenced: $legacyWritersFenced,
             );
         });
         $this->app->bindIf(OutgoingDelivery::class, static fn ($app): OutgoingDelivery => OutgoingDelivery::forSpace(
