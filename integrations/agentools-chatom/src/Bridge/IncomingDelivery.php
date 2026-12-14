@@ -34,7 +34,7 @@ final readonly class IncomingDelivery implements DeliveryHandler
         private ActorDirectory $actors,
         private AgentRouteGuard $routeGuard,
         private ?Closure $legacyReceiptLookup = null,
-        private bool $legacyWritersFenced = false,
+        private ?bool $legacyWritersFenced = null,
     ) {}
 
     public function deliver(DeliveryRecord $delivery): DeliveryResult
@@ -109,7 +109,7 @@ final readonly class IncomingDelivery implements DeliveryHandler
         if ($this->inbox instanceof PostgresInbox) {
             $effectiveInbox = $this->inbox->withLegacyReconciliation(
                 legacyLookup: $this->legacyReceiptLookup,
-                legacyWritersFenced: $this->legacyWritersFenced ? true : null,
+                legacyWritersFenced: $this->legacyWritersFenced,
             );
 
             return $effectiveInbox->accept($input);
@@ -147,7 +147,7 @@ final readonly class IncomingDelivery implements DeliveryHandler
             return $legacyExisting;
         }
 
-        if (! $this->legacyWritersFenced) {
+        if ($this->legacyWritersFenced !== true) {
             throw new BridgeFailure('LEGACY_WRITERS_NOT_FENCED');
         }
 

@@ -62,7 +62,7 @@ final class TranscriptServiceProvider extends ServiceProvider
                 }
             }
 
-            $legacyWritersFenced = false;
+            $legacyWritersFenced = null;
             if ($app->bound(IncomingDelivery::LEGACY_WRITERS_FENCED_BINDING)) {
                 $fenced = $app->make(IncomingDelivery::LEGACY_WRITERS_FENCED_BINDING);
                 if ($fenced instanceof Closure) {

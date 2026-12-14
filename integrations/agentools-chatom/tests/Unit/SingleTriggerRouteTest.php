@@ -2032,6 +2032,17 @@ SQL);
                             if (! hash_equals($input->legacyHash(), (string) $legacyRow['payload_hash'])) {
                                 throw new BridgeFailure('INPUT_PAYLOAD_CONFLICT');
                             }
+                            $lookup->execute([':k' => $input->key()]);
+                            $canonAlias = $lookup->fetch(PDO::FETCH_ASSOC);
+                            if (is_array($canonAlias)) {
+                                if ((int) $canonAlias['turn_id'] !== (int) $legacyRow['turn_id']
+                                    || ! hash_equals($input->hash(), (string) $canonAlias['payload_hash'])) {
+                                    throw new BridgeFailure('INPUT_PAYLOAD_CONFLICT');
+                                }
+                            } else {
+                                $this->pdo->prepare('INSERT INTO owner_source_keys (source_key, turn_id, payload_hash) VALUES (:k, :t, :h)')
+                                    ->execute([':k' => $input->key(), ':t' => (int) $legacyRow['turn_id'], ':h' => $input->hash()]);
+                            }
                             $this->pdo->exec('COMMIT');
 
                             return new InboxAcceptance($input->legacyKey(), $input->legacyHash(), $input->legacyKey(), 'turn-'.$legacyRow['turn_id']);
@@ -2043,6 +2054,8 @@ SQL);
                             if (! hash_equals($input->hash(), (string) $canonRow['payload_hash'])) {
                                 throw new BridgeFailure('INPUT_PAYLOAD_CONFLICT');
                             }
+                            $this->pdo->prepare('INSERT INTO owner_source_keys (source_key, turn_id, payload_hash) VALUES (:k, :t, :h)')
+                                ->execute([':k' => $input->legacyKey(), ':t' => (int) $canonRow['turn_id'], ':h' => $input->legacyHash()]);
                             $this->pdo->exec('COMMIT');
 
                             return new InboxAcceptance($input->key(), $input->hash(), $input->key(), 'turn-'.$canonRow['turn_id']);
@@ -2147,6 +2160,25 @@ SQL);
                 scope: [],
             );
             self::assertSame('succeeded', $handlerB->deliver($v2Record)->outcome->value);
+            self::assertSame(1, (int) $pdoB1->query('SELECT COUNT(*) FROM owner_turns')->fetchColumn());
+
+            // Ordering B2: Base commits v1 FIRST -> Candidate reconciles v1 (reserving canonical alias) -> v2 converges to 1 Turn!
+            $pdoB1->exec('DELETE FROM owner_source_keys');
+            $pdoB1->exec('DELETE FROM owner_turns');
+            $baseFirstTurn = $runBaseWorkerOnAtomicDb($pdoB2, $baseLegacyKey, $baseLegacyHash);
+            self::assertSame('succeeded', $handlerB->deliver($legacyRecord)->outcome->value);
+            self::assertSame('succeeded', $handlerB->deliver($v2Record)->outcome->value);
+            self::assertSame(1, (int) $pdoB1->query('SELECT COUNT(*) FROM owner_turns')->fetchColumn());
+            self::assertSame($baseFirstTurn, (int) $pdoB1->query('SELECT turn_id FROM owner_turns LIMIT 1')->fetchColumn());
+
+            // Ordering B3: v2 commits FIRST -> Candidate reconciles v1 (reserving legacy alias) -> Base retry converges to 1 Turn!
+            $pdoB1->exec('DELETE FROM owner_source_keys');
+            $pdoB1->exec('DELETE FROM owner_turns');
+            self::assertSame('succeeded', $handlerB->deliver($v2Record)->outcome->value);
+            $v2FirstTurn = (int) $pdoB1->query('SELECT turn_id FROM owner_turns LIMIT 1')->fetchColumn();
+            self::assertSame('succeeded', $handlerB->deliver($legacyRecord)->outcome->value);
+            $baseRetryTurn = $runBaseWorkerOnAtomicDb($pdoB2, $baseLegacyKey, $baseLegacyHash);
+            self::assertSame($v2FirstTurn, $baseRetryTurn);
             self::assertSame(1, (int) $pdoB1->query('SELECT COUNT(*) FROM owner_turns')->fetchColumn());
         } finally {
             @unlink($sqliteFile);
@@ -2617,6 +2649,496 @@ PHP;
             self::assertSame(0, $observed['hit_intake_delta']);
             self::assertSame('LEGACY_RECEIPT_LOOKUP_UNAVAILABLE', $observed['bad_return']);
             self::assertSame(0, $observed['bad_return_intake_delta']);
+        } finally {
+            @unlink($scriptFile);
+        }
+    }
+
+    public function testProviderExplicitNegativeFencingOverridesPreconfiguredFencedPostgresInbox(): void
+    {
+        $root = dirname(__DIR__, 4);
+        $autoloaders = [];
+        $psr4Map = [];
+        foreach (ClassLoader::getRegisteredLoaders() as $dir => $loader) {
+            $autoloadPath = $dir.'/autoload.php';
+            if (is_file($autoloadPath)) {
+                $autoloaders[] = $autoloadPath;
+            }
+            foreach ($loader->getPrefixesPsr4() as $prefix => $paths) {
+                $psr4Map[$prefix] = array_values(array_unique([...($psr4Map[$prefix] ?? []), ...$paths]));
+            }
+        }
+
+        // Executes real TranscriptServiceProvider + preconfigured fenced PostgresInbox (legacyWritersFenced: true)
+        // + IncomingDelivery against a shared source-key-unique owner store and an active legacy base worker.
+        // Verifies explicit negative fencing (literal false, closure returning false, container bind returning false,
+        // and direct IncomingDelivery(..., legacyWritersFenced: false)) overrides constructor fencing and prevents
+        // duplicate Turns, while absent (null) binding preserves the preconfigured fenced adapter.
+        $probeScript = <<<'PHP'
+<?php
+declare(strict_types=1);
+
+namespace AgenToolsPlatform\Core\Common {
+    final readonly class TenantId { public function __construct(public string $value) {} }
+    final readonly class InstanceId { public function __construct(public TenantId $tenant, public string $value) {} }
+    final readonly class Ref { public function __construct(public TenantId $tenant, public string $value) {} }
+    final readonly class PayloadHash { public function __construct(public string $value) {} }
+    final readonly class InputPayload { public function __construct(public Ref $inputRef, public PayloadHash $contentHash) {} }
+    final readonly class CanonicalHasher {}
+    enum ErrorCode: string { case Cancelled = 'cancelled'; case AccessDenied = 'access_denied'; }
+    final class ContractViolation extends \RuntimeException { public function __construct(public readonly ErrorCode $errorCode) { parent::__construct($errorCode->value); } }
+    final class IntegrityConflict extends \RuntimeException {}
+    final readonly class SourceKeyValue { public function __construct(public string $value) {} }
+    final readonly class TurnIdValue { public function __construct(public string $value) {} }
+    final readonly class SourceIdentity {
+        public function __construct(public InstanceId $instance, public string $kind, public string $eventId) {}
+        public function key(CanonicalHasher $h): SourceKeyValue { return new SourceKeyValue(hash('sha256', $this->instance->value.'|'.$this->kind.'|'.$this->eventId)); }
+        public function payloadHash(InputPayload $payload, CanonicalHasher $h): PayloadHash { return $payload->contentHash; }
+    }
+    final readonly class AcceptedTurn {
+        public function __construct(public SourceKeyValue $sourceKey, public PayloadHash $payloadHash, public TurnIdValue $turnId) {}
+        public function replay(SourceIdentity $source, PayloadHash $hash, CanonicalHasher $h): void {
+            if ($source->key($h)->value !== $this->sourceKey->value || ! hash_equals($this->payloadHash->value, $hash->value)) {
+                throw new IntegrityConflict('mismatch');
+            }
+        }
+    }
+}
+
+namespace AgenToolsPlatform\Core\Context {
+    final readonly class ContextSnapshot {}
+}
+
+namespace AgenToolsPlatform\Core\Security {
+    use AgenToolsPlatform\Core\Common\SourceIdentity;
+    use AgenToolsPlatform\Core\Common\TenantId;
+    final readonly class HostIdentity { public function __construct(public TenantId $tenant, public string $policyRevision) {} }
+    final readonly class ExecutionContext { public function __construct(public HostIdentity $identity) {} }
+    final readonly class TrustedInput { public function __construct(public ExecutionContext $context, public SourceIdentity $source, public \AgenToolsPlatform\Core\Common\InputPayload $payload) {} }
+}
+
+namespace AgenToolsPlatform\Postgres\Runtime {
+    final readonly class RepositoryContext {}
+}
+
+namespace AgenToolsPlatform\Postgres\Inbox {
+    use AgenToolsPlatform\Core\Common\AcceptedTurn;
+    use AgenToolsPlatform\Core\Common\CanonicalHasher;
+    use AgenToolsPlatform\Core\Common\IntegrityConflict;
+    use AgenToolsPlatform\Core\Common\TurnIdValue;
+    use AgenToolsPlatform\Core\Context\ContextSnapshot;
+    use AgenToolsPlatform\Core\Security\TrustedInput;
+    final class IntakeRepository {
+        public int $acceptCalls = 0;
+        /** @var array<string, array{turnId: string, hash: string, eventId: string}> */
+        public array $rows = [];
+        public function __construct(private CanonicalHasher $hasher) {}
+        public function accept(TrustedInput $input, ContextSnapshot $snapshot): AcceptedTurn {
+            $this->acceptCalls++;
+            $key = $input->source->key($this->hasher);
+            $hash = $input->source->payloadHash($input->payload, $this->hasher);
+            if (isset($this->rows[$key->value])) {
+                if (! hash_equals($this->rows[$key->value]['hash'], $hash->value)) {
+                    throw new IntegrityConflict('conflict');
+                }
+                return new AcceptedTurn($key, $hash, new TurnIdValue($this->rows[$key->value]['turnId']));
+            }
+            $turnId = 'pg-turn-'.(count($this->rows) + 1);
+            $this->rows[$key->value] = ['turnId' => $turnId, 'hash' => $hash->value, 'eventId' => $input->source->eventId];
+            return new AcceptedTurn($key, $hash, new TurnIdValue($turnId));
+        }
+    }
+}
+
+namespace {
+    use AgenTools\Chatom\Bridge\AgentRouteGuard;
+    use AgenTools\Chatom\Bridge\BridgeAccess;
+    use AgenTools\Chatom\Bridge\BridgeFailure;
+    use AgenTools\Chatom\Bridge\BridgeScope;
+    use AgenTools\Chatom\Bridge\IncomingConsumer;
+    use AgenTools\Chatom\Bridge\IncomingDelivery;
+    use AgenTools\Chatom\Contracts\AssistantDirectory;
+    use AgenTools\Chatom\Contracts\IncomingInbox;
+    use AgenTools\Chatom\Contracts\OwnerVisibility;
+    use AgenTools\Chatom\Data\InboxAcceptance;
+    use AgenTools\Chatom\Data\IncomingInput;
+    use AgenTools\Chatom\Lifecycle\SourceLifecycle;
+    use AgenTools\Chatom\Platform\IntakeContext;
+    use AgenTools\Chatom\Platform\PostgresInbox;
+    use AgenTools\Chatom\SourceAccess;
+    use AgenTools\Chatom\TranscriptServiceProvider;
+    use AgenToolsPlatform\Core\Common\CanonicalHasher;
+    use AgenToolsPlatform\Core\Common\InputPayload;
+    use AgenToolsPlatform\Core\Common\InstanceId;
+    use AgenToolsPlatform\Core\Common\PayloadHash;
+    use AgenToolsPlatform\Core\Common\Ref;
+    use AgenToolsPlatform\Core\Common\SourceIdentity;
+    use AgenToolsPlatform\Core\Common\TenantId;
+    use AgenToolsPlatform\Core\Context\ContextSnapshot;
+    use AgenToolsPlatform\Core\Security\ExecutionContext;
+    use AgenToolsPlatform\Core\Security\HostIdentity;
+    use AgenToolsPlatform\Core\Security\TrustedInput;
+    use AgenToolsPlatform\Postgres\Inbox\IntakeRepository;
+    use Chatom\Actors\Contracts\Actor;
+    use Chatom\Actors\Contracts\ActorDirectory;
+    use Chatom\Actors\Data\ActorRef;
+    use Chatom\Actors\Enums\ActorKind;
+    use Chatom\Authorization\Contracts\ChannelAccess;
+    use Chatom\Authorization\Data\AccessDecision;
+    use Chatom\Authorization\Data\AuthorizedChannel;
+    use Chatom\Authorization\Data\LockedChannel;
+    use Chatom\Authorization\Enums\ChannelAccessIntent;
+    use Chatom\Channels\Contracts\GrantableAction;
+    use Chatom\Channels\Data\ChannelId;
+    use Chatom\Documents\Data\MessageDocument;
+    use Chatom\Messages\Contracts\MessageSnapshotReader;
+    use Chatom\Messages\Contracts\ViewerMessageReader;
+    use Chatom\Messages\Data\MessageId;
+    use Chatom\Messages\Data\MessageSnapshot;
+    use Chatom\Messages\Data\ViewerMessageHistory;
+    use Chatom\Messages\Enums\MessageReadVisibility;
+    use Chatom\Messages\Enums\MessageStatus;
+    use Chatom\Messages\Enums\MessageType;
+    use Chatom\Operations\Pipeline\OperationContext;
+    use Chatom\Outbox\Data\DeliveryId;
+    use Chatom\Outbox\Data\DeliveryRecord;
+    use Chatom\Outbox\Data\DeliverySource;
+    use Chatom\Spaces\Contracts\SpaceDefinitions;
+    use Chatom\Spaces\Contracts\SpaceTransactions;
+    use Chatom\Spaces\Contracts\TenantContext;
+    use Chatom\Spaces\Data\SpaceId;
+    use Chatom\Spaces\Data\TenantKey;
+    use Chatom\Spaces\Space;
+    use Chatom\Support\Data\Page;
+    use Illuminate\Database\Connection;
+    use Illuminate\Database\Eloquent\Model;
+    use Illuminate\Database\Schema\Builder;
+    use Illuminate\Database\SQLiteConnection;
+    use Illuminate\Foundation\Application;
+    use Illuminate\Http\Request;
+
+    $config = json_decode((string) stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+    foreach ($config['autoloaders'] as $autoloader) {
+        require_once $autoloader;
+    }
+    foreach (\Composer\Autoload\ClassLoader::getRegisteredLoaders() as $loader) {
+        foreach ($config['psr4'] as $prefix => $paths) {
+            if (! str_starts_with($prefix, 'AgenToolsPlatform\\')) {
+                $loader->addPsr4($prefix, $paths);
+            }
+        }
+        $loader->addPsr4('AgenTools\\Chatom\\', $config['root'].'/integrations/agentools-chatom/src/', prepend: true);
+    }
+
+    $botId = '00000000-0000-4000-8000-000000000010';
+    $channelId = '00000000-0000-4000-8000-000000000020';
+    $messageUuid = '00000000-0000-4000-8000-000000000030';
+    $spaceId = SpaceId::from('default');
+    $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+
+    $pdo = new PDO('sqlite::memory:');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('CREATE TABLE sp1_agentools_sources (source_key TEXT PRIMARY KEY, watermark INTEGER NOT NULL, admitted INTEGER NOT NULL, closed INTEGER NOT NULL, purged INTEGER NOT NULL)');
+    $pdo->exec('CREATE TABLE sp1_messages (id TEXT PRIMARY KEY, extra_data TEXT NULL)');
+    $connection = new SQLiteConnection($pdo, ':memory:', '', ['driver' => 'sqlite']);
+    $space = new Space(id: 'default', idStrategy: 'uuid7', tablePrefix: 'sp1', connection: 'sqlite');
+
+    $spaces = new class($space) implements SpaceDefinitions {
+        public function __construct(private Space $s) {}
+        public function get(SpaceId $id): Space { return $this->s; }
+        public function all(): array { return [$this->s]; }
+        public function has(SpaceId $id): bool { return $id->value === 'default'; }
+        public function default(): Space { return $this->s; }
+    };
+    $transactions = new class($connection) implements SpaceTransactions {
+        public function __construct(private Connection $c) {}
+        public function run(SpaceId $s, Closure $w): mixed { return $this->c->transaction($w); }
+        public function afterCommit(SpaceId $s, Closure $cb): void { $cb(); }
+        public function connection(SpaceId $s): Connection { return $this->c; }
+        public function schema(SpaceId $s): Builder { return $this->c->getSchemaBuilder(); }
+        public function assertSame(SpaceId $s, Model $m): void {}
+    };
+    $tenantContext = new class implements TenantContext {
+        public function current(): ?TenantKey { return TenantKey::from('tenant-a'); }
+    };
+    $scope = new BridgeScope($spaces, $tenantContext);
+    $now = new DateTimeImmutable('2026-01-01T00:00:00Z');
+    $snapshot = new MessageSnapshot(
+        id: MessageId::from($messageUuid),
+        channel: ChannelId::from($channelId),
+        sender: $human,
+        type: MessageType::Regular,
+        status: MessageStatus::Sent,
+        content: MessageDocument::fromPlainText('Hello M1'),
+        body: 'Hello M1',
+        silent: false,
+        parent: null,
+        threadRoot: null,
+        replyTo: null,
+        position: 1,
+        revision: 1,
+        createdAt: $now,
+        updatedAt: $now,
+        editedAt: null,
+    );
+    $lifecycle = (new ReflectionClass(SourceLifecycle::class))->newInstanceWithoutConstructor();
+    (new ReflectionProperty(SourceLifecycle::class, 'transactions'))->setValue($lifecycle, $transactions);
+    (new ReflectionProperty(SourceLifecycle::class, 'spaces'))->setValue($lifecycle, $spaces);
+    (new ReflectionProperty(SourceLifecycle::class, 'scope'))->setValue($lifecycle, $scope);
+
+    $sourceRef = \AgenTools\Chatom\Data\SourceReference::fromArray(['owner' => 'chatom', 'id' => $messageUuid, 'channel_id' => $channelId]);
+    $sourceKey = $lifecycle->sourceKey('tenant-a', $spaceId, $sourceRef);
+    $pdo->prepare('INSERT INTO sp1_agentools_sources (source_key, watermark, admitted, closed, purged) VALUES (:k, 1, 1, 0, 0)')->execute([':k' => $sourceKey]);
+    $pdo->prepare('INSERT INTO sp1_messages (id, extra_data) VALUES (:id, NULL)')->execute([':id' => $messageUuid]);
+
+    $actors = new class implements ActorDirectory {
+        public function resolve(ActorRef $ref): Actor { throw new RuntimeException('unused'); }
+        public function resolveMany(array $refs): array { return []; }
+        public function refOf(Actor $actor): ActorRef { throw new RuntimeException('unused'); }
+        public function kindOf(ActorRef $ref): ActorKind { return $ref->type === ActorRef::USER ? ActorKind::Human : ActorKind::Agent; }
+        public function authenticate(Request $request): ?ActorRef { return null; }
+    };
+    $reader = new class($snapshot) implements MessageSnapshotReader {
+        public function __construct(private MessageSnapshot $s) {}
+        public function find(SpaceId $space, MessageId $id): ?MessageSnapshot { return $id->value === $this->s->id->value ? $this->s : null; }
+        public function findMany(SpaceId $space, array $ids): array { return [$this->s]; }
+    };
+    $channelAccess = new class implements ChannelAccess {
+        public function view(SpaceId $space, ChannelId $channel, ActorRef $actor): bool { return true; }
+        public function decide(SpaceId $space, ChannelId $channel, ActorRef $actor, GrantableAction $action): AccessDecision { throw new LogicException('unused'); }
+        public function lock(OperationContext $context, ChannelId $channel): LockedChannel { throw new LogicException('unused'); }
+        public function reauthorize(OperationContext $context, LockedChannel $channel, ?GrantableAction $action, ChannelAccessIntent $intent = ChannelAccessIntent::Read): AuthorizedChannel { throw new LogicException('unused'); }
+    };
+    $viewerReader = new class implements ViewerMessageReader {
+        public function history(ViewerMessageHistory $query): Page { return new Page([], null); }
+        public function visibilityOf(SpaceId $space, ActorRef $viewer, array $references): array {
+            $result = [];
+            foreach ($references as $ref) {
+                $result[$ref->message->value] = MessageReadVisibility::Visible;
+            }
+            return $result;
+        }
+    };
+    $ownerVisibility = new class implements OwnerVisibility {
+        public function visible(SpaceId $space, ActorRef $viewer, array $sources): array {
+            $result = [];
+            foreach ($sources as $source) {
+                $result[$source->key()] = true;
+            }
+            return $result;
+        }
+    };
+    $assistants = new class implements AssistantDirectory {
+        public function resolveMany(array $ids): array {
+            $out = [];
+            foreach ($ids as $id) {
+                $out[$id] = new \AgenTools\Chatom\Data\AssistantActor($id, 'Assistant');
+            }
+            return $out;
+        }
+    };
+
+    $sourceAccess = new SourceAccess($channelAccess, $viewerReader, $ownerVisibility);
+    $bridgeAccess = new BridgeAccess($sourceAccess, $reader, $assistants, $scope, $lifecycle);
+    $guard = new AgentRouteGuard(transactions: $transactions, spaces: $spaces, actors: $actors);
+
+    $legacyEventId = 'evt-pg-m1-fencing-001';
+    $legacyPayload = [
+        'version' => 1,
+        'tenant' => 'tenant-a',
+        'origin' => 'default',
+        'space' => 'default',
+        'event_id' => $legacyEventId,
+        'family' => 'message.created',
+        'source' => ['owner' => 'chatom', 'id' => $messageUuid, 'channel_id' => $channelId],
+        'revision' => 1,
+        'assistant' => $botId,
+        'destination_revision' => 'policy-v1',
+        'audience_policy' => 'agentools.initial-text.v1',
+    ];
+    $decoded = IncomingInput::fromArray($legacyPayload);
+    $record = new DeliveryRecord(
+        deliveryId: DeliveryId::from('01945c00-0000-7000-8000-000000002501'),
+        source: DeliverySource::event($legacyEventId),
+        sourceEventId: $legacyEventId,
+        space: $spaceId,
+        key: IncomingConsumer::KEY,
+        destinationKey: $decoded->legacyKey(),
+        version: 1,
+        attempt: 1,
+        payload: $legacyPayload,
+        scope: [],
+    );
+
+    $hasher = new CanonicalHasher;
+    $prepare = static function (IncomingInput $input) use ($botId): IntakeContext {
+        $tenant = new TenantId('tenant-a');
+        return new IntakeContext(
+            new ExecutionContext(new HostIdentity($tenant, 'policy-v1')),
+            new ContextSnapshot,
+            new InstanceId($tenant, $botId),
+            new InputPayload(new Ref($tenant, 'input:'.$input->key()), new PayloadHash('sha-256:'.$input->hash())),
+        );
+    };
+
+    $makeLookup = static function (IntakeRepository $intake) use ($hasher, $botId): Closure {
+        return static function (IncomingInput $input) use ($intake, $hasher, $botId): ?InboxAcceptance {
+            $tenant = new TenantId('tenant-a');
+            $legacySource = new SourceIdentity(new InstanceId($tenant, $botId), 'chatom.initial.v1', $input->legacyKey());
+            $legacySourceKey = $legacySource->key($hasher)->value;
+            if (! isset($intake->rows[$legacySourceKey])) {
+                return null;
+            }
+            return new InboxAcceptance($input->legacyKey(), $input->legacyHash(), $legacySourceKey, $intake->rows[$legacySourceKey]['turnId']);
+        };
+    };
+
+    $commitBaseLegacyWorker = static function (IntakeRepository $intake, IncomingInput $input) use ($botId): void {
+        $tenant = new TenantId('tenant-a');
+        $source = new SourceIdentity(new InstanceId($tenant, $botId), 'chatom.initial.v1', $input->legacyKey());
+        $payload = new InputPayload(new Ref($tenant, 'input:'.$input->legacyKey()), new PayloadHash('sha-256:'.$input->legacyHash()));
+        $intake->accept(new TrustedInput(new ExecutionContext(new HostIdentity($tenant, 'policy-v1')), $source, $payload), new ContextSnapshot);
+    };
+
+    $buildProviderHandler = static function (PostgresInbox $pgInbox, ?Closure $configureFencing) use ($bridgeAccess, $reader, $actors, $guard): IncomingDelivery {
+        $app = new Application;
+        (new TranscriptServiceProvider($app))->register();
+        $app->instance(IncomingInbox::class, $pgInbox);
+        $app->instance(BridgeAccess::class, $bridgeAccess);
+        $app->instance(MessageSnapshotReader::class, $reader);
+        $app->instance(ActorDirectory::class, $actors);
+        $app->instance(AgentRouteGuard::class, $guard);
+        if ($configureFencing !== null) {
+            $configureFencing($app);
+        }
+        /** @var IncomingDelivery $handler */
+        $handler = $app->make(IncomingDelivery::class);
+        return $handler;
+    };
+
+    $out = [];
+
+    // 1) Preconfigured fenced PostgresInbox + explicit provider literal `false` -> defers retryably (0 turns),
+    //    active base worker commits legacy key (1 turn), candidate retry reconciles legacy receipt (still 1 turn!).
+    $intake1 = new IntakeRepository($hasher);
+    $fencedPg1 = new PostgresInbox($intake1, $hasher, $prepare, legacyLookup: $makeLookup($intake1), legacyWritersFenced: true);
+    $handlerLiteralFalse = $buildProviderHandler($fencedPg1, static function (Application $app): void {
+        $app->instance(IncomingDelivery::LEGACY_WRITERS_FENCED_BINDING, false);
+    });
+    try {
+        $handlerLiteralFalse->deliver($record);
+        $out['literal_false_before_base'] = 'unexpected_success';
+    } catch (BridgeFailure $f) {
+        $out['literal_false_before_base'] = $f->reason;
+    }
+    $out['literal_false_turns_before_base'] = count($intake1->rows);
+    $out['literal_false_intake_before_base'] = $intake1->acceptCalls;
+    // Active old worker now processes the same queued v1 delivery and commits legacyKey.
+    $commitBaseLegacyWorker($intake1, $decoded);
+    $intakeAfterBase = $intake1->acceptCalls;
+    // Candidate retries the same v1 delivery and reconciles the base worker's Turn (0 new intake calls, 1 total Turn).
+    $out['literal_false_after_base'] = $handlerLiteralFalse->deliver($record)->outcome->value;
+    $out['literal_false_turns_after_base'] = count($intake1->rows);
+    $out['literal_false_candidate_intake_after_base'] = $intake1->acceptCalls - $intakeAfterBase;
+
+    // 2) Preconfigured fenced PostgresInbox + provider instance closure returning `false` -> defers (0 turns).
+    $intake2 = new IntakeRepository($hasher);
+    $fencedPg2 = new PostgresInbox($intake2, $hasher, $prepare, legacyLookup: $makeLookup($intake2), legacyWritersFenced: true);
+    $handlerClosureFalse = $buildProviderHandler($fencedPg2, static function (Application $app): void {
+        $app->instance(IncomingDelivery::LEGACY_WRITERS_FENCED_BINDING, static fn (): bool => false);
+    });
+    try {
+        $handlerClosureFalse->deliver($record);
+        $out['closure_false'] = 'unexpected_success';
+    } catch (BridgeFailure $f) {
+        $out['closure_false'] = $f->reason;
+    }
+    $out['closure_false_turns'] = count($intake2->rows);
+
+    // 3) Preconfigured fenced PostgresInbox + container `bind()` factory returning `false` -> defers (0 turns).
+    $intake3 = new IntakeRepository($hasher);
+    $fencedPg3 = new PostgresInbox($intake3, $hasher, $prepare, legacyLookup: $makeLookup($intake3), legacyWritersFenced: true);
+    $handlerBindFalse = $buildProviderHandler($fencedPg3, static function (Application $app): void {
+        $app->bind(IncomingDelivery::LEGACY_WRITERS_FENCED_BINDING, static fn (): bool => false);
+    });
+    try {
+        $handlerBindFalse->deliver($record);
+        $out['bind_false'] = 'unexpected_success';
+    } catch (BridgeFailure $f) {
+        $out['bind_false'] = $f->reason;
+    }
+    $out['bind_false_turns'] = count($intake3->rows);
+
+    // 4) Preconfigured fenced PostgresInbox + direct IncomingDelivery(..., legacyWritersFenced: false) -> defers (0 turns).
+    $intake4 = new IntakeRepository($hasher);
+    $fencedPg4 = new PostgresInbox($intake4, $hasher, $prepare, legacyLookup: $makeLookup($intake4), legacyWritersFenced: true);
+    $directFalse = new IncomingDelivery($fencedPg4, $bridgeAccess, $reader, $actors, $guard, legacyWritersFenced: false);
+    try {
+        $directFalse->deliver($record);
+        $out['direct_false'] = 'unexpected_success';
+    } catch (BridgeFailure $f) {
+        $out['direct_false'] = $f->reason;
+    }
+    $out['direct_false_turns'] = count($intake4->rows);
+
+    // 5) Preconfigured fenced PostgresInbox + absent provider binding (null) -> preserves constructor fencing -> succeeds (1 turn).
+    $intake5 = new IntakeRepository($hasher);
+    $fencedPg5 = new PostgresInbox($intake5, $hasher, $prepare, legacyLookup: $makeLookup($intake5), legacyWritersFenced: true);
+    $handlerAbsent = $buildProviderHandler($fencedPg5, null);
+    $out['absent_binding_outcome'] = $handlerAbsent->deliver($record)->outcome->value;
+    $out['absent_binding_retry_outcome'] = $handlerAbsent->deliver($record)->outcome->value;
+    $out['absent_binding_turns'] = count($intake5->rows);
+
+    // 6) Preconfigured fenced PostgresInbox + direct IncomingDelivery(...) omitting override (null) -> preserves constructor fencing (1 turn).
+    $intake6 = new IntakeRepository($hasher);
+    $fencedPg6 = new PostgresInbox($intake6, $hasher, $prepare, legacyLookup: $makeLookup($intake6), legacyWritersFenced: true);
+    $directOmitted = new IncomingDelivery($fencedPg6, $bridgeAccess, $reader, $actors, $guard);
+    $out['direct_omitted_outcome'] = $directOmitted->deliver($record)->outcome->value;
+    $out['direct_omitted_turns'] = count($intake6->rows);
+
+    echo json_encode($out, JSON_THROW_ON_ERROR);
+}
+PHP;
+
+        $scriptFile = tempnam(sys_get_temp_dir(), 'chatom-p03-r7-m1-');
+        self::assertIsString($scriptFile);
+        file_put_contents($scriptFile, $probeScript);
+        try {
+            $descriptors = [
+                0 => ['pipe', 'r'],
+                1 => ['pipe', 'w'],
+                2 => ['pipe', 'w'],
+            ];
+            $process = proc_open([PHP_BINARY, $scriptFile], $descriptors, $io);
+            self::assertIsResource($process);
+            fwrite($io[0], json_encode(['root' => $root, 'autoloaders' => $autoloaders, 'psr4' => $psr4Map], JSON_THROW_ON_ERROR));
+            fclose($io[0]);
+            $stdout = stream_get_contents($io[1]);
+            $stderr = stream_get_contents($io[2]);
+            fclose($io[1]);
+            fclose($io[2]);
+            $exitCode = proc_close($process);
+            self::assertSame(0, $exitCode, 'PostgresInbox M1 negative fencing probe failed: '.(string) $stderr."\nSTDOUT: ".(string) $stdout);
+
+            /** @var array<string, mixed> $observed */
+            $observed = json_decode((string) $stdout, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('LEGACY_WRITERS_NOT_FENCED', $observed['literal_false_before_base']);
+            self::assertSame(0, $observed['literal_false_turns_before_base']);
+            self::assertSame(0, $observed['literal_false_intake_before_base']);
+            self::assertSame('succeeded', $observed['literal_false_after_base']);
+            self::assertSame(1, $observed['literal_false_turns_after_base']);
+            self::assertSame(0, $observed['literal_false_candidate_intake_after_base']);
+            self::assertSame('LEGACY_WRITERS_NOT_FENCED', $observed['closure_false']);
+            self::assertSame(0, $observed['closure_false_turns']);
+            self::assertSame('LEGACY_WRITERS_NOT_FENCED', $observed['bind_false']);
+            self::assertSame(0, $observed['bind_false_turns']);
+            self::assertSame('LEGACY_WRITERS_NOT_FENCED', $observed['direct_false']);
+            self::assertSame(0, $observed['direct_false_turns']);
+            self::assertSame('succeeded', $observed['absent_binding_outcome']);
+            self::assertSame('succeeded', $observed['absent_binding_retry_outcome']);
+            self::assertSame(1, $observed['absent_binding_turns']);
+            self::assertSame('succeeded', $observed['direct_omitted_outcome']);
+            self::assertSame(1, $observed['direct_omitted_turns']);
         } finally {
             @unlink($scriptFile);
         }
