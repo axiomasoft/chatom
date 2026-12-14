@@ -6,7 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Contracts\AgentTrigger;
-use Chatom\Agents\Internal\Jobs\RunAgentHandler;
+use Chatom\Agents\Internal\Services\AgentInvocationFactory;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -18,6 +18,7 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Notifications\Internal\WakePushRelay;
 use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Internal\Services\PresenceService;
@@ -216,7 +217,7 @@ it('fails a job closed before any query when it runs in another tenant or withou
     'a tenant on the worker for a central job' => [null, 'acme'],
 ]);
 
-it('captures the tenant in every chatom job and keys agent uniqueness by it', function (): void {
+it('captures the tenant in every chatom job and keys agent invocations by it', function (): void {
     $trigger = new AgentTrigger(
         space: SpaceId::from('default'),
         channel: ChannelId::from('c-1'),
@@ -228,12 +229,14 @@ it('captures the tenant in every chatom job and keys agent uniqueness by it', fu
         ),
         agent: ActorRef::of('agent', 'bot'),
     );
-    $a = inTenant('acme', static fn (): RunAgentHandler => new RunAgentHandler($trigger->withInvocation('echo')));
-    $b = inTenant('globex', static fn (): RunAgentHandler => new RunAgentHandler($trigger->withInvocation('echo')));
+    $aJob = inTenant('acme', static fn (): WakePushRelay => new WakePushRelay('default'));
+    $bJob = inTenant('globex', static fn (): WakePushRelay => new WakePushRelay('default'));
+    $aKey = inTenant('acme', static fn (): string => app(AgentInvocationFactory::class)->bind($trigger, 'echo')->invocationKey());
+    $bKey = inTenant('globex', static fn (): string => app(AgentInvocationFactory::class)->bind($trigger, 'echo')->invocationKey());
 
-    expect($a->chatomTenant)->toBe('acme')
-        ->and($b->chatomTenant)->toBe('globex')
-        ->and($a->uniqueId())->not->toBe($b->uniqueId());
+    expect($aJob->chatomTenant)->toBe('acme')
+        ->and($bJob->chatomTenant)->toBe('globex')
+        ->and($aKey)->not->toBe($bKey);
 });
 
 it('answers 404 when the space selector names a space that does not exist, never the default space', function (): void {

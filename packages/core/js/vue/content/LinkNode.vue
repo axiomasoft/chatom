@@ -5,7 +5,7 @@
  * The anchor opens in a new tab with `rel="noopener noreferrer"` (no opener
  * access, no referrer leak). `href` is already protocol-validated server-side
  * (http/https/mailto only), but we GUARD again here: a non-allowlisted protocol
- * — or a missing/non-string `href` from hostile/legacy data — collapses the
+ * — or a missing/non-string `href` from malformed/hostile data — collapses the
  * anchor to a plain inert `<span>` (still renders the children, never an
  * executable `javascript:`/`data:` href, never a TypeError that would blank the
  * whole message). Defence in depth. The rendered `href` is the TRIMMED+validated

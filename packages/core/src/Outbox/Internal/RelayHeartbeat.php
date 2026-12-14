@@ -103,10 +103,8 @@ final class RelayHeartbeat
             foreach ($definitions as $definition) {
                 if ($definition->key === 'core.agent') {
                     foreach ($this->plugins->graph()->agents as $type => $agent) {
-                        if ($agent->durable) {
-                            foreach ($agent->supportedVersions as $version) {
-                                $this->cache->put($this->supportKey($space->getId(), 'core.agent.'.$type, $version), true, max(300, $definition->leaseSeconds + 60));
-                            }
+                        foreach ($agent->supportedVersions as $version) {
+                            $this->cache->put($this->supportKey($space->getId(), 'core.agent.'.$type, $version), true, max(300, $definition->leaseSeconds + 60));
                         }
                     }
 

@@ -26,44 +26,23 @@ it('defaults to durable and rejects invalid delivery modes', function (): void {
     ChatomConfig::override(['chatom.push.delivery_mode' => 'durable']);
 });
 
-it('preserves migration-only legacy sendBulk and creates zero push intents', function (): void {
-    ChatomConfig::override(['chatom.push.delivery_mode' => 'legacy_after_commit']);
-    F::send();
-    expect(F::$bulk)->toHaveCount(1)->and(F::$sent)->toBe([])->and(F::rows()->count())->toBe(0)->and(F::rows('core.push')->count())->toBe(0);
-    expect(F::$bulk[0][1]->data)->toHaveKeys(['channel_id', 'message_id'])->not->toHaveKey('event_id');
-});
-
-it('keeps one captured mode when configuration changes inside Record before the push closer', function (string $initial, string $later): void {
-    ChatomConfig::override(['chatom.push.delivery_mode' => $initial]);
+it('keeps one captured mode when configuration changes inside Record before the push closer', function (): void {
     $channel = F::channel();
     $switch = true;
-    DB::listen(static function (QueryExecuted $q) use (&$switch, $later): void {
+    DB::listen(static function (QueryExecuted $q) use (&$switch): void {
         if ($switch && str_starts_with(strtolower($q->sql), 'insert') && str_contains($q->sql, 'chatom_outbox') && ! str_contains($q->sql, 'deliveries')) {
             $switch = false;
-            ChatomConfig::override(['chatom.push.delivery_mode' => $later]);
+            ChatomConfig::override(['chatom.push.delivery_mode' => 'durable']);
         }
     });
     F::send($channel);
-    expect($switch)->toBeFalse()->and(F::rows()->count())->toBe($initial === 'durable' ? 1 : 0)
-        ->and(F::$bulk)->toHaveCount($initial === 'legacy_after_commit' ? 1 : 0);
+    expect($switch)->toBeFalse()->and(F::rows()->count())->toBe(1)
+        ->and(F::$bulk)->toBe([]);
     F::drain();
-    expect(F::$sent)->toHaveCount($initial === 'durable' ? 1 : 0);
-})->with([['durable', 'legacy_after_commit'], ['legacy_after_commit', 'durable']]);
+    expect(F::$sent)->toHaveCount(1);
+});
 
-it('uses the captured operation mode across outer commit and config changes without double send', function (string $initial, string $later): void {
-    ChatomConfig::override(['chatom.push.delivery_mode' => $initial]);
-    $channel = F::channel();
-    F::db()->beginTransaction();
-    F::send($channel);
-    expect(F::$bulk)->toBe([])->and(F::$sent)->toBe([])->and(F::rows()->count())->toBe($initial === 'durable' ? 1 : 0);
-    ChatomConfig::override(['chatom.push.delivery_mode' => $later]);
-    F::db()->commit();
-    expect(F::$bulk)->toHaveCount($initial === 'legacy_after_commit' ? 1 : 0);
-    F::drain();
-    expect(F::$sent)->toHaveCount($initial === 'durable' ? 1 : 0)->and(F::rows()->count())->toBe($initial === 'durable' ? 1 : 0);
-})->with([['durable', 'legacy_after_commit'], ['legacy_after_commit', 'durable']]);
-
-it('fails closed with missing prerequisites instead of switching to legacy', function (string $missing): void {
+it('fails closed with missing prerequisites for durable push', function (string $missing): void {
     $channel = F::channel();
     $schema = F::db()->getSchemaBuilder();
 
@@ -96,39 +75,23 @@ it('qualifies an explicitly drained old-new process deployment and rejects prema
     $sha = hash_file('sha256', dirname(__DIR__, 2).'/Fixtures/Api/push-writer-process.php');
 
     try {
-        ChatomConfig::override(['chatom.push.delivery_mode' => 'legacy_after_commit']);
-        $fleet->start('old-web', 'pre-upgrade-artifact', 'old', 'legacy_after_commit');
-        foreach (['queue', 'scheduled', 'cli'] as $role) {
-            $fleet->start('old-'.$role, 'pre-upgrade-artifact', 'old', 'legacy_after_commit');
-        }
-        $fleet->start('new-web-legacy', $sha, 'new', 'legacy_after_commit');
-        $channel = F::channel();
-        F::send($channel);
-        $old = $fleet->write('old-web', 1);
-        F::db()->table('chatom_members')->where('actor_id', 'recipient-0')->update(['notification_join_position' => $old['notification_join_position']]);
-        expect($old['notification_join_position'])->toBe(0)->and(F::rows()->count())->toBe(0)
-            ->and(fn () => $fleet->activate($sha))->toThrow(RuntimeException::class, 'DEPLOYMENT_FENCE_NOT_SATISFIED');
-        $fleet->drain('old-web');
-        expect(fn () => $fleet->write('old-web', 1))->toThrow(RuntimeException::class, 'WRITER_DRAINED');
-        expect(fn () => $fleet->activate($sha))->toThrow(RuntimeException::class, 'DEPLOYMENT_FENCE_NOT_SATISFIED');
-        foreach (['queue', 'scheduled', 'cli'] as $role) {
-            $fleet->drain('old-'.$role);
-        }
-        $fleet->drain('new-web-legacy');
-        ChatomConfig::override(['chatom.push.delivery_mode' => 'durable']);
         $fleet->start('web', $sha, 'new', 'durable');
         foreach (['queue', 'scheduled', 'cli'] as $role) {
             $fleet->start($role, $sha, 'new', 'durable');
         }
+        $channel = F::channel();
+        F::send($channel);
+        F::drain();
+        F::$sent = [];
         $fleet->activate($sha);
         $current = $fleet->write('web', 1);
         F::db()->table('chatom_members')->where('actor_id', 'recipient-0')->update(['notification_join_position' => $current['notification_join_position']]);
         $probe = F::send($channel);
         F::drain();
         expect($current['notification_join_position'])->toBe(1)->and(F::$sent)->toHaveCount(1);
-        $doctor = app(DoctorReportBuilder::class)->build(requireDurablePush: true)->toArray();
+        $doctor = app(DoctorReportBuilder::class)->build()->toArray();
         expect($doctor['ok'])->toBeTrue()->and($doctor['slices']['DOC-PUSH']['configured_durable_ready'])->toBeTrue();
-        $receipt = ['fixture_only' => true, 'legacy_interval_conformant' => false, 'artifact_sha' => $sha, 'artifact_kind' => 'controlled writer RPC executable SHA256', 'source_base_sha' => $sourceBase, 'mode' => 'durable',
+        $receipt = ['fixture_only' => true, 'artifact_sha' => $sha, 'artifact_kind' => 'controlled writer RPC executable SHA256', 'source_base_sha' => $sourceBase, 'mode' => 'durable',
             'schema_ids' => array_keys((new CoreSchemaComponent)->steps()), 'inventory' => $fleet->inventory(),
             'strict_doctor' => $doctor, 'probe_event_id' => 'message.created:'.$probe->message->id->value,
             'probe_delivery_ids' => F::rows('core.push')->pluck('delivery_id')->all(), 'old_writer_drain_receipt' => $fleet->drains];

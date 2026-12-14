@@ -39,7 +39,6 @@ use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Data\Page;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as HttpController;
@@ -324,17 +323,13 @@ final class ForumTopicController extends HttpController
             throw ValidationException::withMessages(['cursor' => ['The cursor must be a string.']]);
         }
 
-        try {
-            return $this->posts->history(
-                channelId: $channel->id->value,
-                viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
-                cursor: $cursor,
-                limit: $this->paginationLimit($request) ?? 50,
-                space: $this->space($request),
-            );
-        } catch (HttpResponseException $error) {
-            $this->rejectLegacyForumCursor($request, 'forum-posts', $channel->id->value, $error);
-        }
+        return $this->posts->history(
+            channelId: $channel->id->value,
+            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
+            cursor: $cursor,
+            limit: $this->paginationLimit($request) ?? 50,
+            space: $this->space($request),
+        );
     }
 
     /**

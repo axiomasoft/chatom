@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Contracts\Internal;
 
-use Chatom\Attachments\Data\AttachmentData;
 use Packman\Attributes\Internal;
 
 /**
@@ -17,14 +16,4 @@ use Packman\Attributes\Internal;
  * with their message (or roll back with a rejected send, leaving no orphans).
  */
 #[Internal]
-interface AttachmentStoreRepository
-{
-    /**
-     * Legacy contract retained for implementers. Secure send paths use
-     * FinalizesValidatedAttachments with actor and channel context; this method
-     * must fail closed for nonempty input if such context is unavailable.
-     *
-     * @param  array<int, AttachmentData>  $attachments
-     */
-    public function storeForMessage(string $messageId, array $attachments, ?string $space = null): void;
-}
+interface AttachmentStoreRepository {}

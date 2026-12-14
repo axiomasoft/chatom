@@ -114,7 +114,7 @@ final class ResultFile
         return self::normalize(Values::record($result));
     }
 
-    /** Normalize the single known legacy outcome field in memory; historical files stay byte-for-byte intact.
+    /** Normalize the historical D-SWEEP outcome field in memory; baseline files stay byte-for-byte intact.
      * @param  array<string, mixed>  $result
      * @return array<string, mixed>
      */

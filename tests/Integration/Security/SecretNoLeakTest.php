@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Spaces\Data\SpaceId;
@@ -32,7 +32,7 @@ it('scans logs, failures, queued jobs, audits, telemetry, exports and operator o
     $scanner = new CanaryScanner($canary);
     $audits = new RecordingAuditRecorder;
     $signals = new RecordingSignalRecorder;
-    app()->instance(AuditRecorder::class, $audits);
+    app()->instance(IdempotentAuditSink::class, $audits);
     app()->instance(SignalRecorder::class, $signals);
     $logs = [];
     Log::listen(function ($event) use (&$logs): void {

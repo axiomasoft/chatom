@@ -12,11 +12,13 @@ use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Tests\Support\ForumEventTestCase;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Exceptions\DeliveryIntentConflict;
 use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
@@ -31,7 +33,6 @@ use Chatom\Tests\Fixtures\Audit\AuditSinkPlugin;
 use Chatom\Tests\Fixtures\Audit\FaultAuditSink;
 use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
-use LogicException;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
 use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
@@ -155,9 +156,16 @@ final class ForumFlagAuditIntentTest extends ForumEventTestCase
     public function test_runtime_rejects_duplicate_consumer_keys_with_existing_class_only_registration(): void
     {
         $this->prepare('flag.created');
-        app()->instance('chatom.plugins', [...Plugins::registered(app()), DuplicateFlagPlugin::class]);
+        $previous = Plugins::registered(app());
+        app()->instance('chatom.plugins', [...$previous, DuplicateFlagPlugin::class]);
         ChatomConfig::set('chatom.audit.enabled', true);
-        expect(fn () => app(PluginContributions::class)->outboxConsumers())->toThrow(LogicException::class, 'OUTBOX_CONSUMER_KEY_DUPLICATE');
+
+        try {
+            expect(fn () => app(PluginContributions::class)->outboxConsumers())
+                ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_DUPLICATE_CONTRIBUTION');
+        } finally {
+            app()->instance('chatom.plugins', $previous);
+        }
     }
 
     public function test_captured_tenant_named_actor_and_originating_space_are_preserved_without_a_moderator_snapshot(): void
@@ -222,6 +230,6 @@ final class DuplicateFlagPlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->outboxConsumer(DuplicateFlagConsumer::class);
+        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition('chatom.forum.flag-audit', DuplicateFlagConsumer::class));
     }
 }

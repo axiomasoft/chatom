@@ -21,7 +21,6 @@ final readonly class CompiledRouteContribution
         public array $middleware = [],
         public array $requiresEndpointGroups = [],
         public bool $enabled = true,
-        public bool $legacy = false,
         public string $fileHash = '',
     ) {}
 }

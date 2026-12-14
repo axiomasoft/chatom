@@ -262,11 +262,9 @@ final readonly class DeliveryLeases
         foreach ($plugins->graph()->deliveries as $definition) {
             if ($definition->key === 'core.agent') {
                 foreach ($plugins->graph()->agents as $type => $agent) {
-                    if ($agent->durable) {
-                        $prefix = str_replace(['!', '_', '%'], ['!!', '!_', '!%'], $type).':%';
-                        $query->orWhere(fn (Builder $q) => $q->where('consumer_key', 'core.agent')
-                            ->whereRaw("destination_key LIKE ? ESCAPE '!'", [$prefix])->whereIn('handler_version', $agent->supportedVersions));
-                    }
+                    $prefix = str_replace(['!', '_', '%'], ['!!', '!_', '!%'], $type).':%';
+                    $query->orWhere(fn (Builder $q) => $q->where('consumer_key', 'core.agent')
+                        ->whereRaw("destination_key LIKE ? ESCAPE '!'", [$prefix])->whereIn('handler_version', $agent->supportedVersions));
                 }
             } else {
                 $query->orWhere(fn (Builder $q) => $q->where('consumer_key', $definition->key)->whereIn('handler_version', $definition->supportedVersions));

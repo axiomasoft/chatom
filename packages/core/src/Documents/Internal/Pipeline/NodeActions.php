@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Pipeline;
 
-use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeStateStore;
-use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\NodeActionContext;
@@ -23,7 +20,6 @@ use Chatom\Documents\Data\NodeStateReadBatch;
 use Chatom\Documents\Data\NodeStateReference;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Exceptions\ExtensionNotInteractiveException;
-use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\NodeVersioning;
@@ -38,10 +34,8 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
-use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Packman\Attributes\Internal;
 
@@ -51,7 +45,7 @@ final readonly class NodeActions
 {
     public function __construct(private NodeRegistry $nodes, private Container $container, private MessageRepository $messages) {}
 
-    public function resolve(string $messageId, string $instanceId, string $space, bool $locked = false): ResolvedNode|OwnedActionNode
+    public function resolve(string $messageId, string $instanceId, string $space, bool $locked = false): OwnedActionNode
     {
         $message = $this->messages->findWithTrashed(id: $messageId, space: $space);
 
@@ -69,33 +63,11 @@ final readonly class NodeActions
         $node = $this->node(message: $message, instanceId: $instanceId);
         $definition = $this->interactiveDefinition($node);
 
-        if ($definition->stateStore !== null) {
-            return new OwnedActionNode(SnapshotMapper::message($message->attributesToArray()), $definition, $instanceId, $this->version($node, $definition));
+        if ($definition->stateStore === null) {
+            throw new LogicException("Interactive node [{$definition->slug}] requires a NodeStateStore.");
         }
 
-        return new ResolvedNode(
-            message: $message,
-            definition: $definition,
-            instance: $this->childRow(definition: $definition, messageId: $messageId, instanceId: $instanceId, space: $space),
-            handler: $this->handler($definition),
-            version: $this->version($node, $definition),
-        );
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function replayProjection(object $handler, Message $message, Model $instance, Actor $actor): array
-    {
-        return $this->replayResult($handler, $message, $instance, $actor)->responseState;
-    }
-
-    public function replayResult(object $handler, Message $message, Model $instance, Actor $actor): NodeActionProjection
-    {
-        $definition = $this->interactiveDefinition($this->node($message, Values::string($instance->getAttribute('instance_id'))));
-
-        return $this->container->make(LegacyHostExtensionAdapter::class)
-            ->replayProjection($definition, SpaceId::from($message->chatomSpaceId()), $handler, $message, $instance, $actor);
+        return new OwnedActionNode(SnapshotMapper::message($message->attributesToArray()), $definition, $instanceId, $this->version($node, $definition));
     }
 
     /**
@@ -151,76 +123,6 @@ final readonly class NodeActions
         return $definition;
     }
 
-    /**
-     * Load the child row a stateful interactive kind keyed by
-     * (message_id, instance_id). A send/edit always created this row, so its
-     * absence is an error state (404) — the service never silently creates it here.
-     */
-    public function childRow(NodeDefinition $definition, string $messageId, string $instanceId, string $space): Model
-    {
-        /** @var class-string<Model> $class */
-        $class = $definition->stateModel;
-        $instance = $this->messages->nodeStateRow(stateModel: $class, messageId: $messageId, instanceId: $instanceId, space: $space);
-
-        if (! $instance instanceof Model) {
-            throw ExtensionInstanceNotFoundException::forMessage(
-                "Interactive extension instance [{$instanceId}] on message [{$messageId}] has no stored row.",
-            );
-        }
-
-        return $instance;
-    }
-
-    /**
-     * Resolve the kind's handler from the container so it may declare its own
-     * collaborators (e.g. SenderAuthorization for the membership + grant check) via
-     * constructor injection — its authz is defense-in-depth behind the service gate.
-     */
-    public function handler(NodeDefinition $definition): object
-    {
-        return $this->container->make(LegacyHostExtensionAdapter::class)->handler($definition);
-    }
-
-    /**
-     * The actor's own projected viewer state to thread onto ExtensionUpdated,
-     * IFF the kind's handler implements ProvidesViewerProjection — otherwise
-     * null (honest skip: a kind with no viewer-projection contract carries no
-     * viewer-scoped fan-out).
-     *
-     * Built through the handler's projectForViewer() — the SAME read-path contract
-     * MessageResource.viewer_state uses — so a subscribing session reconciles this
-     * realtime event EXACTLY as it would a fresh read (e.g. a poll's
-     * `{ voted: bool, option_ids: [...] }`), not handle()'s divergent REST-response
-     * shape (`{ instanceId, tallies, totalVotes, voted: <optionId> }`). Absence for
-     * this instance — e.g. the actor toggled their vote OFF — yields null, signalling
-     * the client to CLEAR its overlay. Costs one batched projection query.
-     *
-     * @return array<string, mixed>|null the read-path per-viewer overlay for (message, instance)
-     */
-    public function viewerState(object $handler, string $messageId, string $instanceId, ActorRef $actorId, string $space): ?array
-    {
-        if (! $handler instanceof ProvidesViewerProjection) {
-            return null;
-        }
-
-        $projection = $handler->projectForViewer($actorId->id, [[
-            'actorType' => $actorId->type,
-            'space' => $space,
-            'messageId' => $messageId,
-            'instanceId' => $instanceId,
-        ]]);
-
-        return $projection[$messageId][$instanceId] ?? null;
-    }
-
-    /**
-     * The extension's resolved post-transition state for the broadcast payload: the
-     * child row's mutated `data`. (The actor-specific projection lives in the REST
-     * response; the broadcast carries the shared instance state, never a baked
-     * per-viewer bit.)
-     *
-     * @return array<string, mixed>
-     */
     /**
      * The node's declared schema version, falling back to the definition's.
      *

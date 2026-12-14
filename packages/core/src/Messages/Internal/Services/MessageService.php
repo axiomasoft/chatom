@@ -14,12 +14,12 @@ use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
-use Chatom\Messages\Internal\Compatibility\LegacyHostMessageFacts;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\DeleteMessageInput;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
+use Chatom\Messages\Internal\Pipeline\SentMessageRow;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
@@ -90,7 +90,7 @@ final readonly class MessageService
         assert($normalized instanceof SendMessageInput);
 
         return new MessageSendResult(
-            message: LegacyHostMessageFacts::message($operation),
+            message: $operation->get(SentMessageRow::class)->message,
             code: $verdict->code,
             data: $normalized,
         );
@@ -112,7 +112,7 @@ final readonly class MessageService
      * transaction: new stateful instanceIds get a child row,
      * existing ones are refreshed, and a row whose instanceId no longer appears in
      * the document is DELETED — so an edit that removes an extension cleans up its
-     * row. The per-node write reuses the SAME ExtensionChildWriter the send Project stage
+     * row. The per-node write reuses the SAME OperationNodeStates the send Project stage
      * (AttachNodes) drives, never a duplicate.
      *
      * @throws MessageRejectedException

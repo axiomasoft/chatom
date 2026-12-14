@@ -372,14 +372,14 @@ it('uses a new visible message with supersedes for a response version and never 
 });
 
 it('upgrades stored ref versions and preserves unknown nodes losslessly through ordinary human edits', function (): void {
-    $reference = ['owner' => 'knowledge', 'id' => 'legacy-ref'];
+    $reference = ['owner' => 'knowledge', 'id' => 'v1-ref'];
     expect((new ReferenceV1ToV2)->upgrade(['ref' => $reference]))->toBe(['source' => $reference])
         ->and(fn () => (new ReferenceV1ToV2)->upgrade(['ref' => $reference, 'prompt' => 'PRIVATE']))->toThrow(NodePayloadException::class);
     $human = app(Messages::class)->send(SendMessage::text(i2Channel(), i2Human(), 'Human'))->message;
     $unknown = ['type' => 'extension', 'attrs' => ['ext' => 'other.future', 'instanceId' => 'future', 'version' => 99,
         'fallbackText' => 'Future public node', 'data' => ['preserve' => ['nested' => true]]]];
-    $legacy = i2Node('agentools.ai-citation', ['ref' => $reference], 'legacy', 1);
-    $stored = new MessageDocument(1, [...$human->content->content, $unknown, $legacy]);
+    $v1Node = i2Node('agentools.ai-citation', ['ref' => $reference], 'v1', 1);
+    $stored = new MessageDocument(1, [...$human->content->content, $unknown, $v1Node]);
     Message::query()->whereKey($human->id->value)->update(['content' => $stored->toArray()]);
     $snapshot = app(MessageSnapshotReader::class)->find(i2Space(), $human->id);
     expect($snapshot->content->toArray())->toBeSameJson($stored->toArray());
@@ -542,10 +542,10 @@ it('reauthorizes owner refs before persistence instead of retaining a validation
 });
 
 it('uses the real node upgrade command and preserves the adjacent unknown node', function (): void {
-    $human = app(Messages::class)->send(SendMessage::text(i2Channel(), i2Human(), 'Legacy'))->message;
+    $human = app(Messages::class)->send(SendMessage::text(i2Channel(), i2Human(), 'V1'))->message;
     $unknown = ['type' => 'extension', 'attrs' => ['ext' => 'other.future', 'instanceId' => 'future', 'version' => 99,
         'fallbackText' => 'Future public node', 'data' => ['preserve' => true]]];
-    $source = ['owner' => 'knowledge', 'id' => 'legacy-source'];
+    $source = ['owner' => 'knowledge', 'id' => 'v1-source'];
     $stored = new MessageDocument(1, [$unknown, i2Node('agentools.ai-citation', ['ref' => $source], 'ref', 1)]);
     Message::query()->whereKey($human->id->value)->update(['content' => $stored->toArray()]);
     $this->artisan('chatom:nodes:upgrade', ['--node' => 'agentools.ai-citation', '--space' => ['default']])->assertExitCode(0);

@@ -7,6 +7,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
@@ -179,7 +180,7 @@ it('produces the byte-identical default-space prefix', function (): void {
 
     $channel = attachmentChannel();
 
-    $data = $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'default', pathActor());
+    $data = $service->uploadToChannel(ChannelId::from((string) $channel->getKey()), UploadedFile::fake()->image('p.jpg'), 'default', pathActor());
 
     expect($data)->toBeInstanceOf(Attachment::class)
         ->and($data->type)->toBe(MediaKind::Image)
@@ -193,7 +194,7 @@ it('produces the default prefix when no space is passed (null -> default)', func
 
     $channel = attachmentChannel();
 
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), actor: pathActor());
+    $service->uploadToChannel(ChannelId::from((string) $channel->getKey()), UploadedFile::fake()->image('p.jpg'), actor: pathActor());
 
     expect($driver->capturedPath)->toBe("chatom/default/{$channel->getKey()}");
 });
@@ -212,7 +213,7 @@ it('segments by the RESOLVED canonical id, not the raw request string', function
 
     $channel = attachmentChannel();
 
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'Marketing Space', pathActor());
+    $service->uploadToChannel(ChannelId::from((string) $channel->getKey()), UploadedFile::fake()->image('p.jpg'), 'Marketing Space', pathActor());
 
     // The stored segment reflects the RESOLVED space's canonical id.
     expect($driver->capturedPath)->toBe('chatom/'.bin2hex('sales')."/{$channel->getKey()}")
@@ -227,7 +228,7 @@ it('encodes the exact mixed-case canonical id without slug collisions', function
 
     $channel = attachmentChannel();
 
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'whatever-raw', pathActor());
+    $service->uploadToChannel(ChannelId::from((string) $channel->getKey()), UploadedFile::fake()->image('p.jpg'), 'whatever-raw', pathActor());
 
     expect($driver->capturedPath)->toBe('chatom/'.bin2hex('Sales Team EU')."/{$channel->getKey()}");
 });
@@ -239,7 +240,7 @@ it('keeps raw ids distinct from the hex fallback of a colliding slug', function 
     }
     [$service, $driver] = attachmentServiceWith($spaces);
     $channel = attachmentChannel();
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), $id, pathActor());
+    $service->uploadToChannel(ChannelId::from((string) $channel->getKey()), UploadedFile::fake()->image('p.jpg'), $id, pathActor());
 
     expect($driver->capturedPath)->toBe('chatom/'.bin2hex($id).'/'.$channel->getKey());
 })->with(['A', 'a', '41']);
@@ -256,7 +257,7 @@ it('maps an empty canonical id to the default segment (guard preserved)', functi
 
     $channel = attachmentChannel();
 
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'blank', pathActor());
+    $service->uploadToChannel(ChannelId::from((string) $channel->getKey()), UploadedFile::fake()->image('p.jpg'), 'blank', pathActor());
 
     expect($driver->capturedPath)->toBe("chatom/default/{$channel->getKey()}");
 });

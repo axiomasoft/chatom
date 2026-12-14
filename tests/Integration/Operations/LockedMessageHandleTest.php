@@ -20,10 +20,10 @@ use Chatom\Messages\Data\TransitionMessageStatus;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Pipeline\SentMessageRow;
 use Chatom\Messages\Internal\Reads\TransactionEpochs;
 use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Messages\Pipeline\PersistedMessage;
-use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
@@ -90,8 +90,8 @@ it('publishes immutable persisted and completed facts beside legacy host facts a
     $first = $runner->run($starts->for('message.send', $space, $actor, $command));
     $persisted = $first->get(PersistedMessage::class);
     $completed = $first->get(CompletedMessage::class);
-    $legacy = $first->get(SentMessage::class)->message;
-    $legacy->body = 'host-local mutation';
+    $row = $first->get(SentMessageRow::class)->message;
+    $row->body = 'host-local mutation';
     expect($persisted->message->body)->toBe('immutable')->and($completed->message->body)->toBe('immutable')
         ->and($persisted->message->id)->toEqual($completed->message->id)
         ->and(fn () => $first->put($persisted))->toThrow(PipelineViolationException::class, 'overwrote');

@@ -14,13 +14,16 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Contracts\MessageViewerProjection;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\ViewerProjection;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -317,27 +320,31 @@ it('computes viewer_state with batched queries that do not scale per message', f
         $messages[] = $message;
     }
 
-    // Isolate ONLY the viewer-projection cost: build the same page and run the hook.
-    /** @var ViewerProjection $hook */
-    $hook = app(ViewerProjection::class);
+    // Isolate ONLY the viewer-projection cost: resolve snapshots and run the hook.
+    $space = SpaceId::from('default');
+    $snapshots = app(MessageSnapshotReader::class)->findMany(
+        $space,
+        array_values(array_map(static fn (Message $message): MessageId => MessageId::from((string) $message->getKey()), $messages)),
+    );
+    $hook = app(MessageViewerProjection::class);
 
     $queries = 0;
     DB::listen(function () use (&$queries): void {
         $queries++;
     });
 
-    $state = $hook->forPage($messages, vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), 'default');
+    $state = $hook->forPage($space, ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), $snapshots);
 
-    // One own_reactions query + one poll batch query for the whole page = 2.
+    // One snapshot batch query + one own_reactions query + one poll batch query for the whole page = 3.
     // Crucially it does NOT grow with the 5 messages / 5 instances.
-    expect($queries)->toBe(2)
+    expect($queries)->toBe(3)
         ->and($state)->toHaveCount(5);
 
     // And the result is still correct for every message.
     foreach ($messages as $i => $message) {
         $messageId = (string) $message->getKey();
-        expect($state[$messageId]['own_reactions'])->toBe(['👍'])
-            ->and($state[$messageId]['poll']['poll-'.($i + 1)]['voted'])->toBeTrue();
+        expect($state[$messageId]->data['own_reactions'])->toBe(['👍'])
+            ->and($state[$messageId]->data['poll']['poll-'.($i + 1)]['voted'])->toBeTrue();
     }
 });
 
@@ -637,8 +644,13 @@ it('adds exactly one query to the projection hook for the read overlay (isolated
     }
     vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addSeconds(2));
 
-    /** @var ViewerProjection $hook */
-    $hook = app(ViewerProjection::class);
+    $space = SpaceId::from('default');
+    $snapshots = app(MessageSnapshotReader::class)->findMany(
+        $space,
+        array_values(array_map(static fn (Message $message): MessageId => MessageId::from((string) $message->getKey()), $messages)),
+    );
+    $viewer = ActorRef::of('user', '1de9b0a3-0075-ae8c-303e-b420c103c320');
+    $hook = app(MessageViewerProjection::class);
 
     // One listener, reset between measurements so both windows count cleanly.
     $queries = 0;
@@ -646,26 +658,26 @@ it('adds exactly one query to the projection hook for the read overlay (isolated
         $queries++;
     });
 
-    // WITHOUT channelId: only the own_reactions batch query, no read overlay.
+    // WITHOUT channelId: only the snapshot + own_reactions batch queries, no read overlay.
     $queries = 0;
-    $noRead = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default');
+    $noRead = $hook->forPage($space, $viewer, $snapshots);
     $without = $queries;
 
     // WITH channelId: a bounded, page-size-independent overhead regardless of the 4
-    // msgs — the SINGLE shared memberOf() (feeds BOTH the read overlay and the slice-4
+    // msgs — the SINGLE shared memberOf() (feeds BOTH the read overlay and the
     // capabilities projection — not doubled), and one channels->find() for the channel
     // type the capabilities grant matrix keys on. Two constant queries, not per-message.
     $queries = 0;
-    $withRead = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default', (string) $channel->getKey());
+    $withRead = $hook->forPage($space, $viewer, $snapshots, ChannelId::from((string) $channel->getKey()));
     $with = $queries;
 
     // messages[0] at t1+1s is at/under the t1+2s cursor (read true); messages[3] at
     // t1+4s is above it (read false).
     expect($with - $without)->toBe(2)
         // No read key without a channel; a read bit present for every foreign message with it.
-        ->and($noRead[(string) $messages[0]->getKey()] ?? [])->not->toHaveKey('read')
-        ->and($withRead[(string) $messages[0]->getKey()]['read'])->toBeTrue()
-        ->and($withRead[(string) $messages[3]->getKey()]['read'])->toBeFalse();
+        ->and($noRead[(string) $messages[0]->getKey()]->data ?? [])->not->toHaveKey('read')
+        ->and($withRead[(string) $messages[0]->getKey()]->data['read'])->toBeTrue()
+        ->and($withRead[(string) $messages[3]->getKey()]->data['read'])->toBeFalse();
 });
 
 // AC7 — standalone / non-member path: read is omitted gracefully.
@@ -677,10 +689,11 @@ it('omits the read overlay when no channelId is supplied (standalone path)', fun
     $message = vpMessageAt($channel, $author, $t1, body: 'post');
     vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
-    // forPage with the default channelId=null: the read key never appears.
-    $state = app(ViewerProjection::class)->forPage([$message], vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default');
+    $space = SpaceId::from('default');
+    $snapshot = app(MessageSnapshotReader::class)->find($space, MessageId::from((string) $message->getKey()));
+    $state = app(MessageViewerProjection::class)->forPage($space, ActorRef::of('user', '1de9b0a3-0075-ae8c-303e-b420c103c320'), $snapshot !== null ? [$snapshot] : []);
 
-    expect($state[(string) $message->getKey()] ?? [])->not->toHaveKey('read');
+    expect($state[(string) $message->getKey()]->data ?? [])->not->toHaveKey('read');
 });
 
 it('omits the read overlay for a viewer who can view but is not a member', function (): void {
@@ -691,16 +704,18 @@ it('omits the read overlay for a viewer who can view but is not a member', funct
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $message = vpMessageAt($channel, $author, $t1, body: 'post');
 
+    $space = SpaceId::from('default');
+    $snapshot = app(MessageSnapshotReader::class)->find($space, MessageId::from((string) $message->getKey()));
     // A non-member viewer passed to forPage with the real channelId: memberOf misses,
     // so the overlay is skipped gracefully (no error, no read key).
-    $state = app(ViewerProjection::class)->forPage(
-        [$message],
-        vpActor('dfda0d32-069b-96bf-6c4e-a352feffd1b2'),
-        'default',
-        (string) $channel->getKey(),
+    $state = app(MessageViewerProjection::class)->forPage(
+        $space,
+        ActorRef::of('user', 'dfda0d32-069b-96bf-6c4e-a352feffd1b2'),
+        $snapshot !== null ? [$snapshot] : [],
+        ChannelId::from((string) $channel->getKey()),
     );
 
-    expect($state[(string) $message->getKey()] ?? [])->not->toHaveKey('read');
+    expect($state[(string) $message->getKey()]->data ?? [])->not->toHaveKey('read');
 });
 
 // AC8 — coexistence: `read` sits ALONGSIDE own_reactions and poll viewer_state on the

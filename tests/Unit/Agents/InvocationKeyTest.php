@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Contracts\AgentTrigger;
+use Chatom\Agents\Internal\Services\AgentInvocationFactory;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -33,13 +34,19 @@ beforeEach(function (): void {
     $spaces = new SpaceRegistry;
     $definitions = new RuntimeDefinitions([], $spaces, new CapabilityRegistry([]), 'test', [], []);
     $container = new Container;
-    $container->instance(ScopeResolver::class, new ScopeResolver($spaces, $definitions, $this->tenants));
     Container::setInstance($container);
+    $factory = new AgentInvocationFactory(new ScopeResolver($spaces, $definitions, $this->tenants));
+    $container->instance(AgentInvocationFactory::class, $factory);
 });
 
 afterEach(function (): void {
     Container::setInstance($this->previousContainer);
 });
+
+function bindInvocation(AgentTrigger $trigger, string $handlerKey): AgentTrigger
+{
+    return Container::getInstance()->make(AgentInvocationFactory::class)->bind($trigger, $handlerKey);
+}
 
 function invocationTrigger(string $agentId = 'a', string $messageId = 'm-1', string $space = 'default', string $agentType = 'agent'): AgentTrigger
 {
@@ -59,8 +66,8 @@ function invocationTrigger(string $agentId = 'a', string $messageId = 'm-1', str
 }
 
 it('distinguishes invocation tuples that collide when joined with a delimiter', function (): void {
-    $first = invocationTrigger('a|x', 'y')->withInvocation('echo');
-    $second = invocationTrigger('a', 'x|y')->withInvocation('echo');
+    $first = bindInvocation(invocationTrigger('a|x', 'y'), 'echo');
+    $second = bindInvocation(invocationTrigger('a', 'x|y'), 'echo');
 
     expect(implode('|', [(string) $first->agent, (string) $first->message->id]))
         ->toBe(implode('|', [(string) $second->agent, (string) $second->message->id]))
@@ -69,30 +76,30 @@ it('distinguishes invocation tuples that collide when joined with a delimiter', 
 
 it('requires invocation binding without changing the original trigger', function (): void {
     $original = invocationTrigger();
-    $bound = $original->withInvocation('echo');
+    $bound = bindInvocation($original, 'echo');
     $key = $bound->invocationKey();
-    $rebound = $bound->withInvocation('other');
+    $rebound = bindInvocation($bound, 'other');
 
     expect($bound)->not->toBe($original)
         ->and($bound->message)->toBe($original->message)
         ->and($rebound)->not->toBe($bound)
-        ->and($bound->withInvocation('echo')->invocationKey())->toBe($key)
+        ->and(bindInvocation($bound, 'echo')->invocationKey())->toBe($key)
         ->and($rebound->invocationKey())->not->toBe($key)
         ->and($bound->invocationKey())->toBe($key)
         ->and(fn () => $original->invocationKey())->toThrow(LogicException::class, 'Invocation is not bound');
 });
 
 it('binds an empty handler key without treating it as an unbound invocation', function (): void {
-    $trigger = invocationTrigger()->withInvocation('');
+    $trigger = bindInvocation(invocationTrigger(), '');
 
     expect($trigger->invocationKey())->toMatch('/^[a-f0-9]{64}$/')
-        ->and($trigger->invocationKey())->not->toBe(invocationTrigger()->withInvocation('echo')->invocationKey());
+        ->and($trigger->invocationKey())->not->toBe(bindInvocation(invocationTrigger(), 'echo')->invocationKey());
 });
 
 it('preserves all trigger context when binding an invocation', function (): void {
     $base = invocationTrigger();
     $original = new AgentTrigger($base->space, $base->channel, $base->message, $base->agent, 'direct', 2);
-    $bound = $original->withInvocation('echo');
+    $bound = bindInvocation($original, 'echo');
 
     expect($bound->space)->toBe($original->space)
         ->and($bound->channel)->toBe($original->channel)
@@ -100,7 +107,7 @@ it('preserves all trigger context when binding an invocation', function (): void
         ->and($bound->agent)->toBe($original->agent)
         ->and($bound->channelType)->toBe('direct')
         ->and($bound->depth)->toBe(2)
-        ->and($bound->invocationKey())->toBe($base->withInvocation('echo')->invocationKey());
+        ->and($bound->invocationKey())->toBe(bindInvocation($base, 'echo')->invocationKey());
 });
 
 it('keeps an unbound trigger unbound after serialization', function (): void {
@@ -108,12 +115,12 @@ it('keeps an unbound trigger unbound after serialization', function (): void {
 
     expect($restored)->toBeInstanceOf(AgentTrigger::class)
         ->and(fn () => $restored->invocationKey())->toThrow(LogicException::class, 'Invocation is not bound')
-        ->and($restored->withInvocation('echo')->invocationKey())->toBe(invocationTrigger()->withInvocation('echo')->invocationKey());
+        ->and(bindInvocation($restored, 'echo')->invocationKey())->toBe(bindInvocation(invocationTrigger(), 'echo')->invocationKey());
 });
 
 it('hashes the versioned JSON with the canonical tenant segment', function (?string $tenant, string $segment): void {
     $this->tenants->tenant = $tenant === null ? null : TenantKey::from($tenant);
-    $trigger = invocationTrigger('бот', 'm/1')->withInvocation('remote/модель');
+    $trigger = bindInvocation(invocationTrigger('бот', 'm/1'), 'remote/модель');
     $expected = hash('sha256', json_encode([
         'v' => 1,
         'tenant' => $segment,
@@ -134,22 +141,22 @@ it('hashes the versioned JSON with the canonical tenant segment', function (?str
 
 it('distinguishes each identity component and the central context from a tenant named central', function (): void {
     $keys = [
-        invocationTrigger()->withInvocation('echo')->invocationKey(),
-        invocationTrigger(space: 'other')->withInvocation('echo')->invocationKey(),
-        invocationTrigger(messageId: 'm-2')->withInvocation('echo')->invocationKey(),
-        invocationTrigger(agentType: 'bot')->withInvocation('echo')->invocationKey(),
-        invocationTrigger(agentId: 'b')->withInvocation('echo')->invocationKey(),
-        invocationTrigger()->withInvocation('other')->invocationKey(),
+        bindInvocation(invocationTrigger(), 'echo')->invocationKey(),
+        bindInvocation(invocationTrigger(space: 'other'), 'echo')->invocationKey(),
+        bindInvocation(invocationTrigger(messageId: 'm-2'), 'echo')->invocationKey(),
+        bindInvocation(invocationTrigger(agentType: 'bot'), 'echo')->invocationKey(),
+        bindInvocation(invocationTrigger(agentId: 'b'), 'echo')->invocationKey(),
+        bindInvocation(invocationTrigger(), 'other')->invocationKey(),
     ];
     $this->tenants->tenant = TenantKey::from('central');
-    $keys[] = invocationTrigger()->withInvocation('echo')->invocationKey();
+    $keys[] = bindInvocation(invocationTrigger(), 'echo')->invocationKey();
 
     expect(array_unique($keys))->toHaveCount(count($keys));
 });
 
 it('serializes the bound invocation without depending on the worker tenant or container', function (): void {
     $this->tenants->tenant = TenantKey::from('acme');
-    $trigger = invocationTrigger()->withInvocation('echo');
+    $trigger = bindInvocation(invocationTrigger(), 'echo');
     $key = $trigger->invocationKey();
     $serialized = serialize($trigger);
     $this->tenants->tenant = TenantKey::from('globex');

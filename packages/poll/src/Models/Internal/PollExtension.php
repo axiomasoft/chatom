@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Models\Internal;
 
-use Chatom\Configuration\Data\StorageSettings;
-use Chatom\Messages\Models\Message;
 use Chatom\Poll\Internal\Models\BindsSchemaSpace;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Data\SchemaSpace;
-use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Packman\Attributes\Internal;
@@ -69,23 +64,6 @@ final class PollExtension extends Model
     }
 
     protected $guarded = [];
-
-    /**
-     * @deprecated Host-only relation. Poll configuration comes from the action MessageSnapshot.
-     *
-     * @return BelongsTo<Message, $this>
-     */
-    public function message(): BelongsTo
-    {
-        $definitions = resolve(SpaceDefinitions::class);
-        $space = SpaceId::from($this->schemaSpace()->id);
-        /** @var class-string<Message> $related */
-        $related = $definitions->has($space)
-            ? $definitions->get($space)->model('message')
-            : self::chatomSettings(StorageSettings::class)->model('message');
-
-        return $this->belongsTo(related: $related, foreignKey: 'message_id');
-    }
 
     /**
      * The individual ballots cast for this poll instance — the rows PollHandler

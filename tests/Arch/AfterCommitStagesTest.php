@@ -98,7 +98,7 @@ it('lists every first-party after-commit stage in the allowlist with a reason an
 it('finds the stages of core, broadcasting and the forum module among the first-party ones', function (): void {
     $stages = firstPartyAfterCommitStages(app(RuntimeDefinitions::class));
 
-    expect(array_keys($stages))->toContain('core.dispatch-events', 'core.notify-offline', 'agents.trigger', 'broadcasting.publish-message-created', 'forum.rescore-deleted')
+    expect(array_keys($stages))->toContain('core.dispatch-events', 'core.notify-offline', 'broadcasting.publish-message-created')
         // Local search and rerank markers must share the domain transaction.
         ->and(array_keys($stages))->not->toContain('forum.record-audit', 'forum.project-search', 'forum.mark-rerank', 'forum.mark-rerank-deleted');
     foreach (app(RuntimeDefinitions::class)->pipelines->pipelines as $pipeline) {

@@ -17,7 +17,6 @@
         },
         "writers": {
             "frozen": {
-                "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php": true,
                 "packages/poll/src/Internal/Persistence/PollStateStore.php": true,
                 "packages/testkit/src/Internal/Services/CounterStateStore.php": true
             }
@@ -31,7 +30,7 @@
     },
     "notes": {
         "columns": "Poll creates the nullable source_type/source_id extension pointer. The core delivery ledger adds non-null source_id string(64) discriminated by event|audit source_kind; this is delivery provenance, never an Eloquent morph or class pointer. Forum search projection state stores a nullable source_id UUID for projection provenance, without a source_type or Eloquent morph.",
-        "writers": "P2.5/P2.6 F1: each owner store writes its own source pointer; the exact LegacyHostNodeStateAdapter bridge writes external-host child rows. ExtensionChildWriter delegates and writes no column. Snapshot clears both pointer columns; Reference/Both preserve the submitted alias and ID, reject new class names, and leave previously stored legacy values unchanged on reads and doctor checks.",
+        "writers": "Each owner store writes its own source pointer. Snapshot clears both pointer columns; Reference/Both preserve the submitted alias and ID, reject new class names, and leave previously stored values unchanged on reads and doctor checks.",
         "eloquent_morph_api": "No morphTo/morphs/morphMap/enforceMorphMap in package code: no first-party Eloquent relation writes a class name as a type.",
         "reference_nodes": "Every shipped node is Snapshot, so first-party nodes never write source_type.",
         "actor_types": "Actor pointers (*_actor_type columns) hold ActorProvider::type() aliases (ActorRef), not class names; they are covered by persisted ActorRef rules, not by this file."

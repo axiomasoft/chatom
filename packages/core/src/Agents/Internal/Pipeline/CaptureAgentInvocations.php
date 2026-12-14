@@ -7,10 +7,11 @@ namespace Chatom\Agents\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Actors\Exceptions\ActorNotFoundException;
+use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Agents\Contracts\Agent;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\TriggerPolicy;
-use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Agents\Data\AgentInvocation;
 use Chatom\Agents\Data\AgentMessageSnapshot;
 use Chatom\Agents\Internal\Services\AgentEligibility;
@@ -26,6 +27,8 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Support\Internal\Values;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\SignalName;
 use Illuminate\Contracts\Container\Container;
 use Packman\Attributes\Internal;
 
@@ -36,11 +39,11 @@ final readonly class CaptureAgentInvocations
     public function __construct(private PluginContributions $plugins, private ChannelRepository $channels,
         private ActorDirectory $actors, private Container $container, private TenantContext $tenants,
         private DeliveryWriter $deliveries, private AgentEligibility $eligibility,
-        private AgentInvocationFactory $invocations) {}
+        private AgentInvocationFactory $invocations, private SignalRecorder $signals) {}
 
     public function record(OperationContext $context): void
     {
-        $definitions = array_filter($this->plugins->graph()->agents, static fn (AgentDefinition $definition): bool => $definition->durable);
+        $definitions = $this->plugins->graph()->agents;
 
         if ($definitions === [] || $context->operation() !== 'message.send' || ! $context->has(CompletedMessage::class) || ! $context->has(OutboxIntents::class)) {
             return;
@@ -72,11 +75,24 @@ final readonly class CaptureAgentInvocations
                 $agent = ActorRef::of(Values::string($member->getAttribute('actor_type')), Values::string($member->getAttribute('actor_id')));
                 $definition = $definitions[$agent->type] ?? null;
 
-                if ($definition === null || $depth + 1 > $definition->maxDepth
-                    || ($context->origin() === ActorKind::Agent && ! in_array($message->sender->type, $definition->allowedAgentOrigins, true))) {
+                if ($definition === null) {
                     continue;
                 }
-                $actor = $this->actors->resolve($agent);
+
+                if ($depth + 1 > $definition->maxDepth) {
+                    $this->signals->count(SignalName::AgentsLoopStopped, 1);
+
+                    continue;
+                }
+
+                if ($context->origin() === ActorKind::Agent && ! in_array($message->sender->type, $definition->allowedAgentOrigins, true)) {
+                    continue;
+                }
+                try {
+                    $actor = $this->actors->resolve($agent);
+                } catch (ActorNotFoundException|UnknownActorTypeException) {
+                    continue;
+                }
 
                 if (! $actor instanceof Agent || $actor->handlerKey() !== $definition->handlerKey) {
                     continue;

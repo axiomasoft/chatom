@@ -63,32 +63,18 @@ final readonly class ForumReadStateReadRepository
     public function unreadCountsFor(ActorRef $memberId, array $channelIds): array
     {
         $cursors = array_fill_keys($this->normalizeIds($channelIds), null);
-        $legacy = [];
         foreach (ForumTopicUserState::query()->forMember($memberId)->whereIn('channel_id', $channelIds)->get() as $row) {
             $id = StoredValue::string($row->getAttribute('channel_id'));
             $message = $row->getAttribute('last_seen_message_id');
             $createdAt = $row->getAttribute('last_seen_created_at');
 
-            if ($message === null || $createdAt === null) {
-                // An old ordinal cannot recover a previously hidden/deleted
-                // prefix. Preserve it until the next explicit mark-read.
-                if ($row->last_seen_post_number > 0) {
-                    $legacy[$id] = $row->last_seen_post_number;
-                }
-            } else {
+            if ($message !== null && $createdAt !== null) {
                 $cursors[$id] = new MessageStreamCursor(MessageId::from(StoredValue::string($message)), new DateTimeImmutable(StoredValue::string($createdAt), new DateTimeZone('UTC')));
             }
         }
         $unread = [];
         foreach (array_chunk($cursors, 500, preserve_keys: true) as $batch) {
             $unread += $this->messages->countsAfterCursors(SpaceId::from($this->forumSettings->space), $batch, $memberId);
-        }
-
-        if ($legacy !== []) {
-            $latest = $this->latestPostNumbersFor(array_map(strval(...), array_keys($legacy)));
-            foreach ($legacy as $legacyChannel => $ordinal) {
-                $unread[$legacyChannel] = max(0, ($latest[$legacyChannel] ?? 0) - $ordinal);
-            }
         }
 
         return $unread;

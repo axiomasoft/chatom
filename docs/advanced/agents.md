@@ -17,7 +17,7 @@ This page builds the bot of [`examples/echo-bot`](https://github.com/axiomasoft/
 | --- | --- |
 | Agent actor | A model that implements `Chatom\Agents\Contracts\Agent`, identified by a type and an id, such as `bot:1`. It may live in a table of its own: `user:1` and `bot:1` are different actors. |
 | Actor provider | The `ActorProvider` for the bot type. Its `kind()` is `ActorKind::Agent`; the server derives the origin of an operation from it, so `SendMessage` has no origin argument. |
-| Handler | An `AgentHandler` with a `key()` that matches the actor's `handlerKey()`. It receives the trigger and a reply port. |
+| Handler | A `DurableAgentHandler` invoked with an `AgentInvocation` and a transactional `DurableAgentReply` slot port. |
 | Trigger policy | A `TriggerPolicy` that decides whether a message wakes the bot. |
 | Definition | An `AgentDefinition` that ties the actor type, handler and policy together. A plugin registers it with `agent()`. |
 
@@ -115,21 +115,16 @@ final readonly class BotActorProvider implements ActorProvider
 ### Step 5 — The handler: `src/EchoHandler.php`
 
 ```php
-final readonly class EchoHandler implements AgentHandler
+final readonly class EchoHandler implements DurableAgentHandler
 {
-    public function key(): string
+    public function handle(AgentInvocation $invocation, DurableAgentReply $reply): void
     {
-        return 'echo';
-    }
-
-    public function handle(AgentTrigger $trigger, AgentReply $reply): void
-    {
-        $reply->send('echo: '.$trigger->message->body);
+        $reply->send('echo', MessageDocument::fromPlainText('echo: '.$invocation->message->body));
     }
 }
 ```
 
-The handler never touches message rows. It asks the reply port to send, and the port goes through `Messages::send`.
+The handler never touches message rows. It records a durable reply slot via `$reply->send(...)`, and core delivers through `Messages::send`.
 
 ### Step 6 — Wire it into the host
 
@@ -141,11 +136,11 @@ When a human mentions two bots in one message, each sends one `echo: <text>` rep
 
 `examples/echo-bot/tests/EchoBotTest.php` is a single class that extends the testkit's `AgentScenario` and uses the fixture trait. [Testing plugins](/advanced/testing-plugins#testing-a-bot) lists what the scenario covers.
 
-## Triggers and queued work
+## Triggers and durable invocation
 
-After a successful `message.send`, the `agents.trigger` stage runs after `core.dispatch-events` and after the transaction commits. It checks active channel members against registered **legacy** agent definitions and queues `RunAgentHandler`. Durable definitions are skipped here: `CaptureAgentInvocations` writes their invocation intent before commit, and `chatom:relay` recovers a lost wake. Rolling back the send does not enqueue a legacy handler. Legacy enqueue is **best-effort**, not durable: a process crash between commit and dispatch can produce zero handler calls. After enqueue, execution is **at-least-once**: retries can run the handler more than once. The queue uniqueness lock expires after one hour; it does not provide permanent deduplication. Use a shared cache for uniqueness across workers and run your Laravel queue worker for an asynchronous queue connection.
+During `message.send`, `CaptureAgentInvocations` evaluates eligible active agent members before commit and records durable invocation intents in the outbox; `chatom:relay` wakes and drives delivery (with recovery on retry). Rolling back the send rolls back the invocation intents atomically.
 
-Before dispatch, the trigger is bound with `withInvocation($handlerKey)`, using the agent actor's handler key. `invocationKey()` returns a SHA-256 hash of versioned JSON containing the canonical tenant segment (`central` without a tenant), space, triggering message id, agent type, agent id and handler key. The bound key travels with the serialized job and stays the same on retries. Calling `invocationKey()` on an unbound trigger throws `LogicException('Invocation is not bound')`; constructing a trigger still takes the same arguments. Handlers must deduplicate external calls using `invocationKey()`, for example as a provider's idempotency key. Opt-in durable handlers use that same identity in the delivery ledger and in reply slots; see [Durable agents](/upgrade#durable-agents). Legacy queue jobs are not upgraded automatically.
+Each invocation is bound with a deterministic `invocationKey()` — a SHA-256 hash of versioned JSON containing the canonical tenant segment (`central` without a tenant), space, triggering message id, agent type, agent id and handler key. The bound key travels with the outbox delivery and stays the same on retries, deduplicating both external provider calls and transactional reply slots.
 
 The built-in policies are:
 
@@ -162,18 +157,17 @@ Bind constructor arguments for `ChannelTypeTrigger` and `CommandTrigger` in your
 ## Replies and progressive output
 
 ```php
-use Chatom\Agents\Contracts\AgentHandler;
-use Chatom\Agents\Contracts\AgentReply;
-use Chatom\Agents\Contracts\AgentTrigger;
+use Chatom\Agents\Contracts\DurableAgentHandler;
+use Chatom\Agents\Contracts\DurableAgentReply;
+use Chatom\Agents\Data\AgentInvocation;
+use Chatom\Documents\Data\MessageDocument;
 
-final readonly class ProgressiveHandler implements AgentHandler
+final readonly class ProgressiveHandler implements DurableAgentHandler
 {
-    public function key(): string { return 'progressive'; }
-
-    public function handle(AgentTrigger $trigger, AgentReply $reply): void
+    public function handle(AgentInvocation $invocation, DurableAgentReply $reply): void
     {
-        $draft = $reply->draft('Thinking…');
-        $reply->revise($draft, 'echo: '.$trigger->message->body);
+        $reply->draft('reply', MessageDocument::fromPlainText('Thinking…'));
+        $reply->revise('reply', MessageDocument::fromPlainText('echo: '.$invocation->message->body));
     }
 }
 ```

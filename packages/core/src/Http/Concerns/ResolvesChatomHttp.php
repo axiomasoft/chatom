@@ -9,16 +9,12 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Errors\Exceptions\ChatomException;
-use Chatom\Http\Internal\Contract\HistoryCursor;
-use Chatom\Http\Internal\Contract\HttpError;
 use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Exceptions\NotAMemberException;
-use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
@@ -28,12 +24,9 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Support\Internal\Values;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
-use ReflectionMethod;
 
 /**
  * Request plumbing shared by HTTP controllers: the authenticated actor, the
@@ -139,47 +132,6 @@ trait ResolvesChatomHttp
         return $channel;
     }
 
-    /**
-     * The channels of the request's space the actor may view, bounding a listing (mentions, a topic feed, a search)
-     * as visibleChannelOrFail() bounds a single read. The default ChannelPolicy::view() is an active seat, so the set
-     * is a subquery of the actor's active seats in channels that are not deleted — exact for cursor paging; a space
-     * whose policy overrides view() decides each of those channels with that policy. A listing never reaches beyond
-     * the actor's seats.
-     *
-     * @deprecated 1.0 ChannelListingScope with ChannelListingPolicy. Host-only compatibility; unreleased announcement, no removal scheduled.
-     *
-     * @return Builder<ChannelMember>|list<string> a channel id set whereIn() accepts
-     */
-    protected function viewableChannelIds(Request $request): Builder|array
-    {
-        $space = resolve(SpaceDefinitions::class)->get(SpaceId::from($this->space($request) ?? 'default'));
-        /** @var class-string<Channel> $channelClass */
-        $channelClass = $space->model('channel');
-        /** @var class-string<ChannelMember> $memberClass */
-        $memberClass = $space->model('member');
-        $channel = new $channelClass;
-        $ref = resolve(ActorDirectory::class)->refOf($this->actor($request));
-        $seated = (new $memberClass)->newQuery()->select('channel_id')
-            ->where('actor_type', $ref->type)->where('actor_id', $ref->id)
-            ->whereNull('left_at')
-            ->whereIn('channel_id', $channel->newQuery()->select($channel->getKeyName()));
-        $policy = $space->policyFor('channel') ?? ChannelPolicy::class;
-
-        if (new ReflectionMethod($policy, 'view')->class === ChannelPolicy::class) {
-            return $seated;
-        }
-
-        $viewable = [];
-
-        foreach ($channel->newQuery()->whereIn($channel->getKeyName(), $seated)->get() as $seat) {
-            if ($this->mayView($request, $seat)) {
-                $viewable[] = Values::string($seat->getKey());
-            }
-        }
-
-        return $viewable;
-    }
-
     /** The one visibility decision of the HTTP layer: the channel policy of the channel's space. */
     protected function mayView(Request $request, Channel $channel): bool
     {
@@ -212,23 +164,6 @@ trait ResolvesChatomHttp
             'viewer' => (string) $viewer, 'storage' => hash('sha256', $space->storageFingerprint()), 'criteria' => $criteria,
         ], JSON_THROW_ON_ERROR));
 
-        try {
-            return $this->cursor($request, $scope);
-        } catch (HttpResponseException $error) {
-            $input = $request->input('cursor');
-
-            if (! is_string($input)) {
-                throw $error;
-            }
-
-            // A valid old envelope omitted tenant, actor type, storage and filters. Never reinterpret its seek key.
-            try {
-                HistoryCursor::unwrap($input,
-                    $feed.':'.($this->space($request) ?? 'default').':'.$this->actor($request)->getChatomId());
-            } catch (HttpResponseException) {
-                throw $error;
-            }
-            HttpError::validation(['cursor' => ['CURSOR_SCOPE_UPGRADE: restart pagination for this listing.']]);
-        }
+        return $this->cursor($request, $scope);
     }
 }

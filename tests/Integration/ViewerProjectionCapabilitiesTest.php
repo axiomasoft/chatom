@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Contracts\MessageViewerProjection;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\ViewerProjection;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -266,8 +271,13 @@ it('adds a bounded, page-size-independent overhead for capabilities (isolated wi
     }
     vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addSeconds(2));
 
-    /** @var ViewerProjection $hook */
-    $hook = app(ViewerProjection::class);
+    $space = SpaceId::from('default');
+    $snapshots = app(MessageSnapshotReader::class)->findMany(
+        $space,
+        array_values(array_map(static fn (Message $message): MessageId => MessageId::from((string) $message->getKey()), $messages)),
+    );
+    $viewer = ActorRef::of('user', '1de9b0a3-0075-ae8c-303e-b420c103c320');
+    $hook = app(MessageViewerProjection::class);
 
     $queries = 0;
     DB::listen(function () use (&$queries): void {
@@ -276,20 +286,20 @@ it('adds a bounded, page-size-independent overhead for capabilities (isolated wi
 
     // WITHOUT channelId: own_reactions batch only, no read/capabilities overlay.
     $queries = 0;
-    $without = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default');
+    $without = $hook->forPage($space, $viewer, $snapshots);
     $withoutCount = $queries;
 
     // WITH channelId: the SINGLE shared memberOf() (feeds BOTH the read overlay and
     // capabilities — not doubled), and one channels->find() for the channel
     // type the capability grants key on = 2. The read mark is stored directly.
     $queries = 0;
-    $withState = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default', (string) $channel->getKey());
+    $withState = $hook->forPage($space, $viewer, $snapshots, ChannelId::from((string) $channel->getKey()));
     $withCount = $queries;
 
     expect($withCount - $withoutCount)->toBe(2)
         // Without a channel: no capabilities. With it: present on every message.
-        ->and($without[(string) $messages[0]->getKey()] ?? [])->not->toHaveKey('capabilities')
-        ->and($withState[(string) $messages[0]->getKey()]['capabilities'])->toBeArray();
+        ->and($without[(string) $messages[0]->getKey()]->data ?? [])->not->toHaveKey('capabilities')
+        ->and($withState[(string) $messages[0]->getKey()]->data['capabilities'])->toBeArray();
 });
 
 it('keeps the GET history query count flat as the page grows with capabilities on (no per-message N+1)', function (): void {
@@ -325,25 +335,27 @@ it('omits capabilities when no channelId is supplied (standalone forPage path)',
     $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member]);
     $message = vpPlainMessage($channel, vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), body: 'post');
 
-    // forPage with the default channelId=null: capabilities never appear.
-    $state = app(ViewerProjection::class)->forPage([$message], vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), 'default');
+    $space = SpaceId::from('default');
+    $snapshot = app(MessageSnapshotReader::class)->find($space, MessageId::from((string) $message->getKey()));
+    $state = app(MessageViewerProjection::class)->forPage($space, ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), $snapshot !== null ? [$snapshot] : []);
 
-    expect($state[(string) $message->getKey()] ?? [])->not->toHaveKey('capabilities');
+    expect($state[(string) $message->getKey()]->data ?? [])->not->toHaveKey('capabilities');
 });
 
 it('omits capabilities for a viewer who is not a member of the channel', function (): void {
     $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member]);
     $message = vpPlainMessage($channel, vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), body: 'post');
 
-    // 'dfda0d32-069b-96bf-6c4e-a352feffd1b2' is not seated: memberOf misses, so the overlay is skipped gracefully.
-    $state = app(ViewerProjection::class)->forPage(
-        [$message],
-        vpActor('dfda0d32-069b-96bf-6c4e-a352feffd1b2'),
-        'default',
-        (string) $channel->getKey(),
+    $space = SpaceId::from('default');
+    $snapshot = app(MessageSnapshotReader::class)->find($space, MessageId::from((string) $message->getKey()));
+    $state = app(MessageViewerProjection::class)->forPage(
+        $space,
+        ActorRef::of('user', 'dfda0d32-069b-96bf-6c4e-a352feffd1b2'),
+        $snapshot !== null ? [$snapshot] : [],
+        ChannelId::from((string) $channel->getKey()),
     );
 
-    expect($state[(string) $message->getKey()] ?? [])->not->toHaveKey('capabilities');
+    expect($state[(string) $message->getKey()]->data ?? [])->not->toHaveKey('capabilities');
 });
 
 // ===========================================================================

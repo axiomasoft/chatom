@@ -8,7 +8,6 @@ use Chatom\Authorization\Data\LockedChannel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Data\PushSettings;
-use Chatom\Notifications\Enums\PushDeliveryMode;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Operations\Internal\OperationHandles;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -29,7 +28,7 @@ final readonly class CapturePushDispatchPolicy implements Stage
         $enabled = ! $driver instanceof NullPushDriver;
         $ready = true;
 
-        if ($enabled && $this->settings->deliveryMode === PushDeliveryMode::Durable) {
+        if ($enabled) {
             // Reuse the already locked seat's selected columns; no new schema or roster query.
             $seat = resolve(OperationHandles::class)->channel($context, $context->get(LockedChannel::class))['member'];
             $ready = $seat !== null && array_key_exists('notification_join_position', $seat->getAttributes());

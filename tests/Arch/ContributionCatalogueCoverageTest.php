@@ -106,7 +106,7 @@ it('omits disabled owner contributions from every compiled family', function ():
     $graph = (new PluginGraphCompiler)->compile(cataloguePlugins(), [ForumPlugin::ID]);
     expect($graph->order)->not->toContain(ForumPlugin::ID)
         ->and($graph->operations)->toBe([])
-        ->and($graph->routes)->not->toContain(dirname(__DIR__, 2).'/packages/forum/src/../routes/api.php')
+        ->and(array_values(array_filter($graph->routeGroups, static fn ($group): bool => $group->owner === ForumPlugin::ID && $group->enabled)))->toBe([])
         ->and($graph->commands)->not->toContain(RerankTopicsCommand::class)
         ->and($graph->eventFamilies)->toBe([])
         ->and($graph->schemaOwners)->not->toContain(ForumPlugin::ID);
@@ -120,7 +120,7 @@ it('omits disabled owner contributions from every compiled family', function ():
     $leaked = array_values(array_filter([...$graph->order, ...array_column($graph->identities['outboxConsumers'] ?? [], 'owner'), ...$graph->schemaOwners], static fn ($owner): bool => $owner === ForumPlugin::ID));
     ConformanceProofControl::verify('tests/Arch/ContributionCatalogueCoverageTest.php::omits disabled owner contributions from every compiled family', 'contribution-catalogue/v1',
         ['order' => $graph->order, 'operations' => array_map(static fn ($operation): string => $operation->command, $graph->operations),
-            'routes' => array_map(static fn ($route): string => str_replace($root, '', (string) $route), $graph->routes), 'commands' => $graph->commands,
+            'routes' => array_values(array_map(static fn ($group): string => str_replace($root, '', $group->file), array_filter($graph->routeGroups, static fn ($group): bool => $group->owner === ForumPlugin::ID && $group->enabled))), 'commands' => $graph->commands,
             'event_families' => $graph->eventFamilies, 'schema_owners' => $graph->schemaOwners, 'identity_owners' => $identityOwners,
             'outcome' => $leaked === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", $leaked)], $this->dataName() === '' ? null : $this->dataName());
 });
@@ -139,21 +139,4 @@ it('keeps operation commands bounded query ports and delivery handlers in their 
         ->and((string) $delivery->getReturnType())->toBe(DeliveryResult::class);
     ConformanceProofControl::verify('tests/Arch/ContributionCatalogueCoverageTest.php::keeps operation commands bounded query ports and delivery handlers in their typed mechanisms', 'contribution-catalogue/v1', ['commands_readonly' => array_map(static fn ($operation): bool => (new ReflectionClass($operation->command))->isReadOnly(), $graph->operations), 'query_parameter' => (string) $read->getParameters()[0]->getType(), 'query_result' => (string) $read->getReturnType(), 'delivery_parameter' => (string) $delivery->getParameters()[0]->getType(), 'delivery_result' => (string) $delivery->getReturnType(), 'outcome' => (string) $delivery->getReturnType() === DeliveryResult::class ? 'accepted' : 'rejected', 'diagnostic' => '']);
 
-});
-
-it('keeps legacy registrar signatures and offers nondeprecated typed identity methods', function (): void {
-    $methods = [
-        'config' => 'configDefinitions', 'schema' => 'schemaDefinition', 'commands' => 'commandDefinitions',
-        'space' => 'spaceDefinition', 'rebuilder' => 'rebuilderDefinition', 'healthCheck' => 'healthCheckDefinition',
-        'pruner' => 'prunerDefinition', 'purgeMemberV2' => 'purgeMemberDefinition',
-        'outboxConsumer' => 'outboxConsumerDefinition', 'messageContributor' => 'messageContributorDefinition',
-    ];
-    foreach ($methods as $legacy => $typed) {
-        $old = new ReflectionMethod(PluginRegistrar::class, $legacy);
-        $new = new ReflectionMethod(PluginRegistrar::class, $typed);
-        expect((string) $old->getParameters()[0]->getType())->toBe('string')
-            ->and($old->getDocComment())->toContain('@deprecated 1.0', $typed.'()')
-            ->and($new->getDocComment())->not->toContain('@deprecated')
-            ->and((new ReflectionClass((string) $new->getParameters()[0]->getType()))->isReadOnly())->toBeTrue();
-    }
 });

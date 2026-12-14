@@ -54,8 +54,8 @@ describe("ChatomContent — base nodes", () => {
     expect(scripted.text()).toContain("<script>x</script>");
   });
 
-  it("defensively normalizes a legacy/hostile BARE-STRING mark to the same class", () => {
-    // Canonical shape is the object, but hostile/legacy data may carry a bare
+  it("defensively normalizes a malformed/hostile BARE-STRING mark to the same class", () => {
+    // Canonical shape is the object, but malformed/hostile data may carry a bare
     // string. The renderer normalizes either form so it never breaks.
     const doc = paragraphDoc([
       { type: "text", text: "B", marks: ["bold"] },

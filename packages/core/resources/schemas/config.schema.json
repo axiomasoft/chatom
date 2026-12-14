@@ -390,7 +390,7 @@
                 "chatom.audit.enabled": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Required first-party audit intents. Disabled creates no audit obligation; legacy Audits::record remains synchronous."
+                    "description": "Required first-party audit intents. Disabled creates no audit obligation."
                 },
                 "chatom.broadcasting.max_payload_bytes": {
                     "type": "integer",
@@ -531,7 +531,7 @@
                 "chatom.operations.audit_recorder": {
                     "type": "string",
                     "default": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
-                    "description": "AuditRecorder class; null keeps the built-in database recorder."
+                    "description": "IdempotentAuditSink class; null keeps the built-in database recorder."
                 },
                 "chatom.operations.signal_recorder": {
                     "type": "string",
@@ -577,11 +577,10 @@
                 "chatom.push.delivery_mode": {
                     "type": "string",
                     "enum": [
-                        "durable",
-                        "legacy_after_commit"
+                        "durable"
                     ],
                     "default": "durable",
-                    "description": "Durable is required for qualification; legacy_after_commit is migration-only best effort."
+                    "description": "Durable push delivery via the outbox delivery ledger."
                 },
                 "chatom.push.destination_revisions": {
                     "type": "object",

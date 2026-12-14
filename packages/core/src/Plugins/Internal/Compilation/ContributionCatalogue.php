@@ -78,7 +78,7 @@ final class ContributionCatalogue
         return isset(self::TYPES[$slot]) && is_a($class, self::TYPES[$slot], true);
     }
 
-    public const array CORE_HEALTH = ['DOC-CONFIG', 'DOC-CONNECT', 'DOC-SCHEMA', 'DOC-INDEX', 'DOC-DRIFT', 'DOC-STORED', 'DOC-WORKER', 'DOC-RELAY', 'DOC-PUSH'];
+    public const array CORE_HEALTH = ['DOC-CONFIG', 'DOC-CONNECT', 'DOC-SCHEMA', 'DOC-INDEX', 'DOC-DRIFT', 'DOC-WORKER', 'DOC-RELAY', 'DOC-PUSH'];
 
     /** Logical key, cardinality, ordering, availability. Every slot uses registrar owner and DefinitionsCodec. */
     public const array SLOTS = [
@@ -91,7 +91,6 @@ final class ContributionCatalogue
         'spaces' => ['id', 'one', 'owner/key', 'none'],
         'capabilities' => ['id', 'one', 'owner/key', 'availability only'],
         'drivers' => ['kind/name', 'one', 'owner/key', 'selected driver'],
-        'routes' => ['file (legacy; HTTP tuple proof belongs to typed route groups)', 'one', 'owner/file', 'none'],
         'routeGroups' => ['id and canonical file', 'one', 'owner/id', 'HTTP endpoint dependencies'],
         'commands' => ['name', 'one', 'owner/key', 'none'],
         'rebuilders' => ['projection', 'one', 'owner/key', 'none'],

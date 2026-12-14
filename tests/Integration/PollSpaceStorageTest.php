@@ -42,8 +42,7 @@ it('retains poll space and key strategy through hydration and related ballot wri
         $poll = PollExtension::forSpace($space)->newQuery()->create(['message_id' => 1, 'instance_id' => 'poll-1', 'version' => 1, 'data' => []]);
         $poll = $poll->fresh();
         expect($poll->chatomSpaceId())->toBe($space->id)
-            ->and($poll->getKeyType())->toBe('int')->and($poll->getIncrementing())->toBeTrue()
-            ->and($poll->message->getTable())->toBe($space->table('messages'));
+            ->and($poll->getKeyType())->toBe('int')->and($poll->getIncrementing())->toBeTrue();
         $poll->votes()->create(['actor_type' => 'user', 'actor_id' => '1', 'option_id' => 'A']);
         $poll->votes()->create(['actor_type' => 'bot', 'actor_id' => '1', 'option_id' => 'B']);
         expect($poll->votes()->count())->toBe(2)

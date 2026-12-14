@@ -380,7 +380,7 @@ function visibilityMatrixWithoutTombstone(string $route, array $answer, string $
     return $answer;
 }
 
-/** Whether MessageVisibility shows the target in $status to $viewer on a route. */
+/** Whether ReadVisibilityRule shows the target in $status to $viewer on a route. */
 function visibilityMatrixShown(string $status, string $viewer, bool $moderation): bool
 {
     return match ($status) {

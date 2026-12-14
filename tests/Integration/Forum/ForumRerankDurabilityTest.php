@@ -178,7 +178,7 @@ it('keeps the post and the mark when an AfterCommit stage fails', function (): v
     $channelId = frdOpenTopic();
     $posts = ForumMessage::query()->where('channel_id', $channelId)->count();
     PipelineTesting::stage(app(), StageDefinition::make('test.fail-after-commit')->for('message.send')->in(Phase::AfterCommit)
-        ->effects(Effects::External)->onlyFor(channelType: ForumPlugin::TYPE)->handledBy(FrdFailAfterCommit::class));
+        ->effects(Effects::Dispatch)->onlyFor(channelType: ForumPlugin::TYPE)->handledBy(FrdFailAfterCommit::class));
 
     frdSend($channelId, 'committed');
 

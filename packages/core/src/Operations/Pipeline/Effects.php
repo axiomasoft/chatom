@@ -14,8 +14,7 @@ use Packman\Attributes\SpiKind;
  * or a media probe). Handlers must bound calls, payload and driver timeouts; it promises no durable business work.
  * Dispatch is business delivery (network, queue, filesystem, broadcast) only after the outer commit. Required
  * delivery still needs a durable intent recorded before commit; this metadata provides no retry guarantee.
- * No admission or delivery I/O may run in Lock..Record. Legacy External remains for host compatibility;
- * new contributions must state Admission or Dispatch explicitly.
+ * No admission or delivery I/O may run in Lock..Record.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 enum Effects: string
@@ -26,7 +25,4 @@ enum Effects: string
     case Admission = 'admission';
 
     case Dispatch = 'dispatch';
-
-    /** @deprecated Host-only compatibility for nontransactional I/O. Use Admission or Dispatch in new stages. */
-    case External = 'external';
 }

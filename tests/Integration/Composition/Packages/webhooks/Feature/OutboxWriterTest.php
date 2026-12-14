@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
@@ -147,7 +148,7 @@ it('calls a durable consumer once and reports replay without calling it again', 
     $class = $consumer::class;
     $namespace = FixturePlugins::namespaceOf($class);
     app()->instance($class, $consumer);
-    FixturePlugins::add(app(), $namespace, [['outboxConsumer', [$class]]]);
+    FixturePlugins::add(app(), $namespace, [['outboxConsumerDefinition', [new OutboxConsumerDefinition('test', $class)]]]);
     $space = app(SpaceRegistry::class)->get('default');
     $writer = app(OutboxWriter::class);
     $first = $writer->stage($space, 'message.created', 'core:once', []);

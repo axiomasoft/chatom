@@ -3,12 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
@@ -25,7 +26,6 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\Effects;
@@ -160,8 +160,8 @@ function raceForumTopic(): array
         'joined_at' => now(),
         'notifications' => true,
     ]);
-    $channel = app(ChannelLookup::class)->find((string) $topic->channel_id, 'forum');
-    $message = app(MessageLookup::class)->find((string) $topic->first_message_id, 'forum');
+    $channel = ForumChannel::query()->find($topic->channel_id);
+    $message = ForumMessage::query()->find($topic->first_message_id);
     assert($channel instanceof Channel && $message instanceof Message);
 
     return compact('topic', 'channel', 'message', 'owner', 'member');

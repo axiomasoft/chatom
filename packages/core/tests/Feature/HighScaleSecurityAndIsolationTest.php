@@ -8,8 +8,6 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Agents\Contracts\Agent;
-use Chatom\Agents\Contracts\AgentTrigger;
-use Chatom\Agents\Internal\Jobs\RunAgentHandler;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\CreateChannel;
 use Chatom\Channels\Enums\ChannelAction;
@@ -27,7 +25,6 @@ use Chatom\Http\Internal\Contract\HistoryCursor;
 use Chatom\Http\Internal\Requests\BoundedJsonPayload;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Members\Data\RemoveMember;
-use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\DeleteScope;
@@ -38,6 +35,7 @@ use Chatom\Messages\Internal\Persistence\MessageHides;
 use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationSnapshot;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Plugins\Plugins;
 use Chatom\Search\Internal\Http\Controllers\SearchController;
 use Chatom\Spaces\Data\SpaceId;
@@ -45,7 +43,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Telemetry\Signals;
 use Illuminate\Container\Container;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;
@@ -55,7 +53,7 @@ use Illuminate\Support\Facades\Validator;
 require_once __DIR__.'/../Fixtures/CoreHighScaleSupport.php';
 require_once __DIR__.'/../Fixtures/SecIsolationAgentFixture.php';
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 function secActor(int $n, string $type = 'user'): ActorRef
 {
@@ -377,20 +375,18 @@ it('RunAgentHandler aborts on revoked membership and skips deleted or hidden tri
         members: [$agentRef],
     ));
 
+    $mention = new MessageDocument(1, [[
+        'type' => 'paragraph',
+        'content' => [['type' => 'mention', 'attrs' => ['actorType' => $agentRef->type, 'actorId' => $agentRef->id, 'label' => 'Sec Agent']]],
+    ]]);
+
     $sent = $chatom->messages()->send(new SendMessage(
         channel: $channel->id,
         sender: $owner,
-        content: MessageDocument::fromPlainText('hey @bot'),
+        content: $mention,
     ));
 
-    $trigger = new AgentTrigger(
-        space: SpaceId::from('default'),
-        channel: $channel->id,
-        message: $sent->message,
-        agent: $agentRef,
-    );
-
-    // 1. Delete message after queueing -> handler must return early without executing handler
+    // 1. Delete message after queuing -> delivery cancels without executing handler
     $chatom->messages()->delete(new DeleteMessage(
         message: $sent->message->id,
         actor: $owner,
@@ -398,37 +394,35 @@ it('RunAgentHandler aborts on revoked membership and skips deleted or hidden tri
         expectedRevision: $sent->message->revision,
     ));
 
-    app()->call([new RunAgentHandler($trigger), 'handle']);
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 10);
     expect(SecIsolationAgentState::$runs)->toBe(0);
 
-    // 2. Send a visible message, hide it for the agent -> handler skips without running
+    // 2. Send a visible message, hide it for the agent -> delivery cancels without running
     $sent2 = $chatom->messages()->send(new SendMessage(
         channel: $channel->id,
         sender: $owner,
-        content: MessageDocument::fromPlainText('hidden target'),
+        content: $mention,
     ));
     $msgModel2 = Message::query()->whereKey($sent2->message->id->value)->firstOrFail();
     app(MessageHides::class)->hide(SpaceId::from('default'), $msgModel2, $agentRef, (int) $msgModel2->revision);
 
-    $trigger2 = new AgentTrigger(
-        space: SpaceId::from('default'),
-        channel: $channel->id,
-        message: $sent2->message,
-        agent: $agentRef,
-    );
-
-    app()->call([new RunAgentHandler($trigger2), 'handle']);
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 10);
     expect(SecIsolationAgentState::$runs)->toBe(0);
 
-    // 3. Remove agent membership -> handler throws NotAMemberException
+    // 3. Remove agent membership -> delivery cancels without executing handler
+    $sent3 = $chatom->messages()->send(new SendMessage(
+        channel: $channel->id,
+        sender: $owner,
+        content: $mention,
+    ));
     $chatom->members()->remove(new RemoveMember(
         channel: $channel->id,
         member: $agentRef,
         actor: $owner,
     ));
 
-    expect(fn () => app()->call([new RunAgentHandler($trigger2), 'handle']))
-        ->toThrow(NotAMemberException::class);
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 10);
+    expect(SecIsolationAgentState::$runs)->toBe(0);
 });
 
 it('ValidateReferences blocks replying to a message the sender has hidden for themselves', function (): void {

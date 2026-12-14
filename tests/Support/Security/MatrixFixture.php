@@ -7,7 +7,9 @@ namespace Chatom\Tests\Support\Security;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Data\AgentDefinition;
-use Chatom\Agents\Internal\Jobs\RunAgentHandler;
+use Chatom\Agents\Data\AgentInvocation;
+use Chatom\Agents\Data\AgentMessageSnapshot;
+use Chatom\Agents\Internal\Services\AgentInvocationFactory;
 use Chatom\Agents\Triggers\MentionTrigger;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
@@ -104,7 +106,7 @@ final class MatrixFixture
 
     public ?WebhookEndpoint $endpoint = null;
 
-    public ?RunAgentHandler $agentJob = null;
+    public ?AgentInvocation $agentInvocation = null;
 
     public ?MatrixAgentHandler $agentHandler = null;
 
@@ -324,7 +326,7 @@ final class MatrixFixture
             'reaction.remove' => app(Reactions::class)->remove(new RemoveReaction($message, $this->ref, '👍', $this->space)),
             'read.mark' => app(ReadState::class)->markRead(new MarkRead($channel, $this->ref, $message, $this->space)),
             'node.act' => app(Documents::class)->act(new ActOnNode($message, 'matrix-poll', 'vote', 'a', $this->ref, 'matrix-vote', $this->space)),
-            'attachments.upload' => app(AttachmentService::class)->upload($this->channel, UploadedFile::fake()->image('matrix.png'), $this->space->value, $this->actor),
+            'attachments.upload' => app(AttachmentService::class)->uploadToChannel(ChannelId::from((string) $this->channel->getKey()), UploadedFile::fake()->image('matrix.png'), $this->space->value, $this->actor),
             'webhooks.assign-egress-profile' => $this->egress(),
         };
     }
@@ -339,11 +341,21 @@ final class MatrixFixture
     private function prepareAgent(): void
     {
         ChatomConfig::set('chatom.actors.providers', [MatrixAgentProvider::class, MatrixActorProvider::class]);
-        FixturePlugins::add(app(), __NAMESPACE__, [['agent', [new AgentDefinition('matrixbot', MatrixAgentHandler::class, MentionTrigger::class, 1)]]]);
+        FixturePlugins::add(app(), __NAMESPACE__, [['agent', [new AgentDefinition('matrixbot', MatrixAgentHandler::class, MentionTrigger::class, 1, handlerKey: 'matrix')]]]);
         $definition = app(SpaceDefinitions::class)->get($this->space);
         $ref = ActorRef::of('matrixbot', self::ACTOR);
         $view = app(MessageViewMapper::class)->map($this->message, $definition);
-        $this->agentJob = unserialize(serialize(new RunAgentHandler(new AgentTrigger($this->space, ChannelId::from($this->channel->getKey()), $view, $ref))));
+        $bound = app(AgentInvocationFactory::class)->bind(new AgentTrigger($this->space, ChannelId::from($this->channel->getKey()), $view, $ref), 'matrix');
+        $this->agentInvocation = new AgentInvocation(
+            tenant: null,
+            space: $bound->space,
+            channel: $bound->channel,
+            message: new AgentMessageSnapshot($view->id, $view->sender, $view->content, $view->position, $view->revision),
+            agent: $bound->agent,
+            handlerKey: 'matrix',
+            handlerVersion: 1,
+            invocationKey: $bound->invocationKey(),
+        );
 
         if (! in_array($this->role, ['outsider', 'other_space'], true)) {
             $this->seat($definition->model('member'), self::ACTOR, in_array($this->role, ['guest', 'moderator', 'owner'], true) ? MemberRole::from($this->role) : MemberRole::Member, 'matrixbot');

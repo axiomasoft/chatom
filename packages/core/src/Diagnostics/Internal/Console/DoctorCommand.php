@@ -28,7 +28,7 @@ final class DoctorCommand extends Command
     public function handle(DoctorReportBuilder $builder): int
     {
         $space = $this->option('space');
-        $report = $builder->build(is_string($space) && $space !== '' ? $space : null, $this->option('require-durable-push') === true);
+        $report = $builder->build(is_string($space) && $space !== '' ? $space : null);
 
         if ($this->option('json') === true) {
             $this->line(json_encode($report->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));

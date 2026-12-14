@@ -8,8 +8,10 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Actors\Internal\Services\ActorRegistry;
+use Chatom\Audit\Contracts\AuditIds;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Audit\Internal\AuditContent;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Channels\Data\ChannelView;
 use Chatom\Channels\Data\CreateChannel;
@@ -314,13 +316,15 @@ it('locks channel once on edit and skips activity refresh on non-tail message de
 
 it('records UUIDv7 audit ids and prunes aged terminal outbox deliveries in batches', function (): void {
     $recorder = app(DatabaseAuditRecorder::class);
-    $recorder->record(new AuditRecord(
+    $record = new AuditRecord(
         action: AuditAction::Repair,
         actor: hotPathActor(1),
         target: ['space' => 'default'],
         outcome: 'ok',
         occurredAt: new DateTimeImmutable('2026-12-01T00:00:00Z'),
-    ));
+        id: app(AuditIds::class)->generate()->value,
+    );
+    $recorder->append($record, AuditContent::hash($record));
     $id = (string) DB::table('chatom_audit_records')->value('id');
     expect(Str::isUuid($id, 7))->toBeTrue();
 

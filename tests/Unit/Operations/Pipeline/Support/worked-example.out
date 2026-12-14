@@ -36,7 +36,7 @@ InvalidPipelineException (invalid_pipeline, 19 problems):
  - x.cross-phase: anchor [core.persist-mentions] is in phase [project], not [validate] (operation [message.send])
  - x.dup: stage declared twice
  - x.missing-anchor: anchor [core.nope] does not exist in operation [message.send]
- - x.network-in-tx: effects [external] are not allowed in phase [record]
+ - x.network-in-tx: effects [dispatch] are not allowed in phase [record]
  - x.no-handler: has no handler (handledBy())
  - x.no-operation: names no operation (for())
  - x.no-phase: has no phase (in())

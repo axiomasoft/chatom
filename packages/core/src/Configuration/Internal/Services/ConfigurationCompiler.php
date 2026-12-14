@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
-use Chatom\Agents\Internal\Pipeline\TriggerAgents;
 use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Internal\AuditSettings;
 use Chatom\Capabilities\Enums\Capability;
@@ -14,7 +13,6 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Data\IdStrategySettings;
-use Chatom\Configuration\Data\PushSettings;
 use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
@@ -24,14 +22,10 @@ use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Http\Internal\Routing\HttpRoutePolicy;
-use Chatom\Notifications\Enums\PushDeliveryMode;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
-use Chatom\Operations\Pipeline\CoreStages;
-use Chatom\Operations\Pipeline\Effects;
-use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
@@ -110,7 +104,7 @@ final class ConfigurationCompiler
                 throw InvalidConfigurationException::fromProblems(['chatom.drivers.push: PUSH_DRIVER_REQUIRED']);
             }
 
-            if ($pushKey !== 'null' && $sections->get(PushSettings::class)->deliveryMode === PushDeliveryMode::Durable
+            if ($pushKey !== 'null'
                 && (! isset($plugins->deliveries['core.push']) || ! isset($plugins->deliveries['core.push.fanout']))) {
                 throw InvalidConfigurationException::fromProblems(['chatom.push: PUSH_DELIVERY_HANDLER_REQUIRED']);
             }
@@ -123,10 +117,7 @@ final class ConfigurationCompiler
             config: ['models' => $storage->models, 'table_names' => $storage->tables],
             definitions: $plugins->capabilities,
         );
-        $contributed = [
-            StageDefinition::make('agents.trigger')->for('message.send')->in(Phase::AfterCommit)->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::Dispatch)->handledBy(TriggerAgents::class),
-            ...self::contextStages($context),
-        ];
+        $contributed = self::contextStages($context);
         foreach ($spaces->all() as $space) {
             array_push($contributed, ...$space->stages());
         }
@@ -145,7 +136,7 @@ final class ConfigurationCompiler
             stageOwners: $plugins->stageOwners,
         );
 
-        // An empty registry keeps the legacy storage checks and table maps; the schema compiles only with components.
+        // An empty registry uses basic storage checks and table maps; the schema compiles only with components.
         if ($components === []) {
             $compiledSchema = new CompiledSchema(components: [], spaces: [], applicable: []);
         } else {

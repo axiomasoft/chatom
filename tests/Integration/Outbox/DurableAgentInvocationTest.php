@@ -2,15 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\DurableAgentReply;
 use Chatom\Agents\Data\AgentInvocation;
-use Chatom\Agents\Internal\Compatibility\LegacyHostAgentAdapter;
-use Chatom\Agents\Internal\Services\AgentDelivery;
+use Chatom\Agents\Internal\Services\AgentInvocationFactory;
 use Chatom\Agents\Internal\Services\InvocationPayload;
-use Chatom\Agents\Internal\Services\TransactionalAgentReply;
-use Chatom\Agents\Testing\AgentJobs;
 use Chatom\Audit\Internal\AuditDelivery;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
@@ -35,8 +31,7 @@ use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Outbox\AgentFixture as F;
 use Chatom\Tests\Support\Outbox\AgentFixturePlugin;
-use Chatom\Tests\Support\Outbox\LegacyAgentHandler;
-use ChatomTooling\Quality\LegacyHostDeprecatedScope;
+use Chatom\Tests\Support\Outbox\FaultAgentHandler;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
@@ -51,15 +46,15 @@ it('records selected invocation before commit and recovers a lost wake with the 
     $sent = F::send($channel);
     $row = F::rows()->sole();
     $invocation = InvocationPayload::decode(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR));
-    $legacy = new AgentTrigger($invocation->space, $invocation->channel, $sent->message, $invocation->agent)->withInvocation('matrix');
-    $staged = ['invocation_key_matches_legacy' => $invocation->invocationKey === $legacy->invocationKey(), 'handler_version' => $invocation->handlerVersion,
+    $bound = app(AgentInvocationFactory::class)->bind(new AgentTrigger($invocation->space, $invocation->channel, $sent->message, $invocation->agent), 'matrix');
+    $staged = ['invocation_key_matches_bound' => $invocation->invocationKey === $bound->invocationKey(), 'handler_version' => $invocation->handlerVersion,
         'content_matches_sent' => CanonicalJson::of($invocation->message->content->toArray()) === CanonicalJson::of($sent->message->content->toArray()),
-        'destination_matches_legacy_key' => $row->destination_key === 'matrixbot:'.$legacy->invocationKey(), 'status' => $row->status,
+        'destination_matches_bound_key' => $row->destination_key === 'matrixbot:'.$bound->invocationKey(), 'status' => $row->status,
         'leaked_internal_fields' => array_values(array_filter(['contributions', 'extra_data', 'credentials'], static fn (string $needle): bool => str_contains($row->payload, $needle))),
         'invocations' => F::$invocations];
-    expect($invocation->invocationKey)->toBe($legacy->invocationKey())
+    expect($invocation->invocationKey)->toBe($bound->invocationKey())
         ->and($invocation->handlerVersion)->toBe(1)->and($invocation->message->content->toArray())->toBeSameJson($sent->message->content->toArray())
-        ->and($row->destination_key)->toBe('matrixbot:'.$legacy->invocationKey())->and($row->status)->toBe('pending')
+        ->and($row->destination_key)->toBe('matrixbot:'.$bound->invocationKey())->and($row->status)->toBe('pending')
         ->and($row->payload)->not->toContain('contributions', 'extra_data', 'credentials')->and(F::$invocations)->toBe([]);
     $db->commit();
     F::$work = function (AgentInvocation $invocation, DurableAgentReply $reply): void {
@@ -110,20 +105,18 @@ it('rechecks membership visibility and handler identity before invoking a host',
     ['deleted', 'AGENT_TRIGGER_NOT_VISIBLE'], ['identity', 'AGENT_HANDLER_IDENTITY_CHANGED'],
 ]);
 
-it('keeps unselected and legacy handlers outside the required invocation guarantee', function (): void {
+it('keeps unselected handlers out of staging and rejects non-durable handlers at compilation', function (): void {
     F::$selected = false;
     F::send();
     expect(F::rows()->count())->toBe(0);
     F::$selected = true;
-    F::$handler = LegacyAgentHandler::class;
-    expect(fn () => ChatomConfig::override([]) ?: F::send())->toThrow(InvalidPluginGraphException::class, 'DURABLE_AGENT_HANDLER_REQUIRED');
-    F::$durable = false;
-    ChatomConfig::override([]);
-    $sent = F::send();
-    $job = AgentJobs::make(new AgentTrigger(F::space(), $sent->message->channel, $sent->message,
-        ActorRef::of('matrixbot', 'bot'))->withInvocation('matrix'));
-    app()->call([$job, 'handle']);
-    expect(F::rows()->count())->toBe(0)->and(Message::query()->where('body', 'legacy')->count())->toBe(1);
+    F::$handler = stdClass::class;
+    try {
+        expect(fn () => ChatomConfig::override([]) ?: F::send())->toThrow(InvalidPluginGraphException::class, 'DURABLE_AGENT_HANDLER_REQUIRED');
+    } finally {
+        F::$handler = FaultAgentHandler::class;
+        ChatomConfig::override([]);
+    }
 });
 
 it('binds an immutable snapshot and stable external idempotency key across attempts', function (): void {
@@ -200,14 +193,10 @@ it('rejects invalid durable handler keys and version declarations with a real co
     F::$key = 'matrix';
     F::$version = 1;
     F::$supported = [1];
-    expect(new PluginGraphCompiler()->compile([AgentFixturePlugin::class])->agents['matrixbot']->durable)->toBeTrue();
+    expect(new PluginGraphCompiler()->compile([AgentFixturePlugin::class])->agents['matrixbot']->handlerKey)->toBe('matrix');
 });
 
-it('confines deprecated agent calls to the explicit host bridge and cancels visibility revoked during execution', function (): void {
-    require_once dirname(__DIR__, 3).'/scripts/quality/LegacyHostDeprecatedScope.php';
-    expect(LegacyHostDeprecatedScope::allows(LegacyHostAgentAdapter::class))->toBeTrue()
-        ->and(LegacyHostDeprecatedScope::allows(AgentDelivery::class))->toBeFalse()
-        ->and(LegacyHostDeprecatedScope::allows(TransactionalAgentReply::class))->toBeFalse();
+it('cancels visibility revoked during execution', function (): void {
     $sent = F::send();
     F::$work = static function (AgentInvocation $i, DurableAgentReply $r) use ($sent): void {
         Message::query()->whereKey($sent->message->id->value)->update(['status' => 'hidden']);

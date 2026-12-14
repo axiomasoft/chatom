@@ -10,14 +10,12 @@ use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Internal\AuditContent;
 use Chatom\Audit\Internal\AuditSettings;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
-use Chatom\Audit\Internal\LegacyHostAuditAdapter;
 use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
 use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
-use Illuminate\Contracts\Container\Container;
 use LogicException;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
@@ -32,6 +30,7 @@ final readonly class AuditIntents
         private DeliveryWriter $deliveries,
         private PluginContributions $plugins,
         private TenantContext $tenants,
+        private IdempotentAuditSink $sink,
     ) {}
 
     public function enabled(): bool
@@ -58,15 +57,9 @@ final readonly class AuditIntents
         // Only the known local database adapter may share the caller's commit. Arbitrary host sinks are remote.
         // The optional test adapter observes local intents; it never replaces their durable ledger truth.
         if ($definition->destinationId === 'core.database') {
-            $sink = LegacyHostAuditAdapter::sink(resolve(Container::class));
-
-            if (! $sink instanceof IdempotentAuditSink) {
-                throw new LogicException('IDEMPOTENT_AUDIT_SINK_REQUIRED');
-            }
-
-            if (($sink instanceof DatabaseAuditRecorder && $sink->usesConnection($this->transactions->connection($intent->space)))
-                || $sink instanceof RecordingAuditRecorder) {
-                $sink->append($record, $hash);
+            if (($this->sink instanceof DatabaseAuditRecorder && $this->sink->usesConnection($this->transactions->connection($intent->space)))
+                || $this->sink instanceof RecordingAuditRecorder) {
+                $this->sink->append($record, $hash);
             }
         }
 

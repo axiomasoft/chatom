@@ -40,6 +40,7 @@ final class AgentCycleTest extends PackageTestCase
             ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id, 'channel_role' => 'member', 'joined_at' => now(), 'notifications' => true]);
         }
         $this->app->make(Messages::class)->send(SendMessage::text(ChannelId::from($channel->getKey()), $human, '@'.$first.' @'.$second));
+        $this->artisan('chatom:relay', ['--central' => true, '--limit' => 50])->assertSuccessful();
 
         self::assertSame(1, Message::query()->count());
     }
@@ -58,6 +59,8 @@ final class AgentCycleTest extends PackageTestCase
         $recorder = new RecordingSignalRecorder;
         $this->app->instance(SignalRecorder::class, $recorder);
         $this->app->make(Messages::class)->send(SendMessage::text(ChannelId::from($channel->getKey()), $human, '@'.$first.' @'.$second));
+        $this->artisan('chatom:relay', ['--central' => true, '--limit' => 50])->assertSuccessful();
+        $this->artisan('chatom:relay', ['--central' => true, '--limit' => 50])->assertSuccessful();
         self::assertSame(7, Message::query()->count());
         self::assertSame(4, Message::query()->get()->filter(fn (Message $message): bool => ($message->getAttribute('extra_data')['chatom.agent.depth'] ?? null) === 2)->count());
         $stops = array_filter($recorder->events(), static fn (array $event): bool => ($event['signal'] ?? '') === 'agents.loop_stopped');

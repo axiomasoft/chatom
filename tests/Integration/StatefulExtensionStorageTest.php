@@ -586,13 +586,12 @@ it('lists the stored class names in chatom:doctor without rewriting them', funct
 
     $clean = app(DoctorReportBuilder::class)->build('default');
     CounterExtension::query()->where('instance_id', 'src-1')->update(['source_type' => 'App\\Models\\Poll']);
-    $legacy = app(DoctorReportBuilder::class)->build('default');
+    $invalid = app(DoctorReportBuilder::class)->build('default');
 
-    expect($clean->slices['chatom.testkit.stored-sources'])->toBe(['legacy_source_types' => 0, 'status' => 'ok'])
+    expect($clean->slices['chatom.testkit.stored-sources'])->toBe(['invalid_source_types' => 0, 'status' => 'ok'])
         ->and(array_column($clean->findings, 'code'))->not->toContain('DOC-STORED-001')
-        ->and($legacy->slices['chatom.testkit.stored-sources'])->toBe(['legacy_source_types' => 1, 'status' => 'legacy'])
-        ->and($legacy->slices['DOC-STORED'])->toBe(['legacy_source_types' => 0, 'status' => 'ok'])
-        ->and(array_column($legacy->findings, 'code'))->toContain('DOC-STORED-001')
+        ->and($invalid->slices['chatom.testkit.stored-sources'])->toBe(['invalid_source_types' => 1, 'status' => 'invalid'])
+        ->and(array_column($invalid->findings, 'code'))->toContain('DOC-STORED-001')
         ->and(CounterExtension::query()->where('instance_id', 'src-1')->value('source_type'))->toBe('App\\Models\\Poll');
 });
 

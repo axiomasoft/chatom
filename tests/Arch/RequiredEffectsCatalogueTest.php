@@ -25,9 +25,6 @@ const REQUIRED_EFFECT_IDS = [
 
 const BEST_EFFORT_EFFECT_IDS = [
     'broadcast.wakeup',
-    'push.legacy-wakeup',
-    'agents.legacy',
-    'forum.rescore',
     'host.listeners',
     'telemetry.observer',
     'presence.typing',

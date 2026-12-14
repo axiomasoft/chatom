@@ -7,6 +7,7 @@ namespace AgenTools\Chatom\Bridge;
 use AgenTools\Chatom\AssistantProvider;
 use AgenTools\Chatom\Contracts\TenantMapping;
 use AgenTools\Chatom\Contracts\VisibilityPolicy;
+use AgenTools\Chatom\Stages\ValidateTranscript;
 use AgenTools\Ports\HistorySource;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
@@ -30,7 +31,7 @@ use InvalidArgumentException;
  * Authoritative Chatom implementation of {@see HistorySource}.
  *
  * Compiles model history strictly through the same viewer visibility projection as
- * {@see \AgenTools\Chatom\Stages\ValidateTranscript} and {@see ViewerMessageReader},
+ * {@see ValidateTranscript} and {@see ViewerMessageReader},
  * composed with host-supplied {@see VisibilityPolicy} and {@see TenantMapping} ports.
  *
  * External host policy calls can race moderation; native channel access, viewer visibility,

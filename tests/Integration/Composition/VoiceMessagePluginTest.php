@@ -7,6 +7,7 @@ use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
 use Chatom\Attachments\Testing\StagedAttachment;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -119,9 +120,9 @@ it('reads a stored voice-message node as unknown once voice-message is disabled,
         content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'extension', 'attrs' => [
             'ext' => 'chatom.voice-message', 'instanceId' => 'voice-1', 'version' => 1, 'fallbackText' => '[voice-message]', 'data' => ['attachmentIndex' => 0],
         ]]]]),
-        contributions: ['attachments' => [StagedAttachment::forSend(new AttachmentData(
+        contributions: ['attachments' => [StagedAttachment::forChannel(new AttachmentData(
             type: MediaKind::Voice, url: 'https://example.test/note.ogg', sizeBytes: 4096, name: 'note.ogg', meta: ['duration_ms' => 18342],
-        ), $sender, $channel)]],
+        ), $sender, ChannelId::from((string) $channel->getKey()))]],
     ));
 
     ChatomConfig::override(['chatom.plugins.disabled' => [VoiceMessagePlugin::ID]]);

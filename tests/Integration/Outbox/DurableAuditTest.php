@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\AuditIntents;
-use Chatom\Audit\Data\AuditId;
+use Chatom\Audit\Contracts\AuditIds;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Channels\Contracts\ChannelSnapshotReader;
@@ -170,7 +170,7 @@ it('creates no required rows with disabled audit and requires an active owning t
     expect(DB::table('chatom_audit_records')->count())->toBe(0)
         ->and(app(DeliveryLeases::class)->rows(SpaceId::from('forum'))->where('consumer_key', 'core.audit')->count())->toBe(0);
     ChatomConfig::set('chatom.audit.enabled', true);
-    $intent = new AuditIntent(AuditId::generate(), SpaceId::from('forum'), AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
+    $intent = new AuditIntent(app(AuditIds::class)->generate(), SpaceId::from('forum'), AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
     expect(fn () => app(AuditIntents::class)->record($intent))->toThrow(LogicException::class, 'DELIVERY_TRANSACTION_REQUIRED');
 });
 
@@ -193,7 +193,7 @@ it('captures the current scoped tenant in audit payload and delivery identity af
     foreach (['audit-first', 'audit-next'] as $key) {
         $this->app->forgetScopedInstances();
         $tenant = TenantKey::from($key);
-        $intent = new AuditIntent(AuditId::generate(), $space, AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
+        $intent = new AuditIntent(app(AuditIds::class)->generate(), $space, AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
         app(SpaceTransactions::class)->run($space, fn () => app(AuditIntents::class)->record($intent));
         $row = app(DeliveryLeases::class)->rows($space)->where('source_id', $intent->id->value)->sole();
         $tenantFingerprints[] = json_decode($row->scope, true, flags: JSON_THROW_ON_ERROR)['tenant_fingerprint'];

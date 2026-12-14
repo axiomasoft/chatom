@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\MessageListingPolicy;
@@ -21,7 +20,6 @@ use Chatom\Messages\Data\MessageReferenceId;
 use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Messages\Enums\MessageMatch;
 use Chatom\Messages\Enums\MessageReadVisibility;
-use Chatom\Messages\ViewerProjection;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -194,7 +192,7 @@ it('matches viewer visibility and its inverse for stream withheld and deleted me
     expect($denied->get())->toBeEmpty();
 });
 
-it('projects viewer state through immutable inputs with legacy parity and rejects a false single-channel assertion before SQL', function (): void {
+it('projects viewer state through immutable inputs and rejects a false single-channel assertion before SQL', function (): void {
     $channel = PortRows::channel();
     $other = PortRows::channel();
     PortRows::seat($channel);
@@ -202,10 +200,9 @@ it('projects viewer state through immutable inputs with legacy parity and reject
     $second = PortRows::message($other);
     $space = SpaceId::from('default');
     $snapshots = app(MessageSnapshotReader::class)->findMany($space, [MessageId::from($message->getKey()), MessageId::from($second->getKey())]);
-    $actor = app(ActorDirectory::class)->resolve(PortRows::viewer());
-    $legacy = app(ViewerProjection::class)->forPage([$message], $actor, 'default', $channel->getKey());
     $projection = app(MessageViewerProjection::class)->forPage($space, PortRows::viewer(), [$snapshots[0]], ChannelId::from($channel->getKey()));
-    expect($projection[$message->getKey()]->data)->toBe($legacy[$message->getKey()]);
+    expect($projection)->toHaveKey((string) $message->getKey())
+        ->and($projection[$message->getKey()]->data)->toHaveKey('capabilities');
     DB::enableQueryLog();
     DB::flushQueryLog();
     expect(fn () => app(MessageViewerProjection::class)->forPage($space, PortRows::viewer(), $snapshots, ChannelId::from($channel->getKey())))

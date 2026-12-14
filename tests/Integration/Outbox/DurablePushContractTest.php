@@ -196,7 +196,7 @@ it('delivers exact large join watermarks through ledger staging claiming and red
         ->and(F::$keys)->toBe([$claim->record->idempotencyKey])->and(F::$sent)->toHaveCount(1);
 })->with([9007199254740992, 9007199254740993, 9223372036854775806]);
 
-it('accepts legacy integer join watermarks and rejects lossy or noncanonical watermarks', function (mixed $position, bool $valid): void {
+it('accepts canonical decimal join watermarks and rejects integer or noncanonical watermarks', function (mixed $position, bool $valid): void {
     F::send();
     F::drain(1);
     $claim = app(DeliveryLeases::class)->claim(F::space())[0];
@@ -208,7 +208,7 @@ it('accepts legacy integer join watermarks and rejects lossy or noncanonical wat
         ->and($result->errorCode)->toBe($valid ? null : 'PUSH_RECIPIENT_IDENTITY_INVALID')
         ->and(F::$sent)->toHaveCount($valid ? 1 : 0);
 })->with([
-    'legacy integer' => [0, true], 'decimal zero' => ['0', true],
+    'integer zero' => [0, false], 'decimal zero' => ['0', true],
     'leading zero' => ['00', false], 'negative' => ['-1', false], 'sign' => ['+0', false],
     'exponent' => ['0e0', false], 'empty' => ['', false], 'missing' => [null, false],
     'float' => [0.0, false], 'lossy float' => [9007199254740992.0, false],

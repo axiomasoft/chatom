@@ -17,11 +17,13 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\EventFamily;
+use Chatom\Http\RouteContribution;
 use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
@@ -50,19 +52,19 @@ final class BadgePlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->node(self::node())
-            ->schema(BadgeSchemaComponent::class)
+            ->schemaDefinition(new SchemaDefinition('acme_badge', BadgeSchemaComponent::class))
             ->stage(self::validationStage())
             ->stage(StageDefinition::make('badge.record')->for('message.send')->in(Phase::Project)
                 ->effects(Effects::Db)->handledBy(RecordBadges::class))
             ->stage(StageDefinition::make('badge.announce')->for('message.send')->in(Phase::AfterCommit)
-                ->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::External)->handledBy(AnnounceBadges::class))
+                ->after(CoreStages::DISPATCH_EVENTS)->effects(Effects::Dispatch)->handledBy(AnnounceBadges::class))
             ->eventFamily(new EventFamily(
                 family: BadgeAwarded::FAMILY, wireKey: BadgeAwarded::FAMILY,
                 kind: EventKind::InProcess, audience: EventAudience::Process,
                 schema: BadgeAwarded::FAMILY,
                 revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
             ))
-            ->routes(__DIR__.'/../routes/api.php');
+            ->routeGroup(new RouteContribution('acme.badge.api', __DIR__.'/../routes/api.php'));
     }
 }
 

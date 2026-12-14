@@ -52,7 +52,7 @@ final readonly class ForumSearchReads implements ForumSearch
             'author' => $resolved->authorId instanceof ActorRef ? (string) $resolved->authorId : null,
             'solved' => $resolved->solved, 'sort' => $resolved->sort->value,
         ]);
-        $cursor = $this->context->cursor($query->cursor, $scope, $query->space, $query->viewer, 'forum-search', 'results');
+        $cursor = $this->context->cursor($query->cursor, $scope);
 
         return ['results' => $this->search->search($resolved, $cursor, $query->limit), 'scope' => $scope];
     }

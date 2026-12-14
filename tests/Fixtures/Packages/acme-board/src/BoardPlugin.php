@@ -18,6 +18,9 @@ use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
+use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
@@ -46,11 +49,11 @@ final class BoardPlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->config(BoardSection::class)
-            ->schema(BoardSchemaComponent::class)
-            ->schema(BoardThreadsSchemaComponent::class)
+            ->configDefinitions(new ConfigSectionDefinition('acme-board', BoardSection::class))
+            ->schemaDefinition(new SchemaDefinition('acme_board', BoardSchemaComponent::class))
+            ->schemaDefinition(new SchemaDefinition('acme_board_threads', BoardThreadsSchemaComponent::class))
             ->channelType(self::TYPE, self::channelType())
-            ->space(BoardSpaceProvider::class)
+            ->spaceDefinition(new SpaceDefinition(BoardSpaceProvider::SPACE, BoardSpaceProvider::class))
             ->operation(OperationDefinition::make(self::CREATE_TOPIC)->command(CreateTopic::class))
             ->stage(StageDefinition::make('acme-board.authorize-create-topic')->for(self::CREATE_TOPIC)->in(Phase::Authorize)->handledBy(AuthorizeCreateTopic::class))
             ->stage(StageDefinition::make('acme-board.reauthorize-create-topic')->for(self::CREATE_TOPIC)->in(Phase::Reauthorize)->handledBy(AuthorizeCreateTopic::class))

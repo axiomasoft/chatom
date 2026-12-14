@@ -6,7 +6,6 @@ namespace Chatom\Documents\Internal\Pipeline;
 
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Events\ExtensionUpdated;
-use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Pipeline\NodeMutation;
 use Chatom\Messages\Data\MessageId;
@@ -28,21 +27,12 @@ final readonly class ApplyNodeAction implements Stage
         $input = $context->command();
         assert($input instanceof NodeActionInput);
 
-        if ($context->has(LockedNodeAction::class)) {
-            $node = $context->get(LockedNodeAction::class)->node;
-            $result = $this->nodes->applyOwned($context);
-            $state = $result->responseState;
-            $data = $result->sharedData;
-            $viewer = $result->viewerState;
-            $changed = $result->changed;
-        } else {
-            $node = $context->get(LockedMessageChannel::class)->node;
-            $result = resolve(LegacyHostExtensionAdapter::class)->handle($node, $input);
-            $state = $result->responseState;
-            $changed = $result->changed;
-            $data = $result->sharedData;
-            $viewer = $result->viewerState;
-        }
+        $node = $context->get(LockedNodeAction::class)->node;
+        $result = $this->nodes->applyOwned($context);
+        $state = $result->responseState;
+        $data = $result->sharedData;
+        $viewer = $result->viewerState;
+        $changed = $result->changed;
         $context->put(new NodeActionOutcome(state: $state, data: $data, version: $node->version));
 
         if (! $changed) {

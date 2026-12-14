@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Audit\Data;
 
-use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Enums\AuditAction;
 use DateTimeImmutable;
@@ -30,30 +28,6 @@ final readonly class AuditRecord
         public ?string $correlationId = null,
         public ?string $id = null,
     ) {}
-
-    /**
-     * @deprecated 1.0 Host-only container adapter. First-party callers use AuditRecordFactory. No removal is scheduled; removal cannot precede 2.0 and at least one released 1.x minor.
-     *
-     * @param  array<string, bool|int|float|string|null>  $target
-     */
-    public static function forActor(
-        AuditAction $action,
-        Actor $actor,
-        array $target,
-        string $outcome,
-        ?string $correlationId = null,
-    ): self {
-        $identity = resolve(ActorDirectory::class)->refOf($actor);
-
-        return new self(
-            action: $action,
-            actor: $identity,
-            target: $target,
-            outcome: $outcome,
-            occurredAt: new DateTimeImmutable,
-            correlationId: $correlationId,
-        );
-    }
 
     /**
      * @return array{id: string|null, action: string, actor_type: string, actor_id: string, target: array<string, bool|int|float|string|null>, outcome: string, correlation_id: string|null, occurred_at: string}

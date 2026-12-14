@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Composition;
 
-use Chatom\Messages\Contracts\MessageContributor;
-use Chatom\Spaces\Space;
+use Chatom\Messages\Contracts\MessageViewContributor;
+use Chatom\Messages\Data\MessageSnapshot;
+use Chatom\Spaces\Data\SpaceId;
 
 /** A message contributor that records every hydrate() call: the space and the ids of the page it was asked for. */
-final class CountingContributor implements MessageContributor
+final class CountingContributor implements MessageViewContributor
 {
     /** @var list<array{string, list<string>}> */
     public static array $calls = [];
@@ -21,25 +22,10 @@ final class CountingContributor implements MessageContributor
         return 'counting';
     }
 
-    public function sendRules(): array
+    public function hydrate(SpaceId $space, array $messages): array
     {
-        return [];
-    }
-
-    public function contentKey(): string
-    {
-        return 'counting';
-    }
-
-    public function fromValidated(array $validated): array
-    {
-        return [];
-    }
-
-    public function hydrate(Space $space, array $messages): array
-    {
-        $ids = array_map(static fn ($message): string => (string) $message->getKey(), $messages);
-        self::$calls[] = [$space->getId(), $ids];
+        $ids = array_map(static fn (MessageSnapshot $message): string => $message->id->value, $messages);
+        self::$calls[] = [$space->value, $ids];
 
         $owned = [];
 

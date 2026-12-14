@@ -28,6 +28,7 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\DeliveryResult;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Plugins\Contracts\ChatomExtension;
@@ -143,13 +144,13 @@ final class Handler implements IntegrationEventHandler
     }
 }
 
-final class LegacyConsumer implements OutboxConsumer
+final class UnsubscribedConsumer implements OutboxConsumer
 {
     public static bool $received = false;
 
     public function key(): string
     {
-        return 'legacy-generic';
+        return 'unsubscribed-generic';
     }
 
     public function consume(Space $space, OutboxRecord $record): bool
@@ -181,7 +182,7 @@ final class RecordingPlugin implements ChatomExtension, ExtensionPlugin
         $registrar->eventFamily(new EventFamily($key, $key, EventKind::DomainFact, EventAudience::Process, $key, 'none', 'view',
             owner: 'acme.recording', wireType: $key, recipientPolicy: EventRecipientPolicy::Actor))
             ->eventSubscription(new EventSubscription('acme.recording.capture', [$key], Handler::class, EventRecipientPolicy::Actor))
-            ->outboxConsumer(LegacyConsumer::class)
+            ->outboxConsumerDefinition(new OutboxConsumerDefinition('unsubscribed-generic', UnsubscribedConsumer::class))
             ->operation(OperationDefinition::make('recording.produce')->command(Produce::class))
             ->stage(StageDefinition::make('recording.authorize')->for('recording.produce')->in(Phase::Authorize)->handledBy(Authorize::class))
             ->stage(StageDefinition::make('recording.reauthorize')->for('recording.produce')->in(Phase::Reauthorize)->handledBy(Authorize::class))
@@ -208,7 +209,7 @@ beforeEach(function (): void {
     Handler::$received = [];
     Handler::$constructed = 0;
     RecordingTenants::$tenant = null;
-    LegacyConsumer::$received = false;
+    UnsubscribedConsumer::$received = false;
     Record::$captured = null;
     Record::$id = null;
     RecordingPlugin::$root = sys_get_temp_dir().'/chatom-recording-'.bin2hex(random_bytes(6));
@@ -244,7 +245,7 @@ it('records an independent unknown typed family and delivers the same UUID throu
         ->and($payload['envelope'])->not->toHaveKey('chatomrevision')
         ->and(Handler::$received)->toBe([])
         ->and(Handler::$constructed)->toBe(0)
-        ->and(LegacyConsumer::$received)->toBeFalse()
+        ->and(UnsubscribedConsumer::$received)->toBeFalse()
         ->and(recorderRows('outbox_deliveries')->where('source_event_id', $row->event_id)->count())->toBe(1);
     app(DeliveryRelay::class)->processSpace(SpaceId::from('default'), 10);
     expect(recorderRows('outbox_deliveries')->where('source_event_id', $row->event_id)->value('status'))->toBe('succeeded')

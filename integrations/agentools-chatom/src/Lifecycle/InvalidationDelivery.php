@@ -26,7 +26,7 @@ final readonly class InvalidationDelivery implements DeliveryHandler
 
         if ($delivery->key !== SourceLifecycle::DELIVERY || $delivery->version !== 1 || $delivery->destinationKey !== $intent->key()
             || $delivery->space->value !== $intent->origin->value
-            || ! in_array($delivery->sourceEventId, [$intent->dispatchEventId(), $intent->eventId], true)) {
+            || $delivery->sourceEventId !== $intent->dispatchEventId()) {
             return DeliveryResult::permanentFailure('INVALIDATION_INVALID');
         }
         $query = $this->state->rows($intent->origin, 'agentools_cleanup_receipts')->where('dispatch_key', $intent->key());

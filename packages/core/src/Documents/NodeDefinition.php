@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Documents;
 
-use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeStateStore;
@@ -12,7 +11,6 @@ use Chatom\Documents\Contracts\NodeUpgrader;
 use Chatom\Documents\Enums\NodeKind;
 use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Enums\ReferencePolicy;
-use Illuminate\Database\Eloquent\Model;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 
@@ -36,10 +34,9 @@ final readonly class NodeDefinition
      * @param  string  $slug  `vendor.kind`, e.g. acme.badge
      * @param  class-string<NodeCodec>|null  $codec  null: the node carries no typed payload
      * @param  list<class-string<NodeUpgrader>>  $upgraders  ordered: v1→v2, v2→v3 …
-     * @param  class-string<ExtensionHandler>|class-string<ExtensionHandlerV2>|null  $handler  owner handler; legacy model handlers are external-host only
-     * @param  class-string<Model>|null  $stateModel  the typed child model of NodeStorage::ChildState
+     * @param  class-string<ExtensionHandlerV2>|null  $handler  owner action handler
      * @param  string|null  $schemaComponent  id of the SchemaComponent of the same plugin that creates the child table
-     * @param  class-string<NodeStateStore>|null  $stateStore  owner store, mutually exclusive with legacy stateModel
+     * @param  class-string<NodeStateStore>|null  $stateStore  owner child-state store
      */
     public function __construct(
         public string $slug,
@@ -50,7 +47,6 @@ final readonly class NodeDefinition
         public NodeStorage $storage = NodeStorage::Inline,
         public ReferencePolicy $reference = ReferencePolicy::Snapshot,
         public ?string $handler = null,
-        public ?string $stateModel = null,
         public ?string $schemaComponent = null,
         public ?string $stateStore = null,
     ) {}
@@ -83,14 +79,13 @@ final readonly class NodeDefinition
     }
 
     /**
-     * @param  class-string<Model>|null  $stateModel  required for NodeStorage::ChildState, forbidden otherwise
      * @param  string|null  $schemaComponent  id of the plugin's SchemaComponent; required for NodeStorage::ChildState, forbidden otherwise
      */
-    public function storage(NodeStorage $storage, ?string $stateModel = null, ?string $schemaComponent = null): self
+    public function storage(NodeStorage $storage, ?string $schemaComponent = null): self
     {
         return new self(
             $this->slug, $this->version, $this->codec, $this->upgraders, $this->kind, $storage, $this->reference,
-            $this->handler, $stateModel, $schemaComponent,
+            $this->handler, $schemaComponent,
             $this->stateStore,
         );
     }
@@ -105,11 +100,11 @@ final readonly class NodeDefinition
     {
         return new self(
             $this->slug, $this->version, $this->codec, $this->upgraders, $this->kind, NodeStorage::ChildState,
-            $this->reference, $this->handler, null, $schemaComponent, $store,
+            $this->reference, $this->handler, $schemaComponent, $store,
         );
     }
 
-    /** @param  class-string<ExtensionHandler>|class-string<ExtensionHandlerV2>  $handler */
+    /** @param  class-string<ExtensionHandlerV2>  $handler */
     public function interactive(string $handler): self
     {
         return $this->with(handler: $handler);
@@ -132,7 +127,7 @@ final readonly class NodeDefinition
 
     /**
      * @param  class-string<NodeCodec>|null  $codec
-     * @param  class-string<ExtensionHandler>|class-string<ExtensionHandlerV2>|null  $handler
+     * @param  class-string<ExtensionHandlerV2>|null  $handler
      * @param  list<class-string<NodeUpgrader>>|null  $upgraders
      */
     private function with(
@@ -152,7 +147,6 @@ final readonly class NodeDefinition
             $this->storage,
             $reference ?? $this->reference,
             $handler ?? $this->handler,
-            $this->stateModel,
             $this->schemaComponent,
             $this->stateStore,
         );

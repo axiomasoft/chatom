@@ -82,10 +82,8 @@ it('registers all core ChatomErrorCode problem definitions with Packman ProblemR
         ->and($coreDescriptor->errorCode)->toBe(ChatomErrorCode::ChannelNotFound);
 
     $companionException = new class('attachments.too_large', ErrorCategory::TooLarge, 'Too big.') extends ChatomException {};
-    $companionDescriptor = $companionException->errorDescriptor();
-
-    expect($companionDescriptor->code)->toBe('attachments.too_large')
-        ->and($companionDescriptor->errorCode->value())->toBe('attachments.too_large');
+    expect(fn () => $companionException->errorDescriptor())
+        ->toThrow(LogicException::class, 'Unregistered error code [attachments.too_large]');
 });
 
 it('registers ChatomCorePlugin and core adapters as strict code ExtensionPlugins without DB registration', function (): void {

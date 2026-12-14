@@ -134,19 +134,13 @@
             "concrete": "factory"
         },
         {
-            "abstract": "Chatom\\Audit\\Audits",
-            "shared": true,
-            "scoped": false,
-            "concrete": "Chatom\\Audit\\Audits"
-        },
-        {
             "abstract": "Chatom\\Audit\\Contracts\\AuditIds",
             "shared": false,
             "scoped": false,
             "concrete": "Chatom\\Audit\\Internal\\Services\\AuditIdFactory"
         },
         {
-            "abstract": "Chatom\\Audit\\Contracts\\AuditRecorder",
+            "abstract": "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
             "shared": true,
             "scoped": false,
             "concrete": "factory"
@@ -216,12 +210,6 @@
             "shared": false,
             "scoped": false,
             "concrete": "Chatom\\Channels\\Internal\\Reads\\SqlChannelListing"
-        },
-        {
-            "abstract": "Chatom\\Channels\\Contracts\\ChannelLookup",
-            "shared": false,
-            "scoped": false,
-            "concrete": "Chatom\\Channels\\Internal\\Services\\RepositoryChannelLookup"
         },
         {
             "abstract": "Chatom\\Channels\\Contracts\\ChannelSnapshotReader",
@@ -518,12 +506,6 @@
             "concrete": "Chatom\\Messages\\Internal\\Reads\\SqlMessageListing"
         },
         {
-            "abstract": "Chatom\\Messages\\Contracts\\MessageLookup",
-            "shared": false,
-            "scoped": false,
-            "concrete": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageLookup"
-        },
-        {
             "abstract": "Chatom\\Messages\\Contracts\\MessagePurge",
             "shared": false,
             "scoped": false,
@@ -546,12 +528,6 @@
             "shared": false,
             "scoped": false,
             "concrete": "Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates"
-        },
-        {
-            "abstract": "Chatom\\Messages\\Contracts\\MessageTransitions",
-            "shared": false,
-            "scoped": false,
-            "concrete": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageTransitions"
         },
         {
             "abstract": "Chatom\\Messages\\Contracts\\MessageTransitionsV2",

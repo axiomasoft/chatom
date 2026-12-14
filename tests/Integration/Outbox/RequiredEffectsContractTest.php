@@ -71,8 +71,6 @@ it('atomically stages every required destination before commit and rolls back pa
     $result = app(OutboxWriter::class)->stage($space, 'test.relay.accepted', 'required', []);
     expect($result->status)->toBe('fanned')->and($result->consumers)->toContain('test.relay')
         ->and(F::row()->where('status', 'pending')->count())->toBe(3)->and(F::$sent)->toBe([]);
-    // Delivery mode applies only to future producers; an arbitrary legacy-mode setting cannot suppress debts.
-    config(['chatom.push.delivery_mode' => 'legacy_after_commit']);
     $this->artisan('chatom:relay', ['--central' => true])->assertSuccessful();
     expect(F::row()->where('status', 'succeeded')->count())->toBe(3)->and(F::$sent)->toHaveCount(3);
     ConformanceProofControl::verify('tests/Integration/Outbox/RequiredEffectsContractTest.php::atomically stages every required destination before commit and rolls back partial fanout', 'required-effects/v1', ['partial_fanout' => $rejections, 'rolled_back' => $rolledBack, 'event_status' => $result->status, 'consumers' => $result->consumers, 'succeeded' => F::row()->where('status', 'succeeded')->count(), 'sent_count' => count(F::$sent), 'outcome' => F::row()->where('status', 'succeeded')->count() === 3 && $rolledBack === ['deliveries' => 0, 'events' => 0] ? 'accepted' : 'rejected', 'diagnostic' => '']);

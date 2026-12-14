@@ -285,13 +285,13 @@ try {
 
     if (in_array('chatom.attachments', $packages, true)) {
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
-        $attachment = $app->make(AttachmentService::class)->upload($channelModel, smokeUpload('pixel.png', 'image/png', (string) $png), actor: $actor);
+        $attachment = $app->make(AttachmentService::class)->uploadToChannel($channel->id, smokeUpload('pixel.png', 'image/png', (string) $png), actor: $actor);
         smokeCheck($attachment->exists && $attachment->type === MediaKind::Image, 'the image upload was not stored as an image attachment');
         fwrite(STDOUT, "attachments: upload=ok type=image\n");
     }
 
     if (in_array('chatom.voice-message', $packages, true)) {
-        $clip = $app->make(AttachmentService::class)->upload($channelModel, smokeUpload('clip.wav', 'audio/wav', smokeWav()), actor: $actor);
+        $clip = $app->make(AttachmentService::class)->uploadToChannel($channel->id, smokeUpload('clip.wav', 'audio/wav', smokeWav()), actor: $actor);
         $meta = is_array($clip->meta) ? $clip->meta : [];
         smokeCheck($clip->type === MediaKind::Voice && ($meta['duration_ms'] ?? null) === FakeMediaProbe::DURATION_MS, 'the voice-message upload was not probed: '.json_encode($meta));
         fwrite(STDOUT, 'voice-message: upload=ok duration_ms='.FakeMediaProbe::DURATION_MS."\n");

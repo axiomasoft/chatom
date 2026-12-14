@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Audit\Internal\Services;
 
-use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAppendResult;
@@ -16,7 +15,7 @@ use Packman\Attributes\Internal;
  * In-process adapter for tests that need to inspect A24 rows without I/O.
  */
 #[Internal]
-final class RecordingAuditRecorder implements AuditRecorder, IdempotentAuditSink
+final class RecordingAuditRecorder implements IdempotentAuditSink
 {
     /**
      * @var list<AuditRecord>
@@ -42,11 +41,7 @@ final class RecordingAuditRecorder implements AuditRecorder, IdempotentAuditSink
         return AuditAppendResult::Appended;
     }
 
-    public function record(AuditRecord $record): void
-    {
-        $this->records[] = $record;
-    }
-
+    /** @return list<AuditRecord> */
     public function recorded(): array
     {
         return $this->records;

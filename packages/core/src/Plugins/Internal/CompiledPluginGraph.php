@@ -62,7 +62,6 @@ final readonly class CompiledPluginGraph implements GraphView
      * @param  list<CapabilityDefinition>  $capabilities
      * @param  array<string, array<string, class-string>>  $drivers  type => name => DriverFactory
      * @param  array<string, string>  $driverDefaults  type => name
-     * @param  list<string>  $routes
      * @param  list<class-string>  $commands
      * @param  list<class-string>  $rebuilders
      * @param  list<class-string>  $healthChecks
@@ -101,7 +100,6 @@ final readonly class CompiledPluginGraph implements GraphView
         public array $capabilities = [],
         public array $drivers = [],
         public array $driverDefaults = [],
-        public array $routes = [],
         public array $commands = [],
         public array $rebuilders = [],
         public array $healthChecks = [],

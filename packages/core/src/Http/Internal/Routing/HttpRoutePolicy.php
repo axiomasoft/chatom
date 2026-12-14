@@ -27,9 +27,7 @@ final class HttpRoutePolicy
     {
         $known = [];
         foreach ($graph->routeGroups as $group) {
-            if (! $group->legacy) {
-                $known[] = $group->id;
-            }
+            $known[] = $group->id;
         }
         $problems = [];
         foreach ($settings->disabledGroups as $id) {
@@ -77,7 +75,7 @@ final class HttpRoutePolicy
 
     public static function enabled(RouteSettings $settings, CompiledRouteContribution $group): bool
     {
-        return $settings->enabled && $group->enabled && ($group->legacy || ! in_array($group->id, $settings->disabledGroups, true));
+        return $settings->enabled && $group->enabled && ! in_array($group->id, $settings->disabledGroups, true);
     }
 
     public static function isContributed(Router $router, Route $route): bool
@@ -86,9 +84,7 @@ final class HttpRoutePolicy
             return true;
         }
 
-        // Before ownership metadata existed, both the name prefix and actor alias were supplied
-        // by the common API wrapper. Do not infer ownership from the current URI prefix, which
-        // may have changed, or execute contribution files to reconstruct an obsolete generation.
+        // Pre-metadata compiled route cache must still refuse stale chatom routes before execution.
         $name = $route->getName();
 
         return $router->getRoutes() instanceof CompiledRouteCollection

@@ -6,7 +6,7 @@ namespace AgenTools\Chatom\Nodes;
 
 use Chatom\Documents\Contracts\NodeUpgrader;
 
-/** Preserve legacy current-object semantics; an upgrader cannot invent an original source revision. */
+/** Preserve unpinned current-object semantics; an upgrader cannot invent an original source revision. */
 final class CitationV2ToV3 implements NodeUpgrader
 {
     public function from(): int

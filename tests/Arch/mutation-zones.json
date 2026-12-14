@@ -62,7 +62,7 @@
             "package": "attachments",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "581239d061ddbf642c90346ea974dab391ef927fa87b1e674dbc31aa0f3155f8"
+            "sha256": "11d3f9db6f74dabca89eef340ed201acfeb6826db0fc59a80c408f4f0d12e514"
         },
         {
             "path": "packages/attachments/src/Contracts/Internal/FinalizesValidatedAttachments.php",
@@ -346,20 +346,6 @@
             "sha256": "1729440364001a86a3c09bd1131238b5c2bf6d81631dc065ad241138bb199da5"
         },
         {
-            "path": "packages/core/src/Agents/Contracts/AgentHandler.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "677d1195e746b9757d0789ce6d511d54f6cdd8c62ed2abc8b8195bf122919efb"
-        },
-        {
-            "path": "packages/core/src/Agents/Contracts/AgentReply.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "9ca393ce8992879ffc3bb23d62e994e7fccbbc939c67a9ce01861345557eb73c"
-        },
-        {
             "path": "packages/core/src/Agents/Contracts/AgentReplyPruner.php",
             "package": "core",
             "zone": "general",
@@ -409,27 +395,12 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Agents/Internal/Compatibility/LegacyHostAgentAdapter.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Agents/Internal/Data/AgentDepth.php",
             "package": "core",
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Agents/Internal/Jobs/RunAgentHandler.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Agents/Internal/Pipeline/CaptureAgentInvocations.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Agents/Internal/Pipeline/TriggerAgents.php",
             "package": "core",
             "zone": "general"
         },
@@ -474,22 +445,7 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Agents/Internal/Services/MessageAgentReply.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Agents/Internal/Services/TransactionalAgentReply.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Agents/Testing/AgentJob.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Agents/Testing/AgentJobs.php",
             "package": "core",
             "zone": "general"
         },
@@ -524,21 +480,9 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Audit/Audits.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Audit/Contracts/AuditIds.php",
             "package": "core",
             "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Audit/Contracts/AuditRecorder.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "686545d29053aa95cd53038555a3a3badd159923788f16e3767aa3da0a5ba22c"
         },
         {
             "path": "packages/core/src/Audit/Contracts/IdempotentAuditSink.php",
@@ -604,11 +548,6 @@
         },
         {
             "path": "packages/core/src/Audit/Internal/DatabaseAuditRecorder.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Audit/Internal/LegacyHostAuditAdapter.php",
             "package": "core",
             "zone": "general"
         },
@@ -881,13 +820,6 @@
             "path": "packages/core/src/Channels/Contracts/ChannelListingScope.php",
             "package": "core",
             "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Channels/Contracts/ChannelLookup.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "56e7f7ab112929242561749ea1c26aba477e87ab06c970b0d69cdbc2d55a9561"
         },
         {
             "path": "packages/core/src/Channels/Contracts/ChannelSnapshotReader.php",
@@ -1198,11 +1130,6 @@
         },
         {
             "path": "packages/core/src/Channels/Internal/Services/ChannelsApi.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Channels/Internal/Services/RepositoryChannelLookup.php",
             "package": "core",
             "zone": "general"
         },
@@ -1603,13 +1530,6 @@
             "sha256": "e8df720ee3a74e4a325168224b60ebbdcc05c01b70df544292d5b571a2533161"
         },
         {
-            "path": "packages/core/src/Documents/Contracts/ExtensionHandler.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "dd6250c0b4fd83ee5af0f8357b19a898dca14d91fc203b371a3799173c12fcd4"
-        },
-        {
             "path": "packages/core/src/Documents/Contracts/ExtensionHandlerV2.php",
             "package": "core",
             "zone": "general"
@@ -1639,13 +1559,6 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "29bb804718e16152d74355f2e2942b34fba8f6c8c38e9d92a5fcbcd9fa45e33d"
-        },
-        {
-            "path": "packages/core/src/Documents/Contracts/ProjectsActionState.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "50adca1796174932ba94c8dc19c668892357b8df33126511972a00982570497e"
         },
         {
             "path": "packages/core/src/Documents/Contracts/ProjectsPublicNode.php",
@@ -1778,11 +1691,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Documents/Exceptions/InvalidExtensionDefinitionException.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Documents/Exceptions/NodePayloadException.php",
             "package": "core",
             "zone": "general"
@@ -1794,16 +1702,6 @@
         },
         {
             "path": "packages/core/src/Documents/Internal/Compatibility/FirstPartyOwners.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
             "package": "core",
             "zone": "general"
         },
@@ -1873,11 +1771,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Documents/Internal/Pipeline/LockedMessageChannel.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Documents/Internal/Pipeline/LockedNodeAction.php",
             "package": "core",
             "zone": "general"
@@ -1908,11 +1801,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Documents/Internal/Pipeline/ResolvedNode.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Documents/Internal/Services/DocumentValidator.php",
             "package": "core",
             "zone": "general"
@@ -1929,11 +1817,6 @@
         },
         {
             "path": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php",
             "package": "core",
             "zone": "general"
         },
@@ -2021,11 +1904,6 @@
         },
         {
             "path": "packages/core/src/Errors/Internal/DocsLink.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Errors/Internal/LegacyWireErrorCode.php",
             "package": "core",
             "zone": "general"
         },
@@ -2599,19 +2477,12 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "e4c58f96cdda2cb0ce2729f90618e263caddcc725ef1eb163b89ad6810ce4dae"
+            "sha256": "e8280cd497d88018df4954e75d7f07bcd03ac33445c6ac64f6f8cea71d7ad99d"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessageListingScope.php",
             "package": "core",
             "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Messages/Contracts/MessageLookup.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "3fa25845c137d3af441fd2fbd87b3a8f94494c22488420c4f6311721665ced3b"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessagePipeData.php",
@@ -2626,13 +2497,6 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "0b7bd5282ee3f40eac697385112828f85fe519af34e85d376841b6d8fdd43f34"
-        },
-        {
-            "path": "packages/core/src/Messages/Contracts/MessagePurgeMember.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "798e477d1e0f6fd5d98dcfb323888d20539fd6fe0c5c2366e67171c563650b37"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessagePurgeMemberV2.php",
@@ -2653,13 +2517,6 @@
             "path": "packages/core/src/Messages/Contracts/MessageStreamAggregates.php",
             "package": "core",
             "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Messages/Contracts/MessageTransitions.php",
-            "package": "core",
-            "zone": "general",
-            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "29db2c8b3a6f00c8c3e655a257159dbf32276a902a606c126c43a2338af63905"
         },
         {
             "path": "packages/core/src/Messages/Contracts/MessageTransitionsV2.php",
@@ -2907,26 +2764,11 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostMessageFacts.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostPurgeAdapter.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostReadAdapters.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Messages/Internal/Contracts/MessageRepository.php",
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "80574325518e50f319d9706f5f7c37bb70ca49a596431649aec3b99435220668"
+            "sha256": "d6f84e745a8c125d553458811b17958489541b0dde05977fad9dac2770ebbff6"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",
@@ -3157,6 +2999,11 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Pipeline/SentMessageRow.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/Pipeline/ValidateContent.php",
             "package": "core",
             "zone": "general"
@@ -3282,16 +3129,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Messages/Internal/Services/RepositoryMessageLookup.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Messages/Internal/Services/RepositoryMessageTransitions.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Messages/Internal/Views/FilelessMessages.php",
             "package": "core",
             "zone": "general"
@@ -3300,11 +3137,6 @@
             "path": "packages/core/src/Messages/Internal/Views/MessageViewMapper.php",
             "package": "core",
             "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Messages/MessageVisibility.php",
-            "package": "core",
-            "zone": "security"
         },
         {
             "path": "packages/core/src/Messages/Models/Message.php",
@@ -3323,16 +3155,6 @@
         },
         {
             "path": "packages/core/src/Messages/Pipeline/PersistedMessage.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Messages/Pipeline/SentMessage.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Messages/ViewerProjection.php",
             "package": "core",
             "zone": "general"
         },
@@ -3416,16 +3238,6 @@
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "fbf74572cb578056980605b77d6d38d8bde99dec53e2b4e7cc42fb1cf70e4d69"
-        },
-        {
-            "path": "packages/core/src/Operations/Data/MessageTransition.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Operations/Data/MessageTransitionOutcome.php",
-            "package": "core",
-            "zone": "consistency"
         },
         {
             "path": "packages/core/src/Operations/Data/OperationResult.php",
@@ -3779,7 +3591,7 @@
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "549df73b4b77504b60c7176b38d6856daf4f39179219bd80122a58375e01ab8b"
+            "sha256": "3741ac428176680821be3f3e6459e38e87af18635dd16173c4372e31d7174abf"
         },
         {
             "path": "packages/core/src/Operations/Pipeline/OperationContext.php",
@@ -7024,11 +6836,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/testkit/src/Internal/Compatibility/LegacyAgentHandler.php",
-            "package": "testkit",
-            "zone": "general"
-        },
-        {
             "path": "packages/testkit/src/Internal/Concerns/ProvidesTestActorType.php",
             "package": "testkit",
             "zone": "general"
@@ -7727,7 +7534,6 @@
         "packages/core/src/Documents/Internal/Services/PublicDocumentProjection.php": "Redacts owner-only node attributes and fallback content before shared message egress, including when a plugin is disabled.",
         "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel.",
         "packages/core/src/Messages/Internal/Services/CapturedMessageCleanup.php": "Purges captured message content from delivery and agent-reply copies within the current tenant scope while retaining identity tombstones.",
-        "packages/core/src/Messages/MessageVisibility.php": "The one message visibility rule every reader-facing read narrows through (D18).",
         "packages/core/src/Operations/Internal/ReceiptChannelReads.php": "Receipt current-read isolation binds the active operation, actor and space and clears on every exit.",
         "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php": "Rechecks membership and visibility on replay.",
         "packages/forum/src/Internal/Services/ForumActorGuard.php": "Refuses actor impersonation and denied actions.",

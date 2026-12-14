@@ -10,7 +10,7 @@
  * Mark shape: the canonical/wire form is an OBJECT `{ type: "bold" }` — the same
  * shape the backend `DocumentValidator` persists. We detect a mark by its
  * `type`, but `markType()` NORMALIZES defensively: it accepts either an object
- * `{type}` or a bare string (legacy/hostile data), so unexpected data never
+ * `{type}` or a bare string (malformed/hostile data), so unexpected data never
  * breaks the render. Unknown mark types (forward-compat) are ignored for styling
  * but the text still renders verbatim.
  */

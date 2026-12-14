@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\Contracts\GraphView;
@@ -17,6 +16,7 @@ use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Chatom\Webhooks\Tests\Fixtures\ProfileLedgerSpaceProvider;
 use Chatom\Webhooks\WebhooksPlugin;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 // These cases create a second schema on the selected engine. MySQL DDL commits its transaction,
@@ -69,7 +69,7 @@ it('assigns in the selected space ledger even when the subscription names a diff
     ])->assertExitCode(0);
     expect($endpoint->refresh()->egress_profile)->toBe('corp')->and($endpoint->revision)->toBe(2)
         ->and(WebhookEndpoint::query()->count())->toBe(0)
-        ->and(resolve(AuditRecorder::class)->recorded())->toHaveCount(1);
+        ->and(DB::table('chatom_audit_records')->count())->toBe(1);
 });
 
 it('keeps the same caller supplied event identity independent in two owned space ledgers', function (): void {

@@ -7,8 +7,8 @@ namespace Chatom\Errors\Exceptions;
 use Chatom\Errors\Enums\ChatomErrorCode;
 use Chatom\Errors\Enums\ErrorCategory;
 use Chatom\Errors\Enums\ErrorCode;
-use Chatom\Errors\Internal\LegacyWireErrorCode;
 use InvalidArgumentException;
+use LogicException;
 use Packman\Attributes\Api;
 use Packman\Errors\Data\ErrorDescriptor;
 use Packman\Errors\Exceptions\CodedException;
@@ -75,12 +75,13 @@ abstract class ChatomException extends CodedException
 
     public function errorDescriptor(): ErrorDescriptor
     {
-        $code = ChatomErrorCode::tryFromWire($this->errorCode);
+        $code = ChatomErrorCode::tryFromWire($this->errorCode)
+            ?? throw new LogicException("Unregistered error code [{$this->errorCode}]: override errorDescriptor() with a typed ErrorCode enum.");
 
         return new ErrorDescriptor(
-            code: $code ?? new LegacyWireErrorCode($this->errorCode),
+            code: $code,
             category: ChatomErrorCode::mapCategory($this->category),
-            retryable: $code?->retryable() ?? false,
+            retryable: $code->retryable(),
             details: $this->context,
         );
     }

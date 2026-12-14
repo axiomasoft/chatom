@@ -459,15 +459,15 @@
             "introduced_source": {
                 "path": "packages/attachments/src/Testing/StagedAttachment.php",
                 "start_line": 30,
-                "end_line": 60
+                "end_line": 54
             },
             "category": "testing",
-            "caller": "packages/attachments/src/Testing/StagedAttachment.php",
+            "caller": "tests/Feature/Api/ApplicationApiTest.php",
             "owning_package": "attachments",
             "why_existing_api_cannot_serve": "The existing fixture accepts a foreign Channel model. An additive identity-based method permits migration while preserving the old host adapter.",
             "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
             "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
-            "compatibility_test": "tests/Integration/Composition/Packages/attachments/Feature/AttachmentUploadTest.php",
+            "compatibility_test": "tests/Feature/Api/ApplicationApiTest.php",
             "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration",
             "alternative_considered": "The existing fixture accepts a foreign Channel model. An additive identity-based method permits migration while preserving the old host adapter.",
             "compatibility": "additive"
@@ -522,28 +522,6 @@
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/Outbox/DurableAgentInvocationTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Agents\\Data\\AgentDefinition::durable",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Agents\\Data\\AgentDefinition/properties/durable",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Agents/Data/AgentDefinition.php",
-                "start_line": 12,
-                "end_line": 31
-            },
-            "category": "spi.call",
-            "caller": "tests/Support/Outbox/AgentFixture.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Agents\\Data\\AgentDefinition::durable: The durable agent protocol carries a captured invocation, stable handler revision and one durable reply slot. A synchronous AgentHandler cannot preserve retry identity or guarantee local intent before commit.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Agents\\Data\\AgentDefinition::durable across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "Keep the synchronous handler for best effort; it cannot satisfy the selected durable-agent contract.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
         },
         {
@@ -689,7 +667,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Audit/AuditIntents.php",
                 "start_line": 27,
-                "end_line": 75
+                "end_line": 68
             },
             "category": "spi.call",
             "caller": "packages/webhooks/src/Internal/Services/DlqRedrive.php",
@@ -761,13 +739,12 @@
                 "methods/__construct",
                 "methods/__toString",
                 "methods/derive",
-                "methods/generate",
                 "properties/value"
             ],
             "introduced_source": {
                 "path": "packages/core/src/Audit/Data/AuditId.php",
                 "start_line": 17,
-                "end_line": 52
+                "end_line": 44
             },
             "category": "spi.call",
             "caller": "packages/webhooks/src/Internal/Services/DlqRedrive.php",
@@ -956,7 +933,7 @@
                 "end_line": 21
             },
             "category": "spi.call",
-            "caller": "packages/core/src/Diagnostics/Internal/Services/PushReadiness.php",
+            "caller": "packages/core/src/Notifications/Internal/CapturePushDispatchPolicy.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Configuration\\Data\\PushSettings: Typed push and route settings expose the selected durable mode and independent core/group route disablement. The existing global route toggle and driver name cannot express those decisions.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Configuration\\Data\\PushSettings across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -1701,13 +1678,12 @@
             "manifest": "packages/core/resources/contracts/php-api.json",
             "manifest_symbol": "/types/Chatom\\Notifications\\Enums\\PushDeliveryMode",
             "members": [
-                "cases/Durable",
-                "cases/LegacyAfterCommit"
+                "cases/Durable"
             ],
             "introduced_source": {
                 "path": "packages/core/src/Notifications/Enums/PushDeliveryMode.php",
                 "start_line": 11,
-                "end_line": 15
+                "end_line": 14
             },
             "category": "spi.call",
             "caller": "packages/core/src/Configuration/Data/PushSettings.php",
@@ -2327,7 +2303,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "tests/Fixtures/Audit/AuditSinkPlugin.php",
@@ -2349,7 +2325,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/webhooks/src/WebhooksPlugin.php",
@@ -2371,7 +2347,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/voice-message/src/VoiceMessagePlugin.php",
@@ -2393,7 +2369,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "tests/Support/Outbox/RelayFixture.php",
@@ -2415,7 +2391,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "tests/Unit/Events/ExplicitWireTypeTest.php::WirePlugin",
@@ -2437,7 +2413,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/voice-message/src/VoiceMessagePlugin.php",
@@ -2459,7 +2435,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/attachments/src/AttachmentsPlugin.php",
@@ -2481,7 +2457,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
@@ -2503,7 +2479,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/webhooks/src/WebhooksPlugin.php",
@@ -2525,7 +2501,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/webhooks/src/WebhooksPlugin.php",
@@ -2540,30 +2516,6 @@
         },
         {
             "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::purgeMemberV2",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/purgeMemberV2",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 194,
-                "end_line": 199
-            },
-            "category": "spi.call",
-            "caller": "tests/Integration/Composition/PurgeMemberV2ContractTest.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "New members need a declarative registrar slot without changing purgeMember's host-only model contract.",
-            "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
-            "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
-            "compatibility_test": "tests/Integration/Composition/PurgeMemberV2ContractTest.php",
-            "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration",
-            "alternative_considered": "New members need a declarative registrar slot without changing purgeMember's host-only model contract.",
-            "compatibility": "additive",
-            "caller_support": "packages/testkit/src/Internal/Plugins/FixturePlugins.php",
-            "compatibility_test_support": "packages/testkit/src/Internal/Plugins/FixturePlugins.php"
-        },
-        {
-            "package": "core",
             "symbol": "Chatom\\Plugins\\PluginRegistrar::rebuilderDefinition",
             "manifest": "packages/core/resources/contracts/php-api.json",
             "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/rebuilderDefinition",
@@ -2571,7 +2523,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/poll/src/PollPlugin.php",
@@ -2593,7 +2545,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
@@ -2616,7 +2568,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/poll/src/PollPlugin.php",
@@ -2638,7 +2590,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "tests/Fixtures/Search/SearchSinkPlugin.php",
@@ -2660,7 +2612,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Plugins/PluginRegistrar.php",
                 "start_line": 82,
-                "end_line": 486
+                "end_line": 362
             },
             "category": "spi.call",
             "caller": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",

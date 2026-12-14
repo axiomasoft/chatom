@@ -82,7 +82,7 @@ release manifests and npm tarballs before approving publication.
    Do not create package tags before the initial main splits succeed. This order follows
    [TYPO3's monorepository setup](https://docs.typo3.org/other/t3docs/render-guides/0.41/en-us/Developer/MonoRepository.html).
 3. Obtain the existing full qualification for the exact release commit. The inherited
-   `verify-qualified.sh` accepts successful push runs on `candidate/*` or legacy `v*` tags,
+   `verify-qualified.sh` accepts successful push runs on `candidate/*` or `v*` tags,
    not branch runs. The owner runs the established candidate qualification before package
    tagging; changing the tag convention alone is not qualification. All required workflows
    in the release gate map must have completed successfully on the same SHA.

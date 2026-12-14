@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\Internal\Services\ExtensionChildWriter;
 use Chatom\Documents\Internal\Services\OperationNodeStates;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -15,13 +14,10 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class ReconcileNodes implements Stage
 {
-    public function __construct(private ExtensionChildWriter $writer) {}
-
     public function handle(OperationContext $context): void
     {
         $input = $context->command();
         assert($input instanceof EditMessageInput && $input->content instanceof MessageDocument);
         resolve(OperationNodeStates::class)->reconcile($context);
-        $this->writer->reconcile(document: $input->content, messageId: $input->messageId, space: $context->space()->value);
     }
 }

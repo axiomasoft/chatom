@@ -25,7 +25,7 @@ final class PushSection implements ConfigSection
 
     public function compile(ConfigReader $config): PushSettings
     {
-        $mode = PushDeliveryMode::from($config->oneOf('delivery_mode', 'durable', ['durable', 'legacy_after_commit'], doc: 'Durable is required for qualification; legacy_after_commit is migration-only best effort.'));
+        $mode = PushDeliveryMode::from($config->oneOf('delivery_mode', 'durable', ['durable'], doc: 'Durable push delivery via the outbox delivery ledger.'));
         $revisions = $config->stringMap('destination_revisions', [], doc: 'Driver key to semantic destination revision. Bump when the destination changes; exclude credentials and operational settings. Default revision is 1.');
         foreach ($revisions as $key => $revision) {
             if (preg_match('/^[a-z][a-z0-9_-]*$/D', $key) !== 1 || $revision === '' || strlen($revision) > 191) {

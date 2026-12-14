@@ -291,7 +291,7 @@ Schedule::command('chatom:relay')->everyMinute()->withoutOverlapping();
 php artisan chatom:webhooks:retry [--limit=N]
 ```
 
-The retry tick of the reliable webhook channel (`axiomasoft/chatom-webhooks`). It re-dispatches every non-terminal delivery in `pending`/`retryable` (including legacy `failed`) whose `next_retry_at <= now`, plus `leased` attempts whose lease has expired. This sweep is the **single owner of retries**; `DeliverWebhook` never self-releases, so retries flow only through this tick.
+The retry tick of the reliable webhook channel (`axiomasoft/chatom-webhooks`). It re-dispatches every non-terminal delivery in `pending`/`retryable`/`failed` whose `next_retry_at <= now`, plus `leased` attempts whose lease has expired. This sweep is the **single owner of retries**; `DeliverWebhook` never self-releases, so retries flow only through this tick.
 
 | Option | Effect |
 | --- | --- |
@@ -327,7 +327,7 @@ php artisan chatom:prune [--days=N]
 
 Reclaims settled webhook plumbing past the retention window:
 
-- **Outbox rows** with status `settled`, `fanned`, or legacy `dispatched` older than the cutoff.
+- **Outbox rows** with status `settled`, `fanned`, or `dispatched` older than the cutoff.
 - **Webhook deliveries** in a terminal status (`delivered` or `dead`) older than the cutoff.
 
 Pending/failed work and active rows are always kept — only fully settled history is removed.

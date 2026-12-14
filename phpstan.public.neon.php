@@ -36,7 +36,6 @@ if ($paths === []) {
 return [
     'includes' => [
         'phpstan.rules.neon',
-        'phpstan.host.neon.php',
         'vendor/tomasvotruba/type-coverage/config/extension.neon',
     ],
     'parameters' => [

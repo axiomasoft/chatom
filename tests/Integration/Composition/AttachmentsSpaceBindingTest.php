@@ -9,6 +9,7 @@ use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Contracts\Capabilities;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -159,7 +160,7 @@ it('refuses files in a space without an attachment model of its own and leaves t
 it('refuses an upload in a space without an attachment model of its own', function (): void {
     $channel = asbAlpha(boundAttachments: false);
 
-    expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->create('a.pdf', 1, 'application/pdf'), 'alpha', asbSender()))
+    expect(fn () => app(AttachmentService::class)->uploadToChannel(ChannelId::from((string) $channel->getKey()), UploadedFile::fake()->create('a.pdf', 1, 'application/pdf'), 'alpha', asbSender()))
         ->toThrow(AttachmentsDisabledException::class)
         ->and(DB::table('chatom_attachments')->count())->toBe(0);
 });

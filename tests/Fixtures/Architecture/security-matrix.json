@@ -36,7 +36,7 @@
             "threat": "Hidden, pending and deleted content is withheld from unauthorized viewers.",
             "audit_line": 2222,
             "entrypoint": [
-                "packages/core/src/Messages/MessageVisibility.php"
+                "packages/core/src/Messages/Internal/Reads/ReadVisibilityRule.php"
             ],
             "positive": [
                 "tests/Integration/Security/WithheldEventSurfaceTest.php::performs the same content operation on the message while it is shown (control)"

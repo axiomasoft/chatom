@@ -7,6 +7,7 @@ use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Testing\StagedAttachment;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -225,7 +226,7 @@ it('accepts an attachment at or under the space attachments.max_size override (b
         body: 'see attachment',
         space: 'tiny',
         contributions: ['attachments' => [
-            StagedAttachment::forSend(new AttachmentData(type: MediaKind::Image, url: 'https://e.test/ok.png', sizeBytes: 1024), $sender, $channel, 'tiny'),
+            StagedAttachment::forChannel(new AttachmentData(type: MediaKind::Image, url: 'https://e.test/ok.png', sizeBytes: 1024), $sender, ChannelId::from((string) $channel->getKey()), 'tiny'),
         ]],
     ));
 
@@ -316,7 +317,7 @@ it('accepts a type inside the space attachments.allowed_types allow-list', funct
         body: 'see attachment',
         space: 'images-only',
         contributions: ['attachments' => [
-            StagedAttachment::forSend(new AttachmentData(type: MediaKind::Image, url: 'https://e.test/ok.png', sizeBytes: 10), $sender, $channel, 'images-only'),
+            StagedAttachment::forChannel(new AttachmentData(type: MediaKind::Image, url: 'https://e.test/ok.png', sizeBytes: 10), $sender, ChannelId::from((string) $channel->getKey()), 'images-only'),
         ]],
     ));
 

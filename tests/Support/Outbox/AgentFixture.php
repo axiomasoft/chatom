@@ -8,8 +8,6 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Agents\Contracts\AgentHandler;
-use Chatom\Agents\Contracts\AgentReply;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Contracts\DurableAgentHandler;
 use Chatom\Agents\Contracts\DurableAgentReply;
@@ -49,8 +47,6 @@ final class AgentFixture
 
     public static string $handler = FaultAgentHandler::class;
 
-    public static bool $durable = true;
-
     public static bool $selected = true;
 
     public static bool $otherVersion = false;
@@ -65,7 +61,6 @@ final class AgentFixture
         self::$supported = [1];
         self::$key = 'matrix';
         self::$handler = FaultAgentHandler::class;
-        self::$durable = true;
         self::$selected = true;
         self::$otherVersion = false;
         self::$work = null;
@@ -140,19 +135,6 @@ final class ReplacementAgentHandler implements DurableAgentHandler
     }
 }
 
-final class LegacyAgentHandler implements AgentHandler
-{
-    public function key(): string
-    {
-        return 'matrix';
-    }
-
-    public function handle(AgentTrigger $trigger, AgentReply $reply): void
-    {
-        $reply->send('legacy');
-    }
-}
-
 final class SelectedAgentTrigger implements TriggerPolicy
 {
     public function shouldTrigger(AgentTrigger $trigger): bool
@@ -173,12 +155,12 @@ final class AgentFixturePlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->agent(new AgentDefinition('matrixbot', AgentFixture::$handler, SelectedAgentTrigger::class,
-            durable: AgentFixture::$durable, handlerKey: AgentFixture::$key, version: AgentFixture::$version,
+            handlerKey: AgentFixture::$key, version: AgentFixture::$version,
             supportedVersions: AgentFixture::$supported));
 
         if (AgentFixture::$otherVersion) {
             $registrar->agent(new AgentDefinition('other_bot', FaultAgentHandler::class, SelectedAgentTrigger::class,
-                durable: true, handlerKey: 'other', version: 2, supportedVersions: [2]));
+                handlerKey: 'other', version: 2, supportedVersions: [2]));
         }
     }
 }

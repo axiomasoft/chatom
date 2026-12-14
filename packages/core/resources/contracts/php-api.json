@@ -557,181 +557,6 @@
             "enum_cases": [],
             "spi_kind": "implement"
         },
-        "Chatom\\Agents\\Contracts\\AgentHandler": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "handle": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "trigger",
-                            "type": "Chatom\\Agents\\Contracts\\AgentTrigger",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "reply",
-                            "type": "Chatom\\Agents\\Contracts\\AgentReply",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "void",
-                    "doc": []
-                },
-                "key": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [],
-                    "return": "string",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "implement"
-        },
-        "Chatom\\Agents\\Contracts\\AgentReply": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "draft": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "body",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "Chatom\\Messages\\Data\\MessageId",
-                    "doc": []
-                },
-                "edit": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "message",
-                            "type": "Chatom\\Messages\\Data\\MessageId",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "body",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "void",
-                    "doc": []
-                },
-                "revise": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "message",
-                            "type": "Chatom\\Messages\\Data\\MessageId",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "body",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "void",
-                    "doc": []
-                },
-                "send": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "body",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "Chatom\\Messages\\Data\\MessageId",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
         "Chatom\\Agents\\Contracts\\AgentReplyPruner": {
             "kind": "interface",
             "layer": "api",
@@ -873,26 +698,6 @@
                     "by_reference": false,
                     "parameters": [],
                     "return": "string",
-                    "doc": []
-                },
-                "withInvocation": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "handlerKey",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
                     "doc": []
                 }
             },
@@ -1189,15 +994,6 @@
                             "flags": 1
                         },
                         {
-                            "name": "durable",
-                            "type": "bool",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "false",
-                            "flags": 1
-                        },
-                        {
                             "name": "handlerKey",
                             "type": "?string",
                             "by_reference": false,
@@ -1487,85 +1283,6 @@
             "constants": [],
             "enum_backing": null,
             "enum_cases": []
-        },
-        "Chatom\\Agents\\Testing\\AgentJob": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "uniqueId": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [],
-                    "return": "string",
-                    "doc": []
-                }
-            },
-            "properties": {
-                "trigger": {
-                    "flags": 1,
-                    "type": "Chatom\\Agents\\Contracts\\AgentTrigger",
-                    "readonly": false,
-                    "visibility": "public",
-                    "static": false,
-                    "default": null,
-                    "doc": [],
-                    "hooks": []
-                }
-            },
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
-        "Chatom\\Agents\\Testing\\AgentJobs": {
-            "kind": "class",
-            "layer": "spi",
-            "since": "1.0",
-            "final": true,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "make": {
-                    "visibility": "public",
-                    "static": true,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "trigger",
-                            "type": "Chatom\\Agents\\Contracts\\AgentTrigger",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "Chatom\\Agents\\Testing\\AgentJob",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
         },
         "Chatom\\Agents\\Triggers\\ChannelTypeTrigger": {
             "kind": "class",
@@ -1861,101 +1578,6 @@
             "enum_cases": [],
             "spi_kind": "call"
         },
-        "Chatom\\Audit\\Audits": {
-            "kind": "class",
-            "layer": "spi",
-            "since": "1.0",
-            "final": true,
-            "readonly": true,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "__construct": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "recorder",
-                            "type": "Chatom\\Audit\\Contracts\\AuditRecorder",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 4
-                        }
-                    ],
-                    "return": null,
-                    "doc": []
-                },
-                "record": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "action",
-                            "type": "Chatom\\Audit\\Enums\\AuditAction",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "actor",
-                            "type": "Chatom\\Actors\\Data\\ActorRef",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "target",
-                            "type": "array",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "outcome",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "correlationId",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "void",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
         "Chatom\\Audit\\Contracts\\AuditIds": {
             "kind": "interface",
             "layer": "spi",
@@ -1984,55 +1606,6 @@
             "enum_backing": null,
             "enum_cases": [],
             "spi_kind": "call"
-        },
-        "Chatom\\Audit\\Contracts\\AuditRecorder": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "record": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "record",
-                            "type": "Chatom\\Audit\\Data\\AuditRecord",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "void",
-                    "doc": []
-                },
-                "recorded": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [],
-                    "return": "array",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "implement"
         },
         "Chatom\\Audit\\Contracts\\IdempotentAuditSink": {
             "kind": "interface",
@@ -2170,16 +1743,6 @@
                             "flags": 0
                         }
                     ],
-                    "return": "self",
-                    "doc": []
-                },
-                "generate": {
-                    "visibility": "public",
-                    "static": true,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [],
                     "return": "self",
                     "doc": []
                 }
@@ -2392,62 +1955,6 @@
                         }
                     ],
                     "return": null,
-                    "doc": []
-                },
-                "forActor": {
-                    "visibility": "public",
-                    "static": true,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "action",
-                            "type": "Chatom\\Audit\\Enums\\AuditAction",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "actor",
-                            "type": "Chatom\\Actors\\Contracts\\Actor",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "target",
-                            "type": "array",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "outcome",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "correlationId",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
                     "doc": []
                 },
                 "toArray": {
@@ -4331,54 +3838,6 @@
                         }
                     ],
                     "return": "void",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
-        "Chatom\\Channels\\Contracts\\ChannelLookup": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "find": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "id",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "space",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "?Chatom\\Channels\\Models\\Channel",
                     "doc": []
                 }
             },
@@ -8293,72 +7752,6 @@
             "enum_backing": null,
             "enum_cases": []
         },
-        "Chatom\\Documents\\Contracts\\ExtensionHandler": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "handle": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "actionId",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "value",
-                            "type": "mixed",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "instance",
-                            "type": "Illuminate\\Database\\Eloquent\\Model",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "actor",
-                            "type": "Chatom\\Actors\\Contracts\\Actor",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "array",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "implement"
-        },
         "Chatom\\Documents\\Contracts\\ExtensionHandlerV2": {
             "kind": "interface",
             "layer": "spi",
@@ -8667,54 +8060,6 @@
                         {
                             "name": "data",
                             "type": "array",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "array",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "implement"
-        },
-        "Chatom\\Documents\\Contracts\\ProjectsActionState": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "projectAction": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "instance",
-                            "type": "Illuminate\\Database\\Eloquent\\Model",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "actor",
-                            "type": "Chatom\\Actors\\Contracts\\Actor",
                             "by_reference": false,
                             "variadic": false,
                             "optional": false,
@@ -10609,55 +9954,6 @@
             "enum_backing": null,
             "enum_cases": []
         },
-        "Chatom\\Documents\\Exceptions\\InvalidExtensionDefinitionException": {
-            "kind": "class",
-            "layer": "api",
-            "since": "1.0",
-            "final": true,
-            "readonly": false,
-            "abstract": false,
-            "extends": [
-                "Chatom\\Errors\\Exceptions\\ChatomException"
-            ],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "forMessage": {
-                    "visibility": "public",
-                    "static": true,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "message",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "context",
-                            "type": "array",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "[]",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": []
-        },
         "Chatom\\Documents\\Exceptions\\NodePayloadException": {
             "kind": "class",
             "layer": "spi",
@@ -10858,15 +10154,6 @@
                             "flags": 1
                         },
                         {
-                            "name": "stateModel",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 1
-                        },
-                        {
                             "name": "schemaComponent",
                             "type": "?string",
                             "by_reference": false,
@@ -11051,15 +10338,6 @@
                             "variadic": false,
                             "optional": false,
                             "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "stateModel",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
                             "flags": 0
                         },
                         {
@@ -13983,26 +13261,6 @@
                     "return": "?string",
                     "doc": []
                 },
-                "viewableChannelIds": {
-                    "visibility": "protected",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "request",
-                            "type": "Illuminate\\Http\\Request",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "Illuminate\\Database\\Eloquent\\Builder|array",
-                    "doc": []
-                },
                 "visibleChannelOrFail": {
                     "visibility": "protected",
                     "static": false,
@@ -16279,35 +15537,6 @@
                     "return": "array",
                     "doc": []
                 },
-                "hydrate": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "space",
-                            "type": "Chatom\\Spaces\\Space",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "messages",
-                            "type": "array",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "array",
-                    "doc": []
-                },
                 "key": {
                     "visibility": "public",
                     "static": false,
@@ -16457,54 +15686,6 @@
             "enum_cases": [],
             "spi_kind": "call"
         },
-        "Chatom\\Messages\\Contracts\\MessageLookup": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "find": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "id",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "space",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "?Chatom\\Messages\\Models\\Message",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
         "Chatom\\Messages\\Contracts\\MessagePipeData": {
             "kind": "interface",
             "layer": "spi",
@@ -16626,83 +15807,6 @@
                         {
                             "name": "command",
                             "type": "Chatom\\Messages\\Data\\PurgeMessage",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "void",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "implement"
-        },
-        "Chatom\\Messages\\Contracts\\MessagePurgeMember": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "blocksPurge": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "space",
-                            "type": "Chatom\\Spaces\\Space",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "messageId",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "bool",
-                    "doc": []
-                },
-                "purge": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "space",
-                            "type": "Chatom\\Spaces\\Space",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "message",
-                            "type": "Chatom\\Messages\\Models\\Message",
                             "by_reference": false,
                             "variadic": false,
                             "optional": false,
@@ -17350,101 +16454,6 @@
                         }
                     ],
                     "return": "array",
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
-        "Chatom\\Messages\\Contracts\\MessageTransitions": {
-            "kind": "interface",
-            "layer": "spi",
-            "since": "1.0",
-            "final": false,
-            "readonly": false,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "lock": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "channelId",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "messageId",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "space",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "Chatom\\Operations\\Data\\MessageTransition",
-                    "doc": []
-                },
-                "update": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "context",
-                            "type": "Chatom\\Operations\\Data\\MessageTransition",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "attributes",
-                            "type": "array",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "expectedRevision",
-                            "type": "int",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "Chatom\\Operations\\Data\\MessageTransitionOutcome",
                     "doc": []
                 }
             },
@@ -20788,144 +19797,6 @@
             "enum_cases": [],
             "spi_kind": "call"
         },
-        "Chatom\\Messages\\MessageVisibility": {
-            "kind": "class",
-            "layer": "spi",
-            "since": "1.0",
-            "final": true,
-            "readonly": true,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "constrain": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "query",
-                            "type": "Illuminate\\Database\\Eloquent\\Builder|Illuminate\\Database\\Query\\Builder",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "table",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "void",
-                    "doc": []
-                },
-                "decided": {
-                    "visibility": "public",
-                    "static": true,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "moderator",
-                            "type": "bool",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "forViewer": {
-                    "visibility": "public",
-                    "static": true,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "viewer",
-                            "type": "Chatom\\Actors\\Contracts\\Actor",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "channel",
-                            "type": "Chatom\\Channels\\Models\\Channel",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "shows": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "message",
-                            "type": "Chatom\\Messages\\Models\\Message",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "bool",
-                    "doc": []
-                },
-                "stream": {
-                    "visibility": "public",
-                    "static": true,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [],
-                    "return": "self",
-                    "doc": []
-                }
-            },
-            "properties": {
-                "includesWithheld": {
-                    "flags": 1,
-                    "type": "bool",
-                    "readonly": true,
-                    "visibility": "public",
-                    "static": false,
-                    "default": null,
-                    "doc": [],
-                    "hooks": []
-                }
-            },
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
         "Chatom\\Messages\\Models\\Message": {
             "kind": "class",
             "layer": "spi",
@@ -21160,131 +20031,6 @@
                         }
                     ],
                     "return": null,
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
-        "Chatom\\Messages\\Pipeline\\SentMessage": {
-            "kind": "class",
-            "layer": "spi",
-            "since": "1.0",
-            "final": true,
-            "readonly": true,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "__construct": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "message",
-                            "type": "Chatom\\Messages\\Models\\Message",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 1
-                        }
-                    ],
-                    "return": null,
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
-        "Chatom\\Messages\\ViewerProjection": {
-            "kind": "class",
-            "layer": "spi",
-            "since": "1.0",
-            "final": true,
-            "readonly": true,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "__construct": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "container",
-                            "type": "Illuminate\\Contracts\\Container\\Container",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 4
-                        }
-                    ],
-                    "return": null,
-                    "doc": []
-                },
-                "forPage": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "messages",
-                            "type": "iterable",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "viewer",
-                            "type": "Chatom\\Actors\\Contracts\\Actor",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "space",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        },
-                        {
-                            "name": "channelId",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "array",
                     "doc": []
                 }
             },
@@ -21537,10 +20283,6 @@
                 {
                     "name": "Durable",
                     "value": "'durable'"
-                },
-                {
-                    "name": "LegacyAfterCommit",
-                    "value": "'legacy_after_commit'"
                 }
             ],
             "spi_kind": "call"
@@ -21698,111 +20440,6 @@
             "enum_backing": null,
             "enum_cases": [],
             "spi_kind": "implement"
-        },
-        "Chatom\\Operations\\Data\\MessageTransition": {
-            "kind": "class",
-            "layer": "spi",
-            "since": "1.0",
-            "final": true,
-            "readonly": true,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "__construct": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "channel",
-                            "type": "Chatom\\Channels\\Models\\Channel",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 1
-                        },
-                        {
-                            "name": "message",
-                            "type": "?Chatom\\Messages\\Models\\Message",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 1
-                        },
-                        {
-                            "name": "space",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 1
-                        }
-                    ],
-                    "return": null,
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
-        },
-        "Chatom\\Operations\\Data\\MessageTransitionOutcome": {
-            "kind": "class",
-            "layer": "spi",
-            "since": "1.0",
-            "final": true,
-            "readonly": true,
-            "abstract": false,
-            "extends": [],
-            "implements": [],
-            "uses": [],
-            "doc": [],
-            "methods": {
-                "__construct": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "code",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 1
-                        },
-                        {
-                            "name": "message",
-                            "type": "?Chatom\\Messages\\Models\\Message",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 1
-                        }
-                    ],
-                    "return": null,
-                    "doc": []
-                }
-            },
-            "properties": {},
-            "constants": [],
-            "enum_backing": null,
-            "enum_cases": [],
-            "spi_kind": "call"
         },
         "Chatom\\Operations\\Data\\OperationResult": {
             "kind": "class",
@@ -22702,10 +21339,6 @@
                 {
                     "name": "Dispatch",
                     "value": "'dispatch'"
-                },
-                {
-                    "name": "External",
-                    "value": "'external'"
                 }
             ],
             "spi_kind": "call"
@@ -26731,46 +25364,6 @@
                     "return": "self",
                     "doc": []
                 },
-                "commands": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "commands",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": true,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "config": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "sections",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": true,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
                 "configDefinitions": {
                     "visibility": "public",
                     "static": false,
@@ -26908,26 +25501,6 @@
                     "return": "self",
                     "doc": []
                 },
-                "healthCheck": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "check",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
                 "healthCheckDefinition": {
                     "visibility": "public",
                     "static": false,
@@ -26966,26 +25539,6 @@
                         },
                         {
                             "name": "probe",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "messageContributor": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "contributor",
                             "type": "string",
                             "by_reference": false,
                             "variadic": false,
@@ -27106,26 +25659,6 @@
                     "return": "self",
                     "doc": []
                 },
-                "outboxConsumer": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "consumer",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
                 "outboxConsumerDefinition": {
                     "visibility": "public",
                     "static": false,
@@ -27136,26 +25669,6 @@
                         {
                             "name": "consumer",
                             "type": "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "pruner": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "pruner",
-                            "type": "string",
                             "by_reference": false,
                             "variadic": false,
                             "optional": false,
@@ -27186,26 +25699,6 @@
                     "return": "self",
                     "doc": []
                 },
-                "purgeMember": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "member",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
                 "purgeMemberDefinition": {
                     "visibility": "public",
                     "static": false,
@@ -27216,46 +25709,6 @@
                         {
                             "name": "member",
                             "type": "Chatom\\Plugins\\Data\\PurgeMemberDefinition",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "purgeMemberV2": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "member",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "rebuilder": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "rebuilder",
-                            "type": "string",
                             "by_reference": false,
                             "variadic": false,
                             "optional": false,
@@ -27306,46 +25759,6 @@
                     "return": "self",
                     "doc": []
                 },
-                "routes": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "file",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "schema": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "component",
-                            "type": "string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
                 "schemaDefinition": {
                     "visibility": "public",
                     "static": false,
@@ -27376,26 +25789,6 @@
                         {
                             "name": "definition",
                             "type": "Chatom\\Search\\Data\\SearchProjectionDefinition",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "self",
-                    "doc": []
-                },
-                "space": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "provider",
-                            "type": "string",
                             "by_reference": false,
                             "variadic": false,
                             "optional": false,

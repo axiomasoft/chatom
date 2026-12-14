@@ -6,10 +6,8 @@ namespace Chatom\Diagnostics\Internal\Services;
 
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
-use Chatom\Configuration\Data\PushSettings;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
-use Chatom\Notifications\Enums\PushDeliveryMode;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Notifications\Internal\PushDelivery;
 use Chatom\Notifications\Internal\PushFanout;
@@ -23,15 +21,15 @@ use Throwable;
 #[Internal]
 final readonly class PushReadiness
 {
-    public const string CUTOVER = 'Set CHATOM_PUSH_DELIVERY_MODE=legacy_after_commit and rebuild caches before rollout; apply ledger/progress and member-watermark schema; deploy watermark-aware writers; drain every old web/queue/scheduled/CLI writer and open transaction; verify artifact inventory; set durable, rebuild caches/restart and drain new-code legacy requests; run strict doctor and a configured push probe. Record fleet/drain evidence externally. See docs/upgrade.md.';
+    public const string CUTOVER = 'Apply ledger/progress and member-watermark schema; verify artifact inventory; run strict doctor and a configured push probe.';
 
-    public function __construct(private PushSettings $settings, private DriverSettings $drivers, private SpaceTransactions $transactions, private PluginContributions $plugins, private ChatManager $manager) {}
+    public function __construct(private DriverSettings $drivers, private SpaceTransactions $transactions, private PluginContributions $plugins, private ChatManager $manager) {}
 
     /** @return array{0: list<DoctorFinding>, 1: array<string, mixed>} */
-    public function slice(Space $space, bool $strict = false): array
+    public function slice(Space $space): array
     {
         $key = $space->driverOverride('push') ?? $this->drivers->push;
-        $payload = ['driver_key' => $key, 'delivery_mode' => $this->settings->deliveryMode->value,
+        $payload = ['driver_key' => $key, 'delivery_mode' => 'durable',
             'conformance_ready' => false, 'configured_durable_ready' => false, 'writer_fleet_verified' => false,
             'fleet_evidence' => 'External deployment inventory and old-writer graceful-drain receipt required; database inspection cannot verify the fleet.'];
 
@@ -62,11 +60,6 @@ final readonly class PushReadiness
             && in_array(1, $graph->deliveries['core.push.fanout']->supportedVersions ?? [], true);
         $prerequisites['driver_registered'] = $graph->driver('push', $key) !== null;
         $payload['prerequisites'] = $prerequisites;
-
-        if ($this->settings->deliveryMode === PushDeliveryMode::LegacyAfterCommit) {
-            return [[new DoctorFinding('DOC-PUSH-LEGACY', $strict ? Severity::Error : Severity::Warning, 'DOC-PUSH',
-                'Configured push uses migration-only best effort; durable conformance is not ready.', self::CUTOVER)], [...$payload, 'status' => 'legacy_migration_only']];
-        }
         $ready = array_all($prerequisites, static fn (bool $ready): bool => $ready);
 
         return [$ready ? [] : [new DoctorFinding('DOC-PUSH-NOT-READY', Severity::Error, 'DOC-PUSH', 'Configured durable push prerequisites are missing or incompatible.', self::CUTOVER)],

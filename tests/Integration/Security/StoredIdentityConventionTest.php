@@ -47,7 +47,7 @@ it('reads existing legacy pointers without rewriting them and diagnoses their ow
     $before = DB::table('chatom_polls')->get()->all();
     $report = app(DoctorReportBuilder::class)->build('default');
     $codes = array_map(static fn ($finding) => $finding->code, array_values(array_filter($report->findings, static fn ($finding) => $finding->slice === 'chatom.poll.stored-sources')));
-    expect($report->slices['chatom.poll.stored-sources'])->toBe(['legacy_source_types' => 1, 'status' => 'legacy'])
+    expect($report->slices['chatom.poll.stored-sources'])->toBe(['invalid_source_types' => 1, 'status' => 'invalid'])
         ->and(array_values(array_filter($report->findings, static fn ($finding) => $finding->slice === 'chatom.poll.stored-sources'))[0]->code)->toBe('DOC-STORED-001')
         ->and(DB::table('chatom_polls')->get()->all())->toEqual($before);
     // The real owner action reads the old row; health is diagnostic, not an implicit data migration.

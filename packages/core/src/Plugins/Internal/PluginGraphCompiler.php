@@ -538,7 +538,7 @@ final class PluginGraphCompiler
 
     private function reserved(string $id): bool
     {
-        return str_starts_with($id, 'chatom.') || str_starts_with($id, 'core') || str_starts_with($id, 'legacy.');
+        return str_starts_with($id, 'chatom.') || str_starts_with($id, 'core');
     }
 
     /** The namespace policy alone does not establish a first-party owner. */

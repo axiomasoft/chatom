@@ -6,7 +6,7 @@ namespace Acme\Threads\Internal\Persistence;
 
 use Acme\Threads\Contracts\ThreadTree;
 use Acme\Threads\Data\ThreadNode;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
@@ -74,8 +74,10 @@ final readonly class DatabaseThreadTree implements ThreadTree
         if ($rows === []) {
             return [];
         }
-        $shown = $db->table($space->table('messages'))->whereIn('id', array_map(static fn (object $row): string => (string) $row->message_id, $rows));
-        MessageVisibility::stream()->constrain($shown);
+        $shown = $db->table($space->table('messages'))
+            ->whereIn('id', array_map(static fn (object $row): string => (string) $row->message_id, $rows))
+            ->where('status', MessageStatus::Sent->value)
+            ->whereNull('deleted_at');
         $shown = array_flip(array_map(strval(...), $shown->pluck('id')->all()));
 
         return array_map(static function (object $row) use ($shown): ThreadNode {

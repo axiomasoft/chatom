@@ -9,11 +9,9 @@ use Chatom\Http\RouteContribution;
 use Chatom\Http\RouteDependencyProfile;
 use Chatom\Webhooks\Internal\Plugin\WebhookWorkerDoctorSlice;
 
-it('preserves legacy agent defaults while carrying explicit durable handler versions', function (): void {
-    $legacy = new AgentDefinition('bot', 'Handler', 'Trigger');
-    $durable = new AgentDefinition('bot', 'Handler', 'Trigger', durable: true, handlerKey: 'host.bot', version: 2, supportedVersions: [1, 2]);
-    expect([$legacy->durable, $legacy->handlerKey, $legacy->version, $legacy->supportedVersions])->toBe([false, null, 1, [1]])
-        ->and([$durable->durable, $durable->handlerKey, $durable->version, $durable->supportedVersions])->toBe([true, 'host.bot', 2, [1, 2]]);
+it('carries explicit durable agent handler versions and key metadata', function (): void {
+    $definition = new AgentDefinition('bot', 'Handler', 'Trigger', handlerKey: 'host.bot', version: 2, supportedVersions: [1, 2]);
+    expect([$definition->handlerKey, $definition->version, $definition->supportedVersions])->toBe(['host.bot', 2, [1, 2]]);
 });
 
 it('lets a host implement the route profile and declare the stable core dependency', function (): void {

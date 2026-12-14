@@ -20,9 +20,7 @@ use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Spaces\Data\SpaceId;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use Packman\Attributes\Internal;
 
 /**
@@ -62,29 +60,6 @@ trait ResolvesForumSpace
         }
 
         return $channel;
-    }
-
-    /** Full viewer/storage/filter scope; signed legacy cursors lacking it require a restart.
-     * @param  array<string, bool|float|int|string|null>  $criteria
-     */
-    protected function forumListingCursor(Request $request, string $feed, array $criteria, string $legacySubject): ?string
-    {
-        try {
-            return $this->listingCursor($request, $feed, $criteria);
-        } catch (HttpResponseException $error) {
-            $this->rejectLegacyForumCursor($request, $feed, $legacySubject, $error);
-        }
-    }
-
-    protected function rejectLegacyForumCursor(Request $request, string $feed, string $subject, HttpResponseException $error): never
-    {
-        try {
-            $this->cursor($request, $this->listScope($request, $feed, $subject));
-        } catch (HttpResponseException) {
-            throw $error;
-        }
-
-        throw ValidationException::withMessages(['cursor' => ['CURSOR_SCOPE_UPGRADE: restart pagination for this listing.']]);
     }
 
     protected function forumMessage(Request $request, string $id, bool $moderation = false): MessageSnapshot

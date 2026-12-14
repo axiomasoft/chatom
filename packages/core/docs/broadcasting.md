@@ -121,7 +121,7 @@ With `echo`, the `Broadcast` facade adds the `private-`/`presence-` prefix for y
 
 ## `chatom.message.created` via the pipeline
 
-`broadcasting.publish-message-created` reads the persisted `SentMessage` fact in `AfterCommit`. It skips silent messages and resolves the driver from the operation's space.
+`broadcasting.publish-message-created` reads the persisted `CompletedMessage` fact in `AfterCommit`. It skips silent messages and resolves the driver from the operation's space.
 
 It emits `chatom.message.created` on the channel. Every broadcast payload is a CloudEvents 1.0 structured envelope; resource fields live in `data`:
 

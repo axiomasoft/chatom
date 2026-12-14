@@ -80,7 +80,8 @@
             "class": "Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush",
             "classes": [
                 "Chatom\\Notifications\\Internal\\PushFanout",
-                "Chatom\\Notifications\\Internal\\PushDelivery"
+                "Chatom\\Notifications\\Internal\\PushDelivery",
+                "Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers"
             ],
             "effect": "configured offline push for a new published non-silent message",
             "guarantee": "at_least_once",
@@ -101,31 +102,6 @@
             "continuation": "one parent intent, raw pages of at most 100 members, children and cursor commit together, and a successful page resets that parent's failure budget",
             "rollout": "docs/upgrade.md#durable-offline-push",
             "schema": "2026_10_24_000001_create_outbox_deliveries and 2026_10_24_000020_add_notification_join_position",
-            "stages": [],
-            "wakeup_files": []
-        },
-        {
-            "id": "push.legacy-wakeup",
-            "kind": "stage",
-            "owner": "notifications",
-            "family": "push",
-            "class": "Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers",
-            "classes": [],
-            "effect": "durable mode wakes the relay; legacy_after_commit is the named migration-only sendBulk exception",
-            "guarantee": "best_effort",
-            "required": false,
-            "ledger": "none",
-            "intent": {
-                "producer": "Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush",
-                "storage": "outbox_deliveries",
-                "write": "->stage(",
-                "evidence": [
-                    "Chatom\\Outbox\\Internal\\DeliveryStorage"
-                ]
-            },
-            "recovery": "durable rows survive a lost wake; legacy_after_commit has no recovery and conformance_ready=false",
-            "dedup": "the durable wake does not stage another parent; legacy sendBulk has no stable push intent",
-            "privacy": "silent, withheld and null-driver sends create no obligation; legacy bulk still skips the sender",
             "stages": [
                 "core.notify-offline"
             ],
@@ -157,30 +133,6 @@
             "privacy": "membership, handler identity and current visibility are rechecked before execution; journal content follows message retention",
             "stages": [],
             "wakeup_files": []
-        },
-        {
-            "id": "agents.legacy",
-            "kind": "stage",
-            "owner": "agents",
-            "family": "agent",
-            "class": "Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents",
-            "classes": [
-                "Chatom\\Agents\\Internal\\Jobs\\RunAgentHandler"
-            ],
-            "effect": "legacy host agent enqueue",
-            "guarantee": "best_effort",
-            "required": false,
-            "ledger": "none",
-            "forbids_durable_write": false,
-            "recovery": "none for the enqueue: a crash before queue acceptance can drop it; ShouldBeUnique is not delivery dedup. Configured durable handlers are captured before commit and skip this stage",
-            "dedup": "queue unique id is the invocation key for one hour only",
-            "privacy": "withheld messages enqueue nobody; the legacy job rechecks the handler before running",
-            "stages": [
-                "agents.trigger"
-            ],
-            "wakeup_files": [
-                "packages/core/src/Agents/Internal/Jobs/RunAgentHandler.php"
-            ]
         },
         {
             "id": "audit.intent",
@@ -291,25 +243,6 @@
             "dedup": "flagging an already dirty topic is a no-op update",
             "privacy": "the mark stores no post body",
             "stages": [],
-            "wakeup_files": []
-        },
-        {
-            "id": "forum.rescore",
-            "kind": "stage",
-            "owner": "forum",
-            "family": "forum",
-            "class": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
-            "classes": [],
-            "effect": "retained after-commit stage id; the stage no longer performs required rescoring",
-            "guarantee": "best_effort",
-            "required": false,
-            "ledger": "none",
-            "recovery": "the Project dirty mark is the recoverable work; this stage is a no-op compatibility id",
-            "dedup": "the stage writes no second mark",
-            "privacy": "no payload is published",
-            "stages": [
-                "forum.rescore-deleted"
-            ],
             "wakeup_files": []
         },
         {

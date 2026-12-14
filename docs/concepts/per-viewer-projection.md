@@ -19,18 +19,18 @@ Every read splits into two layers:
 1. **The shared canonical record** — the message row and its shared aggregates (`reaction_summary`, a poll's tallies, a forum post's vote `score`). Identical for all viewers, safe to cache globally.
 2. **The thin per-viewer overlay** — computed at read time from the acting viewer's own rows, never written back. Merged onto the resource as `viewer_state`.
 
-`Chatom\Messages\ViewerProjection` builds layer 2. It is a read-only Service-layer evaluator: it persists **nothing**, accepts no `Request`, and the merged page is never cached globally — so one viewer's state can never leak into another's response.
+`Chatom\Messages\Contracts\MessageViewerProjection` builds layer 2. It is a read-only Service-layer evaluator: it persists **nothing**, accepts no `Request`, and the merged page is never cached globally — so one viewer's state can never leak into another's response.
 
 ```php
 public function forPage(
-    iterable $messages,
-    Actor $viewer,
-    ?string $space = null,
-    ?string $channelId = null,
-): array // message id => viewer_state, sparse
+    SpaceId $space,
+    ActorRef $viewer,
+    array $messages,
+    ?ChannelId $singleChannel = null,
+): array // message id => ViewerMessageState, sparse
 ```
 
-The controller calls `forPage()` once for the whole page, then stashes `$map[$messageId] ?? []` onto each `MessageResource`.
+The controller calls `forPage()` once for the whole page, then attaches `($map[$messageId]?->data) ?? []` onto each `MessageResource`.
 
 ## The contract
 
@@ -115,7 +115,7 @@ interface ProvidesViewerProjection
 }
 ```
 
-It is **deliberately segregated** from `ExtensionHandler` — a render-only kind (like `chatom.voice-message`) has no viewer state and is never forced to grow a no-op method. The `ViewerProjection` hook groups the page's nodes by kind and calls `projectForViewer()` **only** on handlers that implement the interface.
+It is **deliberately segregated** from `ExtensionHandlerV2` — a render-only kind (like `chatom.voice-message`) has no viewer state and is never forced to grow a no-op method. The `MessageViewerProjection` service groups the page's nodes by kind and calls `projectForViewer()` **only** on handlers that implement the interface.
 
 The one rule that keeps the read path O(k): the method is handed the **whole page's instances at once** and must answer in **one batched query** (`WHERE (message_id, instance_id) ∈ pairs AND viewer = :viewer`) — never a per-instance loop. An instance the viewer never interacted with may be omitted (absence = no state).
 
@@ -133,7 +133,7 @@ NodeDefinition::make('chatom.poll')          // `vendor.kind`, the registry key
     ->codec(PollCodec::class)                // NodeCodec: data <-> typed payload, or none
     ->storage(NodeStorage::ChildState, PollExtension::class, 'poll') // where instance state lives
     ->reference(ReferencePolicy::Snapshot)
-    ->interactive(PollHandler::class)        // ExtensionHandler: opts into an action round-trip
+    ->interactive(PollHandler::class)        // ExtensionHandlerV2: opts into an action round-trip
     ->kind(NodeKind::Block);
 ```
 
@@ -155,7 +155,7 @@ The `storage` field decides where a kind's instance state lives:
 | --- | --- | --- |
 | `reference` | `ReferencePolicy::Snapshot` \| `Reference` \| `Both` | how a shared source object is referenced — a frozen copy, a live pointer, or both. |
 | `kind` | `NodeKind::Block` \| `Inline` | whether the node sits on its own line or inside a paragraph. |
-| `handler` | class-string \| `null` | the `ExtensionHandler` that owns the action round-trip; setting it makes the node interactive. |
+| `handler` | class-string \| `null` | the `ExtensionHandlerV2` that owns the action round-trip; setting it makes the node interactive. |
 | `codec` | class-string \| `null` | the `NodeCodec` that decodes the node's `data` into a `MessageNodePayload` (null for payload-less kinds). |
 | `upgraders` | `list<class-string>` | one `NodeUpgrader` per past version, applied when stored data is older than `version`. |
 
@@ -165,7 +165,7 @@ Registration is config-cache safe by design — a plugin contributes its nodes i
 
 The projection runs on the read paths that nest `viewer_state`:
 
-- **Core message history** (`GET channels/{id}/messages`) — `MessageController` calls `ViewerProjection::forPage()` with the fixed `channelId`.
+- **Core message history** (`GET channels/{id}/messages`) — `MessageController` calls `MessageViewerProjection::forPage()` with the fixed `ChannelId`.
 - **Forum topic show** (`GET forum/topics/{slug}`) — the forum controller calls the same `forPage()`, then merges its non-core concerns (the vote `viewer_state.vote`, `can_accept`) alongside it.
 
 ## See also

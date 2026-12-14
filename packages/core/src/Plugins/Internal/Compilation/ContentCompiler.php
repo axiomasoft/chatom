@@ -7,15 +7,11 @@ namespace Chatom\Plugins\Internal\Compilation;
 use Chatom\Agents\Contracts\DurableAgentHandler;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Data\AgentDefinition;
-use Chatom\Agents\Internal\Compatibility\LegacyHostAgentAdapter;
 use Chatom\Documents\Contracts\ExtensionHandlerV2;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\NodeUpgrader;
-use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
-use Chatom\Documents\Internal\Compatibility\LegacyHostExtensionAdapter;
 use Chatom\Documents\NodeDefinition;
-use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
@@ -49,8 +45,7 @@ final readonly class ContentCompiler
             $declarations = $node['declarations'];
 
             foreach ($declarations['messageContributors'] ?? [] as $class) {
-                $this->checks->checkClass($id, $node, 'messageContributors', $class,
-                    is_a($class, MessageViewContributor::class, true) ? MessageViewContributor::class : MessageContributor::class);
+                $this->checks->checkClass($id, $node, 'messageContributors', $class, MessageViewContributor::class);
             }
 
             foreach ($declarations['messageFiles'] ?? [] as $class) {
@@ -69,17 +64,15 @@ final readonly class ContentCompiler
                     }
                 }
 
-                if ($definition->durable) {
-                    if (! is_a($definition->handler, DurableAgentHandler::class, true)) {
-                        $this->checks->problems[] = "DURABLE_AGENT_HANDLER_REQUIRED {$id} {$definition->actorType}";
-                    }
-
-                    if ($definition->handlerKey === null || $definition->handlerKey === '' || strlen($definition->handlerKey) > 128 || preg_match('//u', $definition->handlerKey) !== 1
-                        || ! $this->validAgentVersions($definition->supportedVersions, $definition->version)) {
-                        $this->checks->problems[] = "DURABLE_AGENT_DEFINITION_INVALID {$id} {$definition->actorType}";
-                    }
+                if (! class_exists($definition->handler) || ! new ReflectionClass($definition->handler)->implementsInterface(DurableAgentHandler::class)) {
+                    $this->checks->problems[] = "DURABLE_AGENT_HANDLER_REQUIRED {$id} {$definition->actorType}";
                 }
-                $this->checks->checkClass($id, $node, 'agent handler', $definition->handler, $definition->durable ? DurableAgentHandler::class : LegacyHostAgentAdapter::contract());
+
+                if ($definition->handlerKey === null || $definition->handlerKey === '' || strlen($definition->handlerKey) > 128 || preg_match('//u', $definition->handlerKey) !== 1
+                    || ! $this->validAgentVersions($definition->supportedVersions, $definition->version)) {
+                    $this->checks->problems[] = "DURABLE_AGENT_DEFINITION_INVALID {$id} {$definition->actorType}";
+                }
+                $this->checks->checkClass($id, $node, 'agent handler', $definition->handler, DurableAgentHandler::class);
                 $this->checks->checkClass($id, $node, 'agent trigger', $definition->trigger, TriggerPolicy::class);
                 foreach ([$definition->handler, $definition->trigger] as $class) {
                     if (! class_exists($class) || ! new ReflectionClass($class)->isInstantiable()) {
@@ -252,11 +245,7 @@ final readonly class ContentCompiler
         $this->checkChildState($id, $node, $definition);
 
         if ($definition->handler !== null) {
-            if ($definition->stateStore !== null && ! is_a($definition->handler, ExtensionHandlerV2::class, true)) {
-                $this->checks->problems[] = "NODE_HANDLER {$id} node {$slug} owner store requires ExtensionHandlerV2";
-            }
-            $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler,
-                is_a($definition->handler, ExtensionHandlerV2::class, true) ? ExtensionHandlerV2::class : LegacyHostExtensionAdapter::contract(), instantiable: false);
+            $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler, ExtensionHandlerV2::class, instantiable: false);
         }
     }
 
@@ -313,9 +302,9 @@ final readonly class ContentCompiler
     }
 
     /**
-     * NODE_CHILD_STATE: child state needs a typed model and the id of a schema component of the same plugin (assertNodeSchemas()
-     * proves the id exists once the components are built) and stays at version 1, because an upgrade chain rewrites the
-     * node data only, never the child rows; no other storage may declare either.
+     * NODE_CHILD_STATE: child state needs a NodeStateStore and the id of a schema component of the same plugin
+     * (assertNodeSchemas() proves the id exists once the components are built) and stays at version 1, because an
+     * upgrade chain rewrites the node data only, never the child rows; no other storage may declare either.
      *
      * @param  array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}  $node
      */
@@ -324,30 +313,21 @@ final readonly class ContentCompiler
         $slug = $definition->slug;
 
         if (! $definition->usesChildState()) {
-            if ($definition->stateModel !== null || $definition->stateStore !== null || $definition->schemaComponent !== null) {
-                $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} storage {$definition->storage->value} must not declare a stateModel or schemaComponent";
+            if ($definition->stateStore !== null || $definition->schemaComponent !== null) {
+                $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} storage {$definition->storage->value} must not declare a stateStore or schemaComponent";
             }
 
             return;
-        }
-
-        if ($definition->stateModel !== null && FirstPartyOwners::contains($id, $node['class'])) {
-            $this->checks->problems[] = "NODE_LEGACY_FIRST_PARTY {$id} node {$slug} must use an owner NodeStateStore; legacy models are external-host only";
         }
 
         if ($definition->version > 1 || $definition->upgraders !== []) {
             $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage must stay at version 1 without upgraders: stored child rows are not upgraded";
         }
 
-        if ($definition->stateStore !== null) {
-            if ($definition->stateModel !== null) {
-                $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} requires exactly one stateStore or legacy stateModel";
-            }
-            $this->checkNodeClass($id, $node, 'NODE_CHILD_STATE', "node {$slug} store", 'node state store', $definition->stateStore, NodeStateStore::class, instantiable: false);
-        } elseif ($definition->stateModel === null || ! is_a($definition->stateModel, Model::class, true)) {
-            $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage requires a stateModel that is an Eloquent model";
+        if ($definition->stateStore === null) {
+            $this->checks->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage requires a NodeStateStore";
         } else {
-            $this->checks->checkNamespace($id, $node, 'node state model', $definition->stateModel);
+            $this->checkNodeClass($id, $node, 'NODE_CHILD_STATE', "node {$slug} store", 'node state store', $definition->stateStore, NodeStateStore::class, instantiable: false);
         }
 
         if ($definition->schemaComponent === null || preg_match('/^[a-z][a-z0-9_]{0,23}$/', $definition->schemaComponent) !== 1) {

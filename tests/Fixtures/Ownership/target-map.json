@@ -566,24 +566,14 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Agents\\Contracts\\AgentHandler",
-            "owner": "core",
-            "target": "Chatom\\Agents\\Contracts\\AgentHandler",
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Contracts\\AgentReplyPruner",
             "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Contracts/AgentHandler.php",
-            "target_marker": "SpiI",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Agents\\Contracts\\AgentReply",
-            "owner": "core",
-            "target": "Chatom\\Agents\\Contracts\\AgentReply",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Contracts/AgentReply.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
+            "target_path": "packages/core/src/Agents/Contracts/AgentReplyPruner.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Agents\\Contracts\\AgentTrigger",
@@ -656,12 +646,12 @@
             "phase": "P3"
         },
         {
-            "fqcn": "Chatom\\Agents\\Internal\\Compatibility\\LegacyHostAgentAdapter",
-            "owner": "core",
-            "target": "Chatom\\Agents\\Internal\\Compatibility\\LegacyHostAgentAdapter",
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Data\\AgentReplyPruneResult",
             "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Internal/Compatibility/LegacyHostAgentAdapter.php",
-            "target_marker": "internal",
+            "target_path": "packages/core/src/Agents/Data/AgentReplyPruneResult.php",
+            "target_marker": "Api",
             "action": "new",
             "phase": "P3"
         },
@@ -676,16 +666,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Agents\\Internal\\Jobs\\RunAgentHandler",
-            "owner": "core",
-            "target": "Chatom\\Agents\\Internal\\Jobs\\RunAgentHandler",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Internal/Jobs/RunAgentHandler.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
             "owner": "core",
             "target": "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
@@ -694,16 +674,6 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
-        },
-        {
-            "fqcn": "Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents",
-            "owner": "core",
-            "target": "Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Internal/Pipeline/TriggerAgents.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
         },
         {
             "fqcn": "Chatom\\Agents\\Internal\\Services\\AgentDelivery",
@@ -726,6 +696,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Internal\\Services\\AgentInvocationFactory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/AgentInvocationFactory.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Agents\\Internal\\Services\\AgentReplyException",
             "owner": "core",
             "target": "Chatom\\Agents\\Internal\\Services\\AgentReplyException",
@@ -746,6 +726,26 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Internal\\Services\\AgentReplyRetentionPruner",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/AgentReplyRetentionPruner.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Agents\\Internal\\Services\\InvocationKeys",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Agents/Internal/Services/InvocationKeys.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Agents\\Internal\\Services\\InvocationPayload",
             "owner": "core",
             "target": "Chatom\\Agents\\Internal\\Services\\InvocationPayload",
@@ -756,42 +756,12 @@
             "phase": "P3"
         },
         {
-            "fqcn": "Chatom\\Agents\\Internal\\Services\\MessageAgentReply",
-            "owner": "core",
-            "target": "Chatom\\Agents\\Internal\\Services\\MessageAgentReply",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Internal/Services/MessageAgentReply.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply",
             "owner": "core",
             "target": "Chatom\\Agents\\Internal\\Services\\TransactionalAgentReply",
             "target_owner": "core",
             "target_path": "packages/core/src/Agents/Internal/Services/TransactionalAgentReply.php",
             "target_marker": "internal",
-            "action": "new",
-            "phase": "P3"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Agents\\Testing\\AgentJob",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Testing/AgentJob.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Agents\\Testing\\AgentJobs",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Testing/AgentJobs.php",
-            "target_marker": "SpiC",
             "action": "new",
             "phase": "P3"
         },
@@ -866,6 +836,17 @@
             "phase": "P2"
         },
         {
+            "fqcn": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Configuration/AttachmentsOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Attachments\\Contracts\\AttachmentProbe",
             "owner": "attachments",
             "target": null,
@@ -916,6 +897,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Diagnostics/AttachmentsDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Attachments\\Enums\\AttachmentType",
             "owner": "attachments",
             "target": null,
@@ -944,6 +936,17 @@
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Errors\\AttachmentsProblemDefinitions",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Errors\\AttachmentsProblemDefinitions",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Errors/AttachmentsProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException",
@@ -1146,6 +1149,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Attachments\\Internal\\Schema\\Steps\\V2\\AddAttachmentPosition",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Internal\\Schema\\Steps\\V2\\AddAttachmentPosition",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Internal/Schema/Steps/V2/AddAttachmentPosition.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
             "fqcn": "Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection",
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection",
@@ -1196,6 +1210,27 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Attachments\\Internal\\Support\\AttachmentAllowance",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Internal\\Support\\AttachmentAllowance",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Internal/Support/AttachmentAllowance.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Attachments\\Internal\\Support\\ImmutableJson",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Internal/Support/ImmutableJson.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Attachments\\Internal\\Support\\StoredValue",
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Internal\\Support\\StoredValue",
@@ -1216,6 +1251,28 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsBindingsRegistrar",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsBindingsRegistrar",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Laravel/Registrars/AttachmentsBindingsRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsExtensionRegistrar",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsExtensionRegistrar",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Laravel/Registrars/AttachmentsExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Attachments\\Models\\Attachment",
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Models\\Attachment",
@@ -1224,6 +1281,28 @@
             "target_marker": "SpiI",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Panels\\AttachmentsPanelProvider",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Panels\\AttachmentsPanelProvider",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Panels/AttachmentsPanelProvider.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets",
+            "owner": "attachments",
+            "target": "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets",
+            "target_owner": "attachments",
+            "target_path": "packages/attachments/src/Schema/AttachmentsSchemaSets.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Testkit\\StagedAttachment",
@@ -1276,24 +1355,14 @@
             "phase": "P3"
         },
         {
-            "fqcn": "Chatom\\Audit\\Audits",
-            "owner": "core",
-            "target": "Chatom\\Audit\\Audits",
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Audit\\Contracts\\AuditIds",
             "target_owner": "core",
-            "target_path": "packages/core/src/Audit/Audits.php",
+            "target_path": "packages/core/src/Audit/Contracts/AuditIds.php",
             "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Audit\\Contracts\\AuditRecorder",
-            "owner": "core",
-            "target": "Chatom\\Audit\\Contracts\\AuditRecorder",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Audit/Contracts/AuditRecorder.php",
-            "target_marker": "SpiI",
-            "action": "keep",
-            "phase": null
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
@@ -1426,16 +1495,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Audit\\Internal\\LegacyHostAuditAdapter",
-            "owner": "core",
-            "target": "Chatom\\Audit\\Internal\\LegacyHostAuditAdapter",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Audit/Internal/LegacyHostAuditAdapter.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P3"
-        },
-        {
             "fqcn": "Chatom\\Audit\\Internal\\RecordOperationAudit",
             "owner": "core",
             "target": "Chatom\\Audit\\Internal\\RecordOperationAudit",
@@ -1444,6 +1503,26 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Audit\\Internal\\Services\\AuditIdFactory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/Services/AuditIdFactory.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Audit\\Internal\\Services\\AuditRecordFactory",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/Services/AuditRecordFactory.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Audit\\Internal\\Services\\RecordingAuditRecorder",
@@ -1956,16 +2035,6 @@
             "action": "new",
             "phase": "P2",
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
-        },
-        {
-            "fqcn": "Chatom\\Channels\\Contracts\\ChannelLookup",
-            "owner": "core",
-            "target": "Chatom\\Channels\\Contracts\\ChannelLookup",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Channels/Contracts/ChannelLookup.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
         },
         {
             "fqcn": null,
@@ -2574,16 +2643,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Channels\\Internal\\Services\\RepositoryChannelLookup",
-            "owner": "core",
-            "target": "Chatom\\Channels\\Internal\\Services\\RepositoryChannelLookup",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Channels/Internal/Services/RepositoryChannelLookup.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Channels\\Internal\\Views\\ChannelViewMapper",
             "owner": "core",
             "target": "Chatom\\Channels\\Internal\\Views\\ChannelViewMapper",
@@ -2632,6 +2691,17 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Configuration\\ChatomOptions",
+            "owner": "core",
+            "target": "Chatom\\Configuration\\ChatomOptions",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Configuration/ChatomOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Configuration\\Contracts\\ConfigReader",
@@ -3224,6 +3294,27 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Diagnostics\\ChatomDoctorCheck",
+            "owner": "core",
+            "target": "Chatom\\Diagnostics\\ChatomDoctorCheck",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Diagnostics/ChatomDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Diagnostics/Contracts/ConnectionIndependentHealthCheck.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Diagnostics\\Contracts\\HealthCheck",
             "owner": "core",
             "target": "Chatom\\Diagnostics\\Contracts\\HealthCheck",
@@ -3262,6 +3353,16 @@
             "target_marker": "SpiC",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Diagnostics\\Data\\HealthCheckDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Diagnostics/Data/HealthCheckDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Diagnostics\\Enums\\Severity",
@@ -3324,6 +3425,17 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Diagnostics\\Internal\\Services\\PackmanHealthCheckAdapter",
+            "owner": "core",
+            "target": "Chatom\\Diagnostics\\Internal\\Services\\PackmanHealthCheckAdapter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Diagnostics/Internal/Services/PackmanHealthCheckAdapter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Diagnostics\\Internal\\Services\\PushReadiness",
             "owner": "core",
             "target": "Chatom\\Diagnostics\\Internal\\Services\\PushReadiness",
@@ -3350,16 +3462,6 @@
             "target_owner": "core",
             "target_path": "packages/core/src/Documents/Contracts/Documents.php",
             "target_marker": "Api",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Documents\\Contracts\\ExtensionHandler",
-            "owner": "core",
-            "target": "Chatom\\Documents\\Contracts\\ExtensionHandler",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Contracts/ExtensionHandler.php",
-            "target_marker": "SpiI",
             "action": "keep",
             "phase": null
         },
@@ -3416,14 +3518,14 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Documents\\Contracts\\ProjectsActionState",
+            "fqcn": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
             "owner": "core",
-            "target": "Chatom\\Documents\\Contracts\\ProjectsActionState",
+            "target": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
             "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Contracts/ProjectsActionState.php",
+            "target_path": "packages/core/src/Documents/Contracts/ProjectsPublicNode.php",
             "target_marker": "SpiI",
-            "action": "keep",
-            "phase": null
+            "action": "new",
+            "phase": "AI-transcript"
         },
         {
             "fqcn": "Chatom\\Documents\\Contracts\\ProvidesViewerProjection",
@@ -3666,16 +3768,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Documents\\Exceptions\\InvalidExtensionDefinitionException",
-            "owner": "core",
-            "target": "Chatom\\Documents\\Exceptions\\InvalidExtensionDefinitionException",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Exceptions/InvalidExtensionDefinitionException.php",
-            "target_marker": "Api",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Documents\\Exceptions\\NodePayloadException",
             "owner": "core",
             "target": "Chatom\\Documents\\Exceptions\\NodePayloadException",
@@ -3701,28 +3793,6 @@
             "target": "Chatom\\Documents\\Internal\\Compatibility\\FirstPartyOwners",
             "target_owner": "core",
             "target_path": "packages/core/src/Documents/Internal/Compatibility/FirstPartyOwners.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P2",
-            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
-        },
-        {
-            "fqcn": null,
-            "owner": "core",
-            "target": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Internal/Compatibility/LegacyHostExtensionAdapter.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P2",
-            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
-        },
-        {
-            "fqcn": null,
-            "owner": "core",
-            "target": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P2",
@@ -3860,16 +3930,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Documents\\Internal\\Pipeline\\LockedMessageChannel",
-            "owner": "core",
-            "target": "Chatom\\Documents\\Internal\\Pipeline\\LockedMessageChannel",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Internal/Pipeline/LockedMessageChannel.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": null,
             "owner": "core",
             "target": "Chatom\\Documents\\Internal\\Pipeline\\LockedNodeAction",
@@ -3932,16 +3992,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Documents\\Internal\\Pipeline\\ResolvedNode",
-            "owner": "core",
-            "target": "Chatom\\Documents\\Internal\\Pipeline\\ResolvedNode",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Internal/Pipeline/ResolvedNode.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Documents\\Internal\\Services\\DocumentValidator",
             "owner": "core",
             "target": "Chatom\\Documents\\Internal\\Services\\DocumentValidator",
@@ -3977,16 +4027,6 @@
             "target": "Chatom\\Documents\\Internal\\Services\\ExtensionActionService",
             "target_owner": "core",
             "target_path": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Documents\\Internal\\Services\\ExtensionChildWriter",
-            "owner": "core",
-            "target": "Chatom\\Documents\\Internal\\Services\\ExtensionChildWriter",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php",
             "target_marker": "internal",
             "action": "keep",
             "phase": null
@@ -4033,6 +4073,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Documents\\Internal\\Services\\PublicDocumentProjection",
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Services\\PublicDocumentProjection",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Services/PublicDocumentProjection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
             "fqcn": "Chatom\\Documents\\NodeDefinition",
             "owner": "core",
             "target": "Chatom\\Documents\\NodeDefinition",
@@ -4071,6 +4121,28 @@
             "target_marker": "SpiC",
             "action": "new",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Errors\\ChatomProblemDefinitions",
+            "owner": "core",
+            "target": "Chatom\\Errors\\ChatomProblemDefinitions",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Errors/ChatomProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Errors\\Enums\\ChatomErrorCode",
+            "owner": "core",
+            "target": "Chatom\\Errors\\Enums\\ChatomErrorCode",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Errors/Enums/ChatomErrorCode.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Errors\\Enums\\ErrorCategory",
@@ -4353,6 +4425,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Forum\\Configuration\\ForumOptions",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Configuration\\ForumOptions",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Configuration/ForumOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": null,
             "owner": "forum",
             "target": "Chatom\\Forum\\Contracts\\ForumFeedReader",
@@ -4452,6 +4535,17 @@
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
+            "fqcn": "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Diagnostics/ForumDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Forum\\Enums\\ForumErrorCode",
             "owner": "forum",
             "target": "Chatom\\Forum\\Enums\\ForumErrorCode",
@@ -4492,6 +4586,17 @@
             "action": "new",
             "phase": "P2",
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Errors\\ForumProblemDefinitions",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Errors\\ForumProblemDefinitions",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Errors/ForumProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Forum\\Exceptions\\ForumSpaceMisconfiguredException",
@@ -4542,6 +4647,36 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumContributions",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Contributions/ForumContributions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumFoundationContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumOperationStages",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Contributions/ForumOperationStages.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Forum\\Internal\\Events\\ForumEventCatalogue",
@@ -4976,6 +5111,27 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddHighScaleForumIndexes",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddHighScaleForumIndexes",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V2/AddHighScaleForumIndexes.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Schema/Steps/V2/AddReadPosition.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
             "fqcn": "Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection",
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection",
@@ -4984,6 +5140,16 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Sections\\ForumHttpSection",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Sections/ForumHttpSection.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Forum\\Internal\\Sections\\ForumModerationSection",
@@ -5046,6 +5212,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Internal\\Settings\\ForumHttpSettings",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Settings/ForumHttpSettings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Forum\\Internal\\Settings\\ForumModerationSettings",
             "owner": "forum",
             "target": "Chatom\\Forum\\Internal\\Settings\\ForumModerationSettings",
@@ -5074,6 +5250,38 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Laravel\\Registrars\\ForumBindingsRegistrar",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Laravel\\Registrars\\ForumBindingsRegistrar",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Laravel/Registrars/ForumBindingsRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Laravel\\Registrars\\ForumExtensionRegistrar",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Laravel\\Registrars\\ForumExtensionRegistrar",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Moderation\\Internal\\Contributions\\ForumModerationContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Moderation/Internal/Contributions/ForumModerationContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Forum\\Moderation\\Internal\\Data\\FlagPostCommand",
@@ -5366,6 +5574,27 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Forum\\Panels\\ForumPanelProvider",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Panels\\ForumPanelProvider",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Panels/ForumPanelProvider.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Ranking\\Internal\\Contributions\\ForumRankingContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Ranking/Internal/Contributions/ForumRankingContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Forum\\Ranking\\Internal\\Data\\TopicSignal",
             "owner": "forum",
             "target": "Chatom\\Forum\\Ranking\\Internal\\Data\\TopicSignal",
@@ -5434,6 +5663,16 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\ReadState\\Internal\\Contributions\\ForumReadStateContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/ReadState/Internal/Contributions/ForumReadStateContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Forum\\ReadState\\Internal\\Data\\MarkTopicReadCommand",
@@ -5544,6 +5783,27 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Schema\\ForumSchemaSets",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Schema\\ForumSchemaSets",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Schema/ForumSchemaSets.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Search\\Internal\\Contributions\\ForumSearchContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Search/Internal/Contributions/ForumSearchContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Forum\\Search\\Internal\\Data\\ForumSearchQuery",
@@ -5695,6 +5955,16 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Subscriptions\\Internal\\Contributions\\ForumSubscriptionContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Subscriptions/Internal/Contributions/ForumSubscriptionContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Forum\\Subscriptions\\Internal\\Data\\DeleteSubscriptionCommand",
@@ -5947,6 +6217,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\WritesTaxonomyTree",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\WritesTaxonomyTree",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Taxonomy/Internal/Models/WritesTaxonomyTree.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
             "fqcn": "Chatom\\Forum\\Taxonomy\\Internal\\Persistence\\ForumCategoryReadRepository",
             "owner": "forum",
             "target": "Chatom\\Forum\\Taxonomy\\Internal\\Persistence\\ForumCategoryReadRepository",
@@ -6015,6 +6296,16 @@
             "target_marker": "SpiC",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Topics\\Internal\\Contributions\\ForumTopicContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Topics/Internal/Contributions/ForumTopicContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Forum\\Topics\\Internal\\Data\\AcceptAnswerCommand",
@@ -6230,6 +6521,16 @@
             "phase": "P1"
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Forum\\Votes\\Internal\\Contributions\\ForumVoteContribution",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Votes/Internal/Contributions/ForumVoteContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Forum\\Votes\\Internal\\Data\\CastVoteCommand",
             "owner": "forum",
             "target": "Chatom\\Forum\\Votes\\Internal\\Data\\CastVoteCommand",
@@ -6382,12 +6683,32 @@
         {
             "fqcn": null,
             "owner": null,
+            "target": "Chatom\\Http\\EndpointGroups",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/EndpointGroups.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
             "target": "Chatom\\Http\\Enums\\EndpointGroup",
             "target_owner": "core",
             "target_path": "packages/core/src/Http/Enums/EndpointGroup.php",
             "target_marker": "Api",
             "action": "new",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Bootstrap\\HttpBootstrap",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Bootstrap/HttpBootstrap.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Http\\Internal\\Contract\\ContractFiles",
@@ -6480,6 +6801,16 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Rendering\\ChatomExceptionRenderer",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Rendering/ChatomExceptionRenderer.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Http\\Internal\\Requests\\BodylessRequest",
             "owner": "core",
             "target": "Chatom\\Http\\Internal\\Requests\\BodylessRequest",
@@ -6530,6 +6861,66 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\CompiledRouteContribution",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/CompiledRouteContribution.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\HttpRouteCacheDoctor",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/HttpRouteCacheDoctor.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\HttpRoutePolicy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/HttpRoutePolicy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\RouteCapture",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/RouteCapture.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\RouteContributionLoader",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/RouteContributionLoader.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\Internal\\Routing\\RouteGroupGuard",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/Internal/Routing/RouteGroupGuard.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Http\\Requests\\ChatomFormRequest",
             "owner": "core",
             "target": "Chatom\\Http\\Requests\\ChatomFormRequest",
@@ -6570,6 +6961,36 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\RouteContribution",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/RouteContribution.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Http\\RouteDependencyProfile",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Http/RouteDependencyProfile.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Internal\\Bootstrap\\CoreBindings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Internal/Bootstrap/CoreBindings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Internal\\Console\\InstallCommand",
             "owner": "core",
             "target": "Chatom\\Internal\\Console\\InstallCommand",
@@ -6588,6 +7009,61 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomBindingsRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomBindingsRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomBindingsRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomConfigRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomConfigRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomConfigRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomExtensionRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomExtensionRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomPackmanRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomPackmanRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomPackmanRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomRuntimeRegistrar",
+            "owner": "core",
+            "target": "Chatom\\Laravel\\Registrars\\ChatomRuntimeRegistrar",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Laravel/Registrars/ChatomRuntimeRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Members\\Contracts\\Members",
@@ -7070,6 +7546,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Messages\\Contracts\\MessageContentData",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Contracts\\MessageContentData",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Contracts/MessageContentData.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
             "fqcn": "Chatom\\Messages\\Contracts\\MessageContributor",
             "owner": "core",
             "target": "Chatom\\Messages\\Contracts\\MessageContributor",
@@ -7091,16 +7577,6 @@
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
-            "fqcn": "Chatom\\Messages\\Contracts\\MessageLookup",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Contracts\\MessageLookup",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Contracts/MessageLookup.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Messages\\Contracts\\MessagePipeData",
             "owner": "core",
             "target": "Chatom\\Messages\\Contracts\\MessagePipeData",
@@ -7111,14 +7587,14 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Messages\\Contracts\\MessagePurgeMember",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Contracts\\MessagePurgeMember",
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Messages\\Contracts\\MessagePurge",
             "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Contracts/MessagePurgeMember.php",
+            "target_path": "packages/core/src/Messages/Contracts/MessagePurge.php",
             "target_marker": "SpiI",
-            "action": "keep",
-            "phase": null
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": null,
@@ -7163,16 +7639,6 @@
             "action": "new",
             "phase": "P2",
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Contracts\\MessageTransitions",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Contracts\\MessageTransitions",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Contracts/MessageTransitions.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
         },
         {
             "fqcn": null,
@@ -7364,6 +7830,17 @@
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
+            "fqcn": "Chatom\\Messages\\Data\\MessageStreamCursor",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Data\\MessageStreamCursor",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/MessageStreamCursor.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
             "fqcn": null,
             "owner": "core",
             "target": "Chatom\\Messages\\Data\\MessageTransitionResult",
@@ -7394,6 +7871,16 @@
             "action": "new",
             "phase": "P2",
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Messages\\Data\\PurgeMessage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Data/PurgeMessage.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P3"
         },
         {
             "fqcn": null,
@@ -7644,28 +8131,6 @@
             "phase": null
         },
         {
-            "fqcn": null,
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostMessageFacts",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostMessageFacts.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P2",
-            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
-        },
-        {
-            "fqcn": null,
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostPurgeAdapter",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostPurgeAdapter.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P2",
-            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
-        },
-        {
             "fqcn": "Chatom\\Messages\\Internal\\Contracts\\MessageRepository",
             "owner": "core",
             "target": "Chatom\\Messages\\Internal\\Contracts\\MessageRepository",
@@ -7826,6 +8291,17 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Http/Requests/ValidatesDocumentSize.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-12-12 shares document size validation between send and edit requests."
+        },
+        {
             "fqcn": "Chatom\\Messages\\Internal\\MessageExtensionResolver",
             "owner": "core",
             "target": "Chatom\\Messages\\Internal\\MessageExtensionResolver",
@@ -7874,6 +8350,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Persistence\\MessageHides",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Persistence\\MessageHides",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Persistence/MessageHides.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
         },
         {
             "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\ApplyContentFilters",
@@ -8096,6 +8583,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\SentMessageRow",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Pipeline\\SentMessageRow",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Pipeline/SentMessageRow.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2"
+        },
+        {
             "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\ValidateContent",
             "owner": "core",
             "target": "Chatom\\Messages\\Internal\\Pipeline\\ValidateContent",
@@ -8156,6 +8653,16 @@
             "action": "new",
             "phase": "P2",
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/ReadVisibilityRule.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P6"
         },
         {
             "fqcn": null,
@@ -8257,6 +8764,36 @@
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
+            "fqcn": "Chatom\\Messages\\Internal\\Reads\\ViewerStateProjector",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Reads\\ViewerStateProjector",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Reads/ViewerStateProjector.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P6"
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Services/CapturedMessageCleanup.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Messages\\Internal\\Services\\MessagePurgeService",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Services/MessagePurgeService.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P3"
+        },
+        {
             "fqcn": "Chatom\\Messages\\Internal\\Services\\MessageService",
             "owner": "core",
             "target": "Chatom\\Messages\\Internal\\Services\\MessageService",
@@ -8318,26 +8855,6 @@
             "phase": "P2"
         },
         {
-            "fqcn": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageLookup",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageLookup",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Services/RepositoryMessageLookup.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageTransitions",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Services\\RepositoryMessageTransitions",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Services/RepositoryMessageTransitions.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Messages\\Internal\\Views\\FilelessMessages",
             "owner": "core",
             "target": "Chatom\\Messages\\Internal\\Views\\FilelessMessages",
@@ -8356,16 +8873,6 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Messages\\MessageVisibility",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/MessageVisibility.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P1"
         },
         {
             "fqcn": "Chatom\\Messages\\Models\\Message",
@@ -8408,26 +8915,6 @@
             "action": "new",
             "phase": "P2",
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Pipeline\\SentMessage",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Pipeline\\SentMessage",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Pipeline/SentMessage.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Messages\\ViewerProjection",
-            "owner": "core",
-            "target": "Chatom\\Messages\\ViewerProjection",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/ViewerProjection.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
         },
         {
             "fqcn": "Chatom\\Notifications\\Contracts\\IdempotentPushDriver",
@@ -8580,26 +9067,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Operations\\Data\\MessageTransition",
-            "owner": "core",
-            "target": "Chatom\\Operations\\Data\\MessageTransition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Operations/Data/MessageTransition.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Operations\\Data\\MessageTransitionOutcome",
-            "owner": "core",
-            "target": "Chatom\\Operations\\Data\\MessageTransitionOutcome",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Operations/Data/MessageTransitionOutcome.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Operations\\Data\\OperationResult",
             "owner": "core",
             "target": "Chatom\\Operations\\Data\\OperationResult",
@@ -8720,6 +9187,16 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Operations\\Internal\\Bootstrap\\OperationBindings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Bootstrap/OperationBindings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Operations\\Internal\\Console\\PipelinesCommand",
             "owner": "core",
             "target": "Chatom\\Operations\\Internal\\Console\\PipelinesCommand",
@@ -8728,6 +9205,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Contracts/CommittedReceiptReader.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
         },
         {
             "fqcn": "Chatom\\Operations\\Internal\\Contracts\\IdempotencyReceiptStore",
@@ -8879,6 +9367,39 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptGate.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy",
+            "owner": "core",
+            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptStrategy.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
         },
         {
             "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\OperationCommand",
@@ -9362,6 +9883,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Data/OutboxConsumerDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Outbox\\Data\\OutboxRecord",
             "owner": "core",
             "target": "Chatom\\Outbox\\Data\\OutboxRecord",
@@ -9430,6 +9961,26 @@
             "target_marker": "SpiC",
             "action": "new",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Outbox\\Internal\\Console\\OutboxCommand",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/Console/OutboxCommand.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Outbox\\Internal\\Console\\OutboxStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/Console/OutboxStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
         },
         {
             "fqcn": null,
@@ -9522,6 +10073,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/DeliveryRowStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
             "fqcn": "Chatom\\Outbox\\Internal\\DeliveryRows",
             "owner": "core",
             "target": "Chatom\\Outbox\\Internal\\DeliveryRows",
@@ -9582,6 +10143,16 @@
             "phase": "P2"
         },
         {
+            "fqcn": "Chatom\\Outbox\\Internal\\OutboxRowStatus",
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\OutboxRowStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/OutboxRowStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
             "fqcn": "Chatom\\Outbox\\Internal\\RelayDoctor",
             "owner": "core",
             "target": "Chatom\\Outbox\\Internal\\RelayDoctor",
@@ -9620,6 +10191,17 @@
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Panels\\ChatomPanelProvider",
+            "owner": "core",
+            "target": "Chatom\\Panels\\ChatomPanelProvider",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Panels/ChatomPanelProvider.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Pins\\Contracts\\Pins",
@@ -9882,6 +10464,28 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Plugins\\ChatomCorePlugin",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\ChatomCorePlugin",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/ChatomCorePlugin.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Contracts\\ChatomExtension",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Contracts\\ChatomExtension",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Contracts/ChatomExtension.php",
+            "target_marker": "SpiI",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Storage\\Contracts\\DriverFactory",
             "owner": "core",
             "target": "Chatom\\Plugins\\Contracts\\DriverFactory",
@@ -9914,6 +10518,76 @@
         {
             "fqcn": null,
             "owner": null,
+            "target": "Chatom\\Plugins\\Data\\CommandDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/CommandDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\ConfigSectionDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/ConfigSectionDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\MessageContributorDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/MessageContributorDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\PrunerDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/PrunerDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\PurgeMemberDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/PurgeMemberDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\SchemaDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/SchemaDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Data\\SpaceDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Data/SpaceDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
             "target": "Chatom\\Plugins\\Enums\\DriverKind",
             "target_owner": "core",
             "target_path": "packages/core/src/Plugins/Enums/DriverKind.php",
@@ -9940,6 +10614,17 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Plugins\\Internal\\ChatomPluginActivationGate",
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\ChatomPluginActivationGate",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/ChatomPluginActivationGate.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\CapabilitiesDriversCompiler",
@@ -9982,6 +10667,16 @@
             "phase": "P2"
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\ContributionCatalogue",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/ContributionCatalogue.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\ContributionChecks",
             "owner": "core",
             "target": "Chatom\\Plugins\\Internal\\Compilation\\ContributionChecks",
@@ -10012,6 +10707,16 @@
             "phase": "P2"
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\GraphValidator",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/GraphValidator.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\HttpCompiler",
             "owner": "core",
             "target": "Chatom\\Plugins\\Internal\\Compilation\\HttpCompiler",
@@ -10020,6 +10725,16 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "P2"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Plugins\\Internal\\Compilation\\IdentityCompiler",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/Compilation/IdentityCompiler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Plugins\\Internal\\Compilation\\OperationsStagesCompiler",
@@ -10133,6 +10848,28 @@
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
+            "fqcn": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Diagnostics/PollDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Enums\\PollErrorCode",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Enums\\PollErrorCode",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Enums/PollErrorCode.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Poll\\Enums\\PollProjection",
             "owner": "poll",
             "target": "Chatom\\Poll\\Enums\\PollProjection",
@@ -10143,6 +10880,28 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Poll\\Errors\\PollProblemDefinitions",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Errors\\PollProblemDefinitions",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Errors/PollProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Exceptions\\InvalidPollException",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Exceptions\\InvalidPollException",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Exceptions/InvalidPollException.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
@@ -10151,6 +10910,17 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Internal\\Models\\BindsSchemaSpace",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Internal\\Models\\BindsSchemaSpace",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Internal/Models/BindsSchemaSpace.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
         },
         {
             "fqcn": "Chatom\\Poll\\Internal\\Models\\PollVote",
@@ -10245,6 +11015,17 @@
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
+            "fqcn": "Chatom\\Poll\\Laravel\\Registrars\\PollExtensionRegistrar",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Laravel\\Registrars\\PollExtensionRegistrar",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Laravel/Registrars/PollExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Poll\\Models\\Internal\\PollExtension",
             "owner": "poll",
             "target": "Chatom\\Poll\\Models\\Internal\\PollExtension",
@@ -10253,6 +11034,17 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Panels\\PollPanelProvider",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Panels\\PollPanelProvider",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Panels/PollPanelProvider.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Poll\\PollPlugin",
@@ -10273,6 +11065,17 @@
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Schema\\PollSchemaSets",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Schema\\PollSchemaSets",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Schema/PollSchemaSets.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Presence\\Internal\\Drivers\\CacheDriverFactory",
@@ -11085,6 +11888,16 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Repair\\Data\\RebuilderDefinition",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Repair/Data/RebuilderDefinition.php",
+            "target_marker": "SpiC",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Repair\\Data\\RepairManifest",
             "owner": "core",
             "target": "Chatom\\Repair\\Data\\RepairManifest",
@@ -11133,6 +11946,16 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Repair\\Internal\\Bootstrap\\RepairBindings",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Repair/Internal/Bootstrap/RepairBindings.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Repair\\Internal\\Console\\RepairCommand",
@@ -11255,6 +12078,17 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Schema\\ChatomSchemaSets",
+            "owner": "core",
+            "target": "Chatom\\Schema\\ChatomSchemaSets",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/ChatomSchemaSets.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Schema\\Contracts\\RetiresSteps",
             "owner": "core",
             "target": "Chatom\\Schema\\Contracts\\RetiresSteps",
@@ -11333,6 +12167,16 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Schema\\Internal\\Bootstrap\\SchemaBootstrap",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Bootstrap/SchemaBootstrap.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Schema\\Internal\\Components\\AuditSchemaComponent",
@@ -11875,6 +12719,27 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\AddHighScaleCoreIndexes",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V2\\AddHighScaleCoreIndexes",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V2/AddHighScaleCoreIndexes.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\CreateMessageHides",
+            "owner": "core",
+            "target": "Chatom\\Schema\\Internal\\Steps\\V2\\CreateMessageHides",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Schema/Internal/Steps/V2/CreateMessageHides.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
             "fqcn": "Chatom\\Schema\\Migrations\\StepMigration",
             "owner": "core",
             "target": "Chatom\\Schema\\Migrations\\StepMigration",
@@ -12045,6 +12910,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Search\\Internal\\Services\\RankedSearchPage",
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\Services\\RankedSearchPage",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/Services/RankedSearchPage.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-12-12 isolates the bounded search refill loop."
+        },
+        {
             "fqcn": "Chatom\\Search\\Internal\\Services\\SearchService",
             "owner": "search",
             "target": "Chatom\\Search\\Internal\\Services\\SearchService",
@@ -12103,26 +12979,6 @@
             "target_marker": "SpiI",
             "action": "new",
             "phase": "P2"
-        },
-        {
-            "fqcn": "Chatom\\Spaces\\Internal\\TenantSnapshot",
-            "owner": "core",
-            "target": "Chatom\\Spaces\\Internal\\TenantSnapshot",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Spaces/Internal/TenantSnapshot.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Spaces\\PackmanTenantContext",
-            "owner": "core",
-            "target": "Chatom\\Spaces\\PackmanTenantContext",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Spaces/PackmanTenantContext.php",
-            "target_marker": "SpiC",
-            "action": "keep",
-            "phase": null
         },
         {
             "fqcn": "Chatom\\Spaces\\Contracts\\SpaceDefinitions",
@@ -12335,6 +13191,17 @@
             "phase": "P2"
         },
         {
+            "fqcn": "Chatom\\Spaces\\Internal\\Persistence\\SpaceBoundModel",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\Internal\\Persistence\\SpaceBoundModel",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Internal/Persistence/SpaceBoundModel.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
             "fqcn": "Chatom\\Spaces\\Internal\\ScopeResolver",
             "owner": "core",
             "target": "Chatom\\Spaces\\Internal\\ScopeResolver",
@@ -12425,6 +13292,16 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Spaces\\Internal\\TenantSnapshot",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\Internal\\TenantSnapshot",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Internal/TenantSnapshot.php",
+            "target_marker": "internal",
+            "action": "keep",
+            "phase": null
+        },
+        {
             "fqcn": "Chatom\\Spaces\\Internal\\Views\\SpaceViewMapper",
             "owner": "core",
             "target": "Chatom\\Spaces\\Internal\\Views\\SpaceViewMapper",
@@ -12463,6 +13340,16 @@
             "target_marker": "SpiI",
             "action": "move",
             "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Spaces\\PackmanTenantContext",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\PackmanTenantContext",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/PackmanTenantContext.php",
+            "target_marker": "SpiC",
+            "action": "keep",
+            "phase": null
         },
         {
             "fqcn": "Chatom\\Spaces\\Space",
@@ -12657,6 +13544,27 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Support\\Internal\\ReadonlyValues",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Support/Internal/ReadonlyValues.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": "Chatom\\Support\\Internal\\SqliteUniqueColumns",
+            "owner": "core",
+            "target": "Chatom\\Support\\Internal\\SqliteUniqueColumns",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Support/Internal/SqliteUniqueColumns.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
             "fqcn": "Chatom\\Support\\Internal\\Values",
             "owner": "core",
             "target": "Chatom\\Support\\Internal\\Values",
@@ -12727,6 +13635,56 @@
             "phase": null
         },
         {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricActorKind",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricActorKind.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryError",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryError.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryStatus",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricLease",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricLease.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricPhase",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricPhase.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
+        },
+        {
             "fqcn": "Chatom\\Telemetry\\Internal\\NullSignalRecorder",
             "owner": "core",
             "target": "Chatom\\Telemetry\\Internal\\NullSignalRecorder",
@@ -12765,6 +13723,16 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": null,
+            "target": "Chatom\\Telemetry\\Internal\\Services\\SignalFields",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Telemetry/Internal/Services/SignalFields.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P5"
         },
         {
             "fqcn": "Chatom\\Telemetry\\Signals",
@@ -12897,16 +13865,6 @@
             "phase": null
         },
         {
-            "fqcn": "Chatom\\Testkit\\Internal\\Compatibility\\LegacyAgentHandler",
-            "owner": "testkit",
-            "target": "Chatom\\Testkit\\Internal\\Compatibility\\LegacyAgentHandler",
-            "target_owner": "testkit",
-            "target_path": "packages/testkit/src/Internal/Compatibility/LegacyAgentHandler.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P3"
-        },
-        {
             "fqcn": "Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType",
             "owner": "testkit",
             "target": "Chatom\\Testkit\\Internal\\Concerns\\ProvidesTestActorType",
@@ -12935,6 +13893,28 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Testkit\\Internal\\Enums\\TestkitErrorCode",
+            "owner": "testkit",
+            "target": "Chatom\\Testkit\\Internal\\Enums\\TestkitErrorCode",
+            "target_owner": "testkit",
+            "target_path": "packages/testkit/src/Internal/Enums/TestkitErrorCode.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Slice C Packman error catalogue: internal definition of the existing unsafe test database failure; see packages/testkit/CHANGELOG.md."
+        },
+        {
+            "fqcn": "Chatom\\Testkit\\Internal\\Errors\\TestkitProblemDefinitions",
+            "owner": "testkit",
+            "target": "Chatom\\Testkit\\Internal\\Errors\\TestkitProblemDefinitions",
+            "target_owner": "testkit",
+            "target_path": "packages/testkit/src/Internal/Errors/TestkitProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Slice C Packman error catalogue: internal definition of the existing unsafe test database failure; see packages/testkit/CHANGELOG.md."
         },
         {
             "fqcn": "Chatom\\Testkit\\Internal\\Plugins\\BroadcastFixtureFactory",
@@ -13299,6 +14279,17 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Configuration/VoiceMessageOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\VoiceMessage\\Data\\VoiceMessageData",
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Data\\VoiceMessageData",
@@ -13309,6 +14300,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Diagnostics/VoiceMessageDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\VoiceMessage\\Enums\\VoiceMessageErrorCode",
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Enums\\VoiceMessageErrorCode",
@@ -13317,6 +14319,28 @@
             "target_marker": "Api",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\VoiceMessage\\Enums\\VoiceMessageProblemCode",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Enums\\VoiceMessageProblemCode",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Enums/VoiceMessageProblemCode.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\VoiceMessage\\Errors\\VoiceMessageProblemDefinitions",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Errors\\VoiceMessageProblemDefinitions",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Errors/VoiceMessageProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException",
@@ -13409,6 +14433,28 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\VoiceMessage\\Laravel\\Registrars\\VoiceMessageExtensionRegistrar",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Laravel\\Registrars\\VoiceMessageExtensionRegistrar",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Laravel/Registrars/VoiceMessageExtensionRegistrar.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\VoiceMessage\\Panels\\VoiceMessagePanelProvider",
+            "owner": "voice-message",
+            "target": "Chatom\\VoiceMessage\\Panels\\VoiceMessagePanelProvider",
+            "target_owner": "voice-message",
+            "target_path": "packages/voice-message/src/Panels/VoiceMessagePanelProvider.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe",
             "owner": "voice-message",
             "target": "Chatom\\VoiceMessage\\Testing\\FakeMediaProbe",
@@ -13437,6 +14483,17 @@
             "target_marker": "SpiC",
             "action": "change",
             "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Configuration/WebhooksOptions.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Webhooks\\Contracts\\Internal\\DnsResolver",
@@ -13519,6 +14576,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Diagnostics/WebhooksDoctorCheck.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Enums\\Internal\\DeliveryScope",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Enums\\Internal\\DeliveryScope",
@@ -13539,6 +14607,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Enums/Internal/WebhookDeliveryStatus.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "AI-transcript"
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Enums\\WebhookEvent",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Enums\\WebhookEvent",
@@ -13547,6 +14625,28 @@
             "target_marker": "Api",
             "action": "change",
             "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Enums\\WebhooksErrorCode",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Enums\\WebhooksErrorCode",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Enums/WebhooksErrorCode.php",
+            "target_marker": "Api",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Errors\\WebhooksProblemDefinitions",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Errors\\WebhooksProblemDefinitions",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Errors/WebhooksProblemDefinitions.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
             "fqcn": "Chatom\\Webhooks\\Exceptions\\UnknownWebhookEndpointException",
@@ -14009,1342 +15109,6 @@
             "phase": "P3"
         },
         {
-            "fqcn": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Models/Internal/WebhookDelivery.php",
-            "target_marker": "internal",
-            "action": "relocate",
-            "phase": "P3"
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Models/Internal/WebhookEndpoint.php",
-            "target_marker": "internal",
-            "action": "relocate",
-            "phase": "P3"
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\WebhooksPlugin",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\WebhooksPlugin",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/WebhooksPlugin.php",
-            "target_marker": "SpiC",
-            "action": "relocate",
-            "phase": "P3"
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\WebhooksServiceProvider",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\WebhooksServiceProvider",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/WebhooksServiceProvider.php",
-            "target_marker": "SpiC",
-            "action": "change",
-            "phase": "P2"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Agents\\Internal\\Services\\AgentInvocationFactory",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Internal/Services/AgentInvocationFactory.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Agents\\Internal\\Services\\InvocationKeys",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Internal/Services/InvocationKeys.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Attachments\\Internal\\Support\\ImmutableJson",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Internal/Support/ImmutableJson.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Audit\\Contracts\\AuditIds",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Audit/Contracts/AuditIds.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Audit\\Internal\\Services\\AuditIdFactory",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Audit/Internal/Services/AuditIdFactory.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Audit\\Internal\\Services\\AuditRecordFactory",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Audit/Internal/Services/AuditRecordFactory.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Diagnostics\\Contracts\\ConnectionIndependentHealthCheck",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Diagnostics/Contracts/ConnectionIndependentHealthCheck.php",
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Diagnostics\\Data\\HealthCheckDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Diagnostics/Data/HealthCheckDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumContributions",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Internal/Contributions/ForumContributions.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumFoundationContribution",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Internal\\Contributions\\ForumOperationStages",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Internal/Contributions/ForumOperationStages.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Internal\\Sections\\ForumHttpSection",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Internal/Sections/ForumHttpSection.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Internal\\Settings\\ForumHttpSettings",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Internal/Settings/ForumHttpSettings.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Moderation\\Internal\\Contributions\\ForumModerationContribution",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Moderation/Internal/Contributions/ForumModerationContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Ranking\\Internal\\Contributions\\ForumRankingContribution",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Ranking/Internal/Contributions/ForumRankingContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\ReadState\\Internal\\Contributions\\ForumReadStateContribution",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/ReadState/Internal/Contributions/ForumReadStateContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Search\\Internal\\Contributions\\ForumSearchContribution",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Search/Internal/Contributions/ForumSearchContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Subscriptions\\Internal\\Contributions\\ForumSubscriptionContribution",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Subscriptions/Internal/Contributions/ForumSubscriptionContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Topics\\Internal\\Contributions\\ForumTopicContribution",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Topics/Internal/Contributions/ForumTopicContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Forum\\Votes\\Internal\\Contributions\\ForumVoteContribution",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Votes/Internal/Contributions/ForumVoteContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\EndpointGroups",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/EndpointGroups.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\Internal\\Bootstrap\\HttpBootstrap",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/Internal/Bootstrap/HttpBootstrap.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\Internal\\Rendering\\ChatomExceptionRenderer",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/Internal/Rendering/ChatomExceptionRenderer.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\Internal\\Routing\\CompiledRouteContribution",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/Internal/Routing/CompiledRouteContribution.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\Internal\\Routing\\HttpRouteCacheDoctor",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/Internal/Routing/HttpRouteCacheDoctor.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\Internal\\Routing\\HttpRoutePolicy",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/Internal/Routing/HttpRoutePolicy.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\Internal\\Routing\\RouteCapture",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/Internal/Routing/RouteCapture.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\Internal\\Routing\\RouteContributionLoader",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/Internal/Routing/RouteContributionLoader.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\Internal\\Routing\\RouteGroupGuard",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/Internal/Routing/RouteGroupGuard.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\RouteContribution",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/RouteContribution.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Http\\RouteDependencyProfile",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Http/RouteDependencyProfile.php",
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Internal\\Bootstrap\\CoreBindings",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Internal/Bootstrap/CoreBindings.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Operations\\Internal\\Bootstrap\\OperationBindings",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Operations/Internal/Bootstrap/OperationBindings.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Outbox\\Data\\OutboxConsumerDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Outbox/Data/OutboxConsumerDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Data\\CommandDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Data/CommandDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Data\\ConfigSectionDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Data/ConfigSectionDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Data\\MessageContributorDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Data/MessageContributorDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Data\\PrunerDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Data/PrunerDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Data\\PurgeMemberDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Data/PurgeMemberDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Data\\SchemaDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Data/SchemaDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Data\\SpaceDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Data/SpaceDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Internal\\Compilation\\ContributionCatalogue",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Internal/Compilation/ContributionCatalogue.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Internal\\Compilation\\GraphValidator",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Internal/Compilation/GraphValidator.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Plugins\\Internal\\Compilation\\IdentityCompiler",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Internal/Compilation/IdentityCompiler.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Repair\\Data\\RebuilderDefinition",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Repair/Data/RebuilderDefinition.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Repair\\Internal\\Bootstrap\\RepairBindings",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Repair/Internal/Bootstrap/RepairBindings.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Schema\\Internal\\Bootstrap\\SchemaBootstrap",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Schema/Internal/Bootstrap/SchemaBootstrap.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Support\\Internal\\ReadonlyValues",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Support/Internal/ReadonlyValues.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Outbox\\Internal\\Console\\OutboxCommand",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Outbox/Internal/Console/OutboxCommand.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P5"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Outbox\\Internal\\Console\\OutboxStatus",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Outbox/Internal/Console/OutboxStatus.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P5"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricActorKind",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricActorKind.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P5"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryError",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryError.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P5"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricDeliveryStatus",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricDeliveryStatus.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P5"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricLease",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricLease.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P5"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Telemetry\\Internal\\Enums\\MetricPhase",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Telemetry/Internal/Enums/MetricPhase.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P5"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Telemetry\\Internal\\Services\\SignalFields",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Telemetry/Internal/Services/SignalFields.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P5"
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Reads/ReadVisibilityRule.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P6"
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Internal\\Reads\\ViewerStateProjector",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Reads\\ViewerStateProjector",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Reads/ViewerStateProjector.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P6"
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostReadAdapters",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Compatibility\\LegacyHostReadAdapters",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Compatibility/LegacyHostReadAdapters.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P6"
-        },
-        {
-            "fqcn": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
-            "owner": "core",
-            "target": "Chatom\\Documents\\Contracts\\ProjectsPublicNode",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Contracts/ProjectsPublicNode.php",
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "AI-transcript"
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Contracts\\MessageContentData",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Contracts\\MessageContentData",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Contracts/MessageContentData.php",
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "AI-transcript"
-        },
-        {
-            "fqcn": "Chatom\\Documents\\Internal\\Services\\PublicDocumentProjection",
-            "owner": "core",
-            "target": "Chatom\\Documents\\Internal\\Services\\PublicDocumentProjection",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Internal/Services/PublicDocumentProjection.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "AI-transcript"
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Services\\CapturedMessageCleanup",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Services/CapturedMessageCleanup.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "AI-transcript"
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Enums\\Internal\\WebhookDeliveryStatus",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Enums/Internal/WebhookDeliveryStatus.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "AI-transcript"
-        },
-        {
-            "fqcn": "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
-            "owner": "core",
-            "target": "Chatom\\Outbox\\Internal\\DeliveryRowStatus",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Outbox/Internal/DeliveryRowStatus.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "AI-transcript"
-        },
-        {
-            "fqcn": "Chatom\\Outbox\\Internal\\OutboxRowStatus",
-            "owner": "core",
-            "target": "Chatom\\Outbox\\Internal\\OutboxRowStatus",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Outbox/Internal/OutboxRowStatus.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "AI-transcript"
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Internal\\Schema\\Steps\\V2\\AddAttachmentPosition",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Internal\\Schema\\Steps\\V2\\AddAttachmentPosition",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Internal/Schema/Steps/V2/AddAttachmentPosition.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Internal\\Support\\AttachmentAllowance",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Internal\\Support\\AttachmentAllowance",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Internal/Support/AttachmentAllowance.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddHighScaleForumIndexes",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddHighScaleForumIndexes",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Internal/Schema/Steps/V2/AddHighScaleForumIndexes.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Internal\\Schema\\Steps\\V2\\AddReadPosition",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Internal/Schema/Steps/V2/AddReadPosition.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\WritesTaxonomyTree",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Taxonomy\\Internal\\Models\\WritesTaxonomyTree",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Taxonomy/Internal/Models/WritesTaxonomyTree.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Data\\MessageStreamCursor",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Data\\MessageStreamCursor",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Data/MessageStreamCursor.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Internal\\Persistence\\MessageHides",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Persistence\\MessageHides",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Persistence/MessageHides.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Poll\\Internal\\Models\\BindsSchemaSpace",
-            "owner": "poll",
-            "target": "Chatom\\Poll\\Internal\\Models\\BindsSchemaSpace",
-            "target_owner": "poll",
-            "target_path": "packages/poll/src/Internal/Models/BindsSchemaSpace.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\AddHighScaleCoreIndexes",
-            "owner": "core",
-            "target": "Chatom\\Schema\\Internal\\Steps\\V2\\AddHighScaleCoreIndexes",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Schema/Internal/Steps/V2/AddHighScaleCoreIndexes.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Schema\\Internal\\Steps\\V2\\CreateMessageHides",
-            "owner": "core",
-            "target": "Chatom\\Schema\\Internal\\Steps\\V2\\CreateMessageHides",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Schema/Internal/Steps/V2/CreateMessageHides.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Spaces\\Internal\\Persistence\\SpaceBoundModel",
-            "owner": "core",
-            "target": "Chatom\\Spaces\\Internal\\Persistence\\SpaceBoundModel",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Spaces/Internal/Persistence/SpaceBoundModel.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Support\\Internal\\SqliteUniqueColumns",
-            "owner": "core",
-            "target": "Chatom\\Support\\Internal\\SqliteUniqueColumns",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Support/Internal/SqliteUniqueColumns.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\Models\\Internal\\Concerns\\FollowsSpaceKeys",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Models\\Internal\\Concerns\\FollowsSpaceKeys",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Models/Internal/Concerns/FollowsSpaceKeys.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
-            "owner": "core",
-            "target": "Chatom\\Operations\\Internal\\Contracts\\CommittedReceiptReader",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Operations/Internal/Contracts/CommittedReceiptReader.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
-            "owner": "core",
-            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptCommand",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptCommand.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
-            "owner": "core",
-            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptGate",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptGate.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy",
-            "owner": "core",
-            "target": "Chatom\\Operations\\Internal\\Pipeline\\Contracts\\CommittedReceiptStrategy",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Operations/Internal/Pipeline/Contracts/CommittedReceiptStrategy.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "fqcn": "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
-            "owner": "core",
-            "target": "Chatom\\Messages\\Internal\\Http\\Requests\\ValidatesDocumentSize",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Http/Requests/ValidatesDocumentSize.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-12-12 shares document size validation between send and edit requests."
-        },
-        {
-            "fqcn": "Chatom\\Search\\Internal\\Services\\RankedSearchPage",
-            "owner": "core",
-            "target": "Chatom\\Search\\Internal\\Services\\RankedSearchPage",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Search/Internal/Services/RankedSearchPage.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "D-review2026-12-12 isolates the bounded search refill loop."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Configuration\\AttachmentsOptions",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Configuration/AttachmentsOptions.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Diagnostics\\AttachmentsDoctorCheck",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Diagnostics/AttachmentsDoctorCheck.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Errors\\AttachmentsProblemDefinitions",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Errors\\AttachmentsProblemDefinitions",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Errors/AttachmentsProblemDefinitions.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsBindingsRegistrar",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsBindingsRegistrar",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Laravel/Registrars/AttachmentsBindingsRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsExtensionRegistrar",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Laravel\\Registrars\\AttachmentsExtensionRegistrar",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Laravel/Registrars/AttachmentsExtensionRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Schema\\AttachmentsSchemaSets",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Schema/AttachmentsSchemaSets.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Configuration\\ChatomOptions",
-            "owner": "core",
-            "target": "Chatom\\Configuration\\ChatomOptions",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Configuration/ChatomOptions.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Diagnostics\\ChatomDoctorCheck",
-            "owner": "core",
-            "target": "Chatom\\Diagnostics\\ChatomDoctorCheck",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Diagnostics/ChatomDoctorCheck.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Errors\\ChatomProblemDefinitions",
-            "owner": "core",
-            "target": "Chatom\\Errors\\ChatomProblemDefinitions",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Errors/ChatomProblemDefinitions.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Errors\\Enums\\ChatomErrorCode",
-            "owner": "core",
-            "target": "Chatom\\Errors\\Enums\\ChatomErrorCode",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Errors/Enums/ChatomErrorCode.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Errors\\Internal\\LegacyWireErrorCode",
-            "owner": "core",
-            "target": "Chatom\\Errors\\Internal\\LegacyWireErrorCode",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Errors/Internal/LegacyWireErrorCode.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Configuration\\ForumOptions",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Configuration\\ForumOptions",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Configuration/ForumOptions.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Diagnostics\\ForumDoctorCheck",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Diagnostics/ForumDoctorCheck.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Errors\\ForumProblemDefinitions",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Errors\\ForumProblemDefinitions",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Errors/ForumProblemDefinitions.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Laravel\\Registrars\\ForumBindingsRegistrar",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Laravel\\Registrars\\ForumBindingsRegistrar",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Laravel/Registrars/ForumBindingsRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Laravel\\Registrars\\ForumExtensionRegistrar",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Laravel\\Registrars\\ForumExtensionRegistrar",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Laravel/Registrars/ForumExtensionRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomBindingsRegistrar",
-            "owner": "core",
-            "target": "Chatom\\Laravel\\Registrars\\ChatomBindingsRegistrar",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Laravel/Registrars/ChatomBindingsRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomConfigRegistrar",
-            "owner": "core",
-            "target": "Chatom\\Laravel\\Registrars\\ChatomConfigRegistrar",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Laravel/Registrars/ChatomConfigRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomExtensionRegistrar",
-            "owner": "core",
-            "target": "Chatom\\Laravel\\Registrars\\ChatomExtensionRegistrar",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Laravel/Registrars/ChatomExtensionRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomPackmanRegistrar",
-            "owner": "core",
-            "target": "Chatom\\Laravel\\Registrars\\ChatomPackmanRegistrar",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Laravel/Registrars/ChatomPackmanRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Laravel\\Registrars\\ChatomRuntimeRegistrar",
-            "owner": "core",
-            "target": "Chatom\\Laravel\\Registrars\\ChatomRuntimeRegistrar",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Laravel/Registrars/ChatomRuntimeRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Plugins\\ChatomCorePlugin",
-            "owner": "core",
-            "target": "Chatom\\Plugins\\ChatomCorePlugin",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/ChatomCorePlugin.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Plugins\\Contracts\\ChatomExtension",
-            "owner": "core",
-            "target": "Chatom\\Plugins\\Contracts\\ChatomExtension",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Contracts/ChatomExtension.php",
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck",
-            "owner": "poll",
-            "target": "Chatom\\Poll\\Diagnostics\\PollDoctorCheck",
-            "target_owner": "poll",
-            "target_path": "packages/poll/src/Diagnostics/PollDoctorCheck.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Poll\\Enums\\PollErrorCode",
-            "owner": "poll",
-            "target": "Chatom\\Poll\\Enums\\PollErrorCode",
-            "target_owner": "poll",
-            "target_path": "packages/poll/src/Enums/PollErrorCode.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Poll\\Errors\\PollProblemDefinitions",
-            "owner": "poll",
-            "target": "Chatom\\Poll\\Errors\\PollProblemDefinitions",
-            "target_owner": "poll",
-            "target_path": "packages/poll/src/Errors/PollProblemDefinitions.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Poll\\Exceptions\\InvalidPollException",
-            "owner": "poll",
-            "target": "Chatom\\Poll\\Exceptions\\InvalidPollException",
-            "target_owner": "poll",
-            "target_path": "packages/poll/src/Exceptions/InvalidPollException.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Poll\\Laravel\\Registrars\\PollExtensionRegistrar",
-            "owner": "poll",
-            "target": "Chatom\\Poll\\Laravel\\Registrars\\PollExtensionRegistrar",
-            "target_owner": "poll",
-            "target_path": "packages/poll/src/Laravel/Registrars/PollExtensionRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Poll\\Schema\\PollSchemaSets",
-            "owner": "poll",
-            "target": "Chatom\\Poll\\Schema\\PollSchemaSets",
-            "target_owner": "poll",
-            "target_path": "packages/poll/src/Schema/PollSchemaSets.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Schema\\ChatomSchemaSets",
-            "owner": "core",
-            "target": "Chatom\\Schema\\ChatomSchemaSets",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Schema/ChatomSchemaSets.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
-            "owner": "voice-message",
-            "target": "Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions",
-            "target_owner": "voice-message",
-            "target_path": "packages/voice-message/src/Configuration/VoiceMessageOptions.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck",
-            "owner": "voice-message",
-            "target": "Chatom\\VoiceMessage\\Diagnostics\\VoiceMessageDoctorCheck",
-            "target_owner": "voice-message",
-            "target_path": "packages/voice-message/src/Diagnostics/VoiceMessageDoctorCheck.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\VoiceMessage\\Enums\\VoiceMessageProblemCode",
-            "owner": "voice-message",
-            "target": "Chatom\\VoiceMessage\\Enums\\VoiceMessageProblemCode",
-            "target_owner": "voice-message",
-            "target_path": "packages/voice-message/src/Enums/VoiceMessageProblemCode.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\VoiceMessage\\Errors\\VoiceMessageProblemDefinitions",
-            "owner": "voice-message",
-            "target": "Chatom\\VoiceMessage\\Errors\\VoiceMessageProblemDefinitions",
-            "target_owner": "voice-message",
-            "target_path": "packages/voice-message/src/Errors/VoiceMessageProblemDefinitions.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\VoiceMessage\\Laravel\\Registrars\\VoiceMessageExtensionRegistrar",
-            "owner": "voice-message",
-            "target": "Chatom\\VoiceMessage\\Laravel\\Registrars\\VoiceMessageExtensionRegistrar",
-            "target_owner": "voice-message",
-            "target_path": "packages/voice-message/src/Laravel/Registrars/VoiceMessageExtensionRegistrar.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Configuration\\WebhooksOptions",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Configuration/WebhooksOptions.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Diagnostics\\WebhooksDoctorCheck",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Diagnostics/WebhooksDoctorCheck.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\Enums\\WebhooksErrorCode",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Enums\\WebhooksErrorCode",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Enums/WebhooksErrorCode.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Webhooks\\Errors\\WebhooksProblemDefinitions",
-            "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Errors\\WebhooksProblemDefinitions",
-            "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Errors/WebhooksProblemDefinitions.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
             "fqcn": "Chatom\\Webhooks\\Laravel\\Registrars\\WebhooksBindingsRegistrar",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Laravel\\Registrars\\WebhooksBindingsRegistrar",
@@ -15367,125 +15131,35 @@
             "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
-            "fqcn": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets",
+            "fqcn": "Chatom\\Webhooks\\Models\\Internal\\Concerns\\FollowsSpaceKeys",
             "owner": "webhooks",
-            "target": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets",
+            "target": "Chatom\\Webhooks\\Models\\Internal\\Concerns\\FollowsSpaceKeys",
             "target_owner": "webhooks",
-            "target_path": "packages/webhooks/src/Schema/WebhooksSchemaSets.php",
+            "target_path": "packages/webhooks/src/Models/Internal/Concerns/FollowsSpaceKeys.php",
             "target_marker": "internal",
             "action": "new",
             "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+            "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
         },
         {
-            "fqcn": "Chatom\\Testkit\\Internal\\Enums\\TestkitErrorCode",
-            "owner": "testkit",
-            "target": "Chatom\\Testkit\\Internal\\Enums\\TestkitErrorCode",
-            "target_owner": "testkit",
-            "target_path": "packages/testkit/src/Internal/Enums/TestkitErrorCode.php",
+            "fqcn": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Models/Internal/WebhookDelivery.php",
             "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Slice C Packman error catalogue: internal definition of the existing unsafe test database failure; see packages/testkit/CHANGELOG.md."
+            "action": "relocate",
+            "phase": "P3"
         },
         {
-            "fqcn": "Chatom\\Testkit\\Internal\\Errors\\TestkitProblemDefinitions",
-            "owner": "testkit",
-            "target": "Chatom\\Testkit\\Internal\\Errors\\TestkitProblemDefinitions",
-            "target_owner": "testkit",
-            "target_path": "packages/testkit/src/Internal/Errors/TestkitProblemDefinitions.php",
+            "fqcn": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Models/Internal/WebhookEndpoint.php",
             "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Slice C Packman error catalogue: internal definition of the existing unsafe test database failure; see packages/testkit/CHANGELOG.md."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Panels\\AttachmentsPanelProvider",
-            "owner": "attachments",
-            "target": "Chatom\\Attachments\\Panels\\AttachmentsPanelProvider",
-            "target_owner": "attachments",
-            "target_path": "packages/attachments/src/Panels/AttachmentsPanelProvider.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Diagnostics\\Internal\\Services\\PackmanHealthCheckAdapter",
-            "owner": "core",
-            "target": "Chatom\\Diagnostics\\Internal\\Services\\PackmanHealthCheckAdapter",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Diagnostics/Internal/Services/PackmanHealthCheckAdapter.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Panels\\ForumPanelProvider",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Panels\\ForumPanelProvider",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Panels/ForumPanelProvider.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Schema\\ForumSchemaSets",
-            "owner": "forum",
-            "target": "Chatom\\Forum\\Schema\\ForumSchemaSets",
-            "target_owner": "forum",
-            "target_path": "packages/forum/src/Schema/ForumSchemaSets.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Panels\\ChatomPanelProvider",
-            "owner": "core",
-            "target": "Chatom\\Panels\\ChatomPanelProvider",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Panels/ChatomPanelProvider.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Plugins\\Internal\\ChatomPluginActivationGate",
-            "owner": "core",
-            "target": "Chatom\\Plugins\\Internal\\ChatomPluginActivationGate",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Plugins/Internal/ChatomPluginActivationGate.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Poll\\Panels\\PollPanelProvider",
-            "owner": "poll",
-            "target": "Chatom\\Poll\\Panels\\PollPanelProvider",
-            "target_owner": "poll",
-            "target_path": "packages/poll/src/Panels/PollPanelProvider.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\VoiceMessage\\Panels\\VoiceMessagePanelProvider",
-            "owner": "voice-message",
-            "target": "Chatom\\VoiceMessage\\Panels\\VoiceMessagePanelProvider",
-            "target_owner": "voice-message",
-            "target_path": "packages/voice-message/src/Panels/VoiceMessagePanelProvider.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P4",
-            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
+            "action": "relocate",
+            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Webhooks\\Panels\\WebhooksPanelProvider",
@@ -15499,64 +15173,35 @@
             "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *PanelProvider, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Agents\\Contracts\\AgentReplyPruner",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Contracts/AgentReplyPruner.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P3"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Agents\\Data\\AgentReplyPruneResult",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Data/AgentReplyPruneResult.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P3"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Agents\\Internal\\Services\\AgentReplyRetentionPruner",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Internal/Services/AgentReplyRetentionPruner.php",
+            "fqcn": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Schema/WebhooksSchemaSets.php",
             "target_marker": "internal",
             "action": "new",
+            "phase": "P4",
+            "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\WebhooksPlugin",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\WebhooksPlugin",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/WebhooksPlugin.php",
+            "target_marker": "SpiC",
+            "action": "relocate",
             "phase": "P3"
         },
         {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Messages\\Contracts\\MessagePurge",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Contracts/MessagePurge.php",
-            "target_marker": "SpiI",
-            "action": "new",
-            "phase": "P3"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Messages\\Data\\PurgeMessage",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Data/PurgeMessage.php",
-            "target_marker": "Api",
-            "action": "new",
-            "phase": "P3"
-        },
-        {
-            "fqcn": null,
-            "owner": null,
-            "target": "Chatom\\Messages\\Internal\\Services\\MessagePurgeService",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Internal/Services/MessagePurgeService.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P3"
+            "fqcn": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/WebhooksServiceProvider.php",
+            "target_marker": "SpiC",
+            "action": "change",
+            "phase": "P2"
         }
     ]
 }

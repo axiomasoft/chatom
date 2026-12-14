@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Testing\StagedAttachment;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -130,7 +131,6 @@ it('resolves the chatom.voice-message definition from the node registry', functi
         ->and($definition->isInteractive())->toBeFalse()
         ->and($registry->decode($definition, ['attachmentIndex' => 0]))->toBeInstanceOf(VoiceMessageData::class)
         ->and($definition->handler)->toBeNull()
-        ->and($definition->stateModel)->toBeNull()
         ->and($definition->storage)->toBe(NodeStorage::External)
         ->and($definition->reference)->toBe(ReferencePolicy::Snapshot)
         ->and($definition->kind)->toBe(NodeKind::Block);
@@ -234,13 +234,13 @@ it('persists a message whose content carries a valid chatom.voice-message node a
         body: '',
         content: $document,
         contributions: ['attachments' => [
-            StagedAttachment::forSend(new AttachmentData(
+            StagedAttachment::forChannel(new AttachmentData(
                 type: MediaKind::Voice,
                 url: 'https://example.test/note.ogg',
                 sizeBytes: 4096,
                 name: 'note.ogg',
                 meta: ['duration_ms' => 18342],
-            ), $sender, $channel),
+            ), $sender, ChannelId::from((string) $channel->getKey())),
         ]],
     ));
 

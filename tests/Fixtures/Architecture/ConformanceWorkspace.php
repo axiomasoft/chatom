@@ -29,7 +29,7 @@ function conformanceTestRemove(string $directory): void
 
         return;
     }
-    foreach (glob($directory.'/{,.}*', GLOB_BRACE | GLOB_NOSORT) ?: [] as $entry) {
+    foreach (array_map(static fn (string $name): string => $directory.'/'.$name, scandir($directory) ?: []) as $entry) {
         if (in_array(basename($entry), ['.', '..'], true)) {
             continue;
         }

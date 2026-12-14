@@ -11,6 +11,7 @@ use Chatom\Outbox\Data\DeliveryDefinition;
 use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Outbox\Data\DeliverySource;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Outbox\Exceptions\DeliveryIntentConflict;
@@ -102,7 +103,7 @@ final class LedgerPlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->delivery(new DeliveryDefinition('test.delivery.send', LedgerHandler::class, self::$version, array_values(array_unique([1, self::$version])), maxAttempts: self::$maxAttempts))
-            ->outboxConsumer(LedgerConsumer::class);
+            ->outboxConsumerDefinition(new OutboxConsumerDefinition('test.delivery', LedgerConsumer::class));
     }
 }
 

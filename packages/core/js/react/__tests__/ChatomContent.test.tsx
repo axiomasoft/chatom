@@ -185,16 +185,16 @@ describe("ChatomContent", () => {
     expect(view.container.textContent).not.toContain("too deep");
     expect(view.container.textContent).toContain("[future-container]");
   });
-  it("MessageItem renders documents and preserves deleted/legacy bodies", () => {
+  it("MessageItem renders documents and preserves deleted/plain bodies", () => {
     const message = serverMessage({
       id: "m",
-      body: "legacy",
+      body: "plain",
       content: doc([{ type: "text", text: "document" }]),
     });
     const view = render(<MessageItem message={message} />);
     expect(view.container.textContent).toContain("document");
     view.rerender(<MessageItem message={{ ...message, content: null }} />);
-    expect(view.container.textContent).toContain("legacy");
+    expect(view.container.textContent).toContain("plain");
     view.rerender(<MessageItem message={{ ...message, type: "deleted" }} />);
     expect(view.container.textContent).toContain("Message deleted");
     expect(view.container.textContent).not.toContain("document");

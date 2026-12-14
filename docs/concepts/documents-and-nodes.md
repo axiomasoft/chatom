@@ -76,7 +76,7 @@ NodeDefinition::make('acme.badge')
 | `kind` | `NodeKind::Block` (its own line) or `NodeKind::Inline` (inside a paragraph). |
 | `storage` | `NodeStorage::Inline` keeps the whole payload in the node. `ChildState` keeps state in a typed child table keyed by `instanceId`. `External` points at data stored elsewhere. |
 | `reference` | `ReferencePolicy::Snapshot` freezes a copy of the source object into the node, `Reference` keeps a live pointer, `Both` keeps both. |
-| `interactive` | Names an `ExtensionHandler` that owns the node's actions, such as a poll vote. |
+| `interactive` | Names an `ExtensionHandlerV2` that owns the node's actions, such as a poll vote. |
 
 A pointer stored before this rule may still hold a class name. It keeps working as stored, an edit that carries it unchanged is accepted, and `chatom:doctor` lists such rows (`DOC-STORED-001`); chatom never rewrites them.
 

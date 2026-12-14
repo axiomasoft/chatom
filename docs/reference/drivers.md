@@ -143,7 +143,7 @@ interface PushDriver
 }
 ```
 
-Push is optional. The `null` driver is the default and creates no obligation. A configured non-null driver in the default `durable` mode records one `core.push.fanout` intent before commit; a staging failure rolls the operation back, and a transport failure retries that intent. `legacy_after_commit` is the migration-only best-effort bulk path and is not the target guarantee.
+Push is optional. The `null` driver is the default and creates no obligation. A configured non-null driver in `durable` mode records one `core.push.fanout` intent before commit; a staging failure rolls the operation back, and a transport failure retries that intent.
 
 ### PresenceStore
 

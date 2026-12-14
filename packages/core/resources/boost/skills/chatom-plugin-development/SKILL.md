@@ -16,8 +16,8 @@ walkthrough is `docs/advanced/plugins.md`; the example package is `examples/acme
   class name, a scalar or a readonly value object, so the plugin graph survives the `chatom:optimize` cache.
 - A plugin depends on core, never the reverse, and never writes a table another package owns.
 - Import only `#[Packman\Attributes\Api]` and `#[Packman\Attributes\Spi]` types, never an `Internal` namespace.
-- The plugin id is dot-separated lowercase kebab-case, such as `acme.badge`. Ids starting with `chatom.`, `core` or
-  `legacy.` are reserved for classes in the `Chatom\` namespace.
+- The plugin id is dot-separated lowercase kebab-case, such as `acme.badge`. Ids starting with `chatom.` or `core`
+  are reserved for classes in the `Chatom\` namespace.
 - Composer is the version authority; `Packman\Plugins\Data\Plugin\PluginManifest` carries id, version, dependencies, and optional resource/database metadata.
 
 ## Steps
@@ -27,9 +27,9 @@ walkthrough is `docs/advanced/plugins.md`; the example package is `examples/acme
 2. Provider: in `register()` call `Chatom\Plugins\Plugins::add($this->app, YourPlugin::class)`. Registering after the
    definitions are resolved is refused.
 3. Plugin: implement `Packman\Plugins\Contracts\Registry\ExtensionPlugin` (+ composable `Packman\Extensions\Contracts\*` facets such as `WithConfiguration`, `WithSchema`, `WithSlots`, `WithDiagnostics`, `WithCapabilities`) and `Chatom\Plugins\Contracts\ChatomExtension` when registering chatom domain declarations; return a `Packman\Plugins\Data\Plugin\PluginManifest` from `manifest()` and list domain contributions on `Chatom\Plugins\PluginRegistrar` in `contribute()`.
-4. Contribute what you need: `node()` for a versioned document node with a codec and upgraders, `schema()` for your
+4. Contribute what you need: `node()` for a versioned document node with a codec and upgraders, `schemaDefinition()` for your
    own tables, `stage()` for a pipeline stage on an existing operation, `operation()` for a new write,
-   `eventFamily()`, `routes()`, `config()`, `driver()`, `agent()` and operator tooling.
+   `eventFamily()`, `routeGroup()`, `configDefinitions()`, `driver()`, `agent()` and operator tooling.
 5. Stages: choose the phase and the effects honestly (a database write belongs in the project phase, an external call
    after commit). Facts on the operation context are typed and write-once. Core authorization, the transaction and
    receipts cannot be removed. A plugin operation needs its own authorize stage and exactly one persist stage, and its

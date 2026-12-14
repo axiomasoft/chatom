@@ -7,6 +7,7 @@ namespace Chatom\Tests\Fixtures\Composition;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Data\MessageContributorDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Data\SpaceId;
@@ -23,7 +24,7 @@ final class PortViewContributor implements MessageViewContributor
 
     public function key(): string
     {
-        return 'fixture.badge';
+        return 'fixture.ports.view';
     }
 
     public function hydrate(SpaceId $space, array $messages): array
@@ -47,7 +48,7 @@ final class PortOtherContributor implements MessageViewContributor
 
     public function key(): string
     {
-        return 'fixture.other';
+        return 'fixture.ports.other';
     }
 
     public function hydrate(SpaceId $space, array $messages): array
@@ -72,7 +73,9 @@ final class PortContributorsPlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->messageContributor(PortViewContributor::class)->messageContributor(PortOtherContributor::class);
+        $registrar
+            ->messageContributorDefinition(new MessageContributorDefinition('fixture.ports.view', PortViewContributor::class, ['fixture_badge']))
+            ->messageContributorDefinition(new MessageContributorDefinition('fixture.ports.other', PortOtherContributor::class, []));
     }
 }
 

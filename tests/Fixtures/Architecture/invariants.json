@@ -145,7 +145,7 @@
         },
         "write-boundary": {
             "description": "Cross-package writes: owner operations only, foreign DML refused.",
-            "source": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php"
+            "source": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php"
         },
         "http-routes": {
             "description": "Typed route groups, middleware policy and the global and per-group switches.",
@@ -216,7 +216,7 @@
         "state": "pending",
         "envelope": "artifacts/architecture/final-review.json"
     },
-    "digest": "6de57d8647202133afbed3b8378aad73bedab51e1d8375e94f1f826862bd771b",
+    "digest": "865db7103663d8eabcbdd7592d2c798857d0743539a37805c04b37cb99b6bff2",
     "invariants": [
         {
             "implementation_owners": [
@@ -650,7 +650,7 @@
                     "tests/Arch/ReadBoundaryTest.php::passes strict qualification with empty read debt and shares the guarded registry with the write gate"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
             },
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
@@ -2163,7 +2163,7 @@
                 ],
                 "negative": [
                     "tests/Arch/OwnershipNegativeControlsTest.php::N13: the audited feature to core UPDATE passes the import, table and classmap guards and is caught by the write gate",
-                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
             },
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
@@ -2350,7 +2350,7 @@
                 "negative": [
                     "tests/Unit/Operations/EffectPolicyTest.php::rejects declared network queue and filesystem I/O throughout Lock to Record",
                     "tests/Unit/Operations/EffectPolicyTest.php::rejects business delivery before commit including third-party Validate",
-                    "tests/Unit/Operations/EffectPolicyTest.php::requires explicit admission for plugin pretransaction legacy External while retaining host compatibility"
+                    "tests/Unit/Operations/EffectPolicyTest.php::rejects a foreign sole writer or missing owner authorization despite legal database effects"
                 ]
             }
         },
@@ -2729,7 +2729,7 @@
                     "tests/Arch/ValueObjectPurityTest.php::accepts pure scalar and nested values and keeps EventEnvelope pure"
                 ],
                 "negative": [
-                    "tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and first-party legacy calls"
+                    "tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and context minting"
                 ]
             },
             "verification_notes": "P4.5 correction: exact positive and negative selectors passed on the corrected worktree. Receipt: var/quality/P4.5-correction/proof-coverage.json (entries /receipts/29, /receipts/30; source_tree_sha256 binds the executed product files to base SHA 9f57e3fcef2102147ed75f41bc7d0cd47a1d9a55). Each entry records actual matching JUnit cases, assertions, zero skips and its log. Fresh P4 evidence only; no P3.10 receipt reused. Final committed-SHA acceptance belongs to the conductor."
@@ -2761,7 +2761,7 @@
                     "tests/Arch/ReadBoundaryTest.php::passes strict qualification with empty read debt and shares the guarded registry with the write gate"
                 ],
                 "negative": [
-                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass"
+                    "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations and own-model lazy foreign relations fail while snapshot reads pass"
                 ]
             },
             "verification_notes": "P2.6 cumulative F1/F2 correction: owner-boundary positive/negative selectors, operation and Forum contract proofs, affected-file PHPStan and disposable PostgreSQL/MySQL current-read/lock/replay proofs passed. Exact receipts: var/quality/P2.6-correction/commands.jsonl, boundary-final-selectors.log, runtime-core.log, obligation-proofs.log (operation/Forum cases passed; intermediate boundary failures were corrected in boundary-proof-correction.log and boundary-final-selectors.log), phpstan-complete-correction.log (96 files, exit 0), race-pgsql-final.log and race-mysql-final.log. No migration debt; full acceptance remains the conductor gate. Continuation proof: var/quality/P2.6-correction/continuation-20261027/commands.jsonl (14 Arch tests, 36 SQLite moderation tests / 254 assertions, controller PHPStan zero errors). Full acceptance remains pending with the conductor."
@@ -2785,7 +2785,7 @@
                     "tests/Arch/FrozenIdentitiesTest.php::keeps first-party row writers and schema free of deployment identities",
                     "tests/Arch/FrozenIdentitiesTest.php::accepts protocol aliases in the actual Poll writer and rejects FQCN package and deployment pointers",
                     "tests/Integration/Security/StoredIdentityConventionTest.php::reads existing legacy pointers without rewriting them and diagnoses their owning health slice",
-                    "tests/Integration/Documents/LegacyHostNodeCompatibilityTest.php::retains external-host own-schema writes reads reconciliation source health and readonly action replay"
+                    "tests/Arch/FrozenIdentitiesTest.php::keeps every frozen identity identical to the code"
                 ],
                 "negative": [
                     "tests/Arch/FrozenIdentitiesTest.php::detects deployment columns and class defaults in an actual first-party schema step",
@@ -3420,7 +3420,7 @@
                 "negative": [
                     "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::isolates duplicate inserts in PostgreSQL and rejects changed stored content under the same ID",
                     "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::retries a destination commit with a lost response and parks a conflicting record",
-                    "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::keeps legacy custom recorder synchronous with nullable IDs and rejects it as a required sink",
+                    "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::rejects non-idempotent audit sinks when enabled and allows runtime config when disabled",
                     "tests/Integration/Outbox/DurableAuditTest.php::rolls back the mutation event and audit intent together when Record fails"
                 ]
             },
@@ -4731,7 +4731,7 @@
             ],
             "proof": {
                 "positive": [
-                    "tests/Arch/ApiClassificationTest.php::announces retained host model adapters with versioned markers and migration successors",
+                    "tests/Arch/PublicBudgetTest.php::requires an exact live necessity record for every real addition",
                     "tests/Arch/DocumentationBoundaryTest.php::selected architecture declarations retain the adopted boundary support and compatibility facts"
                 ],
                 "negative": [

@@ -32,7 +32,7 @@ final readonly class SnapshotViewerProjection implements MessageViewerProjection
         if ($messages === []) {
             return [];
         }
-        // Legacy internal evaluator owns these models; no model crosses the public snapshot seam.
+        // Internal evaluator owns these models; no model crosses the public snapshot seam.
         $models = $this->batch->findMany(array_map(static fn (MessageSnapshot $message): string => $message->id->value, $messages), $this->storage->spaces->get($space));
         $state = $this->projection->forPage($models, $this->actors->resolve($viewer), $space->value, $singleChannel?->value);
 

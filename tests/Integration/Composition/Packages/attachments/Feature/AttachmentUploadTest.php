@@ -325,13 +325,13 @@ it('keeps hostile filenames out of storage paths and never overwrites another up
             $files[] = $path;
         }
 
-        $first = $service->upload(
-            $channel,
+        $first = $service->uploadToChannel(
+            ChannelId::from((string) $channel->getKey()),
             new UploadedFile($files[0], '../../same.txt', 'text/plain', null, true),
             actor: attachmentActor($actorId),
         );
-        $second = $service->upload(
-            $channel,
+        $second = $service->uploadToChannel(
+            ChannelId::from((string) $channel->getKey()),
             new UploadedFile($files[1], '../../same.txt', 'text/plain', null, true),
             actor: attachmentActor($actorId),
         );
@@ -743,8 +743,8 @@ it('refuses an upload inside a database transaction before any bytes are written
 it('applies channel membership to direct PHP uploads as well as HTTP uploads', function (): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    expect(fn () => app(AttachmentService::class)->upload(
-        $channel,
+    expect(fn () => app(AttachmentService::class)->uploadToChannel(
+        ChannelId::from((string) $channel->getKey()),
         UploadedFile::fake()->image('outsider.png'),
         actor: attachmentActor('819d33f2-58ad-419c-b05e-dd0c2f6ecc75'),
     ))->toThrow(ActionNotAllowedException::class);
@@ -768,7 +768,7 @@ it('refuses upload for muted members and guests lacking SendMessage before stagi
         $this->postJson(attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]), ['file' => $file], attachmentHeaders($actorId))
             ->assertForbidden()->assertJsonPath('code', 'action_not_allowed');
     } else {
-        expect(fn () => app(AttachmentService::class)->upload($channel, $file, actor: attachmentActor($actorId)))
+        expect(fn () => app(AttachmentService::class)->uploadToChannel(ChannelId::from((string) $channel->getKey()), $file, actor: attachmentActor($actorId)))
             ->toThrow(ActionNotAllowedException::class);
     }
     expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
@@ -781,7 +781,7 @@ it('refuses a channel id containing traversal before staging', function (): void
     $bad = 'channel/../outside';
     $channel->setAttribute('id', $bad);
 
-    expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
+    expect(fn () => app(AttachmentService::class)->uploadToChannel(ChannelId::from((string) $channel->getKey()), UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
         ->toThrow(ActionNotAllowedException::class);
     expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
 });

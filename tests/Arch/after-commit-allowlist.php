@@ -17,10 +17,6 @@ return (static function (): array {
     ];
 
     return [
-        'agents.trigger' => [
-            'reason' => 'legacy non-durable handlers only: enqueues a job after commit. Configured durable agents are captured by CaptureAgentInvocations before commit and skip this stage',
-            'recovery' => 'none for the legacy enqueue. Durable invocations resume from the delivery row and reply slots',
-        ],
         'broadcasting.publish-extension-updated' => $realtime,
         'broadcasting.publish-member-added' => $realtime,
         'broadcasting.publish-member-removed' => $realtime,
@@ -41,12 +37,8 @@ return (static function (): array {
             'recovery' => 'none for the write: the same facts are in the outbox row recorded in the transaction; a failing listener is reported and not replayed',
         ],
         'core.notify-offline' => [
-            'reason' => 'durable mode only wakes the relay for the core.push.fanout intent recorded before commit; explicit legacy_after_commit is the named migration-only best-effort sendBulk exception',
-            'recovery' => 'durable: tenant-aware chatom:relay resumes bounded fanout and per-recipient delivery; legacy_after_commit: no recovery or conformance claim',
-        ],
-        'forum.rescore-deleted' => [
-            'reason' => 'retained compatibility stage ID is a no-op; the rerank mark is already stored in the transaction',
-            'recovery' => 'the needs_rerank mark set in Project is picked up by chatom:forum:rerank',
+            'reason' => 'wakes the relay for the core.push.fanout intent recorded before commit',
+            'recovery' => 'tenant-aware chatom:relay resumes bounded fanout and per-recipient delivery',
         ],
     ];
 })();

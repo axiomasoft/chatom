@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal\Compilation;
 
-use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
 use Chatom\Plugins\Data\ConfigSectionDefinition;
 use Chatom\Plugins\Data\MessageContributorDefinition;
 use Chatom\Plugins\Data\SpaceDefinition;
@@ -80,17 +79,6 @@ final readonly class IdentityCompiler
                 $values = [];
                 foreach ($node['declarations'][$slot] ?? [] as $index => $definition) {
                     $location = $node['class'].'::'.$slot.'['.$index.']';
-
-                    if (is_string($definition)) {
-                        if (FirstPartyOwners::contains($owner, $node['class'])) {
-                            $this->checks->problems[] = "PLUGIN_TYPED_IDENTITY_REQUIRED {$owner} {$location} {$definition}";
-                        }
-                        // Legacy identity is unknown until runtime, including no-argument constructors.
-                        $this->checks->claim($slot.' handler', $definition, $owner, $location);
-                        $values[] = $definition;
-
-                        continue;
-                    }
 
                     if (! $definition instanceof $type) {
                         $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$owner} {$location} expected {$type}";

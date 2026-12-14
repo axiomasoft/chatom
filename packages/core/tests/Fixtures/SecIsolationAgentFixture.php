@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Core\Tests\Fixtures;
 
-use Chatom\Agents\Contracts\AgentHandler;
-use Chatom\Agents\Contracts\AgentReply;
-use Chatom\Agents\Contracts\AgentTrigger;
+use Chatom\Agents\Contracts\DurableAgentHandler;
+use Chatom\Agents\Contracts\DurableAgentReply;
 use Chatom\Agents\Data\AgentDefinition;
+use Chatom\Agents\Data\AgentInvocation;
 use Chatom\Agents\Triggers\MentionTrigger;
 use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
@@ -20,14 +20,9 @@ final class SecIsolationAgentState
     public static int $runs = 0;
 }
 
-final readonly class SecIsolationAgentHandler implements AgentHandler
+final readonly class SecIsolationAgentHandler implements DurableAgentHandler
 {
-    public function key(): string
-    {
-        return 'sec-agent-handler';
-    }
-
-    public function handle(AgentTrigger $trigger, AgentReply $reply): void
+    public function handle(AgentInvocation $invocation, DurableAgentReply $reply): void
     {
         SecIsolationAgentState::$runs++;
     }
@@ -49,7 +44,6 @@ final class SecIsolationAgentPlugin implements ChatomExtension, ExtensionPlugin
             handler: SecIsolationAgentHandler::class,
             trigger: MentionTrigger::class,
             maxDepth: 2,
-            durable: false,
             handlerKey: 'sec-agent-handler',
         ));
     }

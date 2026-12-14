@@ -22,7 +22,6 @@ and denies stale generations with `HTTP_ROUTE_CACHE_STALE` before controller eff
 config, `chatom:optimize` and `route:cache` and restart serving workers together. A running process
 with unchanged cached config cannot detect raw environment edits.
 
-Legacy `routes(string)` retains its callable ABI and grouping behavior. The typed file-ownership
-contract is additive. `TypedHttpContributionTest` and `HttpContributionNegativeTest` prove legal
+`TypedHttpContributionTest` and `HttpContributionNegativeTest` prove legal
 and illegal declarations; `HttpContributionContextTest` and `HttpContributionCacheTest` prove
 request isolation and cached dispatch. OpenAPI describes the default enabled core route set.

@@ -196,13 +196,13 @@ it('includes attachment contributions in sent, found, and history message views'
     [$api, $owner, , $channel] = applicationApiWorld();
     $actor = app(ActorDirectory::class)->resolve($owner);
     $channelModel = Channel::query()->findOrFail($channel->id->value);
-    $attachment = StagedAttachment::forSend(new AttachmentData(
+    $attachment = StagedAttachment::forChannel(new AttachmentData(
         type: MediaKind::Image,
         url: 'https://cdn.test/api-image.png',
         sizeBytes: 2048,
         name: 'api-image.png',
         meta: ['width' => 640],
-    ), $actor, $channelModel);
+    ), $actor, $channel->id);
     $sent = $api->messages()->send(new SendMessage(
         channel: $channel->id,
         sender: $owner,

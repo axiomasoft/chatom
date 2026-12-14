@@ -621,48 +621,6 @@
         },
         "write_inventory": "tests/Fixtures/Ownership/write-seams.json"
     },
-    "host_only_deprecated": [
-        {
-            "name": "Chatom\\Messages\\Pipeline\\SentMessage",
-            "path": "packages/core/src/Messages/Pipeline/SentMessage.php",
-            "kind": "model-bearing operation fact",
-            "status": "to_be_deprecated",
-            "reason": "Carries a core Message into transaction stages; first-party stages move to immutable facts and owner operations.",
-            "removal": "not before the next major and one minor (docs/reference/semver-policy.md)"
-        },
-        {
-            "name": "Chatom\\Operations\\Data\\MessageTransition",
-            "path": "packages/core/src/Operations/Data/MessageTransition.php",
-            "kind": "model-bearing operation fact",
-            "status": "to_be_deprecated",
-            "reason": "Same as SentMessage.",
-            "removal": "not before the next major and one minor"
-        },
-        {
-            "name": "Chatom\\Messages\\Pipeline\\MessageMutation",
-            "path": "packages/core/src/Messages/Pipeline/MessageMutation.php",
-            "kind": "model-bearing operation fact",
-            "status": "to_be_deprecated",
-            "reason": "Same as SentMessage.",
-            "removal": "not before the next major and one minor"
-        },
-        {
-            "name": "ResolvesChatomHttp::viewableChannelIds",
-            "path": "packages/core/src/Http/Concerns/ResolvesChatomHttp.php",
-            "kind": "unbounded PHP visibility fallback",
-            "status": "to_be_deprecated",
-            "reason": "Replaced by bounded owner listing; arbitrary host view policies need a listing adapter.",
-            "removal": "not before the next major and one minor"
-        },
-        {
-            "name": "Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter",
-            "path": null,
-            "kind": "guarded external-host node state adapter",
-            "status": "planned",
-            "reason": "Permanent host compatibility for old external-host stateModel descriptors, kept apart from first-party migration debt.",
-            "removal": "host-only; removal follows the semver policy"
-        }
-    ],
     "new_spi": [
         {
             "name": "ChannelListingPolicy",

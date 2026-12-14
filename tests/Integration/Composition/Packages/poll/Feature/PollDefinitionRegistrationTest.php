@@ -30,7 +30,6 @@ it('resolves the chatom.poll definition from the node registry', function (): vo
         ->and($definition->isInteractive())->toBeTrue()
         ->and($registry->decode($definition, ['question' => 'Q', 'options' => []]))->toBeInstanceOf(PollData::class)
         ->and($definition->handler)->toBe(PollHandler::class)
-        ->and($definition->stateModel)->toBeNull()
         ->and($definition->stateStore)->toBe(PollStateStore::class)
         ->and($definition->storage)->toBe(NodeStorage::ChildState)
         ->and($definition->reference)->toBe(ReferencePolicy::Snapshot)

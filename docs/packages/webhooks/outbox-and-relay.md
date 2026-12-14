@@ -80,7 +80,7 @@ Keep endpoint URLs and signing keys private. Configure endpoint subscriptions an
 
 ## Operations
 
-Use `php artisan chatom:doctor --format=json` for read-only backlog and worker diagnostics. `php artisan chatom:prune` removes settled/fanned outbox rows (including legacy dispatched rows) and delivered/dead delivery rows after the configured retention window while preserving pending work and idempotency receipts. [Diagnosis](/operations/diagnosis) explains the codes, and [Recovery](/operations/recovery) covers repair, redrive and restore rehearsal.
+Use `php artisan chatom:doctor --format=json` for read-only backlog and worker diagnostics. `php artisan chatom:prune` removes settled/fanned outbox rows and delivered/dead delivery rows after the configured retention window while preserving pending work and idempotency receipts. [Diagnosis](/operations/diagnosis) explains the codes, and [Recovery](/operations/recovery) covers repair, redrive and restore rehearsal.
 
 ## Private egress profiles
 

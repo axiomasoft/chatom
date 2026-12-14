@@ -84,7 +84,7 @@ describe("CE recovery contract using the PHP event fixture", () => {
     store.replaceRecoverySnapshot(channel, replacement);
     expect(store.snapshot().messages[channel]?.[row.id]?.sender_kind).toBe("agent");
   });
-  it("preserves live wire origin for a legacy snapshot only while the sender identity matches", () => {
+  it("preserves live wire origin for a recovery snapshot without sender_kind only while the sender identity matches", () => {
     const store = new ChatomStore();
     const payload = { ...notice(1), chatomorigin: "agent" as const, data: { ...notice(1).data, sender: { type: "bot", id: "assistant" } } };
     applyEvent(store, channel, payload.type, payload);

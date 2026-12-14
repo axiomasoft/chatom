@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Arch\Fixtures\MessageVisibility;
 
 use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Messages\MessageVisibility;
+use Chatom\Messages\Internal\Reads\ReadVisibilityRule;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
 
@@ -36,14 +36,14 @@ final class UnnarrowedReads
         return $space->connection()->table($space->table('messages'))->count();
     }
 
-    public function decides(): MessageVisibility
+    public function decides(): ReadVisibilityRule
     {
-        return MessageVisibility::decided(true);
+        return ReadVisibilityRule::decided(true);
     }
 
     public function narrowed(Space $space): int
     {
-        return MessageVisibility::stream()->constrain($this->factory($space)->newQuery()) ?? 0;
+        return ReadVisibilityRule::stream()->constrain($this->factory($space)->newQuery()) ?? 0;
     }
 
     public function relation(Message $reply): ?Message

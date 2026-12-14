@@ -16,7 +16,6 @@ use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
-use Illuminate\Database\Eloquent\Model;
 use Packman\Attributes\Internal;
 
 /**
@@ -178,15 +177,7 @@ final class CapabilityCompiler
                 return CapabilityState::Enabled;
             }
 
-            if ($definition->stateModel === null) {
-                return CapabilityState::Misconfigured;
-            }
-
-            if (! is_a($definition->stateModel, Model::class, true)) {
-                return CapabilityState::Misconfigured;
-            }
-
-            return CapabilityState::Enabled;
+            return CapabilityState::Misconfigured;
         }
 
         return CapabilityState::Disabled;

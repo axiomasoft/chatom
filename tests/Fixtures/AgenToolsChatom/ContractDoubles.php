@@ -9,6 +9,7 @@ use AgenTools\Chatom\Contracts\ResponseAuthority;
 use AgenTools\Chatom\Contracts\RevisionedOwnerVisibility;
 use AgenTools\Chatom\Data\AssistantActor;
 use AgenTools\Chatom\Data\ResponseIdentity;
+use AgenTools\Chatom\Schema\AgentRoutesSchema;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
@@ -155,11 +156,11 @@ function migrateLifecycleForTests(): void
         if (! $schema->hasTable($space->table('agentools_sources'))) {
             app(SchemaStepRunner::class)->up($id, 'agentools_chatom', '2026_10_31_000001_create_agentools_lifecycle');
         }
-        if (! $schema->hasTable($space->table(\AgenTools\Chatom\Schema\AgentRoutesSchema::ROUTES_TABLE))) {
+        if (! $schema->hasTable($space->table(AgentRoutesSchema::ROUTES_TABLE))) {
             app(SchemaStepRunner::class)->up(
                 $id,
-                \AgenTools\Chatom\Schema\AgentRoutesSchema::COMPONENT_ID,
-                \AgenTools\Chatom\Schema\AgentRoutesSchema::STEP_ID,
+                AgentRoutesSchema::COMPONENT_ID,
+                AgentRoutesSchema::STEP_ID,
             );
         }
     }

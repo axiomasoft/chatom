@@ -60,7 +60,6 @@ const MESSAGE_LOOKUP_TYPES = [
     'Chatom\\Messages\\Internal\\Contracts\\MessageRepository',
     'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository',
     'Chatom\\Messages\\Internal\\Persistence\\MessageBatchReader',
-    'Chatom\\Messages\\Contracts\\MessageLookup',
 ];
 
 /** The query-builder and connection methods that take a SQL string. */
@@ -407,7 +406,7 @@ function messageVisibilitySelfCalls(ClassMethod $method, NodeFinder $finder): ar
 function messageVisibilityNarrows(ClassMethod $method, NodeFinder $finder): bool
 {
     foreach ($finder->find([$method], static fn (Node $node): bool => $node instanceof Name || $node instanceof MethodCall) as $node) {
-        if ($node instanceof Name && in_array($node->toString(), ['Chatom\\Messages\\MessageVisibility', 'Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule'], true)) {
+        if ($node instanceof Name && $node->toString() === 'Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule') {
             return true;
         }
 
@@ -439,7 +438,7 @@ function messageVisibilityReadsStatus(ClassMethod $method, NodeFinder $finder): 
 function messageVisibilityCallsDecided(ClassMethod $method, NodeFinder $finder): bool
 {
     foreach ($finder->findInstanceOf($method->stmts ?? [], StaticCall::class) as $call) {
-        if ($call->class instanceof Name && in_array($call->class->toString(), ['Chatom\\Messages\\MessageVisibility', 'Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule'], true)
+        if ($call->class instanceof Name && $call->class->toString() === 'Chatom\\Messages\\Internal\\Reads\\ReadVisibilityRule'
             && $call->name instanceof Node\Identifier && $call->name->toString() === 'decided') {
             return true;
         }

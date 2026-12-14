@@ -56,13 +56,11 @@ enum Phase: string
 
     public function allows(Effects $effects): bool
     {
-        return match ($effects->value) {
-            Effects::None->value => true,
-            Effects::Db->value => in_array($this, [self::Lock, self::Persist, self::Project, self::Record], true),
-            Effects::Admission->value => in_array($this, [self::Prepare, self::Authorize, self::Validate], true),
-            Effects::Dispatch->value => $this === self::AfterCommit,
-            // Preserve legacy host declarations by backing value; plugins require explicit metadata.
-            'external' => ! $this->transactional(),
+        return match ($effects) {
+            Effects::None => true,
+            Effects::Db => in_array($this, [self::Lock, self::Persist, self::Project, self::Record], true),
+            Effects::Admission => in_array($this, [self::Prepare, self::Authorize, self::Validate], true),
+            Effects::Dispatch => $this === self::AfterCommit,
         };
     }
 }

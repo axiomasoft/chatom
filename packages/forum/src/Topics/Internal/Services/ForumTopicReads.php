@@ -77,7 +77,7 @@ final readonly class ForumTopicReads implements ForumFeedReader, ForumTopicReade
         $scope = $this->context->scope($query->space, $query->viewer, 'forum-topics', [
             'category' => $category, 'tag' => $tag, 'sort' => $query->sort->value,
         ]);
-        $cursor = $this->context->cursor($query->cursor, $scope, $query->space, $query->viewer, 'forum-topics', 'index');
+        $cursor = $this->context->cursor($query->cursor, $scope);
 
         return ['page' => $this->topics->list($category, $tag, ForumFeedSort::from($query->sort->value),
             $cursor, $query->limit, $query->viewer), 'scope' => $scope];

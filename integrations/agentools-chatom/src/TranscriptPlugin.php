@@ -64,7 +64,7 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
             IncomingConsumer::KEY,
             IncomingDelivery::class,
             IncomingInput::VERSION_CURRENT,
-            [IncomingInput::VERSION_LEGACY, IncomingInput::VERSION_CURRENT],
+            [IncomingInput::VERSION_CURRENT],
         ));
         $registrar->agent(new AgentDefinition(
             actorType: AssistantProvider::TYPE,
@@ -72,7 +72,6 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
             trigger: AgentRouteGuard::class,
             maxDepth: 1,
             allowedAgentOrigins: [],
-            durable: true,
             handlerKey: self::CAPTURE_HANDLER_KEY,
             version: 1,
             supportedVersions: [1],

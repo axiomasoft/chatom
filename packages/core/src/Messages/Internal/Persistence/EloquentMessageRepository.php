@@ -10,8 +10,6 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
-use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
-use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Enums\PositionSource;
@@ -27,7 +25,6 @@ use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Cursor;
 use LogicException;
 use Packman\Attributes\Internal;
@@ -216,18 +213,6 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
         return $message->newQuery()->withTrashed()->where($message->getKeyName(), $this->bindKey($space, $messageId))
             ->where('channel_id', $this->bindKey($space, $channelId))->lockForUpdate()->first();
-    }
-
-    public function nodeStateRow(string $stateModel, string $messageId, string $instanceId, string $space): ?Model
-    {
-        foreach (resolve(NodeRegistry::class)->all() as $definition) {
-            if ($definition->stateModel === $stateModel) {
-                return resolve(LegacyHostNodeStateAdapter::class)
-                    ->find($definition, SpaceId::from($space), $messageId, $instanceId);
-            }
-        }
-
-        throw new LogicException('LEGACY_HOST_NODE_REQUIRED: no compiled legacy descriptor for model.');
     }
 
     public function lockMessageTransition(

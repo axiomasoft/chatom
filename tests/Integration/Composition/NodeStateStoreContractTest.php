@@ -17,7 +17,6 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
-use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Spaces\Data\SpaceId;
@@ -57,18 +56,14 @@ it('pins the four method implement ABI and constructor field order', function ()
     }
 });
 
-it('compiles the additive owner store and rejects simultaneous store and legacy model declarations', function (): void {
+it('compiles an owner store and requires a NodeStateStore for child state storage', function (): void {
     $plugin = PortStatePlugin::class;
     $plugin::$definition = NodeDefinition::make('fixture.counter')->stateStore(PortNodeStateStore::class, 'fixture');
     $graph = (new PluginGraphCompiler)->compile([$plugin], [], 'fixture');
-    expect($graph->nodes['fixture.counter']->stateStore)->toBe(PortNodeStateStore::class)
-        ->and($graph->nodes['fixture.counter']->stateModel)->toBeNull();
-    $plugin::$definition = new NodeDefinition(
-        'fixture.counter', storage: NodeStorage::ChildState,
-        stateModel: Message::class, schemaComponent: 'fixture', stateStore: PortNodeStateStore::class,
-    );
+    expect($graph->nodes['fixture.counter']->stateStore)->toBe(PortNodeStateStore::class);
+    $plugin::$definition = NodeDefinition::make('fixture.counter')->storage(NodeStorage::ChildState, 'fixture');
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin], [], 'fixture'))
-        ->toThrow(InvalidPluginGraphException::class, 'exactly one stateStore or legacy stateModel');
+        ->toThrow(InvalidPluginGraphException::class, 'child_state storage requires a NodeStateStore');
 });
 
 it('bounds read batches, detaches JSON references and rejects foreign owner keys', function (): void {

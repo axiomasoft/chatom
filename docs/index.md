@@ -45,7 +45,7 @@ features:
     linkText: Webhooks
   - icon: 🪪
     title: Headless identity
-    details: No bundled users table. Any model that implements Actor can be a member; an ActorProvider adds bots and other actor tables, and Agent/AgentHandler drive automated members.
+    details: No bundled users table. Any model that implements Actor can be a member; an ActorProvider adds bots and other actor tables, and Agent/DurableAgentHandler drive automated members.
     link: /concepts/members-and-grants
     linkText: Members and grants
   - icon: 🌐

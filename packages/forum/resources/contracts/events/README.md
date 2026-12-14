@@ -12,7 +12,7 @@ There is no `.v1` suffix or additional `chatom.` prefix. The data schema is
 `urn:chatom:event:<full-type>:1`, in the adjacent `<full-type>.json` file.
 A breaking representation uses a new `.v2` type/key and schema version 2; v1 remains supported.
 
-| Full type | Producer / domain transition | Exact data fields | Legacy audience / recipient policy | Revision / order |
+| Full type | Producer / domain transition | Exact data fields | Audience / recipient policy | Revision / order |
 |---|---|---|---|---|
 | `chatom.forum.topic.created` | `forum.create-topic` / first post persisted and visible | topic_id, first_message_id, slug, category_id (nullable), forum_mode | Shared / Channel | Current core channel revision |
 | `chatom.forum.answer.accepted` | `forum.accept-answer` / accepted pointer changed | topic_id, accepted_message_id (nullable), previous_accepted_message_id (nullable) | Shared / Channel | No revision; read current topic |
@@ -39,7 +39,7 @@ source, UTC RFC3339 time, originating space, and subjects `forum/topics/<channel
 `forum/subscriptions/<subscriptionId>`. Optional revision is absent when no revision is
 advanced; it is never a fake zero or the schema version. Shared envelopes omit actor.
 Internal restricted envelopes may identify the authorized acting actor. Correlation is
-the operation's existing context; the legacy envelope has no new correlation attribute.
+the operation's existing context; the envelope has no new correlation attribute.
 
 ## Consumers and recovery
 
@@ -51,7 +51,7 @@ separate immutable event identity, never a rewrite of an earlier creation.
 
 The other five retain the existing **Process** enum value. It describes classification,
 not recipient selection or ordinary process-dispatch callbacks. Generic broadcasts,
-webhooks and legacy generic outbox consumers do not consume these new restricted facts.
+webhooks and generic outbox consumers do not consume these new restricted facts.
 An `EventSubscription` names exact families, a handler, its owner-prefixed destination
 key, and the matching `EventRecipientPolicy`:
 
@@ -78,7 +78,7 @@ advanced. They are deliberate extension hooks; absent subscribers create a durab
 fact and **no delivery obligation**. Flag moderation audit is the intended first-party
 restricted consumer through the separately owned required audit-intent migration;
 this catalogue does not claim that later effect migration is implemented here.
-Existing accept/hide/restore legacy audit behavior is unchanged by this item.
+Existing accept/hide/restore audit behavior is unchanged by this item.
 
 ## Producer and schema boundary
 
@@ -98,10 +98,9 @@ IdempotencyReceipt replay skips Record; ordinary unchanged transitions and refus
 repeat hide/restore/resolve writes produce no additional fact. Rollback removes
 domain writes, outbox facts and staged delivery rows together.
 
-Legacy `OutboundEventSink::dispatch(OutboxEvent, array, ?string)` and every existing
-core enum case retain their ABI and wire names. They remain the legacy core/host
-compatibility path; new package facts use the additive SPI without core enum edits.
-No removal deadline is introduced.
+`OutboundEventSink::dispatch(OutboxEvent, array, ?string)` and every existing
+core enum case retain their ABI and wire names. New package facts use the additive
+SPI without core enum edits.
 
 ## Shared webhook privacy evidence
 
@@ -129,7 +128,7 @@ private read watermarks after membership revocation or channel removal.
 
 Executable producer fixtures live in `ForumIntegrationEventsContractTest`,
 `ForumEventReplayTest` and `ForumEventAudienceTest`. `ExplicitWireTypeTest` covers
-legacy types, v1/v2 coexistence, schema/type collisions, enum mapping and immutable
+wire types, v1/v2 coexistence, schema/type collisions, enum mapping and immutable
 envelopes. `IntegrationEventRecorderContractTest` supplies an independent
 `acme.recording` producer and durable handler without relying on a badge example.
 

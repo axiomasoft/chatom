@@ -16,8 +16,6 @@ use Chatom\Events\EventFamily;
 use Chatom\Events\EventSubscription;
 use Chatom\Events\Internal\IntegrationSubscriptionDelivery;
 use Chatom\Http\RouteContribution;
-use Chatom\Messages\Contracts\MessageContributor;
-use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Operations\Pipeline\OperationDefinition;
@@ -56,14 +54,14 @@ use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
  * compiled graph survives the definitions cache round trip. The graph compiler validates everything at once.
  *
  * @phpstan-type Declarations array{
- * config?: list<ConfigSectionDefinition|class-string<ConfigSection>>, schema?: list<SchemaDefinition|class-string<SchemaComponent>>,
+ * config?: list<ConfigSectionDefinition>, schema?: list<SchemaDefinition>,
  * stages?: list<StageDefinition>, operations?: list<OperationDefinition>,
- * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<SpaceDefinition|class-string<ChatSpaceProvider>>,
+ * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<SpaceDefinition>,
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
- * routes?: list<string>, routeGroups?: list<RouteContribution>, commands?: list<CommandDefinition|class-string<Command>>, rebuilders?: list<RebuilderDefinition|class-string<ProjectionRebuilder>>,
- * healthChecks?: list<HealthCheckDefinition|class-string<HealthCheck|PackmanHealthCheck|DoctorCheck>>, pruners?: list<PrunerDefinition|class-string<RetentionPruner>>,
- * purgeMembers?: list<PurgeMemberDefinition|class-string>, outboxConsumers?: list<OutboxConsumerDefinition|class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
- * messageContributors?: list<MessageContributorDefinition|class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
+ * routeGroups?: list<RouteContribution>, commands?: list<CommandDefinition>, rebuilders?: list<RebuilderDefinition>,
+ * healthChecks?: list<HealthCheckDefinition>, pruners?: list<PrunerDefinition>,
+ * purgeMembers?: list<PurgeMemberDefinition>, outboxConsumers?: list<OutboxConsumerDefinition>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
+ * messageContributors?: list<MessageContributorDefinition>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, eventSubscriptions?: list<EventSubscription>, telemetryLabels?: list<array{string, list<string>}>
  * }
@@ -72,10 +70,10 @@ use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
  * stages?: list<StageDefinition>, operations?: list<OperationDefinition>,
  * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<class-string<ChatSpaceProvider>>,
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
- * routes?: list<string>, routeGroups?: list<RouteContribution>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
+ * routeGroups?: list<RouteContribution>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck|PackmanHealthCheck|DoctorCheck>>, pruners?: list<class-string<RetentionPruner>>,
- * purgeMembers?: list<class-string>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
- * messageContributors?: list<class-string<MessageContributor>|class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
+ * purgeMembers?: list<class-string<MessagePurgeMemberV2>>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
+ * messageContributors?: list<class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, eventSubscriptions?: list<EventSubscription>, telemetryLabels?: list<array{string, list<string>}>
  * }
@@ -87,28 +85,6 @@ final class PluginRegistrar
     private array $declarations = [];
 
     public function __construct(public readonly string $plugin) {}
-
-    /** @param class-string<ConfigSection> ...$sections *
-     * @deprecated 1.0 Host-only class-string adapter; use configDefinitions(). No removal is scheduled.
-     */
-    public function config(string ...$sections): self
-    {
-        foreach ($sections as $value) {
-            $this->declarations['config'][] = $value;
-        }
-
-        return $this;
-    }
-
-    /** @param class-string<SchemaComponent> $component  built with the compiled config sections (`sections` argument) *
-     * @deprecated 1.0 Host-only class-string adapter; use schemaDefinition(). No removal is scheduled.
-     */
-    public function schema(string $component): self
-    {
-        $this->declarations['schema'][] = $component;
-
-        return $this;
-    }
 
     public function stage(StageDefinition $stage): self
     {
@@ -145,16 +121,6 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** @param class-string<ChatSpaceProvider> $provider *
-     * @deprecated 1.0 Host-only class-string adapter; use spaceDefinition(). No removal is scheduled.
-     */
-    public function space(string $provider): self
-    {
-        $this->declarations['spaces'][] = $provider;
-
-        return $this;
-    }
-
     public function capability(CapabilityDefinition $capability): self
     {
         $this->declarations['capabilities'][] = $capability;
@@ -176,92 +142,10 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** Absolute path to a routes file; core loads it inside its API route group (RouteSettings). */
-    public function routes(string $file): self
-    {
-        $this->declarations['routes'][] = $file;
-
-        return $this;
-    }
-
     /** Owner is assigned by the compiler from this plugin's manifest, never supplied by a caller. */
     public function routeGroup(RouteContribution $group): self
     {
         $this->declarations['routeGroups'][] = $group;
-
-        return $this;
-    }
-
-    /** @param class-string<Command> ...$commands *
-     * @deprecated 1.0 Host-only class-string adapter; use commandDefinitions(). No removal is scheduled.
-     */
-    public function commands(string ...$commands): self
-    {
-        foreach ($commands as $value) {
-            $this->declarations['commands'][] = $value;
-        }
-
-        return $this;
-    }
-
-    /** @param class-string<ProjectionRebuilder> $rebuilder *
-     * @deprecated 1.0 Host-only class-string adapter; use rebuilderDefinition(). No removal is scheduled.
-     */
-    public function rebuilder(string $rebuilder): self
-    {
-        $this->declarations['rebuilders'][] = $rebuilder;
-
-        return $this;
-    }
-
-    /** @param class-string<HealthCheck|PackmanHealthCheck|DoctorCheck> $check *
-     * @deprecated 1.0 Host-only class-string adapter; use healthCheckDefinition(). No removal is scheduled.
-     */
-    public function healthCheck(string $check): self
-    {
-        $this->declarations['healthChecks'][] = $check;
-
-        return $this;
-    }
-
-    /** @param class-string<RetentionPruner> $pruner *
-     * @deprecated 1.0 Host-only class-string adapter; use prunerDefinition(). No removal is scheduled.
-     */
-    public function pruner(string $pruner): self
-    {
-        $this->declarations['pruners'][] = $pruner;
-
-        return $this;
-    }
-
-    /** @deprecated Host-only model hook. Owners use purgeMemberDefinition().
-     * @param  class-string<MessagePurgeMember>  $member
-     */
-    public function purgeMember(string $member): self
-    {
-        $this->declarations['purgeMembers'][] = $member;
-
-        return $this;
-    }
-
-    /**
-     * @param  class-string<MessagePurgeMemberV2>  $member  *
-     *
-     * @deprecated 1.0 Host-only class-string adapter; use purgeMemberDefinition(). No removal is scheduled.
-     */
-    public function purgeMemberV2(string $member): self
-    {
-        $this->declarations['purgeMembers'][] = $member;
-
-        return $this;
-    }
-
-    /** @param class-string<OutboxConsumer> $consumer *
-     * @deprecated 1.0 Host-only class-string adapter; use outboxConsumerDefinition(). No removal is scheduled.
-     */
-    public function outboxConsumer(string $consumer): self
-    {
-        $this->declarations['outboxConsumers'][] = $consumer;
 
         return $this;
     }
@@ -282,7 +166,7 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** Explicit required sink; legacy AuditRecorder alone cannot satisfy this contract. */
+    /** Explicit required sink; every destination implements IdempotentAuditSink. */
     public function auditSink(AuditSinkDefinition $definition): self
     {
         $this->declarations['auditSinks'][] = $definition;
@@ -311,16 +195,6 @@ final class PluginRegistrar
     public function messageFiles(string $source): self
     {
         $this->declarations['messageFiles'][] = $source;
-
-        return $this;
-    }
-
-    /** @param class-string<MessageContributor>|class-string<MessageViewContributor> $contributor *
-     * @deprecated 1.0 Host-only class-string adapter; use messageContributorDefinition(). No removal is scheduled.
-     */
-    public function messageContributor(string $contributor): self
-    {
-        $this->declarations['messageContributors'][] = $contributor;
 
         return $this;
     }

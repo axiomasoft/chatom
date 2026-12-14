@@ -11,5 +11,4 @@ use Packman\Attributes\SpiKind;
 enum PushDeliveryMode: string
 {
     case Durable = 'durable';
-    case LegacyAfterCommit = 'legacy_after_commit';
 }

@@ -5,11 +5,7 @@ declare(strict_types=1);
 use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
-use Chatom\Http\Internal\Routing\RouteContributionLoader;
 use Chatom\Http\RouteContribution;
-use Chatom\Plugins\Internal\Compilation\ContributionChecks;
-use Chatom\Plugins\Internal\Compilation\HttpCompiler;
-use Chatom\Plugins\PluginManifest;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Support\Bootstrap\HostApplication;
 use Chatom\Tests\Support\Http\HttpContributionFixture as Fixture;
@@ -77,19 +73,6 @@ it('compiles owner and stable identity and round trips descriptors without resol
         ->toBe(['acme.http', 'acme.http.api', $file, 'extra', 'extra.', ['throttle:60,1'], true]);
     $codec = new DefinitionsCodec;
     expect($codec->encode($codec->decode($codec->encode($graph))))->toBe($codec->encode($graph));
-});
-
-it('retains legacy absolute file grouping without requiring a package resource root', function (): void {
-    $file = Fixture::file('Illuminate\\Support\\Facades\\Route::get("legacy-proof", [\\'.HttpFixtureController::class.'::class, "index"])->name("legacy-proof");');
-    $legacy = dirname($file).'/resources/../'.basename($file);
-    $problems = [];
-    $http = (new HttpCompiler(new ContributionChecks($problems)))->compile(['acme.legacy' => [
-        'class' => Fixture::class, 'manifest' => new PluginManifest('acme.legacy'), 'declarations' => ['routes' => [$legacy]],
-    ]]);
-    expect($problems)->toBe([])->and($http['routes'])->toBe([$legacy])->and($http['routeGroups'][0]->legacy)->toBeTrue();
-    (new RouteContributionLoader)->load(app(Router::class), $http['routeGroups'], app(RouteSettings::class), 'legacy-proof');
-    $route = app(Router::class)->getRoutes()->getByName('chatom.legacy-proof');
-    expect($route->uri())->toBe('api/v1/chatom/legacy-proof')->and($route->middleware())->toBe(['api', 'chatom.user']);
 });
 
 it('allows disjoint methods and distinct explicit domains', function (): void {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;
-use Chatom\Tests\Arch\Support\ReadBoundary;
 use Chatom\Tests\Arch\Support\WriteOwnership;
 
 /**
@@ -68,7 +67,7 @@ function writeOwnershipStatuses(array $case): array
 /**
  * The committed registries with a mutation applied to one of them.
  *
- * @return array{seams: list<array<string, mixed>>, adapters: list<array<string, mixed>>, legacy: list<array<string, mixed>>}
+ * @return array{seams: list<array<string, mixed>>, adapters: list<array<string, mixed>>}
  */
 function writeOwnershipRegistries(?Closure $mutate = null): array
 {
@@ -258,58 +257,6 @@ it('rejects forged omitted retargeted and stale synthetic debt rows', function (
     }
     expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $owner)['violations']))->toContain('target_owner must be another first-party package')
         ->and(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay)['violations']))->toContain('target is unresolved');
-});
-
-it('preserves exact guarded host SQL operations and rejects missing guard stale digest and widened operations', function (): void {
-    $registry = writeOwnershipRegistries();
-    expect(WriteOwnership::report(OwnersCatalogue::repository(), [], $registry)['violations'])->toBe([]);
-    $path = 'packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php';
-    $source = (string) file_get_contents(OwnersCatalogue::repository()->root.'/'.$path);
-    $changed = str_replace('$'.'this->guard($'.'definition, $'."space, 'LEGACY_HOST_NODE_REQUIRED')", "(new \\Illuminate\\Database\\Eloquent\\Model)->setAttribute('guard', 'LEGACY_HOST_NODE_REQUIRED')", $source);
-    expect($changed)->not->toBe($source);
-    $mutated = WriteOwnership::reads(OwnersCatalogue::repository(), [$path => $changed]);
-    $rehashed = $registry;
-    foreach ($rehashed['legacy'] as &$row) {
-        $row['structural_digest'] = $mutated['methods'][$row['method']];
-    }
-    unset($row);
-    // Matching digest and diagnostic cannot replace the actual guard before SQL.
-    $report = WriteOwnership::report(OwnersCatalogue::repository(), [$path => $changed], $rehashed);
-    expect(implode("\n", $report['violations']))->toContain('missing guard');
-    $stale = $registry;
-    $stale['legacy'][2]['structural_digest'] = str_repeat('0', 40);
-    expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $stale)['violations']))->toContain('changed structural/guard digest');
-    $widened = $registry;
-    $widened['legacy'][2]['operations'][] = 'raw-sql';
-    expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), [], $widened)['violations']))->toContain('unmodeled host operations');
-});
-
-it('does not launder firstparty migration debt into permanent compatibility', function (): void {
-    [$overlay, $registry, $sink] = writeOwnershipSynthetic();
-    $scan = WriteOwnership::report(OwnersCatalogue::repository(), $overlay);
-    $registry['legacy'][] = ['method' => $sink['caller'], 'operations' => [$sink['family']], 'guard' => 'EXTERNAL_HOST_REQUIRED',
-        'host_owner' => 'poll', 'test' => 'tests/Arch/WriteOwnershipTest.php', 'structural_digest' => $scan['methods'][$sink['caller']]];
-    $violations = implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $registry)['violations']);
-    expect($violations)->toContain('only the exact legacy host adapter classes')->toContain('first-party owner cannot')->toContain('cannot be reclassified');
-});
-
-it('rejects firstparty SQL inside a real guarded host method even with refreshed digests', function (): void {
-    $path = 'packages/core/src/Documents/Internal/Compatibility/LegacyHostNodeStateAdapter.php';
-    $source = (string) file_get_contents(OwnersCatalogue::repository()->root.'/'.$path);
-    $changed = str_replace('return array_values($'.'model->newQuery()->whereIn', "\\Illuminate\\Support\\Facades\\DB::table('chatom_messages')->update(['body' => 'forged']);\n        \\Illuminate\\Support\\Facades\\DB::table('chatom_messages')->get();\n        return array_values($".'model->newQuery()->whereIn', $source);
-    expect($changed)->not->toBe($source);
-    $overlay = [$path => $changed];
-    $scan = WriteOwnership::reads(OwnersCatalogue::repository(), $overlay);
-    $write = writeOwnershipRegistries();
-    foreach ($write['legacy'] as &$row) {
-        $row['structural_digest'] = $scan['methods'][$row['method']];
-    }
-    unset($row);
-    $read = ReadBoundary::registries();
-    $read['legacy'] = $write['legacy'];
-
-    expect(implode("\n", WriteOwnership::report(OwnersCatalogue::repository(), $overlay, $write)['violations']))->toContain('legacy host bridge cannot write a first-party target')
-        ->and(implode("\n", ReadBoundary::report(OwnersCatalogue::repository(), $overlay, $read)['violations']))->toContain('LegacyHostNodeStateAdapter::loadRows: table → physical:chatom_messages');
 });
 
 it('resolves the write owner after a connection query or a replaced FROM target', function (): void {

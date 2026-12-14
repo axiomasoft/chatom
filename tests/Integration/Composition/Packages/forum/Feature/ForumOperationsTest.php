@@ -7,7 +7,6 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
-use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
@@ -15,7 +14,9 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
 use Chatom\Forum\Internal\Pipeline\Facts\ResolvedTaxonomy;
 use Chatom\Forum\Internal\Pipeline\Facts\SubscriptionDeleted;
@@ -44,7 +45,6 @@ use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
@@ -114,8 +114,8 @@ function forumOpsFixture(): array
     ForumMember::query()->where('channel_id', $topic->channel_id)->where('actor_id', $owner->getChatomId())->update(['channel_role' => MemberRole::Owner]);
     forumOpsSeat($topic, $member, MemberRole::Member);
 
-    $channel = app(ChannelLookup::class)->find((string) $topic->channel_id, 'forum');
-    $message = app(MessageLookup::class)->find((string) $topic->first_message_id, 'forum');
+    $channel = ForumChannel::query()->find($topic->channel_id);
+    $message = ForumMessage::query()->find($topic->first_message_id);
     assert($channel instanceof Channel && $message instanceof Message);
 
     return compact('topic', 'channel', 'message', 'owner', 'member', 'outsider');
@@ -385,7 +385,7 @@ it('retains refusal of a topic subscription without an explicit space', function
 it('refuses a vote or a flag on a post of another channel than the one it is authorized on', function (): void {
     ['channel' => $channel, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
     $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(title: 'Other topic', author: $owner, body: 'elsewhere'));
-    $foreign = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
+    $foreign = ForumMessage::query()->find($other->first_message_id);
     assert($foreign instanceof Message);
     $before = forumOpsRows();
 
@@ -408,8 +408,8 @@ it('refuses to resolve a flag of another channel under the rights of the authori
     ['channel' => $channel, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
     // The member opens topic B and flags its post there; the owner moderates only the fixture channel.
     $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $member, new CreateTopicCommand(title: 'Other topic', author: $member, body: 'elsewhere'));
-    $otherChannel = app(ChannelLookup::class)->find((string) $other->channel_id, 'forum');
-    $otherPost = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
+    $otherChannel = ForumChannel::query()->find($other->channel_id);
+    $otherPost = ForumMessage::query()->find($other->first_message_id);
     assert($otherChannel instanceof Channel && $otherPost instanceof Message);
     $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($otherPost), PortInputs::channel($otherChannel), $member, 'spam'));
     $before = forumOpsRows();
@@ -467,8 +467,8 @@ it('refuses a vote, flag or flag resolution whose target a stage retargets in pl
     ['channel' => $channel, 'message' => $message, 'owner' => $owner, 'member' => $member] = forumOpsFixture();
     // Topic B: the member's own topic with a post and an open flag; the owner moderates only the fixture channel.
     $other = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $member, new CreateTopicCommand(title: 'Other topic', author: $member, body: 'elsewhere'));
-    $otherChannel = app(ChannelLookup::class)->find((string) $other->channel_id, 'forum');
-    $otherPost = app(MessageLookup::class)->find((string) $other->first_message_id, 'forum');
+    $otherChannel = ForumChannel::query()->find($other->channel_id);
+    $otherPost = ForumMessage::query()->find($other->first_message_id);
     assert($otherChannel instanceof Channel && $otherPost instanceof Message);
     $otherFlag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($otherPost), PortInputs::channel($otherChannel), $member, 'spam'));
     $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand(PortInputs::message($message), PortInputs::channel($channel), $member, 'spam'));

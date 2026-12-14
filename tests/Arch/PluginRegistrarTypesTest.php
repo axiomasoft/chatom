@@ -28,6 +28,6 @@ it('refuses closures in plugin registrations at analysis time', function (): voi
     expect(array_keys($files))->toBe(['ClosureRegistrar.php'])
         ->and($files['ClosureRegistrar.php'])->toBe([
             'argument.type Parameter #1 $stage of method Chatom\Plugins\PluginRegistrar::stage() expects Chatom\Operations\Pipeline\StageDefinition, Closure given.',
-            'argument.type Parameter #1 $file of method Chatom\Plugins\PluginRegistrar::routes() expects string, Closure given.',
+            'argument.type Parameter #1 $group of method Chatom\Plugins\PluginRegistrar::routeGroup() expects Chatom\Http\RouteContribution, Closure given.',
         ]);
 });

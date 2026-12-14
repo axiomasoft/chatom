@@ -2,18 +2,23 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Actor;
-use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Data\ExtensionActionResult;
+use Chatom\Documents\Data\NodeActionContext;
+use Chatom\Documents\Data\NodeActionProjection;
+use Chatom\Documents\Data\NodeActionReadContext;
 use Illuminate\Database\Eloquent\Model;
 
-final class FakePollHandler implements ExtensionHandler
+final class FakePollHandler implements ExtensionHandlerV2
 {
-    /**
-     * @return array<string, mixed>
-     */
-    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
+    public function handle(NodeActionContext $context): ExtensionActionResult
     {
-        return [];
+        return new ExtensionActionResult(false, [], [], null);
+    }
+
+    public function projectAction(NodeActionReadContext $context): NodeActionProjection
+    {
+        return new NodeActionProjection([], [], null);
     }
 }
 

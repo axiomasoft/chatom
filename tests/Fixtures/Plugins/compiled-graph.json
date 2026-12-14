@@ -1858,43 +1858,6 @@
                 {
                     "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
                     "a": {
-                        "id": "forum.rescore-deleted",
-                        "operations": {
-                            "@a": [
-                                "message.delete"
-                            ]
-                        },
-                        "phase": {
-                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
-                            "v": "after_commit"
-                        },
-                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
-                        "after": {
-                            "@a": []
-                        },
-                        "before": {
-                            "@a": [
-                                "core.dispatch-events"
-                            ]
-                        },
-                        "requires": null,
-                        "effects": {
-                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
-                            "v": "dispatch"
-                        },
-                        "channelTypes": {
-                            "@a": [
-                                "forum_topic"
-                            ]
-                        },
-                        "spaces": {
-                            "@a": []
-                        }
-                    }
-                },
-                {
-                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
-                    "a": {
                         "id": "forum.retract-private-search",
                         "operations": {
                             "@a": [
@@ -2015,7 +1978,6 @@
                 "forum.reauthorize-vote": "chatom.forum",
                 "forum.record-audit": "chatom.forum",
                 "forum.record-integration-events": "chatom.forum",
-                "forum.rescore-deleted": "chatom.forum",
                 "forum.retract-private-search": "chatom.forum",
                 "forum.validate-create-topic": "chatom.forum"
             }
@@ -2256,9 +2218,6 @@
             "@a": {
                 "storage": "flysystem"
             }
-        },
-        "routes": {
-            "@a": []
         },
         "commands": {
             "@a": [
@@ -2788,7 +2747,6 @@
                             "v": "snapshot"
                         },
                         "handler": null,
-                        "stateModel": null,
                         "schemaComponent": null,
                         "stateStore": null
                     }
@@ -2815,7 +2773,6 @@
                             "v": "snapshot"
                         },
                         "handler": null,
-                        "stateModel": null,
                         "schemaComponent": null,
                         "stateStore": null
                     }
@@ -2842,7 +2799,6 @@
                             "v": "snapshot"
                         },
                         "handler": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
-                        "stateModel": null,
                         "schemaComponent": "poll",
                         "stateStore": "Chatom\\Poll\\Internal\\Persistence\\PollStateStore"
                     }
@@ -2869,7 +2825,6 @@
                             "v": "snapshot"
                         },
                         "handler": null,
-                        "stateModel": null,
                         "schemaComponent": null,
                         "stateStore": null
                     }
@@ -3588,7 +3543,6 @@
                                             "v": "snapshot"
                                         },
                                         "handler": null,
-                                        "stateModel": null,
                                         "schemaComponent": null,
                                         "stateStore": null
                                     }
@@ -6170,43 +6124,6 @@
                                 {
                                     "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
                                     "a": {
-                                        "id": "forum.rescore-deleted",
-                                        "operations": {
-                                            "@a": [
-                                                "message.delete"
-                                            ]
-                                        },
-                                        "phase": {
-                                            "@e": "Chatom\\Operations\\Pipeline\\Phase",
-                                            "v": "after_commit"
-                                        },
-                                        "handler": "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank",
-                                        "after": {
-                                            "@a": []
-                                        },
-                                        "before": {
-                                            "@a": [
-                                                "core.dispatch-events"
-                                            ]
-                                        },
-                                        "requires": null,
-                                        "effects": {
-                                            "@e": "Chatom\\Operations\\Pipeline\\Effects",
-                                            "v": "dispatch"
-                                        },
-                                        "channelTypes": {
-                                            "@a": [
-                                                "forum_topic"
-                                            ]
-                                        },
-                                        "spaces": {
-                                            "@a": []
-                                        }
-                                    }
-                                },
-                                {
-                                    "@c": "Chatom\\Operations\\Pipeline\\StageDefinition",
-                                    "a": {
                                         "id": "forum.retract-private-search",
                                         "operations": {
                                             "@a": [
@@ -6313,7 +6230,6 @@
                                             "v": "snapshot"
                                         },
                                         "handler": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
-                                        "stateModel": null,
                                         "schemaComponent": "poll",
                                         "stateStore": "Chatom\\Poll\\Internal\\Persistence\\PollStateStore"
                                     }
@@ -6451,7 +6367,6 @@
                                             "v": "snapshot"
                                         },
                                         "handler": null,
-                                        "stateModel": null,
                                         "schemaComponent": null,
                                         "stateStore": null
                                     }
@@ -6704,7 +6619,6 @@
                             "@a": []
                         },
                         "enabled": true,
-                        "legacy": false,
                         "fileHash": "7c395ed4e679f403f99410ad6ee853a724babbb6574303437cadcbac7a5b3cb7"
                     }
                 },
@@ -6725,7 +6639,6 @@
                             ]
                         },
                         "enabled": true,
-                        "legacy": false,
                         "fileHash": "68e4adb88e9d3a62e718c6aeefa0c91d8d682e8740a4febb79db6d954a3f0c27"
                     }
                 }

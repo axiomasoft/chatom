@@ -118,7 +118,6 @@ function tenantCaptureViolations(array $classes): array
 
 it('finds the queued jobs chatom ships', function (): void {
     expect(chatomQueuedJobs())->toContain(
-        'Chatom\\Agents\\Internal\\Jobs\\RunAgentHandler',
         'Chatom\\Authorization\\Internal\\Jobs\\ReauthorizeScopedWork',
         'Chatom\\Webhooks\\Internal\\Jobs\\DeliverWebhook',
     );

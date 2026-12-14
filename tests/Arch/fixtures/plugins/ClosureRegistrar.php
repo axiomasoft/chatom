@@ -23,6 +23,6 @@ final class ClosureRegistrar implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->stage(static fn (): bool => true);
-        $registrar->routes(static fn (): bool => true);
+        $registrar->routeGroup(static fn (): bool => true);
     }
 }

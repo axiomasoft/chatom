@@ -84,8 +84,7 @@ final readonly class MessageDocument
     }
 
     /**
-     * Wrap a plain string into a single-paragraph document — the back-compat path
-     * for a legacy plain-string send. An empty string yields an empty doc.
+     * Wrap a plain string into a single-paragraph document. An empty string yields an empty doc.
      */
     public static function fromPlainText(string $text): self
     {

@@ -877,16 +877,6 @@
                     "parameters": [],
                     "return": "string",
                     "doc": []
-                },
-                "message": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [],
-                    "return": "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
-                    "doc": []
                 }
             },
             "properties": {
@@ -956,53 +946,6 @@
                         {
                             "name": "channel",
                             "type": "Chatom\\Channels\\Data\\ChannelId",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "space",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "Chatom\\Attachments\\Data\\AttachmentData",
-                    "doc": []
-                },
-                "forSend": {
-                    "visibility": "public",
-                    "static": true,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "data",
-                            "type": "Chatom\\Attachments\\Data\\AttachmentData",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "sender",
-                            "type": "Chatom\\Actors\\Contracts\\Actor",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "channel",
-                            "type": "Chatom\\Channels\\Models\\Channel",
                             "by_reference": false,
                             "variadic": false,
                             "optional": false,

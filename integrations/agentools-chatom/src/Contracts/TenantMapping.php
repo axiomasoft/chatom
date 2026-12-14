@@ -17,7 +17,7 @@ interface TenantMapping
     public function matches(?string $nativeTenant, ExecutionContext $context): bool;
 
     /**
-     * Parse and normalize a raw or legacy host tenant identifier into its canonical key form.
+     * Parse and normalize a raw host tenant identifier into its canonical key form.
      */
     public function parseCanonical(string $rawTenant): string;
 }

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Audit\Contracts\AuditRecorder;
-use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Contracts\IdempotentAuditSink;
+use Chatom\Audit\Internal\AuditSettings;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
 use Chatom\Spaces\Data\SpaceId;
@@ -52,24 +52,18 @@ it('audits only rotation identity and version and rejects an unsupported sink at
         'secret_version' => 1, 'revision' => 1,
     ]);
     $audits = new RecordingAuditRecorder;
-    app()->instance(AuditRecorder::class, $audits);
+    app()->instance(IdempotentAuditSink::class, $audits);
     app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=');
     expect($audits->recorded()[0]->outcome)->toBe('secret_rotated')
         ->and($audits->recorded()[0]->target)->toBe(['endpoint_id' => (string) $endpoint->getKey(), 'version' => '2']);
 
-    app()->instance(AuditRecorder::class, new class implements AuditRecorder
-    {
-        public function record(AuditRecord $record): void
-        {
-            throw new RuntimeException('whsec_saEjaXtGjzrGzZogdFK+xwTdjdHXF57/MVrFvu3+OEo=');
-        }
-
-        public function recorded(): array
-        {
-            return [];
-        }
-    });
-    expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc='))->toThrow(LogicException::class, 'IDEMPOTENT_AUDIT_SINK_REQUIRED');
+    app()->instance(AuditSettings::class, new AuditSettings(enabled: true, destination: 'missing.sink'));
+    try {
+        expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc='))
+            ->toThrow(LogicException::class, 'IDEMPOTENT_AUDIT_SINK_REQUIRED');
+    } finally {
+        app()->offsetUnset(AuditSettings::class);
+    }
     expect(app(WebhookSecretStore::class)->current(SpaceId::from('default'), WebhookEndpointId::from((string) $endpoint->getKey()))->reveal())->toBe('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=')
         ->and($endpoint->refresh()->secret_version)->toBe(2);
 });
@@ -89,7 +83,7 @@ it('persists the decimal rotation version on the default database recorder', fun
         'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=',
         'secret_version' => 1, 'revision' => 1,
     ]);
-    app()->instance(AuditRecorder::class, app(DatabaseAuditRecorder::class));
+    app()->instance(IdempotentAuditSink::class, app(DatabaseAuditRecorder::class));
     app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_CucPoETPEKD8OIe4X+NnWsxiCn0V5Yjl8fR+iyd4fl8=');
 
     $row = DB::table('chatom_audit_records')->where('outcome', 'secret_rotated')->sole();

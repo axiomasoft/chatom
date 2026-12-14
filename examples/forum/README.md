@@ -8,8 +8,7 @@ The same contracts can be supplied by small host test doubles; the package contr
 Feed supports `Hot`, `Top`, `Latest`, `New`; search supports `Recent` and `Relevance`. Unknown category/tag slugs give
 an empty page. Port limits are strictly 1..min(100, configured maximum), default 20; invalid criteria throw
 `InvalidArgumentException`. Cursors bind viewer, storage, endpoint, filters and sort, so preserve all criteria when
-continuing. Invalid cursors use the same validation failure as HTTP; insufficient legacy scopes report
-`CURSOR_SCOPE_UPGRADE` with restart guidance. Signed payloads are readable, with integrity rather than encryption.
+continuing. Invalid cursors use the same validation failure as HTTP. Signed payloads are readable, with integrity rather than encryption.
 
 PostgreSQL relevance returns only the requested best N hits with `nextCursor=null`, even when more matches exist;
 it rejects any continuation cursor (`invalid_cursor`). Increase the limit up to the configured maximum or switch

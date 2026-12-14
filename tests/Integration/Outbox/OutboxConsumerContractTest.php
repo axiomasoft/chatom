@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Outbox\Internal\OutboxRelay;
@@ -76,7 +77,7 @@ function occSpy(bool $answer = true): OutboxConsumer
     app()->instance($class, $spy);
     $namespace = FixturePlugins::namespaceOf($class);
     app()->instance($class, $spy);
-    FixturePlugins::add(app(), $namespace, [['outboxConsumer', [$class]]]);
+    FixturePlugins::add(app(), $namespace, [['outboxConsumerDefinition', [new OutboxConsumerDefinition('contract.spy', $class)]]]);
 
     return $spy;
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Messages\Internal\Pipeline\SentMessageRow;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Http\Request;
@@ -65,6 +65,6 @@ final class CaptureAgentOrigin implements Stage
 
     public function handle(OperationContext $context): void
     {
-        self::$observed[] = ['origin' => $context->origin(), 'actor' => (string) $context->actor(), 'message' => (string) $context->get(SentMessage::class)->message->getKey()];
+        self::$observed[] = ['origin' => $context->origin(), 'actor' => (string) $context->actor(), 'message' => (string) $context->get(SentMessageRow::class)->message->getKey()];
     }
 }

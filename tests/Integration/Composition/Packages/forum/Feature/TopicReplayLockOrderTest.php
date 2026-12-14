@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Models\ForumMember;
@@ -90,7 +89,7 @@ it('lets a channel operation on the topic pass while a create-topic replay holds
         'channel_id' => $topic->channel_id, 'actor_type' => 'user', 'actor_id' => $member->getChatomId(),
         'channel_role' => 'member', 'joined_at' => now(), 'notifications' => true,
     ]);
-    $channelTable = app(ChannelLookup::class)->find((string) $topic->channel_id, 'forum')?->getTable() ?? throw new LogicException('The topic has no channel.');
+    $channelTable = app(SpaceRegistry::class)->get('forum')->table('channels');
     $outcome = 'not run';
 
     // In the replay's Reauthorize, after the forum stage locked the tags: another session runs a channel operation's

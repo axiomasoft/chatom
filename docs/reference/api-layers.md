@@ -47,7 +47,7 @@ separate optional interface that the core checks with `instanceof`.
 
 A plugin adds behaviour to an operation with a `StageDefinition`: a `Stage` for a named operation and phase,
 anchored to a core stage. The compiler keeps the mandatory core order and rejects incompatible effects or phase
-moves. `OperationContext` carries write-once facts such as `SentMessage`. Database work belongs in the Project
+moves. `OperationContext` carries write-once facts such as `CompletedMessage`. Database work belongs in the Project
 or Record phase; external I/O belongs in AfterCommit. See [Operation pipelines](/advanced/pipelines).
 
 ### Package boundaries

@@ -7,8 +7,9 @@ namespace Chatom\Testkit\Scenarios;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Agents\Contracts\AgentTrigger;
-use Chatom\Agents\Testing\AgentJob;
-use Chatom\Agents\Testing\AgentJobs;
+use Chatom\Agents\Contracts\DurableAgentHandler;
+use Chatom\Agents\Contracts\DurableAgentReply;
+use Chatom\Agents\Data\AgentInvocation;
 use Chatom\Agents\Triggers\ChannelTypeTrigger;
 use Chatom\Agents\Triggers\CommandTrigger;
 use Chatom\Agents\Triggers\DirectChannelTrigger;
@@ -19,21 +20,20 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Contracts\GraphView;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
-use Chatom\Testkit\Internal\Compatibility\LegacyAgentHandler;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Chatom\Testkit\PackageTestCase;
+use Closure;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Testing\Fakes\QueueFake;
 use Illuminate\Testing\PendingCommand;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
@@ -61,33 +61,23 @@ abstract class AgentScenario extends PackageTestCase
                 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
             ]);
         }
-        $queue = $this->application()->make('queue');
-        Queue::fake();
         $sent = $this->application()->make(Messages::class)->send($this->mention(ChannelId::from(StoredValue::string($channel->getKey())), $human, [$first, $second]));
         $body = $sent->message->body;
         self::assertSame('@'.$first.' @'.$second.' hello', $body);
-        self::assertCount(2, $this->pushedAgentJobs());
-        $jobs = $this->pushedAgentJobs();
-        foreach ($jobs as $job) {
-            self::assertInstanceOf(AgentJob::class, $job);
-        }
-        Queue::swap($queue);
-        foreach ($jobs as $job) {
-            self::assertInstanceOf(AgentJob::class, $job);
-            $this->runAgentJob($job);
-        }
+        $deliveries = $this->pendingAgentDeliveries();
+        self::assertCount(2, $deliveries);
+        $this->relayAgents();
         self::assertSame(3, Message::query()->toBase()->count());
         $replies = Message::query()->where('sender_type', $first->type)->get();
         self::assertCount(2, $replies);
         foreach ($replies as $reply) {
             self::assertSame('echo: '.$body, $reply->getAttribute('body'));
         }
-        foreach ($jobs as $job) {
-            self::assertInstanceOf(AgentJob::class, $job);
-            $this->runAgentJob($job);
+        foreach ($deliveries as $row) {
+            DB::table('chatom_outbox_deliveries')->where('id', $row['id'])->update(['status' => 'pending', 'attempts' => 0]);
         }
+        $this->relayAgents();
         self::assertSame(3, Message::query()->toBase()->count());
-        self::assertSame($sent->message->id->value, $jobs[0]->trigger->message->id->value);
     }
 
     /**
@@ -133,6 +123,7 @@ abstract class AgentScenario extends PackageTestCase
         ChatomConfig::override(['chatom.channel_types.direct' => ['grants' => ['member' => ['send_message', 'edit_own_message']]]]);
         $this->application()->bind(MentionTrigger::class, DirectChannelTrigger::class);
         $this->application()->make(Messages::class)->send(SendMessage::text($this->channel([$human, $bot], 'direct'), $human, 'hello'));
+        $this->relayAgents();
         self::assertSame(2, Message::query()->toBase()->count());
         self::assertSame('echo: hello', Message::query()->where('sender_type', 'bot')->firstOrFail()->getAttribute('body'));
     }
@@ -141,7 +132,6 @@ abstract class AgentScenario extends PackageTestCase
     public function an_unmentioned_bot_stays_silent_and_a_mention_is_an_actor_ref_not_an_id_or_text(): void
     {
         [$human, $bot] = $this->createActors();
-        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $messages = $this->application()->make(Messages::class);
         // Text that looks like a mention of the bot is not one; nor is a mention of another actor, of the same id in
@@ -159,11 +149,11 @@ abstract class AgentScenario extends PackageTestCase
                 ['type' => 'mention', 'attrs' => ['actorType' => 'user', 'actorId' => $bot->id, 'label' => '@same-id-user']],
             ]]]]),
         ));
-        self::assertSame([], $this->pushedAgentJobs());
+        self::assertSame([], $this->pendingAgentDeliveries());
         self::assertSame(7, Message::query()->toBase()->count());
 
         $messages->send($this->mention($channel, $human, [$bot]));
-        self::assertCount(1, $this->pushedAgentJobs());
+        self::assertCount(1, $this->pendingAgentDeliveries());
     }
 
     #[Test]
@@ -171,75 +161,77 @@ abstract class AgentScenario extends PackageTestCase
     {
         [$human, $bot] = $this->createActors();
         $this->application()->bind(MentionTrigger::class, TextMentionTrigger::class);
-        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $messages = $this->application()->make(Messages::class);
 
         foreach (['hello', '@user:'.$human->id, '@'.$bot->type.':'.$bot->id.'0', '@'.$bot.'-other', 'mail@'.$bot, '`@'.$bot.'`', "```\n@".$bot."\n```", '> @'.$bot, '@'.$bot->id] as $body) {
             $messages->send(SendMessage::text($channel, $human, $body));
         }
-        self::assertSame([], $this->pushedAgentJobs());
+        self::assertSame([], $this->pendingAgentDeliveries());
 
         $messages->send(SendMessage::text($channel, $human, 'hi @'.$bot.', please'));
         $messages->send(SendMessage::text($channel, $human, '@'.$bot));
-        self::assertCount(2, $this->pushedAgentJobs());
+        self::assertCount(2, $this->pendingAgentDeliveries());
     }
 
     #[Test]
     public function removing_membership_before_a_queued_reply_denies_the_send(): void
     {
         [$human, $bot] = $this->createActors();
-        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        $job = ($this->pushedAgentJobs()[0] ?? null);
-        self::assertInstanceOf(AgentJob::class, $job);
+        $delivery = $this->pendingAgentDeliveries()[0] ?? null;
+        self::assertNotNull($delivery);
         ChannelMember::query()->where('actor_type', $bot->type)->where('actor_id', $bot->id)->delete();
 
-        try {
-            $this->runAgentJob($job);
-            self::fail('Removed agent must not send.');
-        } catch (NotAMemberException) {
-            self::assertSame(1, Message::query()->toBase()->count());
-        }
+        $this->relayAgents();
+        $status = DB::table('chatom_outbox_deliveries')->where('id', $delivery['id'])->first();
+        self::assertNotNull($status);
+        self::assertSame('cancelled', $status->status);
+        self::assertSame('AGENT_MEMBERSHIP_REVOKED', $status->last_error_code);
+        self::assertSame(1, Message::query()->toBase()->count());
     }
 
     #[Test]
     public function a_rollback_does_not_enqueue_and_a_commit_does(): void
     {
         [$human, $bot] = $this->createActors();
-        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         DB::beginTransaction();
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        self::assertSame([], $this->pushedAgentJobs());
         DB::rollBack();
-        self::assertSame([], $this->pushedAgentJobs());
+        self::assertSame([], $this->pendingAgentDeliveries());
         self::assertSame(0, Message::query()->toBase()->count());
         DB::beginTransaction();
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        self::assertSame([], $this->pushedAgentJobs());
         DB::commit();
-        self::assertCount(1, $this->pushedAgentJobs());
+        self::assertCount(1, $this->pendingAgentDeliveries());
     }
 
     #[Test]
     public function a_progressive_reply_revises_its_draft_and_replays_the_send(): void
     {
         [$human, $bot] = $this->createActors();
-        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        $job = ($this->pushedAgentJobs()[0] ?? null);
-        self::assertInstanceOf(AgentJob::class, $job);
+        $delivery = $this->pendingAgentDeliveries()[0] ?? null;
+        self::assertNotNull($delivery);
         $handlerClass = $this->agentHandlerClass($bot->type);
-        $this->application()->bind($handlerClass, static fn (): LegacyAgentHandler => new LegacyAgentHandler);
-        $this->runAgentJob($job);
+        $this->application()->bind($handlerClass, static fn (): DurableAgentHandler => new class implements DurableAgentHandler
+        {
+            public function handle(AgentInvocation $invocation, DurableAgentReply $reply): void
+            {
+                $reply->draft('answer', MessageDocument::fromPlainText('draft'));
+                $reply->revise('answer', 'rev-1', MessageDocument::fromPlainText('finished'));
+            }
+        });
+        $this->relayAgents();
         $draft = Message::query()->where('body', 'finished')->firstOrFail();
         self::assertSame(2, $draft->revision);
         self::assertSame(1, $draft->extra_data['chatom.agent.depth'] ?? null);
-        $this->runAgentJob($job);
-        self::assertSame(3, Message::query()->toBase()->count());
+        DB::table('chatom_outbox_deliveries')->where('id', $delivery['id'])->update(['status' => 'pending', 'attempts' => 0]);
+        $this->relayAgents();
+        self::assertSame(2, Message::query()->toBase()->count());
         self::assertSame(2, $draft->refresh()->revision);
     }
 
@@ -247,9 +239,7 @@ abstract class AgentScenario extends PackageTestCase
     public function the_depth_limit_stops_a_job_and_records_a_metric(): void
     {
         [$human, $bot] = $this->createActors();
-        Queue::fake();
         $channel = $this->channel([$human, $bot]);
-        $message = $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]))->message;
         $recorder = new class implements SignalRecorder
         {
             public int $stopped = 0;
@@ -266,11 +256,22 @@ abstract class AgentScenario extends PackageTestCase
             public function trace(string $name, array $fields = []): void {}
         };
         $this->application()->instance(SignalRecorder::class, $recorder);
-        $job = ($this->pushedAgentJobs()[0] ?? null);
-        self::assertInstanceOf(AgentJob::class, $job);
-        $trigger = new AgentTrigger($job->trigger->space, $channel, $message, $bot, 'messaging', 3);
-        $this->runAgentJob(AgentJobs::make($trigger));
+        $base = $this->mention($channel, $bot, [$bot]);
+        $this->application()->make(Messages::class)->send(new SendMessage(
+            channel: $base->channel,
+            sender: $base->sender,
+            content: $base->content,
+            space: $base->space,
+            clientMessageId: $base->clientMessageId,
+            silent: $base->silent,
+            replyTo: $base->replyTo,
+            parent: $base->parent,
+            type: $base->type,
+            extraData: ['chatom.agent.depth' => 3],
+            contributions: $base->contributions,
+        ));
         self::assertSame(1, $recorder->stopped);
+        self::assertSame([], $this->pendingAgentDeliveries());
         self::assertSame(1, Message::query()->toBase()->count());
     }
 
@@ -278,17 +279,14 @@ abstract class AgentScenario extends PackageTestCase
     public function trigger_policies_match_exact_channel_types_and_command_boundaries(): void
     {
         [$human, $bot] = $this->createActors();
-        Queue::fake();
         $channel = $this->channel([$human, $bot]);
-        $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        $job = ($this->pushedAgentJobs()[0] ?? null);
-        self::assertInstanceOf(AgentJob::class, $job);
-        $trigger = $job->trigger;
+        $message = $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]))->message;
+        $trigger = $this->triggerFor(SpaceId::from('default'), $channel, $message, $bot);
         self::assertTrue(new ChannelTypeTrigger('messaging')->shouldTrigger($trigger));
         self::assertFalse(new ChannelTypeTrigger('direct')->shouldTrigger($trigger));
         foreach (['/echo' => true, '/echo hello' => true, '/echoes' => false, 'x /echo' => false] as $body => $expected) {
-            $message = $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, $body))->message;
-            self::assertSame($expected, new CommandTrigger('/echo')->shouldTrigger(new AgentTrigger($trigger->space, $channel, $message, $bot)));
+            $command = $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, $body))->message;
+            self::assertSame($expected, new CommandTrigger('/echo')->shouldTrigger($this->triggerFor($trigger->space, $channel, $command, $bot)));
         }
     }
 
@@ -317,65 +315,80 @@ abstract class AgentScenario extends PackageTestCase
     public function queue_serialization_preserves_the_original_trigger_on_retry(): void
     {
         [$human, $bot] = $this->createActors();
-        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         $this->application()->make(Messages::class)->send($this->mention($channel, $human, [$bot]));
-        $original = ($this->pushedAgentJobs()[0] ?? null);
-        self::assertInstanceOf(AgentJob::class, $original);
-        $restored = unserialize(serialize($original));
-        self::assertInstanceOf(AgentJob::class, $restored);
-        self::assertSame($original->uniqueId(), $restored->uniqueId());
-        self::assertSame($original->trigger->invocationKey(), $restored->uniqueId());
-        // TriggerAgents is an AfterCommit pipeline stage on the owning space. The queued
-        // job must not wait again for an unrelated connection's transaction (the rollback
-        // scenario above proves that it was not dispatched before the owning commit).
-        self::assertFalse(get_object_vars($restored)['afterCommit']);
+        $delivery = $this->pendingAgentDeliveries()[0] ?? null;
+        self::assertNotNull($delivery);
+        $payload = json_decode($delivery['payload'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
+        $invocationKey = StoredValue::string($payload['invocation_key'] ?? '');
+        self::assertNotSame('', $invocationKey);
         $handlerClass = $this->agentHandlerClass($bot->type);
         $inner = $this->application()->make($handlerClass);
-        self::assertInstanceOf(LegacyAgentHandler::contract(), $inner);
-        $handler = new LegacyAgentHandler($inner);
-        $this->application()->instance($handlerClass, $handler);
-        $this->runAgentJob($restored);
-        $this->runAgentJob($restored);
-        self::assertSame([$original->trigger->invocationKey(), $original->trigger->invocationKey()], $handler->keys);
+        self::assertInstanceOf(DurableAgentHandler::class, $inner);
+        /** @var list<string> $seen */
+        $seen = [];
+        $record = static function (string $key) use (&$seen): void {
+            $seen[] = $key;
+        };
+        $this->application()->instance($handlerClass, new readonly class($inner, $record) implements DurableAgentHandler
+        {
+            /** @param Closure(string): void $record */
+            public function __construct(private DurableAgentHandler $inner, private Closure $record) {}
+
+            public function handle(AgentInvocation $invocation, DurableAgentReply $reply): void
+            {
+                ($this->record)($invocation->invocationKey);
+                $this->inner->handle($invocation, $reply);
+            }
+        });
+        $this->relayAgents();
+        DB::table('chatom_outbox_deliveries')->where('id', $delivery['id'])->update(['status' => 'pending', 'attempts' => 0]);
+        $this->relayAgents();
+        self::assertSame([$invocationKey, $invocationKey], $seen);
         self::assertSame(2, Message::query()->toBase()->count());
     }
 
-    private function runAgentJob(AgentJob $job): void
+    private function triggerFor(SpaceId $space, ChannelId $channel, MessageView $message, ActorRef $bot): AgentTrigger
     {
-        $handler = [$job, 'handle'];
-        self::assertIsCallable($handler);
-        $this->application()->call($handler);
+        return new AgentTrigger($space, $channel, $message, $bot);
+    }
+
+    private function relayAgents(): void
+    {
+        $pending = $this->artisan('chatom:relay', ['--central' => true, '--limit' => 20]);
+        self::assertInstanceOf(PendingCommand::class, $pending);
+        self::assertSame(0, $pending->run());
     }
 
     /**
-     * @phpstan-impure
-     *
-     * @return list<AgentJob>
+     * @return list<array{id: int|string, payload: string}>
      */
-    private function pushedAgentJobs(): array
+    private function pendingAgentDeliveries(): array
     {
-        $fake = Queue::getFacadeRoot();
-        self::assertInstanceOf(QueueFake::class, $fake);
-        $jobs = [];
-        foreach ($fake->pushedJobs() as $pushed) {
-            self::assertIsArray($pushed);
-            foreach ($pushed as $entry) {
-                self::assertIsArray($entry);
-                $job = $entry['job'] ?? null;
+        $rows = DB::table('chatom_outbox_deliveries')
+            ->where('consumer_key', 'core.agent')
+            ->where('status', 'pending')
+            ->orderBy('id')
+            ->get(['id', 'payload'])
+            ->all();
 
-                if ($job instanceof AgentJob) {
-                    $jobs[] = $job;
-                }
-            }
+        $deliveries = [];
+        foreach ($rows as $row) {
+            $id = $row->id ?? null;
+            self::assertTrue(is_int($id) || is_string($id));
+            $deliveries[] = [
+                'id' => $id,
+                'payload' => StoredValue::string($row->payload ?? ''),
+            ];
         }
 
-        return $jobs;
+        return $deliveries;
     }
 
     /** @return class-string */
     private function agentHandlerClass(string $actorType): string
     {
-        return LegacyAgentHandler::forType($this->application()->make(GraphView::class), $actorType);
+        return $this->application()->make(GraphView::class)->agents[$actorType]->handler;
     }
 }

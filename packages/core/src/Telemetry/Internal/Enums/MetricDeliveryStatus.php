@@ -6,7 +6,7 @@ namespace Chatom\Telemetry\Internal\Enums;
 
 use Packman\Attributes\Internal;
 
-/** Closed delivery-state label. The legacy `delivered` status normalizes to succeeded. */
+/** Closed delivery-state label. */
 #[Internal]
 enum MetricDeliveryStatus: string
 {
@@ -20,7 +20,6 @@ enum MetricDeliveryStatus: string
     public static function fromStatus(string $raw): self
     {
         return match ($raw) {
-            'delivered' => self::Succeeded,
             'pending', 'leased', 'succeeded', 'cancelled', 'dead' => self::from($raw),
             default => self::Other,
         };

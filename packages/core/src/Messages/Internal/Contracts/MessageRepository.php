@@ -10,7 +10,6 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageMutationResult;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Database\Eloquent\Model;
 use Packman\Attributes\Internal;
 
 /**
@@ -87,14 +86,6 @@ interface MessageRepository
 
     /** Current message read after the caller has locked its channel and actor seat. */
     public function lockInChannel(string $channelId, string $messageId, string $space): ?Message;
-
-    /**
-     * The stored state row of an interactive node instance, keyed by (message_id, instance_id), in the space's table of
-     * the kind's state model; null when the send or edit that placed the node left no row.
-     *
-     * @param  class-string<Model>  $stateModel
-     */
-    public function nodeStateRow(string $stateModel, string $messageId, string $instanceId, string $space): ?Model;
 
     /**
      * Lock the channel and message rows for an intent-changing mutation.

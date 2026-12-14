@@ -9,6 +9,7 @@ use Acme\EchoBot\Schema\BotsSchema;
 use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Agents\Triggers\MentionTrigger;
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Plugins\Plugins;
 use Illuminate\Support\ServiceProvider;
@@ -27,7 +28,8 @@ final class AllowBotPlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->schema(BotsSchema::class)->agent(new AgentDefinition('bot', EchoHandler::class, MentionTrigger::class, 2, ['bot']));
+        $registrar->schemaDefinition(new SchemaDefinition('bots', BotsSchema::class))
+            ->agent(new AgentDefinition('bot', EchoHandler::class, MentionTrigger::class, 2, ['bot'], handlerKey: 'echo'));
     }
 }
 

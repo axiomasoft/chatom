@@ -5,8 +5,10 @@ declare(strict_types=1);
 use Chatom\Configuration\Internal\Services\DefinitionsCache;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Plugins;
+use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Chatom\Tests\Fixtures\Schema\ClosureComponent;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
@@ -28,7 +30,10 @@ function schemaFixtureLoader(array $classes = [FixtureComponent::class]): Defini
         static fn (string $class): bool => ! str_starts_with($class, 'Chatom\\Tests\\Fixtures\\Schema\\ChatomFixture'))));
 
     if ($classes !== []) {
-        FixturePlugins::add(app(), 'Chatom\\Tests\\Fixtures\\Schema', array_map(static fn (string $class): array => ['schema', [$class]], $classes));
+        FixturePlugins::add(app(), 'Chatom\\Tests\\Fixtures\\Schema', array_map(static fn (string $class): array => [
+            'schemaDefinition',
+            [new SchemaDefinition(is_subclass_of($class, SchemaComponent::class) ? (new $class)->id() : 'invalid', $class)],
+        ], $classes));
     }
 
     return new DefinitionsLoader(app());

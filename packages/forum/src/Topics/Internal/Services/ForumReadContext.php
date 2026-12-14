@@ -14,7 +14,6 @@ use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Contracts\ScopedCursorCodec;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -60,23 +59,9 @@ final readonly class ForumReadContext
         ], JSON_THROW_ON_ERROR);
     }
 
-    public function cursor(?string $input, string $scope, SpaceId $space, ActorRef $viewer, string $endpoint, string $legacySubject): ?string
+    public function cursor(?string $input, string $scope): ?string
     {
-        try {
-            $raw = $this->cursors->decode($input, $scope);
-        } catch (HttpResponseException $error) {
-            foreach ([$legacySubject, $viewer->id] as $subject) {
-                try {
-                    $this->cursors->decode($input, $endpoint.':'.$space->value.':'.$subject);
-                } catch (HttpResponseException) {
-                    continue;
-                }
-
-                throw ValidationException::withMessages(['cursor' => ['CURSOR_SCOPE_UPGRADE: restart pagination for this listing.']]);
-            }
-
-            throw $error;
-        }
+        $raw = $this->cursors->decode($input, $scope);
 
         if ($raw !== null && Cursor::fromEncoded($raw) === null) {
             throw ValidationException::withMessages(['cursor' => ['invalid_cursor']]);

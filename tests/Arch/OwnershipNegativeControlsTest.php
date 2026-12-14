@@ -2,14 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Documents\Enums\NodeStorage;
-use Chatom\Documents\NodeDefinition;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
-use Chatom\Plugins\Internal\Compilation\ContentCompiler;
-use Chatom\Plugins\Internal\Compilation\ContributionChecks;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
-use Chatom\Poll\PollPlugin;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Exceptions\InvalidSchemaException;
@@ -30,7 +25,6 @@ use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Chatom\Tests\Unit\Plugins\Support\ChatomNamedPlugin;
 use ChatomTooling\Quality\MutationPlan;
 use Illuminate\Database\ConnectionResolverInterface;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
 use Nette\Neon\Neon;
 use Symfony\Component\Filesystem\Path;
@@ -402,7 +396,7 @@ test('N14: the read gate catches a foreign table read with no foreign model in s
         ->and(array_values(array_filter(ReadBoundary::registries()['seams'], static fn (array $row): bool => $row['package'] === 'forum')))->toBe([]);
 });
 
-test('N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass', function (): void {
+test('N15: firstparty owner mutations and own-model lazy foreign relations fail while snapshot reads pass', function (): void {
     $catalogue = OwnersCatalogue::repository();
     $path = 'packages/poll/src/Internal/InjectedOwnerBoundary.php';
     $positive = <<<'PHP'
@@ -419,35 +413,19 @@ PHP;
     $invalidFindings = [];
     foreach ([
         'mutation' => 'public function mutate(\Chatom\Documents\Contracts\NodeStateStore $store, \Chatom\Documents\Data\NodeStateWrite $write): void { $store->persist($write); }',
-        'legacy alias' => 'public function legacy(): string { return \Chatom\Documents\Contracts\ExtensionHandler::class; }',
-        'legacy string' => 'public function legacy(): string { return "Chatom\\\\Messages\\\\Contracts\\\\MessagePurgeMember"; }',
-        'legacy descriptor' => 'public function legacy(): mixed { return \Chatom\Documents\NodeDefinition::make("probe.counter")->storage(\Chatom\Documents\Enums\NodeStorage::ChildState, \Acme\Outside\State::class, "poll"); }',
-        'named legacy descriptor' => 'public function legacy(): mixed { return new \Chatom\Documents\NodeDefinition("probe.counter", stateModel: \Illuminate\Database\Eloquent\Model::class); }',
         'action mutation' => 'public function mutate(\Chatom\Documents\Contracts\ExtensionHandlerV2 $handler, \Chatom\Documents\Data\NodeActionContext $context): mixed { return $handler->handle($context); }',
-        'host upload call' => 'public function upload(\Chatom\Attachments\Internal\Services\AttachmentService $service, mixed $channel, \Illuminate\Http\UploadedFile $file): mixed { return $service->upload($channel, $file); }',
-        'lazy attribute' => 'public function lazy(\Chatom\Poll\Models\Internal\PollExtension $row): mixed { return $row->getAttribute("message"); }',
-        'lazy property' => 'public function lazy(\Chatom\Poll\Models\Internal\PollExtension $row): mixed { return $row->message; }',
+        'lazy attribute' => '/** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Chatom\Messages\Models\Message, $this> */ public function message(): \Illuminate\Database\Eloquent\Relations\BelongsTo { return $this->belongsTo(\Chatom\Messages\Models\Message::class); } public function lazy(self $row): mixed { return $row->getAttribute("message"); }',
+        'lazy property' => '/** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Chatom\Messages\Models\Message, $this> */ public function message(): \Illuminate\Database\Eloquent\Relations\BelongsTo { return $this->belongsTo(\Chatom\Messages\Models\Message::class); } public function lazy(self $row): mixed { return $row->message; }',
     ] as $name => $body) {
-        $source = "<?php\nnamespace Chatom\\Poll\\Internal;\nfinal class InjectedOwnerBoundary { {$body} }";
+        $extends = str_starts_with($name, 'lazy ') ? ' extends \Chatom\Poll\Models\Internal\PollExtension' : '';
+        $source = "<?php\nnamespace Chatom\\Poll\\Internal;\nfinal class InjectedOwnerBoundary{$extends} { {$body} }";
         $report = ReadBoundary::report($catalogue, [$path => $source]);
         $invalidFindings[$name] = array_values(array_filter($report['violations'], static fn (string $violation): bool => str_contains($violation, 'InjectedOwnerBoundary')));
         expect($invalidFindings[$name])->not->toBe([], $name);
     }
-    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass', 'read-ownership/v1', ['legal' => $legalFindings, 'invalid' => $invalidFindings, 'outcome' => ! in_array([], $invalidFindings, true) ? 'rejected' : 'accepted', 'diagnostic' => implode("\n", array_merge(...array_values($invalidFindings)))]);
+    ConformanceProofControl::verify('tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations and own-model lazy foreign relations fail while snapshot reads pass', 'read-ownership/v1', ['legal' => $legalFindings, 'invalid' => $invalidFindings, 'outcome' => ! in_array([], $invalidFindings, true) ? 'rejected' : 'accepted', 'diagnostic' => implode("\n", array_merge(...array_values($invalidFindings)))]);
 
 });
-
-test('N16: firstparty compilation refuses an external-looking legacy model descriptor by owner identity', function (string $id): void {
-    $problems = [];
-    $checks = new ContributionChecks($problems);
-    $definition = NodeDefinition::make('probe.counter')->storage(NodeStorage::ChildState, Model::class, 'poll');
-    (new ContentCompiler($checks))->compile([$id => [
-        'class' => PollPlugin::class,
-        'manifest' => new PluginManifest($id),
-        'declarations' => ['nodes' => [$definition]],
-    ]]);
-    expect(implode("\n", $problems))->toContain('NODE_LEGACY_FIRST_PARTY');
-})->with(['chatom.poll', 'acme.forged']);
 
 test('N17: package graph rejects foreign internals while immutable ports stay legal', function (): void {
     $path = 'packages/poll/src/Internal/InjectedDependency.php';

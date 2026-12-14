@@ -14,6 +14,7 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Plugins\FixturePlugins;
@@ -60,7 +61,7 @@ function registerOverrideSpace(Space $space): void
     ContributedStageSpaceProvider::$definition = $space;
     $provider = ContributedStageSpaceProvider::class;
     $namespace = FixturePlugins::namespaceOf($provider);
-    FixturePlugins::add(app(), $namespace, [['space', [$provider]]]);
+    FixturePlugins::add(app(), $namespace, [['spaceDefinition', [new SpaceDefinition($space->getId(), $provider)]]]);
     ChatomConfig::override([]);
 }
 

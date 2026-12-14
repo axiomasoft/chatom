@@ -24,6 +24,7 @@ use InvalidArgumentException;
 use PDO;
 use PDOException;
 use PDOStatement;
+use stdClass;
 use Throwable;
 
 /**
@@ -194,7 +195,7 @@ final readonly class OutgoingDelivery
         $spaces = $this->spaces;
         assert($transactions instanceof SpaceTransactions && $spaces instanceof SpaceDefinitions);
 
-        $completionState = new \stdClass;
+        $completionState = new stdClass;
         $completionState->completed = false;
 
         try {

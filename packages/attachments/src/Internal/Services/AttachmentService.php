@@ -19,7 +19,6 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
-use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Messages\Enums\RejectionCode;
@@ -68,14 +67,6 @@ final readonly class AttachmentService
      * inferred from the file's MIME; the stored path is namespaced per space and
      * channel, with a random opaque suffix independent of its row id.
      */
-    /** @deprecated Host-only model adapter. First-party callers use uploadToChannel. */
-    public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
-    {
-        resolve(SpaceTransactions::class)->assertSame(SpaceId::from($space ?? 'default'), $channel);
-
-        return $this->uploadToChannel(ChannelId::from(StoredValue::string($channel->getKey())), $file, $space, $actor);
-    }
-
     public function uploadToChannel(ChannelId $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
     {
         if (! $actor instanceof Actor) {

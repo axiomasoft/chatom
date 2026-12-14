@@ -207,7 +207,6 @@
                 "tools",
                 ".github",
                 "phpstan.neon",
-                "phpstan.host.neon.php",
                 "phpstan-baseline.neon",
                 "phpstan.public.neon.php",
                 "phpstan.rules.neon",

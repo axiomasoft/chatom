@@ -53,8 +53,8 @@ it('retains the complete graph object and concrete override covariance', functio
     expect(PluginTesting::cached())->toBeInstanceOf(CompiledPluginGraph::class)->toEqual($graph);
 
     $copy = get_object_vars($graph);
-    $copy['routes'] = [...$copy['routes'], '/changed-outside-the-view'];
-    expect(fn () => new CompiledPluginGraph(...$copy))->toThrow(LogicException::class, 'PLUGIN_CACHE_GRAPH_INVALID: routes');
+    $copy['routeGroups'] = [];
+    expect(fn () => new CompiledPluginGraph(...$copy))->toThrow(LogicException::class, 'PLUGIN_CACHE_GRAPH_INVALID: routeGroups');
 });
 
 it('keeps shipped node helpers on the retained registry and preserves errors and rebinding', function (): void {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Messages\Internal\Compatibility\LegacyHostMessageFacts;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
@@ -91,8 +90,8 @@ final readonly class SendMessageReceipts implements ReceiptStrategy
             message: $message,
             receipt: $receipt,
         );
-        LegacyHostMessageFacts::put($context, $restored);
-        // replicate() strips timestamps from a content-free legacy replay frame.
+        $context->put(new SentMessageRow($restored));
+        // replicate() strips timestamps from a content-free replay frame.
         // Preserve resource metadata without restoring its withheld payload.
         $snapshot = [...$restored->attributesToArray(), 'created_at' => $message?->created_at, 'updated_at' => $message?->updated_at];
         $context->put(new PersistedMessage(SnapshotMapper::message($snapshot)));

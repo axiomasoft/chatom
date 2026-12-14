@@ -66,9 +66,9 @@ it('keeps channel snapshots detached and excludes deleted channels', function ()
     expect($reader->find($space, $id))->toBeNull()->and($snapshot->id)->toEqual($id);
 });
 
-it('retains the legacy contributor implement ABI without new mandatory methods', function (): void {
+it('retains the contributor implement ABI without new mandatory methods', function (): void {
     expect(array_map(fn (ReflectionMethod $method) => $method->name, (new ReflectionClass(MessageContributor::class))->getMethods()))
-        ->toBe(['key', 'sendRules', 'contentKey', 'fromValidated', 'hydrate']);
+        ->toBe(['key', 'sendRules', 'contentKey', 'fromValidated']);
 });
 
 it('hydrates immutable snapshots once per page and rejects reserved or colliding owned fields', function (): void {
@@ -81,8 +81,8 @@ it('hydrates immutable snapshots once per page and rejects reserved or colliding
         ->and(PortViewContributor::$calls[0][1])->toHaveCount(2)
         ->and($views[$a->getKey()]->contributions)->toBe(['fixture_badge' => 'gold']);
     PortOtherContributor::$fields = ['fixture_badge' => 'collision'];
-    expect(fn () => $mapper->mapMany([$a], $space))->toThrow(LogicException::class, 'collides');
+    expect(fn () => $mapper->mapMany([$a], $space))->toThrow(LogicException::class, 'undeclared field fixture_badge');
     PortOtherContributor::$fields = [];
     PortViewContributor::$fields = ['nodes' => []];
-    expect(fn () => $mapper->mapMany([$a], $space))->toThrow(LogicException::class, 'reserved core field nodes');
+    expect(fn () => $mapper->mapMany([$a], $space))->toThrow(LogicException::class, 'undeclared field nodes');
 });

@@ -12,14 +12,12 @@ use Chatom\Documents\Data\NodeStateReadBatch;
 use Chatom\Documents\Data\NodeStateReference;
 use Chatom\Documents\Data\NodeStateSnapshot;
 use Chatom\Documents\Data\ResolvedExtension;
-use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
-use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Packman\Attributes\Internal;
 
@@ -82,8 +80,7 @@ final readonly class MessageExtensionResolver
             $nodes[$key] = $this->document(message: $message)?->extensionNodes() ?? [];
         }
 
-        $state = $this->loadChildState(messages: $messages, nodes: $nodes, space: $space);
-        $state = [...$state, ...$this->loadOwnedState($nodes, SpaceId::from($space ?? 'default'))];
+        $state = $this->loadOwnedState($nodes, SpaceId::from($space ?? 'default'));
 
         $resolved = [];
 
@@ -184,52 +181,7 @@ final readonly class MessageExtensionResolver
             return is_array($rowData) ? [...$nodeData, ...$rowData] : $nodeData;
         }
 
-        if ($definition->stateModel === null) {
-            return $nodeData;
-        }
-
-        $rowData = $state[$definition->stateModel][$this->stateKey(messageKey: $messageKey, instanceId: $instanceId)] ?? null;
-
-        if (! is_array($rowData)) {
-            return $nodeData;
-        }
-
-        return [...$nodeData, ...$rowData];
-    }
-
-    /**
-     * Load the child rows of the stateful kinds the visible documents reference, in one query per child-model class,
-     * returning their `data` indexed by child model and a (messageKey, instanceId) composite. Only messages carrying a
-     * node of that kind are queried, so a page of plain messages costs no query at all.
-     *
-     * @param  array<array-key, Message>  $messages
-     * @param  array<array-key, array<int, array<string, mixed>>>  $nodes  message key => extension node attrs
-     * @return array<string, array<string, array<string, mixed>>>
-     */
-    private function loadChildState(array $messages, array $nodes, ?string $space): array
-    {
-        $wanted = $this->statefulReferences(messages: $messages, nodes: $nodes);
-
-        if ($wanted === []) {
-            return [];
-        }
-
-        if (! $this->capabilities->forSpace($space)->allowsRead(Capability::ExtensionChildStorage)) {
-            return [];
-        }
-
-        $state = [];
-
-        foreach ($wanted as $modelClass => $messageIds) {
-            $state[$modelClass] = $this->loadRowsFor(
-                modelClass: $modelClass,
-                messageIds: array_keys($messageIds),
-                idToKey: $messageIds,
-                space: $space,
-            );
-        }
-
-        return $state;
+        return $nodeData;
     }
 
     /**
@@ -300,74 +252,6 @@ final readonly class MessageExtensionResolver
     }
 
     /**
-     * Child-model class => (message id => message key) of the messages whose document holds a node of a registered
-     * stateful kind: exactly the rows {@see mergeChildState()} can consult.
-     *
-     * @param  array<array-key, Message>  $messages
-     * @param  array<array-key, array<int, array<string, mixed>>>  $nodes
-     * @return array<class-string<Model>, array<string, string>>
-     */
-    private function statefulReferences(array $messages, array $nodes): array
-    {
-        $wanted = [];
-
-        foreach ($nodes as $key => $attrsList) {
-            foreach ($attrsList as $attrs) {
-                $slug = $attrs['ext'] ?? null;
-
-                if (! is_string($slug) || ! $this->nodes->has($slug)) {
-                    continue;
-                }
-
-                $definition = $this->nodes->get($slug);
-
-                if ($definition->usesChildState() && $definition->stateModel !== null) {
-                    /** @var class-string<Model> $model */
-                    $model = $definition->stateModel;
-                    $wanted[$model][Values::string($messages[$key]->getKey())] = (string) $key;
-                }
-            }
-        }
-
-        return $wanted;
-    }
-
-    /**
-     * @param  class-string<Model>  $modelClass
-     * @param  array<int, int|string>  $messageIds
-     * @param  array<string, string>  $idToKey  message id => message key
-     * @return array<string, array<string, mixed>> "{messageKey}\0{instanceId}" => data
-     */
-    private function loadRowsFor(string $modelClass, array $messageIds, array $idToKey, ?string $space): array
-    {
-        $definition = array_find($this->nodes->all(), fn ($candidate): bool => $candidate->stateModel === $modelClass);
-
-        if ($definition === null) {
-            throw new LogicException('LEGACY_HOST_NODE_REQUIRED: no compiled legacy descriptor.');
-        }
-        $loaded = resolve(LegacyHostNodeStateAdapter::class)
-            ->loadRows($definition, SpaceId::from($space ?? 'default'), array_values($messageIds));
-
-        $rows = [];
-
-        foreach ($loaded as $row) {
-            /** @var Model $row */
-            $messageId = Values::string($row->getAttribute('message_id'));
-            $instanceId = Values::string($row->getAttribute('instance_id'));
-            $key = $idToKey[$messageId] ?? null;
-
-            if ($key === null) {
-                continue;
-            }
-
-            $data = $row->getAttribute('data');
-            $rows[$this->stateKey(messageKey: $key, instanceId: $instanceId)] = is_array($data) ? Values::record($data) : [];
-        }
-
-        return $rows;
-    }
-
-    /**
      * @param  iterable<int, Message>  $messages
      * @return array<array-key, Message>
      */
@@ -396,10 +280,5 @@ final readonly class MessageExtensionResolver
     private function key(Message $message): string
     {
         return Values::string($message->getKey());
-    }
-
-    private function stateKey(string $messageKey, string $instanceId): string
-    {
-        return $messageKey."\0".$instanceId;
     }
 }

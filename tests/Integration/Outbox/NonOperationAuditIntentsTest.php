@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Contracts\AuditIds;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
@@ -126,7 +127,7 @@ it('records a repair failure only after its failed domain transaction has rolled
 });
 
 it('deduplicates identical immutable intents rejects changed content and keeps spaces distinct', function (): void {
-    $id = AuditId::generate();
+    $id = app(AuditIds::class)->generate();
     $time = new DateTimeImmutable;
     foreach (['default', 'forum'] as $name) {
         $space = SpaceId::from($name);

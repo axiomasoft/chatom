@@ -168,7 +168,6 @@ function assemblyExpectedDeclarations(): array
             'stages' => [
                 'forum.mark-rerank',
                 'forum.mark-rerank-deleted',
-                'forum.rescore-deleted',
             ],
         ],
     ];
@@ -352,7 +351,6 @@ it('preserves the normalized core and forum graph captured before the assembly s
             'forum.content-limits',
             'forum.mark-rerank',
             'forum.mark-rerank-deleted',
-            'forum.rescore-deleted',
             'forum.project-search',
             'forum.project-owned-search',
             'forum.retract-private-search',

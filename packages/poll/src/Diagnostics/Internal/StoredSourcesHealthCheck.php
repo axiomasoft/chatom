@@ -39,18 +39,18 @@ final readonly class StoredSourcesHealthCheck implements HealthCheck
         } catch (QueryException) {
             return [[], ['status' => 'skipped_schema_unavailable']];
         }
-        $legacy = 0;
+        $invalid = 0;
         foreach ($counts as $type => $count) {
             if (preg_match('/^[a-z][a-z0-9_.:-]{0,63}$/D', (string) $type) !== 1) {
-                $legacy += StoredValue::integer($count);
+                $invalid += StoredValue::integer($count);
             }
         }
-        $findings = $legacy === 0 ? [] : [new DoctorFinding(
+        $findings = $invalid === 0 ? [] : [new DoctorFinding(
             code: 'DOC-STORED-001', severity: Severity::Info, slice: $this->code(),
-            message: "{$legacy} stored extension row(s) name their source by class name instead of a morph alias.",
+            message: "{$invalid} stored extension row(s) name their source by class name instead of a morph alias.",
             remediation: 'They still read as stored. Update their source_type to the morph alias of the model; chatom never rewrites it.',
         )];
 
-        return [$findings, ['legacy_source_types' => $legacy, 'status' => $legacy > 0 ? 'legacy' : 'ok']];
+        return [$findings, ['invalid_source_types' => $invalid, 'status' => $invalid > 0 ? 'invalid' : 'ok']];
     }
 }

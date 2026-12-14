@@ -7,6 +7,7 @@ namespace AgenTools\Chatom\Bridge;
 use AgenTools\Chatom\AssistantProvider;
 use AgenTools\Chatom\Contracts\IncomingInbox;
 use AgenTools\Chatom\Contracts\IncomingSelection;
+use AgenTools\Chatom\Data\InboxAcceptance;
 use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\IncomingTarget;
 use AgenTools\Chatom\Data\SourceReference;
@@ -463,7 +464,7 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
 
     /**
      * Authoritative bot-sender and trusted-depth suppression check shared across outbox staging,
-     * legacy/v2 delivery handling, and capture evaluation. Unknown actor providers fail closed.
+     * v2 delivery handling, and capture evaluation. Unknown actor providers fail closed.
      */
     public function isSourceSuppressedByBotPolicy(
         SpaceId $origin,
@@ -790,7 +791,7 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
      * DurableAgentHandler seam: admits a captured invocation into the exact same
      * canonical {@see IncomingInput} / {@see IncomingInbox} turn boundary as {@see IncomingConsumer},
      * using the immutable commit-time capture binding, validating current source authorization
-     * and lifecycle admission, and verifying the returned {@see \AgenTools\Chatom\Data\InboxAcceptance}.
+     * and lifecycle admission, and verifying the returned {@see InboxAcceptance}.
      */
     public function handle(AgentInvocation $invocation, DurableAgentReply $reply): void
     {

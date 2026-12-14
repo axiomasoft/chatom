@@ -3,14 +3,21 @@
 declare(strict_types=1);
 
 namespace Acme\A {
-    use Chatom\Actors\Contracts\Actor;
-    use Chatom\Documents\Contracts\ExtensionHandler;
+    use Chatom\Documents\Contracts\ExtensionHandlerV2;
     use Chatom\Documents\Contracts\MessageNodePayload;
     use Chatom\Documents\Contracts\NodeCodec;
+    use Chatom\Documents\Contracts\NodeStateStore;
     use Chatom\Documents\Contracts\NodeUpgrader;
+    use Chatom\Documents\Data\ExtensionActionResult;
+    use Chatom\Documents\Data\NodeActionContext;
+    use Chatom\Documents\Data\NodeActionProjection;
+    use Chatom\Documents\Data\NodeActionReadContext;
+    use Chatom\Documents\Data\NodeStateKey;
+    use Chatom\Documents\Data\NodeStateReadBatch;
+    use Chatom\Documents\Data\NodeStateReconciliation;
+    use Chatom\Documents\Data\NodeStateWrite;
     use Chatom\Schema\Contracts\SchemaComponent;
     use Chatom\Schema\Data\SchemaSpace;
-    use Illuminate\Database\Eloquent\Model;
 
     final readonly class NodePayload implements MessageNodePayload
     {
@@ -108,15 +115,35 @@ namespace Acme\A {
 
     final class NotAnUpgrader {}
 
-    final class NodeHandler implements ExtensionHandler
+    final class NodeHandler implements ExtensionHandlerV2
     {
-        public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
+        public function handle(NodeActionContext $context): ExtensionActionResult
+        {
+            return new ExtensionActionResult(false, [], [], null);
+        }
+
+        public function projectAction(NodeActionReadContext $context): NodeActionProjection
+        {
+            return new NodeActionProjection([], [], null);
+        }
+    }
+
+    final class StateStore implements NodeStateStore
+    {
+        public function persist(NodeStateWrite $write): void {}
+
+        public function reconcile(NodeStateReconciliation $reconciliation): void {}
+
+        public function exists(NodeStateKey $key): bool
+        {
+            return false;
+        }
+
+        public function readMany(NodeStateReadBatch $batch): array
         {
             return [];
         }
     }
-
-    final class StateModel extends Model {}
 
     final class BadgeSchema implements SchemaComponent
     {

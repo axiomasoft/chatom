@@ -12,9 +12,9 @@ use Chatom\Agents\Contracts\AgentReplyPruner;
 use Chatom\Agents\Internal\Services\AgentReplyRetentionPruner;
 use Chatom\Audit\AuditIntents;
 use Chatom\Audit\Contracts\AuditIds;
+use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Internal\AuditSettings;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
-use Chatom\Audit\Internal\LegacyHostAuditAdapter;
 use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Contracts\ChannelAccess;
@@ -66,11 +66,9 @@ use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\MessageStreamAggregates;
-use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Contracts\MessageTransitionsV2;
 use Chatom\Messages\Contracts\MessageViewerProjection;
 use Chatom\Messages\Contracts\ViewerMessageReader;
-use Chatom\Messages\Internal\Compatibility\LegacyHostReadAdapters;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
@@ -88,7 +86,6 @@ use Chatom\Messages\Internal\Services\MessagePurgeService;
 use Chatom\Messages\Internal\Services\MessagesApi;
 use Chatom\Messages\Internal\Services\OperationMessageTransitions;
 use Chatom\Messages\Internal\Services\RejectionReasons;
-use Chatom\Messages\Internal\Services\RepositoryMessageTransitions;
 use Chatom\Messages\Internal\Views\FilelessMessages;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Operations\Contracts\Operations;
@@ -239,7 +236,6 @@ final class CoreBindings
         );
         $app->bind(Authorizer::class, MemberAuthorizer::class);
         $app->bind(ChannelPolicies::class, ResolvingChannelPolicies::class);
-        LegacyHostReadAdapters::register($app);
         $app->bind(MessageSnapshotReader::class, SqlMessageSnapshots::class);
         $app->bind(ChannelSnapshotReader::class, SqlChannelSnapshots::class);
         $app->bind(ScopedCursorCodec::class, HmacScopedCursorCodec::class);
@@ -256,7 +252,6 @@ final class CoreBindings
         $app->scoped(ReceiptChannelReads::class);
         $app->scoped(OperationHandles::class);
         $app->bind(MessageTransitionsV2::class, OperationMessageTransitions::class);
-        $app->bind(MessageTransitions::class, RepositoryMessageTransitions::class);
 
         // Stateless resolver obtains immutable settings from the current definitions.
         $app->singleton(EventFamilyRegistry::class, static fn (Application $app): EventFamilyRegistry => new EventFamilyRegistry([
@@ -310,7 +305,13 @@ final class CoreBindings
                 return Values::makeAs($app, $class, SignalRecorder::class);
             },
         );
-        LegacyHostAuditAdapter::register($app);
+        $app->singleton(
+            static function (Application $app): IdempotentAuditSink {
+                $class = $app->make(OperationRecorders::class)->auditRecorder;
+
+                return Values::makeAs($app, $class, IdempotentAuditSink::class);
+            },
+        );
         $app->when(DatabaseAuditRecorder::class)
             ->needs(ConnectionInterface::class)
             ->give(static fn (Application $app) => $app->make('db')->connection(($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->connection));
@@ -353,6 +354,7 @@ final class CoreBindings
                 $app->make(DeliveryWriter::class),
                 $app->make(PluginContributions::class),
                 $app->make(TenantContext::class),
+                $app->make(IdempotentAuditSink::class),
             ],
         ));
         $app->bind(AuditIds::class, AuditIdFactory::class);

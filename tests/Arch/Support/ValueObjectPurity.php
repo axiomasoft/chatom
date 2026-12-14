@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Support;
 
-use FilesystemIterator;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Enum_;
@@ -17,8 +16,6 @@ use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use RuntimeException;
 
 /**
@@ -27,13 +24,6 @@ use RuntimeException;
  */
 final class ValueObjectPurity
 {
-    /** Exact legacy host adapters. Not a namespace allowlist. */
-    public const array LEGACY_HOST_FACTORIES = [
-        'Chatom\\Audit\\Data\\AuditRecord::forActor',
-        'Chatom\\Audit\\Data\\AuditId::generate',
-        'Chatom\\Agents\\Contracts\\AgentTrigger::withInvocation',
-    ];
-
     /**
      * Pure public values outside a Data namespace. A Data-only manifest walk would miss them.
      * Not a namespace allowlist: a readonly manifest class that is absent here and from EXCLUDED is unclassified.
@@ -93,18 +83,12 @@ final class ValueObjectPurity
     public const array EXCLUDED = [
         'Chatom\\Attachments\\Configuration\\AttachmentsOptions' => 'options factory, not a value',
         'Chatom\\Audit\\AuditIntents' => 'audit intent service, not a value',
-        'Chatom\\Audit\\Audits' => 'host audit service, not a value',
         'Chatom\\Authorization\\Policies\\ChannelPolicy' => 'authorization policy, not a value',
         'Chatom\\Chatom' => 'root service, not a value',
         'Chatom\\Configuration\\ChatomOptions' => 'options factory, not a value',
         'Chatom\\Events\\EventFamilyRegistry' => 'event family registry, not a value',
         'Chatom\\Forum\\Configuration\\ForumOptions' => 'options factory, not a value',
-        'Chatom\\Messages\\MessageVisibility' => 'host visibility policy resolves the authorizer and reads channel models',
-        'Chatom\\Messages\\Pipeline\\SentMessage' => 'deprecated host carrier stores Chatom\\Messages\\Models\\Message',
-        'Chatom\\Messages\\ViewerProjection' => 'deprecated host projection service resolves the container',
-        'Chatom\\Operations\\Data\\MessageTransition' => 'legacy host transition carries the channel and message models',
         'Chatom\\Operations\\Data\\OperationResult' => 'operation result carries stage fact objects, not a readonly value',
-        'Chatom\\Operations\\Data\\MessageTransitionOutcome' => 'legacy host transition result carries the message model',
         'Chatom\\Operations\\Pipeline\\OperationSnapshot' => 'pipeline snapshot carries the host Actor, not a readonly value',
         'Chatom\\Outbox\\DeliveryWriter' => 'delivery writer service, not a value',
         'Chatom\\Outbox\\OutboxWriter' => 'outbox writer service, not a value',
@@ -150,7 +134,6 @@ final class ValueObjectPurity
      * @param  list<string>  $manifests
      * @param  list<string>  $sources
      * @param  list<string>  $catalogue
-     * @param  list<string>  $legacy
      * @param  array<string, string>  $excluded
      */
     public function __construct(
@@ -158,7 +141,6 @@ final class ValueObjectPurity
         private readonly array $manifests,
         private readonly array $sources,
         private readonly array $catalogue,
-        private readonly array $legacy,
         private readonly array $excluded,
     ) {}
 
@@ -169,14 +151,13 @@ final class ValueObjectPurity
             glob($root.'/packages/*/resources/contracts/php-api.json') ?: [],
             glob($root.'/packages/*/src', GLOB_ONLYDIR) ?: [],
             self::CATALOGUE,
-            self::LEGACY_HOST_FACTORIES,
             self::EXCLUDED,
         );
     }
 
     public static function fixture(string $directory): self
     {
-        return new self($directory, [$directory.'/manifest.json'], [$directory.'/src'], [], self::LEGACY_HOST_FACTORIES, []);
+        return new self($directory, [$directory.'/manifest.json'], [$directory.'/src'], [], []);
     }
 
     /** @return list<string> */
@@ -231,7 +212,6 @@ final class ValueObjectPurity
         }
 
         sort($this->scanned);
-        $this->scanLegacyCalls();
         $this->guardUnclassified();
         usort($this->violations, static fn (array $a, array $b): int => [$a['code'], $a['subject'], $a['reason']] <=> [$b['code'], $b['subject'], $b['reason']]);
     }
@@ -316,16 +296,6 @@ final class ValueObjectPurity
             $label = $class.'::'.$name;
 
             if (! $method->isStatic() && $name !== '__construct') {
-                continue;
-            }
-
-            if (in_array($label, $this->legacy, true)) {
-                $doc = $method->getDocComment()?->getText() ?? '';
-
-                if (! str_contains($doc, '@deprecated') || ! str_contains($doc, 'Host-only')) {
-                    $this->hit('legacy-not-deprecated', $label, 'legacy host factory is missing the host-only deprecation');
-                }
-
                 continue;
             }
 
@@ -901,62 +871,6 @@ final class ValueObjectPurity
         }
 
         return null;
-    }
-
-    private function scanLegacyCalls(): void
-    {
-        foreach ($this->sources as $source) {
-            if (! is_dir($source)) {
-                continue;
-            }
-
-            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS));
-
-            foreach ($iterator as $file) {
-                if (! $file->isFile() || $file->getExtension() !== 'php') {
-                    continue;
-                }
-
-                $path = $file->getPathname();
-                $code = (string) file_get_contents($path);
-                $needles = ['withInvocation'];
-
-                foreach ($this->legacy as $label) {
-                    [$owner, $method] = explode('::', $label, 2);
-                    $needles[] = substr($owner, strrpos($owner, '\\') + 1).'::'.$method;
-                }
-
-                $matched = false;
-
-                foreach ($needles as $needle) {
-                    if (str_contains($code, $needle)) {
-                        $matched = true;
-
-                        break;
-                    }
-                }
-
-                if (! $matched) {
-                    continue;
-                }
-
-                $ast = $this->parse($code, $path);
-
-                foreach ((new NodeFinder)->find($ast, static fn (Node $node): bool => $node instanceof Node\Expr\StaticCall || $node instanceof Node\Expr\MethodCall || $node instanceof Node\Expr\NullsafeMethodCall) as $call) {
-                    if ($call instanceof Node\Expr\StaticCall && $call->class instanceof Node\Name && $call->name instanceof Node\Identifier) {
-                        $label = $call->class->toString().'::'.$call->name->toString();
-
-                        if (in_array($label, $this->legacy, true)) {
-                            $this->hit('first-party-legacy-call', $this->relative($path), 'calls '.$label);
-                        }
-                    }
-
-                    if (($call instanceof Node\Expr\MethodCall || $call instanceof Node\Expr\NullsafeMethodCall) && $call->name instanceof Node\Identifier && $call->name->toString() === 'withInvocation') {
-                        $this->hit('first-party-legacy-call', $this->relative($path), 'calls AgentTrigger::withInvocation');
-                    }
-                }
-            }
-        }
     }
 
     private function returnsSelf(Node\Stmt\ClassMethod $method, string $class): bool

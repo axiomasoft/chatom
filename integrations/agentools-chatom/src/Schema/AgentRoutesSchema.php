@@ -296,7 +296,7 @@ SQL;
         $bindingsTable = $schema->wrapTable(self::CAPTURE_BINDINGS_TABLE);
         $bindingsIns = $schema->name(self::CAPTURE_BINDINGS_TABLE, 'bind_chk_ins');
         $bindingsUpd = $schema->name(self::CAPTURE_BINDINGS_TABLE, 'bind_chk_upd');
-        $bindingCondition = "NEW.source_revision <= 0 OR length(trim(NEW.policy_revision)) = 0";
+        $bindingCondition = 'NEW.source_revision <= 0 OR length(trim(NEW.policy_revision)) = 0';
 
         $schema->object(
             SpaceSchema::TRIGGER,

@@ -83,7 +83,7 @@ it('refuses a hydrated field that is named like a core field', function (): void
     $message = MessageRows::message();
 
     expect(fn () => app(MessageViewMapper::class)->mapMany([$message], app(SpaceDefinitions::class)->default()))
-        ->toThrow(LogicException::class, 'reserved core field body');
+        ->toThrow(LogicException::class, 'undeclared field body');
 });
 
 it('refuses a hydrated field named like the thread root of the wire', function (): void {
@@ -91,5 +91,5 @@ it('refuses a hydrated field named like the thread root of the wire', function (
     $message = MessageRows::message();
 
     expect(fn () => app(MessageViewMapper::class)->mapMany([$message], app(SpaceDefinitions::class)->default()))
-        ->toThrow(LogicException::class, 'reserved core field thread_root_id');
+        ->toThrow(LogicException::class, 'undeclared field thread_root_id');
 });

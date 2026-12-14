@@ -11,7 +11,6 @@ use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Models\Channel;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Packman\Attributes\Spi;
@@ -21,12 +20,6 @@ use Packman\Attributes\SpiKind;
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class StagedAttachment
 {
-    /** @deprecated Host-only model adapter. Use forChannel with immutable channel identity. */
-    public static function forSend(AttachmentData $data, Actor $sender, Channel $channel, ?string $space = null): AttachmentData
-    {
-        return self::forChannel($data, $sender, ChannelId::from(StoredValue::string($channel->getKey())), $space);
-    }
-
     public static function forChannel(AttachmentData $data, Actor $sender, ChannelId $channel, ?string $space = null): AttachmentData
     {
         $resolved = resolve(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));

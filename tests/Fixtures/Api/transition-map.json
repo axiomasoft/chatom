@@ -228,6 +228,28 @@
     },
     "types": [
         {
+            "baseline": "Chatom\\Agents\\Contracts\\AgentHandler",
+            "target": null,
+            "marker": "SpiI",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Agents\\Contracts\\AgentReply",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Agents\\Contracts\\AgentReplyPruner",
             "marker": null,
@@ -292,28 +314,6 @@
             "surface": null,
             "basis": "P0.6: result DTO for AgentReplyPruner::prune()",
             "target_sha256": "ad591b18be9ff83661a69ec44f5ef397a1ed05ea588bb7e7675a5baf8f65a8ca"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Agents\\Testing\\AgentJob",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
-            "target_sha256": "4e862d8bad11ee98d10b92d79fc004bf59a44821c07d054df61d26f9cf9e0eeb"
-        },
-        {
-            "baseline": null,
-            "target": "Chatom\\Agents\\Testing\\AgentJobs",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P3",
-            "surface": null,
-            "basis": "D33 revision2: bounded core testing ports and compatible graph/registry views",
-            "target_sha256": "8d1ca7344dbbf5da5150c7f68e47686fdc28e2138985990564a8b33128fce410"
         },
         {
             "baseline": "Chatom\\Agents\\Triggers\\MentionTrigger",
@@ -426,6 +426,17 @@
             "target_sha256": "03062af40dbc19adf5abb36c56bb2c998a4311757df99fff906e7b55a682c0bc"
         },
         {
+            "baseline": "Chatom\\Audit\\Audits",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Audit\\Contracts\\AuditIds",
             "marker": null,
@@ -435,6 +446,17 @@
             "surface": null,
             "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
             "target_sha256": "6ff08b8be02aae6c4da1187b5b032cdbd10ffe98ff7e066e586aa942b4eef8ec"
+        },
+        {
+            "baseline": "Chatom\\Audit\\Contracts\\AuditRecorder",
+            "target": null,
+            "marker": "SpiI",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -456,7 +478,7 @@
             "phase": "P3",
             "surface": null,
             "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "c776601d56e4d02e39535e49f90e6c713c6a9db35c60a8c91d924a30180c67ce"
+            "target_sha256": "100988015d04296d3899f9584f700a1d43f73b23e0198f124cf9f63fec64b9c0"
         },
         {
             "baseline": null,
@@ -635,6 +657,17 @@
             "target_sha256": "6ae281383adab099a398fdeeb2df42bfa0a69b5f674aed83e6292e4e144ad362"
         },
         {
+            "baseline": "Chatom\\Channels\\Contracts\\ChannelLookup",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Channels\\Contracts\\ChannelSnapshotReader",
             "marker": null,
@@ -767,6 +800,17 @@
             "target_sha256": "99ca7964aa66ce9c43282c105b53c384bfd5d8ac8d78bec27b3950bdf76fae9e"
         },
         {
+            "baseline": "Chatom\\Documents\\Contracts\\ExtensionHandler",
+            "target": null,
+            "marker": "SpiI",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
             "marker": null,
@@ -787,6 +831,17 @@
             "surface": null,
             "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
             "target_sha256": "9b37b3ada0ae5a682aa57c56e5f7e6a0bff36f27ef2030b16c4dbb24930a2a31"
+        },
+        {
+            "baseline": "Chatom\\Documents\\Contracts\\ProjectsActionState",
+            "target": null,
+            "marker": "SpiI",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -919,6 +974,17 @@
             "surface": null,
             "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
             "target_sha256": "5574295b3570e6d8e2314362f5b9d700a5c042e21f5a818f0e56db076c515f96"
+        },
+        {
+            "baseline": "Chatom\\Documents\\Exceptions\\InvalidExtensionDefinitionException",
+            "target": null,
+            "marker": "Api",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -1292,7 +1358,7 @@
             "phase": "P2",
             "surface": "members",
             "basis": "type-map",
-            "target_sha256": "7ef0d3a18e97da0da0ddaa0c9b871a04b239326d2a80e5ccb4a41d736a866d99"
+            "target_sha256": "58c79defbef63ba4a3fbd0a74bbeb77c1dd14b49f3163992e96960903b1790db"
         },
         {
             "baseline": null,
@@ -1306,6 +1372,17 @@
             "target_sha256": "7c49c9a45030cb8f79d403a1c17781ec82be9dfca5ea94bd2f754c7896fea761"
         },
         {
+            "baseline": "Chatom\\Messages\\Contracts\\MessageLookup",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
+        },
+        {
             "baseline": null,
             "target": "Chatom\\Messages\\Contracts\\MessagePurge",
             "marker": null,
@@ -1315,6 +1392,17 @@
             "surface": null,
             "basis": "P0.6: public MessagePurge SPI wrapping internal MessageService::purge()",
             "target_sha256": "47959a712a89902d23c1a0c07cbbedf75e503f2248b3ad70e9bc17b0dabb01ef"
+        },
+        {
+            "baseline": "Chatom\\Messages\\Contracts\\MessagePurgeMember",
+            "target": null,
+            "marker": "SpiI",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -1359,6 +1447,17 @@
             "surface": null,
             "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction. D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged.",
             "target_sha256": "cabc747fe531d88247139cf601a9412de2e0b90235c61fdd860eee23b6bdd2da"
+        },
+        {
+            "baseline": "Chatom\\Messages\\Contracts\\MessageTransitions",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -1659,17 +1758,6 @@
         },
         {
             "baseline": null,
-            "target": "Chatom\\Messages\\MessageVisibility",
-            "marker": null,
-            "target_marker": "SpiC",
-            "action": "new",
-            "phase": "P1",
-            "surface": null,
-            "basis": "type-map",
-            "target_sha256": "62644663a498eb691a3848d43a1cf34a6c6f4c3302f955431505e4fad3b84400"
-        },
-        {
-            "baseline": null,
             "target": "Chatom\\Messages\\Pipeline\\CompletedMessage",
             "marker": null,
             "target_marker": "SpiC",
@@ -1689,6 +1777,28 @@
             "surface": null,
             "basis": "P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
             "target_sha256": "3546c6ded45bab4e0c8d382c4da7b7304e9c91385d4024e3c6039ed90db470fe"
+        },
+        {
+            "baseline": "Chatom\\Messages\\Pipeline\\SentMessage",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Messages\\ViewerProjection",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -1721,7 +1831,29 @@
             "phase": "P3",
             "surface": null,
             "basis": "P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.",
-            "target_sha256": "a1fdce971faa9d742ca5910b33d306260dba8f8fbf60e01e3f2b8048d02520b0"
+            "target_sha256": "12dd163e88a41417f2b888eecd7e354be321674e7673c264cab013c4da0aa607"
+        },
+        {
+            "baseline": "Chatom\\Operations\\Data\\MessageTransition",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
+        },
+        {
+            "baseline": "Chatom\\Operations\\Data\\MessageTransitionOutcome",
+            "target": null,
+            "marker": "SpiC",
+            "target_marker": "internal",
+            "action": "retire",
+            "phase": "P4",
+            "surface": null,
+            "basis": "Removed legacy compatibility layer",
+            "target_sha256": null
         },
         {
             "baseline": null,
@@ -2051,7 +2183,7 @@
             "phase": "P2",
             "surface": "members",
             "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.; P3.1 additive delivery(DeliveryDefinition), retaining all existing methods.; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs.; P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained.",
-            "target_sha256": "54cd2e58a27d4e587a6c8911194c58faafac5f4cfa60c163c93d10daceba4d19"
+            "target_sha256": "bc38aaaa6d4774976959b099ba2e30a8d2b7e7b8b17bc76731940b4b35fec841"
         },
         {
             "baseline": null,
@@ -2491,7 +2623,7 @@
             "phase": "P2",
             "surface": null,
             "basis": "type-map; P2.6 confirmed F1/F2: ADR 0011 value-only owner ports and V2 actions; host legacy compatibility retained. This row records implemented P2.1-P2.5 surface and the cumulative correction.",
-            "target_sha256": "7fa8e3d93ac2e6561407812becef41cc13a098c257678d82de1279a6848d861b"
+            "target_sha256": "ca45618c4b63f21ee5dc10c6c7f342cdd8c915ad5c4f765a5d783775ba2b17d9"
         },
         {
             "baseline": null,
@@ -2649,22 +2781,10 @@
             "basis": "D12: stable handler invocation key"
         },
         {
-            "type": "Chatom\\Agents\\Contracts\\AgentTrigger",
-            "member": "methods.withInvocation",
-            "change": "added",
-            "basis": "D12: bind invocation before dispatch"
-        },
-        {
             "type": "Chatom\\Agents\\Data\\AgentDefinition",
             "member": "methods.__construct",
             "change": "changed",
             "basis": "P3.7 appends optional durable handler metadata; existing host arguments/defaults retained. P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
-        },
-        {
-            "type": "Chatom\\Agents\\Data\\AgentDefinition",
-            "member": "properties.durable",
-            "change": "added",
-            "basis": "P3.7 opt-in durable handlers; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
         },
         {
             "type": "Chatom\\Agents\\Data\\AgentDefinition",
@@ -3045,13 +3165,6 @@
             "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         },
         {
-            "type": "Chatom\\Documents\\Exceptions\\InvalidExtensionDefinitionException",
-            "member": "@implements",
-            "change": "changed",
-            "to": "[\"Packman\\\\Errors\\\\Contracts\\\\DescribesError\",\"Stringable\",\"Throwable\"]",
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
-        },
-        {
             "type": "Chatom\\Documents\\Exceptions\\UnknownExtensionException",
             "member": "@implements",
             "change": "changed",
@@ -3175,12 +3288,6 @@
         {
             "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
             "member": "methods.mayView",
-            "change": "added",
-            "basis": "D28 (D7 uniform 404)"
-        },
-        {
-            "type": "Chatom\\Http\\Concerns\\ResolvesChatomHttp",
-            "member": "methods.viewableChannelIds",
             "change": "added",
             "basis": "D28 (D7 uniform 404)"
         },
@@ -3838,6 +3945,36 @@
             "member": "methods.purge",
             "change": "added",
             "basis": "P0.6: public Messages::purge() delegating to MessagePurge SPI"
+        },
+        {
+            "type": "Chatom\\Documents\\NodeDefinition",
+            "member": "methods.storage",
+            "change": "changed",
+            "basis": "Removed legacy stateModel argument from storage()"
+        },
+        {
+            "type": "Chatom\\Documents\\NodeDefinition",
+            "member": "properties.stateModel",
+            "change": "removed",
+            "basis": "Removed legacy stateModel property"
+        },
+        {
+            "type": "Chatom\\Attachments\\Models\\Attachment",
+            "member": "methods.message",
+            "change": "removed",
+            "basis": "Removed legacy ORM message relation"
+        },
+        {
+            "type": "Chatom\\Audit\\Data\\AuditRecord",
+            "member": "methods.forActor",
+            "change": "removed",
+            "basis": "Removed legacy forActor factory"
+        },
+        {
+            "type": "Chatom\\Operations\\Pipeline\\Effects",
+            "member": "cases.External",
+            "change": "removed",
+            "basis": "Removed legacy Effects::External case"
         }
     ],
     "platform": [

@@ -103,9 +103,9 @@ it('announces nothing for a post that was already withheld before it was hidden'
     expect($world->broadcast->events['chatom.message.hidden'] ?? [])->toBe([]);
 });
 
-it('has every first-party stage that fans a sent message out ask MessageVisibility', function (): void {
+it('has every first-party stage that fans a sent message out ask visibility', function (): void {
     $pipeline = app(RuntimeDefinitions::class)->pipelines->get('message.send');
-    $fanOut = ['core.notify-offline', 'agents.trigger'];
+    $fanOut = ['core.notify-offline'];
     $found = [];
 
     foreach ($pipeline->phase(Phase::AfterCommit) as $stage) {
@@ -115,7 +115,7 @@ it('has every first-party stage that fans a sent message out ask MessageVisibili
         $found[] = $stage->id;
         $source = (string) file_get_contents((string) (new ReflectionClass($stage->handler))->getFileName());
 
-        expect(str_contains($source, 'MessageVisibility::') || str_contains($source, '->status->isHiddenFromStream()'))
+        expect(str_contains($source, 'ReadVisibilityRule::') || str_contains($source, '->status->isHiddenFromStream()'))
             ->toBeTrue($stage->id.' fans a sent message out without checking stream visibility');
     }
 
@@ -124,11 +124,11 @@ it('has every first-party stage that fans a sent message out ask MessageVisibili
         ->toBe(BroadcastDelivery::class);
 
     // The projections of a module (forum.*) narrow when they read; a stage that reads a sent message and calls out
-    // (Effects::External) with no channel-type condition is a fan-out and must be in the list above.
+    // (Effects::Dispatch) with no channel-type condition is a fan-out and must be in the list above.
     foreach ($pipeline->phase(Phase::AfterCommit) as $stage) {
         $source = (string) file_get_contents((string) (new ReflectionClass($stage->handler))->getFileName());
 
-        if ($stage->effects === Effects::External && $stage->channelTypes === [] && str_contains($source, 'SentMessage::class')) {
+        if ($stage->effects === Effects::Dispatch && $stage->channelTypes === [] && str_contains($source, 'SentMessageRow::class')) {
             expect($fanOut)->toContain($stage->id);
         }
     }

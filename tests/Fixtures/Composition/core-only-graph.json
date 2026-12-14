@@ -641,9 +641,6 @@
         "driverDefaults": {
             "@a": []
         },
-        "routes": {
-            "@a": []
-        },
         "commands": {
             "@a": []
         },
@@ -703,7 +700,6 @@
                             "v": "snapshot"
                         },
                         "handler": null,
-                        "stateModel": null,
                         "schemaComponent": null,
                         "stateStore": null
                     }
@@ -1491,7 +1487,6 @@
                             "@a": []
                         },
                         "enabled": false,
-                        "legacy": false,
                         "fileHash": "7c395ed4e679f403f99410ad6ee853a724babbb6574303437cadcbac7a5b3cb7"
                     }
                 },
@@ -1512,7 +1507,6 @@
                             ]
                         },
                         "enabled": false,
-                        "legacy": false,
                         "fileHash": "68e4adb88e9d3a62e718c6aeefa0c91d8d682e8740a4febb79db6d954a3f0c27"
                     }
                 }

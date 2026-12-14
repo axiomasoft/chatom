@@ -3,13 +3,16 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Outbox\Internal\DeliveryRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Realtime\Internal\DefaultChannelNamer;
@@ -29,6 +32,55 @@ use Chatom\Tests\Fixtures\Spaces\Bound\BetaChannel;
 use Chatom\Tests\Fixtures\Spaces\Bound\BetaMember;
 use Chatom\Tests\Fixtures\Spaces\Bound\BetaMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+
+final readonly class TsciBotActor implements Actor
+{
+    public function __construct(private string $id) {}
+
+    public function getChatomId(): string
+    {
+        return $this->id;
+    }
+
+    public function getChatomName(): string
+    {
+        return 'Helper';
+    }
+
+    public function getChatomAvatar(): ?string
+    {
+        return null;
+    }
+}
+
+final readonly class TsciBotProvider implements ActorProvider
+{
+    public function type(): string
+    {
+        return 'bot';
+    }
+
+    public function kind(): ActorKind
+    {
+        return ActorKind::Agent;
+    }
+
+    public function recognizes(Actor $actor): bool
+    {
+        return $actor instanceof TsciBotActor;
+    }
+
+    public function resolveMany(array $ids): array
+    {
+        return array_combine($ids, array_map(static fn (string $id): Actor => new TsciBotActor($id), $ids));
+    }
+
+    public function fromRequest(Request $request): ?Actor
+    {
+        return null;
+    }
+}
 
 /**
  * Realtime stays inside its space: two spaces hold a channel 1, and its broadcast and presence events
@@ -213,28 +265,31 @@ it('publishes typing of channel 1 of two spaces on two different presence channe
 });
 
 it('hands push the offline members as actor refs that keep their type', function (): void {
-    ChatomConfig::set('chatom.push.delivery_mode', 'legacy_after_commit');
     $spy = new stdClass;
-    $spy->bulk = [];
+    $spy->sent = [];
     DriverTesting::register(app(), 'push', 'tsci-push', static fn (): PushDriver => new class($spy) implements PushDriver
     {
         public function __construct(private readonly stdClass $spy) {}
 
-        public function send(ActorRef $recipient, PushNotificationData $notification): void {}
-
-        public function sendBulk(array $recipients, PushNotificationData $notification): void
+        public function send(ActorRef $recipient, PushNotificationData $notification): void
         {
-            $this->spy->bulk[] = $recipients;
+            $this->spy->sent[] = $recipient;
         }
+
+        public function sendBulk(array $recipients, PushNotificationData $notification): void {}
     });
-    ChatomConfig::set('chatom.drivers.push', 'tsci-push');
+    ChatomConfig::override([
+        'chatom.drivers.push' => 'tsci-push',
+        'chatom.actors.providers' => [TsciBotProvider::class, ...ChatomConfig::actorProviders()],
+    ]);
     tsciSpaces();
     tsciSeed();
 
     app(MessageService::class)->send(new SendMessageInput(channelId: TSCI_CHANNEL, sender: tsciSender(), body: 'ping', space: 'alpha'));
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('alpha'), 20);
+    app(DeliveryRelay::class)->processSpace(SpaceId::from('alpha'), 20);
 
-    expect($spy->bulk)->toHaveCount(1)
-        ->and($spy->bulk[0])->toHaveCount(1)
-        ->and($spy->bulk[0][0])->toBeInstanceOf(ActorRef::class)
-        ->and($spy->bulk[0][0]->equals(ActorRef::of('bot', 'helper-7')))->toBeTrue();
+    expect($spy->sent)->toHaveCount(1)
+        ->and($spy->sent[0])->toBeInstanceOf(ActorRef::class)
+        ->and($spy->sent[0]->equals(ActorRef::of('bot', 'helper-7')))->toBeTrue();
 });

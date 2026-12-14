@@ -25,17 +25,14 @@ This supplements ADR 0011 with the implemented P3.1–P3.9 surface. It records o
 | core Events, forum facts, webhooks payload (P3.3) | Versioned recipient policies and subscriptions are additive. Forum event families retain the forum owner. Webhooks retain their own ledger. | ForumIntegrationEventsContractTest, ForumEventAudienceTest, OwnershipGateTest, RequiredEffectsCatalogueTest |
 | core Broadcasting (P3.4) | Durable broadcast capture and current privacy checks. | DurableBroadcastTest |
 | core Search and forum projection (P3.5) | Local projection plus remote intent in the owning transaction. Forum owns canonical hash formation and storage coercion; no core Internal utility crosses the package boundary. | DurableSearchProjectionTest, PackageGraphTest, ApiClassificationTest |
-| core Audit and forum flag audit (P3.6) | Required producers use idempotent sink contracts; the configured synchronous recorder is reached only through LegacyHostAuditAdapter and must also implement IdempotentAuditSink for required work. | DurableAuditTest, IdempotentAuditSinkContractTest, ForumFlagAuditIntentTest, LegacyHostDeprecationTest |
-| core Agents and testkit legacy scenario (P3.7) | Durable handler and reply contracts are new interfaces. AgentDefinition only appends optional metadata; its existing defaults remain. Testkit validates that a selected legacy handler actually implements the host ABI. | DurableAgentInvocationTest, DurableAgentReplySlotsTest, LegacyHostDeprecationTest |
+| core Audit and forum flag audit (P3.6) | Required producers use idempotent sink contracts (`IdempotentAuditSink`). | DurableAuditTest, IdempotentAuditSinkContractTest, ForumFlagAuditIntentTest |
+| core Agents and testkit durable scenario (P3.7) | `DurableAgentHandler` and `DurableAgentReply` drive outbox-backed agent invocations. | DurableAgentInvocationTest, DurableAgentReplySlotsTest |
 | core Notifications, push settings and pipeline (P3.9) | Durable push remains opt-in through delivery_mode and destination_revisions. Existing push driver Implement methods and notification constructor remain. | DurablePushContractTest, PushFanoutRecoveryTest, ProviderRegistrationTest |
 
 The new call-SPI services DeliveryWriter, AuditIntents, SearchProjectionSource and SearchProjectionWriter expose only public ports and the framework Container in their constructors. Settings, compiled contributions and private storage remain private dependencies resolved during construction. Laravel container resolution retains their existing lifetimes. No existing Implement interface changes.
 
-The mutation inventory adds the same 107 source files using the existing owner and risk-zone calculation (`scripts/mutation.php --refresh-inventory`). It removes no member. Declaration hashes change only for the five still body-free contracts below. MutationPlan continues to validate both the exact hash and the absence of executable bodies; thresholds and existing executable coverage are unchanged.
+The mutation inventory adds the source files using the existing owner and risk-zone calculation (`scripts/mutation.php --refresh-inventory`). It removes no member. Declaration hashes change only for the remaining contracts below:
 
-- `packages/core/src/Agents/Contracts/AgentHandler.php`
-- `packages/core/src/Agents/Contracts/AgentReply.php`
-- `packages/core/src/Audit/Contracts/AuditRecorder.php`
 - `packages/core/src/Channels/Internal/Contracts/ChannelRepository.php`
 - `packages/core/src/Outbox/Contracts/OutboxConsumer.php`
 
@@ -54,7 +51,7 @@ the handler effect; each repeats the same stable key. This is deterministic cras
 replay, not a claim that every OS/process fault was injected.
 
 Projection repair reconstructs `badge_award_projection` from authoritative awards and changes
-neither awards nor delivery rows. The receiver owns deduplication; a legacy transport that
+neither awards nor delivery rows. The receiver owns deduplication; a transport that
 does not honor the key may apply a repeated external effect. Local intent atomicity does not
 extend to the receiver database. See [HTTP contributions](/reference/http-contributions)
 and the [upgrade runbook](/upgrade#durable-offline-push) for deployment/context limits.
@@ -65,7 +62,6 @@ and the [upgrade runbook](/upgrade#durable-offline-push) for deployment/context 
 | `Chatom\Agents\Contracts\DurableAgentReply` | core | SpiC | `packages/core/src/Agents/Contracts/DurableAgentReply.php` |
 | `Chatom\Agents\Data\AgentInvocation` | core | SpiC | `packages/core/src/Agents/Data/AgentInvocation.php` |
 | `Chatom\Agents\Data\AgentMessageSnapshot` | core | SpiC | `packages/core/src/Agents/Data/AgentMessageSnapshot.php` |
-| `Chatom\Agents\Internal\Compatibility\LegacyHostAgentAdapter` | core | internal | `packages/core/src/Agents/Internal/Compatibility/LegacyHostAgentAdapter.php` |
 | `Chatom\Agents\Internal\Pipeline\CaptureAgentInvocations` | core | internal | `packages/core/src/Agents/Internal/Pipeline/CaptureAgentInvocations.php` |
 | `Chatom\Agents\Internal\Services\AgentDelivery` | core | internal | `packages/core/src/Agents/Internal/Services/AgentDelivery.php` |
 | `Chatom\Agents\Internal\Services\AgentEligibility` | core | internal | `packages/core/src/Agents/Internal/Services/AgentEligibility.php` |
@@ -84,7 +80,6 @@ and the [upgrade runbook](/upgrade#durable-offline-push) for deployment/context 
 | `Chatom\Audit\Internal\AuditDelivery` | core | internal | `packages/core/src/Audit/Internal/AuditDelivery.php` |
 | `Chatom\Audit\Internal\AuditSection` | core | internal | `packages/core/src/Audit/Internal/AuditSection.php` |
 | `Chatom\Audit\Internal\AuditSettings` | core | internal | `packages/core/src/Audit/Internal/AuditSettings.php` |
-| `Chatom\Audit\Internal\LegacyHostAuditAdapter` | core | internal | `packages/core/src/Audit/Internal/LegacyHostAuditAdapter.php` |
 | `Chatom\Audit\Internal\RecordOperationAudit` | core | internal | `packages/core/src/Audit/Internal/RecordOperationAudit.php` |
 | `Chatom\Broadcasting\Internal\Services\BroadcastDelivery` | core | internal | `packages/core/src/Broadcasting/Internal/Services/BroadcastDelivery.php` |
 | `Chatom\Broadcasting\Internal\Services\BroadcastPrivacy` | core | internal | `packages/core/src/Broadcasting/Internal/Services/BroadcastPrivacy.php` |
@@ -166,5 +161,4 @@ and the [upgrade runbook](/upgrade#durable-offline-push) for deployment/context 
 | `Chatom\Search\SearchProjectionSource` | core | SpiC | `packages/core/src/Search/SearchProjectionSource.php` |
 | `Chatom\Search\SearchProjectionWriter` | core | SpiC | `packages/core/src/Search/SearchProjectionWriter.php` |
 | `Chatom\Spaces\Internal\Services\ConnectionWork` | core | internal | `packages/core/src/Spaces/Internal/Services/ConnectionWork.php` |
-| `Chatom\Testkit\Internal\Compatibility\LegacyAgentHandler` | testkit | internal | `packages/testkit/src/Internal/Compatibility/LegacyAgentHandler.php` |
 | `Chatom\Webhooks\Internal\Services\SharedIntegrationPayload` | webhooks | internal | `packages/webhooks/src/Internal/Services/SharedIntegrationPayload.php` |

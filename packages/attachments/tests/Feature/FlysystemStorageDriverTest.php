@@ -165,7 +165,7 @@ describe('on an S3-like disk whose url("") fails', function (): void {
     ]);
 });
 
-it('round-trips keys and legacy URLs when local CDN or S3 bases contain chatom segments', function (string $base, bool $signed, string $kind): void {
+it('round-trips keys and URLs when local CDN or S3 bases contain chatom segments', function (string $base, bool $signed, string $kind): void {
     $disk = $signed ? S3LikeDisk::fake('attachments-test', $base)
         : Storage::build(['driver' => 'local', 'root' => storage_path('framework/testing/disks/attachments-test'), 'url' => $base, 'serve' => false]);
     Storage::set('attachments-test', $disk);

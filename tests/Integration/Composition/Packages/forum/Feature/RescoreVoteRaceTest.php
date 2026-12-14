@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Services\ForumOperations;
@@ -20,7 +20,6 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
@@ -106,8 +105,8 @@ it('rescores a topic on hide with a vote committed after the host transaction re
     $reply = app(Messages::class)->send(new SendMessage(
         ChannelId::from((string) $topic->channel_id), ActorRef::of('user', $member->getChatomId()), MessageDocument::fromPlainText('a reply'), space: SpaceId::from('forum'),
     ))->message;
-    $channel = app(ChannelLookup::class)->find((string) $topic->channel_id, 'forum') ?? throw new LogicException('The topic has no channel.');
-    $replyRow = app(MessageLookup::class)->find($reply->id->value, 'forum') ?? throw new LogicException('The reply is gone.');
+    $channel = ForumChannel::query()->find($topic->channel_id) ?? throw new LogicException('The topic has no channel.');
+    $replyRow = ForumMessage::query()->find($reply->id->value) ?? throw new LogicException('The reply is gone.');
     $stats = (new ForumMessageVoteStat)->getTable();
     $db = rescoreRaceDb();
     $db->beginTransaction();

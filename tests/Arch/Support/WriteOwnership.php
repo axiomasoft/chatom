@@ -33,32 +33,16 @@ use SplFileInfo;
  * Every sink is classified:
  * - `own`: the target belongs to the file's own package (legal);
  * - `foreign`: the target resolves to another package (violation, whatever the folder or annotation says);
- * - `unresolved`: no target resolved. Legal only as a `host-adapter` (legacy-host-adapters.json), a permanent
- *   `adapter` (write-adapters.json) or `migration_pending` (write-seams.json, the frozen starting debt); otherwise a
- *   violation. Unresolved sinks stay in the report, they never disappear.
+ * - `unresolved`: no target resolved. Legal only as a permanent `adapter` (write-adapters.json) or
+ *   `migration_pending` (write-seams.json, the frozen starting debt); otherwise a violation. Unresolved sinks stay
+ *   in the report, they never disappear.
  *
  * @phpstan-type Sink array{file: string, line: int, caller: string, package: string, family: string, sink: string, target: string, target_owner: ?string, status: string, digest: string, reason: ?string}
- * @phpstan-type Registries array{seams: list<array<string, mixed>>, adapters: list<array<string, mixed>>, legacy: list<array<string, mixed>>}
+ * @phpstan-type Registries array{seams: list<array<string, mixed>>, adapters: list<array<string, mixed>>}
  * @phpstan-type Report array{sinks: list<Sink>, violations: list<string>, pending: list<string>, methods: array<string, string>}
  */
 final class WriteOwnership
 {
-    /** The only classes a legacy host registry row may name (read-boundary-gate: permanent legacy host compatibility). */
-    public const array LEGACY_HOST_CLASSES = [
-        'Chatom\\Documents\\Internal\\Compatibility\\LegacyHostNodeStateAdapter',
-        'Chatom\\Documents\\Internal\\Compatibility\\LegacyHostExtensionAdapter',
-    ];
-
-    private const array LEGACY_OPERATIONS = [
-        'loadRows' => ['read-model-query'],
-        'find' => ['read-model-query'],
-        'persist' => ['model-save', 'model-create', 'read-model-query'],
-        'reconcile' => ['query-delete'],
-        'inspectStored' => ['read-model-query'],
-        'handle' => ['invoke-legacy-handle'],
-        'replayProjection' => ['invoke-legacy-project'],
-    ];
-
     /** Query-builder mutation methods and the family each belongs to. */
     private const array BUILDER_SINKS = [
         'insert' => 'query-insert', 'insertGetId' => 'query-insert', 'insertOrIgnore' => 'query-insert', 'insertUsing' => 'query-insert',
@@ -156,7 +140,7 @@ final class WriteOwnership
     }
 
     /**
-     * The registries committed in tests/Fixtures/Ownership (a missing legacy registry counts as empty).
+     * The registries committed in tests/Fixtures/Ownership.
      *
      * @return Registries
      */
@@ -176,7 +160,6 @@ final class WriteOwnership
         return [
             'seams' => $read('write-seams.json', 'seams'),
             'adapters' => $read('write-adapters.json', 'adapters'),
-            'legacy' => $read('legacy-host-adapters.json', 'adapters'),
         ];
     }
 
@@ -237,7 +220,7 @@ final class WriteOwnership
      */
     public static function reads(OwnersCatalogue $catalogue, array $overlay = []): array
     {
-        $report = self::report($catalogue, $overlay, ['seams' => [], 'adapters' => [], 'legacy' => []]);
+        $report = self::report($catalogue, $overlay, ['seams' => [], 'adapters' => []]);
         $scanner = self::$scanned[$catalogue->root."\0".sha1(serialize($overlay))];
         $reads = [];
 
@@ -258,22 +241,8 @@ final class WriteOwnership
             }
         }
 
-        foreach (ReadBoundary::registries()['legacy'] as $row) {
-            foreach (['method', 'guard_method'] as $key) {
-                $method = $row[$key] ?? '';
-
-                if (($digest = $scanner->methodDigest($method)) !== null) {
-                    $methods[$method] = $digest;
-                }
-            }
-        }
-        $guards = [];
-        foreach ($methods as $method => $digest) {
-            $guards[$method] = $scanner->legacyGuarded($method);
-        }
-
-        return ['reads' => $reads, 'methods' => $methods, 'guards' => $guards,
-            'contract_violations' => [...array_values($scanner->contractViolations), ...$scanner->legacyContracts()],
+        return ['reads' => $reads, 'methods' => $methods,
+            'contract_violations' => array_values($scanner->contractViolations),
             'classes' => array_map(static fn (array $facts): array => [
                 'owner' => $facts['owner'], 'path' => $facts['path'], 'parent' => $facts['parent'], 'traits' => $facts['traits'],
                 'props' => array_keys($facts['props']), 'methods' => array_keys($facts['methods']),
@@ -1752,12 +1721,8 @@ final class WriteOwnership
         [$caller, $path, $package] = $this->context;
         [$owner, $label] = $this->targetOwner($target);
 
-        // A host bridge may query only its guarded external descriptor, even though the bridge is implemented in core.
-        $hostSql = in_array(explode('::', $caller)[0], self::LEGACY_HOST_CLASSES, true)
-            && in_array($kind, ['model-query', 'table', 'raw-table'], true);
-
-        // Other own access is legal; an undeclared name is a framework table (jobs, cache).
-        if (($owner === $package && ! $hostSql) || ($owner === null && ! isset($target['unresolved']))) {
+        // Own access is legal; an undeclared name is a framework table (jobs, cache).
+        if ($owner === $package || ($owner === null && ! isset($target['unresolved']))) {
             return;
         }
         $key = implode("\0", [$path, $node->getStartLine(), spl_object_id($node), $kind, $label]);
@@ -2064,7 +2029,7 @@ final class WriteOwnership
     {
         $violations = array_values($this->contractViolations);
         $pending = [];
-        $matched = ['seams' => [], 'adapters' => [], 'legacy' => []];
+        $matched = ['seams' => [], 'adapters' => []];
         $sinks = $this->sinks;
         usort($sinks, static fn (array $a, array $b): int => [$a['file'], $a['line'], $a['digest']] <=> [$b['file'], $b['line'], $b['digest']]);
         $firstParty = $this->catalogue->owners();
@@ -2072,13 +2037,6 @@ final class WriteOwnership
         foreach ($sinks as $index => $sink) {
             $where = "{$sink['file']}:{$sink['line']} {$sink['caller']}";
             $known = $sink['target_owner'];
-
-            if ($known !== null && in_array(explode('::', $sink['caller'])[0], self::LEGACY_HOST_CLASSES, true)) {
-                $sinks[$index]['status'] = 'foreign';
-                $violations[] = "{$where}: legacy host bridge cannot write a first-party target ({$sink['target']})";
-
-                continue;
-            }
 
             if (str_ends_with($sink['caller'], '::projectAction') && is_a(explode('::', $sink['caller'])[0], 'Chatom\\Documents\\Contracts\\ExtensionHandlerV2', true)) {
                 $violations[] = "{$where}: readonly projectAction cannot write owned state";
@@ -2108,20 +2066,17 @@ final class WriteOwnership
             }
 
             // No owner resolved: unresolved dynamic target, or a name no package declares.
-            $legacy = $this->findRow($registries['legacy'], $sink, $matched['legacy'], false, true);
-            $adapter = $legacy === null ? $this->findRow($registries['adapters'], $sink, $matched['adapters'], false, true) : null;
+            $adapter = $this->findRow($registries['adapters'], $sink, $matched['adapters'], false, true);
             $seam = $this->findRow($registries['seams'], $sink, $matched['seams'], true);
 
-            if ($seam !== null && ($legacy !== null || $adapter !== null)) {
-                $violations[] = "{$where}: {$sink['family']} is both migration debt and a host/permanent adapter sink (first-party debt cannot be reclassified as compatibility)";
+            if ($seam !== null && $adapter !== null) {
+                $violations[] = "{$where}: {$sink['family']} is both migration debt and a permanent adapter sink (first-party debt cannot be reclassified as compatibility)";
                 $sinks[$index]['status'] = 'laundering';
 
                 continue;
             }
 
-            if ($legacy !== null) {
-                $sinks[$index]['status'] = 'host-adapter';
-            } elseif ($adapter !== null) {
+            if ($adapter !== null) {
                 $sinks[$index]['status'] = 'adapter';
             } elseif ($seam !== null) {
                 $sinks[$index]['status'] = 'migration_pending';
@@ -2200,7 +2155,7 @@ final class WriteOwnership
     {
         $names = array_column($sinks, 'caller');
 
-        foreach ([...$registries['adapters'], ...$registries['legacy']] as $row) {
+        foreach ($registries['adapters'] as $row) {
             array_push($names, (string) ($row['method'] ?? ''), (string) ($row['guard_method'] ?? ''));
         }
         $digests = [];
@@ -2224,7 +2179,7 @@ final class WriteOwnership
      * Stale, malformed and laundering registry rows.
      *
      * @param  Registries  $registries
-     * @param  array{seams: array<int, true>, adapters: array<int, true>, legacy: array<int, true>}  $matched
+     * @param  array{seams: array<int, true>, adapters: array<int, true>}  $matched
      * @param  list<Sink>  $sinks
      * @param  list<string>  $firstParty
      * @return list<string>
@@ -2291,52 +2246,6 @@ final class WriteOwnership
             }
         }
 
-        foreach ($registries['legacy'] as $index => $row) {
-            $name = 'legacy-host-adapters.json '.($row['method'] ?? '?');
-            $class = explode('::', (string) ($row['method'] ?? ''))[0];
-
-            if (($row['file'] ?? null) !== ($this->classes[$class]['path'] ?? null)) {
-                $violations[] = "{$name}: stale or moved host adapter file";
-            }
-
-            if (! isset($matched['legacy'][$index]) && array_intersect((array) ($row['operations'] ?? []), ['model-save', 'model-create', 'query-delete']) !== []) {
-                $violations[] = "{$name}: stale entry, changed method digest or a sink family outside the registered operations";
-            }
-
-            if (! $this->methodDigestMatches($row, (string) ($row['method'] ?? '')) || ! $this->legacyGuarded((string) ($row['method'] ?? ''))
-                || ($row['guard_method'] ?? null) !== self::LEGACY_HOST_CLASSES[0].'::guard'
-                || ($row['guard_method_ast_digest'] ?? null) !== $this->methodDigest(self::LEGACY_HOST_CLASSES[0].'::guard')) {
-                $violations[] = "{$name}: missing guard or changed structural/guard digest";
-            }
-
-            if (! in_array($class, self::LEGACY_HOST_CLASSES, true)) {
-                $violations[] = "{$name}: only the exact legacy host adapter classes may be registered";
-            }
-            $method = explode('::', (string) ($row['method'] ?? ''))[1] ?? '';
-
-            if (($row['operations'] ?? []) !== (self::LEGACY_OPERATIONS[$method] ?? null)) {
-                $violations[] = "{$name}: unmodeled host operations or moved method";
-            }
-
-            if (empty($row['guard']) || empty($row['test']) || empty($row['operations'])) {
-                $violations[] = "{$name}: guard diagnostic, operations and test are mandatory";
-            } elseif (! $this->testExists((string) $row['test'])) {
-                $violations[] = "{$name}: the executable test does not exist";
-            } elseif (isset($this->methods[$row['method']]) && ! $this->methodSource($row['method'], (string) $row['guard'])) {
-                $violations[] = "{$name}: the guard diagnostic does not appear in the method";
-            }
-
-            if (in_array($row['host_owner'] ?? null, $firstParty, true) || empty($row['host_owner'])) {
-                $violations[] = "{$name}: a first-party owner cannot be a host-compatibility owner";
-            }
-
-            foreach ($registries['seams'] as $seam) {
-                if (isset($row['method']) && $row['method'] === ($seam['caller'] ?? null) && isset($this->methods[$row['method']])) {
-                    $violations[] = "{$name}: the method is first-party migration debt and cannot be reclassified as host compatibility";
-                }
-            }
-        }
-
         return $violations;
     }
 
@@ -2370,66 +2279,6 @@ final class WriteOwnership
             && str_contains($this->printer->prettyPrint([$declaration]), $guard);
     }
 
-    /** The first executable statement must validate the exact external descriptor, before any SQL or bridge. */
-    private function legacyGuarded(string $method): bool
-    {
-        if (! isset($this->methods[$method])) {
-            return false;
-        }
-        $declaration = $this->methods[$method]['node'];
-        $first = $declaration->stmts[0] ?? null;
-        $expression = $first instanceof Node\Stmt\Expression ? $first->expr : null;
-        $call = $expression instanceof Node\Expr\Assign ? $expression->expr : $expression;
-
-        $class = explode('::', $method)[0];
-
-        if (! $call instanceof Node\Expr\MethodCall) {
-            return false;
-        }
-        $receiver = $call->var;
-        $validReceiver = $class === self::LEGACY_HOST_CLASSES[0]
-            ? $receiver instanceof Node\Expr\Variable && $receiver->name === 'this'
-            : $class === self::LEGACY_HOST_CLASSES[1] && $receiver instanceof Node\Expr\PropertyFetch
-                && $receiver->var instanceof Node\Expr\Variable && $receiver->var->name === 'this'
-                && $receiver->name instanceof Node\Identifier && $receiver->name->toString() === 'states';
-
-        return $validReceiver && $call->name instanceof Node\Identifier && $call->name->toString() === 'guard'
-            && ($call->args[2]->value ?? null) instanceof Node\Scalar\String_
-            && in_array($call->args[2]->value->value, ['LEGACY_HOST_NODE_REQUIRED', 'LEGACY_HOST_EXTENSION_REQUIRED'], true);
-    }
-
-    /** Closed first-party policy; import aliases and FQCN strings are inspected in the same resolved AST. */
-    private function legacyContracts(): array
-    {
-        $legacy = ['Chatom\\Documents\\Contracts\\ExtensionHandler', 'Chatom\\Documents\\Contracts\\ProjectsActionState',
-            'Chatom\\Messages\\Contracts\\MessagePurgeMember', 'Chatom\\Messages\\Contracts\\MessageLookup',
-            'Chatom\\Channels\\Contracts\\ChannelLookup', 'Chatom\\Messages\\Contracts\\MessageTransitions',
-            'Chatom\\Messages\\MessageVisibility', 'Chatom\\Messages\\ViewerProjection'];
-        $violations = [];
-        foreach ($this->asts as $path => $entry) {
-            if (in_array($entry['owner'], ['core', 'testkit'], true)) {
-                continue;
-            }
-            foreach ([Node\Name::class, Node\Scalar\String_::class, Node\Expr\PropertyFetch::class, Node\Expr\MethodCall::class, Node\Arg::class] as $type) {
-                foreach ($this->find($entry['ast'], $type) as $node) {
-                    $name = $node instanceof Node\Name ? $node->toString() : ($node instanceof Node\Scalar\String_ ? ltrim($node->value, '\\') : '');
-                    $model = $node instanceof Node\Expr\PropertyFetch && $node->name instanceof Node\Identifier && $node->name->toString() === 'stateModel';
-                    $storage = $node instanceof Node\Expr\MethodCall && $node->name instanceof Node\Identifier && $node->name->toString() === 'storage'
-                        && isset($node->args[1]) && ! $node->args[1]->value instanceof Node\Expr\ConstFetch;
-
-                    $named = $node instanceof Node\Arg && $node->name?->toString() === 'stateModel'
-                        && ! ($node->value instanceof Node\Expr\ConstFetch && $node->value->name->toLowerString() === 'null');
-
-                    if (in_array($name, $legacy, true) || $model || $storage || $named) {
-                        $violations[] = "{$path}:{$node->getStartLine()}: first-party legacy model SPI is host-only; use owner stores and immutable ports";
-                    }
-                }
-            }
-        }
-
-        return array_values(array_unique($violations));
-    }
-
     /**
      * `@chatom-write-owner <component>` is never sufficient: it must match a registry row of that exact method.
      *
@@ -2439,7 +2288,7 @@ final class WriteOwnership
      */
     private function annotationViolations(array $registries, array $sinks, array &$violations): void
     {
-        $registered = array_merge(array_column($registries['adapters'], 'method'), array_column($registries['legacy'], 'method'));
+        $registered = array_column($registries['adapters'], 'method');
 
         foreach ($this->methods as $method => $facts) {
             if (preg_match('/@chatom-write-owner\s+(\S+)/', $facts['doc'], $match) !== 1) {

@@ -22,7 +22,7 @@ final readonly class HttpCompiler
     /**
      * @param  array<string, array{class: string, manifest: PluginManifest, declarations: NormalizedDeclarations}>  $enabled
      * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>|null  $installed
-     * @return array{routes: list<string>, commands: list<class-string>, routeGroups: list<CompiledRouteContribution>}
+     * @return array{commands: list<class-string>, routeGroups: list<CompiledRouteContribution>}
      */
     public function compile(array $enabled, ?array $installed = null): array
     {
@@ -82,15 +82,8 @@ final readonly class HttpCompiler
             foreach ($declarations['commands'] ?? [] as $class) {
                 $this->checks->checkClass($id, $node, 'commands', $class, Command::class);
             }
-
-            foreach ($declarations['routes'] ?? [] as $file) {
-                if (preg_match('#^(?:/|[A-Za-z]:[\\\\/]|\\\\\\\\)#', $file) !== 1 || ! is_file($file)) {
-                    $this->checks->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} routes ".$file.' is not an absolute path to a file';
-                }
-            }
         }
 
-        $routes = [];
         $commands = [];
 
         foreach ($enabled as $id => $node) {
@@ -105,29 +98,9 @@ final readonly class HttpCompiler
                     $commands[] = $value;
                 }
             }
-
-            foreach ($declarations['routes'] ?? [] as $route) {
-                $canonical = realpath($route);
-
-                if ($canonical !== false && isset($files[$canonical]) && $files[$canonical] !== $id) {
-                    $this->checks->problems[] = "HTTP_FILE_OWNER {$canonical} ({$files[$canonical]}, {$id})";
-                }
-
-                if ($canonical !== false) {
-                    $files[$canonical] = $id;
-                }
-
-                if ($this->checks->claim('route file', $route, $id, $node['class'].'::routes '.$route)) {
-                    $routes[] = $route;
-                    $groups[] = new CompiledRouteContribution($id, $id.'.legacy.'.hash('sha256', $route), $route, legacy: true, fileHash: is_file($route) ? (string) hash_file('sha256', $route) : '');
-                }
-            }
         }
 
-        usort($groups, static fn (CompiledRouteContribution $a, CompiledRouteContribution $b): int => [$a->owner, $a->id] <=> [$b->owner, $b->id]);
-
         return [
-            'routes' => $routes,
             'commands' => $commands,
             'routeGroups' => $groups,
         ];

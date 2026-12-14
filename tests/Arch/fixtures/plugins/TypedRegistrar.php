@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Fixtures\Plugins;
 
+use Chatom\Http\RouteContribution;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Contracts\ChatomExtension;
@@ -25,6 +26,6 @@ final class TypedRegistrar implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->stage(StageDefinition::make('acme.validate')->for('message.send')->in(Phase::Validate));
-        $registrar->routes(__DIR__.'/routes.php');
+        $registrar->routeGroup(new RouteContribution('acme.routes', __DIR__.'/routes.php'));
     }
 }

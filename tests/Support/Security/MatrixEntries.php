@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Support\Security;
 
+use Chatom\Agents\Contracts\DurableAgentReply;
+use Chatom\Agents\Data\AgentInvocation;
+use Chatom\Agents\Internal\Services\AgentEligibility;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\SendMessage;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
@@ -34,7 +42,44 @@ final class MatrixEntries
 
                 return $member === null ? 'deny:not_a_member' : 'allow';
             } elseif ($entry === 'job' && $fixture->row['op'] === 'worker.agent') {
-                app()->call([$fixture->agentJob, 'handle']);
+                $invocation = $fixture->agentInvocation ?? throw new LogicException('Missing agent invocation');
+                $refusal = app(AgentEligibility::class)->refusal($invocation);
+                if ($refusal === 'AGENT_MEMBERSHIP_REVOKED') {
+                    throw NotAMemberException::forMessage('Agent is not a member of the channel.');
+                }
+                if ($refusal !== null) {
+                    throw new LogicException('Unexpected agent eligibility refusal: '.$refusal);
+                }
+                $reply = new class($invocation) implements DurableAgentReply
+                {
+                    public function __construct(private readonly AgentInvocation $invocation) {}
+
+                    public function send(string $slot, MessageDocument $content): MessageId
+                    {
+                        return app(Messages::class)->send(new SendMessage(
+                            $this->invocation->channel,
+                            $this->invocation->agent,
+                            $content,
+                            space: $this->invocation->space,
+                        ))->message->id;
+                    }
+
+                    public function draft(string $slot, MessageDocument $content): MessageId
+                    {
+                        return $this->send($slot, $content);
+                    }
+
+                    public function revise(string $slot, string $changeKey, MessageDocument $content): MessageId
+                    {
+                        throw new LogicException('Not used in matrix.');
+                    }
+
+                    public function completed(string $slot): ?MessageId
+                    {
+                        return null;
+                    }
+                };
+                $fixture->agentHandler?->handle($invocation, $reply);
             } elseif ($entry === 'job') {
                 app()->call([$fixture->scopeJob, 'handle']);
             } else {

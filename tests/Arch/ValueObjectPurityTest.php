@@ -8,7 +8,6 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Internal\Services\AgentInvocationFactory;
-use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Audit\Internal\Services\AuditRecordFactory;
@@ -91,13 +90,11 @@ it('accepts pure scalar and nested values and keeps EventEnvelope pure', functio
     ConformanceProofControl::verifyFindings('tests/Arch/ValueObjectPurityTest.php::accepts pure scalar and nested values and keeps EventEnvelope pure', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
-it('rejects resolve helpers, static container lookups, mutable children and first-party legacy calls', function (): void {
+it('rejects resolve helpers, static container lookups, mutable children and context minting', function (): void {
     $proofObservations = [];
     $resolve = ConformanceProofControl::observeFindings(purityFixture('resolve-helper')->violations(), $proofObservations, 'resolve-helper');
     $container = ConformanceProofControl::observeFindings(purityFixture('static-container')->violations(), $proofObservations, 'static-container');
     $mutable = ConformanceProofControl::observeFindings(purityFixture('mutable-child')->violations(), $proofObservations, 'mutable-child');
-    $legacy = ConformanceProofControl::observeFindings(purityFixture('legacy-host-factory')->violations(), $proofObservations, 'legacy-host-factory');
-    $calls = ConformanceProofControl::observeFindings(purityFixture('first-party-legacy-call')->violations(), $proofObservations, 'first-party-legacy-call');
     $nested = ConformanceProofControl::observeFindings(purityFixture('nested-mutable')->violations(), $proofObservations, 'nested-mutable');
     $mint = ConformanceProofControl::observeFindings(purityFixture('context-mint')->violations(), $proofObservations, 'context-mint');
     $unclassified = ConformanceProofControl::observeFindings(purityFixture('unclassified-value')->violations(), $proofObservations, 'unclassified-value');
@@ -107,15 +104,6 @@ it('rejects resolve helpers, static container lookups, mutable children and firs
         ->and($container[0]['code'])->toBe('static-container')
         ->and($container[0]['reason'])->toContain('Container::getInstance()')
         ->and(array_column($mutable, 'reason'))->each->toContain('ArrayObject')
-        ->and($legacy)->toHaveCount(1)
-        ->and($legacy[0]['subject'])->toBe('Chatom\\Audit\\Data\\UnsafeRecord::forActor')
-        ->and($legacy[0]['reason'])->toContain('resolve()')
-        ->and(array_column($calls, 'reason'))->toContain(
-            'calls Chatom\\Audit\\Data\\AuditRecord::forActor',
-            'calls AgentTrigger::withInvocation',
-        )
-        ->and(array_count_values(array_column($calls, 'reason'))['calls AgentTrigger::withInvocation'])->toBe(2)
-        ->and($calls)->toHaveCount(3)
         ->and($nested[0]['code'])->toBe('unknown-mutable')
         ->and($nested[0]['reason'])->toContain('mixed')
         ->and($mint[0]['code'])->toBe('context-mint')
@@ -124,31 +112,17 @@ it('rejects resolve helpers, static container lookups, mutable children and firs
         ->and($unclassified[0]['subject'])->toBe('Fixture\\Events\\LooseValue')
         ->and($gap[0]['code'])->toBe('unclassified-data')
         ->and($gap[0]['subject'])->toBe('Fixture\\Data\\MissingValue');
-    ConformanceProofControl::verifyFindings('tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and first-party legacy calls', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
+    ConformanceProofControl::verifyFindings('tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and context minting', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
-it('names the deprecated host adapters exactly and keeps their replacement factories container-free', function (): void {
-    expect((string) (new ReflectionMethod(AuditRecord::class, 'forActor'))->getDocComment())
-        ->toContain('@deprecated 1.0', 'Host-only', 'AuditRecordFactory', 'No removal is scheduled')
-        ->and((string) (new ReflectionMethod(AgentTrigger::class, 'withInvocation'))->getDocComment())
-        ->toContain('@deprecated 1.0', 'Host-only', 'AgentInvocationFactory', 'No removal is scheduled')
-        ->and((string) (new ReflectionMethod(AuditId::class, 'generate'))->getDocComment())
-        ->toContain('@deprecated 1.0', 'Host-only', 'AuditIdFactory', 'No removal is scheduled')
-        ->and(ValueObjectPurity::LEGACY_HOST_FACTORIES)->toBe([
-            'Chatom\\Audit\\Data\\AuditRecord::forActor',
-            'Chatom\\Audit\\Data\\AuditId::generate',
-            'Chatom\\Agents\\Contracts\\AgentTrigger::withInvocation',
-        ]);
-
+it('keeps internal record and invocation factories container-free', function (): void {
     $root = dirname(__DIR__, 2);
     $factory = (string) file_get_contents($root.'/packages/core/src/Audit/Internal/Services/AuditRecordFactory.php');
     $agentFactory = (string) file_get_contents($root.'/packages/core/src/Agents/Internal/Services/AgentInvocationFactory.php');
-    $trigger = (string) file_get_contents($root.'/packages/core/src/Agents/Internal/Pipeline/TriggerAgents.php');
     $capture = (string) file_get_contents($root.'/packages/core/src/Agents/Internal/Pipeline/CaptureAgentInvocations.php');
 
     expect($factory)->not->toContain('resolve(')
         ->and($agentFactory)->not->toContain('resolve(')
-        ->and($trigger)->not->toContain('withInvocation(')
         ->and($capture)->not->toContain('withInvocation(');
 });
 
@@ -244,7 +218,7 @@ it('binds the same invocation digest from the factory and builds an audit value 
         $bound = $factory->bind($trigger, 'echo');
 
         expect($bound)->not->toBe($trigger)
-            ->and($bound->invocationKey())->toBe($trigger->withInvocation('echo')->invocationKey())
+            ->and($bound->invocationKey())->toBeString()->not->toBe('')
             ->and(fn () => $trigger->invocationKey())->toThrow(LogicException::class, 'Invocation is not bound');
 
         $actor = new class implements Actor

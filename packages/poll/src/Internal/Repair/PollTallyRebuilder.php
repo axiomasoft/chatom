@@ -149,7 +149,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             ->pluck('aggregate', 'option_id');
 
         // Zero-vote choices cannot be recovered from ballots or a damaged tally map.
-        // The document owns option identities; old rows without a matching node keep their legacy key set.
+        // The document owns option identities; rows without a matching node keep their existing key set.
         $optionIds = $this->documentOptions($instance, $space)
             ?? array_values(array_unique([
                 ...array_keys(is_array($instance->data['tallies'] ?? null) ? $instance->data['tallies'] : []),

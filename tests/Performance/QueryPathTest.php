@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
@@ -12,12 +13,15 @@ use Chatom\Forum\Search\Internal\Persistence\ForumSearchReadRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
+use Chatom\Messages\Contracts\MessageViewerProjection;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\ViewerProjection;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Search\Internal\Services\SearchService;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Services\QueryProbe;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
 use Chatom\Tests\Support\Performance\EnvironmentManifest;
@@ -159,45 +163,36 @@ it('pages QRY-PIN without a per-pin query', function (): void {
 });
 
 it('keeps QRY-EXT-VIEWER query count flat as the page grows (A15)', function (): void {
-    $viewer = new class implements Actor
-    {
-        public function getChatomId(): string
-        {
-            return PerformanceDataset::ACTOR;
-        }
+    $space = SpaceId::from('default');
+    $viewer = ActorRef::of('user', PerformanceDataset::ACTOR);
+    $channelId = ChannelId::from((string) $this->dataset->hotChannel->getKey());
 
-        public function getChatomName(): string
-        {
-            return 'Perf';
-        }
-
-        public function getChatomAvatar(): ?string
-        {
-            return null;
-        }
-    };
-
-    $messages = Message::query()
-        ->where('channel_id', $this->dataset->hotChannel->getKey())
+    $messageIds = Message::query()
+        ->where('channel_id', $channelId->value)
         ->orderByDesc('position')
         ->limit(8)
-        ->get();
+        ->pluck('id')
+        ->map(static fn (mixed $id): MessageId => MessageId::from((string) $id))
+        ->values()
+        ->all();
 
-    $small = QueryProbe::capture(fn () => app(ViewerProjection::class)->forPage(
-        messages: $messages->take(2),
+    $snapshots = app(MessageSnapshotReader::class)->findMany($space, $messageIds);
+
+    $small = QueryProbe::capture(fn () => app(MessageViewerProjection::class)->forPage(
+        space: $space,
         viewer: $viewer,
-        space: 'default',
-        channelId: (string) $this->dataset->hotChannel->getKey(),
+        messages: array_slice($snapshots, 0, 2),
+        singleChannel: $channelId,
     ))->count();
-    $large = QueryProbe::capture(fn () => app(ViewerProjection::class)->forPage(
-        messages: $messages,
+    $large = QueryProbe::capture(fn () => app(MessageViewerProjection::class)->forPage(
+        space: $space,
         viewer: $viewer,
-        space: 'default',
-        channelId: (string) $this->dataset->hotChannel->getKey(),
+        messages: $snapshots,
+        singleChannel: $channelId,
     ))->count();
 
     expect($large)->toBe($small)
-        ->and($small)->toBeLessThanOrEqual(6);
+        ->and($small)->toBeLessThanOrEqual(7);
 });
 
 it('batches QRY-POLL-VIEWER for the page instances (A15)', function (): void {

@@ -14,6 +14,7 @@ use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -61,7 +62,7 @@ function txnBind(Space $space): void
     TransactionTestSpaceProvider::$definition = $space;
     $provider = TransactionTestSpaceProvider::class;
     $namespace = FixturePlugins::namespaceOf($provider);
-    FixturePlugins::add(app(), $namespace, [['space', [$provider]]]);
+    FixturePlugins::add(app(), $namespace, [['spaceDefinition', [new SpaceDefinition($space->getId(), $provider)]]]);
     ChatomConfig::override([]);
 }
 

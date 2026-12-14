@@ -12,6 +12,7 @@ use Chatom\Outbox\Data\DeliveryId;
 use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
 use Chatom\Outbox\Data\DeliverySource;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Outbox\Internal\DeliveryClock;
@@ -182,6 +183,6 @@ final class RelayFixturePlugin implements ChatomExtension, ExtensionPlugin
             $registrar->delivery(new DeliveryDefinition('test.relay.send', RelayFixtureHandler::class, RelayFixture::$version,
                 RelayFixture::$supported, maxAttempts: RelayFixture::$maxAttempts));
         }
-        $registrar->outboxConsumer(RelayFixtureConsumer::class);
+        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition('test.relay', RelayFixtureConsumer::class));
     }
 }

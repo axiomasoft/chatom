@@ -896,8 +896,6 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Agents\Data\AgentInvocation` |
 | `Chatom\Agents\Data\AgentMessageSnapshot` |
 | `Chatom\Agents\Data\AgentReplyPruneResult` |
-| `Chatom\Agents\Testing\AgentJob` |
-| `Chatom\Agents\Testing\AgentJobs` |
 | `Chatom\Agents\Triggers\TextMentionTrigger` |
 | `Chatom\Attachments\Configuration\AttachmentsOptions` |
 | `Chatom\Audit\AuditIntents` |
@@ -997,7 +995,6 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Messages\Enums\MessageReadVisibility` |
 | `Chatom\Messages\Enums\MessageVisibilityRequirement` |
 | `Chatom\Messages\Enums\RejectionCode` |
-| `Chatom\Messages\MessageVisibility` |
 | `Chatom\Messages\Pipeline\CompletedMessage` |
 | `Chatom\Messages\Pipeline\PersistedMessage` |
 | `Chatom\Notifications\Contracts\IdempotentPushDriver` |
@@ -1106,16 +1103,31 @@ This section is generated from the API transition map. It lists every supported 
 
 | Type |
 | --- |
+| `Chatom\Agents\Contracts\AgentHandler` → removed |
+| `Chatom\Agents\Contracts\AgentReply` → removed |
 | `Chatom\Attachments\Contracts\AttachmentProbe` → removed |
 | `Chatom\Attachments\Enums\AttachmentType` → removed |
 | `Chatom\Attributes\Api` → removed |
 | `Chatom\Attributes\Spi` → removed |
+| `Chatom\Audit\Audits` → removed |
+| `Chatom\Audit\Contracts\AuditRecorder` → removed |
 | `Chatom\Broadcasting\BroadcastingPlugin` → closed (internal) |
 | `Chatom\Broadcasting\BroadcastingServiceProvider` → removed |
+| `Chatom\Channels\Contracts\ChannelLookup` → removed |
 | `Chatom\Configuration\Contracts\ConfigReader` → removed |
 | `Chatom\Configuration\Contracts\ConfigSection` → removed |
 | `Chatom\Configuration\Contracts\SettingsLookup` → removed |
 | `Chatom\Configuration\Data\CompileContext` → removed |
+| `Chatom\Documents\Contracts\ExtensionHandler` → removed |
+| `Chatom\Documents\Contracts\ProjectsActionState` → removed |
+| `Chatom\Documents\Exceptions\InvalidExtensionDefinitionException` → removed |
+| `Chatom\Messages\Contracts\MessageLookup` → removed |
+| `Chatom\Messages\Contracts\MessagePurgeMember` → removed |
+| `Chatom\Messages\Contracts\MessageTransitions` → removed |
+| `Chatom\Messages\Pipeline\SentMessage` → removed |
+| `Chatom\Messages\ViewerProjection` → removed |
+| `Chatom\Operations\Data\MessageTransition` → removed |
+| `Chatom\Operations\Data\MessageTransitionOutcome` → removed |
 | `Chatom\Outbox\OutboxRelay` → closed (internal) |
 | `Chatom\Plugins\Contracts\Plugin` → removed |
 | `Chatom\Presence\PresencePlugin` → closed (internal) |
@@ -1132,9 +1144,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Actors\Exceptions\UnknownActorTypeException` | `@implements` | changed |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.__construct` | changed |
 | `Chatom\Agents\Contracts\AgentTrigger` | `methods.invocationKey` | added |
-| `Chatom\Agents\Contracts\AgentTrigger` | `methods.withInvocation` | added |
 | `Chatom\Agents\Data\AgentDefinition` | `methods.__construct` | changed |
-| `Chatom\Agents\Data\AgentDefinition` | `properties.durable` | added |
 | `Chatom\Agents\Data\AgentDefinition` | `properties.handlerKey` | added |
 | `Chatom\Agents\Data\AgentDefinition` | `properties.supportedVersions` | added |
 | `Chatom\Agents\Data\AgentDefinition` | `properties.version` | added |
@@ -1167,6 +1177,8 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Attachments\Exceptions\AttachmentTooLargeException` | `methods.errorDescriptor` | added |
 | `Chatom\Attachments\Exceptions\AttachmentsDisabledException` | `@implements` | changed |
 | `Chatom\Attachments\Exceptions\AttachmentsDisabledException` | `methods.errorDescriptor` | added |
+| `Chatom\Attachments\Models\Attachment` | `methods.message` | removed |
+| `Chatom\Audit\Data\AuditRecord` | `methods.forActor` | removed |
 | `Chatom\Authorization\Exceptions\ActionNotAllowedException` | `@implements` | changed |
 | `Chatom\Capabilities\Exceptions\CapabilityAbsentException` | `@implements` | changed |
 | `Chatom\Channels\Data\ChannelTypeDefinition` | `methods.fromReader` | changed |
@@ -1191,10 +1203,11 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Documents\Exceptions\DuplicateExtensionException` | `@implements` | changed |
 | `Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException` | `@implements` | changed |
 | `Chatom\Documents\Exceptions\ExtensionNotInteractiveException` | `@implements` | changed |
-| `Chatom\Documents\Exceptions\InvalidExtensionDefinitionException` | `@implements` | changed |
 | `Chatom\Documents\Exceptions\UnknownExtensionException` | `@implements` | changed |
 | `Chatom\Documents\NodeDefinition` | `methods.__construct` | changed |
 | `Chatom\Documents\NodeDefinition` | `methods.stateStore` | added |
+| `Chatom\Documents\NodeDefinition` | `methods.storage` | changed |
+| `Chatom\Documents\NodeDefinition` | `properties.stateModel` | removed |
 | `Chatom\Documents\NodeDefinition` | `properties.stateStore` | added |
 | `Chatom\Errors\Enums\ErrorCode` | `cases.RepairScanUnsupported` | added |
 | `Chatom\Errors\Exceptions\ChatomException` | `@extends` | changed |
@@ -1211,7 +1224,6 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException` | `methods.errorDescriptor` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.listingCursor` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.mayView` | added |
-| `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.viewableChannelIds` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleChannelOrFail` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleMessageOrFail` | added |
 | `Chatom\Http\Concerns\ResolvesChatomHttp` | `methods.visibleOrFail` | added |
@@ -1234,6 +1246,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Operations\Exceptions\UnknownFingerprintVersionException` | `@implements` | changed |
 | `Chatom\Operations\Pipeline\Effects` | `cases.Admission` | added |
 | `Chatom\Operations\Pipeline\Effects` | `cases.Dispatch` | added |
+| `Chatom\Operations\Pipeline\Effects` | `cases.External` | removed |
 | `Chatom\Outbox\Enums\OutboxEvent` | `cases.MessageHidden` | added |
 | `Chatom\Outbox\Enums\OutboxEvent` | `cases.MessageRestored` | added |
 | `Chatom\Outbox\OutboxWriter` | `methods.pendingAgeSeconds` | added |

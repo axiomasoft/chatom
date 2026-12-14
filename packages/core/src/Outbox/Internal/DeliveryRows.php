@@ -123,7 +123,7 @@ final readonly class DeliveryRows
             $agent = Values::record($payload['agent'] ?? null);
             $producer = $this->contributions->graph()->agents[Values::string($agent['type'] ?? null)] ?? null;
 
-            if ($producer === null || ! $producer->durable || $producer->handlerKey !== ($payload['handler_key'] ?? null)
+            if ($producer === null || $producer->handlerKey !== ($payload['handler_key'] ?? null)
                 || $producer->version !== ($payload['handler_version'] ?? null)
                 || $destinationKey !== Values::string($agent['type'] ?? null).':'.Values::string($payload['invocation_key'] ?? null)) {
                 throw new InvalidArgumentException('AGENT_INVOCATION_PRODUCER_INVALID');

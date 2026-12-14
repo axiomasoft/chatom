@@ -42,7 +42,7 @@ final readonly class AuthorizeInteraction implements Stage
 
             return;
         }
-        $channel = $context->has(LockedMessageChannel::class) ? $context->get(LockedMessageChannel::class)->channel : $this->channels->find(id: $input->channelId, space: $input->space);
+        $channel = $this->channels->find(id: $input->channelId, space: $input->space);
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$input->channelId}].");

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\Composition;
 
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Data\MessageContributorDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
@@ -22,6 +23,6 @@ final class CountingContributorPlugin implements ChatomExtension, ExtensionPlugi
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->messageContributor(CountingContributor::class);
+        $registrar->messageContributorDefinition(new MessageContributorDefinition('counting', CountingContributor::class, ['badge']));
     }
 }

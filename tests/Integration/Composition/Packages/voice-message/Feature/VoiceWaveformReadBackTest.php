@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Testing\StagedAttachment;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
@@ -158,7 +159,7 @@ it('resolves a chatom.voice-message node on read-back to the persisted attachmen
         body: '',
         content: $document,
         contributions: ['attachments' => [
-            StagedAttachment::forSend(new AttachmentData(
+            StagedAttachment::forChannel(new AttachmentData(
                 type: MediaKind::Voice,
                 url: 'https://cdn.test/note.ogg',
                 sizeBytes: 4096,
@@ -170,7 +171,7 @@ it('resolves a chatom.voice-message node on read-back to the persisted attachmen
                     'waveform_peaks' => FakeMediaProbe::WAVEFORM_PEAKS,
                     'waveform_version' => FakeMediaProbe::WAVEFORM_VERSION,
                 ],
-            ), $sender, $channel),
+            ), $sender, ChannelId::from((string) $channel->getKey())),
         ]],
     ));
 
@@ -227,7 +228,7 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
         body: '',
         content: $document,
         contributions: ['attachments' => [
-            StagedAttachment::forSend(new AttachmentData(
+            StagedAttachment::forChannel(new AttachmentData(
                 type: MediaKind::Voice,
                 url: 'https://cdn.test/http.ogg',
                 sizeBytes: 4096,
@@ -237,7 +238,7 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
                     'waveform_peaks' => FakeMediaProbe::WAVEFORM_PEAKS,
                     'waveform_version' => FakeMediaProbe::WAVEFORM_VERSION,
                 ],
-            ), $sender, $channel),
+            ), $sender, ChannelId::from((string) $channel->getKey())),
         ]],
     ));
 

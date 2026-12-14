@@ -6,7 +6,7 @@ namespace Acme\Threads\Internal\Stages;
 
 use Acme\Threads\Internal\Persistence\ThreadNodes;
 use Acme\Threads\Internal\Settings\ThreadsSettings;
-use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -30,14 +30,14 @@ final readonly class AttachNode implements Stage
         if (! in_array($context->channelType(), $this->settings->channelTypes, true)) {
             return;
         }
-        // The message is the model the Persist stage stored; a stage reads its attributes and never saves it.
-        $message = $context->get(SentMessage::class)->message;
+        // The message is the immutable snapshot the Persist stage stored.
+        $message = $context->get(PersistedMessage::class)->message;
 
         $this->nodes->ensure(
             $this->spaces->get($context->space()),
             $this->database->connection($context->connection()),
-            (string) $message->getKey(),
-            (object) ['id' => $message->getKey(), 'parent_id' => $message->parent_id, 'position' => $message->position],
+            $message->id->value,
+            (object) ['id' => $message->id->value, 'parent_id' => $message->parent?->value, 'position' => $message->position],
         );
     }
 }

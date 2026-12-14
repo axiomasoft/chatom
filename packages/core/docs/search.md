@@ -67,7 +67,7 @@ The service is a read-only evaluator over the configured `SearchDriver`. It:
 
 1. Reads the channel's **space** and resolves that space's `search` driver override (space `??` global).
 2. Asks the driver with a `SearchQuery` (`SpaceId`, channel id, text, limit, cursor) and gets a `SearchResult` — message **ids** in rank order and the cursor of the next page.
-3. **Reads the ids back in the same space** (one query per driver answer) and keeps only the messages of the channel that `MessageVisibility::forViewer()` shows: a deleted message is shown to nobody, a pending or hidden one only to a moderator of the channel. An id the space does not hold — another space's, a stale index entry — is dropped and reveals nothing.
+3. **Reads the ids back in the same space** (one query per driver answer) and keeps only the messages of the channel that the viewer is authorized to read (`ViewerMessageReader` / `MessageListingScope`): a deleted message is shown to nobody, a pending or hidden one only to a moderator of the channel. An id the space does not hold — another space's, a stale index entry — is dropped and reveals nothing.
 4. While withheld or foreign ids leave the page short, asks the driver for the missing remainder after its cursor. One search examines at most **8 × `pagination.max_limit`** ids; past that the page is shorter than the limit and `nextCursor` continues after the ids examined.
 
 The `limit` is clamped to `pagination.max_limit`, defaulting to `pagination.default_limit` — the same bound every list endpoint applies. The REST response is unchanged: a page of messages.

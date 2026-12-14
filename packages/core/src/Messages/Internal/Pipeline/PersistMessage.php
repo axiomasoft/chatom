@@ -10,7 +10,6 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Events\MessageSent;
-use Chatom\Messages\Internal\Compatibility\LegacyHostMessageFacts;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
@@ -56,7 +55,7 @@ final readonly class PersistMessage implements Stage
         if (($data->contributions['attachments'] ?? []) === []) {
             $this->views->markFileless($message);
         }
-        LegacyHostMessageFacts::put($context, $message);
+        $context->put(new SentMessageRow($message));
         $context->put(new PersistedMessage(SnapshotMapper::message($message->attributesToArray())));
         $eventId = 'message.created:'.Values::string($message->getKey());
 

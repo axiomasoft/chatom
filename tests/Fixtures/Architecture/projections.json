@@ -354,7 +354,7 @@
                 "poll_votes.actor_type",
                 "poll_votes.actor_id",
                 "polls.data.closed",
-                "message document options for this Poll instance (legacy rows without a matching node retain their keys)"
+                "message document options for this Poll instance (existing rows without a matching node retain their keys)"
             ],
             "writer": "packages/poll/src/Internal/Persistence/PollStateStore.php",
             "rebuilder": "Chatom\\Poll\\Internal\\Repair\\PollTallyRebuilder",
@@ -764,7 +764,6 @@
         "required_skip": "skipped_required",
         "missing_receipt": "not_proven",
         "null_push_driver": "negative control only",
-        "legacy_push_mode": "compatibility control only",
         "durable_push": "non-null probe driver + strict doctor + activation/drain fixture + durable kill/recovery",
         "status": "planned",
         "remaining_owner": "Integrated acceptance receipts and final qualification belong to the coordinator/P6.2."

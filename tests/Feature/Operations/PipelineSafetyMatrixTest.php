@@ -168,10 +168,10 @@ it('M2 rejects a contributed ordering cycle across the terminal rate limit', fun
     }
 });
 
-it('M3 rejects external effects inside Record', function (): void {
+it('M3 rejects dispatch effects inside Record', function (): void {
     $stage = StageDefinition::make('test.network')->for('message.send')->in(Phase::Record)
-        ->effects(Effects::External)->handledBy(MatrixRefuseStage::class);
-    expect(fn () => matrixCoreCompile([$stage]))->toThrow(InvalidPipelineException::class, 'effects [external] are not allowed in phase [record]');
+        ->effects(Effects::Dispatch)->handledBy(MatrixRefuseStage::class);
+    expect(fn () => matrixCoreCompile([$stage]))->toThrow(InvalidPipelineException::class, 'effects [dispatch] are not allowed in phase [record]');
 });
 
 it('M4 writes nothing or a receipt when Validate refuses a keyed send', function (): void {
@@ -229,8 +229,8 @@ it('M6 discards outbox fanout when Record fails after intent staging', function 
 });
 
 it('M7 reports an AfterCommit failure and continues later stages', function (): void {
-    matrixContribute('test.explode', Phase::AfterCommit, MatrixRefuseStage::class, Effects::External);
-    matrixContribute('test.probe', Phase::AfterCommit, MatrixAfterCommitProbe::class, Effects::External, 'test.explode');
+    matrixContribute('test.explode', Phase::AfterCommit, MatrixRefuseStage::class, Effects::Dispatch);
+    matrixContribute('test.probe', Phase::AfterCommit, MatrixAfterCommitProbe::class, Effects::Dispatch, 'test.explode');
     $signals = new RecordingSignalRecorder;
     app()->instance(SignalRecorder::class, $signals);
     Exceptions::fake();

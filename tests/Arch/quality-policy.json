@@ -4,10 +4,6 @@
       "reason": "Тестовый helper намеренно пропускает любое значение в компилятор конфигурации, чтобы проверять ошибочные конфигурации без раннего ограничения входа.",
       "test": "tests/Feature/Configuration/ChatomConfigTest.php"
     },
-    "Chatom\\Documents\\Contracts\\ExtensionHandler::handle#param:value": {
-      "reason": "Значение action приходит из декодированного JSON; PHPDoc ограничивает верхний уровень scalar/array/null, а обработчик проверяет action-specific форму.",
-      "test": "tests/Integration/ExtensionActionRoundTripTest.php"
-    },
     "Chatom\\Documents\\Data\\ActOnNode::$value": {
       "reason": "Команда сохраняет декодированное JSON-значение до валидации его action-specific формы обработчиком.",
       "test": "tests/Feature/Documents/NodeActionVersionTest.php"
@@ -152,10 +148,6 @@
       "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
       "test": "tests/Integration/Schema/DoctorCleanTest.php"
     },
-    "Chatom\\Documents\\Contracts\\ExtensionHandler::handle#return": {
-      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Regression/IdempotencyReproducerTest.php"
-    },
     "Chatom\\Documents\\Contracts\\MessageNodePayload::fromArray#param:data": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
       "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
@@ -183,10 +175,6 @@
     "Chatom\\Documents\\Contracts\\NodeUpgrader::upgrade#return": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
       "test": "tests/Unit/Documents/NodeDefinitionGraphTest.php"
-    },
-    "Chatom\\Documents\\Contracts\\ProjectsActionState::projectAction#return": {
-      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/ExtensionActionRoundTripTest.php"
     },
     "Chatom\\Documents\\Contracts\\ProvidesViewerProjection::projectForViewer#return": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
@@ -276,16 +264,8 @@
       "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
       "test": "tests/Integration/DomainViewWireTest.php"
     },
-    "Chatom\\Messages\\Contracts\\MessageContributor::hydrate#return": {
-      "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
-      "test": "tests/Integration/Composition/ContributorHydrationTest.php"
-    },
     "Chatom\\Messages\\Contracts\\MessageContributor::sendRules#return": {
       "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
-      "test": "tests/Integration/DomainViewWireTest.php"
-    },
-    "Chatom\\Messages\\Contracts\\MessageTransitions::update#param:attributes": {
-      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
       "test": "tests/Integration/DomainViewWireTest.php"
     },
     "Chatom\\Messages\\Data\\EditMessage::__construct#param:extraData": {
@@ -323,10 +303,6 @@
     "Chatom\\Messages\\Http\\Resources\\MessageResource::withViewerState#param:viewerState": {
       "reason": "Поля сообщения и viewer/space contributions добавляются независимыми расширениями и сохраняются при сборке wire-представления.",
       "test": "tests/Integration/DomainViewWireTest.php"
-    },
-    "Chatom\\Messages\\ViewerProjection::forPage#return": {
-      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Performance/QueryPathTest.php"
     },
     "Chatom\\Notifications\\Data\\PushNotificationData::__construct#param:data": {
       "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",

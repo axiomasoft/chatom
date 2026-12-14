@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Audit\Contracts\AuditRecorder;
-use Chatom\Audit\Data\AuditRecord;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -61,15 +59,29 @@ function profileDelivery(WebhookEndpoint $endpoint): WebhookDelivery
     ]);
 }
 
+function profileAuditRecords(): array
+{
+    return array_map(
+        static fn (object $row): object => (object) [
+            'outcome' => (string) $row->outcome,
+            'actor' => ActorRef::of((string) $row->actor_type, (string) $row->actor_id),
+            'target' => is_string($row->target)
+                ? json_decode($row->target, true, flags: JSON_THROW_ON_ERROR)
+                : (array) $row->target,
+        ],
+        DB::table('chatom_audit_records')->oldest('occurred_at')->get()->all(),
+    );
+}
+
 it('denies profile assignment without an ability and makes no endpoint or audit write', function (): void {
     $endpoint = profileEndpoint();
-    $before = resolve(AuditRecorder::class)->recorded();
+    $before = profileAuditRecords();
 
     expect(fn () => resolve(EndpointAudience::class)->assignEgressProfile($endpoint, 'corp', ActorRef::of('user', 'owner')))
         ->toThrow(AuthorizationException::class);
     expect($endpoint->refresh()->egress_profile)->toBeNull()
         ->and($endpoint->revision)->toBe(1)
-        ->and(resolve(AuditRecorder::class)->recorded())->toEqual($before);
+        ->and(profileAuditRecords())->toEqual($before);
 });
 
 it('checks the ability on the locked endpoint and records one profile transition', function (): void {
@@ -77,7 +89,7 @@ it('checks the ability on the locked endpoint and records one profile transition
     Gate::define('chatom.webhooks.manage-egress', fn (?object $user, WebhookEndpoint $checked, ?string $profile): bool => $checked->getKey() === $endpoint->getKey() && $profile === 'corp');
 
     resolve(EndpointAudience::class)->assignEgressProfile($endpoint, 'corp', ActorRef::of('user', 'owner'));
-    $records = resolve(AuditRecorder::class)->recorded();
+    $records = profileAuditRecords();
     // MySQL JSON columns reorder object keys; compare the map by sorted keys.
     $target = $records[0]->target;
     ksort($target);
@@ -124,14 +136,14 @@ it('checks a stale rescope against the currently assigned private profile', func
     $stale = $endpoint->fresh();
     $audience = resolve(EndpointAudience::class);
     $audience->assignEgressProfile($endpoint, 'corp', ActorRef::of('system', 'cli'), operator: true);
-    $before = resolve(AuditRecorder::class)->recorded();
+    $before = profileAuditRecords();
 
     expect(fn () => $audience->update($stale, ['delivery_scope' => 'storage']))
         ->toThrow(InvalidArgumentException::class, 'private_egress_requires_trusted_global');
     expect($endpoint->refresh()->revision)->toBe(2)
         ->and($endpoint->delivery_scope)->toBe('trusted_global')
         ->and($endpoint->egress_profile)->toBe('corp')
-        ->and(resolve(AuditRecorder::class)->recorded())->toEqual($before);
+        ->and(profileAuditRecords())->toEqual($before);
 });
 
 it('rolls an ordinary endpoint update back if audit recording fails', function (): void {
@@ -154,9 +166,9 @@ it('assigns and clears profiles through the operator command with its audit acto
     $this->artisan('chatom:webhooks:egress-profile', ['endpoint' => $endpoint->getKey(), '--clear' => true])->assertExitCode(0);
     // Audit rows carry second-resolution timestamps, so row order is undefined on ties:
     // select the assign and clear records by their transition, not by position.
-    $records = resolve(AuditRecorder::class)->recorded();
-    $assigned = array_values(array_filter($records, static fn (AuditRecord $record): bool => ($record->target['to'] ?? null) === 'corp'));
-    $cleared = array_values(array_filter($records, static fn (AuditRecord $record): bool => ($record->target['from'] ?? null) === 'corp'));
+    $records = profileAuditRecords();
+    $assigned = array_values(array_filter($records, static fn (object $record): bool => ($record->target['to'] ?? null) === 'corp'));
+    $cleared = array_values(array_filter($records, static fn (object $record): bool => ($record->target['from'] ?? null) === 'corp'));
 
     expect($endpoint->refresh()->egress_profile)->toBeNull()->and($endpoint->revision)->toBe(3)
         ->and($records)->toHaveCount(2)->and($assigned)->toHaveCount(1)->and($cleared)->toHaveCount(1)
@@ -171,7 +183,7 @@ it('refuses unknown profiles and invalid command arguments without writes', func
     foreach ([['profile' => 'missing'], [], ['profile' => 'corp', '--clear' => true]] as $args) {
         $this->artisan('chatom:webhooks:egress-profile', ['endpoint' => $endpoint->getKey(), ...$args])->assertExitCode(1);
     }
-    expect($endpoint->refresh()->revision)->toBe(1)->and(resolve(AuditRecorder::class)->recorded())->toBe([]);
+    expect($endpoint->refresh()->revision)->toBe(1)->and(profileAuditRecords())->toBe([]);
 });
 
 it('suppresses unknown or untrusted private profiles before HTTP', function (array $changes, string $reason): void {
@@ -191,7 +203,7 @@ it('denies private assignment unless the endpoint has trusted finite scope', fun
     $endpoint = profileEndpoint(['scope_allowlist' => ['*']]);
     expect(fn () => resolve(EndpointAudience::class)->assignEgressProfile($endpoint, 'corp', ActorRef::of('system', 'cli'), operator: true))
         ->toThrow(InvalidArgumentException::class);
-    expect($endpoint->refresh()->revision)->toBe(1)->and(resolve(AuditRecorder::class)->recorded())->toBe([]);
+    expect($endpoint->refresh()->revision)->toBe(1)->and(profileAuditRecords())->toBe([]);
 });
 
 it('suppresses cross-origin redirects to metadata even with an assigned private profile', function (string $destination): void {

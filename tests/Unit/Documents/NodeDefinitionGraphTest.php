@@ -10,7 +10,7 @@ use Acme\A\NotACodec;
 use Acme\A\NotAHandler;
 use Acme\A\NotAnUpgrader;
 use Acme\A\OkCodec;
-use Acme\A\StateModel;
+use Acme\A\StateStore;
 use Acme\A\Up1;
 use Acme\A\Up2;
 use Acme\A\Up3;
@@ -21,6 +21,7 @@ use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Internal\LinkCardCodec;
 use Chatom\Documents\NodeDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
@@ -45,7 +46,7 @@ function nodePlugin(array $nodes, string $schema = ''): string
         }
 
         if ($schema !== '') {
-            $registrar->schema($schema);
+            $registrar->schemaDefinition(new SchemaDefinition('acme.a.schema', $schema));
         }
     });
 }
@@ -117,29 +118,29 @@ it('accepts a complete chain of one upgrader per past version', function (): voi
         ->and(nodeGraphOf([$a])->nodes['acme.badge']->upgraders)->toBe([Up1::class, Up2::class]);
 });
 
-it('reports NODE_CHILD_STATE for child state without a state model and a schema component id', function (): void {
+it('reports NODE_CHILD_STATE for child state without a state store and a schema component id', function (): void {
     $a = nodePlugin([NodeDefinition::make('acme.badge')->storage(NodeStorage::ChildState)]);
 
     expect(nodeProblems([$a]))->toBe([
-        'NODE_CHILD_STATE acme.a node acme.badge child_state storage requires a stateModel that is an Eloquent model',
+        'NODE_CHILD_STATE acme.a node acme.badge child_state storage requires a NodeStateStore',
         'NODE_CHILD_STATE acme.a node acme.badge child_state storage requires the schemaComponent id of a schema component of the same plugin',
     ]);
 });
 
-it('reports NODE_CHILD_STATE for a state model that is not an Eloquent model', function (): void {
-    $a = nodePlugin([NodeDefinition::make('acme.badge')->storage(NodeStorage::ChildState, NotACodec::class, 'badge')], BadgeSchema::class);
+it('reports NODE_CHILD_STATE for a state store that is not a NodeStateStore', function (): void {
+    $a = nodePlugin([NodeDefinition::make('acme.badge')->stateStore(NotACodec::class, 'badge')], BadgeSchema::class);
 
-    expect(nodeProblems([$a]))->toBe(['NODE_CHILD_STATE acme.a node acme.badge child_state storage requires a stateModel that is an Eloquent model']);
+    expect(nodeProblems([$a]))->toBe(['NODE_CHILD_STATE acme.a node acme.badge store Acme\\A\\NotACodec is not a Chatom\\Documents\\Contracts\\NodeStateStore']);
 });
 
-it('reports NODE_CHILD_STATE for a state model on a storage that has no child table', function (): void {
-    $a = nodePlugin([NodeDefinition::make('acme.badge')->storage(NodeStorage::Inline, StateModel::class, 'badge')]);
+it('reports NODE_CHILD_STATE for a schema component on a storage that has no child table', function (): void {
+    $a = nodePlugin([NodeDefinition::make('acme.badge')->storage(NodeStorage::Inline, 'badge')]);
 
-    expect(nodeProblems([$a]))->toBe(['NODE_CHILD_STATE acme.a node acme.badge storage inline must not declare a stateModel or schemaComponent']);
+    expect(nodeProblems([$a]))->toBe(['NODE_CHILD_STATE acme.a node acme.badge storage inline must not declare a stateStore or schemaComponent']);
 });
 
 it('reports NODE_CHILD_STATE for a schema component id the plugin does not register', function (): void {
-    $a = nodePlugin([NodeDefinition::make('acme.badge')->storage(NodeStorage::ChildState, StateModel::class, 'ghost')], BadgeSchema::class);
+    $a = nodePlugin([NodeDefinition::make('acme.badge')->stateStore(StateStore::class, 'ghost')], BadgeSchema::class);
     $graph = nodeGraphOf([$a]);
     $components = [new CoreSchemaComponent, new AuditSchemaComponent, new RegistrySchemaComponent, new BadgeSchema];
 
@@ -150,7 +151,7 @@ it('reports NODE_CHILD_STATE for a schema component id the plugin does not regis
 });
 
 it('accepts a child state node whose schema component id belongs to its plugin', function (): void {
-    $a = nodePlugin([NodeDefinition::make('acme.badge')->storage(NodeStorage::ChildState, StateModel::class, 'badge')], BadgeSchema::class);
+    $a = nodePlugin([NodeDefinition::make('acme.badge')->stateStore(StateStore::class, 'badge')], BadgeSchema::class);
     $graph = nodeGraphOf([$a]);
 
     PluginGraphCompiler::assertNodeSchemas($graph, [new CoreSchemaComponent, new AuditSchemaComponent, new RegistrySchemaComponent, new BadgeSchema]);
@@ -161,7 +162,7 @@ it('accepts a child state node whose schema component id belongs to its plugin',
 
 it('reports NODE_CHILD_STATE for child state above version 1 or with upgraders, because child rows are not upgraded', function (): void {
     $a = nodePlugin([
-        NodeDefinition::make('acme.badge')->version(2)->upgraders(Up1::class)->storage(NodeStorage::ChildState, StateModel::class, 'badge'),
+        NodeDefinition::make('acme.badge')->version(2)->upgraders(Up1::class)->stateStore(StateStore::class, 'badge'),
     ], BadgeSchema::class);
 
     expect(nodeProblems([$a]))->toBe(['NODE_CHILD_STATE acme.a node acme.badge child_state storage must stay at version 1 without upgraders: stored child rows are not upgraded']);
@@ -173,14 +174,14 @@ it('reports a slug declared twice by one plugin instead of keeping the first sil
     expect(nodeProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION node acme.badge (acme.a, acme.a) declarations [Acme\\A\\APlugin::node[acme.badge]#1, Acme\\A\\APlugin::node[acme.badge]#2]']);
 });
 
-it('reports NODE_HANDLER for a handler that is not an ExtensionHandler', function (): void {
+it('reports NODE_HANDLER for a handler that is not an ExtensionHandlerV2', function (): void {
     $a = nodePlugin([NodeDefinition::make('acme.badge')->interactive(NotAHandler::class)]);
 
-    expect(nodeProblems([$a]))->toBe(['NODE_HANDLER acme.a node acme.badge handler Acme\\A\\NotAHandler is not a Chatom\\Documents\\Contracts\\ExtensionHandler']);
+    expect(nodeProblems([$a]))->toBe(['NODE_HANDLER acme.a node acme.badge handler Acme\\A\\NotAHandler is not a Chatom\\Documents\\Contracts\\ExtensionHandlerV2']);
 });
 
-it('accepts an interactive node with an ExtensionHandler', function (): void {
-    $a = nodePlugin([NodeDefinition::make('acme.badge')->interactive(NodeHandler::class)->storage(NodeStorage::ChildState, StateModel::class, 'badge')], BadgeSchema::class);
+it('accepts an interactive node with an ExtensionHandlerV2', function (): void {
+    $a = nodePlugin([NodeDefinition::make('acme.badge')->interactive(NodeHandler::class)->storage(NodeStorage::External)], BadgeSchema::class);
 
     expect(nodeProblems([$a]))->toBe([])
         ->and(nodeGraphOf([$a])->nodes['acme.badge']->isInteractive())->toBeTrue();

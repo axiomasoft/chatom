@@ -19,10 +19,7 @@ use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 use Packman\Foundation\Concerns\RegistersPackageRegistrars;
 
-/**
- * Composition root. register() and boot() delegate to focused PackageRegistrars.
- * CONFIG_SECTIONS and the chatom-config publish group stay on this provider.
- */
+/** Composition root; register() and boot() delegate to focused PackageRegistrars. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final class ChatomServiceProvider extends ServiceProvider
 {
@@ -45,8 +42,7 @@ final class ChatomServiceProvider extends ServiceProvider
             return;
         }
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
-        // packman-panels compiles its provider tag only into its internal PanelsOptions, so the host's tag is read here,
-        // where raw config reads are allowed, with the same precedence (packman.panels over packman-panels).
+        // Host panel provider tag is read here with packman.panels -> packman-panels precedence.
         $this->app->bindIf(ChatomExtensionRegistrar::PROVIDER_TAG, static function (Application $app): string {
             $config = $app->make('config');
             $tag = $config->get('packman.panels.provider_tag', $config->get('packman-panels.provider_tag'));

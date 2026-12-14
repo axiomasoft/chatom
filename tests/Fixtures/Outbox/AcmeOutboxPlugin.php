@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Outbox;
 
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\PluginRegistrar;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
@@ -22,6 +23,6 @@ final class AcmeOutboxPlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->outboxConsumer(AcmeOutboxConsumer::class);
+        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition('acme.outbox', AcmeOutboxConsumer::class));
     }
 }

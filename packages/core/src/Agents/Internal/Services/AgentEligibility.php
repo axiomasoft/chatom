@@ -18,6 +18,8 @@ use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\TenantContext;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\SignalName;
 use Packman\Attributes\Internal;
 
 #[Internal]
@@ -34,7 +36,7 @@ final readonly class AgentEligibility
         }
         $definition = $this->plugins->graph()->agents[$invocation->agent->type] ?? null;
 
-        if ($definition === null || ! $definition->durable) {
+        if ($definition === null) {
             return 'AGENT_HANDLER_UNAVAILABLE';
         }
 
@@ -46,7 +48,13 @@ final readonly class AgentEligibility
             return 'AGENT_INVOCATION_VERSION_UNSUPPORTED';
         }
 
-        if ($invocation->depth + 1 > $definition->maxDepth || $this->actors->kindOf($invocation->agent) !== ActorKind::Agent) {
+        if ($invocation->depth + 1 > $definition->maxDepth) {
+            resolve(SignalRecorder::class)->count(SignalName::AgentsLoopStopped, 1);
+
+            return 'AGENT_RECIPIENT_UNAVAILABLE';
+        }
+
+        if ($this->actors->kindOf($invocation->agent) !== ActorKind::Agent) {
             return 'AGENT_RECIPIENT_UNAVAILABLE';
         }
 

@@ -58,7 +58,7 @@ function readBoundaryCase(string $case, ?array $registries = null): array
 /**
  * The committed registries, optionally changed.
  *
- * @return array{seams: list<array<string, mixed>>, adapters: list<array<string, mixed>>, legacy: list<array<string, mixed>>, bindings: list<array<string, mixed>>}
+ * @return array{seams: list<array<string, mixed>>, adapters: list<array<string, mixed>>, bindings: list<array<string, mixed>>}
  */
 function readBoundaryRegistries(?Closure $change = null): array
 {
@@ -290,16 +290,6 @@ it('permits only the exact registered owner aggregate seam, pinned by its method
         ->and(implode("\n", readBoundaryCase('owner-aggregate-adapter', $tampered)['violations']))->toContain('stale entry or changed method digest');
 });
 
-it('rejects arbitrary methods disguised as permanent external-host adapters', function (): void {
-    $overlay = readBoundaryOverlay('dynamic-core-table-name');
-    $method = 'Chatom\Forum\Internal\Persistence\DynamicTable::read';
-    $scan = WriteOwnership::reads(OwnersCatalogue::repository(), $overlay);
-    $registries = readBoundaryRegistries();
-    $registries['legacy'][] = ['method' => $method, 'operations' => ['read-table'], 'guard' => 'EXTERNAL_HOST_REQUIRED',
-        'test' => 'tests/Arch/ReadBoundaryTest.php', 'host_owner' => 'acme', 'structural_digest' => $scan['methods'][$method]];
-    expect(readBoundaryCase('dynamic-core-table-name', $registries)['violations'])->not->toBe([]);
-});
-
 // --- staged migration debt ----------------------------------------------------------------------------------
 
 it('rejects growth: an added crossing next to the frozen debt', function (): void {
@@ -331,20 +321,9 @@ it('rejects stale widened and omitted synthetic migration rows after firstparty 
         ->and(implode("\n", ReadBoundary::strictViolations($allowed, $registered)))->toContain('read-seams.json is not empty')->toContain('migration_pending crossing');
 });
 
-it('refuses to reclassify a known firstparty target as host compatibility', function (): void {
-    $overlay = readBoundaryOverlay('foreign-core-table-select');
-    $read = readBoundaryCase('foreign-core-table-select')['reads'][0];
-    $scan = WriteOwnership::reads(OwnersCatalogue::repository(), $overlay);
-    $registry = readBoundaryRegistries();
-    $registry['legacy'][] = ['method' => $read['caller'], 'operations' => ['read-table'], 'host_owner' => 'acme',
-        'structural_digest' => $scan['methods'][$read['caller']], 'guard' => 'X', 'test' => 'tests/Arch/ReadBoundaryTest.php'];
-    expect(readBoundaryCase('foreign-core-table-select', $registry)['reads'][0]['status'])->toBe('violation');
-});
-
-it('passes strict qualification with empty read debt and shares the guarded registry with the write gate', function (): void {
+it('passes strict qualification with empty read debt', function (): void {
     $proofObservations = [];
     expect(ReadBoundary::registries()['seams'])->toBe([])
-        ->and(ConformanceProofControl::observeFindings(ReadBoundary::strictViolations(readBoundaryLive()), $proofObservations, 'attempt-1'))->toBe([])
-        ->and(ReadBoundary::registries()['legacy'])->toBe(WriteOwnership::registries()['legacy']);
+        ->and(ConformanceProofControl::observeFindings(ReadBoundary::strictViolations(readBoundaryLive()), $proofObservations, 'attempt-1'))->toBe([]);
     ConformanceProofControl::verifyFindings('tests/Arch/ReadBoundaryTest.php::passes strict qualification with empty read debt and shares the guarded registry with the write gate', 'owning-detector-findings/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });

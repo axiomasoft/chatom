@@ -63,10 +63,8 @@ final readonly class DeliveryCompiler
         $this->checks->reserve('audit sink', 'core.database');
         foreach ($enabled as $node) {
             foreach ($node['declarations']['agents'] ?? [] as $agent) {
-                if ($agent->durable) {
-                    $agentVersions[] = $agent->version;
-                    array_push($agentSupported, ...$agent->supportedVersions);
-                }
+                $agentVersions[] = $agent->version;
+                array_push($agentSupported, ...$agent->supportedVersions);
             }
         }
 

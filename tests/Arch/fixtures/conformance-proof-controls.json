@@ -1290,12 +1290,12 @@
             "assertions": {
                 "manifests": {
                     "attachments": {
-                        "generated_sha256": "ef234cbf077db41d5e67ac05aa959cfe64ec54d119c4ef70b6a4a85004f3ee8f",
-                        "published_sha256": "ef234cbf077db41d5e67ac05aa959cfe64ec54d119c4ef70b6a4a85004f3ee8f"
+                        "generated_sha256": "1739bdfe91048bad9ff0164bf91ef322f5a1c26447595f52735696311ab52fff",
+                        "published_sha256": "1739bdfe91048bad9ff0164bf91ef322f5a1c26447595f52735696311ab52fff"
                     },
                     "core": {
-                        "generated_sha256": "ef2ff4162bd025f47d0cea6e0fb85224eb2ebe0a1d4095f12c073dbe3a14df6a",
-                        "published_sha256": "ef2ff4162bd025f47d0cea6e0fb85224eb2ebe0a1d4095f12c073dbe3a14df6a"
+                        "generated_sha256": "8230e66ed80f350015c2cab2e7452a194a1147397d87483887e4de77aff69ce9",
+                        "published_sha256": "8230e66ed80f350015c2cab2e7452a194a1147397d87483887e4de77aff69ce9"
                     },
                     "forum": {
                         "generated_sha256": "b7ac0b8c9f8d7ce4183d5563d90e21a7becd619adb0c9f7c8e0ff19df85b8061",
@@ -1878,7 +1878,6 @@
                                 "Chatom\\Operations\\Pipeline\\StageDefinition",
                                 "Chatom\\Operations\\Pipeline\\StageDefinition",
                                 "Chatom\\Operations\\Pipeline\\StageDefinition",
-                                "Chatom\\Operations\\Pipeline\\StageDefinition",
                                 "Chatom\\Operations\\Pipeline\\StageDefinition"
                             ]
                         },
@@ -2196,7 +2195,6 @@
                     "purgeMembers",
                     "rebuilders",
                     "routeGroups",
-                    "routes",
                     "schema",
                     "searchProjections",
                     "spaceEntities",
@@ -2677,47 +2675,32 @@
                 "diagnostic": "packages/forum/src/Internal/Persistence/ForeignCoreUpdate.php:14 Chatom\\Forum\\Internal\\Persistence\\ForeignCoreUpdate::run: query-update writes physical:chatom_messages owned by core, not by forum"
             }
         },
-        "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations legacy SPI and own-model lazy foreign relations fail while snapshot reads pass": {
+        "tests/Arch/OwnershipNegativeControlsTest.php::N15: firstparty owner mutations and own-model lazy foreign relations fail while snapshot reads pass": {
             "kind": "negative",
             "detector_version": "read-ownership/v1",
             "input": {
                 "owning_test": "tests/Arch/OwnershipNegativeControlsTest.php"
             },
             "outcome": "rejected",
-            "diagnostic": "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::upload: host-only model upload is forbidden to first-party callers\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::lazy: lazy-relation → logical:messages (owner core) is not a classified port or registered crossing\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::lazy: lazy-relation → logical:messages (owner core) is not a classified port or registered crossing",
+            "diagnostic": "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::message: signature → Chatom\\Messages\\Models\\Message (owner core) is not a classified port or registered crossing\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::message: signature → Chatom\\Messages\\Models\\Message (owner core) is not a classified port or registered crossing",
             "assertions": {
                 "legal": [],
                 "invalid": {
                     "mutation": [
                         "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher"
                     ],
-                    "legacy alias": [
-                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports"
-                    ],
-                    "legacy string": [
-                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports"
-                    ],
-                    "legacy descriptor": [
-                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports"
-                    ],
-                    "named legacy descriptor": [
-                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports"
-                    ],
                     "action mutation": [
                         "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher"
                     ],
-                    "host upload call": [
-                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::upload: host-only model upload is forbidden to first-party callers"
-                    ],
                     "lazy attribute": [
-                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::lazy: lazy-relation → logical:messages (owner core) is not a classified port or registered crossing"
+                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::message: signature → Chatom\\Messages\\Models\\Message (owner core) is not a classified port or registered crossing"
                     ],
                     "lazy property": [
-                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::lazy: lazy-relation → logical:messages (owner core) is not a classified port or registered crossing"
+                        "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::message: signature → Chatom\\Messages\\Models\\Message (owner core) is not a classified port or registered crossing"
                     ]
                 },
                 "outcome": "rejected",
-                "diagnostic": "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3: first-party legacy model SPI is host-only; use owner stores and immutable ports\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::upload: host-only model upload is forbidden to first-party callers\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::lazy: lazy-relation → logical:messages (owner core) is not a classified port or registered crossing\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::lazy: lazy-relation → logical:messages (owner core) is not a classified port or registered crossing"
+                "diagnostic": "packages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::mutate: owner mutation/projection requires the core authorized dispatcher\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::message: signature → Chatom\\Messages\\Models\\Message (owner core) is not a classified port or registered crossing\npackages/poll/src/Internal/InjectedOwnerBoundary.php:3 Chatom\\Poll\\Internal\\InjectedOwnerBoundary::message: signature → Chatom\\Messages\\Models\\Message (owner core) is not a classified port or registered crossing"
             }
         },
         "tests/Arch/OwnershipNegativeControlsTest.php::N17: package graph rejects foreign internals while immutable ports stay legal": {
@@ -2966,11 +2949,11 @@
                             "testing": 9
                         },
                         "candidate": {
-                            "api": 190,
-                            "spi.call": 162,
-                            "spi.implement": 76,
+                            "api": 189,
+                            "spi.call": 152,
+                            "spi.implement": 71,
                             "wire": 0,
-                            "testing": 9
+                            "testing": 7
                         }
                     },
                     "forum": {
@@ -3422,7 +3405,7 @@
                     "('models')",
                     "('nodes')",
                     "('operations')",
-                    "('routes')",
+                    "('routeGroups')",
                     "('searchProjections')",
                     "('spaceEntities')",
                     "('stages')",
@@ -3430,7 +3413,7 @@
                 ]
             },
             "outcome": "rejected",
-            "diagnostic": "PLUGIN_CACHE_GRAPH_INVALID: agents\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION agent fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::agent[fixture]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::agent[fixture]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: auditSinks\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION audit sink fixture.audit (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::auditSink Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::auditSink Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: capabilities\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION capability fixture_feature (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::capability[fixture_feature]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::capability[fixture_feature]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: channelActions\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION channel action fixture_action (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::channel action[fixture_action]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::channel action[fixture_action]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: channelTypes\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION channel type fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::channel type[fixture]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::channel type[fixture]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: deliveries\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION delivery fixture.identity.delivery (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::delivery Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::delivery Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: drivers\nInvalid chatom plugin graph (2 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION driver storage:fixture (fixture.identity, fixture.identity)\n - PLUGIN_DUPLICATE_CONTRIBUTION driver storage:fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::driver[storage:fixture]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::driver[storage:fixture]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: eventFamilies\nInvalid chatom plugin graph (2 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION event family fixture.fact (fixture.identity)\n - PLUGIN_DUPLICATE_CONTRIBUTION event family fixture.fact (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::event family[fixture.fact]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::event family[fixture.fact]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: eventSubscriptions\nInvalid chatom plugin graph (2 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION delivery fixture.identity.subscription (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::delivery Chatom\\Events\\Internal\\IntegrationSubscriptionDelivery, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::delivery Chatom\\Events\\Internal\\IntegrationSubscriptionDelivery]\n - PLUGIN_DUPLICATE_CONTRIBUTION event subscription fixture.identity.subscription (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::eventSubscription Chatom\\Tests\\Unit\\Plugins\\Identity\\SubscriptionHandler, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::eventSubscription Chatom\\Tests\\Unit\\Plugins\\Identity\\SubscriptionHandler]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: mediaProbes\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION media probe voice (fixture.identity, fixture.identity)\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: messageFiles\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION message file provider (fixture.identity, fixture.identity)\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: models\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION model binding fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::model[0] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::model[1] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: nodes\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION node fixture.node (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::node[fixture.node]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::node[fixture.node]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: operations\nInvalid chatom plugin graph (4 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION operation identity.write (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::operation[identity.write]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::operation[identity.write]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.authorize (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.authorize]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.authorize]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.persist (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.persist]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.persist]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.reauthorize (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.reauthorize]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.reauthorize]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: routes\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION route file <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routes <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routes <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: searchProjections\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION search projection fixture.search (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::searchProjection Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::searchProjection Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: spaceEntities\nInvalid chatom plugin graph (2 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION model binding fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::spaceEntity[0] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::spaceEntity[1] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity]\n - PLUGIN_DUPLICATE_CONTRIBUTION table suffix Fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::spaceEntity[0] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::spaceEntity[1] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: stages\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.validate (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.validate]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.validate]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: telemetryLabels\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION telemetry label/value fixture_label:example (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::telemetryLabels, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::telemetryLabels]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph",
+            "diagnostic": "PLUGIN_CACHE_GRAPH_INVALID: agents\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION agent fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::agent[fixture]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::agent[fixture]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: auditSinks\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION audit sink fixture.audit (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::auditSink Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::auditSink Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: capabilities\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION capability fixture_feature (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::capability[fixture_feature]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::capability[fixture_feature]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: channelActions\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION channel action fixture_action (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::channel action[fixture_action]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::channel action[fixture_action]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: channelTypes\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION channel type fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::channel type[fixture]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::channel type[fixture]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: deliveries\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION delivery fixture.identity.delivery (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::delivery Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::delivery Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: drivers\nInvalid chatom plugin graph (2 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION driver storage:fixture (fixture.identity, fixture.identity)\n - PLUGIN_DUPLICATE_CONTRIBUTION driver storage:fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::driver[storage:fixture]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::driver[storage:fixture]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: eventFamilies\nInvalid chatom plugin graph (2 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION event family fixture.fact (fixture.identity)\n - PLUGIN_DUPLICATE_CONTRIBUTION event family fixture.fact (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::event family[fixture.fact]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::event family[fixture.fact]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: eventSubscriptions\nInvalid chatom plugin graph (2 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION delivery fixture.identity.subscription (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::delivery Chatom\\Events\\Internal\\IntegrationSubscriptionDelivery, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::delivery Chatom\\Events\\Internal\\IntegrationSubscriptionDelivery]\n - PLUGIN_DUPLICATE_CONTRIBUTION event subscription fixture.identity.subscription (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::eventSubscription Chatom\\Tests\\Unit\\Plugins\\Identity\\SubscriptionHandler, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::eventSubscription Chatom\\Tests\\Unit\\Plugins\\Identity\\SubscriptionHandler]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: mediaProbes\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION media probe voice (fixture.identity, fixture.identity)\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: messageFiles\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION message file provider (fixture.identity, fixture.identity)\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: models\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION model binding fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::model[0] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::model[1] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: nodes\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION node fixture.node (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::node[fixture.node]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::node[fixture.node]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: operations\nInvalid chatom plugin graph (4 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION operation identity.write (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::operation[identity.write]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::operation[identity.write]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.authorize (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.authorize]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.authorize]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.persist (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.persist]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.persist]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.reauthorize (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.reauthorize]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.reauthorize]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: routeGroups\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION route group fixture.identity.routes (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routeGroups[0], Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routeGroups[1]]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: searchProjections\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION search projection fixture.search (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::searchProjection Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::searchProjection Chatom\\Tests\\Unit\\Plugins\\Identity\\Ports]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: spaceEntities\nInvalid chatom plugin graph (2 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION model binding fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::spaceEntity[0] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::spaceEntity[1] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity]\n - PLUGIN_DUPLICATE_CONTRIBUTION table suffix Fixture (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::spaceEntity[0] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::spaceEntity[1] Chatom\\Tests\\Unit\\Plugins\\Identity\\Entity]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: stages\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.validate (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.validate]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.validate]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph\nPLUGIN_CACHE_GRAPH_INVALID: telemetryLabels\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION telemetry label/value fixture_label:example (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::telemetryLabels, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::telemetryLabels]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph",
             "assertions": {
                 "('agents')": {
                     "cache": {
@@ -3600,17 +3583,17 @@
                     "outcome": "rejected",
                     "diagnostic": "PLUGIN_CACHE_GRAPH_INVALID: operations\nInvalid chatom plugin graph (4 problems):\n - PLUGIN_DUPLICATE_CONTRIBUTION operation identity.write (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::operation[identity.write]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::operation[identity.write]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.authorize (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.authorize]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.authorize]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.persist (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.persist]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.persist]#2]\n - PLUGIN_DUPLICATE_CONTRIBUTION stage fixture.reauthorize (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.reauthorize]#1, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::stage[fixture.reauthorize]#2]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph"
                 },
-                "('routes')": {
+                "('routeGroups')": {
                     "cache": {
                         "class": "LogicException",
-                        "message": "PLUGIN_CACHE_GRAPH_INVALID: routes"
+                        "message": "PLUGIN_CACHE_GRAPH_INVALID: routeGroups"
                     },
                     "duplicate": {
                         "class": "Chatom\\Plugins\\Exceptions\\InvalidPluginGraphException",
-                        "message": "Invalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION route file <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routes <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routes <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph"
+                        "message": "Invalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION route group fixture.identity.routes (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routeGroups[0], Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routeGroups[1]]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph"
                     },
                     "outcome": "rejected",
-                    "diagnostic": "PLUGIN_CACHE_GRAPH_INVALID: routes\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION route file <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routes <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php, Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routes <root>/tests/Unit/Plugins/ContributionIdentityCompilerTest.php]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph"
+                    "diagnostic": "PLUGIN_CACHE_GRAPH_INVALID: routeGroups\nInvalid chatom plugin graph (1 problem):\n - PLUGIN_DUPLICATE_CONTRIBUTION route group fixture.identity.routes (fixture.identity, fixture.identity) declarations [Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routeGroups[0], Chatom\\Tests\\Unit\\Plugins\\Identity\\OwnerPlugin::routeGroups[1]]\nFix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph"
                 },
                 "('searchProjections')": {
                     "cache": {
@@ -4014,7 +3997,7 @@
                 "owning_test": "tests/Integration/Forum/ForumCursorContractTest.php"
             },
             "outcome": "rejected",
-            "diagnostic": "\nForum reads require the configured Forum space.\nCURSOR_SCOPE_UPGRADE: restart pagination for this listing.",
+            "diagnostic": "\nForum reads require the configured Forum space.",
             "assertions": {
                 "attempt-1": {
                     "class": "Illuminate\\Http\\Exceptions\\HttpResponseException",
@@ -4045,11 +4028,11 @@
                     "message": ""
                 },
                 "attempt-5": {
-                    "class": "Illuminate\\Validation\\ValidationException",
-                    "message": "CURSOR_SCOPE_UPGRADE: restart pagination for this listing."
+                    "class": "Illuminate\\Http\\Exceptions\\HttpResponseException",
+                    "message": ""
                 },
                 "outcome": "rejected",
-                "diagnostic": "\nForum reads require the configured Forum space.\nCURSOR_SCOPE_UPGRADE: restart pagination for this listing."
+                "diagnostic": "\nForum reads require the configured Forum space."
             }
         },
         "tests/Integration/Forum/ForumCursorContractTest.php::rejects search cursor scope changes and exposes only the last returned visible seek key": {
@@ -4059,7 +4042,7 @@
                 "owning_test": "tests/Integration/Forum/ForumCursorContractTest.php"
             },
             "outcome": "rejected",
-            "diagnostic": "\nCURSOR_SCOPE_UPGRADE: restart pagination for this listing.",
+            "diagnostic": "",
             "assertions": {
                 "attempt-1": {
                     "class": "Illuminate\\Http\\Exceptions\\HttpResponseException",
@@ -4086,15 +4069,15 @@
                     "message": ""
                 },
                 "attempt-2": {
-                    "class": "Illuminate\\Validation\\ValidationException",
-                    "message": "CURSOR_SCOPE_UPGRADE: restart pagination for this listing."
+                    "class": "Illuminate\\Http\\Exceptions\\HttpResponseException",
+                    "message": ""
                 },
                 "attempt-3": {
                     "class": "Illuminate\\Http\\Exceptions\\HttpResponseException",
                     "message": ""
                 },
                 "outcome": "rejected",
-                "diagnostic": "\nCURSOR_SCOPE_UPGRADE: restart pagination for this listing."
+                "diagnostic": ""
             }
         },
         "tests/Integration/Outbox/ExternalProjectionSinkContractTest.php::retains delete tombstones and refuses delayed upserts even after the acknowledgement is lost": {
@@ -5569,14 +5552,14 @@
                 "diagnostic": ""
             }
         },
-        "tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and first-party legacy calls": {
+        "tests/Arch/ValueObjectPurityTest.php::rejects resolve helpers, static container lookups, mutable children and context minting": {
             "kind": "negative",
             "detector_version": "owning-detector-findings/v1",
             "input": {
                 "owning_test": "tests/Arch/ValueObjectPurityTest.php"
             },
             "outcome": "rejected",
-            "diagnostic": "{\"resolve-helper\":[{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\ReadsConfig::__construct\",\"reason\":\"calls config() at line 13\"},{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\ReadsEnv::fromEnv\",\"reason\":\"calls env() at line 11\"},{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\Resolves::__construct\",\"reason\":\"calls resolve() at line 11\"}],\"static-container\":[{\"code\":\"static-container\",\"subject\":\"Fixture\\\\Data\\\\StaticContainer::__construct\",\"reason\":\"resolves Illuminate\\\\Container\\\\Container::getInstance() at line 13\"}],\"mutable-child\":[{\"code\":\"mutable-child\",\"subject\":\"Fixture\\\\Data\\\\MutableChild::$items\",\"reason\":\"reaches mutable type ArrayObject\"}],\"legacy-host-factory\":[{\"code\":\"resolve-helper\",\"subject\":\"Chatom\\\\Audit\\\\Data\\\\UnsafeRecord::forActor\",\"reason\":\"calls resolve() at line 13\"}],\"first-party-legacy-call\":[{\"code\":\"first-party-legacy-call\",\"subject\":\"src/Caller.php\",\"reason\":\"calls AgentTrigger::withInvocation\"},{\"code\":\"first-party-legacy-call\",\"subject\":\"src/Caller.php\",\"reason\":\"calls AgentTrigger::withInvocation\"},{\"code\":\"first-party-legacy-call\",\"subject\":\"src/Caller.php\",\"reason\":\"calls Chatom\\\\Audit\\\\Data\\\\AuditRecord::forActor\"}],\"nested-mutable\":[{\"code\":\"unknown-mutable\",\"subject\":\"Fixture\\\\Data\\\\NestedMutable::$data\",\"reason\":\"stores unproven mixed\"}],\"context-mint\":[{\"code\":\"context-mint\",\"subject\":\"Fixture\\\\Data\\\\MintsUuid::make\",\"reason\":\"mints a context-dependent UUID through Str::uuid7() at line 15\"}],\"unclassified-value\":[{\"code\":\"unclassified-value\",\"subject\":\"Fixture\\\\Events\\\\LooseValue\",\"reason\":\"readonly manifest value is neither scanned nor excluded\"}],\"data-gap\":[{\"code\":\"unclassified-data\",\"subject\":\"Fixture\\\\Data\\\\MissingValue\",\"reason\":\"public Data or catalogue value has no source file\"}]}",
+            "diagnostic": "{\"resolve-helper\":[{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\ReadsConfig::__construct\",\"reason\":\"calls config() at line 13\"},{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\ReadsEnv::fromEnv\",\"reason\":\"calls env() at line 11\"},{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\Resolves::__construct\",\"reason\":\"calls resolve() at line 11\"}],\"static-container\":[{\"code\":\"static-container\",\"subject\":\"Fixture\\\\Data\\\\StaticContainer::__construct\",\"reason\":\"resolves Illuminate\\\\Container\\\\Container::getInstance() at line 13\"}],\"mutable-child\":[{\"code\":\"mutable-child\",\"subject\":\"Fixture\\\\Data\\\\MutableChild::$items\",\"reason\":\"reaches mutable type ArrayObject\"}],\"nested-mutable\":[{\"code\":\"unknown-mutable\",\"subject\":\"Fixture\\\\Data\\\\NestedMutable::$data\",\"reason\":\"stores unproven mixed\"}],\"context-mint\":[{\"code\":\"context-mint\",\"subject\":\"Fixture\\\\Data\\\\MintsUuid::make\",\"reason\":\"mints a context-dependent UUID through Str::uuid7() at line 15\"}],\"unclassified-value\":[{\"code\":\"unclassified-value\",\"subject\":\"Fixture\\\\Events\\\\LooseValue\",\"reason\":\"readonly manifest value is neither scanned nor excluded\"}],\"data-gap\":[{\"code\":\"unclassified-data\",\"subject\":\"Fixture\\\\Data\\\\MissingValue\",\"reason\":\"public Data or catalogue value has no source file\"}]}",
             "assertions": {
                 "resolve-helper": [
                     {
@@ -5609,30 +5592,6 @@
                         "reason": "reaches mutable type ArrayObject"
                     }
                 ],
-                "legacy-host-factory": [
-                    {
-                        "code": "resolve-helper",
-                        "subject": "Chatom\\Audit\\Data\\UnsafeRecord::forActor",
-                        "reason": "calls resolve() at line 13"
-                    }
-                ],
-                "first-party-legacy-call": [
-                    {
-                        "code": "first-party-legacy-call",
-                        "subject": "src/Caller.php",
-                        "reason": "calls AgentTrigger::withInvocation"
-                    },
-                    {
-                        "code": "first-party-legacy-call",
-                        "subject": "src/Caller.php",
-                        "reason": "calls AgentTrigger::withInvocation"
-                    },
-                    {
-                        "code": "first-party-legacy-call",
-                        "subject": "src/Caller.php",
-                        "reason": "calls Chatom\\Audit\\Data\\AuditRecord::forActor"
-                    }
-                ],
                 "nested-mutable": [
                     {
                         "code": "unknown-mutable",
@@ -5662,7 +5621,7 @@
                     }
                 ],
                 "outcome": "rejected",
-                "diagnostic": "{\"resolve-helper\":[{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\ReadsConfig::__construct\",\"reason\":\"calls config() at line 13\"},{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\ReadsEnv::fromEnv\",\"reason\":\"calls env() at line 11\"},{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\Resolves::__construct\",\"reason\":\"calls resolve() at line 11\"}],\"static-container\":[{\"code\":\"static-container\",\"subject\":\"Fixture\\\\Data\\\\StaticContainer::__construct\",\"reason\":\"resolves Illuminate\\\\Container\\\\Container::getInstance() at line 13\"}],\"mutable-child\":[{\"code\":\"mutable-child\",\"subject\":\"Fixture\\\\Data\\\\MutableChild::$items\",\"reason\":\"reaches mutable type ArrayObject\"}],\"legacy-host-factory\":[{\"code\":\"resolve-helper\",\"subject\":\"Chatom\\\\Audit\\\\Data\\\\UnsafeRecord::forActor\",\"reason\":\"calls resolve() at line 13\"}],\"first-party-legacy-call\":[{\"code\":\"first-party-legacy-call\",\"subject\":\"src/Caller.php\",\"reason\":\"calls AgentTrigger::withInvocation\"},{\"code\":\"first-party-legacy-call\",\"subject\":\"src/Caller.php\",\"reason\":\"calls AgentTrigger::withInvocation\"},{\"code\":\"first-party-legacy-call\",\"subject\":\"src/Caller.php\",\"reason\":\"calls Chatom\\\\Audit\\\\Data\\\\AuditRecord::forActor\"}],\"nested-mutable\":[{\"code\":\"unknown-mutable\",\"subject\":\"Fixture\\\\Data\\\\NestedMutable::$data\",\"reason\":\"stores unproven mixed\"}],\"context-mint\":[{\"code\":\"context-mint\",\"subject\":\"Fixture\\\\Data\\\\MintsUuid::make\",\"reason\":\"mints a context-dependent UUID through Str::uuid7() at line 15\"}],\"unclassified-value\":[{\"code\":\"unclassified-value\",\"subject\":\"Fixture\\\\Events\\\\LooseValue\",\"reason\":\"readonly manifest value is neither scanned nor excluded\"}],\"data-gap\":[{\"code\":\"unclassified-data\",\"subject\":\"Fixture\\\\Data\\\\MissingValue\",\"reason\":\"public Data or catalogue value has no source file\"}]}"
+                "diagnostic": "{\"resolve-helper\":[{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\ReadsConfig::__construct\",\"reason\":\"calls config() at line 13\"},{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\ReadsEnv::fromEnv\",\"reason\":\"calls env() at line 11\"},{\"code\":\"resolve-helper\",\"subject\":\"Fixture\\\\Data\\\\Resolves::__construct\",\"reason\":\"calls resolve() at line 11\"}],\"static-container\":[{\"code\":\"static-container\",\"subject\":\"Fixture\\\\Data\\\\StaticContainer::__construct\",\"reason\":\"resolves Illuminate\\\\Container\\\\Container::getInstance() at line 13\"}],\"mutable-child\":[{\"code\":\"mutable-child\",\"subject\":\"Fixture\\\\Data\\\\MutableChild::$items\",\"reason\":\"reaches mutable type ArrayObject\"}],\"nested-mutable\":[{\"code\":\"unknown-mutable\",\"subject\":\"Fixture\\\\Data\\\\NestedMutable::$data\",\"reason\":\"stores unproven mixed\"}],\"context-mint\":[{\"code\":\"context-mint\",\"subject\":\"Fixture\\\\Data\\\\MintsUuid::make\",\"reason\":\"mints a context-dependent UUID through Str::uuid7() at line 15\"}],\"unclassified-value\":[{\"code\":\"unclassified-value\",\"subject\":\"Fixture\\\\Events\\\\LooseValue\",\"reason\":\"readonly manifest value is neither scanned nor excluded\"}],\"data-gap\":[{\"code\":\"unclassified-data\",\"subject\":\"Fixture\\\\Data\\\\MissingValue\",\"reason\":\"public Data or catalogue value has no source file\"}]}"
             }
         },
         "tests/Arch/PackageBoundaryTest.php::dependency necessity inventory rejects incomplete stale unowned and token-only witnesses": {
@@ -8307,8 +8266,8 @@
                         1
                     ],
                     "stages": [
-                        37,
-                        37
+                        36,
+                        36
                     ],
                     "operations": [
                         10,
@@ -8481,8 +8440,7 @@
                         "operations": [],
                         "stages": [
                             "forum.mark-rerank",
-                            "forum.mark-rerank-deleted",
-                            "forum.rescore-deleted"
+                            "forum.mark-rerank-deleted"
                         ]
                     }
                 },
@@ -9470,8 +9428,8 @@
             "diagnostic": "DOC-STORED-001",
             "assertions": {
                 "slice": {
-                    "legacy_source_types": 1,
-                    "status": "legacy"
+                    "invalid_source_types": 1,
+                    "status": "invalid"
                 },
                 "finding_codes": [
                     "DOC-STORED-001"
@@ -11017,14 +10975,14 @@
                 "diagnostic": "AUDIT_CONTENT_CONFLICT"
             }
         },
-        "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::keeps legacy custom recorder synchronous with nullable IDs and rejects it as a required sink": {
+        "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::rejects non-idempotent audit sinks when enabled and allows runtime config when disabled": {
             "kind": "negative",
             "detector_version": "owning-detector-exceptions/v1",
             "input": {
                 "source": "tests/Integration/Outbox/IdempotentAuditSinkContractTest.php"
             },
             "outcome": "rejected",
-            "diagnostic": "IDEMPOTENT_AUDIT_SINK_REQUIRED\nInvalid chatom configuration (1 problem):\n - chatom.audit.destination: IDEMPOTENT_AUDIT_SINK_REQUIRED\nFix: Fix each listed key in config/chatom.php or in the package config it names; if definitions are cached, run `php artisan chatom:optimize` again.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-configuration",
+            "diagnostic": "IDEMPOTENT_AUDIT_SINK_REQUIRED\nInvalid chatom configuration (1 problem):\n - chatom.operations.audit_recorder: must implement or extend Chatom\\Audit\\Contracts\\IdempotentAuditSink, got \"stdClass\"\nFix: Fix each listed key in config/chatom.php or in the package config it names; if definitions are cached, run `php artisan chatom:optimize` again.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-configuration",
             "assertions": {
                 "sink-definition": {
                     "class": "InvalidArgumentException",
@@ -11032,10 +10990,10 @@
                 },
                 "runtime-definitions": {
                     "class": "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException",
-                    "message": "Invalid chatom configuration (1 problem):\n - chatom.audit.destination: IDEMPOTENT_AUDIT_SINK_REQUIRED\nFix: Fix each listed key in config/chatom.php or in the package config it names; if definitions are cached, run `php artisan chatom:optimize` again.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-configuration"
+                    "message": "Invalid chatom configuration (1 problem):\n - chatom.operations.audit_recorder: must implement or extend Chatom\\Audit\\Contracts\\IdempotentAuditSink, got \"stdClass\"\nFix: Fix each listed key in config/chatom.php or in the package config it names; if definitions are cached, run `php artisan chatom:optimize` again.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-configuration"
                 },
                 "outcome": "rejected",
-                "diagnostic": "IDEMPOTENT_AUDIT_SINK_REQUIRED\nInvalid chatom configuration (1 problem):\n - chatom.audit.destination: IDEMPOTENT_AUDIT_SINK_REQUIRED\nFix: Fix each listed key in config/chatom.php or in the package config it names; if definitions are cached, run `php artisan chatom:optimize` again.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-configuration"
+                "diagnostic": "IDEMPOTENT_AUDIT_SINK_REQUIRED\nInvalid chatom configuration (1 problem):\n - chatom.operations.audit_recorder: must implement or extend Chatom\\Audit\\Contracts\\IdempotentAuditSink, got \"stdClass\"\nFix: Fix each listed key in config/chatom.php or in the package config it names; if definitions are cached, run `php artisan chatom:optimize` again.\nDocs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-configuration"
             }
         },
         "tests/Integration/Outbox/DeliveryLedgerContractTest.php::rolls back an event and partial fanout then reports true only with all durable rows": {
@@ -11092,10 +11050,10 @@
             "diagnostic": "",
             "assertions": {
                 "staged": {
-                    "invocation_key_matches_legacy": true,
+                    "invocation_key_matches_bound": true,
                     "handler_version": 1,
                     "content_matches_sent": true,
-                    "destination_matches_legacy_key": true,
+                    "destination_matches_bound_key": true,
                     "status": "pending",
                     "leaked_internal_fields": [],
                     "invocations": []
@@ -11464,9 +11422,9 @@
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
-                "graph_sha256": "cb726ecc9f1391e4d9932fb6595b80f8cdae560c6fd34eae9b6b0e837b091866",
-                "core_graph_sha256": "946bb4fe66f2ca289a9af1cc7ebaf021830bced381fb0fccd97e01494521e8e5",
-                "surface_sha256": "4fa97772eeeeb17e6c3ade035b11448b11f8ab2948675df9307276db679df536",
+                "graph_sha256": "86daa7287616926e46e79171947d9fb96d2a330aecd1fb95745d54f9a8c3cd9e",
+                "core_graph_sha256": "d2245ee891a24f7fb2c4b56d10484634dfb6f4a99a3173b6afea9496b4db28ab",
+                "surface_sha256": "200c6381f15ac694cba8b8b79b40f3bd8b3384dea0881bc58314232b95227865",
                 "forum_operations": [
                     "forum.accept-answer",
                     "forum.cast-vote",
@@ -11483,7 +11441,6 @@
                     "forum.content-limits",
                     "forum.mark-rerank",
                     "forum.mark-rerank-deleted",
-                    "forum.rescore-deleted",
                     "forum.project-search",
                     "forum.project-owned-search",
                     "forum.retract-private-search"

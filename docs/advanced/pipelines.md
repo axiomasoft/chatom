@@ -142,7 +142,6 @@ message.send  record  core.record-offline-push  Chatom\Messages\Internal\Pipelin
 message.send  after_commit  broadcasting.publish-message-created  Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated
 message.send  after_commit  core.notify-offline  Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers
 message.send  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
-message.send  after_commit  agents.trigger  Chatom\Agents\Internal\Pipeline\TriggerAgents
 node.act  authorize  core.authorize-interaction  Chatom\Documents\Internal\Pipeline\AuthorizeInteraction
 node.act  validate  core.resolve-node  Chatom\Documents\Internal\Pipeline\ResolveNode
 node.act  lock  core.lock-channel  Chatom\Documents\Internal\Pipeline\LockMessageChannel
@@ -262,7 +261,7 @@ For a space-specific contribution, call `$space->stage($definition)` while defin
 
 `OperationContext` exposes the fixed operation ID, space, connection, actor, origin, channel type, current phase, and command. `replaceCommand()` accepts a normalized copy of the same command class only in Prepare or Validate and cannot change its identity — target space, actor, channel, target or receipt key (`PIPELINE_IDENTITY_CHANGED`). `put()` writes one fact under its concrete class; `get()` and `has()` read it. Facts are write-once, and nested operations have distinct contexts. A core Persist stage may call `markUnchanged()`, skipping Project, Record, and AfterCommit.
 
-Companion stages consume public facts such as `Messages\\Pipeline\\SentMessage` and committed mutation projections; they do not import core Internal commands or transition outcomes. Project contributions can hydrate the sent model. Committed mutation views are published in Record after all Project stages, so AfterCommit sees complete state. See [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams).
+Companion stages consume immutable public facts (`CompletedMessage`, `PersistedMessage`) and committed mutation projections; they do not import core Internal commands or transition outcomes. Project contributions can project state cleanly via owned stores. Committed mutation views are published in Record after all Project stages, so AfterCommit sees complete state. See [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams).
 
 ## Failures and delivery
 
@@ -282,6 +281,6 @@ Lock in one order (I1): rows shared by many channels first (forum categories and
 
 ## Upgrading and testing
 
-Replace legacy send-only pipe registration, per-space pipe lists, and type-specific extra-pipe configuration with operation stages. Register a stage for `message.send` in its intended phase; keep the former authorization and side-effect boundaries. The [extension guide](/advanced/extending) shows a minimal stage.
+Register an operation stage for `message.send` in its intended phase via `PluginRegistrar::stage()` with explicit authorization and side-effect boundaries. The [extension guide](/advanced/extending) shows a minimal stage.
 
 Run `php artisan chatom:pipelines` to inspect the final compiled graph, `php scripts/generate-pipelines-doc.php --check` to check this page, and the pipeline tests to verify constraints. `UnsafePipelineOverrides` exists only for Chatom's own tests; application and companion code cannot replace mandatory core stages.

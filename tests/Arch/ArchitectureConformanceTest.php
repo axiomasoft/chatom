@@ -148,7 +148,6 @@ test('the real baseline and write inventory are consistent with the registry', f
         ->and($seams['baseline_head'])->toBe($registry['baseline_head'])
         ->and($seams['contract'])->toBe($registry['migration_contracts'][0]['id'])
         ->and($baseline['identities'])->not->toBeEmpty()
-        ->and($baseline['host_only_deprecated'])->not->toBeEmpty()
         ->and($baseline['new_spi'])->not->toBeEmpty()
         ->and($baseline['intentional_tightening'][0]['code'])->toBe('CHANNEL_LISTING_POLICY_REQUIRED')
         ->and($baseline['intentional_tightening'][0]['endpoints'])->toContain('core ChannelController index', 'core MentionController lookup');
@@ -156,10 +155,6 @@ test('the real baseline and write inventory are consistent with the registry', f
     foreach ($baseline['identities'] as $identity) {
         expect($identity['sha256'])->toMatch('~^[0-9a-f]{64}$~')
             ->and(dirname(__DIR__, 2).'/'.$identity['path'])->toBeFile();
-    }
-
-    foreach ($baseline['boundary_callsites']['viewable_channel_ids'] as $callsite) {
-        expect(dirname(__DIR__, 2).'/'.$callsite['file'])->toBeFile();
     }
 
     foreach ($seams['seams'] as $seam) {

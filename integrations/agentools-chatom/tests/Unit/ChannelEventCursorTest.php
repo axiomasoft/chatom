@@ -30,7 +30,7 @@ foreach (ClassLoader::getRegisteredLoaders() as $loader) {
 
 final class ChannelEventCursorTest extends TestCase
 {
-    public function testHiddenEventGapIsLegalAndHeartbeatAdvancesLastEventId(): void
+    public function test_hidden_event_gap_is_legal_and_heartbeat_advances_last_event_id(): void
     {
         $hiddenRefs = [
             'msg-11' => true,
@@ -95,7 +95,7 @@ final class ChannelEventCursorTest extends TestCase
         self::assertSame('14', $batch3['last_event_id']);
     }
 
-    public function testRegisteredSqliteSchemaEnforcesChannelEventConstraintsAndServiceTurnStatus(): void
+    public function test_registered_sqlite_schema_enforces_channel_event_constraints_and_service_turn_status(): void
     {
         $policy = new class implements VisibilityPolicy
         {

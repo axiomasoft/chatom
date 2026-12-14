@@ -37,7 +37,7 @@ Five rules hold for every plugin:
 - **Declarations only.** `manifest()` and `register()` are pure: no I/O, no container lookups, no closures. Every argument is a class name, a scalar or a readonly value object, so the graph survives the cache round trip.
 - **One direction.** A plugin depends on core. Core never depends on a plugin. A plugin does not write to a table another package owns.
 - **Public surface only.** Import `#[Api]` and `#[Spi]` types, never `Chatom\…\Internal\…`. The architecture gate scans the example's source with PHP name resolution, so aliases and fully qualified names cannot hide a dependency.
-- **Reserved ids.** Ids starting with `chatom.`, `core` or `legacy.` belong to classes in the `Chatom\` namespace.
+- **Reserved ids.** Ids starting with `chatom.` or `core` belong to classes in the `Chatom\` namespace.
 - **Disabling is safe.** A disabled plugin contributes nothing, and the data it wrote stays. See [Disabling plugins](#disabling-plugins).
 
 ## Walkthrough: the acme-badge plugin
@@ -69,7 +69,7 @@ COMPOSER_ROOT_VERSION=1.0.0 composer install
 | Schema | `src/Schema/BadgeSchemaComponent.php`, `src/Schema/Steps/` | Original awards step retained; append-only projection step; dependency on core |
 | Read/repair | `src/Messages/BadgeContributor.php`, `src/Repair/BadgeAwardsRebuilder.php` | Snapshot page hydration; inspect is read-only; apply reconstructs only owned projection |
 | Node/client | `src/Nodes/`, `js/` | Inline v2 payload, v1 label→title upgrader, Vue renderer |
-| Legacy content path | `src/Stages/RejectEmptyBadge.php`, `RecordBadges.php`, `AnnounceBadges.php` | Validated node awards consume immutable `PersistedMessage`; process announcement is best effort |
+| Content stages | `src/Stages/RejectEmptyBadge.php`, `RecordBadges.php`, `AnnounceBadges.php` | Validated node awards consume immutable `PersistedMessage`; process announcement is best effort |
 
 The operation ID is `acme.badge.award`. The compiler accepts a full owner prefix alongside the existing short prefix (`badge.*`); neither spelling authorizes another owner. A matching repeat cannot create a second award/event/delivery. Every failure before commit rolls back all local rows. A receipt replay returns its outcome; it does not manufacture a new execution fact.
 
@@ -127,8 +127,8 @@ final class AcmeBadgePlugin implements ChatomExtension, ExtensionPlugin
 `ChatomExtension` and `ExtensionPlugin` are `#[Spi(kind: IMPLEMENT)]`; `PackmanPluginManifest`, `PluginRegistrar` and `Plugins` are `#[Spi(kind: CALL)]`.
 The manifest carries no version: Composer is the version authority.
 
-- `id` — dot-separated lowercase kebab-case segments (`PluginManifest::ID_PATTERN`). Ids starting with `chatom.`,
-  `core` or `legacy.` are reserved for classes in the `Chatom\` namespace.
+| `id` — dot-separated lowercase kebab-case segments (`PluginManifest::ID_PATTERN`). Ids starting with `chatom.`
+  or `core` are reserved for classes in the `Chatom\` namespace.
 - `resourceRoot` — the absolute `resources` directory of the plugin (`contracts/` inside it holds the OpenAPI document, JSON schemas and event schemas). A relative path or one with a `..` segment fails with `PLUGIN_INVALID_RESOURCE_ROOT`.
 
 A plugin never names another plugin: what it needs from a sibling it asks as a capability.
@@ -168,14 +168,14 @@ Every argument is a class name, a scalar or a readonly value object, so the grap
 | `capability(CapabilityDefinition $capability)` | a capability id, its evaluator and its default for spaces that do not set the feature |
 | `driver(DriverKind $kind, string $name, string $factory, bool $default = false)` | a `DriverFactory` for a `DriverKind`: `Storage`, `Push`, `Search`, `Presence` or `Broadcast` |
 | `agent(AgentDefinition $agent)` | a bot: an actor type, its handler and its trigger policy (see [Building a bot](/advanced/agents)) |
-| `routes(string $file)` | an absolute routes file, loaded inside the chatom API route group |
+| `routeGroup(RouteContribution $routes)` | a typed route group loaded inside the chatom API route group |
 | `commands(string ...$commands)` | console commands |
 | `rebuilder(string $rebuilder)` | a `ProjectionRebuilder` for `chatom:repair` |
 | `healthCheck(string $check)` | a `HealthCheck` slice of `chatom:doctor` |
 | `pruner(string $pruner)` | a `RetentionPruner` for `chatom:prune` |
-| `purgeMember(string $member)` | a `MessagePurgeMember` taking part in message purge |
+| `purgeMember(string $member)` | a `MessagePurgeMemberV2` taking part in message purge |
 | `outboxConsumer(string $consumer)` | an `OutboxConsumer` |
-| `messageContributor(string $contributor)` | a `MessageContributor` (send rules, payloads, `hydrate()` of the view fields of a page) |
+| `messageViewContributor(string $contributor)` | a `MessageViewContributor` (send rules, payloads, `hydrate()` of snapshot page views) |
 | `spaceEntity(string $key, string $tableSuffix, string $model)` | the base model `chatom:make-space` scaffolds for a space entity |
 | `model(string $key, string $model)` | the default model of `chatom.models.<key>`; the host's own `chatom.models.<key>` wins |
 | `node(NodeDefinition $node)` | a versioned document node (below) |
@@ -266,12 +266,12 @@ findings. See [Schema](/advanced/schema) for repair, uninstall and forward fixes
 The badge node uses `NodeStorage::Inline`: its versioned payload stays in the message document.
 The child table records awards at send time and does not replace that payload or become its mutable
 node state. Editing a badge later does not change the award recorded at send time. An interactive
-node whose data lives in a child model instead declares `NodeStorage::ChildState`, a state model,
-schema component ID and an `ExtensionHandler`; its restrictions are listed below.
+node whose data lives in a child store instead declares `NodeStorage::ChildState`, a `NodeStateStore`,
+schema component ID and an `ExtensionHandlerV2`; its restrictions are listed below.
 
 ### Routes
 
-`PluginRegistrar::routes()` loads the absolute file path inside the configured chatom API prefix,
+`PluginRegistrar::routeGroup()` loads the `RouteContribution` file inside the configured chatom API prefix,
 base middleware and `chatom.user` middleware. Use controller class names so route caching works.
 The example's `GET badges/{id}` uses a message ID, accepts the optional `space` query, authenticates
 through `ActorDirectory`, and requires `Authorizer::memberOf()` before returning that message's
@@ -330,7 +330,7 @@ $registrar->node(
 | `kind(NodeKind $kind)` | `Block` (its own line, default) or `Inline` |
 | `storage(NodeStorage $storage, ?string $stateModel, ?string $schemaComponent)` | `Inline` (default), `External` (data stored elsewhere, e.g. an attachment) or `ChildState`, which also names the typed child model and the **id** of the plugin's schema component that creates its table |
 | `reference(ReferencePolicy $policy)` | `Snapshot` (default), `Reference` or `Both` |
-| `interactive(string $handler)` | an `ExtensionHandler` owns the node's actions |
+| `interactive(string $handler)` | an `ExtensionHandlerV2` owns the node's actions |
 
 Codecs and upgraders are created with `new`: no container, no constructor arguments, and pure functions of their
 input, because the same upgrade chain runs lazily on read, on edit and in `chatom:nodes:upgrade`. A `NodeUpgrader`
@@ -475,7 +475,7 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 | `PLUGIN_INVALID_CONTRIBUTION` | a contribution of the wrong type, or a node with a malformed slug, a version below 1 or an unusable codec |
 | `NODE_UPGRADE_CHAIN` | a node's upgraders do not cover exactly 1 … version-1, one step each in order, or one is not an instantiable `NodeUpgrader` |
 | `NODE_CHILD_STATE` | `ChildState` without a state model or the id of a schema component of the same plugin, `ChildState` above version 1 or with upgraders, or another storage that declares a model or component |
-| `NODE_HANDLER` | a node handler that is not an `ExtensionHandler` |
+| `NODE_HANDLER` | a node handler that is not an `ExtensionHandlerV2` |
 
 ## First-party companions
 

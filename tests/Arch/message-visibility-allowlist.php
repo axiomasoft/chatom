@@ -21,11 +21,9 @@ return [
         'Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::lockInChannel' => 'P2.2 owner lock: OperationHandles binds channel and message; MessageAccess decides visibility in Reauthorize.',
         'Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates::sumOwnedMetric' => 'P2.3 owner aggregate: joins only live messages in SqlMessageListing::streamStatuses() under validated channel/scope authority.',
         // Model, relation and storage definitions: no row is read here.
-        'Chatom\\Attachments\\Models\\Attachment::message' => 'model: relation definition',
         'Chatom\\Messages\\Models\\Message::configuredModelClass' => 'model: resolves the configured model class',
         'Chatom\\Messages\\Models\\Message::getTable' => 'model: resolves the space table name',
         'Chatom\\Poll\\Internal\\Models\\BindsSchemaSpace::newRelatedInstance' => 'model: shared relation factory binds the related message model to the schema space',
-        'Chatom\\Poll\\Models\\Internal\\PollExtension::message' => 'model: relation definition',
         'Chatom\\Spaces\\Space::storage' => 'metadata: the table map of the space',
         'Chatom\\Spaces\\Space::storageFingerprint' => 'metadata: fingerprint of the table map',
         'Chatom\\Spaces\\Space::storageIdentity' => 'metadata: identity of the table map',
@@ -76,7 +74,6 @@ return [
         'Chatom\\Messages\\Internal\\Pipeline\\RecordOfflinePush::handle' => 'P3.9 Record snapshot: withheld CompletedMessage values create no push fanout; PushDelivery reauthorizes each recipient (DurablePushContractTest).',
         'Chatom\\Notifications\\Internal\\PushDelivery::deliver' => 'P3.9 delivery rejects withheld snapshots even for moderators and requires owner channel access and ViewerMessageReader visibility (DurablePushContractTest).',
         // Owner decisions, each with the exact downstream gate that decides visibility.
-        'Chatom\\Agents\\Internal\\Pipeline\\TriggerAgents::handle' => 'P2.1 AfterCommit: withheld sends trigger no agent; only the CompletedMessage value is inspected.',
         'Chatom\\Authorization\\Internal\\Services\\LockedMessageAccess::requireVisible' => 'P2.2 canonical owner visibility decision on operation-bound locked handles and current moderator seat.',
         'Chatom\\Broadcasting\\Internal\\Services\\RealtimePublisher::capture' => 'P3.4 Record snapshot: withheld CompletedMessage/MessageMutation values create no full broadcast snapshot; delivery rechecks MessageVisibility::stream.',
         'Chatom\\Documents\\Internal\\Pipeline\\NodeActions::ownedContext' => 'P2.5 refuses an owner action unless the authorized locked message is in the stream.',
@@ -105,7 +102,6 @@ return [
         'Chatom\\Messages\\Internal\\Services\\MessagesApi::findMany' => 'trusted PHP API by id; each view carries its status; HTTP callers pass ids they narrowed',
         'Chatom\\Messages\\Internal\\Services\\MessagesApi::message' => 'trusted PHP API by id: find() returns the view with its status; edit() and delete() are decided by the Authorize stages on the locked row',
         'Chatom\\Messages\\Internal\\Services\\MessagePurgeService::purge' => 'trusted PHP API / MessagePurge SPI: looks up a message (including soft-deleted) solely to execute permanent GDPR/152-FZ erasure with no reader output',
-        'Chatom\\Messages\\Internal\\Services\\RepositoryMessageLookup::find' => 'the MessageLookup contract: a lookup by id; its callers decide',
         'Chatom\\Pins\\Internal\\Services\\PinsApi::pin' => 'trusted PHP API: AuthorizePin decides on the locked row',
         'Chatom\\Pins\\Internal\\Services\\PinsApi::unpin' => 'trusted PHP API: AuthorizePin decides on the locked row',
         'Chatom\\Reactions\\Internal\\Services\\ReactionsApi::message' => 'trusted PHP API: AuthorizeReaction decides on the locked row',
@@ -115,8 +111,5 @@ return [
         'Chatom\\Repair\\Internal\\Services\\ThreadRootRebuilder::inspect' => 'repair: thread_root_id of every reply row',
         'Chatom\\Search\\Internal\\Http\\Controllers\\SearchController::index' => 'views of the hits SearchService::search() already narrowed with MessageVisibility',
     ],
-    'decided' => [
-        'Chatom\\Messages\\MessageVisibility::constrain' => 'Host wrapper delegates its already decided immutable flag to the owner predicate.',
-        'Chatom\\Messages\\MessageVisibility::shows' => 'Host wrapper delegates its already decided immutable flag to the owner predicate.',
-    ],
+    'decided' => [],
 ];

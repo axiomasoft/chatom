@@ -16,6 +16,7 @@ use Chatom\Events\Enums\EventRecipientPolicy;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventSubscription;
 use Chatom\Forum\ForumPlugin;
+use Chatom\Http\RouteContribution;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\DeliveryDefinition;
@@ -49,7 +50,6 @@ use Chatom\Tests\Unit\Plugins\Identity\OtherPlugin;
 use Chatom\Tests\Unit\Plugins\Identity\OwnerPlugin;
 use Chatom\Tests\Unit\Plugins\Identity\Ports;
 use Chatom\Tests\Unit\Plugins\Identity\Provider;
-use Chatom\Tests\Unit\Plugins\Identity\ReservedHandler;
 use Chatom\Tests\Unit\Plugins\Identity\RuntimeStage;
 use Chatom\Tests\Unit\Plugins\Identity\Schema;
 use Chatom\Tests\Unit\Plugins\Identity\Section;
@@ -141,7 +141,7 @@ it('preclaims reserved core identities and message output fields', function (str
     $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->{$method}($definition));
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))->toThrow(InvalidPluginGraphException::class, '(core, fixture.identity)');
 })->with([
-    ['healthCheckDefinition', new HealthCheckDefinition('DOC-STORED', Handler::class)],
+    ['healthCheckDefinition', new HealthCheckDefinition('DOC-CONFIG', Handler::class)],
     ['outboxConsumerDefinition', new OutboxConsumerDefinition('core.integration', Handler::class)],
     ['rebuilderDefinition', new RebuilderDefinition('PRJ-ACTIVITY', Handler::class)],
     ['schemaDefinition', new SchemaDefinition('core', Schema::class)],
@@ -168,16 +168,6 @@ it('validates handler type for each typed slot', function (string $slot): void {
     $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->{$method}($invalid));
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))->toThrow(InvalidPluginGraphException::class, 'PLUGIN_INVALID_CONTRIBUTION');
 })->with(array_keys(ContributionCatalogue::DEFINITIONS));
-
-it('keeps legacy identities runtime checked without constructing legacy handlers during compile', function (): void {
-    Handler::$forbidden = true;
-    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->healthCheck(Handler::class)->healthCheck(OtherHandler::class));
-    $graph = (new PluginGraphCompiler)->compile([$plugin]);
-    expect($graph->identities)->toBe([])->and(Handler::$constructed)->toBe(0);
-    Handler::$forbidden = false;
-    $contributions = identityRuntime($graph);
-    expect(fn () => $contributions->healthChecks())->toThrow(LogicException::class, 'PLUGIN_RUNTIME_IDENTITY_DUPLICATE');
-});
 
 function identityRuntime(CompiledPluginGraph $graph): PluginContributions
 {
@@ -227,12 +217,12 @@ function otherIdentityCases(): array
         'channelActions' => static fn (PluginRegistrar $r) => $r->channelActions(Actions::class),
         'capabilities' => static fn (PluginRegistrar $r) => $r->capability(new CapabilityDefinition('fixture_feature')),
         'drivers' => static fn (PluginRegistrar $r) => $r->driver(DriverKind::Storage, 'fixture', $ports),
-        'routes' => static fn (PluginRegistrar $r) => $r->routes(__FILE__),
+        'routeGroups' => static fn (PluginRegistrar $r) => $r->routeGroup(new RouteContribution('fixture.identity.routes', dirname(__DIR__, 2).'/Fixtures/Plugins/Identity/routes.php')),
         'messageFiles' => static fn (PluginRegistrar $r) => $r->messageFiles($ports),
         'mediaProbes' => static fn (PluginRegistrar $r) => $r->mediaProbe(MediaKind::Voice, $ports),
         'spaceEntities' => static fn (PluginRegistrar $r) => $r->spaceEntity('fixture', 'Fixture', Entity::class),
         'models' => static fn (PluginRegistrar $r) => $r->model('fixture', Entity::class),
-        'agents' => static fn (PluginRegistrar $r) => $r->agent(new AgentDefinition('fixture', $ports, $ports, durable: true, handlerKey: 'fixture.agent')),
+        'agents' => static fn (PluginRegistrar $r) => $r->agent(new AgentDefinition('fixture', $ports, $ports, handlerKey: 'fixture.agent')),
         'nodes' => static fn (PluginRegistrar $r) => $r->node(NodeDefinition::make('fixture.node')->codec(Codec::class)),
         'deliveries' => static fn (PluginRegistrar $r) => $r->delivery(new DeliveryDefinition('fixture.identity.delivery', $ports, 1, [1])),
         'searchProjections' => static fn (PluginRegistrar $r) => $r->searchProjection(new SearchProjectionDefinition('fixture.search', $ports, 1)),
@@ -266,7 +256,7 @@ it('accepts a legal declaration and rejects a duplicate for every remaining cata
     expect(fn () => (new PluginGraphCompiler)->compile($plugins))->toThrow(InvalidPluginGraphException::class, 'PLUGIN_DUPLICATE_CONTRIBUTION');
     ConformanceProofControl::rejections('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::accepts a legal declaration and rejects a duplicate for every remaining catalogue slot', 'contribution-identity/v1', ['cache' => fn () => $codec->decode($encoded), 'duplicate' => fn () => (new PluginGraphCompiler)->compile($plugins)], $this->dataName());
 
-})->with(['stages', 'operations', 'channelTypes', 'channelActions', 'capabilities', 'drivers', 'routes', 'messageFiles', 'mediaProbes', 'spaceEntities', 'models', 'agents', 'nodes', 'deliveries', 'searchProjections', 'auditSinks', 'eventFamilies', 'eventSubscriptions', 'telemetryLabels']);
+})->with(['stages', 'operations', 'channelTypes', 'channelActions', 'capabilities', 'drivers', 'routeGroups', 'messageFiles', 'mediaProbes', 'spaceEntities', 'models', 'agents', 'nodes', 'deliveries', 'searchProjections', 'auditSinks', 'eventFamilies', 'eventSubscriptions', 'telemetryLabels']);
 
 it('rejects an unknown required slot rather than discarding its declaration', function (): void {
     $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r): void {
@@ -336,21 +326,3 @@ it('rejects a cached graph that reintroduces an explicitly disabled owner', func
     expect(ConformanceProofControl::observeException(fn () => $codec->decode($encoded), $proofObservations, 'attempt-1'))->toThrow(LogicException::class, 'PLUGIN_CACHE_GRAPH_INVALID');
     ConformanceProofControl::verifyExceptions('tests/Unit/Plugins/ContributionIdentityCompilerTest.php::rejects a cached graph that reintroduces an explicitly disabled owner', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
-
-it('defers legacy reserved identity checks until runtime without granting a compiled identity', function (string $method, string $accessor): void {
-    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->{$method}(ReservedHandler::class));
-    $graph = (new PluginGraphCompiler)->compile([$plugin]);
-    expect($graph->identities)->toBe([]);
-    expect(fn () => identityRuntime($graph)->{$accessor}())->toThrow(LogicException::class, $method === 'healthCheck' ? 'PLUGIN_RUNTIME_IDENTITY_DUPLICATE' : 'OUTBOX_CONSUMER_KEY_DUPLICATE');
-})->with([['healthCheck', 'healthChecks'], ['outboxConsumer', 'outboxConsumers']]);
-
-it('rejects the same handler through typed and legacy adapters in either order', function (bool $reverse): void {
-    $typed = static fn (PluginRegistrar $r) => $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class));
-    $legacy = static fn (PluginRegistrar $r) => $r->healthCheck(Handler::class);
-    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r) use ($typed, $legacy, $reverse): void {
-        foreach ($reverse ? [$typed, $legacy] : [$legacy, $typed] as $register) {
-            $register($r);
-        }
-    });
-    expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))->toThrow(InvalidPluginGraphException::class, 'healthChecks handler');
-})->with([false, true]);

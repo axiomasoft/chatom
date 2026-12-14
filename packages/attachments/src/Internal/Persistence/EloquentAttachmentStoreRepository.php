@@ -40,13 +40,6 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         private ActorDirectory $actors,
     ) {}
 
-    public function storeForMessage(string $messageId, array $attachments, ?string $space = null): void
-    {
-        if ($attachments !== []) {
-            throw new MessageRejectedException(reason: RejectionCode::AttachmentOwnerRequired);
-        }
-    }
-
     public function finalizeForMessage(
         string $messageId,
         array $attachments,

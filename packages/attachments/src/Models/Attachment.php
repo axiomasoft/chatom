@@ -6,12 +6,10 @@ namespace Chatom\Attachments\Models;
 
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Configuration\Data\StorageSettings;
-use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Models\Concerns\HasChatomKey;
 use Chatom\Spaces\Models\Concerns\ResolvesConfiguredModel;
 use Chatom\Storage\Enums\MediaKind;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
@@ -75,19 +73,6 @@ abstract class Attachment extends Model
     public function getTable(): string
     {
         return static::chatomSettings(StorageSettings::class)->table('attachments');
-    }
-
-    /**
-     * @deprecated Host-only relation. First-party readers use message snapshots.
-     *
-     * @return BelongsTo<Message, $this>
-     */
-    public function message(): BelongsTo
-    {
-        /** @var class-string<Message> $related */
-        $related = static::chatomSettings(StorageSettings::class)->model('message');
-
-        return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }
 
     /**

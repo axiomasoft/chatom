@@ -29,14 +29,6 @@
             "duplicate_sql_max": 6,
             "network_calls": 0
         },
-        "migration_exception": {
-            "mode": "legacy_after_commit",
-            "stage": "core.notify-offline",
-            "effect": "best_effort_transport_sendBulk",
-            "required_durable_effect": false,
-            "push_intents": 0,
-            "conformance_ready": false
-        },
         "latency": "Measured per claimed page independently; no latency SLA. Send reuses the existing locked sender seat for member-column readiness, with no extra schema or roster queries."
     },
     "families": {

@@ -12,7 +12,7 @@ use Chatom\Presence\Internal\PresencePlugin;
 
 it('registers its drivers always, leaves the choice to the host and ships no routes of its own', function (): void {
     expect(app(RuntimeDefinitions::class)->plugins->order)->toContain(PresencePlugin::ID)
-        ->and(app(RuntimeDefinitions::class)->plugins->routes)->toBe([])
+        ->and(app(RuntimeDefinitions::class)->plugins->routeGroups)->toBe([])
         ->and(app(RuntimeDefinitions::class)->plugins->driverDefaults)->not->toHaveKey('presence')
         ->and(app(DriverSettings::class)->presence)->toBe('array');
 

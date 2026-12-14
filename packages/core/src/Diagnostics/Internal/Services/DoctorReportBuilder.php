@@ -10,8 +10,6 @@ use Chatom\Diagnostics\Contracts\ConnectionIndependentHealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Diagnostics\Enums\Severity;
-use Chatom\Documents\Internal\Compatibility\LegacyHostNodeStateAdapter;
-use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Http\Internal\Routing\HttpRouteCacheDoctor;
 use Chatom\Outbox\Internal\RelayDoctor;
 use Chatom\Plugins\Internal\PluginContributions;
@@ -23,7 +21,6 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
 use DateTimeImmutable;
@@ -54,10 +51,9 @@ final readonly class DoctorReportBuilder
         private DatabaseManager $database,
         private SchemaDoctor $schemaDoctor,
         private MigrationJournal $journal,
-        private NodeRegistry $nodes,
     ) {}
 
-    public function build(?string $spaceId = null, bool $requireDurablePush = false): DoctorReport
+    public function build(?string $spaceId = null): DoctorReport
     {
         $space = $this->spaces->get($spaceId ?? 'default');
         $findings = [];
@@ -86,10 +82,9 @@ final readonly class DoctorReportBuilder
             'DOC-SCHEMA' => $this->schemaSlice(...),
             'DOC-INDEX' => $this->indexSlice(...),
             'DOC-DRIFT' => $this->driftSlice(...),
-            'DOC-STORED' => $this->storedSlice(...),
             'DOC-WORKER' => $this->workerSlice(...),
             'DOC-RELAY' => resolve(RelayDoctor::class)->slice(...),
-            'DOC-PUSH' => static fn (Space $space): array => resolve(PushReadiness::class)->slice($space, $requireDurablePush),
+            'DOC-PUSH' => static fn (Space $space): array => resolve(PushReadiness::class)->slice($space),
         ] as $code => $slice) {
             if ($connectionFailed && $code !== 'DOC-WORKER') {
                 $slices[$code] = ['status' => 'skipped_connection_failed'];
@@ -327,62 +322,6 @@ final readonly class DoctorReportBuilder
             'projection' => ProjectionCode::MemberCount->value,
             'drifted_channels' => $drifted,
             'status' => $drifted > 0 ? 'drift' : 'ok',
-        ]];
-    }
-
-    /**
-     * Stored values that predate a write rule: extension child rows whose `source_type` is a class name instead of a
-     * morph alias. They keep working; chatom never rewrites them, so the operator migrates them by hand.
-     *
-     * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
-     */
-    private function storedSlice(Space $space): array
-    {
-        $legacy = 0;
-        $tables = [];
-        $unavailable = false;
-        $schemaSpaceId = $space->aliasOfId() ?? $space->getId();
-
-        foreach ($this->nodes->all() as $definition) {
-            if (! $definition->usesChildState() || $definition->stateModel === null
-                || ! $this->compiledSchema->applies($schemaSpaceId, $definition->schemaComponent ?? '')) {
-                continue;
-            }
-
-            $adapter = resolve(LegacyHostNodeStateAdapter::class);
-            $model = $adapter->guard($definition, $space->spaceId(), 'LEGACY_HOST_NODE_REQUIRED');
-            $table = $model->getTable();
-
-            if (isset($tables[$table])) {
-                continue;
-            }
-
-            $tables[$table] = true;
-
-            try {
-                $result = $adapter->inspectStored($definition, $space->spaceId());
-            } catch (QueryException) {
-                $unavailable = true;
-
-                continue;
-            }
-            $unavailable = $unavailable || $result['status'] === 'skipped_schema_unavailable';
-            $legacy += $result['legacy_source_types'] ?? 0;
-        }
-
-        $findings = $legacy > 0
-            ? [new DoctorFinding(
-                code: 'DOC-STORED-001',
-                severity: Severity::Info,
-                slice: 'DOC-STORED',
-                message: "{$legacy} stored extension row(s) name their source by class name instead of a morph alias.",
-                remediation: 'They still read as stored. Update their source_type to the morph alias of the model; chatom never rewrites it.',
-            )]
-            : [];
-
-        return [$findings, [
-            'legacy_source_types' => $legacy,
-            'status' => $unavailable ? 'skipped_schema_unavailable' : ($legacy > 0 ? 'legacy' : 'ok'),
         ]];
     }
 

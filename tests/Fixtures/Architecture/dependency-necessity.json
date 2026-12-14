@@ -157,9 +157,9 @@
             },
             "illuminate/contracts": {
                 "constraint": "^13.0",
-                "path": "packages/core/src/Agents/Internal/Jobs/RunAgentHandler.php",
+                "path": "packages/core/src/Authorization/Internal/Jobs/ReauthorizeScopedWork.php",
                 "kind": "inheritance",
-                "symbol": "Illuminate\\Contracts\\Queue\\ShouldBeUnique"
+                "symbol": "Illuminate\\Contracts\\Queue\\ShouldQueue"
             },
             "illuminate/database": {
                 "constraint": "^13.0",
@@ -181,7 +181,7 @@
             },
             "illuminate/bus": {
                 "constraint": "^13.0",
-                "path": "packages/core/src/Agents/Internal/Jobs/RunAgentHandler.php",
+                "path": "packages/core/src/Authorization/Internal/Jobs/ReauthorizeScopedWork.php",
                 "kind": "trait",
                 "symbol": "Illuminate\\Bus\\Queueable"
             },
@@ -374,7 +374,7 @@
             },
             "illuminate/validation": {
                 "constraint": "^13.0",
-                "path": "packages/forum/src/Internal/Http/Concerns/ResolvesForumSpace.php",
+                "path": "packages/forum/src/Internal/Pipeline/LockForumChannel.php",
                 "kind": "static",
                 "symbol": "Illuminate\\Validation\\ValidationException"
             },

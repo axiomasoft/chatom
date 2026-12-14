@@ -12,7 +12,7 @@ final readonly class BotsSchema implements SchemaComponent
 {
     public function id(): string
     {
-        return 'acme_bots';
+        return 'bots';
     }
 
     public function tables(): array

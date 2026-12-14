@@ -47,7 +47,7 @@ final readonly class ChatomDoctorCheck implements DoctorCheck
                 : $findings;
         }
 
-        $report = $this->builder->build(null, $context->production);
+        $report = $this->builder->build();
 
         if ($report->findings === []) {
             return [PackmanDoctorFinding::ok('DOC-OK', "Chatom doctor found no problems in space [{$report->space}].", evidence: ['space' => $report->space])];

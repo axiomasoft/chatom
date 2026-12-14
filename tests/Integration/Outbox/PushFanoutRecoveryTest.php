@@ -190,7 +190,7 @@ it('keeps a poison page bounded and redrives from the last committed cursor with
     $destination = PushIdentity::recipient('probe', $actor, 0);
     app(SpaceTransactions::class)->run(F::space(), fn () => app(DeliveryWriter::class)->stage(F::space(),
         DeliverySource::event($parent->source_id), 'core.push', $destination,
-        [...$payload, 'member_id' => (string) $member->id, 'recipient' => ['type' => $actor->type, 'id' => $actor->id], 'notification_join_position' => 0, 'changed_bytes' => true]));
+        [...$payload, 'member_id' => (string) $member->id, 'recipient' => ['type' => $actor->type, 'id' => $actor->id], 'notification_join_position' => '0', 'changed_bytes' => true]));
     F::rows('core.push')->where('destination_key', $destination)->update(['available_at' => '2099-01-01 00:00:00']);
     for ($i = 0; $i < 12; $i++) {
         F::retry();

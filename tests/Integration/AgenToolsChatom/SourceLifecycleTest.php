@@ -45,8 +45,6 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Data\DeliveryId;
-use Chatom\Outbox\Data\DeliverySource;
-use Chatom\Outbox\DeliveryWriter;
 use Chatom\Outbox\Internal\DeliveryLeases;
 use Chatom\Outbox\Internal\DeliveryOperator;
 use Chatom\Outbox\Internal\DeliveryRelay;
@@ -599,23 +597,4 @@ it('does not retain source text behind unavailable invalidation work during nati
     $this->artisan('chatom:prune', ['--days' => 1])->assertSuccessful();
     expect(json_encode((clone $outbox)->get()->all()))->not->toContain('PRUNE-PRIVATE-SENTINEL');
     expect(i4Invalidations()->where('status', 'pending')->count())->toBe(8);
-});
-
-it('settles legacy invalidations still bound to their original source event without rekeying', function (): void {
-    $source = i4Send();
-    app(Messages::class)->edit(new EditMessage($source->id, $this->human, MessageDocument::fromPlainText('Edited'), 1));
-    $rows = i4Invalidations()->get();
-    // Build valid pre-review native records through DeliveryWriter, including its source-bound content hash.
-    app(SpaceTransactions::class)->run(i4Space(), function () use ($rows): void {
-        i4Invalidations()->delete();
-        foreach ($rows as $row) {
-            $payload = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
-            app(DeliveryWriter::class)->stage(i4Space(), DeliverySource::event($payload['event_id']),
-                SourceLifecycle::DELIVERY, $row->destination_key, $payload);
-        }
-    });
-    $hashes = i4Invalidations()->orderBy('delivery_id')->pluck('content_hash', 'delivery_id')->all();
-    i4Relay();
-    expect(i4Invalidations()->where('status', 'succeeded')->count())->toBe(8)
-        ->and(i4Invalidations()->orderBy('delivery_id')->pluck('content_hash', 'delivery_id')->all())->toBe($hashes);
 });

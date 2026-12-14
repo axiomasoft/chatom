@@ -322,7 +322,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         return $seq;
     }
 
-    public function testRecentOmitsHiddenMessagesAndTriggerVisibilityCheckReturnsFalse(): void
+    public function test_recent_omits_hidden_messages_and_trigger_visibility_check_returns_false(): void
     {
         $first = $this->appendMessage('public-1', 'visible');
         $hiddenSeq = $this->appendMessage('moderated-secret', 'hidden');
@@ -343,7 +343,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         self::assertSame([$first], array_column($this->historySource->recent($this->conversationKey()), 'seq'));
     }
 
-    public function testReadFailsClosedWhenPinnedMessageIsHiddenRetroactively(): void
+    public function test_read_fails_closed_when_pinned_message_is_hidden_retroactively(): void
     {
         $first = $this->appendMessage('trigger-msg', 'visible');
         $firstId = sprintf('00000000-0000-4000-8000-%012d', $first);
@@ -360,7 +360,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         $this->historySource->read($this->conversationKey(), $snapshot['history_cursor'], $snapshot['source_revision']);
     }
 
-    public function testConcurrentModerationInsidePolicyCallbackIsRejectedAcrossRecentReadAndTriggerCheck(): void
+    public function test_concurrent_moderation_inside_policy_callback_is_rejected_across_recent_read_and_trigger_check(): void
     {
         $first = $this->appendMessage('visible-1', 'visible');
         $raced = $this->appendMessage('secret-hidden-during-policy', 'visible');
@@ -405,7 +405,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         self::assertSame([], $this->historySource->recent($this->conversationKey()));
     }
 
-    public function testPaginationLimitsAreRespectedAndRecentStopsEarly(): void
+    public function test_pagination_limits_are_respected_and_recent_stops_early(): void
     {
         for ($i = 1; $i <= 6; $i++) {
             $this->appendMessage("msg-{$i}", 'visible');
@@ -434,7 +434,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         self::assertSame([2], $this->historyLimitsRequested);
     }
 
-    public function testBoundedMultiPageRecentWithoutHostPolicyRevalidatesModeratedFirstPageMessage(): void
+    public function test_bounded_multi_page_recent_without_host_policy_revalidates_moderated_first_page_message(): void
     {
         $first = $this->appendMessage('visible-1', 'visible');
         $second = $this->appendMessage('withdrawn-during-page-2', 'visible');
@@ -464,7 +464,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         self::assertFalse($withoutPolicy->isTriggerStillVisible($this->channel->value, $secondId));
     }
 
-    public function testChannelAccessIsMandatoryAndDenialFailsClosed(): void
+    public function test_channel_access_is_mandatory_and_denial_fails_closed(): void
     {
         $seq = $this->appendMessage('protected-body', 'visible');
         $msgId = sprintf('00000000-0000-4000-8000-%012d', $seq);

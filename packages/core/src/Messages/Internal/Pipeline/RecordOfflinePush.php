@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Messages\Pipeline\CompletedMessage;
-use Chatom\Notifications\Enums\PushDeliveryMode;
 use Chatom\Notifications\Internal\PushDispatchPolicy;
 use Chatom\Notifications\Internal\PushIdentity;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -25,7 +24,7 @@ final readonly class RecordOfflinePush implements Stage
         $policy = $context->get(PushDispatchPolicy::class);
         $message = $context->get(CompletedMessage::class)->message;
 
-        if ($policy->mode !== PushDeliveryMode::Durable || ! $policy->enabled || $message->silent || $message->status->isHiddenFromStream()) {
+        if (! $policy->enabled || $message->silent || $message->status->isHiddenFromStream()) {
             return;
         }
 

@@ -8,7 +8,6 @@ use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
 use Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank;
 use Chatom\Forum\Internal\Repair\ForumRankRebuilder;
-use Chatom\Operations\Pipeline\CoreStages;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -45,9 +44,6 @@ final class ForumRankingContribution
             // The deleted post and its recoverable dirty marker commit together.
             StageDefinition::make('forum.mark-rerank-deleted')->for('message.delete')->in(Phase::Project)
                 ->effects(Effects::Db)->onlyFor(channelType: ForumPlugin::TYPE)->handledBy(MarkTopicNeedsRerank::class),
-            // Compatibility stage ID; the polling reranker owns score recovery.
-            StageDefinition::make('forum.rescore-deleted')->for('message.delete')->in(Phase::AfterCommit)
-                ->effects(Effects::Dispatch)->onlyFor(channelType: ForumPlugin::TYPE)->before(CoreStages::DISPATCH_EVENTS)->handledBy(MarkTopicNeedsRerank::class),
         ];
     }
 }

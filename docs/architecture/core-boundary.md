@@ -51,7 +51,7 @@ Every business-state change uses an operation pipeline with fixed phases from Pr
 
 Required work after commit is recorded before commit, either by Project/Record in the transaction or through a durable outbox consumer. AfterCommit is best-effort. Queries use ports, writes use operations and events report facts; an event is not a substitute for a command or query.
 
-[ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) now requires immutable seams: `PersistedMessage`/`CompletedMessage`, bounded snapshot/view ports and typed owner operations. Model-valued legacy facts are host-only deprecated compatibility. First-party companion packages neither hydrate nor query through foreign ORM models. The closed query exceptions (`ChannelListingScope`, `MessageListingScope`, `MessageStreamAggregates`) accept a caller-owned framework query for bounded owner predicates/aggregates; they return no foreign rows/models or unbounded ID lists.
+[ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) requires immutable seams: `PersistedMessage`/`CompletedMessage`, bounded snapshot/view ports and typed owner operations. First-party companion packages neither hydrate nor query through foreign ORM models. The closed query exceptions (`ChannelListingScope`, `MessageListingScope`, `MessageStreamAggregates`) accept a caller-owned framework query for bounded owner predicates/aggregates; they return no foreign rows/models or unbounded ID lists.
 
 Reactions, Pins and Mentions remain measured parts of the base chat domain. Core is a small protocol kernel plus that agreed domain in one distribution, not a promise to ship only a physically minimal kernel.
 
@@ -69,7 +69,7 @@ Core may declare a generic delivery-eligibility flag without owning a webhook de
 
 The audit's 56 recommendations, 25 gates and 57 questions are mapped individually in `tests/Fixtures/Architecture/invariants.json`: selected guarantee, current sources, implementation owners, proof owner, phase gate and canonical positive/negative cases. [ADR-0011](/architecture/adr/0011-core-conformance-contract) records every answer and the evidence/closure protocol. A planned row or a missing required receipt prevents qualification; a prepared checker is not a final verdict.
 
-Adaptations are explicit: core includes the measured base chat domain; dependency-free drivers stay; normalization retains Prepare and Validate; HTTP route groups follow real actor-API consumers. Host-only deprecated ORM adapters remain until the existing released-minor/next-major policy permits removal. First-party packages use the bounded public seams, and an arbitrary host listing policy requires its explicit SQL adapter.
+Adaptations are explicit: core includes the measured base chat domain; dependency-free drivers stay; normalization retains Prepare and Validate; HTTP route groups follow real actor-API consumers. First-party packages use the bounded public seams, and an arbitrary host listing policy requires its explicit SQL adapter.
 
 Delivery is at least once with stable identity. A local durable intent is atomic with its mutation; remote audit/search/network effects are eventual and may repeat. Presence, typing and UI-refresh hints remain best effort. Populated-space identity moves, a kernel-only distribution, a Forum React adapter, speculative route scopes and a new calendar support SLA are outside the selected guarantees. Performance observations still marked inconclusive and final consumer/server qualification remain limitations until actual receipts close their registry rows.
 

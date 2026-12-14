@@ -1,7 +1,6 @@
 includes:
     - vendor/axiomasoft/packman-devtools/config/phpstan-base.neon
     - phpstan.strict.neon
-    - phpstan.host.neon.php
     - phpstan-baseline.neon
 
 parameters:

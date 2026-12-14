@@ -13,7 +13,7 @@ chatom gives different guarantees to different consumers of a write. Knowing whi
 | --- | --- | --- |
 | The database, local projections and dirty marks | A write and its local rows commit atomically, or not at all. | A failed run leaves nothing; retry with the same client key. The rerank worker reads the saved dirty mark. |
 | Configured broadcast | At least once. The immutable envelope and delivery row commit with the mutation. | `chatom:relay` retries. Deduplicate by event id and reconcile revision. No configured destination means no delivery. |
-| Configured new-message push | At least once for one `core.push.fanout` parent. | Relay expands bounded pages and rechecks membership, notifications, visibility and offline state at delivery. `legacy_after_commit` is migration-only and has no recovery. |
+| Configured new-message push | At least once for one `core.push.fanout` parent. | Relay expands bounded pages and rechecks membership, notifications, visibility and offline state at delivery. |
 | Configured durable agents, external search and enabled audit | At least once local intent. | Relay retries the stable id. A cross-database audit or search row is eventual, not an atomic write into the other database. |
 | Webhook receivers | At least once, on the webhooks ledger only. | Deduplicate by event id; redrive dead attempts. Core does not copy these rows. |
 | Presence, typing, host listeners, telemetry | Best effort. | TTL or a current read. A lost hint is not replayed. A required host effect must be registered as a durable handler. |

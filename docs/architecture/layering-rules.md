@@ -44,7 +44,7 @@ A future `forum → comments → core` graph is valid. Forum adds a real comment
 | Best-effort reaction after commit | Declared AfterCommit stage | Local process listeners, typing/presence refresh |
 | Add serialized content | Document node | Poll or voice-message |
 | Extend core entity data | Owned companion table | Forum topics keyed by `channel_id` |
-| Add HTTP endpoints | Typed `routeGroup(RouteContribution)` within mandatory `chatom.api` policy | Forum routes; legacy `routes(string)` remains callable |
+| Add HTTP endpoints | Typed `routeGroup(RouteContribution)` within mandatory `chatom.api` policy | Forum routes |
 | Rebuild a projection | `ProjectionRebuilder` | Forum ranking/search |
 
 Capabilities express space availability; typed registrar methods connect implementations. No service locator is introduced. State changes retain the fixed operation phases, receipts, outbox and reauthorization under lock. Required work after commit is recorded before commit; AfterCommit alone cannot guarantee it.
@@ -58,7 +58,7 @@ Capabilities express space availability; typed registrar methods connect impleme
 - Cross-space foreign keys or transactions.
 - Passing another package's Eloquent model as a substitute for a public port.
 
-The immutable facts in [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) replace model-backed first-party paths. `PersistedMessage` carries a `MessageSnapshot` and `CompletedMessage` supplies the completed value. Retained model-valued adapters are host-only deprecated compatibility. Foreign ORM reads, hydration and writes are forbidden throughout feature runtime paths, including Project.
+The immutable facts in [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams) back first-party paths. `PersistedMessage` carries a `MessageSnapshot` and `CompletedMessage` supplies the completed value. Foreign ORM reads, hydration and writes are forbidden throughout feature runtime paths, including Project.
 
 Required configured effects use `IntegrationEvents`/`DeliveryWriter` or the established owner ledger (Webhooks). The atomic promise is local intent; cross-DB/network delivery is eventual, at least once, with stable deduplication identity. Projection repair reconstructs owned derived state and does not redeliver remote effects. Earlier audit interpretations are superseded to this extent; no event supplies command/query authorization.
 

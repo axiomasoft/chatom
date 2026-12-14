@@ -42,8 +42,6 @@ beforeEach(function (): void {
     // The configured default broadcast driver is the shipped Null driver, so a
     // default-space send stays silent and the parity assertion is unambiguous.
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
-    // This fixture freezes the migration-only legacy sendBulk ABI. Durable routing has its own ledger proofs.
-    ChatomConfig::set('chatom.push.delivery_mode', 'legacy_after_commit');
 });
 
 // ---------------------------------------------------------------------------
@@ -174,13 +172,13 @@ function registerBroadcastSpyDriver(): stdClass
 
 /**
  * A spy PushDriver registered as 'spy' on the singleton ChatManager. The holder
- * records every sendBulk() call so the test can assert the push override routed
+ * records every send() call so the test can assert the push override routed
  * the offline fan-out here.
  */
 function registerPushSpyDriver(): stdClass
 {
     $spy = new stdClass;
-    $spy->bulkCalls = [];
+    $spy->calls = [];
 
     /** @var ChatManager $manager */
     $manager = app(ChatManager::class);
@@ -190,12 +188,12 @@ function registerPushSpyDriver(): stdClass
         {
             public function __construct(private readonly stdClass $spy) {}
 
-            public function send(ActorRef $recipient, PushNotificationData $notification): void {}
-
-            public function sendBulk(array $recipients, PushNotificationData $notification): void
+            public function send(ActorRef $recipient, PushNotificationData $notification): void
             {
-                $this->spy->bulkCalls[] = $recipients;
+                $this->spy->calls[] = $recipient;
             }
+
+            public function sendBulk(array $recipients, PushNotificationData $notification): void {}
         };
     });
 
@@ -295,10 +293,13 @@ it('routes the offline push fan-out into the spy driver named by the space overr
         body: 'ping the offline member',
         space: 'mobile',
     ));
+    $relay = app(DeliveryRelay::class);
+    $relay->processSpace(SpaceId::from('mobile'), 100);
+    $relay->processSpace(SpaceId::from('mobile'), 100);
 
-    expect($spy->bulkCalls)->toHaveCount(1)
+    expect($spy->calls)->toHaveCount(1)
         // The offline recipient (not the sender) is the only push target.
-        ->and(array_map('strval', $spy->bulkCalls[0]))->toBe(['user:7578fb50-0843-9df3-3709-ddc32d449b49']);
+        ->and(array_map('strval', $spy->calls))->toBe(['user:7578fb50-0843-9df3-3709-ddc32d449b49']);
 });
 
 it('does NOT route the push into the spy on the default space (parity)', function (): void {
@@ -319,9 +320,12 @@ it('does NOT route the push into the spy on the default space (parity)', functio
         body: 'default push',
         space: 'default',
     ));
+    $relay = app(DeliveryRelay::class);
+    $relay->processSpace(SpaceId::from('default'), 100);
+    $relay->processSpace(SpaceId::from('default'), 100);
 
     // The default space keeps the configured Null push driver: spy never called.
-    expect($spy->bulkCalls)->toBe([]);
+    expect($spy->calls)->toBe([]);
 });
 
 it('falls back to the configured default push driver when the space sets no override', function (): void {
@@ -341,6 +345,9 @@ it('falls back to the configured default push driver when the space sets no over
         body: 'no push override',
         space: 'plain',
     ));
+    $relay = app(DeliveryRelay::class);
+    $relay->processSpace(SpaceId::from('plain'), 100);
+    $relay->processSpace(SpaceId::from('plain'), 100);
 
-    expect($spy->bulkCalls)->toBe([]);
+    expect($spy->calls)->toBe([]);
 });

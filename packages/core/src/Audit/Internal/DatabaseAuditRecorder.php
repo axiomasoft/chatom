@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Audit\Internal;
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Contracts\IdempotentAuditSink;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
@@ -20,7 +19,6 @@ use Chatom\Telemetry\Internal\Services\Redactor;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Packman\Attributes\Internal;
 
@@ -29,7 +27,7 @@ use Packman\Attributes\Internal;
  * bodies, secrets, and viewer projections never persist.
  */
 #[Internal]
-final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentAuditSink
+final readonly class DatabaseAuditRecorder implements IdempotentAuditSink
 {
     /**
      * @var list<string>
@@ -113,20 +111,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder, IdempotentA
         });
     }
 
-    public function record(AuditRecord $record): void
-    {
-        $this->resolvedConnection()->table($this->table)->insert([
-            'id' => $record->id ?? (string) Str::uuid7(),
-            'action' => $record->action->value,
-            'actor_type' => $record->actor->type,
-            'actor_id' => $record->actor->id,
-            'target' => json_encode(self::target($record->target), JSON_THROW_ON_ERROR),
-            'outcome' => $record->outcome,
-            'correlation_id' => $record->correlationId,
-            'occurred_at' => $record->occurredAt->format('Y-m-d H:i:s'),
-        ]);
-    }
-
+    /** @return list<AuditRecord> */
     public function recorded(): array
     {
         return array_values($this->resolvedConnection()->table($this->table)

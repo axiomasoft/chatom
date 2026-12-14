@@ -211,7 +211,7 @@ it('rejects history scope reuse across storage and detects a modified signed see
         ->toThrow(HttpResponseException::class);
 });
 
-it('issues readable integrity-only feed cursors bound to viewer and filters and rejects legacy unscoped seek keys', function (): void {
+it('issues readable integrity-only feed cursors bound to viewer and filters and rejects unscoped seek keys', function (): void {
     ForumPortFixture::topic('one');
     ForumPortFixture::topic('two');
     $controller = app(ForumTopicController::class);
@@ -227,9 +227,9 @@ it('issues readable integrity-only feed cursors bound to viewer and filters and 
         ->toThrow(HttpResponseException::class);
     expect(fn () => $controller->index(ForumPortFixture::request(ForumPortFixture::MEMBER, ['cursor' => $cursor, 'sort' => 'top'])))
         ->toThrow(HttpResponseException::class);
-    $legacy = HistoryCursor::wrap('forum-topics:forum:index', $payload['c']);
-    expect(fn () => $controller->index(ForumPortFixture::request(ForumPortFixture::MEMBER, ['cursor' => $legacy])))
-        ->toThrow(ValidationException::class, 'CURSOR_SCOPE_UPGRADE');
+    $unscoped = HistoryCursor::wrap('forum-topics:forum:index', $payload['c']);
+    expect(fn () => $controller->index(ForumPortFixture::request(ForumPortFixture::MEMBER, ['cursor' => $unscoped])))
+        ->toThrow(HttpResponseException::class);
 });
 
 it('shares feed cursors between the host port and HTTP while rejecting changed viewer endpoint filters and storage', function (): void {
@@ -261,9 +261,9 @@ it('shares feed cursors between the host port and HTTP while rejecting changed v
     $otherStorage = HistoryCursor::wrap(str_replace($storage, str_repeat('0', 64), $payload['s']), $payload['c']);
     expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $otherStorage)), $proofObservations, 'attempt-4'))
         ->toThrow(HttpResponseException::class);
-    $legacy = HistoryCursor::wrap('forum-topics:forum:index', $payload['c']);
-    expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $legacy)), $proofObservations, 'attempt-5'))
-        ->toThrow(ValidationException::class, 'CURSOR_SCOPE_UPGRADE');
+    $unscoped = HistoryCursor::wrap('forum-topics:forum:index', $payload['c']);
+    expect(ConformanceProofControl::observeException(fn () => $reader->paginate(new ForumFeedQuery($space, $viewer, cursor: $unscoped)), $proofObservations, 'attempt-5'))
+        ->toThrow(HttpResponseException::class);
     ConformanceProofControl::verifyExceptions('tests/Integration/Forum/ForumCursorContractTest.php::shares feed cursors between the host port and HTTP while rejecting changed viewer endpoint filters and storage', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
@@ -287,9 +287,9 @@ it('rejects search cursor scope changes and exposes only the last returned visib
         $args = ['space' => $space, 'viewer' => $viewer, 'term' => 'needle', 'cursor' => $page->nextCursor, 'limit' => 1, ...$change];
         expect(ConformanceProofControl::observeException(fn () => $reader->search(new ForumSearchQuery(...$args)), $proofObservations, 'attempt-1'))->toThrow(HttpResponseException::class);
     }
-    $legacy = HistoryCursor::wrap('forum-search:forum:results', $payload['c']);
-    expect(ConformanceProofControl::observeException(fn () => $reader->search(new ForumSearchQuery($space, $viewer, 'needle', cursor: $legacy)), $proofObservations, 'attempt-2'))
-        ->toThrow(ValidationException::class, 'CURSOR_SCOPE_UPGRADE');
+    $unscoped = HistoryCursor::wrap('forum-search:forum:results', $payload['c']);
+    expect(ConformanceProofControl::observeException(fn () => $reader->search(new ForumSearchQuery($space, $viewer, 'needle', cursor: $unscoped)), $proofObservations, 'attempt-2'))
+        ->toThrow(HttpResponseException::class);
     $tampered = rtrim(strtr(base64_encode(str_replace('needle', 'other', $decoded)), '+/', '-_'), '=');
     expect(ConformanceProofControl::observeException(fn () => $reader->search(new ForumSearchQuery($space, $viewer, 'other', cursor: $tampered)), $proofObservations, 'attempt-3'))
         ->toThrow(HttpResponseException::class);

@@ -13,8 +13,6 @@ use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMemberV2;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Messages\Data\MessageSnapshot;
-use Chatom\Messages\Internal\Compatibility\LegacyHostPurgeAdapter;
-use Chatom\Messages\Internal\Compatibility\LegacyHostReadAdapters;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Contracts\OutboxConsumer;
@@ -86,7 +84,7 @@ final readonly class PluginContributions
         foreach ($this->graph()->messageContributors as $class) {
             $contributor = $this->container->make($class);
 
-            if (! $contributor instanceof MessageViewContributor && ! $contributor instanceof MessageContributor) {
+            if (! $contributor instanceof MessageViewContributor) {
                 throw new LogicException("Invalid message contributor {$class}.");
             }
             $key = $contributor->key();
@@ -97,20 +95,13 @@ final readonly class PluginContributions
             }
             $keys[$key] = true;
 
-            if ($contributor instanceof MessageViewContributor) {
-                $snapshots ??= array_map(static fn (Message $message): MessageSnapshot => SnapshotMapper::message($message->getAttributes()), $messages);
-                $hydrated = $contributor->hydrate($space->spaceId(), $snapshots);
-            } elseif ($contributor instanceof MessageContributor) {
-                $hydrated = LegacyHostReadAdapters::hydrate($contributor, $space, $messages);
-            }
+            $snapshots ??= array_map(static fn (Message $message): MessageSnapshot => SnapshotMapper::message($message->getAttributes()), $messages);
+            $hydrated = $contributor->hydrate($space->spaceId(), $snapshots);
             foreach ($hydrated as $id => $owned) {
                 if (! isset($ids[$id])) {
                     throw new LogicException('Contributor returned a foreign message or invalid field map.');
                 }
-
-                if ($contributor instanceof MessageViewContributor) {
-                    $owned = ImmutableJson::object($owned);
-                }
+                $owned = ImmutableJson::object($owned);
                 foreach ($owned as $name => $value) {
                     $claim = $this->graph()->identities['messageContributors'][$key] ?? null;
 
@@ -147,12 +138,6 @@ final readonly class PluginContributions
         return new MediaProbes($this->container, $this->graph()->mediaProbes);
     }
 
-    /** @return list<MessagePurgeMemberV2> External-host hooks, adapted to the owner protocol. */
-    public function purgeMembers(): array
-    {
-        return array_values(array_filter($this->purgeSequence(), static fn (MessagePurgeMemberV2 $member): bool => $member instanceof LegacyHostPurgeAdapter));
-    }
-
     /** @return list<MessagePurgeMemberV2> */
     public function purgeMembersV2(): array
     {
@@ -160,13 +145,12 @@ final readonly class PluginContributions
             static fn (string $class): bool => is_a($class, MessagePurgeMemberV2::class, true))), MessagePurgeMemberV2::class);
     }
 
-    /** @return list<MessagePurgeMemberV2> Original compiled contribution order, including adapted host hooks. */
+    /** @return list<MessagePurgeMemberV2> Original compiled contribution order. */
     public function purgeSequence(): array
     {
         $members = [];
         foreach ($this->graph()->purgeMembers as $class) {
-            $member = Values::make($this->container, $class);
-            $members[] = $member instanceof MessagePurgeMemberV2 ? $member : LegacyHostPurgeAdapter::wrap($member);
+            $members[] = Values::makeAs($this->container, $class, MessagePurgeMemberV2::class);
         }
 
         return $members;

@@ -15,7 +15,10 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Repair\Data\RebuilderDefinition;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
 use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
@@ -45,13 +48,13 @@ final class ThreadsPlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->config(ThreadsSection::class)
+            ->configDefinitions(new ConfigSectionDefinition('acme-threads', ThreadsSection::class))
             ->capability(new CapabilityDefinition(id: self::CAPABILITY))
-            ->schema(ThreadsSchemaComponent::class)
+            ->schemaDefinition(new SchemaDefinition('acme_threads', ThreadsSchemaComponent::class))
             ->stage(StageDefinition::make(self::VALIDATE_DEPTH)->for('message.send')->in(Phase::Validate)
                 ->after(CoreStages::VALIDATE_REFERENCES)->requires(self::CAPABILITY)->handledBy(ValidateDepth::class))
             ->stage(StageDefinition::make(self::ATTACH_NODE)->for('message.send')->in(Phase::Project)
                 ->effects(Effects::Db)->requires(self::CAPABILITY)->handledBy(AttachNode::class))
-            ->rebuilder(ThreadNodesRebuilder::class);
+            ->rebuilderDefinition(new RebuilderDefinition('PRJ-ACME-THREADS-NODES', ThreadNodesRebuilder::class));
     }
 }

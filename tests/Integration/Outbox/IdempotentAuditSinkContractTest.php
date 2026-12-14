@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\AuditIntents;
-use Chatom\Audit\Audits;
-use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Contracts\AuditIds;
 use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Data\AuditRecord;
@@ -30,12 +29,13 @@ use Chatom\Spaces\Data\TenantKey;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Fixtures\Audit\AuditSinkPlugin;
 use Chatom\Tests\Fixtures\Audit\FaultAuditSink;
+use Illuminate\Support\Str;
 
 pest()->group('committed-baseline');
 
 function sinkRecord(string $outcome = 'created', ?AuditId $id = null): AuditRecord
 {
-    return AuditContent::capture(new AuditIntent($id ?? AuditId::generate(), SpaceId::from('default'), AuditAction::Moderate,
+    return AuditContent::capture(new AuditIntent($id ?? app(AuditIds::class)->generate(), SpaceId::from('default'), AuditAction::Moderate,
         ActorRef::of('user', 'moderator'), ['message_id' => '42'], $outcome, new DateTimeImmutable('2026-10-27T10:00:00Z')));
 }
 
@@ -48,32 +48,16 @@ it('keeps bounded reason identifiers while excluding free-form moderation text f
     }
 });
 
-it('keeps legacy custom recorder synchronous with nullable IDs and rejects it as a required sink', function (): void {
-    $legacy = new class implements AuditRecorder
-    {
-        public array $rows = [];
-
-        public function record(AuditRecord $record): void
-        {
-            $this->rows[] = $record;
-        }
-
-        public function recorded(): array
-        {
-            return $this->rows;
-        }
-    };
-    (new Audits($legacy))->record(AuditAction::Repair, ActorRef::of('operator', 'ops'), ['space' => 'default', 'note' => 'private'], 'dry_run');
-    expect($legacy->recorded())->toHaveCount(1)->and($legacy->recorded()[0]->id)->toBeNull()
-        ->and($legacy->recorded()[0]->target)->toBe(['space' => 'default']);
+it('rejects non-idempotent audit sinks when enabled and allows runtime config when disabled', function (): void {
     $proofObservations = [];
-    expect(ConformanceProofControl::observeException(fn () => new AuditSinkDefinition('legacy', $legacy::class, 1), $proofObservations, 'sink-definition'))
+    expect(ConformanceProofControl::observeException(fn () => new AuditSinkDefinition('invalid', stdClass::class, 1), $proofObservations, 'sink-definition'))
         ->toThrow(InvalidArgumentException::class, 'IDEMPOTENT_AUDIT_SINK_REQUIRED');
-    ChatomConfig::set('chatom.operations.audit_recorder', $legacy::class);
-    expect(ConformanceProofControl::observeException(fn () => app(RuntimeDefinitions::class), $proofObservations, 'runtime-definitions'))->toThrow(InvalidConfigurationException::class, 'IDEMPOTENT_AUDIT_SINK_REQUIRED');
+    ChatomConfig::set('chatom.operations.audit_recorder', stdClass::class);
+    expect(ConformanceProofControl::observeException(fn () => app(RuntimeDefinitions::class), $proofObservations, 'runtime-definitions'))->toThrow(InvalidConfigurationException::class, 'must implement or extend Chatom\Audit\Contracts\IdempotentAuditSink');
+    ChatomConfig::set('chatom.operations.audit_recorder', null);
     ChatomConfig::set('chatom.audit.enabled', false);
     expect(app(RuntimeDefinitions::class))->toBeInstanceOf(RuntimeDefinitions::class);
-    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::keeps legacy custom recorder synchronous with nullable IDs and rejects it as a required sink', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
+    ConformanceProofControl::verifyExceptions('tests/Integration/Outbox/IdempotentAuditSinkContractTest.php::rejects non-idempotent audit sinks when enabled and allows runtime config when disabled', 'owning-detector-exceptions/v1', $proofObservations, $this->dataName() === '' ? null : $this->dataName());
 });
 
 it('caches sink descriptors without constructing destination adapters', function (): void {
@@ -118,7 +102,7 @@ it('retries a destination commit with a lost response and parks a conflicting re
     app()->instance(FaultAuditSink::class, $sink);
     $space = SpaceId::from('default');
     $connection = app(SpaceTransactions::class)->connection($space);
-    $intent = new AuditIntent(AuditId::generate(), $space, AuditAction::Moderate, ActorRef::of('user', 'actor'),
+    $intent = new AuditIntent(new AuditId((string) Str::uuid()), $space, AuditAction::Moderate, ActorRef::of('user', 'actor'),
         ['message_id' => '42', 'note' => 'private'], 'created', new DateTimeImmutable);
     app(SpaceTransactions::class)->run($space, fn () => app(AuditIntents::class)->record($intent));
     $rows = app(DeliveryLeases::class)->rows($space)->where('consumer_key', 'core.audit');
@@ -134,7 +118,7 @@ it('retries a destination commit with a lost response and parks a conflicting re
     expect(app(DeliveryLeases::class)->rows($space)->where('source_id', $intent->id->value)->sole()->status)->toBe('succeeded')->and($sink->ids)->toBe([$intent->id->value, $intent->id->value])
         ->and($sink->database->table('audit')->count())->toBe(1);
 
-    $conflict = new AuditIntent(AuditId::generate(), $space, AuditAction::Moderate, $intent->actor, ['message_id' => '42'], 'created', $intent->occurredAt);
+    $conflict = new AuditIntent(new AuditId((string) Str::uuid()), $space, AuditAction::Moderate, $intent->actor, ['message_id' => '42'], 'created', $intent->occurredAt);
     $different = new AuditIntent($conflict->id, $space, $conflict->action, $conflict->actor, ['message_id' => 'other'], 'created', $conflict->occurredAt);
     $record = AuditContent::capture($different);
     $sink->append($record, AuditContent::hash($record));
@@ -149,7 +133,7 @@ it('retries a destination commit with a lost response and parks a conflicting re
 
 it('rejects an unsanitized direct sink append instead of persisting private notes', function (): void {
     $record = new AuditRecord(AuditAction::Moderate, ActorRef::of('user', 'actor'), ['note' => 'private'], 'created',
-        new DateTimeImmutable('2026-10-27T10:00:00Z'), id: AuditId::generate()->value);
+        new DateTimeImmutable('2026-10-27T10:00:00Z'), id: (string) Str::uuid());
     expect(fn () => app(DatabaseAuditRecorder::class)->append($record, AuditContent::hash($record)))
         ->toThrow(InvalidArgumentException::class, 'AUDIT_CANONICAL_RECORD_REQUIRED');
 });
@@ -158,7 +142,7 @@ it('pins the captured destination and never reroutes an old intent after a desti
     app()->instance('chatom.plugins', [...Plugins::registered(app()), AuditSinkPlugin::class]);
     ChatomConfig::set('chatom.audit.destination', 'test.audit');
     $space = SpaceId::from('default');
-    $intent = new AuditIntent(AuditId::generate(), $space, AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
+    $intent = new AuditIntent(new AuditId((string) Str::uuid()), $space, AuditAction::Repair, ActorRef::of('operator', 'ops'), [], 'dry_run', new DateTimeImmutable);
     app(SpaceTransactions::class)->run($space, fn () => app(AuditIntents::class)->record($intent));
     ChatomConfig::set('chatom.audit.destination', 'test.audit.other');
     $sink = new FaultAuditSink;
