@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AgenTools\Chatom;
 
+use AgenTools\Chatom\Bridge\AgentRouteGuard;
 use AgenTools\Chatom\Bridge\IncomingConsumer;
 use AgenTools\Chatom\Bridge\IncomingDelivery;
 use AgenTools\Chatom\Lifecycle\InvalidationDelivery;
@@ -15,6 +16,7 @@ use AgenTools\Chatom\Nodes\CitationCodec;
 use AgenTools\Chatom\Nodes\CitationV2ToV3;
 use AgenTools\Chatom\Nodes\ReferenceV1ToV2;
 use AgenTools\Chatom\Nodes\ResponseCodec;
+use AgenTools\Chatom\Schema\AgentRoutesSchema;
 use AgenTools\Chatom\Schema\LifecycleSchema;
 use AgenTools\Chatom\Stages\AuthorizeDelivery;
 use AgenTools\Chatom\Stages\ValidateTranscript;
@@ -35,6 +37,10 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
 {
+    public const string ROUTES_SCHEMA_ID = AgentRoutesSchema::COMPONENT_ID;
+
+    public const string ROUTE_GUARD_STAGE = 'agentools.guard-agent-route';
+
     public const array CODECS = ['agentools.ai-citation' => CitationCodec::class, 'agentools.artifact-ref' => ArtifactCodec::class,
         'agentools.action-ref' => ActionCodec::class, 'agentools.response' => ResponseCodec::class];
 
@@ -48,6 +54,7 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->schemaDefinition(new SchemaDefinition('agentools_chatom', LifecycleSchema::class));
+        $registrar->schemaDefinition(new SchemaDefinition(self::ROUTES_SCHEMA_ID, AgentRoutesSchema::class));
         $registrar->purgeMemberDefinition(new PurgeMemberDefinition('agentools.chatom.lifecycle', LifecyclePurge::class));
         $registrar->delivery(new DeliveryDefinition(SourceLifecycle::DELIVERY, InvalidationDelivery::class, 1, [1]));
         $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(IncomingConsumer::KEY, IncomingConsumer::class));
@@ -66,6 +73,8 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
         }
         $registrar->stage(StageDefinition::make('agentools.validate-transcript')->for('message.send')->in(Phase::Validate)
             ->after(CoreStages::VALIDATE_CONTENT)->handledBy(ValidateTranscript::class));
+        $registrar->stage(StageDefinition::make(self::ROUTE_GUARD_STAGE)->for('message.send')->in(Phase::Validate)
+            ->after('agentools.validate-transcript')->handledBy(AgentRouteGuard::class));
         $registrar->stage(StageDefinition::make('agentools.reauthorize-transcript')->for('message.send')->in(Phase::Reauthorize)
             ->after(CoreStages::REAUTHORIZE_SENDER)->handledBy(ValidateTranscript::class));
         $registrar->stage(StageDefinition::make('agentools.validate-edit')->for('message.edit')->in(Phase::Validate)
