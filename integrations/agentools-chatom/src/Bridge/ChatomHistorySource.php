@@ -12,6 +12,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Messages\Data\MessageId;
@@ -31,10 +32,19 @@ use InvalidArgumentException;
  * Compiles model history strictly through the same viewer visibility projection as
  * {@see \AgenTools\Chatom\Stages\ValidateTranscript} and {@see ViewerMessageReader},
  * composed with host-supplied {@see VisibilityPolicy} and {@see TenantMapping} ports.
+ *
+ * External host policy calls can race moderation; native channel access, viewer visibility,
+ * status, and exact revision are always revalidated after external policy evaluation.
  */
 final readonly class ChatomHistorySource implements HistorySource
 {
+    private const int DEFAULT_PAGE_LIMIT = 50;
+
+    private const int MAX_PAGE_LIMIT = 100;
+
     private ?string $canonicalTenant;
+
+    private int $effectivePageLimit;
 
     public function __construct(
         private SpaceId $space,
@@ -45,10 +55,21 @@ final readonly class ChatomHistorySource implements HistorySource
         private ?TenantMapping $tenantMapping = null,
         private ?ChannelAccess $channelAccess = null,
         ?string $tenant = null,
+        ?PaginationLimits $paginationLimits = null,
+        int $pageLimit = self::DEFAULT_PAGE_LIMIT,
     ) {
+        if ($pageLimit < 1) {
+            throw new InvalidArgumentException('pageLimit must be >= 1.');
+        }
+
         $this->canonicalTenant = $tenant === null
             ? null
             : ($tenantMapping instanceof TenantMapping ? $tenantMapping->parseCanonical($tenant) : $tenant);
+
+        $configuredLimit = $paginationLimits instanceof PaginationLimits
+            ? min($pageLimit, $paginationLimits->maxLimit)
+            : $pageLimit;
+        $this->effectivePageLimit = max(1, min(self::MAX_PAGE_LIMIT, $configuredLimit));
     }
 
     public function canonicalTenant(): ?string
@@ -56,11 +77,16 @@ final readonly class ChatomHistorySource implements HistorySource
         return $this->canonicalTenant;
     }
 
+    public function pageLimit(): int
+    {
+        return $this->effectivePageLimit;
+    }
+
     /** @return array{history_cursor: int, source_revision: string} */
     public function snapshot(string $conversationKey): array
     {
         $channel = $this->channelFromConversationKey($conversationKey);
-        $visible = $this->loadVisibleMessages($channel, null);
+        $visible = $this->loadVisibleMessages($channel, null, null);
 
         $cursor = 0;
         foreach ($visible as $message) {
@@ -88,7 +114,7 @@ final readonly class ChatomHistorySource implements HistorySource
         }
 
         $channel = $this->channelFromConversationKey($conversationKey);
-        $visible = $this->loadVisibleMessages($channel, $historyCursor);
+        $visible = $this->loadVisibleMessages($channel, $historyCursor, null);
         $actualRevision = $this->computeRevision($channel, $historyCursor, $visible);
 
         if (! hash_equals($actualRevision, $sourceRevision)) {
@@ -119,7 +145,7 @@ final readonly class ChatomHistorySource implements HistorySource
         }
 
         $channel = $this->channelFromConversationKey($conversationKey);
-        $visible = $this->loadVisibleMessages($channel, $throughCursor);
+        $visible = $this->loadVisibleMessages($channel, $throughCursor, $limit);
 
         if ($limit !== null && count($visible) > $limit) {
             $visible = array_slice($visible, -$limit);
@@ -131,8 +157,9 @@ final readonly class ChatomHistorySource implements HistorySource
     /**
      * Re-verify trigger message visibility right before publishing a response.
      *
-     * Uses the exact same channel access, MessageSnapshot status/type checks,
-     * ViewerMessageReader::visibilityOf projection, and host VisibilityPolicy.
+     * Evaluates host VisibilityPolicy before final native channel access,
+     * ViewerMessageReader::visibilityOf, MessageSnapshot status/type, and exact revision
+     * verification so concurrent moderation during policy IO can never leak visibility.
      */
     public function isTriggerStillVisible(string $channelId, string $messageUuid): bool
     {
@@ -143,32 +170,38 @@ final readonly class ChatomHistorySource implements HistorySource
         $channel = ChannelId::from($channelId);
         $messageId = MessageId::from($messageUuid);
 
-        if ($this->channelAccess instanceof ChannelAccess && ! $this->channelAccess->view($this->space, $channel, $this->viewer)) {
+        if (! $this->hasChannelAccess($channel)) {
             return false;
         }
 
-        $snapshot = $this->snapshots->find($this->space, $messageId);
-
-        if (! $snapshot instanceof MessageSnapshot
-            || $snapshot->channel->value !== $channel->value
-            || $snapshot->type !== MessageType::Regular
-            || $snapshot->status->isHiddenFromStream()) {
+        $preSnapshot = $this->snapshots->find($this->space, $messageId);
+        if (! $this->isVisibleSnapshot($preSnapshot, $channel)) {
             return false;
         }
 
-        $visibility = $this->reader->visibilityOf(
-            $this->space,
-            $this->viewer,
-            [new MessageReferenceId($channel, $messageId)],
-        );
-
-        if (($visibility[$messageId->value] ?? null) !== MessageReadVisibility::Visible) {
+        if (! $this->isNativelyVisible($channel, $messageId)) {
             return false;
         }
 
-        if ($this->visibilityPolicy instanceof VisibilityPolicy
-            && ! $this->visibilityPolicy->isMessageVisible($this->space, $channel, $this->viewer, $messageId)) {
-            return false;
+        if ($this->visibilityPolicy instanceof VisibilityPolicy) {
+            if (! $this->visibilityPolicy->isMessageVisible($this->space, $channel, $this->viewer, $messageId)) {
+                return false;
+            }
+
+            // Host policy IO may race moderation or revocation. Revalidate all native invariants afterward.
+            if (! $this->hasChannelAccess($channel)) {
+                return false;
+            }
+
+            if (! $this->isNativelyVisible($channel, $messageId)) {
+                return false;
+            }
+
+            $postSnapshot = $this->snapshots->find($this->space, $messageId);
+            if (! $this->isVisibleSnapshot($postSnapshot, $channel)
+                || $postSnapshot->revision !== $preSnapshot->revision) {
+                return false;
+            }
         }
 
         return true;
@@ -177,15 +210,17 @@ final readonly class ChatomHistorySource implements HistorySource
     /**
      * @return list<MessageView>
      */
-    private function loadVisibleMessages(ChannelId $channel, ?int $throughCursor): array
+    private function loadVisibleMessages(ChannelId $channel, ?int $throughCursor, ?int $recentLimit): array
     {
-        if ($this->channelAccess instanceof ChannelAccess && ! $this->channelAccess->view($this->space, $channel, $this->viewer)) {
+        if (! $this->hasChannelAccess($channel)) {
             return [];
         }
 
+        /** @var array<string, MessageView> $collected */
         $collected = [];
         $pageCursor = null;
         $seenCursors = [];
+        $pagesScanned = 0;
 
         do {
             $page = $this->reader->history(new ViewerMessageHistory(
@@ -194,12 +229,12 @@ final readonly class ChatomHistorySource implements HistorySource
                 viewer: $this->viewer,
                 order: MessageHistoryOrder::PositionDescending,
                 cursor: $pageCursor,
-                limit: 100,
+                limit: $this->effectivePageLimit,
             ));
+            $pagesScanned++;
 
             if ($page->items !== []) {
-                $candidates = [];
-                $references = [];
+                $policyCandidates = [];
                 foreach ($page->items as $view) {
                     if ($view->channel->value !== $channel->value
                         || $view->type !== MessageType::Regular
@@ -211,42 +246,29 @@ final readonly class ChatomHistorySource implements HistorySource
                         continue;
                     }
 
-                    $candidates[] = $view;
-                    $references[] = new MessageReferenceId($channel, $view->id);
-                }
-
-                if ($candidates !== []) {
-                    $visibility = $this->reader->visibilityOf($this->space, $this->viewer, $references);
-                    $snapshotById = [];
-                    foreach ($this->snapshots->findMany(
-                        $this->space,
-                        array_map(static fn (MessageView $candidate): MessageId => $candidate->id, $candidates),
-                    ) as $snapshot) {
-                        $snapshotById[$snapshot->id->value] = $snapshot;
+                    if ($this->visibilityPolicy instanceof VisibilityPolicy
+                        && ! $this->visibilityPolicy->isMessageVisible($this->space, $channel, $this->viewer, $view->id)) {
+                        continue;
                     }
 
-                    foreach ($candidates as $view) {
-                        if (($visibility[$view->id->value] ?? null) !== MessageReadVisibility::Visible) {
-                            continue;
-                        }
+                    $policyCandidates[] = $view;
+                }
 
-                        $snapshot = $snapshotById[$view->id->value] ?? null;
-                        if (! $snapshot instanceof MessageSnapshot
-                            || $snapshot->channel->value !== $channel->value
-                            || $snapshot->type !== MessageType::Regular
-                            || $snapshot->status->isHiddenFromStream()
-                            || $snapshot->revision !== $view->revision) {
-                            continue;
+                if ($policyCandidates !== []) {
+                    if ($recentLimit !== null) {
+                        foreach ($this->revalidateNativeBatch($channel, $policyCandidates) as $validView) {
+                            $collected[$validView->id->value] = $validView;
                         }
-
-                        if ($this->visibilityPolicy instanceof VisibilityPolicy
-                            && ! $this->visibilityPolicy->isMessageVisible($this->space, $channel, $this->viewer, $view->id)) {
-                            continue;
+                    } else {
+                        foreach ($policyCandidates as $candidate) {
+                            $collected[$candidate->id->value] = $candidate;
                         }
-
-                        $collected[$view->id->value] = $view;
                     }
                 }
+            }
+
+            if ($recentLimit !== null && count($collected) >= $recentLimit) {
+                break;
             }
 
             $next = $page->nextCursor;
@@ -257,7 +279,18 @@ final readonly class ChatomHistorySource implements HistorySource
             $pageCursor = $next;
         } while (true);
 
-        $messages = array_values($collected);
+        if ($collected === []) {
+            return [];
+        }
+
+        // Final native grant and exact-revision snapshot verification after all external policy IO.
+        $needsFinalRevalidation = $recentLimit === null
+            || ($pagesScanned > 1 && $this->visibilityPolicy instanceof VisibilityPolicy);
+
+        $messages = $needsFinalRevalidation
+            ? $this->revalidateNativeBatch($channel, array_values($collected))
+            : array_values($collected);
+
         usort(
             $messages,
             static fn (MessageView $left, MessageView $right): int => $left->position <=> $right->position
@@ -265,6 +298,82 @@ final readonly class ChatomHistorySource implements HistorySource
         );
 
         return $messages;
+    }
+
+    /**
+     * Revalidate channel access, viewer visibility, and exact snapshot revision after external policy IO.
+     *
+     * @param  list<MessageView>  $candidates
+     * @return list<MessageView>
+     */
+    private function revalidateNativeBatch(ChannelId $channel, array $candidates): array
+    {
+        if ($candidates === [] || ! $this->hasChannelAccess($channel)) {
+            return [];
+        }
+
+        $validated = [];
+
+        foreach (array_chunk($candidates, 200) as $chunk) {
+            $references = [];
+            $ids = [];
+            foreach ($chunk as $view) {
+                $references[] = new MessageReferenceId($channel, $view->id);
+                $ids[] = $view->id;
+            }
+
+            $visibility = $this->reader->visibilityOf($this->space, $this->viewer, $references);
+            $snapshotById = [];
+            foreach ($this->snapshots->findMany($this->space, $ids) as $snapshot) {
+                $snapshotById[$snapshot->id->value] = $snapshot;
+            }
+
+            foreach ($chunk as $view) {
+                if (($visibility[$view->id->value] ?? null) !== MessageReadVisibility::Visible) {
+                    continue;
+                }
+
+                $snapshot = $snapshotById[$view->id->value] ?? null;
+                if (! $this->isVisibleSnapshot($snapshot, $channel)
+                    || $snapshot->revision !== $view->revision) {
+                    continue;
+                }
+
+                $validated[] = $view;
+            }
+        }
+
+        return $validated;
+    }
+
+    /** @phpstan-impure */
+    private function hasChannelAccess(ChannelId $channel): bool
+    {
+        return ! ($this->channelAccess instanceof ChannelAccess)
+            || $this->channelAccess->view($this->space, $channel, $this->viewer);
+    }
+
+    /** @phpstan-impure */
+    private function isNativelyVisible(ChannelId $channel, MessageId $messageId): bool
+    {
+        $visibility = $this->reader->visibilityOf(
+            $this->space,
+            $this->viewer,
+            [new MessageReferenceId($channel, $messageId)],
+        );
+
+        return ($visibility[$messageId->value] ?? null) === MessageReadVisibility::Visible;
+    }
+
+    /**
+     * @phpstan-assert-if-true MessageSnapshot $snapshot
+     */
+    private function isVisibleSnapshot(?MessageSnapshot $snapshot, ChannelId $channel): bool
+    {
+        return $snapshot instanceof MessageSnapshot
+            && $snapshot->channel->value === $channel->value
+            && $snapshot->type === MessageType::Regular
+            && ! $snapshot->status->isHiddenFromStream();
     }
 
     /**

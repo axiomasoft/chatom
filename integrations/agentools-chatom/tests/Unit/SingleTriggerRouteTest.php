@@ -10,14 +10,17 @@ use AgenTools\Chatom\Bridge\BridgeAccess;
 use AgenTools\Chatom\Bridge\BridgeFailure;
 use AgenTools\Chatom\Bridge\BridgeScope;
 use AgenTools\Chatom\Bridge\IncomingConsumer;
+use AgenTools\Chatom\Bridge\IncomingDelivery;
 use AgenTools\Chatom\Bridge\OutgoingDelivery;
 use AgenTools\Chatom\Bridge\TextResponsePublisher;
 use AgenTools\Chatom\Contracts\AssistantDirectory;
+use AgenTools\Chatom\Contracts\IncomingInbox;
 use AgenTools\Chatom\Contracts\IncomingSelection;
 use AgenTools\Chatom\Contracts\OwnerDeliveryGate;
 use AgenTools\Chatom\Contracts\OwnerVisibility;
 use AgenTools\Chatom\Data\AssistantActor;
 use AgenTools\Chatom\Data\DeliveryIntent;
+use AgenTools\Chatom\Data\InboxAcceptance;
 use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\IncomingTarget;
 use AgenTools\Chatom\Data\ResponseIdentity;
@@ -26,16 +29,25 @@ use AgenTools\Chatom\Lifecycle\SourceLifecycle;
 use AgenTools\Chatom\Schema\AgentRoutesSchema;
 use AgenTools\Chatom\SourceAccess;
 use AgenTools\Chatom\TranscriptPlugin;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Agents\Contracts\Agent;
 use Chatom\Agents\Contracts\AgentTrigger;
+use Chatom\Agents\Contracts\DurableAgentReply;
+use Chatom\Agents\Data\AgentDefinition;
+use Chatom\Agents\Data\AgentInvocation;
+use Chatom\Agents\Data\AgentMessageSnapshot;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Authorization\Data\AccessDecision;
 use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
+use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
@@ -58,34 +70,50 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Outbox\Data\DeliveryDefinition;
+use Chatom\Outbox\Data\DeliveryId;
+use Chatom\Outbox\Data\DeliveryRecord;
+use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Outbox\OutboxWriter;
+use Chatom\Plugins\Internal\CompiledPluginGraph;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\PluginRegistrar;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Enums\IdStrategy;
+use Chatom\Schema\Internal\Services\LiveSchemaWriter;
+use Chatom\Schema\Internal\Services\SpaceSchemaFactory;
+use Chatom\Schema\Internal\Steps\V1\CreateOutbox;
+use Chatom\Schema\Internal\Steps\V1\CreateOutboxDeliveries;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Contracts\TenantContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Data\TenantKey;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Data\Page;
 use Closure;
 use Composer\Autoload\ClassLoader;
 use DateTimeImmutable;
+use Illuminate\Container\Container;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Builder;
 use Illuminate\Database\SQLiteConnection;
+use Illuminate\Http\Request;
+use InvalidArgumentException;
 use LogicException;
 use PDO;
-use PDOException;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
+use RuntimeException;
 
 foreach (ClassLoader::getRegisteredLoaders() as $loader) {
     $root = dirname(__DIR__, 4);
-    $loader->addPsr4('AgenTools\\Chatom\\', $root.'/integrations/agentools-chatom/src/');
-    $loader->addPsr4('AgenTools\\Chatom\\Tests\\', $root.'/integrations/agentools-chatom/tests/');
+    $loader->addPsr4('AgenTools\\Chatom\\', $root.'/integrations/agentools-chatom/src/', prepend: true);
+    $loader->addPsr4('AgenTools\\Chatom\\Tests\\', $root.'/integrations/agentools-chatom/tests/', prepend: true);
 }
 
 final class SingleTriggerRouteTest extends TestCase
@@ -94,153 +122,278 @@ final class SingleTriggerRouteTest extends TestCase
 
     private const string CHANNEL_ID = '00000000-0000-4000-8000-000000000020';
 
+    private const string CHANNEL_ID_2 = '00000000-0000-4000-8000-000000000021';
+
     private const string MESSAGE_UUID = '00000000-0000-4000-8000-000000000030';
 
-    public function testRouteMutualExclusionBetweenOutboxAndCapture(): void
+    public function testFailClosedRoutingAndMutualExclusionAcrossRealSpaceBackedOutboxAndCapturePaths(): void
     {
-        $guard = AgentRouteGuard::inMemory(maxBotHops: 0);
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $spaceId = SpaceId::from('default');
         $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $snapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
         $trigger = $this->makeAgentTrigger($human, self::MESSAGE_UUID);
+        $record = $this->makeCoreOutboxRecord('evt-outbox-001', self::MESSAGE_UUID, $human);
 
-        // (a1) route = 'outbox' -> capture is no-op, outbox is allowed.
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX);
-        self::assertTrue($guard->allowsOutbox(self::BOT_ID, self::CHANNEL_ID));
-        self::assertFalse($guard->allowsCapture(self::BOT_ID, self::CHANNEL_ID));
-        self::assertFalse($guard->shouldTrigger($trigger));
-        self::assertNull($guard->captureTriggerKey($trigger));
-        self::assertSame(
-            self::MESSAGE_UUID,
-            $guard->evaluateTrigger(
-                self::BOT_ID,
-                self::CHANNEL_ID,
-                AgentRouteGuard::ROUTE_OUTBOX,
-                'message.created',
-                self::MESSAGE_UUID,
-                $human,
-                ActorKind::Human,
-            ),
+        // 1) Unconfigured guard fails CLOSED on both outbox and capture (0 targets admitted).
+        $unconfigured = new AgentRouteGuard;
+        self::assertFalse($unconfigured->isConfigured());
+        self::assertFalse($unconfigured->shouldTrigger($trigger));
+        $unconfiguredConsumer = $this->makeIncomingConsumer($env, $snapshot, $unconfigured);
+        self::assertSame([], $unconfiguredConsumer->resolveTriggers($env['space'], $record));
+        self::assertFalse($unconfiguredConsumer->consume($env['space'], $record));
+        self::assertCount(0, $this->stagedDeliveries($env));
+
+        // 2) Space-backed guard with NO row in agent_routes fails CLOSED on both paths.
+        $guard = AgentRouteGuard::forSpace(
+            transactions: $env['transactions'],
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
+            inbox: $env['inbox'],
+            selection: $env['selection'],
+            messages: $env['messageReader']($snapshot),
         );
+        self::assertTrue($guard->isConfigured());
+        $consumer = $this->makeIncomingConsumer($env, $snapshot, $guard);
+        self::assertSame([], $consumer->resolveTriggers($env['space'], $record));
+        self::assertFalse($consumer->consume($env['space'], $record));
+        self::assertFalse($guard->shouldTrigger($trigger));
 
-        // (a2) route = 'capture' -> outbox is no-op, capture is allowed.
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE);
-        self::assertFalse($guard->allowsOutbox(self::BOT_ID, self::CHANNEL_ID));
-        self::assertTrue($guard->allowsCapture(self::BOT_ID, self::CHANNEL_ID));
+        // 3) route = 'capture' -> outbox is NO-OP (0), capture triggers (1).
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE, $spaceId);
+        self::assertSame([], $consumer->resolveTriggers($env['space'], $record));
+        self::assertFalse($consumer->consume($env['space'], $record));
         self::assertTrue($guard->shouldTrigger($trigger));
         self::assertSame(self::MESSAGE_UUID, $guard->captureTriggerKey($trigger));
-        self::assertNull(
-            $guard->evaluateTrigger(
-                self::BOT_ID,
-                self::CHANNEL_ID,
-                AgentRouteGuard::ROUTE_OUTBOX,
-                'message.created',
-                self::MESSAGE_UUID,
-                $human,
-                ActorKind::Human,
-            ),
-        );
+
+        // 4) route = 'outbox' -> capture is NO-OP (0), outbox admits (1).
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, $spaceId);
+        self::assertFalse($guard->shouldTrigger($trigger));
+        self::assertNull($guard->captureTriggerKey($trigger));
+        $triggers = $consumer->resolveTriggers($env['space'], $record);
+        self::assertCount(1, $triggers);
+        self::assertSame(self::MESSAGE_UUID, $triggers[0]['trigger_key']);
+        self::assertTrue($consumer->consume($env['space'], $record));
+        self::assertCount(1, $this->stagedDeliveries($env));
     }
 
-    public function testConcurrentOutboxAndCapturePathsProduceSingleTurnViaMessageUuidTriggerKey(): void
+    public function testProductionOutboxAndCaptureAdmissionChainsConvergeOnSingleTurnByMessageUuid(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        AgentRoutesSchema::installOnPdo($pdo);
-        $pdo->exec(<<<'SQL'
-CREATE TABLE agt_turns (
-    turn_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    bot_id TEXT NOT NULL,
-    conversation_key TEXT NOT NULL,
-    trigger_key TEXT NOT NULL,
-    UNIQUE (bot_id, conversation_key, trigger_key)
-);
-SQL);
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $spaceId = SpaceId::from('default');
+        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $snapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
+        $messageReader = $env['messageReader']($snapshot);
 
-        $guard = AgentRouteGuard::fromPdo($pdo);
+        // Two different outbox event IDs for the SAME message UUID produce identical key() and hash().
+        $source = SourceReference::fromArray(['owner' => 'chatom', 'id' => self::MESSAGE_UUID, 'channel_id' => self::CHANNEL_ID]);
+        $target = new IncomingTarget(self::BOT_ID, 'policy-v1');
+        $inputA = new IncomingInput('org:t1', $spaceId, $spaceId, 'evt-outbox-A', 'message.created', $source, 1, $target);
+        $inputB = new IncomingInput('org:t1', $spaceId, $spaceId, 'evt-outbox-B', 'message.created', $source, 1, $target);
+
+        self::assertSame(self::MESSAGE_UUID, $inputA->triggerKey());
+        self::assertSame($inputA->key(), $inputB->key());
+        self::assertSame($inputA->hash(), $inputB->hash());
+        self::assertSame(self::MESSAGE_UUID, $inputA->toArray()['trigger_key']);
+
+        // Tampering trigger_key in serialized envelope is rejected.
+        $tampered = $inputA->toArray();
+        $tampered['trigger_key'] = 'evt-outbox-A';
+        $tamperRejected = false;
+        try {
+            IncomingInput::fromArray($tampered);
+        } catch (BridgeFailure $failure) {
+            $tamperRejected = $failure->reason === 'INPUT_INVALID';
+        }
+        self::assertTrue($tamperRejected);
+
+        // Real production chain #1 (OUTBOX): IncomingConsumer::consume() -> IncomingDelivery::deliver() -> SQLite IncomingInbox.
+        $guard = AgentRouteGuard::forSpace(
+            transactions: $env['transactions'],
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
+            inbox: $env['inbox'],
+            selection: $env['selection'],
+            messages: $messageReader,
+        );
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, $spaceId);
+        $consumer = $this->makeIncomingConsumer($env, $snapshot, $guard);
+        $outboxRecord = $this->makeCoreOutboxRecord('evt-outbox-999', self::MESSAGE_UUID, $human);
+
+        self::assertTrue($consumer->consume($env['space'], $outboxRecord));
+        $deliveries = $this->stagedDeliveries($env);
+        self::assertCount(1, $deliveries);
+
+        $staged = $deliveries[0];
+        self::assertSame(self::MESSAGE_UUID, $staged['payload']['trigger_key']);
+        $outboxInput = IncomingInput::fromArray($staged['payload']);
+        self::assertSame($outboxInput->key(), $staged['destinationKey']);
+
+        $bridgeAccess = $this->makeBridgeAccess($env, $snapshot);
+        $deliveryHandler = new IncomingDelivery($env['inbox'], $bridgeAccess);
+        $deliveryRecord = new DeliveryRecord(
+            deliveryId: DeliveryId::from($staged['deliveryId']),
+            source: DeliverySource::event($outboxRecord->eventId),
+            sourceEventId: $outboxRecord->eventId,
+            space: $spaceId,
+            key: IncomingConsumer::KEY,
+            destinationKey: $staged['destinationKey'],
+            version: 1,
+            attempt: 1,
+            payload: $staged['payload'],
+            scope: [],
+        );
+        $deliveryResult = $deliveryHandler->deliver($deliveryRecord);
+        self::assertSame('succeeded', $deliveryResult->outcome->value);
+
+        // Rolling deploy race: route flips to CAPTURE and the real DurableAgentHandler::handle() runs for the same message!
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE, $spaceId);
+        $invocation = new AgentInvocation(
+            tenant: null,
+            space: $spaceId,
+            channel: ChannelId::from(self::CHANNEL_ID),
+            message: new AgentMessageSnapshot(
+                id: MessageId::from(self::MESSAGE_UUID),
+                sender: $human,
+                content: MessageDocument::fromPlainText('Hello assistant'),
+                position: 1,
+                revision: 1,
+            ),
+            agent: ActorRef::of(AssistantProvider::TYPE, self::BOT_ID),
+            handlerKey: AgentRouteGuard::CAPTURE_HANDLER_KEY,
+            handlerVersion: 1,
+            invocationKey: 'inv-capture-777',
+            channelType: 'messaging',
+            depth: 0,
+        );
+
+        $captureInput = $guard->incomingInputFromInvocation($invocation);
+        self::assertSame($outboxInput->triggerKey(), $captureInput->triggerKey());
+        self::assertSame($outboxInput->key(), $captureInput->key());
+        self::assertSame($outboxInput->hash(), $captureInput->hash());
+
+        $guard->handle($invocation, $this->makeNoopReply());
+
+        // Real turn persistence boundary must hold EXACTLY 1 turn row!
+        $turnCount = (int) $env['pdo']->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn();
+        $storedTriggerKey = (string) $env['pdo']->query('SELECT trigger_key FROM agt_turns LIMIT 1')->fetchColumn();
+        self::assertSame(1, $turnCount);
+        self::assertSame(self::MESSAGE_UUID, $storedTriggerKey);
+    }
+
+    public function testCustomAgentAliasAndTrustedCoreDepthAreSuppressedOnRealOutboxPayload(): void
+    {
+        $env = $this->makeSpaceEnvironment(
+            tablePrefix: 'sp1',
+            actorKinds: [
+                ActorRef::USER => ActorKind::Human,
+                AssistantProvider::TYPE => ActorKind::Agent,
+                'support_agent' => ActorKind::Agent,
+            ],
+        );
+        $spaceId = SpaceId::from('default');
+        $guard = AgentRouteGuard::forSpace(
+            transactions: $env['transactions'],
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
+            maxBotHops: 0,
+        );
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, $spaceId);
+
+        // (a) Custom agent provider alias `support_agent` declaring ActorKind::Agent,
+        // using the exact core PersistMessage outbox payload shape (NO sender_kind or bot_hops fields).
+        $customAgent = ActorRef::of('support_agent', '00000000-0000-4000-8000-000000000777');
+        $agentSnapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $customAgent);
+        $agentRecord = $this->makeCoreOutboxRecord('message.created:'.self::MESSAGE_UUID, self::MESSAGE_UUID, $customAgent);
+        $consumer = $this->makeIncomingConsumer($env, $agentSnapshot, $guard);
+
+        self::assertSame([], $consumer->resolveTriggers($env['space'], $agentRecord));
+        self::assertFalse($consumer->consume($env['space'], $agentRecord));
+        self::assertCount(0, $this->stagedDeliveries($env));
+
+        // (b) Capture route also suppresses custom agent alias and non-zero depth.
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE, $spaceId);
+        self::assertFalse($guard->shouldTrigger($this->makeAgentTrigger($customAgent, self::MESSAGE_UUID, ActorKind::Human)));
+        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        self::assertFalse($guard->shouldTrigger($this->makeAgentTrigger($human, self::MESSAGE_UUID, ActorKind::Human, depth: 1)));
+
+        // (c) Trusted `chatom.agent.depth` in messages.extra_data suppresses outbox admission when maxBotHops=0.
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, $spaceId);
+        $deepMsgId = '00000000-0000-4000-8000-000000000039';
+        $env['connection']->table($env['space']->table('messages'))->insert([
+            'id' => $deepMsgId,
+            'extra_data' => json_encode(['chatom.agent.depth' => 1], JSON_THROW_ON_ERROR),
+        ]);
+        $deepSnapshot = $this->makeMessageSnapshot($deepMsgId, $human);
+        $deepRecord = $this->makeCoreOutboxRecord('message.created:'.$deepMsgId, $deepMsgId, $human);
+        $deepConsumer = $this->makeIncomingConsumer($env, $deepSnapshot, $guard);
+
+        self::assertSame([], $deepConsumer->resolveTriggers($env['space'], $deepRecord));
+        self::assertFalse($deepConsumer->consume($env['space'], $deepRecord));
+    }
+
+    public function testMessageEditConsumeNormalizesInvalidationCauseAndNeverTriggersTurn(): void
+    {
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $spaceId = SpaceId::from('default');
         $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
         $snapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
 
-        // Rolling deploy race: first route is outbox (with outbox_event_id = 'evt-outbox-999'),
-        // then route flips to capture on another node. Both MUST derive trigger_key = chatom_message_uuid!
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX);
-        $outboxTriggerKey = IncomingConsumer::triggerKey($snapshot);
-        self::assertSame(self::MESSAGE_UUID, $outboxTriggerKey);
-        self::assertNotSame('evt-outbox-999', $outboxTriggerKey);
-
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE);
-        $captureTriggerKey = $guard->captureTriggerKey($this->makeAgentTrigger($human, self::MESSAGE_UUID));
-        self::assertSame(self::MESSAGE_UUID, $captureTriggerKey);
-        self::assertSame($outboxTriggerKey, $captureTriggerKey);
-
-        // Insert both into agt_turns with UNIQUE(bot_id, conversation_key, trigger_key) -> exactly 1 turn!
-        $insert = $pdo->prepare(
-            'INSERT OR IGNORE INTO agt_turns (bot_id, conversation_key, trigger_key) VALUES (:bot, :conv, :trig)',
+        $guard = AgentRouteGuard::forSpace(
+            transactions: $env['transactions'],
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
         );
-        $insert->execute([':bot' => self::BOT_ID, ':conv' => self::CHANNEL_ID, ':trig' => $outboxTriggerKey]);
-        $insert->execute([':bot' => self::BOT_ID, ':conv' => self::CHANNEL_ID, ':trig' => $captureTriggerKey]);
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, $spaceId);
+        $consumer = $this->makeIncomingConsumer($env, $snapshot, $guard);
 
-        $count = (int) $pdo->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn();
-        self::assertSame(1, $count);
-    }
+        $editRecord = new OutboxRecord(
+            eventId: 'evt-edit-1',
+            event: 'message.edit',
+            payload: [
+                'id' => self::MESSAGE_UUID,
+                'channel_id' => self::CHANNEL_ID,
+                '__resource_revision' => 2,
+            ],
+            topic: self::CHANNEL_ID,
+        );
 
-    public function testBotReplyDoesNotCreateLoopAndMaxBotHopsIsEnforced(): void
-    {
-        $guard = AgentRouteGuard::inMemory(maxBotHops: 0);
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE);
+        // Direct consume() on `message.edit` must succeed without INVALIDATION_INVALID and normalize cause to `message.updated`.
+        self::assertSame([], $consumer->resolveTriggers($env['space'], $editRecord));
+        self::assertTrue($consumer->consume($env['space'], $editRecord));
 
-        $ownBot = ActorRef::of(AssistantProvider::TYPE, self::BOT_ID);
-        $otherBot = ActorRef::of('bot', '00000000-0000-4000-8000-000000000099');
-        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $allStaged = $this->stagedDeliveries($env);
+        $turnDeliveries = array_values(array_filter(
+            $allStaged,
+            static fn (array $d): bool => $d['key'] === IncomingConsumer::KEY,
+        ));
+        self::assertSame([], $turnDeliveries);
 
-        // Own bot reply must never re-trigger.
-        self::assertFalse($guard->shouldTrigger($this->makeAgentTrigger($ownBot, self::MESSAGE_UUID, ActorKind::Agent)));
-        // Another bot reply must never trigger.
-        self::assertFalse($guard->shouldTrigger($this->makeAgentTrigger($otherBot, self::MESSAGE_UUID, ActorKind::Agent)));
-        // Non-zero bot hops when maxBotHops=0 must not trigger.
-        self::assertFalse($guard->shouldTrigger($this->makeAgentTrigger($human, self::MESSAGE_UUID, ActorKind::Human, depth: 1)));
+        $invalidationDeliveries = array_values(array_filter(
+            $allStaged,
+            static fn (array $d): bool => $d['key'] === SourceLifecycle::DELIVERY,
+        ));
+        self::assertNotEmpty($invalidationDeliveries);
+        self::assertSame('message.updated', $invalidationDeliveries[0]['payload']['cause']);
 
-        // Outbox route enforces the exact same bot suppression.
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX);
-        self::assertNull($guard->evaluateTrigger(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, 'message.created', self::MESSAGE_UUID, $ownBot, ActorKind::Agent));
-        self::assertNull($guard->evaluateTrigger(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, 'message.created', self::MESSAGE_UUID, $otherBot, ActorKind::Agent));
-        self::assertNull($guard->evaluateTrigger(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, 'message.created', self::MESSAGE_UUID, $human, ActorKind::Human, botHops: 1));
-    }
-
-    public function testMessageEditDoesNotTriggerTurnWithoutExplicitRegenerateCommand(): void
-    {
-        $guard = AgentRouteGuard::inMemory();
-        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
-
-        // Capture route ignores edited messages.
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE);
+        // Capture route ignores edited messages unless an explicit regeneration command anchored to messageUuid is supplied.
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE, $spaceId);
         $editedTrigger = $this->makeAgentTrigger($human, self::MESSAGE_UUID, editedAt: new DateTimeImmutable('2026-12-14T12:05:00+00:00'));
         self::assertFalse($guard->shouldTrigger($editedTrigger));
         self::assertNull($guard->captureTriggerKey($editedTrigger));
-
-        // Explicit regeneration command with its own trigger_key is accepted.
         self::assertSame(
-            'regen-cmd-001',
-            $guard->captureTriggerKey($editedTrigger, explicitRegenerate: true, regenerateTriggerKey: 'regen-cmd-001'),
+            self::MESSAGE_UUID.':regen:cmd-001',
+            $guard->captureTriggerKey($editedTrigger, explicitRegenerate: true, regenerateCommandId: 'cmd-001'),
         );
-
-        // Outbox route ignores message.edit and message.updated.
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX);
-        self::assertNull($guard->evaluateTrigger(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, 'message.edit', self::MESSAGE_UUID, $human));
-        self::assertNull($guard->evaluateTrigger(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX, 'message.updated', self::MESSAGE_UUID, $human));
     }
 
-    public function testAgentRoutesSchemaSqlCheckAndTranscriptPluginRegistration(): void
+    public function testRegisteredSqliteSchemaEnforcesRouteAndReceiptConstraintsAndPluginWiresDurableAgent(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        AgentRoutesSchema::installOnPdo($pdo);
-
-        // SQL CHECK constraint must reject invalid route values directly at DB level.
-        $this->expectException(PDOException::class);
-        $pdo->exec("INSERT INTO agent_routes (bot_id, channel_id, route) VALUES ('b1', 'c1', 'invalid_route')");
-    }
-
-    public function testTranscriptPluginRegistersAgentRoutesSchemaAndGuardStage(): void
-    {
+        // 1) Verify TranscriptPlugin registers AgentRoutesSchema and durable AgentDefinition with AgentRouteGuard.
         $plugin = new TranscriptPlugin;
         $registrar = new PluginRegistrar('agentools.chatom');
         $plugin->contribute($registrar);
@@ -252,515 +405,410 @@ SQL);
         );
         self::assertContains(TranscriptPlugin::ROUTES_SCHEMA_ID, $schemaIds);
 
-        $stageIds = array_map(
-            static fn (mixed $stage): string => $stage->id,
-            $declarations['stages'] ?? [],
-        );
-        self::assertContains(TranscriptPlugin::ROUTE_GUARD_STAGE, $stageIds);
+        /** @var list<AgentDefinition> $agents */
+        $agents = $declarations['agents'] ?? [];
+        self::assertCount(1, $agents);
+        self::assertSame(AssistantProvider::TYPE, $agents[0]->actorType);
+        self::assertTrue($agents[0]->durable);
+        self::assertSame(AgentRouteGuard::class, $agents[0]->trigger);
+        self::assertSame(AgentRouteGuard::class, $agents[0]->handler);
+        self::assertSame(AgentRouteGuard::CAPTURE_HANDLER_KEY, $agents[0]->handlerKey);
+
+        $assistantActor = new AssistantActor(self::BOT_ID, 'Assistant');
+        self::assertInstanceOf(Agent::class, $assistantActor);
+        self::assertSame($agents[0]->handlerKey, $assistantActor->handlerKey());
+
+        // 2) Verify registered SpaceSchema + LiveSchemaWriter SQLite migration enforces CHECK triggers on INSERT & UPDATE.
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $routesTable = $env['space']->table(AgentRoutesSchema::ROUTES_TABLE);
+        $receiptsTable = $env['space']->table(AgentRoutesSchema::DELIVERY_RECEIPTS_TABLE);
+
+        $invalidRouteInsert = false;
+        try {
+            $env['connection']->table($routesTable)->insert([
+                'bot_id' => 'b1',
+                'channel_id' => 'c1',
+                'route' => 'invalid_route',
+            ]);
+        } catch (QueryException) {
+            $invalidRouteInsert = true;
+        }
+        self::assertTrue($invalidRouteInsert, 'Registered SQLite schema must reject invalid route on INSERT.');
+
+        $env['connection']->table($routesTable)->insert([
+            'bot_id' => 'b1',
+            'channel_id' => 'c1',
+            'route' => 'outbox',
+        ]);
+        $invalidRouteUpdate = false;
+        try {
+            $env['connection']->table($routesTable)
+                ->where('bot_id', 'b1')
+                ->where('channel_id', 'c1')
+                ->update(['route' => 'both']);
+        } catch (QueryException) {
+            $invalidRouteUpdate = true;
+        }
+        self::assertTrue($invalidRouteUpdate, 'Registered SQLite schema must reject invalid route on UPDATE.');
+
+        $invalidReceiptState = false;
+        try {
+            $env['connection']->table($receiptsTable)->insert([
+                'client_message_id' => 'del-bad',
+                'payload_hash' => str_repeat('a', 64),
+                'state' => 'bogus',
+                'space_id' => 'default',
+                'channel_id' => 'c1',
+                'message_id' => null,
+                'revision' => null,
+            ]);
+        } catch (QueryException) {
+            $invalidReceiptState = true;
+        }
+        self::assertTrue($invalidReceiptState, 'Registered SQLite schema must reject invalid receipt state.');
     }
 
-    public function testIncomingConsumerResolveTriggersHonorsRouteGuardAndMessageUuid(): void
+    public function testOutgoingDeliveryRequiresDurableStoreAndPreventsConcurrentCrossChannelDuplicatesAndReconcilesUncertainCommits(): void
     {
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
         $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
-        $snapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
+        $snapshotCh1 = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human, self::CHANNEL_ID);
+        $snapshotCh2 = $this->makeMessageSnapshot('00000000-0000-4000-8000-000000000031', $human, self::CHANNEL_ID_2);
+        $this->seedOpenSource($env, $snapshotCh1);
+        $this->seedOpenSource($env, $snapshotCh2);
 
-        $guard = AgentRouteGuard::inMemory();
-        $consumer = $this->makeIncomingConsumer($snapshot, $guard);
-        $space = $this->makeSpaceStub('default');
-        $record = new OutboxRecord(
-            eventId: 'evt-outbox-distinct-id',
-            event: 'message.created',
-            payload: [
-                'id' => self::MESSAGE_UUID,
-                'channel_id' => self::CHANNEL_ID,
-                '__resource_revision' => 1,
-            ],
-            topic: self::CHANNEL_ID,
-        );
-
-        // When unassigned on a configured guard, IncomingConsumer fails closed (no-op).
-        self::assertTrue($guard->isConfigured());
-        self::assertSame([], $consumer->resolveTriggers($space, $record));
-
-        // When route is 'capture', IncomingConsumer must be a no-op.
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE);
-        self::assertSame([], $consumer->resolveTriggers($space, $record));
-
-        // When route is 'outbox', IncomingConsumer resolves trigger_key = chatom_message_uuid (never eventId).
-        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_OUTBOX);
-        $triggers = $consumer->resolveTriggers($space, $record);
-        self::assertCount(1, $triggers);
-        self::assertSame(self::MESSAGE_UUID, $triggers[0]['trigger_key']);
-        self::assertNotSame($record->eventId, $triggers[0]['trigger_key']);
-        self::assertSame(AgentRouteGuard::ROUTE_OUTBOX, $triggers[0]['route']);
-
-        // message.edit must return empty triggers.
-        $editRecord = new OutboxRecord(
-            eventId: 'evt-edit-1',
-            event: 'message.edit',
-            payload: [
-                'id' => self::MESSAGE_UUID,
-                'channel_id' => self::CHANNEL_ID,
-                '__resource_revision' => 2,
-            ],
-            topic: self::CHANNEL_ID,
-        );
-        self::assertSame([], $consumer->resolveTriggers($space, $editRecord));
-    }
-
-    public function testTextResponsePublisherIdempotencyNodesAndConflict(): void
-    {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-        $space = SpaceId::from('default');
-        $channel = ChannelId::from(self::CHANNEL_ID);
-        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
-        $triggerSnapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
-
-        $sentCommands = [];
-        $messages = new class($sentCommands) implements Messages
+        $access = $this->makeBridgeAccess($env, $snapshotCh1, $snapshotCh2);
+        $ownerGate = new class implements OwnerDeliveryGate
         {
-            /** @var array<string, array{hash: string, view: MessageView}> */
-            private array $byClientId = [];
-
-            private int $seq = 10;
-
-            /** @param list<SendMessage> $sentCommands */
-            public function __construct(private array &$sentCommands) {}
-
-            public function send(SendMessage $command): SendMessageResult
-            {
-                $this->sentCommands[] = $command;
-                $clientId = $command->clientMessageId ?? '';
-                $hash = hash('sha256', json_encode($command->content->toArray(), JSON_THROW_ON_ERROR));
-
-                if ($clientId !== '' && isset($this->byClientId[$clientId])) {
-                    if ($this->byClientId[$clientId]['hash'] !== $hash) {
-                        throw new ReceiptConflictException('duplicate client_message_id with different body');
-                    }
-
-                    return new SendMessageResult($this->byClientId[$clientId]['view'], ReceiptCode::Replayed);
-                }
-
-                $now = new DateTimeImmutable('2026-12-14T12:00:00+00:00');
-                $id = sprintf('00000000-0000-4000-8000-%012d', ++$this->seq);
-                $view = new MessageView(
-                    id: MessageId::from($id),
-                    channel: $command->channel,
-                    sender: $command->sender,
-                    type: MessageType::Regular,
-                    status: MessageStatus::Sent,
-                    content: $command->content,
-                    body: 'published',
-                    silent: false,
-                    replyTo: $command->replyTo,
-                    parent: null,
-                    reactions: [],
-                    clientMessageId: $command->clientMessageId,
-                    position: $this->seq,
-                    revision: 1,
-                    extraData: null,
-                    nodes: [],
-                    contributions: [],
-                    extra: [],
-                    editedAt: null,
-                    createdAt: $now,
-                    updatedAt: $now,
-                );
-
-                if ($clientId !== '') {
-                    $this->byClientId[$clientId] = ['hash' => $hash, 'view' => $view];
-                }
-
-                return new SendMessageResult($view, ReceiptCode::Created);
-            }
-
-            public function edit(EditMessage $command): MessageView
-            {
-                throw new \LogicException('not used');
-            }
-
-            public function delete(DeleteMessage $command): void {}
-
-            public function purge(PurgeMessage $command): void {}
-
-            public function find(FindMessage $query): MessageView
-            {
-                throw new \LogicException('not used');
-            }
-
-            public function findMany(FindMessages $query): array
-            {
-                return [];
-            }
-
-            public function history(MessageHistory $query): Page
-            {
-                return new Page([]);
-            }
+            public function assertCurrent(DeliveryIntent $intent, string $fence): void {}
         };
 
-        $outgoing = new OutgoingDelivery(
-            messages: $messages,
-            owner: new class implements OwnerDeliveryGate
-            {
-                public function assertCurrent(DeliveryIntent $intent, string $fence): void {}
-            },
-            access: $this->makePermissiveBridgeAccess($triggerSnapshot, $pdo),
-            receiptStore: $pdo,
-        );
+        // Composite-uniqueness destination store matching core Chatom's (channel_id, sender_type, sender_id, client_message_id).
+        $compositeMessages = $this->makeCompositeUniqueMessagesStore();
 
-        $publisher = new TextResponsePublisher($outgoing);
+        // 1) Missing durable receipt store must be rejected at construction (never optional!).
+        $rejectedMissingStore = false;
+        try {
+            new OutgoingDelivery($compositeMessages, $ownerGate, $access);
+        } catch (InvalidArgumentException) {
+            $rejectedMissingStore = true;
+        }
+        self::assertTrue($rejectedMissingStore, 'OutgoingDelivery must require a durable receipt store.');
 
-        $source = SourceReference::fromArray(['owner' => 'chatom', 'id' => self::MESSAGE_UUID, 'channel_id' => self::CHANNEL_ID]);
-        $input = new IncomingInput(
-            tenant: null,
-            origin: $space,
-            space: $space,
-            eventId: 'evt-1',
-            family: 'message.created',
-            source: $source,
-            revision: 1,
-            target: new IncomingTarget(self::BOT_ID, 'policy-v1'),
-        );
-        $response = ResponseIdentity::fromArray([
+        // 2) Concurrent different-intent collision on the SAME delivery_id across TWO DIFFERENT CHANNELS:
+        // Worker 1 claims delivery_id first; WHILE Worker 1 is inside Messages::send(), Worker 2 attempts
+        // to publish a different intent (channel 2) under the SAME delivery_id.
+        // Worker 2 must fail with DELIVERY_PAYLOAD_CONFLICT BEFORE calling Messages::send() -> only 1 message created!
+        $receiptPdo = new PDO('sqlite::memory:');
+        $receiptPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $worker1 = OutgoingDelivery::fromPdo($compositeMessages, $ownerGate, $access, $receiptPdo);
+        $worker2 = OutgoingDelivery::fromPdo($compositeMessages, $ownerGate, $access, $receiptPdo);
+        $publisher1 = new TextResponsePublisher($worker1);
+        $publisher2 = new TextResponsePublisher($worker2);
+
+        $deliveryId = 'delivery-concurrent-001';
+        $spaceId = SpaceId::from('default');
+        $inputCh1 = $this->makeIncomingInput($spaceId, self::CHANNEL_ID, self::MESSAGE_UUID);
+        $inputCh2 = $this->makeIncomingInput($spaceId, self::CHANNEL_ID_2, '00000000-0000-4000-8000-000000000031');
+        $response1 = ResponseIdentity::fromArray([
             'assistant_ref' => self::BOT_ID,
-            'session_ref' => 'sess-1',
+            'session_ref' => 'session-1',
             'turn_ref' => 'turn-1',
             'response_version' => 1,
             'state' => 'final',
             'supersedes' => null,
         ]);
 
-        $deliveryId = 'dlv-00000000-0000-4000-8000-000000000777';
-        $first = $publisher->publishText(
+        $worker2Conflict = false;
+        $worker2SendCallsBefore = 0;
+        $worker2SendCallsAfter = 0;
+        $compositeMessages->onBeforeInsert = static function () use (
+            &$worker2Conflict,
+            &$worker2SendCallsBefore,
+            &$worker2SendCallsAfter,
+            $compositeMessages,
+            $publisher2,
+            $deliveryId,
+            $spaceId,
+            $inputCh2,
+            $response1,
+        ): void {
+            $compositeMessages->onBeforeInsert = null;
+            $worker2SendCallsBefore = $compositeMessages->sendCalls;
+            try {
+                $publisher2->publishText(
+                    deliveryId: $deliveryId,
+                    tenant: null,
+                    space: $spaceId,
+                    destination: ChannelId::from(self::CHANNEL_ID_2),
+                    responseRef: 'resp-ch2',
+                    response: $response1,
+                    body: 'Conflicting destination body',
+                    input: $inputCh2,
+                    policyRevision: 'policy-v1',
+                    fence: 'fence-2',
+                );
+            } catch (BridgeFailure $failure) {
+                $worker2Conflict = $failure->reason === 'DELIVERY_PAYLOAD_CONFLICT';
+            }
+            $worker2SendCallsAfter = $compositeMessages->sendCalls;
+        };
+
+        $first = $publisher1->publishText(
             deliveryId: $deliveryId,
             tenant: null,
-            space: $space,
-            destination: $channel,
+            space: $spaceId,
+            destination: ChannelId::from(self::CHANNEL_ID),
             responseRef: 'resp-1',
-            response: $response,
-            body: 'Answer with citations',
-            input: $input,
+            response: $response1,
+            body: 'Authoritative response body',
+            input: $inputCh1,
             policyRevision: 'policy-v1',
             fence: 'fence-1',
-            citations: [['source' => $source, 'revision' => 1]],
+            citations: [['source' => SourceReference::fromArray(['owner' => 'chatom', 'id' => self::MESSAGE_UUID, 'channel_id' => self::CHANNEL_ID]), 'revision' => 1]],
             artifacts: [['source' => SourceReference::fromArray(['owner' => 'artifacts', 'id' => 'art-1'])]],
             actions: [['source' => SourceReference::fromArray(['owner' => 'actions', 'id' => 'act-1'])]],
         );
 
-        self::assertSame($deliveryId, $first['delivery_id']);
+        self::assertTrue($worker2Conflict, 'Concurrent worker with different intent must hit DELIVERY_PAYLOAD_CONFLICT.');
+        self::assertSame($worker2SendCallsBefore, $worker2SendCallsAfter, 'Conflicting worker must never invoke Messages::send().');
+        self::assertCount(1, $compositeMessages->stored, 'Exactly 1 message must exist in destination store.');
+        self::assertSame(1, $first['revision']);
         self::assertSame(ReceiptCode::Created, $first['receipt']);
-        self::assertCount(1, $sentCommands);
-        self::assertSame($deliveryId, $sentCommands[0]->clientMessageId);
 
-        $extSlugs = array_map(
+        // Verify TextResponsePublisher attached all 4 canonical AgenTools extension nodes.
+        $extSlugs = array_values(array_map(
             static fn (array $attrs): string => (string) ($attrs['ext'] ?? ''),
-            $sentCommands[0]->content->extensionNodes(),
-        );
-        self::assertSame(
-            ['agentools.response', 'agentools.ai-citation', 'agentools.artifact-ref', 'agentools.action-ref'],
-            $extSlugs,
-        );
+            $compositeMessages->stored[0]->content->extensionNodes(),
+        ));
+        self::assertSame(['agentools.response', 'agentools.ai-citation', 'agentools.artifact-ref', 'agentools.action-ref'], $extSlugs);
 
-        // Replay with same delivery_id and identical payload returns same message_id and revision without creating a duplicate!
-        $replay = $publisher->publishText(
+        // 3) Original revision replay: even if the stored message is mutated to revision 2 later,
+        // replaying with the same delivery_id and identical payload returns original revision=1 without calling send().
+        $compositeMessages->bumpRevision($first['message_id'], 2);
+        $sendsBeforeReplay = $compositeMessages->sendCalls;
+        $replay = $publisher1->publishText(
             deliveryId: $deliveryId,
             tenant: null,
-            space: $space,
-            destination: $channel,
+            space: $spaceId,
+            destination: ChannelId::from(self::CHANNEL_ID),
             responseRef: 'resp-1',
-            response: $response,
-            body: 'Answer with citations',
-            input: $input,
+            response: $response1,
+            body: 'Authoritative response body',
+            input: $inputCh1,
             policyRevision: 'policy-v1',
             fence: 'fence-1',
-            citations: [['source' => $source, 'revision' => 1]],
+            citations: [['source' => SourceReference::fromArray(['owner' => 'chatom', 'id' => self::MESSAGE_UUID, 'channel_id' => self::CHANNEL_ID]), 'revision' => 1]],
             artifacts: [['source' => SourceReference::fromArray(['owner' => 'artifacts', 'id' => 'art-1'])]],
             actions: [['source' => SourceReference::fromArray(['owner' => 'actions', 'id' => 'act-1'])]],
         );
-
         self::assertSame($first['message_id'], $replay['message_id']);
-        self::assertSame($first['revision'], $replay['revision']);
+        self::assertSame(1, $replay['revision'], 'Replay must return the original committed revision.');
         self::assertSame(ReceiptCode::Replayed, $replay['receipt']);
-        self::assertCount(1, $sentCommands);
+        self::assertSame($sendsBeforeReplay, $compositeMessages->sendCalls, 'Committed replay must not re-call Messages::send().');
 
-        // Replay with same delivery_id and DIFFERENT body must throw conflict!
-        $this->expectException(BridgeFailure::class);
-        $this->expectExceptionMessage('DELIVERY_PAYLOAD_CONFLICT');
-        $publisher->publishText(
-            deliveryId: $deliveryId,
+        // 4) Uncertain commit + durable reconciliation:
+        // send() commits message M2 to Chatom, then throws a transient transport error.
+        $deliveryId2 = 'delivery-uncertain-002';
+        $response2 = ResponseIdentity::fromArray([
+            'assistant_ref' => self::BOT_ID,
+            'session_ref' => 'session-1',
+            'turn_ref' => 'turn-2',
+            'response_version' => 1,
+            'state' => 'final',
+            'supersedes' => null,
+        ]);
+        $compositeMessages->throwAfterInsertOnce = true;
+
+        $unknownThrown = false;
+        try {
+            $publisher1->publishText(
+                deliveryId: $deliveryId2,
+                tenant: null,
+                space: $spaceId,
+                destination: ChannelId::from(self::CHANNEL_ID),
+                responseRef: 'resp-2',
+                response: $response2,
+                body: 'Uncertain commit body',
+                input: $inputCh1,
+                policyRevision: 'policy-v1',
+                fence: 'fence-2',
+            );
+        } catch (BridgeFailure $failure) {
+            $unknownThrown = $failure->reason === 'DELIVERY_UNKNOWN';
+        }
+        self::assertTrue($unknownThrown);
+        self::assertCount(2, $compositeMessages->stored);
+
+        // While in 'claimed' state, a conflicting payload MUST still be rejected before send()!
+        $conflictWhileClaimed = false;
+        try {
+            $publisher1->publishText(
+                deliveryId: $deliveryId2,
+                tenant: null,
+                space: $spaceId,
+                destination: ChannelId::from(self::CHANNEL_ID),
+                responseRef: 'resp-2',
+                response: $response2,
+                body: 'Mutated body after crash',
+                input: $inputCh1,
+                policyRevision: 'policy-v1',
+                fence: 'fence-2',
+            );
+        } catch (BridgeFailure $failure) {
+            $conflictWhileClaimed = $failure->reason === 'DELIVERY_PAYLOAD_CONFLICT';
+        }
+        self::assertTrue($conflictWhileClaimed);
+
+        // Retrying with the identical payload reconciles cleanly to 'committed' with the original message!
+        $reconciled = $publisher1->publishText(
+            deliveryId: $deliveryId2,
             tenant: null,
-            space: $space,
-            destination: $channel,
-            responseRef: 'resp-1',
-            response: $response,
-            body: 'Mutated conflicting body',
-            input: $input,
+            space: $spaceId,
+            destination: ChannelId::from(self::CHANNEL_ID),
+            responseRef: 'resp-2',
+            response: $response2,
+            body: 'Uncertain commit body',
+            input: $inputCh1,
             policyRevision: 'policy-v1',
-            fence: 'fence-1',
+            fence: 'fence-2',
         );
+        self::assertSame($compositeMessages->stored[1]->id->value, $reconciled['message_id']);
+        self::assertSame(1, $reconciled['revision']);
+        self::assertSame(ReceiptCode::Replayed, $reconciled['receipt']);
+        self::assertCount(2, $compositeMessages->stored, 'Reconciliation must not create a duplicate message.');
+
+        // 5) Space-backed transactional OutgoingDelivery::forSpace() works cleanly against migrated space table.
+        $spaceDelivery = OutgoingDelivery::forSpace($compositeMessages, $ownerGate, $access, $env['transactions'], $env['spaces']);
+        $spacePublisher = new TextResponsePublisher($spaceDelivery);
+        $response3 = ResponseIdentity::fromArray([
+            'assistant_ref' => self::BOT_ID,
+            'session_ref' => 'session-1',
+            'turn_ref' => 'turn-3',
+            'response_version' => 1,
+            'state' => 'final',
+            'supersedes' => null,
+        ]);
+        $spaceResult = $spacePublisher->publishText(
+            deliveryId: 'delivery-space-003',
+            tenant: null,
+            space: $spaceId,
+            destination: ChannelId::from(self::CHANNEL_ID),
+            responseRef: 'resp-3',
+            response: $response3,
+            body: 'Space transactional body',
+            input: $inputCh1,
+            policyRevision: 'policy-v1',
+            fence: 'fence-3',
+        );
+        $spaceReplay = $spacePublisher->publishText(
+            deliveryId: 'delivery-space-003',
+            tenant: null,
+            space: $spaceId,
+            destination: ChannelId::from(self::CHANNEL_ID),
+            responseRef: 'resp-3',
+            response: $response3,
+            body: 'Space transactional body',
+            input: $inputCh1,
+            policyRevision: 'policy-v1',
+            fence: 'fence-3',
+        );
+        self::assertSame($spaceResult['message_id'], $spaceReplay['message_id']);
+        self::assertSame(ReceiptCode::Replayed, $spaceReplay['receipt']);
     }
 
-    private function makeAgentTrigger(
-        ActorRef $sender,
-        string $messageUuid,
-        ActorKind $senderKind = ActorKind::Human,
-        int $depth = 0,
-        ?DateTimeImmutable $editedAt = null,
-    ): AgentTrigger {
-        $now = new DateTimeImmutable('2026-12-14T12:00:00+00:00');
-        $view = new MessageView(
-            id: MessageId::from($messageUuid),
-            channel: ChannelId::from(self::CHANNEL_ID),
-            sender: $sender,
-            type: MessageType::Regular,
-            status: MessageStatus::Sent,
-            content: MessageDocument::fromPlainText('hello'),
-            body: 'hello',
-            silent: false,
-            replyTo: null,
-            parent: null,
-            reactions: [],
-            clientMessageId: null,
-            position: 1,
-            revision: $editedAt === null ? 1 : 2,
-            extraData: null,
-            nodes: [],
-            contributions: [],
-            extra: [],
-            editedAt: $editedAt,
-            createdAt: $now,
-            updatedAt: $now,
-            senderKind: $senderKind,
-        );
-
-        return new AgentTrigger(
-            space: SpaceId::from('default'),
-            channel: ChannelId::from(self::CHANNEL_ID),
-            message: $view,
-            agent: ActorRef::of(AssistantProvider::TYPE, self::BOT_ID),
-            channelType: 'messaging',
-            depth: $depth,
-        );
-    }
-
-    private function makeMessageSnapshot(string $uuid, ActorRef $sender): MessageSnapshot
+    /**
+     * @param  array<string, ActorKind>  $actorKinds
+     * @return array<string, mixed>
+     */
+    private function makeSpaceEnvironment(string $tablePrefix = 'sp1', array $actorKinds = []): array
     {
-        $now = new DateTimeImmutable('2026-12-14T12:00:00+00:00');
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $connection = new SQLiteConnection($pdo, ':memory:', '', ['driver' => 'sqlite']);
 
-        return new MessageSnapshot(
-            id: MessageId::from($uuid),
-            channel: ChannelId::from(self::CHANNEL_ID),
-            sender: $sender,
-            type: MessageType::Regular,
-            status: MessageStatus::Sent,
-            content: MessageDocument::fromPlainText('hello'),
-            body: 'hello',
-            silent: false,
-            parent: null,
-            threadRoot: null,
-            replyTo: null,
-            position: 1,
-            revision: 1,
-            createdAt: $now,
-            updatedAt: $now,
-            editedAt: null,
+        $step = new AgentRoutesSchema;
+        $schemaSpace = new SchemaSpace(
+            id: 'default',
+            isDefault: true,
+            connection: 'sqlite',
+            connectionPrefix: '',
+            idStrategy: IdStrategy::Uuid7,
+            tablePrefix: $tablePrefix,
         );
-    }
+        $spaceSchema = SpaceSchemaFactory::make(
+            space: $schemaSpace,
+            component: $step->id(),
+            owned: $step->tables(),
+            referenceable: $step->tables(),
+            writer: new LiveSchemaWriter($connection),
+            step: AgentRoutesSchema::STEP_ID,
+        );
+        $step->up($spaceSchema);
 
-    private function makeIncomingConsumer(MessageSnapshot $snapshot, AgentRouteGuard $guard): IncomingConsumer
-    {
-        $selection = new class implements IncomingSelection
+        $coreSpaceSchema = SpaceSchemaFactory::make(
+            space: $schemaSpace,
+            component: 'core',
+            owned: ['outbox', 'outbox_deliveries'],
+            referenceable: ['outbox', 'outbox_deliveries'],
+            writer: new LiveSchemaWriter($connection),
+            step: 'test_core_outbox',
+        );
+        (new CreateOutbox)->up($coreSpaceSchema);
+        (new CreateOutboxDeliveries)->up($coreSpaceSchema);
+
+        // Create lifecycle tables + messages extra_data table + agt_turns table on the same SQLite DB.
+        $sourcesTable = $schemaSpace->table('agentools_sources');
+        $messagesTable = $schemaSpace->table('messages');
+        $pdo->exec("CREATE TABLE {$sourcesTable} (source_key TEXT PRIMARY KEY, watermark INTEGER NOT NULL, admitted INTEGER NOT NULL, closed INTEGER NOT NULL, purged INTEGER NOT NULL)");
+        $pdo->exec("CREATE TABLE {$messagesTable} (id TEXT PRIMARY KEY, extra_data TEXT NULL)");
+        $pdo->exec(<<<'SQL'
+CREATE TABLE agt_turns (
+    turn_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_key TEXT NOT NULL UNIQUE,
+    payload_hash TEXT NOT NULL,
+    bot_id TEXT NOT NULL,
+    conversation_key TEXT NOT NULL,
+    trigger_key TEXT NOT NULL,
+    UNIQUE (bot_id, conversation_key, trigger_key)
+);
+SQL);
+
+        $space = new Space(id: 'default', idStrategy: 'uuid7', tablePrefix: $tablePrefix, connection: 'sqlite');
+        $spaceId = SpaceId::from('default');
+
+        $spaces = new class($space) implements SpaceDefinitions
         {
-            public function targets(SpaceId $origin, MessageSnapshot $message): array
+            public function __construct(private Space $space) {}
+
+            public function get(SpaceId $id): Space
             {
-                return [new IncomingTarget('00000000-0000-4000-8000-000000000010', 'policy-v1')];
-            }
-        };
-
-        $messages = new class($snapshot) implements MessageSnapshotReader
-        {
-            public function __construct(private MessageSnapshot $snapshot) {}
-
-            public function find(SpaceId $space, MessageId $id): ?MessageSnapshot
-            {
-                return $id->value === $this->snapshot->id->value ? $this->snapshot : null;
-            }
-
-            public function findMany(SpaceId $space, array $ids): array
-            {
-                return [$this->snapshot];
-            }
-        };
-
-        $deliveries = (new ReflectionClass(DeliveryWriter::class))->newInstanceWithoutConstructor();
-        $scope = $this->makeBridgeScope();
-        $lifecycle = (new ReflectionClass(SourceLifecycle::class))->newInstanceWithoutConstructor();
-
-        return new IncomingConsumer($selection, $messages, $deliveries, $scope, $lifecycle, $guard, 0);
-    }
-
-    private function makeSpaceDefinitions(): SpaceDefinitions
-    {
-        return new class implements SpaceDefinitions
-        {
-            public function get(SpaceId $space): Space
-            {
-                $reflection = new ReflectionClass(Space::class);
-                /** @var Space $instance */
-                $instance = $reflection->newInstanceWithoutConstructor();
-                $reflection->getProperty('id')->setValue($instance, $space->value);
-                if ($reflection->hasProperty('tableMap')) {
-                    $reflection->getProperty('tableMap')->setValue($instance, [
-                        'agentools_sources' => 'agentools_sources',
-                        'agentools_cleanup_receipts' => 'agentools_cleanup_receipts',
-                    ]);
-                }
-                if ($reflection->hasProperty('tablePrefix')) {
-                    $reflection->getProperty('tablePrefix')->setValue($instance, null);
-                }
-                if ($reflection->hasProperty('aliasOf')) {
-                    $reflection->getProperty('aliasOf')->setValue($instance, null);
-                }
-
-                return $instance;
+                return $this->space;
             }
 
             public function all(): array
             {
-                return [];
+                return [$this->space];
             }
 
-            public function has(SpaceId $space): bool
+            public function has(SpaceId $id): bool
             {
-                return true;
+                return $id->value === $this->space->id();
             }
 
             public function default(): Space
             {
-                return $this->get(SpaceId::from('default'));
-            }
-        };
-    }
-
-    private function makeBridgeScope(?SpaceDefinitions $spaces = null): BridgeScope
-    {
-        $spaces ??= $this->makeSpaceDefinitions();
-
-        $tenants = new class implements TenantContext
-        {
-            public function current(): ?TenantKey
-            {
-                return null;
+                return $this->space;
             }
         };
 
-        return new BridgeScope($spaces, $tenants);
-    }
-
-    private function makeSpaceStub(string $id): Space
-    {
-        return $this->makeSpaceDefinitions()->get(SpaceId::from($id));
-    }
-
-    private function makePermissiveBridgeAccess(MessageSnapshot $snapshot, PDO $pdo): BridgeAccess
-    {
-        $channelAccess = new class implements ChannelAccess
-        {
-            public function view(SpaceId $space, ChannelId $channel, ActorRef $actor): bool
-            {
-                return true;
-            }
-
-            public function decide(SpaceId $space, ChannelId $channel, ActorRef $actor, GrantableAction $action): AccessDecision
-            {
-                throw new LogicException('not used');
-            }
-
-            public function lock(OperationContext $context, ChannelId $channel): LockedChannel
-            {
-                throw new LogicException('not used');
-            }
-
-            public function reauthorize(OperationContext $context, LockedChannel $channel, ?GrantableAction $action, ChannelAccessIntent $intent = ChannelAccessIntent::Read): AuthorizedChannel
-            {
-                throw new LogicException('not used');
-            }
-        };
-
-        $viewerMessages = new class implements ViewerMessageReader
-        {
-            public function history(ViewerMessageHistory $query): Page
-            {
-                return new Page([]);
-            }
-
-            public function visibilityOf(SpaceId $space, ActorRef $viewer, array $references): array
-            {
-                $out = [];
-                foreach ($references as $ref) {
-                    $out[$ref->message->value] = MessageReadVisibility::Visible;
-                }
-
-                return $out;
-            }
-        };
-
-        $owners = new class implements OwnerVisibility
-        {
-            public function visible(SpaceId $space, ActorRef $viewer, array $sources): array
-            {
-                $out = [];
-                foreach ($sources as $s) {
-                    $out[$s->key()] = true;
-                }
-
-                return $out;
-            }
-        };
-
-        $snapshots = new class($snapshot) implements MessageSnapshotReader
-        {
-            public function __construct(private MessageSnapshot $snapshot) {}
-
-            public function find(SpaceId $space, MessageId $id): ?MessageSnapshot
-            {
-                return $id->value === $this->snapshot->id->value ? $this->snapshot : null;
-            }
-
-            public function findMany(SpaceId $space, array $ids): array
-            {
-                return [$this->snapshot];
-            }
-        };
-
-        $assistants = new class implements AssistantDirectory
-        {
-            public function resolveMany(array $ids): array
-            {
-                $out = [];
-                foreach ($ids as $id) {
-                    $out[$id] = new AssistantActor($id, 'Assistant');
-                }
-
-                return $out;
-            }
-        };
-
-        $pdo->exec('CREATE TABLE IF NOT EXISTS agentools_sources (source_key TEXT PRIMARY KEY, watermark INTEGER NOT NULL, admitted INTEGER NOT NULL, closed INTEGER NOT NULL, purged INTEGER NOT NULL)');
-
-        $connection = new SQLiteConnection($pdo);
-        $spaces = $this->makeSpaceDefinitions();
-        $scope = $this->makeBridgeScope($spaces);
         $transactions = new class($connection) implements SpaceTransactions
         {
             public function __construct(private Connection $connection) {}
 
             public function run(SpaceId $space, Closure $work): mixed
             {
-                return $work();
+                return $this->connection->transaction($work);
             }
 
             public function afterCommit(SpaceId $space, Closure $callback): void
@@ -781,21 +829,586 @@ SQL);
             public function assertSame(SpaceId $space, Model $model): void {}
         };
 
-        $deliveries = (new ReflectionClass(DeliveryWriter::class))->newInstanceWithoutConstructor();
-        $outbox = (new ReflectionClass(OutboxWriter::class))->newInstanceWithoutConstructor();
+        $tenantContext = new class implements TenantContext
+        {
+            public function current(): ?TenantKey
+            {
+                return null;
+            }
+        };
+
+        $scope = new BridgeScope($spaces, $tenantContext);
+
+        $container = new Container;
+        $graph = new CompiledPluginGraph(
+            deliveries: [
+                IncomingConsumer::KEY => new DeliveryDefinition(IncomingConsumer::KEY, IncomingDelivery::class, 1, [1]),
+                SourceLifecycle::DELIVERY => new DeliveryDefinition(SourceLifecycle::DELIVERY, \AgenTools\Chatom\Lifecycle\InvalidationDelivery::class, 1, [1]),
+            ],
+        );
+        $runtimeDefs = new RuntimeDefinitions(
+            settings: [],
+            spaces: new SpaceRegistry(['default' => $space]),
+            capabilities: new CapabilityRegistry([]),
+            digest: 'test',
+            schema: [],
+            unsafePaths: [],
+            plugins: $graph,
+        );
+        $container->instance(RuntimeDefinitions::class, $runtimeDefs);
+        $contributions = new PluginContributions($container);
+        $container->instance(PluginContributions::class, $contributions);
+        Container::setInstance($container);
+
+        $deliveries = Closure::bind(
+            static fn (): DeliveryWriter => new DeliveryWriter($transactions, $spaces, $contributions, $tenantContext),
+            null,
+            DeliveryWriter::class,
+        )();
+        $container->instance(DeliveryWriter::class, $deliveries);
+        $outbox = new OutboxWriter($transactions, $spaces);
+
         $lifecycle = new SourceLifecycle($transactions, $spaces, $scope, $deliveries, $outbox);
 
+        $kindMap = $actorKinds !== [] ? $actorKinds : [
+            ActorRef::USER => ActorKind::Human,
+            AssistantProvider::TYPE => ActorKind::Agent,
+        ];
+        $actors = new class($kindMap) implements ActorDirectory
+        {
+            /** @param array<string, ActorKind> $kinds */
+            public function __construct(private array $kinds) {}
+
+            public function resolve(ActorRef $ref): Actor
+            {
+                return new AssistantActor($ref->id, $ref->type);
+            }
+
+            public function resolveMany(array $refs): array
+            {
+                return [];
+            }
+
+            public function refOf(Actor $actor): ActorRef
+            {
+                return ActorRef::of(AssistantProvider::TYPE, $actor->getChatomId());
+            }
+
+            public function kindOf(ActorRef $ref): ActorKind
+            {
+                if (! isset($this->kinds[$ref->type])) {
+                    throw new RuntimeException("Unknown actor provider [{$ref->type}].");
+                }
+
+                return $this->kinds[$ref->type];
+            }
+
+            public function authenticate(Request $request): ?ActorRef
+            {
+                return null;
+            }
+        };
+
+        $botId = self::BOT_ID;
+        $selection = new class($botId) implements IncomingSelection
+        {
+            public function __construct(private string $botId) {}
+
+            public function targets(SpaceId $origin, MessageSnapshot $message): array
+            {
+                return [new IncomingTarget($this->botId, 'policy-v1')];
+            }
+        };
+
+        $inbox = new class($pdo) implements IncomingInbox
+        {
+            public function __construct(private PDO $pdo) {}
+
+            public function accept(IncomingInput $input): InboxAcceptance
+            {
+                $stmt = $this->pdo->prepare(
+                    'INSERT OR IGNORE INTO agt_turns (source_key, payload_hash, bot_id, conversation_key, trigger_key)'
+                    .' VALUES (:source_key, :payload_hash, :bot_id, :conversation_key, :trigger_key)',
+                );
+                $stmt->execute([
+                    ':source_key' => $input->key(),
+                    ':payload_hash' => $input->hash(),
+                    ':bot_id' => $input->target->assistant,
+                    ':conversation_key' => $input->source->channelId(),
+                    ':trigger_key' => $input->triggerKey(),
+                ]);
+
+                $existing = $this->pdo->prepare('SELECT turn_id, payload_hash FROM agt_turns WHERE source_key = :source_key LIMIT 1');
+                $existing->execute([':source_key' => $input->key()]);
+                $row = $existing->fetch(PDO::FETCH_ASSOC);
+
+                if (! is_array($row) || ! hash_equals((string) $row['payload_hash'], $input->hash())) {
+                    throw new BridgeFailure('INPUT_PAYLOAD_CONFLICT');
+                }
+
+                return new InboxAcceptance($input->key(), $input->hash(), $input->key(), 'turn-'.$row['turn_id']);
+            }
+        };
+
+        $messageReader = static fn (MessageSnapshot ...$snaps): MessageSnapshotReader => new class($snaps) implements MessageSnapshotReader
+        {
+            /** @var array<string, MessageSnapshot> */
+            private array $byId = [];
+
+            /** @param list<MessageSnapshot> $snaps */
+            public function __construct(array $snaps)
+            {
+                foreach ($snaps as $snap) {
+                    $this->byId[$snap->id->value] = $snap;
+                }
+            }
+
+            public function find(SpaceId $space, MessageId $id): ?MessageSnapshot
+            {
+                return $this->byId[$id->value] ?? null;
+            }
+
+            public function findMany(SpaceId $space, array $ids): array
+            {
+                $found = [];
+                foreach ($ids as $id) {
+                    if (isset($this->byId[$id->value])) {
+                        $found[] = $this->byId[$id->value];
+                    }
+                }
+
+                return $found;
+            }
+        };
+
+        // Keep an active transaction so SourceLifecycle::locked() succeeds inside consume().
+        $connection->beginTransaction();
+
+        return [
+            'pdo' => $pdo,
+            'connection' => $connection,
+            'space' => $space,
+            'spaceId' => $spaceId,
+            'spaces' => $spaces,
+            'transactions' => $transactions,
+            'scope' => $scope,
+            'deliveries' => $deliveries,
+            'lifecycle' => $lifecycle,
+            'actors' => $actors,
+            'selection' => $selection,
+            'inbox' => $inbox,
+            'messageReader' => $messageReader,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $env
+     * @return list<array{deliveryId: string, key: string, destinationKey: string, payload: array<string, mixed>}>
+     */
+    private function stagedDeliveries(array $env): array
+    {
+        $rows = $env['connection']->table($env['space']->table('outbox_deliveries'))
+            ->orderBy('id')
+            ->get(['delivery_id', 'consumer_key', 'destination_key', 'payload']);
+
+        $result = [];
+        foreach ($rows as $row) {
+            $result[] = [
+                'deliveryId' => (string) $row->delivery_id,
+                'key' => (string) $row->consumer_key,
+                'destinationKey' => (string) $row->destination_key,
+                'payload' => json_decode((string) $row->payload, true, flags: JSON_THROW_ON_ERROR),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  array<string, mixed>  $env
+     */
+    private function makeIncomingConsumer(array &$env, MessageSnapshot $snapshot, AgentRouteGuard $guard): IncomingConsumer
+    {
+        return new IncomingConsumer(
+            selection: $env['selection'],
+            messages: ($env['messageReader'])($snapshot),
+            deliveries: $env['deliveries'],
+            scope: $env['scope'],
+            lifecycle: $env['lifecycle'],
+            routeGuard: $guard,
+            actors: $env['actors'],
+            maxBotHops: 0,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $env
+     */
+    private function seedOpenSource(array $env, MessageSnapshot $snapshot): void
+    {
         $source = SourceReference::fromArray(['owner' => 'chatom', 'id' => $snapshot->id->value, 'channel_id' => $snapshot->channel->value]);
-        $sourceKey = $lifecycle->sourceKey(null, SpaceId::from('default'), $source);
-        $stmt = $pdo->prepare('INSERT OR REPLACE INTO agentools_sources (source_key, watermark, admitted, closed, purged) VALUES (:k, 1, 1, 0, 0)');
-        $stmt->execute([':k' => $sourceKey]);
+        $env['lifecycle']->admit($env['spaceId'], $source, $snapshot->revision);
+    }
+
+    /**
+     * @param  array<string, mixed>  $env
+     */
+    private function makeBridgeAccess(array $env, MessageSnapshot ...$snapshots): BridgeAccess
+    {
+        $channelAccess = new class implements ChannelAccess
+        {
+            public function view(SpaceId $space, ChannelId $channel, ActorRef $actor): bool
+            {
+                return true;
+            }
+
+            public function decide(SpaceId $space, ChannelId $channel, ActorRef $actor, GrantableAction $action): AccessDecision
+            {
+                throw new LogicException('Not used.');
+            }
+
+            public function lock(OperationContext $context, ChannelId $channel): LockedChannel
+            {
+                throw new LogicException('Not used.');
+            }
+
+            public function reauthorize(OperationContext $context, LockedChannel $channel, ?GrantableAction $action, ChannelAccessIntent $intent = ChannelAccessIntent::Read): AuthorizedChannel
+            {
+                throw new LogicException('Not used.');
+            }
+        };
+
+        $viewerReader = new class implements ViewerMessageReader
+        {
+            public function history(ViewerMessageHistory $query): Page
+            {
+                return new Page([], null);
+            }
+
+            public function visibilityOf(SpaceId $space, ActorRef $viewer, array $references): array
+            {
+                $result = [];
+                foreach ($references as $ref) {
+                    $result[$ref->message->value] = MessageReadVisibility::Visible;
+                }
+
+                return $result;
+            }
+        };
+
+        $ownerVisibility = new class implements OwnerVisibility
+        {
+            public function visible(SpaceId $space, ActorRef $viewer, array $sources): array
+            {
+                $result = [];
+                foreach ($sources as $source) {
+                    $result[$source->key()] = true;
+                }
+
+                return $result;
+            }
+        };
+
+        $assistants = new class implements AssistantDirectory
+        {
+            public function resolveMany(array $ids): array
+            {
+                $out = [];
+                foreach ($ids as $id) {
+                    $out[$id] = new AssistantActor($id, 'Assistant');
+                }
+
+                return $out;
+            }
+        };
 
         return new BridgeAccess(
-            access: new SourceAccess($channelAccess, $viewerMessages, $owners),
-            messages: $snapshots,
+            access: new SourceAccess($channelAccess, $viewerReader, $ownerVisibility),
+            messages: ($env['messageReader'])(...$snapshots),
             assistants: $assistants,
-            scope: $scope,
-            lifecycle: $lifecycle,
+            scope: $env['scope'],
+            lifecycle: $env['lifecycle'],
         );
+    }
+
+    private function makeCompositeUniqueMessagesStore(): Messages
+    {
+        return new class implements Messages
+        {
+            /** @var list<MessageView> */
+            public array $stored = [];
+
+            /** @var array<string, array{view: MessageView, body: string}> */
+            private array $byCompositeKey = [];
+
+            public int $sendCalls = 0;
+
+            /** @var (Closure(): void)|null */
+            public ?Closure $onBeforeInsert = null;
+
+            public bool $throwAfterInsertOnce = false;
+
+            public function bumpRevision(string $messageId, int $newRevision): void
+            {
+                foreach ($this->stored as $index => $view) {
+                    if ($view->id->value === $messageId) {
+                        $this->stored[$index] = new MessageView(
+                            id: $view->id,
+                            channel: $view->channel,
+                            sender: $view->sender,
+                            type: $view->type,
+                            status: $view->status,
+                            content: $view->content,
+                            body: $view->body,
+                            silent: $view->silent,
+                            replyTo: $view->replyTo,
+                            parent: $view->parent,
+                            reactions: $view->reactions,
+                            clientMessageId: $view->clientMessageId,
+                            position: $view->position,
+                            revision: $newRevision,
+                            extraData: $view->extraData,
+                            nodes: $view->nodes,
+                            contributions: $view->contributions,
+                            extra: $view->extra,
+                            editedAt: $view->editedAt,
+                            createdAt: $view->createdAt,
+                            updatedAt: $view->updatedAt,
+                            senderKind: $view->senderKind,
+                        );
+                    }
+                }
+            }
+
+            public function send(SendMessage $command): SendMessageResult
+            {
+                $this->sendCalls++;
+
+                if ($this->onBeforeInsert instanceof Closure) {
+                    ($this->onBeforeInsert)();
+                }
+
+                // Core Chatom composite uniqueness: (channel_id, sender_type, sender_id, client_message_id).
+                $compositeKey = implode('|', [
+                    $command->channel->value,
+                    $command->sender->type,
+                    $command->sender->id,
+                    (string) $command->clientMessageId,
+                ]);
+                $body = json_encode($command->content->toArray(), JSON_THROW_ON_ERROR);
+
+                if (isset($this->byCompositeKey[$compositeKey])) {
+                    $existing = $this->byCompositeKey[$compositeKey];
+                    if ($existing['body'] !== $body) {
+                        throw ReceiptConflictException::forMessage('Composite receipt conflict');
+                    }
+
+                    // Core replay returns current state of the message (which may have a bumped revision).
+                    $current = $existing['view'];
+                    foreach ($this->stored as $stored) {
+                        if ($stored->id->value === $existing['view']->id->value) {
+                            $current = $stored;
+
+                            break;
+                        }
+                    }
+
+                    return new SendMessageResult($current, ReceiptCode::Replayed);
+                }
+
+                $now = new DateTimeImmutable('2026-12-14T12:00:00+00:00');
+                $position = count($this->stored) + 1;
+                $view = new MessageView(
+                    id: MessageId::from(sprintf('00000000-0000-4000-8000-99999999%04d', $position)),
+                    channel: $command->channel,
+                    sender: $command->sender,
+                    type: MessageType::Regular,
+                    status: MessageStatus::Sent,
+                    content: $command->content,
+                    body: $body,
+                    silent: false,
+                    replyTo: $command->replyTo,
+                    parent: null,
+                    reactions: [],
+                    clientMessageId: $command->clientMessageId,
+                    position: $position,
+                    revision: 1,
+                    extraData: null,
+                    nodes: [],
+                    contributions: [],
+                    extra: [],
+                    editedAt: null,
+                    createdAt: $now,
+                    updatedAt: $now,
+                    senderKind: ActorKind::Agent,
+                );
+                $this->stored[] = $view;
+                $this->byCompositeKey[$compositeKey] = ['view' => $view, 'body' => $body];
+
+                if ($this->throwAfterInsertOnce) {
+                    $this->throwAfterInsertOnce = false;
+
+                    throw new RuntimeException('Simulated network drop after destination commit');
+                }
+
+                return new SendMessageResult($view, ReceiptCode::Created);
+            }
+
+            public function edit(EditMessage $command): MessageView
+            {
+                throw new LogicException('Not used.');
+            }
+
+            public function delete(DeleteMessage $command): void
+            {
+                throw new LogicException('Not used.');
+            }
+
+            public function purge(PurgeMessage $command): void
+            {
+                throw new LogicException('Not used.');
+            }
+
+            public function find(FindMessage $query): MessageView
+            {
+                throw new LogicException('Not used.');
+            }
+
+            public function findMany(FindMessages $query): array
+            {
+                return [];
+            }
+
+            public function history(MessageHistory $query): Page
+            {
+                return new Page([], null);
+            }
+        };
+    }
+
+    private function makeCoreOutboxRecord(string $eventId, string $messageUuid, ActorRef $sender): OutboxRecord
+    {
+        return new OutboxRecord(
+            eventId: $eventId,
+            event: 'message.created',
+            payload: [
+                'id' => $messageUuid,
+                'channel_id' => self::CHANNEL_ID,
+                'sender' => ['type' => $sender->type, 'id' => $sender->id],
+                'type' => MessageType::Regular->value,
+                'body' => 'Hello assistant',
+                'client_message_id' => null,
+                '__resource_revision' => 1,
+                '__channel_position' => 1,
+            ],
+            topic: self::CHANNEL_ID,
+        );
+    }
+
+    private function makeIncomingInput(SpaceId $spaceId, string $channelId, string $messageUuid): IncomingInput
+    {
+        return new IncomingInput(
+            tenant: null,
+            origin: $spaceId,
+            space: $spaceId,
+            eventId: 'evt-'.$messageUuid,
+            family: 'message.created',
+            source: SourceReference::fromArray(['owner' => 'chatom', 'id' => $messageUuid, 'channel_id' => $channelId]),
+            revision: 1,
+            target: new IncomingTarget(self::BOT_ID, 'policy-v1'),
+        );
+    }
+
+    private function makeMessageSnapshot(string $uuid, ActorRef $sender, string $channelId = self::CHANNEL_ID): MessageSnapshot
+    {
+        $now = new DateTimeImmutable('2026-12-14T12:00:00+00:00');
+
+        return new MessageSnapshot(
+            id: MessageId::from($uuid),
+            channel: ChannelId::from($channelId),
+            sender: $sender,
+            type: MessageType::Regular,
+            status: MessageStatus::Sent,
+            content: MessageDocument::fromPlainText('Hello assistant'),
+            body: 'Hello assistant',
+            silent: false,
+            parent: null,
+            threadRoot: null,
+            replyTo: null,
+            position: 1,
+            revision: 1,
+            createdAt: $now,
+            updatedAt: $now,
+            editedAt: null,
+        );
+    }
+
+    private function makeAgentTrigger(
+        ActorRef $sender,
+        string $messageUuid,
+        ActorKind $senderKind = ActorKind::Human,
+        int $depth = 0,
+        ?DateTimeImmutable $editedAt = null,
+    ): AgentTrigger {
+        $now = new DateTimeImmutable('2026-12-14T12:00:00+00:00');
+        $view = new MessageView(
+            id: MessageId::from($messageUuid),
+            channel: ChannelId::from(self::CHANNEL_ID),
+            sender: $sender,
+            type: MessageType::Regular,
+            status: MessageStatus::Sent,
+            content: MessageDocument::fromPlainText('Hello assistant'),
+            body: 'Hello assistant',
+            silent: false,
+            replyTo: null,
+            parent: null,
+            reactions: [],
+            clientMessageId: null,
+            position: 1,
+            revision: $editedAt === null ? 1 : 2,
+            extraData: $depth > 0 ? ['chatom.agent.depth' => $depth] : null,
+            nodes: [],
+            contributions: [],
+            extra: [],
+            editedAt: $editedAt,
+            createdAt: $now,
+            updatedAt: $now,
+            senderKind: $senderKind,
+        );
+
+        return new AgentTrigger(
+            space: SpaceId::from('default'),
+            channel: ChannelId::from(self::CHANNEL_ID),
+            message: $view,
+            agent: ActorRef::of(AssistantProvider::TYPE, self::BOT_ID),
+            channelType: 'messaging',
+            depth: $depth,
+        );
+    }
+
+    private function makeNoopReply(): DurableAgentReply
+    {
+        return new class implements DurableAgentReply
+        {
+            public function send(string $slot, MessageDocument $content): MessageId
+            {
+                return MessageId::from('00000000-0000-4000-8000-000000000999');
+            }
+
+            public function draft(string $slot, MessageDocument $content): MessageId
+            {
+                return MessageId::from('00000000-0000-4000-8000-000000000999');
+            }
+
+            public function revise(string $slot, string $changeKey, MessageDocument $content): MessageId
+            {
+                return MessageId::from('00000000-0000-4000-8000-000000000999');
+            }
+
+            public function completed(string $slot): ?MessageId
+            {
+                return null;
+            }
+        };
     }
 }

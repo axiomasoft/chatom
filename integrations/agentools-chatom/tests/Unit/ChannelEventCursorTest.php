@@ -10,17 +10,22 @@ use AgenTools\Chatom\Schema\AgentRoutesSchema;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Enums\IdStrategy;
+use Chatom\Schema\Internal\Services\LiveSchemaWriter;
+use Chatom\Schema\Internal\Services\SpaceSchemaFactory;
 use Chatom\Spaces\Data\SpaceId;
 use Composer\Autoload\ClassLoader;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\SQLiteConnection;
 use InvalidArgumentException;
 use PDO;
-use PDOException;
 use PHPUnit\Framework\TestCase;
 
 foreach (ClassLoader::getRegisteredLoaders() as $loader) {
     $root = dirname(__DIR__, 4);
-    $loader->addPsr4('AgenTools\\Chatom\\', $root.'/integrations/agentools-chatom/src/');
-    $loader->addPsr4('AgenTools\\Chatom\\Tests\\', $root.'/integrations/agentools-chatom/tests/');
+    $loader->addPsr4('AgenTools\\Chatom\\', $root.'/integrations/agentools-chatom/src/', prepend: true);
+    $loader->addPsr4('AgenTools\\Chatom\\Tests\\', $root.'/integrations/agentools-chatom/tests/', prepend: true);
 }
 
 final class ChannelEventCursorTest extends TestCase
@@ -90,7 +95,7 @@ final class ChannelEventCursorTest extends TestCase
         self::assertSame('14', $batch3['last_event_id']);
     }
 
-    public function testTurnStatusAllowsOnlyServiceStatesAndSchemaRejectsUnknownEventKind(): void
+    public function testRegisteredSqliteSchemaEnforcesChannelEventConstraintsAndServiceTurnStatus(): void
     {
         $policy = new class implements VisibilityPolicy
         {
@@ -107,9 +112,30 @@ final class ChannelEventCursorTest extends TestCase
 
         $pdo = new PDO('sqlite::memory:');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        AgentRoutesSchema::installOnPdo($pdo);
+        $connection = new SQLiteConnection($pdo, ':memory:', '', ['driver' => 'sqlite']);
+        $step = new AgentRoutesSchema;
+        $schemaSpace = new SchemaSpace(
+            id: 'default',
+            isDefault: true,
+            connection: 'sqlite',
+            connectionPrefix: '',
+            idStrategy: IdStrategy::Uuid7,
+            tablePrefix: 'sp1',
+        );
+        $spaceSchema = SpaceSchemaFactory::make(
+            space: $schemaSpace,
+            component: $step->id(),
+            owned: $step->tables(),
+            referenceable: $step->tables(),
+            writer: new LiveSchemaWriter($connection),
+            step: AgentRoutesSchema::STEP_ID,
+        );
 
-        $cursor = ChannelEventCursor::fromPdo($pdo, $policy);
+        // Install via the actual registered SpaceSchema + LiveSchemaWriter migration path!
+        $step->up($spaceSchema);
+        $physicalTable = $schemaSpace->table(AgentRoutesSchema::CHANNEL_EVENTS_TABLE);
+
+        $cursor = ChannelEventCursor::fromPdo($pdo, $policy, $physicalTable);
         $channel = ChannelId::from('00000000-0000-4000-8000-000000000055');
         $cursor->appendTurnStatus($channel->value, 1, 'turn-1', 'queued');
         $cursor->appendTurnStatus($channel->value, 2, 'turn-1', 'thinking');
@@ -134,8 +160,46 @@ final class ChannelEventCursorTest extends TestCase
         }
         self::assertTrue($thrown, 'Non-service turn.status must be rejected.');
 
-        // SQL CHECK constraint on channel_events rejects unknown kinds directly.
-        $this->expectException(PDOException::class);
-        $pdo->exec("INSERT INTO channel_events (channel_id, event_seq, kind, payload_ref) VALUES ('c1', 99, 'text.delta', 'leak')");
+        // Registered SQLite migration constraints must reject unknown event kinds on INSERT and UPDATE.
+        $invalidKindRejected = false;
+        try {
+            $connection->table($physicalTable)->insert([
+                'channel_id' => 'c1',
+                'event_seq' => 99,
+                'kind' => 'text.delta',
+                'payload_ref' => 'leak',
+            ]);
+        } catch (QueryException) {
+            $invalidKindRejected = true;
+        }
+        self::assertTrue($invalidKindRejected, 'Registered SQLite schema must reject invalid channel_events.kind on INSERT.');
+
+        $invalidSeqRejected = false;
+        try {
+            $connection->table($physicalTable)->insert([
+                'channel_id' => 'c1',
+                'event_seq' => 0,
+                'kind' => 'message.created',
+                'payload_ref' => 'zero-seq',
+            ]);
+        } catch (QueryException) {
+            $invalidSeqRejected = true;
+        }
+        self::assertTrue($invalidSeqRejected, 'Registered SQLite schema must reject non-positive event_seq.');
+
+        $invalidUpdateRejected = false;
+        try {
+            $connection->table($physicalTable)
+                ->where('channel_id', $channel->value)
+                ->where('event_seq', 1)
+                ->update(['kind' => 'text.delta']);
+        } catch (QueryException) {
+            $invalidUpdateRejected = true;
+        }
+        self::assertTrue($invalidUpdateRejected, 'Registered SQLite schema must reject invalid channel_events.kind on UPDATE.');
+
+        // down() cleanly drops triggers and tables.
+        $step->down($spaceSchema);
+        self::assertFalse($connection->getSchemaBuilder()->hasTable($physicalTable));
     }
 }

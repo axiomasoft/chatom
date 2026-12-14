@@ -14,7 +14,14 @@ use AgenTools\TestKit\HistorySourceContractTest;
 use AgenToolsPlatform\Core\Security\ExecutionContext;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Authorization\Contracts\ChannelAccess;
+use Chatom\Authorization\Data\AccessDecision;
+use Chatom\Authorization\Data\AuthorizedChannel;
+use Chatom\Authorization\Data\LockedChannel;
+use Chatom\Authorization\Enums\ChannelAccessIntent;
+use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\ViewerMessageReader;
@@ -25,15 +32,18 @@ use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Data\Page;
+use Closure;
 use Composer\Autoload\ClassLoader;
 use DateTimeImmutable;
+use LogicException;
 
 foreach (ClassLoader::getRegisteredLoaders() as $loader) {
     $root = dirname(__DIR__, 4);
-    $loader->addPsr4('AgenTools\\Chatom\\', $root.'/integrations/agentools-chatom/src/');
-    $loader->addPsr4('AgenTools\\Chatom\\Tests\\', $root.'/integrations/agentools-chatom/tests/');
+    $loader->addPsr4('AgenTools\\Chatom\\', $root.'/integrations/agentools-chatom/src/', prepend: true);
+    $loader->addPsr4('AgenTools\\Chatom\\Tests\\', $root.'/integrations/agentools-chatom/tests/', prepend: true);
 
     if (! interface_exists(HistorySource::class, false) || ! class_exists(HistorySourceContractTest::class, false)) {
         $candidates = array_filter([
@@ -78,7 +88,27 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
     /** @var array<string, bool> */
     private array $policyDenied = [];
 
+    private bool $channelAllowed = true;
+
+    /** @var (Closure(MessageId): void)|null */
+    private ?Closure $onPolicyCheck = null;
+
+    /** @var list<int> */
+    private array $historyLimitsRequested = [];
+
+    private int $historyPageCalls = 0;
+
     private int $nextSeq = 0;
+
+    private ViewerMessageReader $reader;
+
+    private MessageSnapshotReader $snapshots;
+
+    private VisibilityPolicy $policy;
+
+    private TenantMapping $tenantMapping;
+
+    private ChannelAccess $channelAccess;
 
     private ChatomHistorySource $historySource;
 
@@ -92,18 +122,36 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         $this->human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000300');
         $this->store = [];
         $this->policyDenied = [];
+        $this->channelAllowed = true;
+        $this->onPolicyCheck = null;
+        $this->historyLimitsRequested = [];
+        $this->historyPageCalls = 0;
         $this->nextSeq = 0;
 
         $storeRef = &$this->store;
         $policyDeniedRef = &$this->policyDenied;
+        $channelAllowedRef = &$this->channelAllowed;
+        $onPolicyCheckRef = &$this->onPolicyCheck;
+        $limitsRef = &$this->historyLimitsRequested;
+        $pageCallsRef = &$this->historyPageCalls;
 
-        $reader = new class($storeRef) implements ViewerMessageReader
+        $this->reader = new class($storeRef, $limitsRef, $pageCallsRef) implements ViewerMessageReader
         {
-            /** @param array<string, array{view: MessageView, snapshot: MessageSnapshot, visibility: MessageReadVisibility}> $store */
-            public function __construct(private array &$store) {}
+            /**
+             * @param  array<string, array{view: MessageView, snapshot: MessageSnapshot, visibility: MessageReadVisibility}>  $store
+             * @param  list<int>  $limitsRequested
+             */
+            public function __construct(
+                private array &$store,
+                private array &$limitsRequested,
+                private int &$pageCalls,
+            ) {}
 
             public function history(ViewerMessageHistory $query): Page
             {
+                $this->pageCalls++;
+                $this->limitsRequested[] = $query->limit;
+
                 $items = [];
                 foreach ($this->store as $entry) {
                     $view = $entry['view'];
@@ -118,7 +166,12 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
 
                 usort($items, static fn (MessageView $a, MessageView $b): int => $b->position <=> $a->position);
 
-                return new Page($items, null);
+                $offset = $query->cursor !== null ? (int) $query->cursor : 0;
+                $slice = array_slice($items, $offset, $query->limit);
+                $nextOffset = $offset + count($slice);
+                $nextCursor = $nextOffset < count($items) ? (string) $nextOffset : null;
+
+                return new Page($slice, $nextCursor);
             }
 
             public function visibilityOf(SpaceId $space, ActorRef $viewer, array $references): array
@@ -140,7 +193,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
             }
         };
 
-        $snapshots = new class($storeRef) implements MessageSnapshotReader
+        $this->snapshots = new class($storeRef) implements MessageSnapshotReader
         {
             /** @param array<string, array{view: MessageView, snapshot: MessageSnapshot, visibility: MessageReadVisibility}> $store */
             public function __construct(private array &$store) {}
@@ -163,13 +216,20 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
             }
         };
 
-        $policy = new class($policyDeniedRef) implements VisibilityPolicy
+        $this->policy = new class($policyDeniedRef, $onPolicyCheckRef) implements VisibilityPolicy
         {
-            /** @param array<string, bool> $denied */
-            public function __construct(private array &$denied) {}
+            /**
+             * @param  array<string, bool>  $denied
+             * @param  (Closure(MessageId): void)|null  $onCheck
+             */
+            public function __construct(private array &$denied, private ?Closure &$onCheck) {}
 
             public function isMessageVisible(SpaceId $space, ChannelId $channel, ActorRef $viewer, MessageId $messageId): bool
             {
+                if ($this->onCheck instanceof Closure) {
+                    ($this->onCheck)($messageId);
+                }
+
                 return ! ($this->denied[$messageId->value] ?? false);
             }
 
@@ -179,7 +239,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
             }
         };
 
-        $tenantMapping = new class implements TenantMapping
+        $this->tenantMapping = new class implements TenantMapping
         {
             public function matches(?string $nativeTenant, ExecutionContext $context): bool
             {
@@ -194,13 +254,39 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
             }
         };
 
+        $this->channelAccess = new class($channelAllowedRef) implements ChannelAccess
+        {
+            public function __construct(private bool &$allowed) {}
+
+            public function view(SpaceId $space, ChannelId $channel, ActorRef $actor): bool
+            {
+                return $this->allowed;
+            }
+
+            public function decide(SpaceId $space, ChannelId $channel, ActorRef $actor, GrantableAction $action): AccessDecision
+            {
+                throw new LogicException('Not used.');
+            }
+
+            public function lock(OperationContext $context, ChannelId $channel): LockedChannel
+            {
+                throw new LogicException('Not used.');
+            }
+
+            public function reauthorize(OperationContext $context, LockedChannel $channel, ?GrantableAction $action, ChannelAccessIntent $intent = ChannelAccessIntent::Read): AuthorizedChannel
+            {
+                throw new LogicException('Not used.');
+            }
+        };
+
         $this->historySource = new ChatomHistorySource(
             space: $this->space,
             viewer: $this->viewer,
-            reader: $reader,
-            snapshots: $snapshots,
-            visibilityPolicy: $policy,
-            tenantMapping: $tenantMapping,
+            reader: $this->reader,
+            snapshots: $this->snapshots,
+            visibilityPolicy: $this->policy,
+            tenantMapping: $this->tenantMapping,
+            channelAccess: $this->channelAccess,
             tenant: 'org-00000000-0000-4000-8000-000000000999',
         );
     }
@@ -262,36 +348,78 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         $this->historySource->read($this->conversationKey(), $snapshot['history_cursor'], $snapshot['source_revision']);
     }
 
-    public function testRecentOmitsMessageWhoseSnapshotBecameHiddenUnderRace(): void
+    public function testConcurrentModerationInsidePolicyCallbackIsRejectedAcrossRecentReadAndTriggerCheck(): void
     {
         $first = $this->appendMessage('visible-1', 'visible');
-        $raced = $this->appendMessage('raced-hidden', 'visible');
+        $raced = $this->appendMessage('secret-hidden-during-policy', 'visible');
         $racedId = sprintf('00000000-0000-4000-8000-%012d', $raced);
 
-        // Simulate concurrent moderation hiding the snapshot while view still appears visible.
-        $existing = $this->store[$racedId];
-        $this->store[$racedId]['snapshot'] = new MessageSnapshot(
-            id: $existing['snapshot']->id,
-            channel: $existing['snapshot']->channel,
-            sender: $existing['snapshot']->sender,
-            type: MessageType::Regular,
-            status: MessageStatus::Hidden,
-            content: $existing['snapshot']->content,
-            body: $existing['snapshot']->body,
-            silent: false,
-            parent: null,
-            threadRoot: null,
-            replyTo: null,
-            position: $raced,
-            revision: 2,
-            createdAt: $existing['snapshot']->createdAt,
-            updatedAt: $existing['snapshot']->updatedAt,
-            editedAt: null,
-        );
+        // Pin snapshot while both messages are still visible.
+        $pinned = $this->historySource->snapshot($this->conversationKey());
+        self::assertSame($raced, $pinned['history_cursor']);
+
+        // 1) recent(): moderation hides $racedId INSIDE the host VisibilityPolicy callback while policy returns true.
+        $this->onPolicyCheck = function (MessageId $id) use ($racedId, $raced): void {
+            if ($id->value === $racedId) {
+                $this->putMessage($racedId, $raced, 'secret-hidden-during-policy', MessageStatus::Hidden, revision: 2);
+            }
+        };
 
         $recent = $this->historySource->recent($this->conversationKey());
         self::assertSame([$first], array_column($recent, 'seq'));
+        self::assertSame(['visible-1'], array_column($recent, 'body_ref'));
+
+        // 2) read(): restore visibility so history() fetches it, then hide INSIDE policy callback -> must fail closed!
+        $this->putMessage($racedId, $raced, 'secret-hidden-during-policy', MessageStatus::Sent, revision: 1);
+        $readFailed = false;
+        try {
+            $this->historySource->read($this->conversationKey(), $pinned['history_cursor'], $pinned['source_revision']);
+        } catch (BridgeFailure $failure) {
+            $readFailed = $failure->reason === 'HISTORY_REVISION_MISMATCH';
+        }
+        self::assertTrue($readFailed, 'read() must fail closed when moderation hides a message during host policy IO.');
+
+        // 3) isTriggerStillVisible(): restore visibility before call, hide INSIDE policy callback -> must return false!
+        $this->putMessage($racedId, $raced, 'secret-hidden-during-policy', MessageStatus::Sent, revision: 1);
         self::assertFalse($this->historySource->isTriggerStillVisible($this->channel->value, $racedId));
+
+        // 4) Channel access revoked inside policy callback -> must also fail closed!
+        $this->putMessage($racedId, $raced, 'secret-hidden-during-policy', MessageStatus::Sent, revision: 1);
+        $this->onPolicyCheck = function (): void {
+            $this->channelAllowed = false;
+        };
+        self::assertFalse($this->historySource->isTriggerStillVisible($this->channel->value, $racedId));
+        $this->channelAllowed = true;
+        self::assertSame([], $this->historySource->recent($this->conversationKey()));
+    }
+
+    public function testPaginationLimitsAreRespectedAndRecentStopsEarly(): void
+    {
+        for ($i = 1; $i <= 6; $i++) {
+            $this->appendMessage("msg-{$i}", 'visible');
+        }
+
+        $bounded = new ChatomHistorySource(
+            space: $this->space,
+            viewer: $this->viewer,
+            reader: $this->reader,
+            snapshots: $this->snapshots,
+            visibilityPolicy: $this->policy,
+            tenantMapping: $this->tenantMapping,
+            channelAccess: $this->channelAccess,
+            paginationLimits: new PaginationLimits(defaultLimit: 2, maxLimit: 2),
+        );
+
+        self::assertSame(2, $bounded->pageLimit());
+
+        $this->historyLimitsRequested = [];
+        $this->historyPageCalls = 0;
+
+        $recent = $bounded->recent($this->conversationKey(), limit: 2);
+        self::assertSame([5, 6], array_column($recent, 'seq'));
+        self::assertSame(['msg-5', 'msg-6'], array_column($recent, 'body_ref'));
+        self::assertSame(1, $this->historyPageCalls, 'recent(limit: 2) must stop scanning after collecting 2 eligible messages.');
+        self::assertSame([2], $this->historyLimitsRequested);
     }
 
     private function putMessage(string $id, int $seq, string $body, MessageStatus $status, int $revision = 1): void

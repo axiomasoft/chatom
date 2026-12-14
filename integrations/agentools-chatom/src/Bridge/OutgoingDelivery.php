@@ -8,27 +8,99 @@ use AgenTools\Chatom\Contracts\OwnerDeliveryGate;
 use AgenTools\Chatom\Data\DeliveryIntent;
 use AgenTools\Chatom\Data\DestinationReceipt;
 use AgenTools\Chatom\Data\SourceReference;
+use AgenTools\Chatom\Schema\AgentRoutesSchema;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Illuminate\Database\Connection;
+use InvalidArgumentException;
 use PDO;
+use PDOException;
 use Throwable;
 
 /**
- * Stateless destination adapter enforcing UNIQUE(client_message_id = delivery_id).
+ * Destination adapter enforcing mandatory atomic UNIQUE(client_message_id = delivery_id).
  *
- * Scheduling, response persistence and delivery state stay with AgenTools.
+ * Claims `client_message_id` with its complete delivery-intent payload hash durably BEFORE
+ * calling {@see Messages::send()}, couples the claim with the destination write inside the
+ * space transaction when space-backed, reconciles uncertain prior claims durably, and replays
+ * the original committed `message_id` and `revision`.
  */
 final readonly class OutgoingDelivery
 {
-    public const string RECEIPTS_TABLE = 'agentools_delivery_receipts';
+    public const string RECEIPTS_TABLE = AgentRoutesSchema::DELIVERY_RECEIPTS_TABLE;
+
+    private const string STATE_CLAIMED = 'claimed';
+
+    private const string STATE_COMMITTED = 'committed';
+
+    private const int MAX_BEGIN_RETRIES = 5;
+
+    private string $table;
 
     public function __construct(
         private Messages $messages,
         private OwnerDeliveryGate $owner,
         private BridgeAccess $access,
         private ?PDO $receiptStore = null,
-    ) {}
+        private ?SpaceTransactions $transactions = null,
+        private ?SpaceDefinitions $spaces = null,
+        string $table = self::RECEIPTS_TABLE,
+    ) {
+        if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $table) !== 1) {
+            throw new InvalidArgumentException('Invalid delivery receipts table identifier.');
+        }
+
+        $hasPdo = $receiptStore instanceof PDO;
+        $hasSpace = $transactions instanceof SpaceTransactions && $spaces instanceof SpaceDefinitions;
+
+        if (! $hasPdo && ! $hasSpace) {
+            throw new InvalidArgumentException(
+                'OutgoingDelivery requires a durable receipt store (PDO or SpaceTransactions + SpaceDefinitions).',
+            );
+        }
+
+        $this->table = $table;
+    }
+
+    public static function forSpace(
+        Messages $messages,
+        OwnerDeliveryGate $owner,
+        BridgeAccess $access,
+        SpaceTransactions $transactions,
+        SpaceDefinitions $spaces,
+        string $table = self::RECEIPTS_TABLE,
+    ): self {
+        return new self(
+            messages: $messages,
+            owner: $owner,
+            access: $access,
+            receiptStore: null,
+            transactions: $transactions,
+            spaces: $spaces,
+            table: $table,
+        );
+    }
+
+    public static function fromPdo(
+        Messages $messages,
+        OwnerDeliveryGate $owner,
+        BridgeAccess $access,
+        PDO $receiptStore,
+        string $table = self::RECEIPTS_TABLE,
+    ): self {
+        return new self(
+            messages: $messages,
+            owner: $owner,
+            access: $access,
+            receiptStore: $receiptStore,
+            transactions: null,
+            spaces: null,
+            table: $table,
+        );
+    }
 
     public function deliver(DeliveryIntent $intent, string $fence): DestinationReceipt
     {
@@ -47,11 +119,14 @@ final readonly class OutgoingDelivery
     }
 
     /**
-     * Deliver a response with explicit UNIQUE(client_message_id = delivery_id) guarantee.
+     * Deliver a response with mandatory pre-send UNIQUE(client_message_id = delivery_id) claim.
      *
-     * Replay with the same delivery_id and identical payload hash returns the previously
-     * created message_id and revision without creating a duplicate. Replay with a different
-     * body/hash throws BridgeFailure('DELIVERY_PAYLOAD_CONFLICT').
+     * - Replay with the same delivery_id and identical payload hash returns the previously
+     *   persisted message_id and original revision without creating a duplicate.
+     * - Replay or concurrent attempt with a different payload hash throws
+     *   BridgeFailure('DELIVERY_PAYLOAD_CONFLICT') BEFORE calling Messages::send().
+     * - Uncertain commit leaves a durable 'claimed' row that reconciles safely on retry with
+     *   the identical payload hash and continues blocking any conflicting payload hash.
      *
      * @return array{delivery_id: string, message_id: string, revision: int, receipt: ReceiptCode, payload_hash: string}
      */
@@ -72,58 +147,294 @@ final readonly class OutgoingDelivery
         );
 
         $payloadHash = $intent->hash();
-        $existing = $this->lookupReceipt($deliveryId);
 
-        if ($existing !== null) {
-            if (! hash_equals($existing['payload_hash'], $payloadHash)) {
-                throw new BridgeFailure('DELIVERY_PAYLOAD_CONFLICT');
+        if ($this->transactions instanceof SpaceTransactions && $this->spaces instanceof SpaceDefinitions) {
+            return $this->deliverInSpaceTransaction($intent, $fence, $deliveryId, $payloadHash);
+        }
+
+        assert($this->receiptStore instanceof PDO);
+
+        return $this->deliverWithPdoClaim($this->receiptStore, $intent, $fence, $deliveryId, $payloadHash);
+    }
+
+    /**
+     * Transactional coupling: claim, destination send, and committed receipt update run in one space transaction.
+     *
+     * @return array{delivery_id: string, message_id: string, revision: int, receipt: ReceiptCode, payload_hash: string}
+     */
+    private function deliverInSpaceTransaction(
+        DeliveryIntent $intent,
+        string $fence,
+        string $deliveryId,
+        string $payloadHash,
+    ): array {
+        $transactions = $this->transactions;
+        $spaces = $this->spaces;
+        assert($transactions instanceof SpaceTransactions && $spaces instanceof SpaceDefinitions);
+
+        return $transactions->run($intent->space, function () use ($transactions, $spaces, $intent, $fence, $deliveryId, $payloadHash): array {
+            $connection = $transactions->connection($intent->space);
+            $physicalTable = $spaces->get($intent->space)->table($this->table);
+
+            $claimed = $connection->table($physicalTable)->insertOrIgnore([
+                'client_message_id' => $deliveryId,
+                'payload_hash' => $payloadHash,
+                'state' => self::STATE_CLAIMED,
+                'space_id' => $intent->space->value,
+                'channel_id' => $intent->destination->value,
+                'message_id' => null,
+                'revision' => null,
+            ]);
+
+            if ($claimed === 0) {
+                $existing = $this->readSpaceReceipt($connection, $physicalTable, $deliveryId);
+                if ($existing === null || ! hash_equals($existing['payload_hash'], $payloadHash)) {
+                    throw new BridgeFailure('DELIVERY_PAYLOAD_CONFLICT');
+                }
+
+                if ($existing['state'] === self::STATE_COMMITTED
+                    && $existing['message_id'] !== null
+                    && $existing['revision'] !== null) {
+                    return [
+                        'delivery_id' => $deliveryId,
+                        'message_id' => $existing['message_id'],
+                        'revision' => $existing['revision'],
+                        'receipt' => ReceiptCode::Replayed,
+                        'payload_hash' => $payloadHash,
+                    ];
+                }
+            }
+
+            $result = $this->sendCommand($intent, $fence, $deliveryId);
+
+            $connection->table($physicalTable)
+                ->where('client_message_id', $deliveryId)
+                ->where('payload_hash', $payloadHash)
+                ->where('state', self::STATE_CLAIMED)
+                ->update([
+                    'state' => self::STATE_COMMITTED,
+                    'message_id' => $result->message->id->value,
+                    'revision' => $result->message->revision,
+                ]);
+
+            $persisted = $this->readSpaceReceipt($connection, $physicalTable, $deliveryId);
+            if ($persisted === null || ! hash_equals($persisted['payload_hash'], $payloadHash)
+                || $persisted['message_id'] === null || $persisted['revision'] === null) {
+                throw new BridgeFailure('DELIVERY_UNKNOWN');
             }
 
             return [
                 'delivery_id' => $deliveryId,
-                'message_id' => $existing['message_id'],
-                'revision' => $existing['revision'],
+                'message_id' => $persisted['message_id'],
+                'revision' => $persisted['revision'],
+                'receipt' => $claimed === 0 ? ReceiptCode::Replayed : $result->receipt,
+                'payload_hash' => $payloadHash,
+            ];
+        });
+    }
+
+    /**
+     * Durable pre-send claim + reconciliation protocol on a standalone PDO receipt store.
+     *
+     * @return array{delivery_id: string, message_id: string, revision: int, receipt: ReceiptCode, payload_hash: string}
+     */
+    private function deliverWithPdoClaim(
+        PDO $pdo,
+        DeliveryIntent $intent,
+        string $fence,
+        string $deliveryId,
+        string $payloadHash,
+    ): array {
+        $this->ensureReceiptTable($pdo);
+
+        // Step 1: Atomically claim UNIQUE(client_message_id) BEFORE calling Messages::send().
+        $claimResult = $this->claimOnPdo($pdo, $deliveryId, $payloadHash, $intent);
+
+        if ($claimResult['status'] === 'conflict') {
+            throw new BridgeFailure('DELIVERY_PAYLOAD_CONFLICT');
+        }
+
+        if ($claimResult['status'] === 'committed') {
+            return [
+                'delivery_id' => $deliveryId,
+                'message_id' => $claimResult['message_id'],
+                'revision' => $claimResult['revision'],
                 'receipt' => ReceiptCode::Replayed,
                 'payload_hash' => $payloadHash,
             ];
         }
 
-        $command = $intent->command($fence)->withClientMessageId($deliveryId);
+        $reconciling = $claimResult['status'] === 'reconcile';
 
-        try {
-            $result = $this->messages->send($command);
-        } catch (ReceiptConflictException) {
-            throw new BridgeFailure('DELIVERY_PAYLOAD_CONFLICT');
-        } catch (Throwable) {
-            // send can throw AFTER destination commit. Even cancellation/not-found must not claim no effect here.
-            throw new BridgeFailure('DELIVERY_UNKNOWN');
-        }
+        // Step 2: Send to destination. On any uncertain failure, the durable 'claimed' row remains
+        // persisted so retries with identical payload reconcile and conflicting payloads fail closed.
+        $result = $this->sendCommand($intent, $fence, $deliveryId);
 
-        $recorded = $this->recordReceipt($deliveryId, $payloadHash, $result->message->id->value, $result->message->revision);
+        // Step 3: Settle the durable claim to 'committed' preserving original message_id and revision.
+        $settled = $this->commitOnPdo($pdo, $deliveryId, $payloadHash, $result->message->id->value, $result->message->revision);
 
         return [
             'delivery_id' => $deliveryId,
-            'message_id' => $recorded['message_id'],
-            'revision' => $recorded['revision'],
-            'receipt' => $recorded['replayed'] ? ReceiptCode::Replayed : $result->receipt,
+            'message_id' => $settled['message_id'],
+            'revision' => $settled['revision'],
+            'receipt' => ($reconciling || $settled['already_committed']) ? ReceiptCode::Replayed : $result->receipt,
             'payload_hash' => $payloadHash,
         ];
     }
 
-    /**
-     * @return array{payload_hash: string, message_id: string, revision: int}|null
-     */
-    private function lookupReceipt(string $deliveryId): ?array
+    private function sendCommand(DeliveryIntent $intent, string $fence, string $deliveryId): \Chatom\Messages\Data\SendMessageResult
     {
-        if (! $this->receiptStore instanceof PDO) {
+        $command = $intent->command($fence)->withClientMessageId($deliveryId);
+
+        try {
+            return $this->messages->send($command);
+        } catch (ReceiptConflictException) {
+            throw new BridgeFailure('DELIVERY_PAYLOAD_CONFLICT');
+        } catch (Throwable) {
+            // send can throw AFTER destination commit. Never claim no effect or delete the durable claim.
+            throw new BridgeFailure('DELIVERY_UNKNOWN');
+        }
+    }
+
+    /**
+     * @return array{payload_hash: string, state: string, message_id: ?string, revision: ?int}|null
+     */
+    private function readSpaceReceipt(Connection $connection, string $physicalTable, string $deliveryId): ?array
+    {
+        $query = $connection->table($physicalTable)->where('client_message_id', $deliveryId);
+        if ($connection->transactionLevel() > 0 && $connection->getDriverName() !== 'sqlite') {
+            $query->lockForUpdate();
+        }
+        $row = $query->first(['payload_hash', 'state', 'message_id', 'revision']);
+
+        if ($row === null) {
             return null;
         }
 
-        $this->ensureReceiptTable($this->receiptStore);
+        return [
+            'payload_hash' => (string) $row->payload_hash,
+            'state' => (string) $row->state,
+            'message_id' => $row->message_id === null ? null : (string) $row->message_id,
+            'revision' => $row->revision === null ? null : (int) $row->revision,
+        ];
+    }
 
-        $stmt = $this->receiptStore->prepare(sprintf(
-            'SELECT payload_hash, message_id, revision FROM %s WHERE client_message_id = :client_message_id LIMIT 1',
-            self::RECEIPTS_TABLE,
+    /**
+     * @return array{status: 'claimed'|'reconcile'|'conflict'}|array{status: 'committed', message_id: string, revision: int}
+     */
+    private function claimOnPdo(PDO $pdo, string $deliveryId, string $payloadHash, DeliveryIntent $intent): array
+    {
+        $started = $this->beginWriteTransaction($pdo);
+
+        try {
+            $stmt = $pdo->prepare(sprintf(
+                'INSERT INTO %s (client_message_id, payload_hash, state, space_id, channel_id, message_id, revision)'
+                .' VALUES (:client_message_id, :payload_hash, :state, :space_id, :channel_id, NULL, NULL)'
+                .' ON CONFLICT (client_message_id) DO NOTHING',
+                $this->table,
+            ));
+            $stmt->execute([
+                ':client_message_id' => $deliveryId,
+                ':payload_hash' => $payloadHash,
+                ':state' => self::STATE_CLAIMED,
+                ':space_id' => $intent->space->value,
+                ':channel_id' => $intent->destination->value,
+            ]);
+
+            if ($stmt->rowCount() > 0) {
+                if ($started) {
+                    $pdo->exec('COMMIT');
+                }
+
+                return ['status' => 'claimed'];
+            }
+
+            $existing = $this->readPdoReceipt($pdo, $deliveryId);
+
+            if ($started) {
+                $pdo->exec('COMMIT');
+            }
+
+            if ($existing === null || ! hash_equals($existing['payload_hash'], $payloadHash)) {
+                return ['status' => 'conflict'];
+            }
+
+            if ($existing['state'] === self::STATE_COMMITTED
+                && $existing['message_id'] !== null
+                && $existing['revision'] !== null) {
+                return [
+                    'status' => 'committed',
+                    'message_id' => $existing['message_id'],
+                    'revision' => $existing['revision'],
+                ];
+            }
+
+            return ['status' => 'reconcile'];
+        } catch (Throwable $exception) {
+            if ($started && $pdo->inTransaction()) {
+                $pdo->exec('ROLLBACK');
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * @return array{message_id: string, revision: int, already_committed: bool}
+     */
+    private function commitOnPdo(PDO $pdo, string $deliveryId, string $payloadHash, string $messageId, int $revision): array
+    {
+        $started = $this->beginWriteTransaction($pdo);
+
+        try {
+            $stmt = $pdo->prepare(sprintf(
+                'UPDATE %s SET state = :committed, message_id = :message_id, revision = :revision'
+                .' WHERE client_message_id = :client_message_id AND payload_hash = :payload_hash AND state = :claimed',
+                $this->table,
+            ));
+            $stmt->execute([
+                ':committed' => self::STATE_COMMITTED,
+                ':message_id' => $messageId,
+                ':revision' => $revision,
+                ':client_message_id' => $deliveryId,
+                ':payload_hash' => $payloadHash,
+                ':claimed' => self::STATE_CLAIMED,
+            ]);
+
+            $updated = $stmt->rowCount() > 0;
+            $persisted = $this->readPdoReceipt($pdo, $deliveryId);
+
+            if ($started) {
+                $pdo->exec('COMMIT');
+            }
+
+            if ($persisted === null || ! hash_equals($persisted['payload_hash'], $payloadHash)
+                || $persisted['message_id'] === null || $persisted['revision'] === null) {
+                throw new BridgeFailure('DELIVERY_PAYLOAD_CONFLICT');
+            }
+
+            return [
+                'message_id' => $persisted['message_id'],
+                'revision' => $persisted['revision'],
+                'already_committed' => ! $updated,
+            ];
+        } catch (Throwable $exception) {
+            if ($started && $pdo->inTransaction()) {
+                $pdo->exec('ROLLBACK');
+            }
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * @return array{payload_hash: string, state: string, message_id: ?string, revision: ?int}|null
+     */
+    private function readPdoReceipt(PDO $pdo, string $deliveryId): ?array
+    {
+        $stmt = $pdo->prepare(sprintf(
+            'SELECT payload_hash, state, message_id, revision FROM %s WHERE client_message_id = :client_message_id LIMIT 1',
+            $this->table,
         ));
         $stmt->execute([':client_message_id' => $deliveryId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -134,62 +445,74 @@ final readonly class OutgoingDelivery
 
         return [
             'payload_hash' => (string) $row['payload_hash'],
-            'message_id' => (string) $row['message_id'],
-            'revision' => (int) $row['revision'],
+            'state' => (string) $row['state'],
+            'message_id' => $row['message_id'] === null ? null : (string) $row['message_id'],
+            'revision' => $row['revision'] === null ? null : (int) $row['revision'],
         ];
     }
 
     /**
-     * @return array{message_id: string, revision: int, replayed: bool}
+     * Open a write transaction using BEGIN IMMEDIATE on SQLite (retry on SQLITE_BUSY ONLY at BEGIN).
      */
-    private function recordReceipt(string $deliveryId, string $payloadHash, string $messageId, int $revision): array
+    private function beginWriteTransaction(PDO $pdo): bool
     {
-        if (! $this->receiptStore instanceof PDO) {
-            return ['message_id' => $messageId, 'revision' => $revision, 'replayed' => false];
+        if ($pdo->inTransaction()) {
+            return false;
         }
 
-        $this->ensureReceiptTable($this->receiptStore);
+        $driver = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $sql = $driver === 'sqlite' ? 'BEGIN IMMEDIATE' : 'BEGIN';
 
-        $stmt = $this->receiptStore->prepare(sprintf(
-            'INSERT INTO %s (client_message_id, payload_hash, message_id, revision)'
-            .' VALUES (:client_message_id, :payload_hash, :message_id, :revision)'
-            .' ON CONFLICT (client_message_id) DO NOTHING',
-            self::RECEIPTS_TABLE,
-        ));
-        $stmt->execute([
-            ':client_message_id' => $deliveryId,
-            ':payload_hash' => $payloadHash,
-            ':message_id' => $messageId,
-            ':revision' => $revision,
-        ]);
+        for ($attempt = 1; $attempt <= self::MAX_BEGIN_RETRIES; $attempt++) {
+            try {
+                $pdo->exec($sql);
 
-        if ($stmt->rowCount() > 0) {
-            return ['message_id' => $messageId, 'revision' => $revision, 'replayed' => false];
+                return true;
+            } catch (PDOException $exception) {
+                $isBusy = $driver === 'sqlite'
+                    && (str_contains(strtolower($exception->getMessage()), 'locked')
+                        || str_contains(strtolower($exception->getMessage()), 'busy'));
+
+                if (! $isBusy || $attempt === self::MAX_BEGIN_RETRIES) {
+                    throw $exception;
+                }
+
+                usleep($attempt * 5000);
+            }
         }
 
-        $existing = $this->lookupReceipt($deliveryId);
-
-        if ($existing === null || ! hash_equals($existing['payload_hash'], $payloadHash)) {
-            throw new BridgeFailure('DELIVERY_PAYLOAD_CONFLICT');
-        }
-
-        return [
-            'message_id' => $existing['message_id'],
-            'revision' => $existing['revision'],
-            'replayed' => true,
-        ];
+        return false;
     }
 
     private function ensureReceiptTable(PDO $pdo): void
     {
-        $pdo->exec(sprintf(
-            'CREATE TABLE IF NOT EXISTS %s ('
-            .' client_message_id VARCHAR(128) NOT NULL PRIMARY KEY,'
-            .' payload_hash VARCHAR(64) NOT NULL,'
-            .' message_id VARCHAR(128) NOT NULL,'
-            .' revision BIGINT NOT NULL'
-            .')',
-            self::RECEIPTS_TABLE,
-        ));
+        $driver = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $sql = $driver === 'pgsql'
+            ? sprintf(
+                'CREATE TABLE IF NOT EXISTS %s ('
+                .' client_message_id VARCHAR(128) NOT NULL PRIMARY KEY,'
+                .' payload_hash VARCHAR(64) NOT NULL,'
+                ." state VARCHAR(16) NOT NULL CHECK (state IN ('claimed', 'committed')),"
+                .' space_id VARCHAR(64) NOT NULL,'
+                .' channel_id VARCHAR(64) NOT NULL,'
+                .' message_id VARCHAR(128) NULL,'
+                .' revision BIGINT NULL'
+                .')',
+                $this->table,
+            )
+            : sprintf(
+                'CREATE TABLE IF NOT EXISTS %s ('
+                .' client_message_id TEXT NOT NULL PRIMARY KEY,'
+                .' payload_hash TEXT NOT NULL,'
+                ." state TEXT NOT NULL CHECK (state IN ('claimed', 'committed')),"
+                .' space_id TEXT NOT NULL,'
+                .' channel_id TEXT NOT NULL,'
+                .' message_id TEXT NULL,'
+                .' revision INTEGER NULL'
+                .')',
+                $this->table,
+            );
+
+        $pdo->exec($sql);
     }
 }

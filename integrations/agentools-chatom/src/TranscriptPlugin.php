@@ -20,6 +20,7 @@ use AgenTools\Chatom\Schema\AgentRoutesSchema;
 use AgenTools\Chatom\Schema\LifecycleSchema;
 use AgenTools\Chatom\Stages\AuthorizeDelivery;
 use AgenTools\Chatom\Stages\ValidateTranscript;
+use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Operations\Pipeline\CoreStages;
@@ -39,7 +40,7 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
 {
     public const string ROUTES_SCHEMA_ID = AgentRoutesSchema::COMPONENT_ID;
 
-    public const string ROUTE_GUARD_STAGE = 'agentools.guard-agent-route';
+    public const string CAPTURE_HANDLER_KEY = AgentRouteGuard::CAPTURE_HANDLER_KEY;
 
     public const array CODECS = ['agentools.ai-citation' => CitationCodec::class, 'agentools.artifact-ref' => ArtifactCodec::class,
         'agentools.action-ref' => ActionCodec::class, 'agentools.response' => ResponseCodec::class];
@@ -59,6 +60,17 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
         $registrar->delivery(new DeliveryDefinition(SourceLifecycle::DELIVERY, InvalidationDelivery::class, 1, [1]));
         $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(IncomingConsumer::KEY, IncomingConsumer::class));
         $registrar->delivery(new DeliveryDefinition(IncomingConsumer::KEY, IncomingDelivery::class, 1, [1]));
+        $registrar->agent(new AgentDefinition(
+            actorType: AssistantProvider::TYPE,
+            handler: AgentRouteGuard::class,
+            trigger: AgentRouteGuard::class,
+            maxDepth: 1,
+            allowedAgentOrigins: [],
+            durable: true,
+            handlerKey: self::CAPTURE_HANDLER_KEY,
+            version: 1,
+            supportedVersions: [1],
+        ));
         $registrar->stage(StageDefinition::make('agentools.authorize-delivery')->for('message.send')->in(Phase::Reauthorize)
             ->after('agentools.reauthorize-transcript')->handledBy(AuthorizeDelivery::class));
         foreach (self::CODECS as $slug => $codec) {
@@ -73,8 +85,6 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
         }
         $registrar->stage(StageDefinition::make('agentools.validate-transcript')->for('message.send')->in(Phase::Validate)
             ->after(CoreStages::VALIDATE_CONTENT)->handledBy(ValidateTranscript::class));
-        $registrar->stage(StageDefinition::make(self::ROUTE_GUARD_STAGE)->for('message.send')->in(Phase::Validate)
-            ->after('agentools.validate-transcript')->handledBy(AgentRouteGuard::class));
         $registrar->stage(StageDefinition::make('agentools.reauthorize-transcript')->for('message.send')->in(Phase::Reauthorize)
             ->after(CoreStages::REAUTHORIZE_SENDER)->handledBy(ValidateTranscript::class));
         $registrar->stage(StageDefinition::make('agentools.validate-edit')->for('message.edit')->in(Phase::Validate)

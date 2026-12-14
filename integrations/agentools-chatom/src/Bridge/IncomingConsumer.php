@@ -9,6 +9,7 @@ use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\IncomingTarget;
 use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Lifecycle\SourceLifecycle;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
@@ -18,7 +19,9 @@ use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Throwable;
 
 final readonly class IncomingConsumer implements OutboxConsumer
 {
@@ -30,7 +33,8 @@ final readonly class IncomingConsumer implements OutboxConsumer
         private DeliveryWriter $deliveries,
         private BridgeScope $scope,
         private SourceLifecycle $lifecycle,
-        private ?AgentRouteGuard $routeGuard = null,
+        private AgentRouteGuard $routeGuard,
+        private ActorDirectory $actors,
         private int $maxBotHops = 0,
     ) {}
 
@@ -53,8 +57,8 @@ final readonly class IncomingConsumer implements OutboxConsumer
      * Evaluate outbox trigger admissions without mutating outbox delivery state.
      *
      * Enforces:
-     * - `AgentRouteGuard` (`route === 'outbox'`, else no-op)
-     * - bot message suppression (all bot/agent senders + `max_bot_hops`)
+     * - fail-closed `AgentRouteGuard` (`route === 'outbox'`, else no-op)
+     * - authoritative bot suppression via {@see ActorDirectory::kindOf()} + trusted `chatom.agent.depth`
      * - no auto-trigger on `message.edit` / `message.updated`
      * - `trigger_key` derived strictly from `chatom_message_uuid`
      *
@@ -77,12 +81,12 @@ final readonly class IncomingConsumer implements OutboxConsumer
         $origin = $space->spaceId();
         $message = $this->messages->find($origin, MessageId::from($id));
 
-        if (! $this->isEligibleSourceMessage($message, $channel, $revision, $record)) {
+        if (! $this->isEligibleSourceMessage($origin, $message, $channel, $revision, $record)) {
             return [];
         }
 
         assert($message instanceof MessageSnapshot);
-        $targets = $this->admittedTargets($this->selection->targets($origin, $message), $channel);
+        $targets = $this->admittedTargets($origin, $this->selection->targets($origin, $message), $channel);
         $triggerKey = self::triggerKey($message);
         $resolved = [];
 
@@ -115,38 +119,49 @@ final readonly class IncomingConsumer implements OutboxConsumer
 
         if (in_array($record->event, ['message.updated', 'message.edit', 'message.hidden', 'message.deleted'], true)) {
             // Explicit cancellation policy: source edits/redaction never reopen the original Turn or auto-generate.
-            $this->lifecycle->invalidate($origin, $source, $revision, $record->eventId, $record->event);
+            $cause = $record->event === 'message.edit' ? 'message.updated' : $record->event;
+            $this->lifecycle->invalidate($origin, $source, $revision, $record->eventId, $cause);
 
             return true;
         }
         $message = $this->messages->find($origin, MessageId::from($id));
 
-        if (! $this->isEligibleSourceMessage($message, $channel, $revision, $record)) {
+        if (! $this->isEligibleSourceMessage($origin, $message, $channel, $revision, $record)) {
             return false;
         }
         assert($message instanceof MessageSnapshot);
 
-        $targets = $this->admittedTargets($this->selection->targets($origin, $message), $channel);
+        $targets = $this->admittedTargets($origin, $this->selection->targets($origin, $message), $channel);
 
         if ($targets === [] || ! $this->lifecycle->admit($origin, $source, $revision)) {
             return false;
         }
 
-        // Canonical turn trigger_key is strictly chatom_message_uuid (validated before staging).
-        self::triggerKey($message);
+        // Canonical turn trigger_key is strictly chatom_message_uuid (never outbox_event_id).
+        $triggerKey = self::triggerKey($message);
 
         $tenant = $this->scope->tenant();
         $canonical = $this->scope->canonical($origin);
         $event = DeliverySource::event($record->eventId);
         foreach ($targets as $target) {
-            $input = new IncomingInput($tenant, $origin, $canonical, $record->eventId, $record->event, $source, $revision, $target);
+            $input = new IncomingInput(
+                tenant: $tenant,
+                origin: $origin,
+                space: $canonical,
+                eventId: $record->eventId,
+                family: $record->event,
+                source: $source,
+                revision: $revision,
+                target: $target,
+                triggerKey: $triggerKey,
+            );
             $this->deliveries->stage($origin, $event, self::KEY, $input->key(), $input->toArray());
         }
 
         return true;
     }
 
-    private function isEligibleSourceMessage(?MessageSnapshot $message, string $channel, int $revision, OutboxRecord $record): bool
+    private function isEligibleSourceMessage(SpaceId $origin, ?MessageSnapshot $message, string $channel, int $revision, OutboxRecord $record): bool
     {
         if (! $message instanceof MessageSnapshot
             || $message->channel->value !== $channel
@@ -156,15 +171,29 @@ final readonly class IncomingConsumer implements OutboxConsumer
             return false;
         }
 
-        $senderKind = ($record->payload['sender_kind'] ?? null) === ActorKind::Agent->value ? ActorKind::Agent : null;
-        $botHops = $record->payload['bot_hops'] ?? $record->payload['chatom_agent_depth'] ?? 0;
-        $botHops = is_int($botHops) && $botHops >= 0 ? $botHops : 0;
+        // Authoritative actor kind from ActorDirectory; unknown providers fail closed.
+        try {
+            $senderKind = $this->actors->kindOf($message->sender);
+        } catch (Throwable) {
+            return false;
+        }
 
-        if ($this->routeGuard instanceof AgentRouteGuard) {
-            if ($this->routeGuard->shouldIgnoreBotMessage($message->sender, $senderKind, $botHops)) {
-                return false;
+        if ($senderKind === ActorKind::Agent) {
+            return false;
+        }
+
+        // Trusted agent depth from authoritative storage, bounded monotonically by any payload depth metadata.
+        $trustedDepth = $this->routeGuard->resolveAgentDepth($origin, $message->id);
+        $payloadDepth = 0;
+        foreach (['chatom.agent.depth', 'bot_hops', 'chatom_agent_depth'] as $depthKey) {
+            $raw = $record->payload[$depthKey] ?? null;
+            if (is_int($raw) && $raw > $payloadDepth) {
+                $payloadDepth = $raw;
             }
-        } elseif (AgentRouteGuard::isKnownBotActor($message->sender, $senderKind)) {
+        }
+        $botHops = max($trustedDepth, $payloadDepth);
+
+        if ($this->routeGuard->shouldIgnoreBotMessage($message->sender, $senderKind, $botHops)) {
             return false;
         }
 
@@ -172,18 +201,20 @@ final readonly class IncomingConsumer implements OutboxConsumer
     }
 
     /**
+     * Fail closed: an unconfigured guard or an unassigned / non-outbox route admits zero targets.
+     *
      * @param  list<IncomingTarget>  $targets
      * @return list<IncomingTarget>
      */
-    private function admittedTargets(array $targets, string $channel): array
+    private function admittedTargets(SpaceId $origin, array $targets, string $channel): array
     {
-        if (! $this->routeGuard instanceof AgentRouteGuard || ! $this->routeGuard->isConfigured()) {
-            return $targets;
+        if (! $this->routeGuard->isConfigured()) {
+            return [];
         }
 
         $admitted = [];
         foreach ($targets as $target) {
-            if ($this->routeGuard->allowsOutbox($target->assistant, $channel)) {
+            if ($this->routeGuard->allowsOutbox($target->assistant, $channel, $origin)) {
                 $admitted[] = $target;
             }
         }

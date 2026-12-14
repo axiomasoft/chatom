@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace AgenTools\Chatom\Data;
 
-use Chatom\Actors\Contracts\Actor;
+use AgenTools\Chatom\Bridge\AgentRouteGuard;
+use Chatom\Agents\Contracts\Agent;
 
-final readonly class AssistantActor implements Actor
+final readonly class AssistantActor implements Agent
 {
-    public function __construct(public string $id, public string $name) {}
+    public function __construct(
+        public string $id,
+        public string $name,
+        private string $handlerKey = AgentRouteGuard::CAPTURE_HANDLER_KEY,
+    ) {}
 
     public function getChatomId(): string
     {
@@ -23,5 +28,10 @@ final readonly class AssistantActor implements Actor
     public function getChatomAvatar(): ?string
     {
         return null;
+    }
+
+    public function handlerKey(): string
+    {
+        return $this->handlerKey;
     }
 }

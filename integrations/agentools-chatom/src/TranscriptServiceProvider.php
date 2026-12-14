@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace AgenTools\Chatom;
 
+use AgenTools\Chatom\Bridge\AgentRouteGuard;
+use AgenTools\Chatom\Bridge\BridgeAccess;
+use AgenTools\Chatom\Bridge\BridgeScope;
+use AgenTools\Chatom\Bridge\OutgoingDelivery;
 use AgenTools\Chatom\Bridge\UnavailableBridge;
 use AgenTools\Chatom\Contracts\AssistantDirectory;
 use AgenTools\Chatom\Contracts\IncomingInbox;
@@ -13,7 +17,12 @@ use AgenTools\Chatom\Contracts\OwnerVisibility;
 use AgenTools\Chatom\Contracts\ResponseAuthority;
 use AgenTools\Chatom\Contracts\SourceInvalidator;
 use AgenTools\Chatom\Lifecycle\UnavailableInvalidator;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Plugins\Plugins;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Illuminate\Support\ServiceProvider;
 
 final class TranscriptServiceProvider extends ServiceProvider
@@ -28,6 +37,22 @@ final class TranscriptServiceProvider extends ServiceProvider
             $this->app->bindIf($contract, UnavailableBridge::class);
         }
         $this->app->bindIf(SourceInvalidator::class, UnavailableInvalidator::class);
+        $this->app->bindIf(AgentRouteGuard::class, static fn ($app): AgentRouteGuard => AgentRouteGuard::forSpace(
+            transactions: $app->make(SpaceTransactions::class),
+            spaces: $app->make(SpaceDefinitions::class),
+            actors: $app->make(ActorDirectory::class),
+            scope: $app->make(BridgeScope::class),
+            inbox: $app->make(IncomingInbox::class),
+            selection: $app->make(IncomingSelection::class),
+            messages: $app->make(MessageSnapshotReader::class),
+        ));
+        $this->app->bindIf(OutgoingDelivery::class, static fn ($app): OutgoingDelivery => OutgoingDelivery::forSpace(
+            messages: $app->make(Messages::class),
+            owner: $app->make(OwnerDeliveryGate::class),
+            access: $app->make(BridgeAccess::class),
+            transactions: $app->make(SpaceTransactions::class),
+            spaces: $app->make(SpaceDefinitions::class),
+        ));
         // A real consumer explicitly registers AssistantProvider in its actor provider list.
     }
 }
