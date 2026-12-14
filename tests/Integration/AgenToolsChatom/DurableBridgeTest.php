@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AgenTools\Chatom\AssistantProvider;
+use AgenTools\Chatom\Bridge\AgentRouteGuard;
 use AgenTools\Chatom\Bridge\BridgeFailure;
 use AgenTools\Chatom\Bridge\BridgeKeys;
 use AgenTools\Chatom\Bridge\IncomingConsumer;
@@ -110,6 +111,7 @@ beforeEach(function (): void {
         ChannelMember::query()->create(['channel_id' => $this->channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id,
             'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
     }
+    app(AgentRouteGuard::class)->assign(OwnerContractsDouble::ASSISTANT, $this->channel->getKey(), AgentRouteGuard::ROUTE_OUTBOX, SpaceId::from('default'));
 });
 
 function i3Space(): SpaceId
@@ -157,6 +159,12 @@ function i3StageEvent(string $family, string $event, string $message, int $revis
     app(OutboxWriter::class)->stage(app(SpaceDefinitions::class)->get(i3Space()), $family, $event,
         ['id' => $message, 'channel_id' => i3Channel()->value, '__resource_revision' => $revision], i3Channel()->value);
 }
+
+it('fails closed and admits zero incoming deliveries when no route is assigned', function (): void {
+    app(AgentRouteGuard::class)->remove(OwnerContractsDouble::ASSISTANT, i3Channel()->value, i3Space());
+    i3Send();
+    expect(i3Rows()->count())->toBe(0)->and($this->bridge->acceptCalls)->toBe(0);
+});
 
 it('registers one ref-only incoming route and calls the owner only after source commit', function (): void {
     $message = i3Send();
@@ -231,6 +239,7 @@ it('captures two assistants once and never expands selection on retries', functi
     $this->owners->assistantIds[] = $other;
     ChannelMember::query()->create(['channel_id' => i3Channel()->value, 'actor_type' => 'agentools', 'actor_id' => $other,
         'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+    app(AgentRouteGuard::class)->assign($other, i3Channel()->value, AgentRouteGuard::ROUTE_OUTBOX, i3Space());
     i3Send();
     $keys = i3Rows()->pluck('destination_key')->all();
     expect(array_unique($keys))->toHaveCount(2);
@@ -394,7 +403,7 @@ it('uses native lease recovery and fences stale incoming workers after cancellat
     $claim = $leases->claim(i3Space())[0];
 
     if ($cause === 'cancel') {
-        app(DeliveryOperator::class)->cancel(i3Space(), $claim->record->deliveryId, 'leased', 1, $this->human, 'REVOKED');
+        app(DeliveryOperator::class)->cancel(i3Space(), $claim->record->deliveryId, 'leased', IncomingInput::VERSION_CURRENT, $this->human, 'REVOKED');
     } else {
         i3Rows()->update(['leased_until' => DeliveryClock::offset(app(SpaceTransactions::class)->connection(i3Space()), -1)]);
         $leases->recover(i3Space());
@@ -425,7 +434,7 @@ it('does not let poison work block another source and uses bounded native redriv
     expect(i3Rows()->where('status', 'succeeded')->count())->toBe(1)->and(i3Rows()->where('status', 'dead')->count())->toBe(1)
         ->and(json_encode(i3Rows()->get()->all()))->not->toContain('PRIVATE-POISON-SENTINEL');
     $this->bridge->atAccept = null;
-    expect(app(DeliveryOperator::class)->redrive(i3Space(), $poisonId, 1, $this->human, 'OWNER_RECOVERED'))->toBeTrue();
+    expect(app(DeliveryOperator::class)->redrive(i3Space(), $poisonId, IncomingInput::VERSION_CURRENT, $this->human, 'OWNER_RECOVERED'))->toBeTrue();
     i3Relay();
     $row = i3Rows()->where('delivery_id', $poisonId->value)->first();
     expect($row->status)->toBe('succeeded')->and(IncomingInput::fromArray(json_decode($row->payload, true))->hash())->toBe($poison->hash());
@@ -510,7 +519,7 @@ it('preserves possible owner acceptance on native cancellation after dispatch', 
     i3Send();
     $id = DeliveryId::from(i3Rows()->value('delivery_id'));
     $this->bridge->atAccept = function () use ($id): void {
-        app(DeliveryOperator::class)->cancel(i3Space(), $id, 'leased', 1, $this->human, 'REVOKED');
+        app(DeliveryOperator::class)->cancel(i3Space(), $id, 'leased', IncomingInput::VERSION_CURRENT, $this->human, 'REVOKED');
     };
     i3Relay();
     expect($this->bridge->inputs)->toHaveCount(1)->and(i3Rows()->value('status'))->toBe('cancelled')
@@ -540,12 +549,14 @@ it('retains originating alias and canonical destination scope through the stock 
 
 it('uses real Forum moderation transitions to release hidden input and deduplicates subsequent restores', function (string $status): void {
     $this->bridge->targets = [];
+    ChatomConfig::override(['chatom.plugins.disabled' => ['agentools.chatom']]);
     $world = new GoldenWorld($this);
+    ChatomConfig::override(['chatom.plugins.disabled' => [], 'chatom.actors.providers' => [AssistantProvider::class, GoldenWorld::class]]);
     \Chatom\Tests\Fixtures\AgenToolsChatom\migrateLifecycleForTests();
-    ChatomConfig::override(['chatom.actors.providers' => [AssistantProvider::class, GoldenWorld::class]]);
     ForumMember::query()->create(['channel_id' => $world->topicChannel,
         'actor_type' => 'agentools', 'actor_id' => OwnerContractsDouble::ASSISTANT, 'channel_role' => MemberRole::Member,
         'joined_at' => now(), 'notifications' => true]);
+    app(AgentRouteGuard::class)->assign(OwnerContractsDouble::ASSISTANT, $world->topicChannel, AgentRouteGuard::ROUTE_OUTBOX, SpaceId::from('forum'));
     $post = $world->posts[1];
     // Seed an initially held row; release itself uses the existing real HTTP operation and MessageTransitionsV2.
     ForumMessage::query()->whereKey($post)->update(['status' => $status]);

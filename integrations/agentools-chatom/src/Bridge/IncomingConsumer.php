@@ -10,7 +10,6 @@ use AgenTools\Chatom\Data\IncomingTarget;
 use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Lifecycle\SourceLifecycle;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Actors\Enums\ActorKind;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
@@ -21,7 +20,6 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Throwable;
 
 final readonly class IncomingConsumer implements OutboxConsumer
 {
@@ -172,19 +170,6 @@ final readonly class IncomingConsumer implements OutboxConsumer
             return false;
         }
 
-        // Authoritative actor kind from ActorDirectory; unknown providers fail closed.
-        try {
-            $senderKind = $this->actors->kindOf($message->sender);
-        } catch (Throwable) {
-            return false;
-        }
-
-        if ($senderKind === ActorKind::Agent) {
-            return false;
-        }
-
-        // Trusted agent depth from authoritative storage, bounded monotonically by any payload depth metadata.
-        $trustedDepth = $this->routeGuard->resolveAgentDepth($origin, $message->id);
         $payloadDepth = 0;
         foreach (['chatom.agent.depth', 'bot_hops', 'chatom_agent_depth'] as $depthKey) {
             $raw = $record->payload[$depthKey] ?? null;
@@ -192,13 +177,14 @@ final readonly class IncomingConsumer implements OutboxConsumer
                 $payloadDepth = $raw;
             }
         }
-        $botHops = max($trustedDepth, $payloadDepth);
 
-        if ($this->routeGuard->shouldIgnoreBotMessage($message->sender, $senderKind, $botHops)) {
-            return false;
-        }
-
-        return $botHops <= $this->maxBotHops;
+        return ! $this->routeGuard->isSourceSuppressedByBotPolicy(
+            origin: $origin,
+            message: $message,
+            actors: $this->actors,
+            extraDepth: $payloadDepth,
+            maxBotHopsOverride: $this->maxBotHops,
+        );
     }
 
     /**

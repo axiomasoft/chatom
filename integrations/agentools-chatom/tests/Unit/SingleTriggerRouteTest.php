@@ -67,6 +67,7 @@ use Chatom\Messages\Data\ViewerMessageHistory;
 use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -248,7 +249,7 @@ final class SingleTriggerRouteTest extends TestCase
         $outboxInput = IncomingInput::fromArray($staged['payload']);
         self::assertSame($outboxInput->key(), $staged['destinationKey']);
 
-        $deliveryHandler = new IncomingDelivery($env['inbox'], $bridgeAccess);
+        $deliveryHandler = new IncomingDelivery($env['inbox'], $bridgeAccess, $messageReader, $env['actors'], $guard);
         $deliveryRecord = new DeliveryRecord(
             deliveryId: DeliveryId::from($staged['deliveryId']),
             source: DeliverySource::event($outboxRecord->eventId),
@@ -405,7 +406,7 @@ final class SingleTriggerRouteTest extends TestCase
         self::assertFalse($guard->shouldTrigger($editedTrigger));
         self::assertNull($guard->captureTriggerKey($editedTrigger));
         self::assertSame(
-            self::MESSAGE_UUID.':regen:cmd-001',
+            self::MESSAGE_UUID,
             $guard->captureTriggerKey($editedTrigger, explicitRegenerate: true, regenerateCommandId: 'cmd-001'),
         );
     }
@@ -830,12 +831,35 @@ final class SingleTriggerRouteTest extends TestCase
         self::assertCount(1, $compositeMessages->stored);
 
         // Step 5: Invalidation closes the source and prevents reopen or subsequent capture admission.
+        // Explicitly select $secondBot in IncomingSelection so this regression isolates SourceLifecycle closure itself.
         $source = SourceReference::fromArray(['owner' => 'chatom', 'id' => self::MESSAGE_UUID, 'channel_id' => self::CHANNEL_ID]);
         $env['lifecycle']->invalidate($spaceId, $source, 2, 'evt-hide-cap-1', 'message.hidden');
 
-        // A second invocation on an invalidated source must not reopen or admit.
         $secondBot = '00000000-0000-4000-8000-000000000019';
-        $guard->assign($secondBot, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE, $spaceId);
+        $multiSelection = new class(self::BOT_ID, $secondBot) implements IncomingSelection
+        {
+            public function __construct(private string $first, private string $second) {}
+
+            public function targets(SpaceId $origin, MessageSnapshot $message): array
+            {
+                return [
+                    new IncomingTarget($this->first, 'policy-v1'),
+                    new IncomingTarget($this->second, 'policy-v1'),
+                ];
+            }
+        };
+        $closedGuard = AgentRouteGuard::forSpace(
+            transactions: $env['transactions'],
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
+            inbox: $env['inbox'],
+            selection: $multiSelection,
+            messages: ($env['messageReader'])($snapshot),
+            lifecycle: $env['lifecycle'],
+            access: $bridgeAccess,
+        );
+        $closedGuard->assign($secondBot, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE, $spaceId);
         $closedTrigger = new AgentTrigger(
             space: $spaceId,
             channel: ChannelId::from(self::CHANNEL_ID),
@@ -844,7 +868,8 @@ final class SingleTriggerRouteTest extends TestCase
             channelType: 'messaging',
             depth: 0,
         );
-        self::assertFalse($guard->shouldTrigger($closedTrigger));
+        self::assertFalse($closedGuard->shouldTrigger($closedTrigger));
+        self::assertNull($closedGuard->findCaptureBinding($spaceId, $secondBot, self::CHANNEL_ID, self::MESSAGE_UUID));
     }
 
     public function testCaptureRetriesReuseImmutablePolicyBindingRejectUnselectedAndValidateAck(): void
@@ -1015,8 +1040,19 @@ final class SingleTriggerRouteTest extends TestCase
             'assistant' => self::BOT_ID,
         ]);
 
-        // 1) Legacy v1 queued DeliveryRecord succeeds on Round 3 worker and normalizes turn trigger_key to chatom_message_uuid!
-        $deliveryHandler = new IncomingDelivery($env['inbox'], $bridgeAccess);
+        // 1) Legacy v1 queued DeliveryRecord succeeds on Round 4 worker and normalizes turn trigger_key to chatom_message_uuid!
+        $guard = AgentRouteGuard::forSpace(
+            transactions: $env['transactions'],
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
+            inbox: $env['inbox'],
+            selection: $env['selection'],
+            messages: ($env['messageReader'])($snapshot),
+            lifecycle: $env['lifecycle'],
+            access: $bridgeAccess,
+        );
+        $deliveryHandler = new IncomingDelivery($env['inbox'], $bridgeAccess, ($env['messageReader'])($snapshot), $env['actors'], $guard);
         $legacyRecord = new DeliveryRecord(
             deliveryId: DeliveryId::from('01945c00-0000-7000-8000-000000001001'),
             source: DeliverySource::event($legacyEventId),
@@ -1361,6 +1397,719 @@ final class SingleTriggerRouteTest extends TestCase
         self::assertFalse($guard->allowsCapture('SupportA', self::CHANNEL_ID, $spaceId));
         self::assertTrue($guard->allowsCapture('supporta', self::CHANNEL_ID, $spaceId));
         self::assertFalse($guard->allowsOutbox('supporta', self::CHANNEL_ID, $spaceId));
+    }
+
+    public function testStandalonePdoFailedCommitUnderSilentModePreventsDestinationSendAndDuplicates(): void
+    {
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $spaceId = SpaceId::from('default');
+        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $ch1 = self::CHANNEL_ID;
+        $ch2 = '00000000-0000-4000-8000-000000000099';
+        $ch2MessageUuid = '00000000-0000-4000-8000-000000000222';
+        $snapshotCh1 = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human, $ch1);
+        $snapshotCh2 = $this->makeMessageSnapshot($ch2MessageUuid, $human, $ch2);
+        $this->seedOpenSource($env, $snapshotCh1);
+        $this->seedOpenSource($env, $snapshotCh2);
+        $access = $this->makeBridgeAccess($env, $snapshotCh1, $snapshotCh2);
+        $ownerGate = new class implements OwnerDeliveryGate
+        {
+            public function assertCurrent(DeliveryIntent $intent, string $fence): void {}
+        };
+        $compositeMessages = $this->makeCompositeUniqueMessagesStore();
+
+        // Standalone SQLite PDO configured with ERRMODE_SILENT and a deferred FK constraint
+        // that deterministically fails COMMIT on the receipt table.
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('PRAGMA foreign_keys = ON');
+        $pdo->exec('CREATE TABLE receipt_commit_gate (id TEXT PRIMARY KEY)');
+        $pdo->exec(<<<'SQL'
+CREATE TABLE agentools_delivery_receipts (
+    client_message_id TEXT NOT NULL PRIMARY KEY,
+    payload_hash TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('claimed', 'committed')),
+    space_id TEXT NOT NULL REFERENCES receipt_commit_gate(id) DEFERRABLE INITIALLY DEFERRED,
+    channel_id TEXT NOT NULL,
+    message_id TEXT NULL,
+    revision INTEGER NULL
+)
+SQL);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
+
+        $publisher = new TextResponsePublisher(OutgoingDelivery::fromPdo($compositeMessages, $ownerGate, $access, $pdo));
+        $response = ResponseIdentity::fromArray([
+            'assistant_ref' => self::BOT_ID,
+            'session_ref' => 'session-silent-1',
+            'turn_ref' => 'turn-silent-1',
+            'response_version' => 1,
+            'state' => 'final',
+            'supersedes' => null,
+        ]);
+
+        // 1) Deferred FK fails at COMMIT under PDO::ERRMODE_SILENT -> MUST reject BEFORE Messages::send() and rollback cleanly.
+        $failedCommit = false;
+        try {
+            $publisher->publishText(
+                deliveryId: 'delivery-silent-commit-fail',
+                tenant: null,
+                space: $spaceId,
+                destination: ChannelId::from($ch1),
+                responseRef: 'resp-silent-1',
+                response: $response,
+                body: 'Should never send when claim commit fails',
+                input: $this->makeIncomingInput($spaceId, $ch1, self::MESSAGE_UUID),
+                policyRevision: 'policy-v1',
+                fence: 'fence-silent-1',
+            );
+        } catch (BridgeFailure $failure) {
+            $failedCommit = $failure->reason === 'RECEIPT_STORE_FAILED';
+        }
+
+        self::assertTrue($failedCommit, 'Failed claim COMMIT under ERRMODE_SILENT must throw RECEIPT_STORE_FAILED.');
+        self::assertSame(0, $compositeMessages->sendCalls, 'Zero destination sends permitted when claim commit fails.');
+        self::assertCount(0, $compositeMessages->stored);
+        self::assertFalse($pdo->inTransaction(), 'Failed claim transaction must be cleanly rolled back.');
+
+        // 2) Satisfy the deferred FK so COMMIT succeeds; subsequent cross-channel conflict with same delivery_id is blocked.
+        self::assertNotFalse($pdo->exec("INSERT INTO receipt_commit_gate (id) VALUES ('default')"));
+        $created = $publisher->publishText(
+            deliveryId: 'delivery-silent-commit-fail',
+            tenant: null,
+            space: $spaceId,
+            destination: ChannelId::from($ch1),
+            responseRef: 'resp-silent-1',
+            response: $response,
+            body: 'Clean publish after gate restored',
+            input: $this->makeIncomingInput($spaceId, $ch1, self::MESSAGE_UUID),
+            policyRevision: 'policy-v1',
+            fence: 'fence-silent-1',
+        );
+        self::assertSame(ReceiptCode::Created, $created['receipt']);
+        self::assertSame(1, $compositeMessages->sendCalls);
+        self::assertCount(1, $compositeMessages->stored);
+
+        $crossChannelBlocked = false;
+        try {
+            $publisher->publishText(
+                deliveryId: 'delivery-silent-commit-fail',
+                tenant: null,
+                space: $spaceId,
+                destination: ChannelId::from($ch2),
+                responseRef: 'resp-silent-2',
+                response: $response,
+                body: 'Conflicting channel publish',
+                input: $this->makeIncomingInput($spaceId, $ch2, $ch2MessageUuid),
+                policyRevision: 'policy-v1',
+                fence: 'fence-silent-1',
+            );
+        } catch (BridgeFailure $failure) {
+            $crossChannelBlocked = $failure->reason === 'DELIVERY_PAYLOAD_CONFLICT';
+        }
+        self::assertTrue($crossChannelBlocked);
+        self::assertSame(1, $compositeMessages->sendCalls);
+        self::assertCount(1, $compositeMessages->stored);
+    }
+
+    public function testLegacyV1LostAckReusesPreviouslyCommittedBaseFormatTurnAndReceipt(): void
+    {
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $spaceId = SpaceId::from('default');
+        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $snapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
+        $this->seedOpenSource($env, $snapshot);
+        $bridgeAccess = $this->makeBridgeAccess($env, $snapshot);
+        $messageReader = ($env['messageReader'])($snapshot);
+        $guard = AgentRouteGuard::forSpace(
+            transactions: $env['transactions'],
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
+            inbox: $env['inbox'],
+            selection: $env['selection'],
+            messages: $messageReader,
+            lifecycle: $env['lifecycle'],
+            access: $bridgeAccess,
+        );
+
+        // Actual base-format (eb6141bc) v1 envelope payload, key, and hash.
+        $legacyEventId = 'evt-legacy-lost-ack-001';
+        $legacyPayload = [
+            'version' => 1,
+            'tenant' => null,
+            'origin' => 'default',
+            'space' => 'default',
+            'event_id' => $legacyEventId,
+            'family' => 'message.created',
+            'source' => ['owner' => 'chatom', 'id' => self::MESSAGE_UUID, 'channel_id' => self::CHANNEL_ID],
+            'revision' => 1,
+            'assistant' => self::BOT_ID,
+            'destination_revision' => 'policy-v1',
+            'audience_policy' => 'agentools.initial-text.v1',
+        ];
+        $baseLegacyKey = \AgenTools\Chatom\Bridge\BridgeKeys::hash([
+            'v' => 1,
+            'tenant' => \AgenTools\Chatom\Bridge\BridgeKeys::tenant(null),
+            'origin' => 'default',
+            'event' => $legacyEventId,
+            'assistant' => self::BOT_ID,
+        ]);
+        $baseLegacyHash = \AgenTools\Chatom\Bridge\BridgeKeys::hash($legacyPayload);
+
+        $decodedV1 = IncomingInput::fromArray($legacyPayload);
+        self::assertSame(self::MESSAGE_UUID, $decodedV1->triggerKey());
+        self::assertSame($baseLegacyKey, $decodedV1->legacyKey());
+        self::assertSame($baseLegacyHash, $decodedV1->legacyHash());
+        self::assertNotSame($baseLegacyKey, $decodedV1->key());
+        self::assertNotSame($baseLegacyHash, $decodedV1->hash());
+
+        // Seed the owner inbox DB as if an old pre-P0.3 worker committed the Turn and then lost the ack!
+        $seed = $env['pdo']->prepare(
+            'INSERT INTO agt_turns (source_key, payload_hash, bot_id, conversation_key, trigger_key)'
+            .' VALUES (:source_key, :payload_hash, :bot_id, :conversation_key, :trigger_key)',
+        );
+        $seed->execute([
+            ':source_key' => $baseLegacyKey,
+            ':payload_hash' => $baseLegacyHash,
+            ':bot_id' => self::BOT_ID,
+            ':conversation_key' => self::CHANNEL_ID,
+            ':trigger_key' => self::MESSAGE_UUID,
+        ]);
+        $originalTurnId = (int) $env['pdo']->lastInsertId();
+
+        $acceptCalls = 0;
+        $trackingInbox = new class($env['inbox'], $acceptCalls) implements IncomingInbox
+        {
+            public function __construct(private IncomingInbox $inner, private int &$acceptCalls) {}
+
+            public function accept(IncomingInput $input): InboxAcceptance
+            {
+                $this->acceptCalls++;
+
+                return $this->inner->accept($input);
+            }
+        };
+
+        // 1) Explicit legacy compatibility lookup finds the committed base-format receipt and reuses original Turn without creating a second owner identity.
+        $matchedLookupTurn = null;
+        $legacyLookup = static function (IncomingInput $input) use ($env, &$matchedLookupTurn): ?InboxAcceptance {
+            $stmt = $env['pdo']->prepare('SELECT turn_id, source_key, payload_hash FROM agt_turns WHERE source_key = :source_key LIMIT 1');
+            $stmt->execute([':source_key' => $input->legacyKey()]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (! is_array($row)) {
+                return null;
+            }
+            $matchedLookupTurn = 'turn-'.$row['turn_id'];
+
+            return new InboxAcceptance((string) $row['source_key'], (string) $row['payload_hash'], 'legacy-rcpt-'.$row['turn_id'], $matchedLookupTurn);
+        };
+
+        $handler = new IncomingDelivery($trackingInbox, $bridgeAccess, $messageReader, $env['actors'], $guard, $legacyLookup);
+        $legacyRecord = new DeliveryRecord(
+            deliveryId: DeliveryId::from('01945c00-0000-7000-8000-000000002001'),
+            source: DeliverySource::event($legacyEventId),
+            sourceEventId: $legacyEventId,
+            space: $spaceId,
+            key: IncomingConsumer::KEY,
+            destinationKey: $baseLegacyKey,
+            version: 1,
+            attempt: 2,
+            payload: $legacyPayload,
+            scope: [],
+        );
+
+        $result = $handler->deliver($legacyRecord);
+        self::assertSame('succeeded', $result->outcome->value);
+        self::assertSame('turn-'.$originalTurnId, $matchedLookupTurn);
+        self::assertSame(0, $acceptCalls, 'Reconciled legacy receipt must reuse original Turn without creating a second owner admission.');
+        self::assertSame(1, (int) $env['pdo']->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn());
+        self::assertSame($baseLegacyKey, (string) $env['pdo']->query('SELECT source_key FROM agt_turns LIMIT 1')->fetchColumn());
+
+        // 2) Mutated v1 payload sharing the same legacyKey must fail with INPUT_PAYLOAD_CONFLICT.
+        $mutatedPayload = [...$legacyPayload, 'destination_revision' => 'policy-v2'];
+        $mutatedRecord = new DeliveryRecord(
+            deliveryId: DeliveryId::from('01945c00-0000-7000-8000-000000002002'),
+            source: DeliverySource::event($legacyEventId),
+            sourceEventId: $legacyEventId,
+            space: $spaceId,
+            key: IncomingConsumer::KEY,
+            destinationKey: $baseLegacyKey,
+            version: 1,
+            attempt: 2,
+            payload: $mutatedPayload,
+            scope: [],
+        );
+        $mutatedResult = $handler->deliver($mutatedRecord);
+        self::assertSame('permanent_failure', $mutatedResult->outcome->value);
+        self::assertSame('INPUT_PAYLOAD_CONFLICT', $mutatedResult->errorCode);
+
+        // 3) Inbox that internally reconciles legacy receipts inside accept() returning (legacyKey, legacyHash) is also accepted cleanly.
+        $internalReconcilingInbox = new class($env['pdo']) implements IncomingInbox
+        {
+            public function __construct(private PDO $pdo) {}
+
+            public function accept(IncomingInput $input): InboxAcceptance
+            {
+                $stmt = $this->pdo->prepare('SELECT turn_id, source_key, payload_hash FROM agt_turns WHERE source_key = :source_key LIMIT 1');
+                $stmt->execute([':source_key' => $input->legacyKey()]);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC);
+                if (is_array($row)) {
+                    return new InboxAcceptance((string) $row['source_key'], (string) $row['payload_hash'], 'legacy-rcpt-'.$row['turn_id'], 'turn-'.$row['turn_id']);
+                }
+
+                throw new LogicException('Expected seeded legacy row.');
+            }
+        };
+        $internalHandler = new IncomingDelivery($internalReconcilingInbox, $bridgeAccess, $messageReader, $env['actors'], $guard);
+        $internalResult = $internalHandler->deliver($legacyRecord);
+        self::assertSame('succeeded', $internalResult->outcome->value);
+        self::assertSame(1, (int) $env['pdo']->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn());
+    }
+
+    public function testLegacyV1CustomAgentQueuedDeliveryIsSuppressedWithZeroTurns(): void
+    {
+        $env = $this->makeSpaceEnvironment(
+            tablePrefix: 'sp1',
+            actorKinds: [
+                ActorRef::USER => ActorKind::Human,
+                AssistantProvider::TYPE => ActorKind::Agent,
+                'support_agent' => ActorKind::Agent,
+            ],
+        );
+        $spaceId = SpaceId::from('default');
+        $customBot = ActorRef::of('support_agent', '00000000-0000-4000-8000-000000000077');
+        $botSnapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $customBot);
+        $this->seedOpenSource($env, $botSnapshot);
+        $bridgeAccess = $this->makeBridgeAccess($env, $botSnapshot);
+        $messageReader = ($env['messageReader'])($botSnapshot);
+        $guard = AgentRouteGuard::forSpace(
+            transactions: $env['transactions'],
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
+            inbox: $env['inbox'],
+            selection: $env['selection'],
+            messages: $messageReader,
+            lifecycle: $env['lifecycle'],
+            access: $bridgeAccess,
+        );
+
+        $legacyEventId = 'evt-legacy-custom-bot-001';
+        $legacyPayload = [
+            'version' => 1,
+            'tenant' => null,
+            'origin' => 'default',
+            'space' => 'default',
+            'event_id' => $legacyEventId,
+            'family' => 'message.created',
+            'source' => ['owner' => 'chatom', 'id' => self::MESSAGE_UUID, 'channel_id' => self::CHANNEL_ID],
+            'revision' => 1,
+            'assistant' => self::BOT_ID,
+            'destination_revision' => 'policy-v1',
+            'audience_policy' => 'agentools.initial-text.v1',
+        ];
+        $legacyKey = IncomingInput::fromArray($legacyPayload)->legacyKey();
+
+        $handler = new IncomingDelivery($env['inbox'], $bridgeAccess, $messageReader, $env['actors'], $guard);
+        $record = new DeliveryRecord(
+            deliveryId: DeliveryId::from('01945c00-0000-7000-8000-000000002101'),
+            source: DeliverySource::event($legacyEventId),
+            sourceEventId: $legacyEventId,
+            space: $spaceId,
+            key: IncomingConsumer::KEY,
+            destinationKey: $legacyKey,
+            version: 1,
+            attempt: 1,
+            payload: $legacyPayload,
+            scope: [],
+        );
+
+        $result = $handler->deliver($record);
+        self::assertSame('cancelled', $result->outcome->value);
+        self::assertSame('BOT_SOURCE_SUPPRESSED', $result->reason);
+        self::assertSame(0, (int) $env['pdo']->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn());
+
+        // Also suppress a human-authored v1 message whose trusted stored chatom.agent.depth exceeds maxBotHops.
+        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $deepMessageUuid = '00000000-0000-4000-8000-000000000333';
+        $deepSnapshot = $this->makeMessageSnapshot($deepMessageUuid, $human);
+        $this->seedOpenSource($env, $deepSnapshot);
+        $messagesTable = $env['space']->table('messages');
+        $env['connection']->table($messagesTable)->insert([
+            'id' => $deepMessageUuid,
+            'extra_data' => json_encode(['chatom.agent.depth' => 1], JSON_THROW_ON_ERROR),
+        ]);
+        $deepAccess = $this->makeBridgeAccess($env, $deepSnapshot);
+        $deepReader = ($env['messageReader'])($deepSnapshot);
+        $deepPayload = [
+            ...$legacyPayload,
+            'event_id' => 'evt-legacy-depth-002',
+            'source' => ['owner' => 'chatom', 'id' => $deepMessageUuid, 'channel_id' => self::CHANNEL_ID],
+        ];
+        $deepKey = IncomingInput::fromArray($deepPayload)->legacyKey();
+        $deepHandler = new IncomingDelivery($env['inbox'], $deepAccess, $deepReader, $env['actors'], $guard);
+        $deepResult = $deepHandler->deliver(new DeliveryRecord(
+            deliveryId: DeliveryId::from('01945c00-0000-7000-8000-000000002102'),
+            source: DeliverySource::event('evt-legacy-depth-002'),
+            sourceEventId: 'evt-legacy-depth-002',
+            space: $spaceId,
+            key: IncomingConsumer::KEY,
+            destinationKey: $deepKey,
+            version: 1,
+            attempt: 1,
+            payload: $deepPayload,
+            scope: [],
+        ));
+        self::assertSame('cancelled', $deepResult->outcome->value);
+        self::assertSame('BOT_SOURCE_SUPPRESSED', $deepResult->reason);
+        self::assertSame(0, (int) $env['pdo']->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn());
+    }
+
+    public function testCaptureStorageFailuresPropagateAsRetryableAndSucceedOnRetry(): void
+    {
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $spaceId = SpaceId::from('default');
+        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $snapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
+        $bridgeAccess = $this->makeBridgeAccess($env, $snapshot);
+
+        $failOnRouteLookup = false;
+        $failOnBindingLookup = false;
+        $flakyTransactions = new class($env['transactions'], $env['connection'], $failOnRouteLookup, $failOnBindingLookup) implements SpaceTransactions
+        {
+            private int $calls = 0;
+
+            public function __construct(
+                private SpaceTransactions $inner,
+                private Connection $realConnection,
+                private bool &$failOnRoute,
+                private bool &$failOnBinding,
+            ) {}
+
+            public function run(SpaceId $space, Closure $work): mixed
+            {
+                return $this->inner->run($space, $work);
+            }
+
+            public function afterCommit(SpaceId $space, Closure $callback): void
+            {
+                $this->inner->afterCommit($space, $callback);
+            }
+
+            public function connection(SpaceId $space): Connection
+            {
+                $this->calls++;
+                if ($this->failOnRoute && $this->calls === 1) {
+                    $this->failOnRoute = false;
+
+                    throw new RuntimeException('Simulated transient route store disconnect');
+                }
+                if ($this->failOnBinding && $this->calls === 3) {
+                    // Calls in handle(): 1=routeFor, 2=resolveAgentDepth, 3=findCaptureBinding.
+                    $this->failOnBinding = false;
+
+                    throw new RuntimeException('Simulated transient binding store disconnect');
+                }
+
+                return $this->realConnection;
+            }
+
+            public function resetCalls(): void
+            {
+                $this->calls = 0;
+            }
+
+            public function schema(SpaceId $space): Builder
+            {
+                return $this->inner->schema($space);
+            }
+
+            public function assertSame(SpaceId $space, Model $model): void {}
+        };
+
+        $guard = AgentRouteGuard::forSpace(
+            transactions: $flakyTransactions,
+            spaces: $env['spaces'],
+            actors: $env['actors'],
+            scope: $env['scope'],
+            inbox: $env['inbox'],
+            selection: $env['selection'],
+            messages: ($env['messageReader'])($snapshot),
+            lifecycle: $env['lifecycle'],
+            access: $bridgeAccess,
+        );
+        $guard->assign(self::BOT_ID, self::CHANNEL_ID, AgentRouteGuard::ROUTE_CAPTURE, $spaceId);
+        self::assertTrue($guard->shouldTrigger($this->makeAgentTrigger($human, self::MESSAGE_UUID)));
+
+        $invocation = new AgentInvocation(
+            tenant: null,
+            space: $spaceId,
+            channel: ChannelId::from(self::CHANNEL_ID),
+            message: new AgentMessageSnapshot(
+                id: MessageId::from(self::MESSAGE_UUID),
+                sender: $human,
+                content: MessageDocument::fromPlainText('Hello assistant'),
+                position: 1,
+                revision: 1,
+            ),
+            agent: ActorRef::of(AssistantProvider::TYPE, self::BOT_ID),
+            handlerKey: AgentRouteGuard::CAPTURE_HANDLER_KEY,
+            handlerVersion: 1,
+            invocationKey: 'inv-flaky-storage-1',
+            channelType: 'messaging',
+            depth: 0,
+        );
+
+        // 1) Transient route lookup failure MUST throw retryable ROUTE_STORE_UNAVAILABLE (never silently succeed).
+        $flakyTransactions->resetCalls();
+        $failOnRouteLookup = true;
+        $routeFailureThrown = false;
+        try {
+            $guard->handle($invocation, $this->makeNoopReply());
+        } catch (BridgeFailure $failure) {
+            $routeFailureThrown = $failure->reason === 'ROUTE_STORE_UNAVAILABLE';
+        }
+        self::assertTrue($routeFailureThrown);
+        self::assertSame(0, (int) $env['pdo']->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn());
+
+        // 2) Transient capture-binding lookup failure MUST throw retryable CAPTURE_BINDING_STORE_UNAVAILABLE.
+        $flakyTransactions->resetCalls();
+        $failOnBindingLookup = true;
+        $bindingFailureThrown = false;
+        try {
+            $guard->handle($invocation, $this->makeNoopReply());
+        } catch (BridgeFailure $failure) {
+            $bindingFailureThrown = $failure->reason === 'CAPTURE_BINDING_STORE_UNAVAILABLE';
+        }
+        self::assertTrue($bindingFailureThrown);
+        self::assertSame(0, (int) $env['pdo']->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn());
+
+        // 3) Clean retry admits the Turn successfully!
+        $flakyTransactions->resetCalls();
+        $guard->handle($invocation, $this->makeNoopReply());
+        self::assertSame(1, (int) $env['pdo']->query('SELECT COUNT(*) FROM agt_turns')->fetchColumn());
+    }
+
+    public function testCommittedReceiptReplayVerifiesDestinationAvailabilityAndPreservesCreationRevision(): void
+    {
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $env['connection']->commit();
+        $spaceId = SpaceId::from('default');
+        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $snapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
+        $env['connection']->beginTransaction();
+        $this->seedOpenSource($env, $snapshot);
+        $env['connection']->commit();
+        $access = $this->makeBridgeAccess($env, $snapshot);
+        $ownerGate = new class implements OwnerDeliveryGate
+        {
+            public function assertCurrent(DeliveryIntent $intent, string $fence): void {}
+        };
+        $response = ResponseIdentity::fromArray([
+            'assistant_ref' => self::BOT_ID,
+            'session_ref' => 'session-avail-1',
+            'turn_ref' => 'turn-avail-1',
+            'response_version' => 1,
+            'state' => 'final',
+            'supersedes' => null,
+        ]);
+        $input = $this->makeIncomingInput($spaceId, self::CHANNEL_ID, self::MESSAGE_UUID);
+
+        // Exercise both space-backed and standalone PDO receipt backends.
+        foreach (['space', 'pdo'] as $mode) {
+            $messages = $this->makeCompositeUniqueMessagesStore();
+            if ($mode === 'space') {
+                $delivery = OutgoingDelivery::forSpace($messages, $ownerGate, $access, $env['transactions'], $env['spaces']);
+            } else {
+                $pdo = new PDO('sqlite::memory:');
+                $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                $delivery = OutgoingDelivery::fromPdo($messages, $ownerGate, $access, $pdo);
+            }
+            $publisher = new TextResponsePublisher($delivery);
+            $deliveryId = 'delivery-avail-'.$mode;
+
+            $created = $publisher->publishText(
+                deliveryId: $deliveryId,
+                tenant: null,
+                space: $spaceId,
+                destination: ChannelId::from(self::CHANNEL_ID),
+                responseRef: 'resp-avail-'.$mode,
+                response: $response,
+                body: 'Persisted response '.$mode,
+                input: $input,
+                policyRevision: 'policy-v1',
+                fence: 'fence-avail-1',
+            );
+            self::assertSame(ReceiptCode::Created, $created['receipt']);
+            self::assertSame(1, $created['revision']);
+
+            // Destination still exists even after its current mutable revision advances to 5 -> replay succeeds preserving creation revision 1.
+            $messages->bumpRevision($created['message_id'], 5);
+            $replayed = $publisher->publishText(
+                deliveryId: $deliveryId,
+                tenant: null,
+                space: $spaceId,
+                destination: ChannelId::from(self::CHANNEL_ID),
+                responseRef: 'resp-avail-'.$mode,
+                response: $response,
+                body: 'Persisted response '.$mode,
+                input: $input,
+                policyRevision: 'policy-v1',
+                fence: 'fence-avail-1',
+            );
+            self::assertSame(ReceiptCode::Replayed, $replayed['receipt']);
+            self::assertSame($created['message_id'], $replayed['message_id']);
+            self::assertSame(1, $replayed['revision']);
+            self::assertSame(1, $messages->sendCalls);
+
+            // Remove the destination message -> replay MUST fail with DELIVERY_UNKNOWN and never resend or release key.
+            $messages->removeMessage($created['message_id']);
+            $unknownThrown = false;
+            try {
+                $publisher->publishText(
+                    deliveryId: $deliveryId,
+                    tenant: null,
+                    space: $spaceId,
+                    destination: ChannelId::from(self::CHANNEL_ID),
+                    responseRef: 'resp-avail-'.$mode,
+                    response: $response,
+                    body: 'Persisted response '.$mode,
+                    input: $input,
+                    policyRevision: 'policy-v1',
+                    fence: 'fence-avail-1',
+                );
+            } catch (BridgeFailure $failure) {
+                $unknownThrown = $failure->reason === 'DELIVERY_UNKNOWN';
+            }
+            self::assertTrue($unknownThrown, "Mode [{$mode}] must return DELIVERY_UNKNOWN when destination is unavailable.");
+            self::assertSame(1, $messages->sendCalls, 'Unavailable destination must never trigger regeneration or resend.');
+
+            // Existing delivery key remains pinned (changed payload still conflicts).
+            $conflictThrown = false;
+            try {
+                $publisher->publishText(
+                    deliveryId: $deliveryId,
+                    tenant: null,
+                    space: $spaceId,
+                    destination: ChannelId::from(self::CHANNEL_ID),
+                    responseRef: 'resp-avail-'.$mode,
+                    response: $response,
+                    body: 'Conflicting mutated body '.$mode,
+                    input: $input,
+                    policyRevision: 'policy-v1',
+                    fence: 'fence-avail-1',
+                );
+            } catch (BridgeFailure $failure) {
+                $conflictThrown = $failure->reason === 'DELIVERY_PAYLOAD_CONFLICT';
+            }
+            self::assertTrue($conflictThrown, "Mode [{$mode}] must never release delivery key after destination removal.");
+        }
+    }
+
+    public function testSpaceTransactionPostCommitExceptionTranslatesToDeliveryUnknown(): void
+    {
+        $env = $this->makeSpaceEnvironment(tablePrefix: 'sp1');
+        $env['connection']->commit();
+        $spaceId = SpaceId::from('default');
+        $human = ActorRef::of(ActorRef::USER, '00000000-0000-4000-8000-000000000001');
+        $snapshot = $this->makeMessageSnapshot(self::MESSAGE_UUID, $human);
+        $env['connection']->beginTransaction();
+        $this->seedOpenSource($env, $snapshot);
+        $env['connection']->commit();
+        $access = $this->makeBridgeAccess($env, $snapshot);
+        $ownerGate = new class implements OwnerDeliveryGate
+        {
+            public function assertCurrent(DeliveryIntent $intent, string $fence): void {}
+        };
+        $messages = $this->makeCompositeUniqueMessagesStore();
+
+        $throwPostCommitOnce = true;
+        $postCommitFaultTransactions = new class($env['transactions'], $throwPostCommitOnce) implements SpaceTransactions
+        {
+            public function __construct(private SpaceTransactions $inner, private bool &$throwOnce) {}
+
+            public function run(SpaceId $space, Closure $work): mixed
+            {
+                $result = $this->inner->run($space, $work);
+                if ($this->throwOnce) {
+                    $this->throwOnce = false;
+
+                    throw new RuntimeException('Simulated post-commit callback failure');
+                }
+
+                return $result;
+            }
+
+            public function afterCommit(SpaceId $space, Closure $callback): void
+            {
+                $this->inner->afterCommit($space, $callback);
+            }
+
+            public function connection(SpaceId $space): Connection
+            {
+                return $this->inner->connection($space);
+            }
+
+            public function schema(SpaceId $space): Builder
+            {
+                return $this->inner->schema($space);
+            }
+
+            public function assertSame(SpaceId $space, Model $model): void {}
+        };
+
+        $publisher = new TextResponsePublisher(
+            OutgoingDelivery::forSpace($messages, $ownerGate, $access, $postCommitFaultTransactions, $env['spaces']),
+        );
+        $response = ResponseIdentity::fromArray([
+            'assistant_ref' => self::BOT_ID,
+            'session_ref' => 'session-postcommit-1',
+            'turn_ref' => 'turn-postcommit-1',
+            'response_version' => 1,
+            'state' => 'final',
+            'supersedes' => null,
+        ]);
+        $input = $this->makeIncomingInput($spaceId, self::CHANNEL_ID, self::MESSAGE_UUID);
+
+        // First attempt commits destination + receipt, then post-commit exception MUST translate to BridgeFailure('DELIVERY_UNKNOWN').
+        $translated = false;
+        try {
+            $publisher->publishText(
+                deliveryId: 'delivery-postcommit-1',
+                tenant: null,
+                space: $spaceId,
+                destination: ChannelId::from(self::CHANNEL_ID),
+                responseRef: 'resp-postcommit-1',
+                response: $response,
+                body: 'Committed before post-commit fault',
+                input: $input,
+                policyRevision: 'policy-v1',
+                fence: 'fence-postcommit-1',
+            );
+        } catch (BridgeFailure $failure) {
+            $translated = $failure->reason === 'DELIVERY_UNKNOWN';
+        }
+        self::assertTrue($translated, 'Post-commit SpaceTransactions::run() exception must translate to DELIVERY_UNKNOWN.');
+        self::assertCount(1, $messages->stored);
+        self::assertSame(1, $messages->sendCalls);
+
+        // Retry reconciles the committed receipt cleanly without resending.
+        $recovered = $publisher->publishText(
+            deliveryId: 'delivery-postcommit-1',
+            tenant: null,
+            space: $spaceId,
+            destination: ChannelId::from(self::CHANNEL_ID),
+            responseRef: 'resp-postcommit-1',
+            response: $response,
+            body: 'Committed before post-commit fault',
+            input: $input,
+            policyRevision: 'policy-v1',
+            fence: 'fence-postcommit-1',
+        );
+        self::assertSame(ReceiptCode::Replayed, $recovered['receipt']);
+        self::assertSame($messages->stored[0]->id->value, $recovered['message_id']);
+        self::assertSame(1, $recovered['revision']);
+        self::assertSame(1, $messages->sendCalls);
     }
 
     /**
@@ -1920,9 +2669,23 @@ SQL);
                 throw new LogicException('Not used.');
             }
 
+            public function removeMessage(string $messageId): void
+            {
+                $this->stored = array_values(array_filter(
+                    $this->stored,
+                    static fn (MessageView $view): bool => $view->id->value !== $messageId,
+                ));
+            }
+
             public function find(FindMessage $query): MessageView
             {
-                throw new LogicException('Not used.');
+                foreach ($this->stored as $view) {
+                    if ($view->id->value === $query->message->value) {
+                        return $view;
+                    }
+                }
+
+                throw MessageNotFoundException::forMessage("Unknown message [{$query->message->value}].");
             }
 
             public function findMany(FindMessages $query): array

@@ -283,9 +283,9 @@ final readonly class ChatomHistorySource implements HistorySource
             return [];
         }
 
-        // Final native grant and exact-revision snapshot verification after all external policy IO.
+        // Final native grant and exact-revision snapshot verification across all collected pages.
         $needsFinalRevalidation = $recentLimit === null
-            || ($pagesScanned > 1 && $this->visibilityPolicy instanceof VisibilityPolicy);
+            || $pagesScanned > 1;
 
         $messages = $needsFinalRevalidation
             ? $this->revalidateNativeBatch($channel, array_values($collected))

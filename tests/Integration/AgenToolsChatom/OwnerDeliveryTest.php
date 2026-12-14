@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AgenTools\Chatom\AssistantProvider;
+use AgenTools\Chatom\Bridge\AgentRouteGuard;
 use AgenTools\Chatom\Bridge\BridgeAccess;
 use AgenTools\Chatom\Bridge\BridgeFailure;
 use AgenTools\Chatom\Bridge\BridgeKeys;
@@ -111,6 +112,7 @@ beforeEach(function (): void {
         ChannelMember::query()->create(['channel_id' => $this->channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id,
             'channel_role' => 'member', 'joined_at' => now(), 'notifications' => true]);
     }
+    app(AgentRouteGuard::class)->assign(OwnerContractsDouble::ASSISTANT, $this->channel->getKey(), AgentRouteGuard::ROUTE_OUTBOX, SpaceId::from('default'));
     app(Messages::class)->send(SendMessage::text(ChannelId::from($this->channel->getKey()), $this->human, 'REAL-OWNER-INPUT'));
     $rows = app(DeliveryLeases::class)->rows(SpaceId::from('default'))->where('consumer_key', IncomingConsumer::KEY);
     $this->input = IncomingInput::fromArray(json_decode($rows->value('payload'), true, flags: JSON_THROW_ON_ERROR));

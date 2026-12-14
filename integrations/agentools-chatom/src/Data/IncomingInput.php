@@ -62,7 +62,8 @@ final readonly class IncomingInput
     }
 
     /**
-     * Legacy v1 transport destination_key retained strictly for verifying pre-deploy queued deliveries.
+     * Legacy v1 transport destination_key retained strictly for verifying pre-deploy queued deliveries
+     * and looking up previously committed base-format owner receipts during rolling deployment.
      */
     public function legacyTransportKey(): string
     {
@@ -72,6 +73,34 @@ final readonly class IncomingInput
             'origin' => $this->origin->value,
             'event' => $this->eventId,
             'assistant' => $this->target->assistant,
+        ]);
+    }
+
+    /**
+     * Legacy v1 owner admission key (base-format event-derived key) for pre-deploy receipt lookup.
+     */
+    public function legacyKey(): string
+    {
+        return $this->legacyTransportKey();
+    }
+
+    /**
+     * Legacy v1 payload hash (base-format 11-key envelope hash) for pre-deploy receipt lookup.
+     */
+    public function legacyHash(): string
+    {
+        return BridgeKeys::hash([
+            'version' => self::VERSION_LEGACY,
+            'tenant' => $this->tenant,
+            'origin' => $this->origin->value,
+            'space' => $this->space->value,
+            'event_id' => $this->eventId,
+            'family' => $this->family,
+            'source' => $this->source->toArray(),
+            'revision' => $this->revision,
+            'assistant' => $this->target->assistant,
+            'destination_revision' => $this->target->policyRevision,
+            'audience_policy' => 'agentools.initial-text.v1',
         ]);
     }
 

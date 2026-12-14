@@ -339,25 +339,33 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
 
                 return is_string($route) ? $route : null;
             } catch (Throwable) {
-                // Fail closed when the route table is unavailable or unmigrated.
-                return null;
+                // Propagate storage failures as retryable, content-free BridgeFailure so durable handlers never ack undelivered work.
+                throw new BridgeFailure('ROUTE_STORE_UNAVAILABLE');
             }
         }
 
         assert($this->pdo instanceof PDO);
 
-        $stmt = $this->pdo->prepare(sprintf(
-            'SELECT route FROM %s WHERE bot_id = :bot_id AND channel_id = :channel_id LIMIT 1',
-            $this->table,
-        ));
-        $stmt->execute([
-            ':bot_id' => $botId,
-            ':channel_id' => $channelId,
-        ]);
+        try {
+            $stmt = $this->pdo->prepare(sprintf(
+                'SELECT route FROM %s WHERE bot_id = :bot_id AND channel_id = :channel_id LIMIT 1',
+                $this->table,
+            ));
+            if ($stmt === false || ! $stmt->execute([
+                ':bot_id' => $botId,
+                ':channel_id' => $channelId,
+            ])) {
+                throw new BridgeFailure('ROUTE_STORE_UNAVAILABLE');
+            }
 
-        $route = $stmt->fetchColumn();
+            $route = $stmt->fetchColumn();
 
-        return is_string($route) ? $route : null;
+            return is_string($route) ? $route : null;
+        } catch (BridgeFailure $failure) {
+            throw $failure;
+        } catch (Throwable) {
+            throw new BridgeFailure('ROUTE_STORE_UNAVAILABLE');
+        }
     }
 
     public function allows(string $botId, string $channelId, string $expectedRoute, ?SpaceId $space = null): bool
@@ -399,7 +407,7 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
     }
 
     /**
-     * Derive an explicit regeneration trigger_key strictly anchored to `chatom_message_uuid`.
+     * Validate an explicit regeneration command while preserving canonical `trigger_key = chatom_message_uuid`.
      */
     public static function regenerateTriggerKey(string $messageUuid, string $commandId): string
     {
@@ -410,7 +418,9 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
             throw new BridgeFailure('TRIGGER_KEY_INVALID');
         }
 
-        return $canonicalUuid.':regen:'.Shape::id($trimmedCommand);
+        Shape::id($trimmedCommand);
+
+        return $canonicalUuid;
     }
 
     public static function isKnownBotActor(ActorRef $actor, ?ActorKind $kind = null): bool
@@ -449,6 +459,44 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
         }
 
         return $botHops > $this->maxBotHops;
+    }
+
+    /**
+     * Authoritative bot-sender and trusted-depth suppression check shared across outbox staging,
+     * legacy/v2 delivery handling, and capture evaluation. Unknown actor providers fail closed.
+     */
+    public function isSourceSuppressedByBotPolicy(
+        SpaceId $origin,
+        MessageSnapshot $message,
+        ?ActorDirectory $actors = null,
+        int $extraDepth = 0,
+        ?int $maxBotHopsOverride = null,
+    ): bool {
+        $directory = $actors ?? $this->actors;
+        if (! $directory instanceof ActorDirectory) {
+            return true;
+        }
+
+        try {
+            $senderKind = $directory->kindOf($message->sender);
+        } catch (Throwable) {
+            return true;
+        }
+
+        if ($senderKind === ActorKind::Agent) {
+            return true;
+        }
+
+        $trustedDepth = $this->resolveAgentDepth($origin, $message->id);
+        $botHops = max($trustedDepth, $extraDepth);
+
+        if ($this->shouldIgnoreBotMessage($message->sender, $senderKind, $botHops)) {
+            return true;
+        }
+
+        $limit = $maxBotHopsOverride ?? $this->maxBotHops;
+
+        return $botHops > $limit;
     }
 
     /**
@@ -598,31 +646,40 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
                     'policy_revision' => (string) $row->policy_revision,
                 ];
             } catch (Throwable) {
-                return null;
+                // Propagate storage failures as retryable, content-free BridgeFailure so durable capture never drops work.
+                throw new BridgeFailure('CAPTURE_BINDING_STORE_UNAVAILABLE');
             }
         }
 
         assert($this->pdo instanceof PDO);
 
-        $stmt = $this->pdo->prepare(sprintf(
-            'SELECT source_revision, policy_revision FROM %s WHERE bot_id = :bot_id AND channel_id = :channel_id AND message_id = :message_id LIMIT 1',
-            $this->bindingsTable,
-        ));
-        $stmt->execute([
-            ':bot_id' => $botId,
-            ':channel_id' => $channelId,
-            ':message_id' => $messageId,
-        ]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        try {
+            $stmt = $this->pdo->prepare(sprintf(
+                'SELECT source_revision, policy_revision FROM %s WHERE bot_id = :bot_id AND channel_id = :channel_id AND message_id = :message_id LIMIT 1',
+                $this->bindingsTable,
+            ));
+            if ($stmt === false || ! $stmt->execute([
+                ':bot_id' => $botId,
+                ':channel_id' => $channelId,
+                ':message_id' => $messageId,
+            ])) {
+                throw new BridgeFailure('CAPTURE_BINDING_STORE_UNAVAILABLE');
+            }
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (! is_array($row)) {
-            return null;
+            if (! is_array($row)) {
+                return null;
+            }
+
+            return [
+                'source_revision' => (int) $row['source_revision'],
+                'policy_revision' => (string) $row['policy_revision'],
+            ];
+        } catch (BridgeFailure $failure) {
+            throw $failure;
+        } catch (Throwable) {
+            throw new BridgeFailure('CAPTURE_BINDING_STORE_UNAVAILABLE');
         }
-
-        return [
-            'source_revision' => (int) $row['source_revision'],
-            'policy_revision' => (string) $row['policy_revision'],
-        ];
     }
 
     /**
@@ -913,7 +970,13 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
                 return null;
             }
 
-            return self::regenerateTriggerKey($messageUuid, $regenerateCommandId);
+            $trimmedCommand = trim($regenerateCommandId);
+            if ($trimmedCommand !== $regenerateCommandId) {
+                throw new BridgeFailure('TRIGGER_KEY_INVALID');
+            }
+            Shape::id($trimmedCommand);
+
+            return self::triggerKeyFromMessageUuid($messageUuid);
         }
 
         if (! in_array($eventFamily, ['message.created', 'message.restored'], true)) {

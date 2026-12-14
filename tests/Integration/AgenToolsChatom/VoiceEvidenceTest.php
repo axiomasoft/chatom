@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AgenTools\Chatom\AssistantProvider;
+use AgenTools\Chatom\Bridge\AgentRouteGuard;
 use AgenTools\Chatom\Bridge\BridgeAccess;
 use AgenTools\Chatom\Bridge\BridgeFailure;
 use AgenTools\Chatom\Bridge\IncomingConsumer;
@@ -93,6 +94,7 @@ beforeEach(function (): void {
         ChannelMember::query()->create(['channel_id' => $this->channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id,
             'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
     }
+    app(AgentRouteGuard::class)->assign(OwnerContractsDouble::ASSISTANT, $this->channel->getKey(), AgentRouteGuard::ROUTE_OUTBOX, SpaceId::from('default'));
 });
 
 function i5Space(): SpaceId

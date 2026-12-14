@@ -151,8 +151,16 @@ final class HumanProvider implements ActorProvider
 function migrateLifecycleForTests(): void
 {
     foreach (app(CompiledSchema::class)->spaces as $id => $space) {
-        if (! app('db')->connection($space->connection)->getSchemaBuilder()->hasTable($space->table('agentools_sources'))) {
+        $schema = app('db')->connection($space->connection)->getSchemaBuilder();
+        if (! $schema->hasTable($space->table('agentools_sources'))) {
             app(SchemaStepRunner::class)->up($id, 'agentools_chatom', '2026_10_31_000001_create_agentools_lifecycle');
+        }
+        if (! $schema->hasTable($space->table(\AgenTools\Chatom\Schema\AgentRoutesSchema::ROUTES_TABLE))) {
+            app(SchemaStepRunner::class)->up(
+                $id,
+                \AgenTools\Chatom\Schema\AgentRoutesSchema::COMPONENT_ID,
+                \AgenTools\Chatom\Schema\AgentRoutesSchema::STEP_ID,
+            );
         }
     }
 }

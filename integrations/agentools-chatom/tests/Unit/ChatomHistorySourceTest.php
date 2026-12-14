@@ -94,6 +94,9 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
     /** @var (Closure(MessageId): void)|null */
     private ?Closure $onPolicyCheck = null;
 
+    /** @var (Closure(int): void)|null */
+    private ?Closure $onHistoryPage = null;
+
     /** @var list<int> */
     private array $historyLimitsRequested = [];
 
@@ -125,6 +128,7 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         $this->policyDenied = [];
         $this->channelAllowed = true;
         $this->onPolicyCheck = null;
+        $this->onHistoryPage = null;
         $this->historyLimitsRequested = [];
         $this->historyPageCalls = 0;
         $this->nextSeq = 0;
@@ -133,19 +137,22 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         $policyDeniedRef = &$this->policyDenied;
         $channelAllowedRef = &$this->channelAllowed;
         $onPolicyCheckRef = &$this->onPolicyCheck;
+        $onHistoryPageRef = &$this->onHistoryPage;
         $limitsRef = &$this->historyLimitsRequested;
         $pageCallsRef = &$this->historyPageCalls;
 
-        $this->reader = new class($storeRef, $limitsRef, $pageCallsRef) implements ViewerMessageReader
+        $this->reader = new class($storeRef, $limitsRef, $pageCallsRef, $onHistoryPageRef) implements ViewerMessageReader
         {
             /**
              * @param  array<string, array{view: MessageView, snapshot: MessageSnapshot, visibility: MessageReadVisibility}>  $store
              * @param  list<int>  $limitsRequested
+             * @param  (Closure(int): void)|null  $onHistoryPage
              */
             public function __construct(
                 private array &$store,
                 private array &$limitsRequested,
                 private int &$pageCalls,
+                private ?Closure &$onHistoryPage,
             ) {}
 
             public function history(ViewerMessageHistory $query): Page
@@ -171,6 +178,10 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
                 $slice = array_slice($items, $offset, $query->limit);
                 $nextOffset = $offset + count($slice);
                 $nextCursor = $nextOffset < count($items) ? (string) $nextOffset : null;
+
+                if ($this->onHistoryPage instanceof Closure) {
+                    ($this->onHistoryPage)($this->pageCalls);
+                }
 
                 return new Page($slice, $nextCursor);
             }
@@ -421,6 +432,36 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         self::assertSame(['msg-5', 'msg-6'], array_column($recent, 'body_ref'));
         self::assertSame(1, $this->historyPageCalls, 'recent(limit: 2) must stop scanning after collecting 2 eligible messages.');
         self::assertSame([2], $this->historyLimitsRequested);
+    }
+
+    public function testBoundedMultiPageRecentWithoutHostPolicyRevalidatesModeratedFirstPageMessage(): void
+    {
+        $first = $this->appendMessage('visible-1', 'visible');
+        $second = $this->appendMessage('withdrawn-during-page-2', 'visible');
+        $secondId = sprintf('00000000-0000-4000-8000-%012d', $second);
+
+        $withoutPolicy = new ChatomHistorySource(
+            space: $this->space,
+            viewer: $this->viewer,
+            reader: $this->reader,
+            snapshots: $this->snapshots,
+            channelAccess: $this->channelAccess,
+            visibilityPolicy: null,
+            tenantMapping: $this->tenantMapping,
+            pageLimit: 1,
+        );
+
+        // During retrieval of page 2, native moderation hides page 1's message and advances its revision to 2.
+        $this->onHistoryPage = function (int $pageNumber) use ($secondId, $second): void {
+            if ($pageNumber === 2) {
+                $this->putMessage($secondId, $second, 'withdrawn-during-page-2', MessageStatus::Hidden, revision: 2);
+            }
+        };
+
+        $recent = $withoutPolicy->recent($this->conversationKey(), limit: 2);
+        self::assertSame([$first], array_column($recent, 'seq'));
+        self::assertSame(['visible-1'], array_column($recent, 'body_ref'));
+        self::assertFalse($withoutPolicy->isTriggerStillVisible($this->channel->value, $secondId));
     }
 
     public function testChannelAccessIsMandatoryAndDenialFailsClosed(): void

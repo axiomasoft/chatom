@@ -7,6 +7,7 @@ namespace AgenTools\Chatom;
 use AgenTools\Chatom\Bridge\AgentRouteGuard;
 use AgenTools\Chatom\Bridge\BridgeAccess;
 use AgenTools\Chatom\Bridge\BridgeScope;
+use AgenTools\Chatom\Bridge\IncomingDelivery;
 use AgenTools\Chatom\Bridge\OutgoingDelivery;
 use AgenTools\Chatom\Bridge\UnavailableBridge;
 use AgenTools\Chatom\Contracts\AssistantDirectory;
@@ -48,6 +49,13 @@ final class TranscriptServiceProvider extends ServiceProvider
             messages: $app->make(MessageSnapshotReader::class),
             lifecycle: $app->make(SourceLifecycle::class),
             access: $app->make(BridgeAccess::class),
+        ));
+        $this->app->bindIf(IncomingDelivery::class, static fn ($app): IncomingDelivery => new IncomingDelivery(
+            inbox: $app->make(IncomingInbox::class),
+            access: $app->make(BridgeAccess::class),
+            messages: $app->make(MessageSnapshotReader::class),
+            actors: $app->make(ActorDirectory::class),
+            routeGuard: $app->make(AgentRouteGuard::class),
         ));
         $this->app->bindIf(OutgoingDelivery::class, static fn ($app): OutgoingDelivery => OutgoingDelivery::forSpace(
             messages: $app->make(Messages::class),
