@@ -194,8 +194,12 @@ final readonly class OutgoingDelivery
         $spaces = $this->spaces;
         assert($transactions instanceof SpaceTransactions && $spaces instanceof SpaceDefinitions);
 
+        $completionState = new \stdClass;
+        $completionState->completed = false;
+
         try {
-            return $transactions->run($intent->space, function () use ($transactions, $spaces, $intent, $fence, $deliveryId, $payloadHash): array {
+            return $transactions->run($intent->space, function () use ($transactions, $spaces, $intent, $fence, $deliveryId, $payloadHash, $completionState): array {
+                $completionState->completed = false;
                 $connection = $transactions->connection($intent->space);
                 $physicalTable = $spaces->get($intent->space)->table($this->table);
 
@@ -219,6 +223,8 @@ final readonly class OutgoingDelivery
                         && $existing['message_id'] !== null
                         && $existing['revision'] !== null) {
                         $this->assertCommittedDestinationAvailable($intent, $existing['message_id']);
+
+                        $completionState->completed = true;
 
                         return [
                             'delivery_id' => $deliveryId,
@@ -249,6 +255,8 @@ final readonly class OutgoingDelivery
                     throw new BridgeFailure('DELIVERY_UNKNOWN');
                 }
 
+                $completionState->completed = true;
+
                 return [
                     'delivery_id' => $deliveryId,
                     'message_id' => $persisted['message_id'],
@@ -258,6 +266,11 @@ final readonly class OutgoingDelivery
                 ];
             });
         } catch (BridgeFailure $failure) {
+            if ($completionState->completed === true) {
+                // Commit or after-commit callback threw a BridgeFailure AFTER the callback completed.
+                throw new BridgeFailure('DELIVERY_UNKNOWN');
+            }
+
             throw $failure;
         } catch (Throwable) {
             // Outer transaction commit or after-commit callback may fail AFTER destination commit.

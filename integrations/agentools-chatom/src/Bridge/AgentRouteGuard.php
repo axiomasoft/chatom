@@ -525,14 +525,34 @@ final class AgentRouteGuard implements DurableAgentHandler, TriggerPolicy
 
                 if (is_string($rawExtra) && $rawExtra !== '') {
                     $decoded = json_decode($rawExtra, true, flags: JSON_THROW_ON_ERROR);
-                    if (is_array($decoded) && is_int($decoded['chatom.agent.depth'] ?? null)) {
+                    if ($decoded === null) {
+                        return max(0, $depth);
+                    }
+                    if (! is_array($decoded)) {
+                        throw new BridgeFailure('BOT_DEPTH_STORE_UNAVAILABLE');
+                    }
+                    if (array_key_exists('chatom.agent.depth', $decoded) && $decoded['chatom.agent.depth'] !== null) {
+                        if (! is_int($decoded['chatom.agent.depth'])) {
+                            throw new BridgeFailure('BOT_DEPTH_STORE_UNAVAILABLE');
+                        }
                         $depth = max($depth, $decoded['chatom.agent.depth']);
                     }
-                } elseif (is_array($rawExtra) && is_int($rawExtra['chatom.agent.depth'] ?? null)) {
-                    $depth = max($depth, $rawExtra['chatom.agent.depth']);
+                } elseif (is_array($rawExtra)) {
+                    if (array_key_exists('chatom.agent.depth', $rawExtra) && $rawExtra['chatom.agent.depth'] !== null) {
+                        if (! is_int($rawExtra['chatom.agent.depth'])) {
+                            throw new BridgeFailure('BOT_DEPTH_STORE_UNAVAILABLE');
+                        }
+                        $depth = max($depth, $rawExtra['chatom.agent.depth']);
+                    }
+                } elseif ($rawExtra !== null && $rawExtra !== '') {
+                    throw new BridgeFailure('BOT_DEPTH_STORE_UNAVAILABLE');
                 }
+            } catch (BridgeFailure $failure) {
+                throw $failure;
             } catch (Throwable) {
-                // Keep previously discovered depth; non-space or unmigrated tests stay deterministic.
+                // Propagate authoritative depth-read failures as retryable, content-free BridgeFailure
+                // so a storage outage never degrades a depth-exceeded message to depth 0.
+                throw new BridgeFailure('BOT_DEPTH_STORE_UNAVAILABLE');
             }
         }
 

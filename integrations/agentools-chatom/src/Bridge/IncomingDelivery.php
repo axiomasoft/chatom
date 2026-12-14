@@ -19,6 +19,8 @@ use Closure;
 
 final readonly class IncomingDelivery implements DeliveryHandler
 {
+    public const string LEGACY_RECONCILER_BINDING = 'agentools.chatom.legacy_receipt_lookup';
+
     /**
      * @param  (Closure(IncomingInput): ?InboxAcceptance)|null  $legacyReceiptLookup
      */
@@ -103,19 +105,43 @@ final readonly class IncomingDelivery implements DeliveryHandler
         }
     }
 
+    /**
+     * Authoritatively reconcile or exclude a pre-deploy v1 base-format owner acceptance.
+     *
+     * Distinguishes:
+     * - InboxAcceptance: previously committed legacy receipt found (caller verifies key/hash and reuses Turn)
+     * - null: authoritative lookup confirmed no legacy receipt exists (safe to admit canonical UUID identity)
+     * - BridgeFailure('LEGACY_RECEIPT_RECONCILIATION_UNAVAILABLE'): no reconciliation capability is wired
+     * - BridgeFailure('LEGACY_RECEIPT_LOOKUP_UNAVAILABLE'): transient lookup failure (retryable)
+     */
     private function lookupLegacyAcceptance(IncomingInput $input): ?InboxAcceptance
     {
         if ($this->legacyReceiptLookup instanceof Closure) {
-            return ($this->legacyReceiptLookup)($input);
+            try {
+                $found = ($this->legacyReceiptLookup)($input);
+
+                return $found instanceof InboxAcceptance ? $found : null;
+            } catch (BridgeFailure $failure) {
+                throw $failure;
+            } catch (\Throwable) {
+                throw new BridgeFailure('LEGACY_RECEIPT_LOOKUP_UNAVAILABLE');
+            }
         }
 
         if (method_exists($this->inbox, 'findLegacyAcceptance')) {
-            /** @var mixed $found */
-            $found = $this->inbox->findLegacyAcceptance($input->legacyKey(), $input->legacyHash());
+            try {
+                /** @var mixed $found */
+                $found = $this->inbox->findLegacyAcceptance($input);
 
-            return $found instanceof InboxAcceptance ? $found : null;
+                return $found instanceof InboxAcceptance ? $found : null;
+            } catch (BridgeFailure $failure) {
+                throw $failure;
+            } catch (\Throwable) {
+                throw new BridgeFailure('LEGACY_RECEIPT_LOOKUP_UNAVAILABLE');
+            }
         }
 
-        return null;
+        // Prevent canonical admission of a v1 delivery until existing legacy acceptance can be reconciled or excluded.
+        throw new BridgeFailure('LEGACY_RECEIPT_RECONCILIATION_UNAVAILABLE');
     }
 }

@@ -25,6 +25,7 @@ use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Closure;
 use Illuminate\Support\ServiceProvider;
 
 final class TranscriptServiceProvider extends ServiceProvider
@@ -50,13 +51,26 @@ final class TranscriptServiceProvider extends ServiceProvider
             lifecycle: $app->make(SourceLifecycle::class),
             access: $app->make(BridgeAccess::class),
         ));
-        $this->app->bindIf(IncomingDelivery::class, static fn ($app): IncomingDelivery => new IncomingDelivery(
-            inbox: $app->make(IncomingInbox::class),
-            access: $app->make(BridgeAccess::class),
-            messages: $app->make(MessageSnapshotReader::class),
-            actors: $app->make(ActorDirectory::class),
-            routeGuard: $app->make(AgentRouteGuard::class),
-        ));
+        $this->app->bindIf(IncomingDelivery::class, static function ($app): IncomingDelivery {
+            $legacyLookup = null;
+            if ($app->bound(IncomingDelivery::LEGACY_RECONCILER_BINDING)) {
+                $resolved = $app->make(IncomingDelivery::LEGACY_RECONCILER_BINDING);
+                if ($resolved instanceof Closure) {
+                    $legacyLookup = $resolved;
+                } elseif (is_callable($resolved)) {
+                    $legacyLookup = Closure::fromCallable($resolved);
+                }
+            }
+
+            return new IncomingDelivery(
+                inbox: $app->make(IncomingInbox::class),
+                access: $app->make(BridgeAccess::class),
+                messages: $app->make(MessageSnapshotReader::class),
+                actors: $app->make(ActorDirectory::class),
+                routeGuard: $app->make(AgentRouteGuard::class),
+                legacyReceiptLookup: $legacyLookup,
+            );
+        });
         $this->app->bindIf(OutgoingDelivery::class, static fn ($app): OutgoingDelivery => OutgoingDelivery::forSpace(
             messages: $app->make(Messages::class),
             owner: $app->make(OwnerDeliveryGate::class),
