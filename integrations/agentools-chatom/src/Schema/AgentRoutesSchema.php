@@ -9,6 +9,7 @@ use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\ColumnDefinition;
 use PDO;
 
 /**
@@ -28,6 +29,8 @@ final class AgentRoutesSchema implements SchemaComponent, SchemaStep
 
     public const string DELIVERY_RECEIPTS_TABLE = 'agentools_delivery_receipts';
 
+    public const string CAPTURE_BINDINGS_TABLE = 'agent_capture_bindings';
+
     /** @var non-empty-list<string> */
     public const array ALLOWED_ROUTES = ['outbox', 'capture'];
 
@@ -44,7 +47,12 @@ final class AgentRoutesSchema implements SchemaComponent, SchemaStep
 
     public function tables(): array
     {
-        return [self::ROUTES_TABLE, self::CHANNEL_EVENTS_TABLE, self::DELIVERY_RECEIPTS_TABLE];
+        return [
+            self::ROUTES_TABLE,
+            self::CHANNEL_EVENTS_TABLE,
+            self::DELIVERY_RECEIPTS_TABLE,
+            self::CAPTURE_BINDINGS_TABLE,
+        ];
     }
 
     public function steps(): array
@@ -64,34 +72,54 @@ final class AgentRoutesSchema implements SchemaComponent, SchemaStep
 
     public function up(SpaceSchema $schema): void
     {
-        $schema->create(self::ROUTES_TABLE, static function (Blueprint $table) use ($schema): void {
-            $table->string('bot_id', 64);
-            $table->string('channel_id', 64);
-            $table->string('route', 16);
+        $isMysql = $schema->driver() === 'mysql';
+        $exactCollation = static function (ColumnDefinition $column) use ($isMysql): ColumnDefinition {
+            if ($isMysql) {
+                // Exact binary comparison on MySQL: case, accents and trailing spaces remain significant.
+                $column->collation('utf8mb4_0900_bin');
+            }
+
+            return $column;
+        };
+
+        $schema->create(self::ROUTES_TABLE, static function (Blueprint $table) use ($schema, $exactCollation): void {
+            $exactCollation($table->string('bot_id', 64));
+            $exactCollation($table->string('channel_id', 64));
+            $exactCollation($table->string('route', 16));
             $table->primary(['bot_id', 'channel_id'], $schema->name(self::ROUTES_TABLE, 'primary'));
             $schema->checkIn($table, 'route', self::ALLOWED_ROUTES);
         });
 
-        $schema->create(self::CHANNEL_EVENTS_TABLE, static function (Blueprint $table) use ($schema): void {
-            $table->string('channel_id', 64);
+        $schema->create(self::CHANNEL_EVENTS_TABLE, static function (Blueprint $table) use ($schema, $exactCollation): void {
+            $exactCollation($table->string('channel_id', 64));
             $table->unsignedBigInteger('event_seq');
-            $table->string('kind', 32);
-            $table->string('payload_ref', 191);
+            $exactCollation($table->string('kind', 32));
+            $exactCollation($table->string('payload_ref', 191));
             $table->primary(['channel_id', 'event_seq'], $schema->name(self::CHANNEL_EVENTS_TABLE, 'primary'));
             $schema->check($table, 'event_seq_check', 'event_seq > 0');
             $schema->checkIn($table, 'kind', self::ALLOWED_EVENT_KINDS);
         });
 
-        $schema->create(self::DELIVERY_RECEIPTS_TABLE, static function (Blueprint $table) use ($schema): void {
-            $table->string('client_message_id', 128);
-            $table->string('payload_hash', 64);
-            $table->string('state', 16);
-            $table->string('space_id', 64);
-            $table->string('channel_id', 64);
-            $table->string('message_id', 128)->nullable();
+        $schema->create(self::DELIVERY_RECEIPTS_TABLE, static function (Blueprint $table) use ($schema, $exactCollation): void {
+            $exactCollation($table->string('client_message_id', 128));
+            $exactCollation($table->string('payload_hash', 64));
+            $exactCollation($table->string('state', 16));
+            $exactCollation($table->string('space_id', 64));
+            $exactCollation($table->string('channel_id', 64));
+            $exactCollation($table->string('message_id', 128)->nullable());
             $table->unsignedBigInteger('revision')->nullable();
             $table->primary(['client_message_id'], $schema->name(self::DELIVERY_RECEIPTS_TABLE, 'primary'));
             $schema->checkIn($table, 'state', self::ALLOWED_RECEIPT_STATES);
+        });
+
+        $schema->create(self::CAPTURE_BINDINGS_TABLE, static function (Blueprint $table) use ($schema, $exactCollation): void {
+            $exactCollation($table->string('bot_id', 64));
+            $exactCollation($table->string('channel_id', 64));
+            $exactCollation($table->string('message_id', 128));
+            $table->unsignedBigInteger('source_revision');
+            $exactCollation($table->string('policy_revision', 191));
+            $table->primary(['bot_id', 'channel_id', 'message_id'], $schema->name(self::CAPTURE_BINDINGS_TABLE, 'primary'));
+            $schema->check($table, 'source_rev_check', 'source_revision > 0');
         });
 
         if ($schema->driver() === 'sqlite') {
@@ -105,6 +133,7 @@ final class AgentRoutesSchema implements SchemaComponent, SchemaStep
             $this->dropSqliteCheckTriggers($schema);
         }
 
+        $schema->drop(self::CAPTURE_BINDINGS_TABLE);
         $schema->drop(self::DELIVERY_RECEIPTS_TABLE);
         $schema->drop(self::CHANNEL_EVENTS_TABLE);
         $schema->drop(self::ROUTES_TABLE);
@@ -137,6 +166,15 @@ CREATE TABLE IF NOT EXISTS agentools_delivery_receipts (
     message_id TEXT NULL,
     revision INTEGER NULL
 );
+
+CREATE TABLE IF NOT EXISTS agent_capture_bindings (
+    bot_id TEXT NOT NULL,
+    channel_id TEXT NOT NULL,
+    message_id TEXT NOT NULL,
+    source_revision INTEGER NOT NULL CHECK (source_revision > 0),
+    policy_revision TEXT NOT NULL CHECK (length(trim(policy_revision)) > 0),
+    PRIMARY KEY (bot_id, channel_id, message_id)
+);
 SQL;
     }
 
@@ -166,6 +204,15 @@ CREATE TABLE IF NOT EXISTS agentools_delivery_receipts (
     channel_id VARCHAR(64) NOT NULL,
     message_id VARCHAR(128) NULL,
     revision BIGINT NULL
+);
+
+CREATE TABLE IF NOT EXISTS agent_capture_bindings (
+    bot_id VARCHAR(64) NOT NULL,
+    channel_id VARCHAR(64) NOT NULL,
+    message_id VARCHAR(128) NOT NULL,
+    source_revision BIGINT NOT NULL CHECK (source_revision > 0),
+    policy_revision VARCHAR(191) NOT NULL CHECK (length(trim(policy_revision)) > 0),
+    PRIMARY KEY (bot_id, channel_id, message_id)
 );
 SQL;
     }
@@ -245,11 +292,33 @@ SQL;
             "CREATE TRIGGER \"{$receiptsUpd}\" BEFORE UPDATE OF state ON {$receiptsTable} FOR EACH ROW WHEN {$receiptCondition} BEGIN SELECT RAISE(ABORT, 'CHECK constraint failed: agentools_delivery_receipts.state'); END",
             "DROP TRIGGER IF EXISTS \"{$receiptsUpd}\"",
         );
+
+        $bindingsTable = $schema->wrapTable(self::CAPTURE_BINDINGS_TABLE);
+        $bindingsIns = $schema->name(self::CAPTURE_BINDINGS_TABLE, 'bind_chk_ins');
+        $bindingsUpd = $schema->name(self::CAPTURE_BINDINGS_TABLE, 'bind_chk_upd');
+        $bindingCondition = "NEW.source_revision <= 0 OR length(trim(NEW.policy_revision)) = 0";
+
+        $schema->object(
+            SpaceSchema::TRIGGER,
+            $bindingsIns,
+            self::CAPTURE_BINDINGS_TABLE,
+            "CREATE TRIGGER \"{$bindingsIns}\" BEFORE INSERT ON {$bindingsTable} FOR EACH ROW WHEN {$bindingCondition} BEGIN SELECT RAISE(ABORT, 'CHECK constraint failed: agent_capture_bindings'); END",
+            "DROP TRIGGER IF EXISTS \"{$bindingsIns}\"",
+        );
+        $schema->object(
+            SpaceSchema::TRIGGER,
+            $bindingsUpd,
+            self::CAPTURE_BINDINGS_TABLE,
+            "CREATE TRIGGER \"{$bindingsUpd}\" BEFORE UPDATE OF source_revision, policy_revision ON {$bindingsTable} FOR EACH ROW WHEN {$bindingCondition} BEGIN SELECT RAISE(ABORT, 'CHECK constraint failed: agent_capture_bindings'); END",
+            "DROP TRIGGER IF EXISTS \"{$bindingsUpd}\"",
+        );
     }
 
     private function dropSqliteCheckTriggers(SpaceSchema $schema): void
     {
         foreach ([
+            [self::CAPTURE_BINDINGS_TABLE, 'bind_chk_upd'],
+            [self::CAPTURE_BINDINGS_TABLE, 'bind_chk_ins'],
             [self::DELIVERY_RECEIPTS_TABLE, 'rcpt_chk_upd'],
             [self::DELIVERY_RECEIPTS_TABLE, 'rcpt_chk_ins'],
             [self::CHANNEL_EVENTS_TABLE, 'ev_chk_upd'],

@@ -20,8 +20,12 @@ final readonly class IncomingDelivery implements DeliveryHandler
         try {
             $input = IncomingInput::fromArray($delivery->payload);
 
-            if ($delivery->key !== IncomingConsumer::KEY || $delivery->version !== 1 || $delivery->space->value !== $input->origin->value
-                || $delivery->sourceEventId !== $input->eventId || $delivery->destinationKey !== $input->key()) {
+            if ($delivery->key !== IncomingConsumer::KEY
+                || ! in_array($delivery->version, [IncomingInput::VERSION_LEGACY, IncomingInput::VERSION_CURRENT], true)
+                || $delivery->version !== $input->version
+                || $delivery->space->value !== $input->origin->value
+                || $delivery->sourceEventId !== $input->eventId
+                || $delivery->destinationKey !== $input->transportKey()) {
                 throw new BridgeFailure('INPUT_INVALID');
             }
             $this->access->assertSource($input->tenant, $input->origin, $input->space, $input->target->assistant, $input->source, $input->revision);

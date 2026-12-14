@@ -10,10 +10,13 @@ use AgenTools\Chatom\Data\DestinationReceipt;
 use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Schema\AgentRoutesSchema;
 use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\SendMessageResult;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
+use Closure;
 use Illuminate\Database\Connection;
 use InvalidArgumentException;
 use PDO;
@@ -38,8 +41,13 @@ final readonly class OutgoingDelivery
 
     private const int MAX_BEGIN_RETRIES = 5;
 
+    private const int INITIAL_MESSAGE_REVISION = 1;
+
     private string $table;
 
+    /**
+     * @param  (Closure(SpaceId, string): ?int)|null  $creationRevisionResolver
+     */
     public function __construct(
         private Messages $messages,
         private OwnerDeliveryGate $owner,
@@ -48,6 +56,7 @@ final readonly class OutgoingDelivery
         private ?SpaceTransactions $transactions = null,
         private ?SpaceDefinitions $spaces = null,
         string $table = self::RECEIPTS_TABLE,
+        private ?Closure $creationRevisionResolver = null,
     ) {
         if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $table) !== 1) {
             throw new InvalidArgumentException('Invalid delivery receipts table identifier.');
@@ -65,6 +74,9 @@ final readonly class OutgoingDelivery
         $this->table = $table;
     }
 
+    /**
+     * @param  (Closure(SpaceId, string): ?int)|null  $creationRevisionResolver
+     */
     public static function forSpace(
         Messages $messages,
         OwnerDeliveryGate $owner,
@@ -72,6 +84,7 @@ final readonly class OutgoingDelivery
         SpaceTransactions $transactions,
         SpaceDefinitions $spaces,
         string $table = self::RECEIPTS_TABLE,
+        ?Closure $creationRevisionResolver = null,
     ): self {
         return new self(
             messages: $messages,
@@ -81,15 +94,20 @@ final readonly class OutgoingDelivery
             transactions: $transactions,
             spaces: $spaces,
             table: $table,
+            creationRevisionResolver: $creationRevisionResolver,
         );
     }
 
+    /**
+     * @param  (Closure(SpaceId, string): ?int)|null  $creationRevisionResolver
+     */
     public static function fromPdo(
         Messages $messages,
         OwnerDeliveryGate $owner,
         BridgeAccess $access,
         PDO $receiptStore,
         string $table = self::RECEIPTS_TABLE,
+        ?Closure $creationRevisionResolver = null,
     ): self {
         return new self(
             messages: $messages,
@@ -99,6 +117,7 @@ final readonly class OutgoingDelivery
             transactions: null,
             spaces: null,
             table: $table,
+            creationRevisionResolver: $creationRevisionResolver,
         );
     }
 
@@ -206,6 +225,7 @@ final readonly class OutgoingDelivery
             }
 
             $result = $this->sendCommand($intent, $fence, $deliveryId);
+            $creationRevision = $this->resolveCreationRevision($intent->space, $result);
 
             $connection->table($physicalTable)
                 ->where('client_message_id', $deliveryId)
@@ -214,7 +234,7 @@ final readonly class OutgoingDelivery
                 ->update([
                     'state' => self::STATE_COMMITTED,
                     'message_id' => $result->message->id->value,
-                    'revision' => $result->message->revision,
+                    'revision' => $creationRevision,
                 ]);
 
             $persisted = $this->readSpaceReceipt($connection, $physicalTable, $deliveryId);
@@ -245,6 +265,12 @@ final readonly class OutgoingDelivery
         string $deliveryId,
         string $payloadHash,
     ): array {
+        // Standalone PDO mode must control its own durable claim commit before any destination effect;
+        // an ambient caller transaction could roll back the receipt after Messages::send() commits.
+        if ($pdo->inTransaction()) {
+            throw new BridgeFailure('RECEIPT_STORE_AMBIENT_TRANSACTION');
+        }
+
         $this->ensureReceiptTable($pdo);
 
         // Step 1: Atomically claim UNIQUE(client_message_id) BEFORE calling Messages::send().
@@ -269,9 +295,10 @@ final readonly class OutgoingDelivery
         // Step 2: Send to destination. On any uncertain failure, the durable 'claimed' row remains
         // persisted so retries with identical payload reconcile and conflicting payloads fail closed.
         $result = $this->sendCommand($intent, $fence, $deliveryId);
+        $creationRevision = $this->resolveCreationRevision($intent->space, $result);
 
-        // Step 3: Settle the durable claim to 'committed' preserving original message_id and revision.
-        $settled = $this->commitOnPdo($pdo, $deliveryId, $payloadHash, $result->message->id->value, $result->message->revision);
+        // Step 3: Settle the durable claim to 'committed' preserving original message_id and creation revision.
+        $settled = $this->commitOnPdo($pdo, $deliveryId, $payloadHash, $result->message->id->value, $creationRevision);
 
         return [
             'delivery_id' => $deliveryId,
@@ -282,7 +309,7 @@ final readonly class OutgoingDelivery
         ];
     }
 
-    private function sendCommand(DeliveryIntent $intent, string $fence, string $deliveryId): \Chatom\Messages\Data\SendMessageResult
+    private function sendCommand(DeliveryIntent $intent, string $fence, string $deliveryId): SendMessageResult
     {
         $command = $intent->command($fence)->withClientMessageId($deliveryId);
 
@@ -294,6 +321,59 @@ final readonly class OutgoingDelivery
             // send can throw AFTER destination commit. Never claim no effect or delete the durable claim.
             throw new BridgeFailure('DELIVERY_UNKNOWN');
         }
+    }
+
+    /**
+     * Resolve the immutable creation revision of a destination message.
+     *
+     * On ReceiptCode::Created, the returned revision is the exact creation revision.
+     * On ReceiptCode::Replayed, Chatom's SendMessageReceipts reads the mutable current row state
+     * (which may have been advanced by edits or moderation); recover the immutable creation revision
+     * from authoritative creation evidence (resolver / space outbox `message.created:<id>`) or
+     * Chatom's unconditional creation invariant (revision = 1), never recording a mutable replay revision.
+     */
+    private function resolveCreationRevision(SpaceId $space, SendMessageResult $result): int
+    {
+        if ($result->message->revision < self::INITIAL_MESSAGE_REVISION) {
+            throw new BridgeFailure('DELIVERY_UNKNOWN');
+        }
+
+        if ($result->receipt === ReceiptCode::Created) {
+            return $result->message->revision;
+        }
+
+        $messageId = $result->message->id->value;
+
+        if ($this->creationRevisionResolver instanceof Closure) {
+            $resolved = ($this->creationRevisionResolver)($space, $messageId);
+            if (is_int($resolved) && $resolved >= self::INITIAL_MESSAGE_REVISION && $resolved <= $result->message->revision) {
+                return $resolved;
+            }
+        }
+
+        if ($this->transactions instanceof SpaceTransactions && $this->spaces instanceof SpaceDefinitions) {
+            try {
+                $connection = $this->transactions->connection($space);
+                $outboxTable = $this->spaces->get($space)->table('outbox');
+                $rawPayload = $connection->table($outboxTable)
+                    ->where('event_id', 'message.created:'.$messageId)
+                    ->where('event', 'message.created')
+                    ->value('payload');
+
+                $decoded = is_string($rawPayload) && $rawPayload !== ''
+                    ? json_decode($rawPayload, true, flags: JSON_THROW_ON_ERROR)
+                    : (is_array($rawPayload) ? $rawPayload : null);
+
+                $evidenceRevision = is_array($decoded) ? ($decoded['__resource_revision'] ?? null) : null;
+                if (is_int($evidenceRevision) && $evidenceRevision >= self::INITIAL_MESSAGE_REVISION && $evidenceRevision <= $result->message->revision) {
+                    return $evidenceRevision;
+                }
+            } catch (Throwable) {
+                // Fall through to Chatom's unconditional creation revision invariant.
+            }
+        }
+
+        return self::INITIAL_MESSAGE_REVISION;
     }
 
     /**
@@ -324,7 +404,7 @@ final readonly class OutgoingDelivery
      */
     private function claimOnPdo(PDO $pdo, string $deliveryId, string $payloadHash, DeliveryIntent $intent): array
     {
-        $started = $this->beginWriteTransaction($pdo);
+        $this->beginWriteTransaction($pdo);
 
         try {
             $stmt = $pdo->prepare(sprintf(
@@ -342,18 +422,13 @@ final readonly class OutgoingDelivery
             ]);
 
             if ($stmt->rowCount() > 0) {
-                if ($started) {
-                    $pdo->exec('COMMIT');
-                }
+                $pdo->exec('COMMIT');
 
                 return ['status' => 'claimed'];
             }
 
             $existing = $this->readPdoReceipt($pdo, $deliveryId);
-
-            if ($started) {
-                $pdo->exec('COMMIT');
-            }
+            $pdo->exec('COMMIT');
 
             if ($existing === null || ! hash_equals($existing['payload_hash'], $payloadHash)) {
                 return ['status' => 'conflict'];
@@ -371,7 +446,7 @@ final readonly class OutgoingDelivery
 
             return ['status' => 'reconcile'];
         } catch (Throwable $exception) {
-            if ($started && $pdo->inTransaction()) {
+            if ($pdo->inTransaction()) {
                 $pdo->exec('ROLLBACK');
             }
 
@@ -384,7 +459,7 @@ final readonly class OutgoingDelivery
      */
     private function commitOnPdo(PDO $pdo, string $deliveryId, string $payloadHash, string $messageId, int $revision): array
     {
-        $started = $this->beginWriteTransaction($pdo);
+        $this->beginWriteTransaction($pdo);
 
         try {
             $stmt = $pdo->prepare(sprintf(
@@ -403,10 +478,7 @@ final readonly class OutgoingDelivery
 
             $updated = $stmt->rowCount() > 0;
             $persisted = $this->readPdoReceipt($pdo, $deliveryId);
-
-            if ($started) {
-                $pdo->exec('COMMIT');
-            }
+            $pdo->exec('COMMIT');
 
             if ($persisted === null || ! hash_equals($persisted['payload_hash'], $payloadHash)
                 || $persisted['message_id'] === null || $persisted['revision'] === null) {
@@ -419,7 +491,7 @@ final readonly class OutgoingDelivery
                 'already_committed' => ! $updated,
             ];
         } catch (Throwable $exception) {
-            if ($started && $pdo->inTransaction()) {
+            if ($pdo->inTransaction()) {
                 $pdo->exec('ROLLBACK');
             }
 
@@ -452,12 +524,13 @@ final readonly class OutgoingDelivery
     }
 
     /**
-     * Open a write transaction using BEGIN IMMEDIATE on SQLite (retry on SQLITE_BUSY ONLY at BEGIN).
+     * Open a dedicated write transaction using BEGIN IMMEDIATE on SQLite (retry on SQLITE_BUSY ONLY at BEGIN).
+     * Ambient transactions are rejected so claim durability cannot be rolled back by an outer caller.
      */
-    private function beginWriteTransaction(PDO $pdo): bool
+    private function beginWriteTransaction(PDO $pdo): void
     {
         if ($pdo->inTransaction()) {
-            return false;
+            throw new BridgeFailure('RECEIPT_STORE_AMBIENT_TRANSACTION');
         }
 
         $driver = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
@@ -467,7 +540,7 @@ final readonly class OutgoingDelivery
             try {
                 $pdo->exec($sql);
 
-                return true;
+                return;
             } catch (PDOException $exception) {
                 $isBusy = $driver === 'sqlite'
                     && (str_contains(strtolower($exception->getMessage()), 'locked')
@@ -480,8 +553,6 @@ final readonly class OutgoingDelivery
                 usleep($attempt * 5000);
             }
         }
-
-        return false;
     }
 
     private function ensureReceiptTable(PDO $pdo): void

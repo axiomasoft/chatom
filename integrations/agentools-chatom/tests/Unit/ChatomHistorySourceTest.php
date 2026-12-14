@@ -39,6 +39,7 @@ use Closure;
 use Composer\Autoload\ClassLoader;
 use DateTimeImmutable;
 use LogicException;
+use TypeError;
 
 foreach (ClassLoader::getRegisteredLoaders() as $loader) {
     $root = dirname(__DIR__, 4);
@@ -284,9 +285,9 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
             viewer: $this->viewer,
             reader: $this->reader,
             snapshots: $this->snapshots,
+            channelAccess: $this->channelAccess,
             visibilityPolicy: $this->policy,
             tenantMapping: $this->tenantMapping,
-            channelAccess: $this->channelAccess,
             tenant: 'org-00000000-0000-4000-8000-000000000999',
         );
     }
@@ -404,9 +405,9 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
             viewer: $this->viewer,
             reader: $this->reader,
             snapshots: $this->snapshots,
+            channelAccess: $this->channelAccess,
             visibilityPolicy: $this->policy,
             tenantMapping: $this->tenantMapping,
-            channelAccess: $this->channelAccess,
             paginationLimits: new PaginationLimits(defaultLimit: 2, maxLimit: 2),
         );
 
@@ -420,6 +421,49 @@ final class ChatomHistorySourceTest extends HistorySourceContractTest
         self::assertSame(['msg-5', 'msg-6'], array_column($recent, 'body_ref'));
         self::assertSame(1, $this->historyPageCalls, 'recent(limit: 2) must stop scanning after collecting 2 eligible messages.');
         self::assertSame([2], $this->historyLimitsRequested);
+    }
+
+    public function testChannelAccessIsMandatoryAndDenialFailsClosed(): void
+    {
+        $seq = $this->appendMessage('protected-body', 'visible');
+        $msgId = sprintf('00000000-0000-4000-8000-%012d', $seq);
+
+        // Omitting ChannelAccess must be rejected by the constructor (impossible to bypass authorization).
+        $omittedRejected = false;
+        try {
+            /** @phpstan-ignore argument.missing */
+            new ChatomHistorySource(
+                space: $this->space,
+                viewer: $this->viewer,
+                reader: $this->reader,
+                snapshots: $this->snapshots,
+            );
+        } catch (TypeError) {
+            $omittedRejected = true;
+        }
+        self::assertTrue($omittedRejected, 'ChatomHistorySource must require ChannelAccess.');
+
+        // Passing null for ChannelAccess must also be rejected.
+        $nullRejected = false;
+        try {
+            /** @phpstan-ignore argument.type */
+            new ChatomHistorySource(
+                space: $this->space,
+                viewer: $this->viewer,
+                reader: $this->reader,
+                snapshots: $this->snapshots,
+                channelAccess: null,
+            );
+        } catch (TypeError) {
+            $nullRejected = true;
+        }
+        self::assertTrue($nullRejected, 'ChatomHistorySource must reject null ChannelAccess.');
+
+        // Denied ChannelAccess fails closed across recent(), snapshot(), and isTriggerStillVisible().
+        $this->channelAllowed = false;
+        self::assertSame([], $this->historySource->recent($this->conversationKey()));
+        self::assertSame(0, $this->historySource->snapshot($this->conversationKey())['history_cursor']);
+        self::assertFalse($this->historySource->isTriggerStillVisible($this->channel->value, $msgId));
     }
 
     private function putMessage(string $id, int $seq, string $body, MessageStatus $status, int $revision = 1): void

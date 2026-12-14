@@ -154,8 +154,9 @@ final readonly class IncomingConsumer implements OutboxConsumer
                 revision: $revision,
                 target: $target,
                 triggerKey: $triggerKey,
+                version: IncomingInput::VERSION_CURRENT,
             );
-            $this->deliveries->stage($origin, $event, self::KEY, $input->key(), $input->toArray());
+            $this->deliveries->stage($origin, $event, self::KEY, $input->transportKey(), $input->toArray());
         }
 
         return true;

@@ -51,9 +51,9 @@ final readonly class ChatomHistorySource implements HistorySource
         private ActorRef $viewer,
         private ViewerMessageReader $reader,
         private MessageSnapshotReader $snapshots,
+        private ChannelAccess $channelAccess,
         private ?VisibilityPolicy $visibilityPolicy = null,
         private ?TenantMapping $tenantMapping = null,
-        private ?ChannelAccess $channelAccess = null,
         ?string $tenant = null,
         ?PaginationLimits $paginationLimits = null,
         int $pageLimit = self::DEFAULT_PAGE_LIMIT,
@@ -349,8 +349,7 @@ final readonly class ChatomHistorySource implements HistorySource
     /** @phpstan-impure */
     private function hasChannelAccess(ChannelId $channel): bool
     {
-        return ! ($this->channelAccess instanceof ChannelAccess)
-            || $this->channelAccess->view($this->space, $channel, $this->viewer);
+        return $this->channelAccess->view($this->space, $channel, $this->viewer);
     }
 
     /** @phpstan-impure */

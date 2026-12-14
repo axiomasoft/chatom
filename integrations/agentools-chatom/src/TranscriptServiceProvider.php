@@ -16,6 +16,7 @@ use AgenTools\Chatom\Contracts\OwnerDeliveryGate;
 use AgenTools\Chatom\Contracts\OwnerVisibility;
 use AgenTools\Chatom\Contracts\ResponseAuthority;
 use AgenTools\Chatom\Contracts\SourceInvalidator;
+use AgenTools\Chatom\Lifecycle\SourceLifecycle;
 use AgenTools\Chatom\Lifecycle\UnavailableInvalidator;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Messages\Contracts\Messages;
@@ -45,6 +46,8 @@ final class TranscriptServiceProvider extends ServiceProvider
             inbox: $app->make(IncomingInbox::class),
             selection: $app->make(IncomingSelection::class),
             messages: $app->make(MessageSnapshotReader::class),
+            lifecycle: $app->make(SourceLifecycle::class),
+            access: $app->make(BridgeAccess::class),
         ));
         $this->app->bindIf(OutgoingDelivery::class, static fn ($app): OutgoingDelivery => OutgoingDelivery::forSpace(
             messages: $app->make(Messages::class),

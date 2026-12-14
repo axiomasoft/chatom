@@ -7,6 +7,7 @@ namespace AgenTools\Chatom;
 use AgenTools\Chatom\Bridge\AgentRouteGuard;
 use AgenTools\Chatom\Bridge\IncomingConsumer;
 use AgenTools\Chatom\Bridge\IncomingDelivery;
+use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Lifecycle\InvalidationDelivery;
 use AgenTools\Chatom\Lifecycle\LifecyclePurge;
 use AgenTools\Chatom\Lifecycle\SourceLifecycle;
@@ -59,7 +60,12 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
         $registrar->purgeMemberDefinition(new PurgeMemberDefinition('agentools.chatom.lifecycle', LifecyclePurge::class));
         $registrar->delivery(new DeliveryDefinition(SourceLifecycle::DELIVERY, InvalidationDelivery::class, 1, [1]));
         $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(IncomingConsumer::KEY, IncomingConsumer::class));
-        $registrar->delivery(new DeliveryDefinition(IncomingConsumer::KEY, IncomingDelivery::class, 1, [1]));
+        $registrar->delivery(new DeliveryDefinition(
+            IncomingConsumer::KEY,
+            IncomingDelivery::class,
+            IncomingInput::VERSION_CURRENT,
+            [IncomingInput::VERSION_LEGACY, IncomingInput::VERSION_CURRENT],
+        ));
         $registrar->agent(new AgentDefinition(
             actorType: AssistantProvider::TYPE,
             handler: AgentRouteGuard::class,
