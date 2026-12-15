@@ -102,6 +102,13 @@ final class DefinitionsCodec
      */
     private function promoted(string $class, string $path): array
     {
+        /** @var array<class-string, array<string, ReflectionProperty>> $cache */
+        static $cache = [];
+
+        if (isset($cache[$class])) {
+            return $cache[$class];
+        }
+
         $reflection = new ReflectionClass($class);
         $constructor = $reflection->getConstructor();
         $promoted = [];
@@ -117,6 +124,6 @@ final class DefinitionsCodec
             }
         }
 
-        return $promoted;
+        return $cache[$class] = $promoted;
     }
 }

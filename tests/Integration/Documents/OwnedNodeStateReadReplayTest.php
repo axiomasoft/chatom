@@ -20,6 +20,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Poll\Internal\Persistence\PollStateStore;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Tests\Fixtures\Documents\SharedViewerProjector;
 use Chatom\Tests\Support\Composition\PollStateFixture as Poll;
@@ -50,7 +51,7 @@ it('refuses an owner model connection differing from the originating space befor
             return $this->space;
         }
     };
-    $store = new PollStateStore($resolver, app(MessageReadLocks::class));
+    $store = new PollStateStore($resolver, app(MessageReadLocks::class), app(SpaceTransactions::class));
     DB::enableQueryLog();
     DB::flushQueryLog();
     expect(fn () => $store->exists($key))->toThrow(LogicException::class, 'connection differs')

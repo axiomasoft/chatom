@@ -38,7 +38,7 @@ it('retains effect rejection through typed contribution graph composition', func
     require_once dirname(__DIR__).'/Plugins/Support/identities.php';
     $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r): void {
         \Chatom\Tests\Unit\Plugins\Identity\registerOperation($r);
-        $r->outboxConsumerDefinition(new OutboxConsumerDefinition('fixture.handler', Handler::class));
+        $r->outboxConsumer(new OutboxConsumerDefinition('fixture.handler', Handler::class));
         $r->stage(StageDefinition::make('fixture.delivery')->for('identity.write')->in(Phase::Validate)->effects(Effects::Dispatch)->handledBy(RuntimeStage::class));
     });
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))

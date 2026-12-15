@@ -179,6 +179,11 @@ final readonly class CachePresenceStore implements HighScalePresenceStore
     {
         $shard = $this->shardForKey($key);
         $shardKey = $this->shardKey($shard);
+
+        if (in_array($key, $this->shardIndex($shardKey), strict: true)) {
+            return;
+        }
+
         $added = false;
 
         $this->withLock($shardKey.':lock', function () use ($key, $shardKey, &$added): void {

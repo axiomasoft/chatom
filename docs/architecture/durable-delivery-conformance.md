@@ -27,9 +27,9 @@ This supplements ADR 0011 with the implemented P3.1–P3.9 surface. It records o
 | core Search and forum projection (P3.5) | Local projection plus remote intent in the owning transaction. Forum owns canonical hash formation and storage coercion; no core Internal utility crosses the package boundary. | DurableSearchProjectionTest, PackageGraphTest, ApiClassificationTest |
 | core Audit and forum flag audit (P3.6) | Required producers use idempotent sink contracts (`IdempotentAuditSink`). | DurableAuditTest, IdempotentAuditSinkContractTest, ForumFlagAuditIntentTest |
 | core Agents and testkit durable scenario (P3.7) | `DurableAgentHandler` and `DurableAgentReply` drive outbox-backed agent invocations. | DurableAgentInvocationTest, DurableAgentReplySlotsTest |
-| core Notifications, push settings and pipeline (P3.9) | Durable push remains opt-in through delivery_mode and destination_revisions. Existing push driver Implement methods and notification constructor remain. | DurablePushContractTest, PushFanoutRecoveryTest, ProviderRegistrationTest |
+| core Notifications, push settings and pipeline (P3.9) | Durable push is the default (`delivery_mode=durable`) with explicit destination_revisions. Existing push driver Implement methods and notification constructor remain. | DurablePushContractTest, PushFanoutRecoveryTest, ProviderRegistrationTest |
 
-The new call-SPI services DeliveryWriter, AuditIntents, SearchProjectionSource and SearchProjectionWriter expose only public ports and the framework Container in their constructors. Settings, compiled contributions and private storage remain private dependencies resolved during construction. Laravel container resolution retains their existing lifetimes. No existing Implement interface changes.
+The five call-SPI services `AuditIntents`, `DeliveryWriter`, `OutboxWriter`, `SearchProjectionSource` and `SearchProjectionWriter` are pure interfaces bound to internal implementations in the container, exposing zero internal constructor dependencies. Laravel container resolution retains their existing lifetimes. No existing Implement interface changes.
 
 The mutation inventory adds the source files using the existing owner and risk-zone calculation (`scripts/mutation.php --refresh-inventory`). It removes no member. Declaration hashes change only for the remaining contracts below:
 

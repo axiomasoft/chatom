@@ -183,6 +183,6 @@ final class RelayFixturePlugin implements ChatomExtension, ExtensionPlugin
             $registrar->delivery(new DeliveryDefinition('test.relay.send', RelayFixtureHandler::class, RelayFixture::$version,
                 RelayFixture::$supported, maxAttempts: RelayFixture::$maxAttempts));
         }
-        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition('test.relay', RelayFixtureConsumer::class));
+        $registrar->outboxConsumer(new OutboxConsumerDefinition('test.relay', RelayFixtureConsumer::class));
     }
 }

@@ -32,18 +32,18 @@ final class AddHighScaleForumIndexes implements SchemaStep
 
     public function down(SpaceSchema $schema): void
     {
-        $schema->alter('search_projection_state', static function (Blueprint $table): void {
-            $table->dropIndex($table->getTable().'_chan_dest_idx');
+        $schema->alter('search_projection_state', static function (Blueprint $table) use ($schema): void {
+            $table->dropIndex($schema->name('search_projection_state', 'chan_dest_idx'));
         });
 
-        $schema->alter('flags', static function (Blueprint $table): void {
-            $table->dropIndex($table->getTable().'_open_queue_idx');
+        $schema->alter('flags', static function (Blueprint $table) use ($schema): void {
+            $table->dropIndex($schema->name('flags', 'open_queue_idx'));
         });
 
-        $schema->alter('topics', static function (Blueprint $table): void {
-            $table->dropIndex($table->getTable().'_rerank_chan_idx');
-            $table->dropIndex($table->getTable().'_cat_top_key_idx');
-            $table->dropIndex($table->getTable().'_cat_hot_key_idx');
+        $schema->alter('topics', static function (Blueprint $table) use ($schema): void {
+            $table->dropIndex($schema->name('topics', 'rerank_chan_idx'));
+            $table->dropIndex($schema->name('topics', 'cat_top_key_idx'));
+            $table->dropIndex($schema->name('topics', 'cat_hot_key_idx'));
         });
     }
 }

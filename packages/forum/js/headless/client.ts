@@ -22,7 +22,6 @@ import {
   type CursorPage,
   type FetchLike,
   type HeaderRecord,
-  type HttpMethod,
   type MessageId,
   type UserId,
 } from "@axiomasoft/chatom";
@@ -416,12 +415,9 @@ export class ForumClient {
     input: SetSubscriptionInput,
     options: AbortOptions = {},
   ): Promise<ForumSubscription> {
-    // The forum route binds PUT (and POST) to the same upsert. Core's HttpMethod
-    // union predates PUT; the transport passes the verb straight to fetch, so PUT
-    // works at runtime — the cast is only to satisfy the shared method type.
     return resource<ForumSubscription>(
       this.http,
-      "PUT" as HttpMethod,
+      "PUT",
       "/forum/subscriptions",
       { body: input, ...sig(options.signal) },
     );

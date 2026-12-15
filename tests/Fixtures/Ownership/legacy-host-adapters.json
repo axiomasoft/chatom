@@ -1,5 +1,0 @@
-{
-    "schema": "chatom-legacy-host-adapters/v1",
-    "note": "Removed all legacy host adapters.",
-    "adapters": []
-}

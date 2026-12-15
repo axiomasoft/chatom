@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\AgenToolsChatom;
 
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Plugins\Contracts\ChatomExtension;
@@ -16,7 +16,7 @@ use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
 use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Component hold/veto fixture, NOT a production retention policy. */
-final class LifecyclePolicyFixture implements ChatomExtension, ExtensionPlugin, MessagePurgeMemberV2
+final class LifecyclePolicyFixture implements ChatomExtension, ExtensionPlugin, MessagePurgeMember
 {
     public static bool $hold = false;
 
@@ -31,7 +31,7 @@ final class LifecyclePolicyFixture implements ChatomExtension, ExtensionPlugin, 
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->purgeMemberDefinition(new PurgeMemberDefinition('fixture.lifecycle-policy.hold', self::class));
+        $registrar->purgeMember(new PurgeMemberDefinition('fixture.lifecycle-policy.hold', self::class));
     }
 
     public function blocksPurge(SpaceId $space, MessageId $message): bool

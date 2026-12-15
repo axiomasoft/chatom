@@ -8,7 +8,6 @@ use Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumCategoryResource;
 use Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumTagResource;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
-use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller as HttpController;
 use Packman\Attributes\Internal;
@@ -26,8 +25,6 @@ use Packman\Attributes\Internal;
 #[Internal]
 final class ForumTaxonomyController extends HttpController
 {
-    use ResolvesChatomHttp;
-
     public function __construct(
         private readonly ForumCategoryReadRepository $categories,
         private readonly ForumTagReadRepository $tags,

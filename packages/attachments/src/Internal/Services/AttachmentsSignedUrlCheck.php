@@ -11,6 +11,7 @@ use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Storage;
 use Packman\Attributes\Internal;
+use Throwable;
 
 #[Internal]
 final readonly class AttachmentsSignedUrlCheck implements HealthCheck
@@ -24,7 +25,11 @@ final readonly class AttachmentsSignedUrlCheck implements HealthCheck
 
     public function slice(Space $space): array
     {
-        $signed = Storage::disk($this->settings->disk)->providesTemporaryUrls();
+        try {
+            $signed = Storage::disk($this->settings->disk)->providesTemporaryUrls();
+        } catch (Throwable) {
+            $signed = false;
+        }
 
         return [$signed ? [] : [new DoctorFinding(
             code: 'ATTACHMENTS-SIGNED-URL-001',

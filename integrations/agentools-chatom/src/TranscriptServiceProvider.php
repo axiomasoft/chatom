@@ -53,7 +53,6 @@ final class TranscriptServiceProvider extends ServiceProvider
         $this->app->bindIf(IncomingDelivery::class, static fn ($app): IncomingDelivery => new IncomingDelivery(
             inbox: $app->make(IncomingInbox::class),
             access: $app->make(BridgeAccess::class),
-            messages: $app->make(MessageSnapshotReader::class),
             actors: $app->make(ActorDirectory::class),
             routeGuard: $app->make(AgentRouteGuard::class),
         ));

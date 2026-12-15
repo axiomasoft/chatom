@@ -1171,7 +1171,7 @@
             "layer": "spi",
             "since": "1.0",
             "final": true,
-            "readonly": false,
+            "readonly": true,
             "abstract": false,
             "extends": [],
             "implements": [

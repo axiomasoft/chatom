@@ -136,20 +136,32 @@ final readonly class PersistCreateTopic implements Stage
 
     /**
      * The first free slug for $base by optimistic probe: base, base-2, base-3, … Handles the common
-     * sequential-duplicate case without a failed INSERT; the rare concurrent race is caught and retried in handle().
+     * sequential-duplicate case in at most two queries (one existence check for the unique fast path,
+     * one prefix lookup on collision); the rare concurrent race is caught and retried in handle().
      */
     private function availableSlug(string $base): string
     {
-        $slug = $base;
-        $suffix = 2;
-
-        while ($this->topics->slugExists($slug)) {
-            $ending = '-'.$suffix;
-            $slug = substr($base, 0, 255 - strlen($ending)).$ending;
-            $suffix++;
+        if (! $this->topics->slugExists($base)) {
+            return $base;
         }
 
-        return $slug;
+        // For slugs shorter than 245 chars, every `base-N` shares the prefix `base-`.
+        // For near-255-char titles where `substr($base, 0, 255 - strlen($ending))` truncates $base,
+        // query the common prefix up to 244 chars so all truncated variants are captured in one scan.
+        $lookupPrefix = strlen($base) <= 245 ? $base.'-' : substr($base, 0, 244);
+        $taken = array_fill_keys($this->topics->existingSlugsWithPrefix($lookupPrefix), true);
+
+        $suffix = 2;
+        while (true) {
+            $ending = '-'.$suffix;
+            $candidate = substr($base, 0, 255 - strlen($ending)).$ending;
+
+            if (! isset($taken[$candidate])) {
+                return $candidate;
+            }
+
+            $suffix++;
+        }
     }
 
     /**

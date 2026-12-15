@@ -21,7 +21,7 @@ final readonly class BridgeAccess
     public function __construct(private SourceAccess $access, private MessageSnapshotReader $messages,
         private AssistantDirectory $assistants, private BridgeScope $scope, private SourceLifecycle $lifecycle) {}
 
-    public function assertSource(?string $tenant, SpaceId $origin, SpaceId $space, string $assistant, SourceReference $source, int $revision): void
+    public function assertSource(?string $tenant, SpaceId $origin, SpaceId $space, string $assistant, SourceReference $source, int $revision): MessageSnapshot
     {
         $this->scope->assert($tenant, $origin, $space);
 
@@ -41,5 +41,7 @@ final readonly class BridgeAccess
             throw new BridgeFailure('SOURCE_SUPERSEDED');
         }
         $this->scope->assert($tenant, $origin, $space);
+
+        return $message;
     }
 }

@@ -143,9 +143,10 @@ final readonly class DeliveryRows
         if ($destinationKey === '' || strlen($destinationKey) > 191 || preg_match('//u', $destinationKey) !== 1) {
             throw new InvalidArgumentException('DELIVERY_DESTINATION_INVALID');
         }
-        $encoded = DeliveryJson::encode($payload);
+        $canonicalPayload = DeliveryJson::canonical($payload);
+        $encoded = DeliveryJson::encodeCanonical($canonicalPayload);
         $tenantFingerprint = RelayTenant::fingerprint($this->tenants->current()?->value);
-        $scope = DeliveryJson::encode([
+        $canonicalScope = DeliveryJson::canonical([
             'tenant_fingerprint' => $tenantFingerprint,
             'originating_space' => $space->value,
             'destination_revision' => $payload['destination_revision'],
@@ -157,14 +158,19 @@ final readonly class DeliveryRows
                 'audience_policy' => $payload['audience_policy'],
             ])),
         ]);
+        $scope = DeliveryJson::encodeCanonical($canonicalScope);
         $sourceEventId = $source->kind === DeliverySourceKind::Event ? $source->sourceId : null;
-        $hash = hash('sha256', DeliveryJson::encode([
-            'source_kind' => $source->kind->value, 'source_id' => $source->sourceId,
-            'source_event_id' => $sourceEventId, 'consumer_key' => $consumerKey,
-            'destination_key' => $destinationKey, 'handler_version' => $version,
-            'payload' => json_decode($encoded, true, flags: JSON_THROW_ON_ERROR),
-            'scope' => json_decode($scope, true, flags: JSON_THROW_ON_ERROR),
-        ]));
+        $contentEnvelope = [
+            'consumer_key' => $consumerKey,
+            'destination_key' => $destinationKey,
+            'handler_version' => $version,
+            'payload' => $canonicalPayload,
+            'scope' => $canonicalScope,
+            'source_event_id' => $sourceEventId,
+            'source_id' => $source->sourceId,
+            'source_kind' => $source->kind->value,
+        ];
+        $hash = hash('sha256', DeliveryJson::encodeCanonical($contentEnvelope));
         $deliveryId = DeliveryId::from((string) Str::uuid7());
         $key = match (IdStrategy::from($owner->idStrategyKey())) {
             IdStrategy::Bigint => [],

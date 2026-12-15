@@ -17,6 +17,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use InvalidArgumentException;
 use Packman\Attributes\Internal;
+use WeakMap;
 
 /**
  * Runs plugin operations through the shared OperationRunner. Core operations keep their domain APIs (their
@@ -34,9 +35,9 @@ final readonly class PipelineOperations implements Operations
 
     public function run(string $operation, SpaceId $space, ActorRef $actor, object $command): OperationResult
     {
-        $definition = array_find($this->definitions->plugins->operations, fn (OperationDefinition $candidate): bool => $candidate->id === $operation);
+        $definition = $this->operationById($operation);
 
-        if ($definition === null) {
+        if (! $definition instanceof OperationDefinition) {
             throw new InvalidArgumentException("[{$operation}] is not an operation of an enabled plugin.");
         }
 
@@ -57,5 +58,25 @@ final readonly class PipelineOperations implements Operations
             },
             facts: $running->facts(),
         );
+    }
+
+    private function operationById(string $operation): ?OperationDefinition
+    {
+        /** @var WeakMap<RuntimeDefinitions, array<string, OperationDefinition>>|null $index */
+        static $index = null;
+        $index ??= new WeakMap;
+
+        if (! isset($index[$this->definitions])) {
+            $map = [];
+            foreach ($this->definitions->plugins->operations as $candidate) {
+                $map[$candidate->id] = $candidate;
+            }
+            $index[$this->definitions] = $map;
+        }
+
+        /** @var array<string, OperationDefinition> $byId */
+        $byId = $index[$this->definitions];
+
+        return $byId[$operation] ?? null;
     }
 }

@@ -19,8 +19,8 @@ uses(DatabaseMigrations::class);
 
 beforeEach(function (): void {
     FixturePlugins::add(app(), 'Chatom\\Tests\\Fixtures\\Composition', [
-        ['purgeMemberDefinition', [new PurgeMemberDefinition('test.purge.one', PurgeMemberV2::class)]],
-        ['purgeMemberDefinition', [new PurgeMemberDefinition('test.purge.two', PurgeVeto::class)]],
+        ['purgeMember', [new PurgeMemberDefinition('test.purge.one', PurgeMemberV2::class)]],
+        ['purgeMember', [new PurgeMemberDefinition('test.purge.two', PurgeVeto::class)]],
     ], 'purge-members');
     Schema::create('p25_purge_rows', fn (Blueprint $table) => $table->string('message_id'));
     PurgeMemberV2::$calls = [];

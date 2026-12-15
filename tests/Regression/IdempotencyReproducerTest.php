@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\NodeActionContext;
@@ -239,7 +239,7 @@ it('REG-N03: rolled-back extension claim does not short-circuit the retry', func
     }
 });
 
-final class RegN03BoomHandler implements ExtensionHandlerV2
+final class RegN03BoomHandler implements ExtensionHandler
 {
     public function handle(NodeActionContext $context): ExtensionActionResult
     {

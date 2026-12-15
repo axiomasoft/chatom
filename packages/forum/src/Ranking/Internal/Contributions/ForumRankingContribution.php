@@ -27,8 +27,8 @@ final class ForumRankingContribution
         }
 
         $registrar
-            ->rebuilderDefinition(new RebuilderDefinition('PRJ-FORUM-RANK', ForumRankRebuilder::class))
-            ->commandDefinitions(new CommandDefinition('chatom:forum:rerank', RerankTopicsCommand::class));
+            ->rebuilder(new RebuilderDefinition('PRJ-FORUM-RANK', ForumRankRebuilder::class))
+            ->commands(new CommandDefinition('chatom:forum:rerank', RerankTopicsCommand::class));
     }
 
     /**

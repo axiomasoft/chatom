@@ -413,7 +413,7 @@ PHP;
     $invalidFindings = [];
     foreach ([
         'mutation' => 'public function mutate(\Chatom\Documents\Contracts\NodeStateStore $store, \Chatom\Documents\Data\NodeStateWrite $write): void { $store->persist($write); }',
-        'action mutation' => 'public function mutate(\Chatom\Documents\Contracts\ExtensionHandlerV2 $handler, \Chatom\Documents\Data\NodeActionContext $context): mixed { return $handler->handle($context); }',
+        'action mutation' => 'public function mutate(\Chatom\Documents\Contracts\ExtensionHandler $handler, \Chatom\Documents\Data\NodeActionContext $context): mixed { return $handler->handle($context); }',
         'lazy attribute' => '/** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Chatom\Messages\Models\Message, $this> */ public function message(): \Illuminate\Database\Eloquent\Relations\BelongsTo { return $this->belongsTo(\Chatom\Messages\Models\Message::class); } public function lazy(self $row): mixed { return $row->getAttribute("message"); }',
         'lazy property' => '/** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Chatom\Messages\Models\Message, $this> */ public function message(): \Illuminate\Database\Eloquent\Relations\BelongsTo { return $this->belongsTo(\Chatom\Messages\Models\Message::class); } public function lazy(self $row): mixed { return $row->message; }',
     ] as $name => $body) {

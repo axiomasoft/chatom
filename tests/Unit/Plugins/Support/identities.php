@@ -19,7 +19,7 @@ use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Events\Contracts\IntegrationEventHandler;
 use Chatom\Events\EventDelivery;
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
@@ -88,7 +88,7 @@ enum FixtureProjection: string implements Projection
     case Example = 'PRJ-FIXTURE';
 }
 
-class Handler implements HealthCheck, MessagePurgeMemberV2, MessageViewContributor, OutboxConsumer, ProjectionRebuilder, RetentionPruner
+class Handler implements HealthCheck, MessagePurgeMember, MessageViewContributor, OutboxConsumer, ProjectionRebuilder, RetentionPruner
 {
     use ConstructorProbe;
 

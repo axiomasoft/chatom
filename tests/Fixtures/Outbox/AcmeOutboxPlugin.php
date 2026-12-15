@@ -23,6 +23,6 @@ final class AcmeOutboxPlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition('acme.outbox', AcmeOutboxConsumer::class));
+        $registrar->outboxConsumer(new OutboxConsumerDefinition('acme.outbox', AcmeOutboxConsumer::class));
     }
 }

@@ -44,7 +44,7 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
  * when the host enables attachments and binds a file model (`chatom-forum.models`); forum has no attachments dependency.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class ForumPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
+final readonly class ForumPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
 {
     use Configurable;
     use ContributesToSlots;

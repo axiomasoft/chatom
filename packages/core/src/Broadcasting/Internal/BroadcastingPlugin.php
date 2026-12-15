@@ -14,7 +14,11 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Outbox\Data\OutboxConsumerDefinition;
+use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Contracts\DriverFactory;
+use Chatom\Plugins\Enums\DriverKind;
+use Chatom\Plugins\PluginRegistrar as ChatomPluginRegistrar;
 use Packman\Attributes\Internal;
 use Packman\Extensions\Concerns\Composition\ContributesToSlots;
 use Packman\Extensions\Contracts\Composition\WithSlots;
@@ -24,7 +28,7 @@ use Packman\Plugins\Laravel\PluginRegistrar;
 
 /** Durable broadcast consumer and transports; core registers it always, the host picks a driver by name. */
 #[Internal]
-final class BroadcastingPlugin implements ExtensionPlugin, WithSlots
+final readonly class BroadcastingPlugin implements ChatomExtension, ExtensionPlugin, WithSlots
 {
     use ContributesToSlots;
 
@@ -36,6 +40,18 @@ final class BroadcastingPlugin implements ExtensionPlugin, WithSlots
     }
 
     public function register(PluginRegistrar $registrar): void {}
+
+    public function contribute(ChatomPluginRegistrar $registrar): void
+    {
+        $registrar
+            ->driver(DriverKind::Broadcast, 'echo', EchoDriverFactory::class)
+            ->driver(DriverKind::Broadcast, 'redis', RedisDriverFactory::class)
+            ->outboxConsumer(new OutboxConsumerDefinition('realtime', RealtimeOutboxFanout::class));
+
+        foreach (self::stages() as $stage) {
+            $registrar->stage($stage);
+        }
+    }
 
     /** @return list<array{slot: class-string, id: string, implementation: class-string, priority?: int, key?: string|null}> */
     public function slotContributions(): array

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 namespace Acme\A {
-    use Chatom\Documents\Contracts\ExtensionHandlerV2;
+    use Chatom\Documents\Contracts\ExtensionHandler;
     use Chatom\Documents\Contracts\MessageNodePayload;
     use Chatom\Documents\Contracts\NodeCodec;
     use Chatom\Documents\Contracts\NodeStateStore;
@@ -115,7 +115,7 @@ namespace Acme\A {
 
     final class NotAnUpgrader {}
 
-    final class NodeHandler implements ExtensionHandlerV2
+    final class NodeHandler implements ExtensionHandler
     {
         public function handle(NodeActionContext $context): ExtensionActionResult
         {

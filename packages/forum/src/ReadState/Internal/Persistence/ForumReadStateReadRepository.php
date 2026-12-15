@@ -62,9 +62,35 @@ final readonly class ForumReadStateReadRepository
      * @return array<string, int> */
     public function unreadCountsFor(ActorRef $memberId, array $channelIds): array
     {
-        $cursors = array_fill_keys($this->normalizeIds($channelIds), null);
-        foreach (ForumTopicUserState::query()->forMember($memberId)->whereIn('channel_id', $channelIds)->get() as $row) {
+        [, $unread] = $this->watermarksAndUnreadCountsFor($memberId, $channelIds);
+
+        return $unread;
+    }
+
+    /**
+     * Load both watermarks and unread counts for a topic page from a single topic_user_state read.
+     *
+     * @param  list<string>  $channelIds
+     * @return array{0: array<string, int>, 1: array<string, int>}
+     */
+    public function watermarksAndUnreadCountsFor(ActorRef $memberId, array $channelIds): array
+    {
+        $normalized = $this->normalizeIds($channelIds);
+
+        if ($normalized === [] || $memberId->id === '') {
+            return [[], []];
+        }
+
+        $watermarks = [];
+        $cursors = array_fill_keys($normalized, null);
+        $rows = ForumTopicUserState::query()
+            ->forMember($memberId)
+            ->whereIn('channel_id', $normalized)
+            ->get(['channel_id', 'last_seen_post_number', 'last_seen_message_id', 'last_seen_created_at']);
+
+        foreach ($rows as $row) {
             $id = StoredValue::string($row->getAttribute('channel_id'));
+            $watermarks[$id] = StoredValue::integer($row->getAttribute('last_seen_post_number'));
             $message = $row->getAttribute('last_seen_message_id');
             $createdAt = $row->getAttribute('last_seen_created_at');
 
@@ -72,12 +98,13 @@ final readonly class ForumReadStateReadRepository
                 $cursors[$id] = new MessageStreamCursor(MessageId::from(StoredValue::string($message)), new DateTimeImmutable(StoredValue::string($createdAt), new DateTimeZone('UTC')));
             }
         }
+
         $unread = [];
         foreach (array_chunk($cursors, 500, preserve_keys: true) as $batch) {
             $unread += $this->messages->countsAfterCursors(SpaceId::from($this->forumSettings->space), $batch, $memberId);
         }
 
-        return $unread;
+        return [$watermarks, $unread];
     }
 
     /**

@@ -48,13 +48,13 @@ final class ThreadsPlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->configDefinitions(new ConfigSectionDefinition('acme-threads', ThreadsSection::class))
+            ->config(new ConfigSectionDefinition('acme-threads', ThreadsSection::class))
             ->capability(new CapabilityDefinition(id: self::CAPABILITY))
-            ->schemaDefinition(new SchemaDefinition('acme_threads', ThreadsSchemaComponent::class))
+            ->schema(new SchemaDefinition('acme_threads', ThreadsSchemaComponent::class))
             ->stage(StageDefinition::make(self::VALIDATE_DEPTH)->for('message.send')->in(Phase::Validate)
                 ->after(CoreStages::VALIDATE_REFERENCES)->requires(self::CAPABILITY)->handledBy(ValidateDepth::class))
             ->stage(StageDefinition::make(self::ATTACH_NODE)->for('message.send')->in(Phase::Project)
                 ->effects(Effects::Db)->requires(self::CAPABILITY)->handledBy(AttachNode::class))
-            ->rebuilderDefinition(new RebuilderDefinition('PRJ-ACME-THREADS-NODES', ThreadNodesRebuilder::class));
+            ->rebuilder(new RebuilderDefinition('PRJ-ACME-THREADS-NODES', ThreadNodesRebuilder::class));
     }
 }

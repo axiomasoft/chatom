@@ -14,10 +14,12 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Packman\Attributes\Internal;
+use ReflectionClass;
 use SplObjectStorage;
 use UnitEnum;
 
@@ -46,6 +48,12 @@ final class RunningOperation implements OperationContext
      * @var array<class-string, array<string, string|int|null>>
      */
     private array $factBaselines = [];
+
+    /** @var array<class-string, true> */
+    private array $immutableFacts = [];
+
+    /** @var array<string, mixed> */
+    private array $validatedFingerprints = [];
 
     private bool $changed = true;
 
@@ -169,6 +177,10 @@ final class RunningOperation implements OperationContext
         }
 
         foreach ($this->facts as $class => $fact) {
+            if (isset($this->immutableFacts[$class])) {
+                continue;
+            }
+
             $changed = $this->changedKeys($this->factBaselines[$class] ?? [], $this->identityOf($fact));
 
             if ($changed !== []) {
@@ -184,7 +196,25 @@ final class RunningOperation implements OperationContext
         }
 
         $this->facts[$fact::class] = $fact;
-        $this->factBaselines[$fact::class] = $this->identityOf($fact);
+        $mutable = false;
+        $baseline = $this->identityOf($fact, $mutable);
+        $this->factBaselines[$fact::class] = $baseline;
+
+        if (! $mutable && $baseline === []) {
+            $this->immutableFacts[$fact::class] = true;
+        }
+    }
+
+    /** @internal */
+    public function alreadyValidated(string $key, mixed $fingerprint): bool
+    {
+        return array_key_exists($key, $this->validatedFingerprints) && $this->validatedFingerprints[$key] === $fingerprint;
+    }
+
+    /** @internal */
+    public function markValidated(string $key, mixed $fingerprint): void
+    {
+        $this->validatedFingerprints[$key] = $fingerprint;
     }
 
     public function get(string $fact): object
@@ -288,11 +318,12 @@ final class RunningOperation implements OperationContext
      *
      * @return array<string, string|int|null>
      */
-    private function identityOf(object $subject): array
+    private function identityOf(object $subject, bool &$mutable = false): array
     {
         $identity = [];
 
         if ($subject instanceof OperationCommand) {
+            $mutable = true;
             foreach (['@space' => $subject->targetSpace(), ...$subject->identity()] as $key => $value) {
                 $identity[$key] = $this->identityValue($value);
             }
@@ -300,7 +331,11 @@ final class RunningOperation implements OperationContext
             return $identity;
         }
 
-        $this->collectIdentity($subject instanceof Model ? ['@model' => $subject] : get_object_vars($subject), '', $identity, new SplObjectStorage, 0);
+        if ($subject instanceof Model || ! $this->isReadOnlyClass($subject::class)) {
+            $mutable = true;
+        }
+
+        $this->collectIdentity($subject instanceof Model ? ['@model' => $subject] : get_object_vars($subject), '', $identity, new SplObjectStorage, 0, $mutable);
 
         return $identity;
     }
@@ -310,18 +345,35 @@ final class RunningOperation implements OperationContext
      * @param  array<string, string|int|null>  $identity
      * @param  SplObjectStorage<object, null>  $seen
      */
-    private function collectIdentity(array $values, string $prefix, array &$identity, SplObjectStorage $seen, int $depth): void
+    private function collectIdentity(array $values, string $prefix, array &$identity, SplObjectStorage $seen, int $depth, bool &$mutable): void
     {
         foreach ($values as $key => $value) {
             $path = $prefix.$key;
 
             if ($value instanceof Actor || $value instanceof ActorRef || $value instanceof Model || $value instanceof Collection) {
                 $identity[$path] = $this->identityValue($value);
+                if (! $value instanceof ActorRef) {
+                    $mutable = true;
+                }
             } elseif (is_object($value) && ! $value instanceof UnitEnum && ! $value instanceof DateTimeInterface && $depth < 3 && ! $seen->offsetExists($value)) {
+                if (! $this->isReadOnlyClass($value::class)) {
+                    $mutable = true;
+                }
                 $seen->offsetSet($value);
-                $this->collectIdentity(get_object_vars($value), $path.'.', $identity, $seen, $depth + 1);
+                $this->collectIdentity(get_object_vars($value), $path.'.', $identity, $seen, $depth + 1, $mutable);
+            } elseif (is_object($value) && ! $value instanceof UnitEnum && ! $value instanceof DateTimeImmutable) {
+                $mutable = true;
             }
         }
+    }
+
+    /** @param  class-string  $class */
+    private function isReadOnlyClass(string $class): bool
+    {
+        /** @var array<class-string, bool> $cache */
+        static $cache = [];
+
+        return $cache[$class] ??= new ReflectionClass($class)->isReadOnly();
     }
 
     private function identityValue(mixed $value): string|int|null
@@ -356,7 +408,11 @@ final class RunningOperation implements OperationContext
 
     private function ref(Actor|ActorRef $actor): ActorRef
     {
-        return $actor instanceof ActorRef ? $actor : resolve(ActorDirectory::class)->refOf($actor);
+        if ($actor instanceof ActorRef) {
+            return $actor;
+        }
+
+        return ($this->start->actors ?? resolve(ActorDirectory::class))->refOf($actor);
     }
 
     /** @internal */

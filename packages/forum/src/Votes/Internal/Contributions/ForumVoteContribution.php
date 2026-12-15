@@ -26,7 +26,7 @@ final class ForumVoteContribution
     {
         $registrar->stage(StageDefinition::make('forum.reauthorize-post-vote')->for(ForumPlugin::CAST_VOTE)->in(Phase::Reauthorize)->after('forum.reauthorize-vote')->handledBy(LockPostAuthority::class));
         $registrar
-            ->rebuilderDefinition(new RebuilderDefinition('PRJ-FORUM-VOTE', ForumVoteRebuilder::class))
+            ->rebuilder(new RebuilderDefinition('PRJ-FORUM-VOTE', ForumVoteRebuilder::class))
             ->operation(OperationDefinition::make(ForumPlugin::CAST_VOTE)->command(CastVoteCommand::class))
             ->stage(ForumOperationStages::authorize('forum.authorize-vote', AuthorizeVote::class, ForumPlugin::CAST_VOTE))
             ->stage(ForumOperationStages::reauthorize('forum.reauthorize-vote', AuthorizeVote::class, ForumPlugin::CAST_VOTE))

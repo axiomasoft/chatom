@@ -26,6 +26,7 @@ final class OpenApiResponse
     public static function useDocument(string $path): void
     {
         self::$operations = [];
+        self::loadedKey('custom');
         self::addDocument($path);
         self::resetCoverage();
     }
@@ -100,15 +101,35 @@ final class OpenApiResponse
 
     private static function load(): void
     {
-        if (self::$operations !== null) {
+        if (self::loadedKey() === 'custom' && self::$operations !== null) {
             return;
         }
+
+        $directories = ContractFiles::directories();
+        $key = implode("\0", $directories);
+
+        if (self::$operations !== null && self::loadedKey() === $key) {
+            return;
+        }
+
         self::$operations = [];
-        foreach (ContractFiles::directories() as $directory) {
+        self::loadedKey($key);
+        foreach ($directories as $directory) {
             if (is_file($directory.'/openapi.json')) {
                 self::addDocument($directory.'/openapi.json');
             }
         }
+    }
+
+    private static function loadedKey(?string $set = null): ?string
+    {
+        static $key = null;
+
+        if ($set !== null) {
+            $key = $set;
+        }
+
+        return $key;
     }
 
     private static function addDocument(string $path): void

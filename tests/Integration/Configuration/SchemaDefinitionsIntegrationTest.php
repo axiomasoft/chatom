@@ -31,7 +31,7 @@ function schemaFixtureLoader(array $classes = [FixtureComponent::class]): Defini
 
     if ($classes !== []) {
         FixturePlugins::add(app(), 'Chatom\\Tests\\Fixtures\\Schema', array_map(static fn (string $class): array => [
-            'schemaDefinition',
+            'schema',
             [new SchemaDefinition(is_subclass_of($class, SchemaComponent::class) ? (new $class)->id() : 'invalid', $class)],
         ], $classes));
     }

@@ -6,7 +6,6 @@ namespace Chatom\Webhooks\Internal\Console;
 
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
-use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
@@ -34,7 +33,7 @@ final class RetryDeliveriesCommand extends Command
 
     protected $description = 'Re-dispatch due webhook delivery retries';
 
-    public function handle(SpaceDefinitions $spaces): int
+    public function handle(SpaceDefinitions $spaces, SpaceTransactions $transactions): int
     {
         $retried = 0;
         $visited = [];
@@ -48,7 +47,7 @@ final class RetryDeliveriesCommand extends Command
             }
 
             $visited[$storage] = true;
-            $retried += $this->redispatchDueRetries($space, $limit - $retried);
+            $retried += $this->redispatchDueRetries($space, $transactions, $limit - $retried);
 
             if ($retried >= $limit) {
                 break;
@@ -65,22 +64,26 @@ final class RetryDeliveriesCommand extends Command
      * window has elapsed (next_retry_at <= now). Terminal deliveries
      * (delivered|dead) are skipped; the job itself is idempotent on re-entry.
      */
-    private function redispatchDueRetries(Space $space, int $limit): int
+    private function redispatchDueRetries(Space $space, SpaceTransactions $transactions, int $limit): int
     {
-        $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $connection = $transactions->connection($space->spaceId());
 
         if (! $connection->getSchemaBuilder()->hasTable($space->table('webhook_deliveries'))) {
             return 0;
         }
 
+        $now = now();
+
         // Two disjoint branches in UNION ALL, not one OR: under OR MySQL ranges a single (status, …) index over
         // every leased row (or every ready one) instead of seeking each branch on its own index.
         $expired = WebhookStorage::delivery($space)->newQuery()
+            ->select(['id'])
             ->where('status', WebhookDeliveryStatus::Leased->value)
-            ->where('lease_expires_at', '<=', now());
+            ->where('lease_expires_at', '<=', $now);
         $due = WebhookStorage::delivery($space)->newQuery()
+            ->select(['id'])
             ->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed)))
-            ->where('next_retry_at', '<=', now())
+            ->where('next_retry_at', '<=', $now)
             ->unionAll($expired)
             ->orderBy('id')
             ->limit(max($limit, 0))

@@ -15,7 +15,7 @@ use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-interface MessageTransitionsV2
+interface MessageTransitions
 {
     public function lock(OperationContext $context, LockedChannel $channel, MessageId $message): LockedMessage;
 

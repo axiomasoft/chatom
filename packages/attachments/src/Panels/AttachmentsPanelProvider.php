@@ -59,7 +59,7 @@ final class AttachmentsPanelProvider extends BuilderPanelProvider implements Pan
 
     public function access(PanelContext $context, PanelReference $panel): PanelAccess
     {
-        if ($context->actorId === null || $context->actorId === '' || $context->actorKind === 'guest') {
+        if ($context->actorKind === 'guest' || ($context->actorKind === 'user' && ($context->actorId === null || $context->actorId === ''))) {
             return new PanelAccess(view: false, actions: [], reason: 'Authentication required.');
         }
 

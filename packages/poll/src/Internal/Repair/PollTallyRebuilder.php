@@ -6,6 +6,7 @@ namespace Chatom\Poll\Internal\Repair;
 
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
@@ -22,6 +23,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Collection;
 use Packman\Attributes\Internal;
+use stdClass;
 
 /**
  * PRJ-POLL-TALLY: recompute instance data from ballots. Does not persist viewer votes.
@@ -29,6 +31,11 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class PollTallyRebuilder implements ProjectionRebuilder
 {
+    public function __construct(
+        private SchemaSpaceResolver $spaces,
+        private MessageSnapshotReader $messages,
+    ) {}
+
     public function projection(): Projection
     {
         return PollProjection::Tally;
@@ -49,20 +56,82 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         $ids = $scope->remainingIds();
         $drifted = 0;
 
-        foreach ($ids as $instanceId) {
-            $instance = PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($space->getId()))->newQuery()->find($instanceId);
-
-            if (! $instance instanceof PollExtension) {
-                $drifted++;
-
-                continue;
+        if ($ids !== []) {
+            $schemaSpace = $this->spaces->resolve($space->getId());
+            $model = PollExtension::forSpace($schemaSpace);
+            $validKeys = [];
+            foreach ($ids as $instanceId) {
+                if ($model->acceptsChatomKey($instanceId)) {
+                    $validKeys[$instanceId] = $model->getKeyType() === 'int' ? (int) $instanceId : $instanceId;
+                }
             }
 
-            $expected = $this->aggregate($instance, $space);
-            $current = is_array($instance->data) ? $instance->data : [];
+            /** @var array<string, PollExtension> $instances */
+            $instances = [];
+            foreach (array_chunk(array_values($validKeys), 500) as $chunk) {
+                foreach ($model->newQuery()->whereKey($chunk)->get() as $row) {
+                    /** @var int|string $rowKey */
+                    $rowKey = $row->getKey();
+                    $instances[(string) $rowKey] = $row;
+                }
+            }
 
-            if (! $this->matchesAggregate($current, $expected)) {
-                $drifted++;
+            /** @var array<string, array<string, int>> $countsByInstance */
+            $countsByInstance = [];
+            $voteModel = PollVote::forSpace($schemaSpace);
+            $foundKeys = array_map(
+                static function (PollExtension $row): int|string {
+                    /** @var int|string $key */
+                    $key = $row->getKey();
+
+                    return $row->getKeyType() === 'int' ? (int) $key : (string) $key;
+                },
+                array_values($instances),
+            );
+            foreach (array_chunk($foundKeys, 500) as $chunk) {
+                /** @var Collection<int, object{poll_instance_id: int|string, option_id: string, aggregate: int|numeric-string}&stdClass> $rows */
+                $rows = $voteModel->newQuery()->toBase()
+                    ->whereIn('poll_instance_id', $chunk)
+                    ->selectRaw('poll_instance_id, option_id, COUNT(*) as aggregate')
+                    ->groupBy('poll_instance_id', 'option_id')
+                    ->get();
+                foreach ($rows as $row) {
+                    $countsByInstance[(string) $row->poll_instance_id][$row->option_id] = (int) $row->aggregate;
+                }
+            }
+
+            /** @var array<string, MessageSnapshot> $snapshotsByMessage */
+            $snapshotsByMessage = [];
+            $spaceId = SpaceId::from($space->getId());
+            $uniqueMessageIds = [];
+            foreach ($instances as $instance) {
+                $uniqueMessageIds[$instance->message_id] = MessageId::from($instance->message_id);
+            }
+            foreach (array_chunk(array_values($uniqueMessageIds), 500) as $chunk) {
+                foreach ($this->messages->findMany($spaceId, $chunk) as $snapshot) {
+                    $snapshotsByMessage[$snapshot->id->value] = $snapshot;
+                }
+            }
+
+            foreach ($ids as $instanceId) {
+                $instance = $instances[$instanceId] ?? null;
+
+                if (! $instance instanceof PollExtension) {
+                    $drifted++;
+
+                    continue;
+                }
+
+                $expected = $this->aggregateFromCounts(
+                    $instance,
+                    $countsByInstance[$instanceId] ?? [],
+                    $this->documentOptionsFromSnapshot($instance, $snapshotsByMessage[$instance->message_id] ?? null),
+                );
+                $current = is_array($instance->data) ? $instance->data : [];
+
+                if (! $this->matchesAggregate($current, $expected)) {
+                    $drifted++;
+                }
             }
         }
 
@@ -79,7 +148,13 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
 
     public function applyOne(Space $space, string $id): void
     {
-        $query = PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($space->getId()))->newQuery()->whereKey($id);
+        $model = PollExtension::forSpace($this->spaces->resolve($space->getId()));
+
+        if (! $model->acceptsChatomKey($id)) {
+            throw RepairRefusedException::forMessage('unknown_id');
+        }
+
+        $query = $model->newQuery()->whereKey($model->getKeyType() === 'int' ? (int) $id : $id);
         $query->getQuery()->lockForUpdate();
         $instance = $query->first();
 
@@ -142,24 +217,42 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         /** @var int|string|null $key Eloquent primary key. */
         $key = $instance->getKey();
         /** @var Collection<string, int|numeric-string> $counts SQL COUNT result. */
-        $counts = PollVote::forSpace(resolve(SchemaSpaceResolver::class)->resolve($space->getId()))->newQuery()->toBase()
+        $counts = PollVote::forSpace($this->spaces->resolve($space->getId()))->newQuery()->toBase()
             ->where('poll_instance_id', $instance->getKeyType() === 'int' ? (int) $key : (string) $key)
             ->selectRaw('option_id, COUNT(*) as aggregate')
             ->groupBy('option_id')
             ->pluck('aggregate', 'option_id');
 
+        /** @var array<string, int> $countMap */
+        $countMap = [];
+        foreach ($counts as $optionId => $count) {
+            $countMap[$optionId] = (int) $count;
+        }
+
+        $message = $this->messages->find(SpaceId::from($space->getId()), MessageId::from($instance->message_id));
+
+        return $this->aggregateFromCounts($instance, $countMap, $this->documentOptionsFromSnapshot($instance, $message));
+    }
+
+    /**
+     * @param  array<string, int>  $counts
+     * @param  list<string>|null  $documentOptions
+     * @return array{tallies: array<string, int>, totalVotes: int}
+     */
+    private function aggregateFromCounts(PollExtension $instance, array $counts, ?array $documentOptions): array
+    {
         // Zero-vote choices cannot be recovered from ballots or a damaged tally map.
         // The document owns option identities; rows without a matching node keep their existing key set.
-        $optionIds = $this->documentOptions($instance, $space)
+        $optionIds = $documentOptions
             ?? array_values(array_unique([
                 ...array_keys(is_array($instance->data['tallies'] ?? null) ? $instance->data['tallies'] : []),
-                ...$counts->keys()->all(),
+                ...array_keys($counts),
             ]));
         $tallies = [];
         $totalVotes = 0;
 
         foreach ($optionIds as $optionId) {
-            $count = (int) $counts->get((string) $optionId, 0);
+            $count = $counts[(string) $optionId] ?? 0;
             $tallies[(string) $optionId] = $count;
             $totalVotes += $count;
         }
@@ -171,10 +264,8 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
     }
 
     /** @return list<string>|null */
-    private function documentOptions(PollExtension $instance, Space $space): ?array
+    private function documentOptionsFromSnapshot(PollExtension $instance, ?MessageSnapshot $message): ?array
     {
-        $message = resolve(MessageSnapshotReader::class)->find(SpaceId::from($space->getId()), MessageId::from($instance->message_id));
-
         foreach ($message?->content->extensionNodes() ?? [] as $node) {
             if (($node['ext'] ?? null) !== PollNode::SLUG || ($node['instanceId'] ?? null) !== $instance->instance_id) {
                 continue;

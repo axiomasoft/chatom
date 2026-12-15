@@ -1530,11 +1530,11 @@
             "spi_kind": "call"
         },
         "Chatom\\Audit\\AuditIntents": {
-            "kind": "class",
+            "kind": "interface",
             "layer": "spi",
             "since": "1.0",
-            "final": true,
-            "readonly": true,
+            "final": false,
+            "readonly": false,
             "abstract": false,
             "extends": [],
             "implements": [],
@@ -1735,6 +1735,46 @@
                         },
                         {
                             "name": "consumerKey",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "self",
+                    "doc": []
+                },
+                "equals": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "other",
+                            "type": "self",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": []
+                },
+                "from": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "value",
                             "type": "string",
                             "by_reference": false,
                             "variadic": false,
@@ -3630,7 +3670,7 @@
             "layer": "spi",
             "since": "1.0",
             "final": true,
-            "readonly": false,
+            "readonly": true,
             "abstract": false,
             "extends": [],
             "implements": [],
@@ -7752,7 +7792,7 @@
             "enum_backing": null,
             "enum_cases": []
         },
-        "Chatom\\Documents\\Contracts\\ExtensionHandlerV2": {
+        "Chatom\\Documents\\Contracts\\ExtensionHandler": {
             "kind": "interface",
             "layer": "spi",
             "since": "1.0",
@@ -12787,6 +12827,46 @@
                     "parameters": [],
                     "return": "string",
                     "doc": []
+                },
+                "equals": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "other",
+                            "type": "self",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": []
+                },
+                "from": {
+                    "visibility": "public",
+                    "static": true,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "string",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "self",
+                    "doc": []
                 }
             },
             "properties": {},
@@ -15822,9 +15902,9 @@
             "constants": [],
             "enum_backing": null,
             "enum_cases": [],
-            "spi_kind": "implement"
+            "spi_kind": "call"
         },
-        "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2": {
+        "Chatom\\Messages\\Contracts\\MessagePurgeMember": {
             "kind": "interface",
             "layer": "spi",
             "since": "1.0",
@@ -16463,7 +16543,7 @@
             "enum_cases": [],
             "spi_kind": "call"
         },
-        "Chatom\\Messages\\Contracts\\MessageTransitionsV2": {
+        "Chatom\\Messages\\Contracts\\MessageTransitions": {
             "kind": "interface",
             "layer": "spi",
             "since": "1.0",
@@ -22519,6 +22599,26 @@
                     "return": "string",
                     "doc": []
                 },
+                "equals": {
+                    "visibility": "public",
+                    "static": false,
+                    "final": false,
+                    "abstract": false,
+                    "by_reference": false,
+                    "parameters": [
+                        {
+                            "name": "other",
+                            "type": "self",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": false,
+                            "default": null,
+                            "flags": 0
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": []
+                },
                 "from": {
                     "visibility": "public",
                     "static": true,
@@ -23166,11 +23266,11 @@
             "spi_kind": "call"
         },
         "Chatom\\Outbox\\DeliveryWriter": {
-            "kind": "class",
+            "kind": "interface",
             "layer": "spi",
             "since": "1.0",
-            "final": true,
-            "readonly": true,
+            "final": false,
+            "readonly": false,
             "abstract": false,
             "extends": [],
             "implements": [],
@@ -23425,115 +23525,19 @@
             "spi_kind": "call"
         },
         "Chatom\\Outbox\\OutboxWriter": {
-            "kind": "class",
+            "kind": "interface",
             "layer": "spi",
             "since": "1.0",
-            "final": true,
-            "readonly": true,
+            "final": false,
+            "readonly": false,
             "abstract": false,
-            "extends": [],
-            "implements": [
+            "extends": [
                 "Chatom\\Outbox\\Contracts\\OutboundEventSink"
             ],
+            "implements": [],
             "uses": [],
             "doc": [],
             "methods": {
-                "__construct": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "transactions",
-                            "type": "Chatom\\Spaces\\Contracts\\SpaceTransactions",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 4
-                        },
-                        {
-                            "name": "spaces",
-                            "type": "Chatom\\Spaces\\Contracts\\SpaceDefinitions",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 4
-                        }
-                    ],
-                    "return": null,
-                    "doc": []
-                },
-                "completeLocked": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "space",
-                            "type": "Chatom\\Spaces\\Space",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "row",
-                            "type": "array",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        }
-                    ],
-                    "return": "Chatom\\Outbox\\Data\\OutboxStageResult",
-                    "doc": []
-                },
-                "dispatch": {
-                    "visibility": "public",
-                    "static": false,
-                    "final": false,
-                    "abstract": false,
-                    "by_reference": false,
-                    "parameters": [
-                        {
-                            "name": "event",
-                            "type": "Chatom\\Outbox\\Enums\\OutboxEvent",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "payload",
-                            "type": "array",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": false,
-                            "default": null,
-                            "flags": 0
-                        },
-                        {
-                            "name": "space",
-                            "type": "?string",
-                            "by_reference": false,
-                            "variadic": false,
-                            "optional": true,
-                            "default": "null",
-                            "flags": 0
-                        }
-                    ],
-                    "return": "void",
-                    "doc": []
-                },
                 "pendingAgeSeconds": {
                     "visibility": "public",
                     "static": false,
@@ -25344,7 +25348,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "commandDefinitions": {
+                "commands": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25364,7 +25368,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "configDefinitions": {
+                "config": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25501,7 +25505,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "healthCheckDefinition": {
+                "healthCheck": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25550,7 +25554,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "messageContributorDefinition": {
+                "messageContributor": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25659,7 +25663,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "outboxConsumerDefinition": {
+                "outboxConsumer": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25679,7 +25683,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "prunerDefinition": {
+                "pruner": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25699,7 +25703,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "purgeMemberDefinition": {
+                "purgeMember": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25719,7 +25723,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "rebuilderDefinition": {
+                "rebuilder": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25759,7 +25763,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "schemaDefinition": {
+                "schema": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -25799,7 +25803,7 @@
                     "return": "self",
                     "doc": []
                 },
-                "spaceDefinition": {
+                "space": {
                     "visibility": "public",
                     "static": false,
                     "final": false,
@@ -31260,11 +31264,11 @@
             "spi_kind": "call"
         },
         "Chatom\\Search\\SearchProjectionSource": {
-            "kind": "class",
+            "kind": "interface",
             "layer": "spi",
             "since": "1.0",
-            "final": true,
-            "readonly": true,
+            "final": false,
+            "readonly": false,
             "abstract": false,
             "extends": [],
             "implements": [],
@@ -31308,11 +31312,11 @@
             "spi_kind": "call"
         },
         "Chatom\\Search\\SearchProjectionWriter": {
-            "kind": "class",
+            "kind": "interface",
             "layer": "spi",
             "since": "1.0",
-            "final": true,
-            "readonly": true,
+            "final": false,
+            "readonly": false,
             "abstract": false,
             "extends": [],
             "implements": [],

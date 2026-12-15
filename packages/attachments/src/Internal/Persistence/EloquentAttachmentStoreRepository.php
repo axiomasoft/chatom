@@ -16,6 +16,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Database\Eloquent\Builder;
 use Packman\Attributes\Internal;
@@ -38,6 +39,8 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
     public function __construct(
         private SpaceDefinitions $spaces,
         private ActorDirectory $actors,
+        private SpaceTransactions $transactions,
+        private ChatManager $manager,
     ) {}
 
     public function finalizeForMessage(
@@ -47,7 +50,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         string $channelId,
         ?string $space = null,
     ): void {
-        $model = $this->query(space: $space);
+        [$model, $resolvedSpace] = $this->query(space: $space);
 
         if ($attachments === []) {
             $model->newQuery()->where('message_id', $model->getKeyType() === 'int' ? (int) $messageId : $messageId)->delete();
@@ -99,7 +102,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
                 $staged->fill([
                     'message_id' => $messageId,
                     'state' => MediaState::Finalized,
-                    'url' => $this->publicLocator($staged, $space),
+                    'url' => $this->publicLocator($staged, $resolvedSpace),
                 ]);
             }
 
@@ -120,7 +123,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
      * stored key, or the stored value itself when the driver cannot derive one or
      * the row still holds a url locator (written before keys were stored).
      */
-    private function publicLocator(Attachment $staged, ?string $space): string
+    private function publicLocator(Attachment $staged, Space $space): string
     {
         $key = (string) $staged->storage_key;
 
@@ -128,8 +131,8 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
             return $key;
         }
 
-        $name = (! in_array($staged->storage_driver, [null, '', '0'], true) ? $staged->storage_driver : null) ?? $this->spaces->get(SpaceId::from($space ?? 'default'))->driverOverride('storage');
-        $driver = resolve(ChatManager::class)->storageDriver($name);
+        $name = ($staged->storage_driver !== null && $staged->storage_driver !== '' ? $staged->storage_driver : null) ?? $space->driverOverride('storage');
+        $driver = $this->manager->storageDriver($name);
 
         return $driver instanceof AddressableStorageDriver ? $driver->locator($key) : $key;
     }
@@ -138,8 +141,10 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
      * A fresh model instance of the space's bound attachment class. Resolving the
      * class through the space registry (not a hardcoded::class) is what makes every
      * operation honour the per-space table/model map.
+     *
+     * @return array{0: Attachment, 1: Space}
      */
-    private function query(?string $space): Attachment
+    private function query(?string $space): array
     {
         $spaceId = SpaceId::from($space ?? 'default');
         $resolved = $this->spaces->get($spaceId);
@@ -147,8 +152,8 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $attachment = new $class;
-        resolve(SpaceTransactions::class)->assertSame(space: $spaceId, model: $attachment);
+        $this->transactions->assertSame(space: $spaceId, model: $attachment);
 
-        return $attachment;
+        return [$attachment, $resolved];
     }
 }

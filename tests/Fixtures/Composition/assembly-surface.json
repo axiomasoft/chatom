@@ -87,8 +87,8 @@
     "bindings": [
         {
             "abstract": "Chatom\\Actors\\Contracts\\ActorDirectory",
-            "shared": false,
-            "scoped": false,
+            "shared": true,
+            "scoped": true,
             "concrete": "factory"
         },
         {
@@ -131,7 +131,7 @@
             "abstract": "Chatom\\Audit\\AuditIntents",
             "shared": false,
             "scoped": false,
-            "concrete": "factory"
+            "concrete": "Chatom\\Audit\\Internal\\CoreAuditIntents"
         },
         {
             "abstract": "Chatom\\Audit\\Contracts\\AuditIds",
@@ -189,13 +189,13 @@
         },
         {
             "abstract": "Chatom\\Capabilities\\Contracts\\Capabilities",
-            "shared": true,
+            "shared": false,
             "scoped": false,
             "concrete": "factory"
         },
         {
             "abstract": "Chatom\\Capabilities\\Internal\\CapabilityRegistry",
-            "shared": true,
+            "shared": false,
             "scoped": false,
             "concrete": "factory"
         },
@@ -400,7 +400,7 @@
         {
             "abstract": "Chatom\\Events\\Contracts\\EventEnvelopeFactory",
             "shared": true,
-            "scoped": false,
+            "scoped": true,
             "concrete": "Chatom\\Events\\Internal\\ContainerEventEnvelopeFactory"
         },
         {
@@ -411,7 +411,7 @@
         },
         {
             "abstract": "Chatom\\Events\\EventFamilyRegistry",
-            "shared": true,
+            "shared": false,
             "scoped": false,
             "concrete": "factory"
         },
@@ -525,12 +525,12 @@
         },
         {
             "abstract": "Chatom\\Messages\\Contracts\\MessageStreamAggregates",
-            "shared": false,
-            "scoped": false,
+            "shared": true,
+            "scoped": true,
             "concrete": "Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates"
         },
         {
-            "abstract": "Chatom\\Messages\\Contracts\\MessageTransitionsV2",
+            "abstract": "Chatom\\Messages\\Contracts\\MessageTransitions",
             "shared": false,
             "scoped": false,
             "concrete": "Chatom\\Messages\\Internal\\Services\\OperationMessageTransitions"
@@ -635,7 +635,19 @@
             "abstract": "Chatom\\Outbox\\DeliveryWriter",
             "shared": false,
             "scoped": false,
-            "concrete": "factory"
+            "concrete": "Chatom\\Outbox\\Internal\\CoreDeliveryWriter"
+        },
+        {
+            "abstract": "Chatom\\Outbox\\Internal\\RelayHeartbeat",
+            "shared": true,
+            "scoped": true,
+            "concrete": "Chatom\\Outbox\\Internal\\RelayHeartbeat"
+        },
+        {
+            "abstract": "Chatom\\Outbox\\OutboxWriter",
+            "shared": false,
+            "scoped": false,
+            "concrete": "Chatom\\Outbox\\Internal\\CoreOutboxWriter"
         },
         {
             "abstract": "Chatom\\Pins\\Contracts\\Pins",
@@ -761,13 +773,13 @@
             "abstract": "Chatom\\Search\\SearchProjectionSource",
             "shared": false,
             "scoped": false,
-            "concrete": "factory"
+            "concrete": "Chatom\\Search\\Internal\\SqlSearchProjectionSource"
         },
         {
             "abstract": "Chatom\\Search\\SearchProjectionWriter",
             "shared": false,
             "scoped": false,
-            "concrete": "factory"
+            "concrete": "Chatom\\Search\\Internal\\CoreSearchProjectionWriter"
         },
         {
             "abstract": "Chatom\\Spaces\\Contracts\\SpaceDefinitions",
@@ -801,7 +813,7 @@
         },
         {
             "abstract": "Chatom\\Spaces\\Internal\\SpaceRegistry",
-            "shared": true,
+            "shared": false,
             "scoped": false,
             "concrete": "factory"
         },

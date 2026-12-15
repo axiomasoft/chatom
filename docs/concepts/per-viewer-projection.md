@@ -115,7 +115,7 @@ interface ProvidesViewerProjection
 }
 ```
 
-It is **deliberately segregated** from `ExtensionHandlerV2` — a render-only kind (like `chatom.voice-message`) has no viewer state and is never forced to grow a no-op method. The `MessageViewerProjection` service groups the page's nodes by kind and calls `projectForViewer()` **only** on handlers that implement the interface.
+It is **deliberately segregated** from `ExtensionHandler` — a render-only kind (like `chatom.voice-message`) has no viewer state and is never forced to grow a no-op method. The `MessageViewerProjection` service groups the page's nodes by kind and calls `projectForViewer()` **only** on handlers that implement the interface.
 
 The one rule that keeps the read path O(k): the method is handed the **whole page's instances at once** and must answer in **one batched query** (`WHERE (message_id, instance_id) ∈ pairs AND viewer = :viewer`) — never a per-instance loop. An instance the viewer never interacted with may be omitted (absence = no state).
 
@@ -133,7 +133,7 @@ NodeDefinition::make('chatom.poll')          // `vendor.kind`, the registry key
     ->codec(PollCodec::class)                // NodeCodec: data <-> typed payload, or none
     ->storage(NodeStorage::ChildState, PollExtension::class, 'poll') // where instance state lives
     ->reference(ReferencePolicy::Snapshot)
-    ->interactive(PollHandler::class)        // ExtensionHandlerV2: opts into an action round-trip
+    ->interactive(PollHandler::class)        // ExtensionHandler: opts into an action round-trip
     ->kind(NodeKind::Block);
 ```
 
@@ -155,7 +155,7 @@ The `storage` field decides where a kind's instance state lives:
 | --- | --- | --- |
 | `reference` | `ReferencePolicy::Snapshot` \| `Reference` \| `Both` | how a shared source object is referenced — a frozen copy, a live pointer, or both. |
 | `kind` | `NodeKind::Block` \| `Inline` | whether the node sits on its own line or inside a paragraph. |
-| `handler` | class-string \| `null` | the `ExtensionHandlerV2` that owns the action round-trip; setting it makes the node interactive. |
+| `handler` | class-string \| `null` | the `ExtensionHandler` that owns the action round-trip; setting it makes the node interactive. |
 | `codec` | class-string \| `null` | the `NodeCodec` that decodes the node's `data` into a `MessageNodePayload` (null for payload-less kinds). |
 | `upgraders` | `list<class-string>` | one `NodeUpgrader` per past version, applied when stored data is older than `version`. |
 

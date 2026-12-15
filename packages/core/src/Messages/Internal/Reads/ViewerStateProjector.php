@@ -16,6 +16,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Support\Internal\Values;
@@ -80,14 +81,68 @@ final readonly class ViewerStateProjector
      */
     public function forPage(iterable $messages, Actor $viewer, ?string $space = null, ?string $channelId = null, ?array $ownReactions = null): array
     {
-        $messages = $this->index(messages: $messages);
+        $items = [];
+        foreach ($messages as $message) {
+            $id = Values::string($message->getKey());
+            $position = $message->getAttribute('position');
+            $items[$id] = [
+                'senderType' => Values::string($message->sender_type),
+                'senderId' => Values::string($message->sender_id),
+                'silent' => (bool) $message->getAttribute('silent'),
+                'streamShown' => ReadVisibilityRule::stream()->shows($message),
+                'position' => $position === null ? null : Values::integer($position),
+                'content' => $this->document(message: $message),
+                'space' => $space ?? $message->chatomSpaceId(),
+            ];
+        }
 
-        if ($messages === []) {
+        if ($items === []) {
             return [];
         }
 
-        $viewerId = resolve(ActorDirectory::class)->refOf($viewer);
-        $messageIds = array_keys($messages);
+        $viewerId = $this->container->make(ActorDirectory::class)->refOf($viewer);
+
+        return $this->projectItems($items, $viewerId, $space, $channelId, $ownReactions);
+    }
+
+    /**
+     * Snapshot-native entry point: avoids re-querying Eloquent models or re-resolving the viewer Actor.
+     *
+     * @param  list<MessageSnapshot>  $snapshots
+     * @param  array<string, list<string>>|null  $ownReactions
+     * @return array<string, array<string, mixed>> message id => viewer_state
+     */
+    public function forSnapshots(array $snapshots, ActorRef $viewer, ?string $space = null, ?string $channelId = null, ?array $ownReactions = null): array
+    {
+        if ($snapshots === []) {
+            return [];
+        }
+
+        $resolvedSpace = $space ?? 'default';
+        $items = [];
+        foreach ($snapshots as $snapshot) {
+            $items[$snapshot->id->value] = [
+                'senderType' => $snapshot->sender->type,
+                'senderId' => $snapshot->sender->id,
+                'silent' => $snapshot->silent,
+                'streamShown' => ReadVisibilityRule::stream()->showsSnapshot($snapshot),
+                'position' => $snapshot->position,
+                'content' => $snapshot->content,
+                'space' => $resolvedSpace,
+            ];
+        }
+
+        return $this->projectItems($items, $viewer, $space, $channelId, $ownReactions);
+    }
+
+    /**
+     * @param  array<array-key, array{senderType: string, senderId: string, silent: bool, streamShown: bool, position: ?int, content: ?MessageDocument, space: string}>  $items
+     * @param  array<string, list<string>>|null  $ownReactions
+     * @return array<string, array<string, mixed>>
+     */
+    private function projectItems(array $items, ActorRef $viewerId, ?string $space, ?string $channelId, ?array $ownReactions): array
+    {
+        $messageIds = array_map(strval(...), array_keys($items));
 
         $ownReactions ??= $this->reactions()->ownReactionsForViewer(
             messageIds: $messageIds,
@@ -95,7 +150,7 @@ final readonly class ViewerStateProjector
             space: $space,
         );
 
-        $extensionState = $this->projectExtensions(messages: $messages, viewerId: $viewerId, space: $space);
+        $extensionState = $this->projectExtensions(items: $items, viewerId: $viewerId);
 
         // Resolve the acting member ONCE for the whole page: the channel is fixed per
         // history request, so a single memberOf() cursor feeds BOTH the read overlay
@@ -105,13 +160,13 @@ final readonly class ViewerStateProjector
         $member = $this->resolveMember(viewerId: $viewerId, space: $space, channelId: $channelId);
 
         $readState = $this->loadReadState(
-            messages: $messages,
+            items: $items,
             viewerId: $viewerId,
             member: $member,
         );
 
         $capabilities = $this->loadCapabilities(
-            messages: $messages,
+            items: $items,
             viewerId: $viewerId,
             space: $space,
             channelId: $channelId,
@@ -119,7 +174,7 @@ final readonly class ViewerStateProjector
         );
 
         return $this->merge(
-            messages: $messages,
+            messageIds: $messageIds,
             ownReactions: $ownReactions,
             extensionState: $extensionState,
             readState: $readState,
@@ -165,10 +220,10 @@ final readonly class ViewerStateProjector
      * the capabilities projection), so query cost is a page-size-independent constant:
      * the shared memberOf() lookup supplies the stored position directly.
      *
-     * @param  array<string, Message>  $messages
+     * @param  array<array-key, array{senderType: string, senderId: string, silent: bool, streamShown: bool, position: ?int, content: ?MessageDocument, space: string}>  $items
      * @return array<string, bool> message id => read
      */
-    private function loadReadState(array $messages, ActorRef $viewerId, ?ChannelMember $member): array
+    private function loadReadState(array $items, ActorRef $viewerId, ?ChannelMember $member): array
     {
         if (! $member instanceof ChannelMember) {
             return [];
@@ -179,27 +234,23 @@ final readonly class ViewerStateProjector
 
         $readState = [];
 
-        foreach ($messages as $messageId => $message) {
-            if (ActorRef::of(Values::string($message->sender_type), Values::string($message->sender_id))->equals($viewerId)) {
+        foreach ($items as $messageId => $item) {
+            if ($item['senderType'] === $viewerId->type && $item['senderId'] === $viewerId->id) {
                 continue;
             }
 
             // Silent messages never participate in read accounting (countUnread
             // filters them), so omit the per-message bit for them too — a read flag
             // on a silent message would be noise that never affects unread_count.
-            if ((bool) $message->getAttribute('silent')) {
+            if ($item['silent'] || ! $item['streamShown']) {
                 continue;
             }
 
-            if (! ReadVisibilityRule::stream()->shows($message)) {
-                continue;
-            }
+            $position = $item['position'];
 
-            $position = $message->getAttribute('position');
-
-            $readState[$messageId] = $boundaryPosition !== null
+            $readState[(string) $messageId] = $boundaryPosition !== null
                 && $position !== null
-                && Values::integer($position) <= $boundaryPosition;
+                && $position <= $boundaryPosition;
         }
 
         return $readState;
@@ -231,11 +282,11 @@ final readonly class ViewerStateProjector
      * message. When the viewer is not a member (null member — standalone-resource path
      * or non-membership) the overlay is skipped entirely, keeping viewer_state sparse.
      *
-     * @param  array<string, Message>  $messages
+     * @param  array<array-key, array{senderType: string, senderId: string, silent: bool, streamShown: bool, position: ?int, content: ?MessageDocument, space: string}>  $items
      * @return array<string, array{can_edit: bool, can_delete: bool}> message id => capabilities
      */
     private function loadCapabilities(
-        array $messages,
+        array $items,
         ActorRef $viewerId,
         ?string $space,
         ?string $channelId,
@@ -252,29 +303,20 @@ final readonly class ViewerStateProjector
         }
 
         $channelType = Values::string($channel->getAttribute('type'));
+        $authorization = $this->authorization();
+        $canEditOwn = $authorization->allows(member: $member, action: ChannelAction::EditOwnMessage, channelType: $channelType);
+        $canDeleteOwn = $authorization->allows(member: $member, action: ChannelAction::DeleteOwnMessage, channelType: $channelType);
+        $canDeleteAny = $authorization->allows(member: $member, action: ChannelAction::DeleteAnyMessage, channelType: $channelType);
 
         $capabilities = [];
 
-        foreach ($messages as $messageId => $message) {
-            $owns = ActorRef::of(Values::string($message->sender_type), Values::string($message->sender_id))->equals($viewerId);
+        foreach ($items as $messageId => $item) {
+            $owns = $item['senderType'] === $viewerId->type && $item['senderId'] === $viewerId->id;
 
-            // Mirrors MessagePolicy::update(): edit requires ownership AND the
-            // EditOwnMessage grant for the member's role.
-            $canEdit = $owns && $this->authorization()->allows(
-                member: $member,
-                action: ChannelAction::EditOwnMessage,
-                channelType: $channelType,
-            );
-
-            // Mirrors MessagePolicy::delete(): the owner needs DeleteOwnMessage, a
-            // non-owner needs DeleteAnyMessage (moderation).
-            $canDelete = $this->authorization()->allows(
-                member: $member,
-                action: $owns ? ChannelAction::DeleteOwnMessage : ChannelAction::DeleteAnyMessage,
-                channelType: $channelType,
-            );
-
-            $capabilities[$messageId] = ['can_edit' => $canEdit, 'can_delete' => $canDelete];
+            $capabilities[(string) $messageId] = [
+                'can_edit' => $owns && $canEditOwn,
+                'can_delete' => $owns ? $canDeleteOwn : $canDeleteAny,
+            ];
         }
 
         return $capabilities;
@@ -287,12 +329,12 @@ final readonly class ViewerStateProjector
      * slug, plus the node->message map so the merge can attach a poll projection
      * under its message's viewer_state.
      *
-     * @param  array<string, Message>  $messages
+     * @param  array<array-key, array{senderType: string, senderId: string, silent: bool, streamShown: bool, position: ?int, content: ?MessageDocument, space: string}>  $items
      * @return array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}
      */
-    private function projectExtensions(array $messages, ActorRef $viewerId, ?string $space = null): array
+    private function projectExtensions(array $items, ActorRef $viewerId): array
     {
-        [$nodesByMessage, $pairsByKind] = $this->collectExtensionNodes(messages: $messages, space: $space);
+        [$nodesByMessage, $pairsByKind] = $this->collectExtensionNodes(items: $items);
 
         $projections = [];
         $groups = [];
@@ -326,22 +368,31 @@ final readonly class ViewerStateProjector
      * kind slug (the batch input for each handler — keyed by both dimensions because a
      * node instance_id is unique only within its message). One pass, no per-node query.
      *
-     * @param  array<string, Message>  $messages
+     * @param  array<array-key, array{senderType: string, senderId: string, silent: bool, streamShown: bool, position: ?int, content: ?MessageDocument, space: string}>  $items
      * @return array{0: array<string, array<int, array{slug: string, instanceId: string}>>, 1: array<string, array<int, array{messageId: string, instanceId: string, space: string}>>}
      */
-    private function collectExtensionNodes(array $messages, ?string $space = null): array
+    private function collectExtensionNodes(array $items): array
     {
         $nodesByMessage = [];
         $pairsByKind = [];
+        $versioning = null;
 
-        foreach ($messages as $messageId => $message) {
-            $document = $this->document(message: $message);
+        foreach ($items as $messageId => $item) {
+            $document = $item['content'];
 
             if (! $document instanceof MessageDocument) {
                 continue;
             }
 
-            foreach ($document->extensionNodes() as $attrs) {
+            $extNodes = $document->extensionNodes();
+            if ($extNodes === []) {
+                continue;
+            }
+
+            $versioning ??= new NodeVersioning($this->container->make(NodeRegistry::class));
+            $id = (string) $messageId;
+
+            foreach ($extNodes as $attrs) {
                 $slug = $attrs['ext'] ?? null;
                 $instanceId = $attrs['instanceId'] ?? null;
 
@@ -349,12 +400,12 @@ final readonly class ViewerStateProjector
                     continue;
                 }
 
-                if (! new NodeVersioning($this->container->make(NodeRegistry::class))->standing($attrs)->known()) {
+                if (! $versioning->standing($attrs)->known()) {
                     continue;
                 }
 
-                $nodesByMessage[$messageId][] = ['slug' => $slug, 'instanceId' => $instanceId];
-                $pairsByKind[$slug][] = ['messageId' => $messageId, 'instanceId' => $instanceId, 'space' => $space ?? $message->chatomSpaceId()];
+                $nodesByMessage[$id][] = ['slug' => $slug, 'instanceId' => $instanceId];
+                $pairsByKind[$slug][] = ['messageId' => $id, 'instanceId' => $instanceId, 'space' => $item['space']];
             }
         }
 
@@ -365,20 +416,18 @@ final readonly class ViewerStateProjector
      * Merge the own_reactions overlay and the per-extension projections into one
      * `viewer_state` block per message, dropping messages with no viewer state.
      *
-     * @param  array<array-key, Message>  $messages
+     * @param  list<string>  $messageIds
      * @param  array<string, array<int, string>>  $ownReactions
      * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}  $extensionState
      * @param  array<string, bool>  $readState
      * @param  array<string, array{can_edit: bool, can_delete: bool}>  $capabilities
      * @return array<string, array<string, mixed>>
      */
-    private function merge(array $messages, array $ownReactions, array $extensionState, array $readState, array $capabilities): array
+    private function merge(array $messageIds, array $ownReactions, array $extensionState, array $readState, array $capabilities): array
     {
         $viewerState = [];
 
-        foreach (array_keys($messages) as $messageId) {
-            // A bigint key comes back from the array as an int.
-            $messageId = (string) $messageId;
+        foreach ($messageIds as $messageId) {
             $state = [];
 
             if (array_key_exists($messageId, $readState)) {
@@ -480,21 +529,6 @@ final readonly class ViewerStateProjector
         $position = strrpos($slug, '.');
 
         return $position === false ? $slug : substr($slug, $position + 1);
-    }
-
-    /**
-     * @param  iterable<int, Message>  $messages
-     * @return array<string, Message>
-     */
-    private function index(iterable $messages): array
-    {
-        $indexed = [];
-
-        foreach ($messages as $message) {
-            $indexed[Values::string($message->getKey())] = $message;
-        }
-
-        return $indexed;
     }
 
     private function document(Message $message): ?MessageDocument

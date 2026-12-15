@@ -59,9 +59,6 @@ export interface UseAttachments {
   clear: () => void;
 }
 
-/** Best-effort attachment type from a file's MIME type. */
-
-
 export function useAttachments(
   channelId: MaybeRefOrGetter<ChannelId>,
 ): UseAttachments {

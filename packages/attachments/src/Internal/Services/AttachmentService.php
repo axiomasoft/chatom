@@ -16,6 +16,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
@@ -31,6 +32,7 @@ use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
+use DateTimeImmutable;
 use finfo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
@@ -59,6 +61,9 @@ final readonly class AttachmentService
         private ActorDirectory $actors,
         private AttachmentSettings $settings,
         private DriverSettings $drivers,
+        private Capabilities $capabilities,
+        private ChannelSnapshotReader $channels,
+        private SpaceTransactions $transactions,
     ) {}
 
     /**
@@ -76,19 +81,20 @@ final readonly class AttachmentService
         $spaceId = SpaceId::from($space ?? 'default');
         $resolved = $this->spaces->get($spaceId);
 
-        if (! $resolved->featureEnabled('attachments') || ! resolve(Capabilities::class)->enabled($spaceId, 'attachments')) {
+        if (! $resolved->featureEnabled('attachments') || ! $this->capabilities->enabled($spaceId, 'attachments')) {
             throw AttachmentsDisabledException::forSpace($resolved->getId());
         }
 
-        $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, $channel, $spaceId);
+        $identity = $this->actors->refOf($actor);
+        $this->authorization->authorize($identity, ChannelAction::SendMessage, $channel, $spaceId);
 
-        $snapshot = resolve(ChannelSnapshotReader::class)->find($spaceId, $channel);
+        $snapshot = $this->channels->find($spaceId, $channel);
 
-        if ($snapshot === null) {
+        if (! $snapshot instanceof ChannelSnapshot) {
             throw ChannelNotFoundException::forMessage('Unknown attachment channel.');
         }
 
-        if ($snapshot->archivedAt !== null) {
+        if ($snapshot->archivedAt instanceof DateTimeImmutable) {
             throw ChannelArchivedException::forMessage('Attachment channel is archived.', ['channel_id' => $channel->value]);
         }
         $prefix = $this->pathFor(channel: $channel, space: $resolved);
@@ -109,17 +115,16 @@ final readonly class AttachmentService
 
         // The staging row must commit before bytes are written. An enclosing
         // transaction could roll that row back after the driver persisted bytes.
-        if (resolve(SpaceTransactions::class)->connection($spaceId)->transactionLevel() > 0) {
+        if ($this->transactions->connection($spaceId)->transactionLevel() > 0) {
             throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadInTransaction);
         }
-
-        $identity = $this->actors->refOf($actor);
 
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $row = new $class;
-        resolve(SpaceTransactions::class)->assertSame(space: $spaceId, model: $row);
+        $this->transactions->assertSame(space: $spaceId, model: $row);
 
+        $key = $prefix.'/'.bin2hex(random_bytes(24));
         $row->fill([
             'message_id' => null,
             'type' => $type,
@@ -129,6 +134,7 @@ final readonly class AttachmentService
             'meta' => null,
             'state' => MediaState::Staging,
             'channel_id' => $channel->value,
+            'storage_key' => $key,
             'storage_driver' => $driverName,
             'actor_type' => $identity->type,
             'actor_id' => $identity->id,
@@ -136,12 +142,11 @@ final readonly class AttachmentService
         $row->save();
 
         $token = StoredValue::string($row->getKey());
-        $key = $prefix.'/'.bin2hex(random_bytes(24));
-        $row->fill(['url' => $token, 'storage_key' => $key]);
+        $row->fill(['url' => $token]);
         $row->save();
 
         try {
-            return resolve(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
+            return $this->transactions->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
                 $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->firstOrFail();
 
                 if ($locked->state !== MediaState::Staging) {
@@ -166,7 +171,7 @@ final readonly class AttachmentService
             });
         } catch (Throwable $exception) {
             try {
-                resolve(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver): void {
+                $this->transactions->run($spaceId, function () use ($row, $driver): void {
                     $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
 
                     if (! $locked instanceof Attachment || $locked->state !== MediaState::Staging) {

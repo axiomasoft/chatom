@@ -57,6 +57,9 @@ final readonly class MessageService
         private SpaceRegistry $spaces,
         private ReceiptRetention $retention,
         private Signals $signals,
+        private PluginContributions $plugins,
+        private CapturedMessageCleanup $cleanup,
+        private ActorDirectory $actors,
     ) {}
 
     public function send(SendMessageInput $data): Message
@@ -178,7 +181,7 @@ final readonly class MessageService
             if (! $current instanceof Message) {
                 return;
             }
-            $members = resolve(PluginContributions::class)->purgeSequence();
+            $members = $this->plugins->purgeSequence();
             $snapshot = SnapshotMapper::message($current->attributesToArray());
 
             // Every member vetoes before any member removes irreversible data (stored blobs).
@@ -188,7 +191,7 @@ final readonly class MessageService
                 }
             }
 
-            resolve(CapturedMessageCleanup::class)->purge($space->spaceId(), $snapshot);
+            $this->cleanup->purge($space->spaceId(), $snapshot);
 
             foreach ($members as $member) {
                 $member->purge($space->spaceId(), $snapshot);
@@ -216,7 +219,7 @@ final readonly class MessageService
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
             space: $channel->chatomSpaceId(),
-            viewer: $viewer instanceof Actor ? resolve(ActorDirectory::class)->refOf($viewer) : null,
+            viewer: $viewer instanceof Actor ? $this->actors->refOf($viewer) : null,
         );
     }
 

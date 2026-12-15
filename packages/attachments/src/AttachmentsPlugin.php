@@ -60,7 +60,7 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Uploads, message attachments, the `attachments` capability and the `chatom.image` node. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
+final readonly class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
 {
     use Configurable;
     use ContributesToSlots;
@@ -88,8 +88,8 @@ final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithC
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->configDefinitions(new ConfigSectionDefinition('chatom-attachments', AttachmentsSection::class))
-            ->schemaDefinition(new SchemaDefinition('attachments', AttachmentsSchemaComponent::class))
+            ->config(new ConfigSectionDefinition('chatom-attachments', AttachmentsSection::class))
+            ->schema(new SchemaDefinition('attachments', AttachmentsSchemaComponent::class))
             ->capability(new CapabilityDefinition(
                 'attachments',
                 AttachmentsCapabilityEvaluator::class,
@@ -98,9 +98,9 @@ final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithC
                 remediation: 'Set chatom.models.attachment to an existing model class or disable attachments on the space.',
             ))
             ->spaceEntity('attachment', 'Attachment', Attachment::class, defaultModel: DefaultAttachment::class)
-            ->messageContributorDefinition(new MessageContributorDefinition('attachments', AttachmentMessageContribution::class, fields: []))
+            ->messageContributor(new MessageContributorDefinition('attachments', AttachmentMessageContribution::class, fields: []))
             ->messageFiles(AttachmentFileSource::class)
-            ->purgeMemberDefinition(new PurgeMemberDefinition('chatom.attachments.purge', AttachmentPurgeMember::class))
+            ->purgeMember(new PurgeMemberDefinition('chatom.attachments.purge', AttachmentPurgeMember::class))
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
                 ->after(CoreStages::PARSE_MENTIONS)->before(CoreStages::CONTENT_FILTERS)->handledBy(ValidateAttachments::class))
             ->stage(StageDefinition::make('attachments.persist')->for('message.send')->in(Phase::Project)->effects(Effects::Db)
@@ -108,8 +108,8 @@ final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithC
             ->node(ImageNode::definition())
             ->driver(DriverKind::Storage, 'flysystem', FlysystemDriverFactory::class, default: true)
             ->routeGroup(new RouteContribution('chatom.attachments.api', dirname(__FILE__, 2).'/routes/api.php'))
-            ->healthCheckDefinition(new HealthCheckDefinition('attachments.signed-url', AttachmentsSignedUrlCheck::class))
-            ->commandDefinitions(new CommandDefinition('chatom:attachments:sweep', SweepAttachmentsCommand::class));
+            ->healthCheck(new HealthCheckDefinition('attachments.signed-url', AttachmentsSignedUrlCheck::class))
+            ->commands(new CommandDefinition('chatom:attachments:sweep', SweepAttachmentsCommand::class));
     }
 
     public function configRoot(): string

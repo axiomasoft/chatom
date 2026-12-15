@@ -26,6 +26,7 @@ import {
 } from "./helpers.js";
 import { ChatomProvider, useChatom } from "../context.js";
 import { useChannels } from "../hooks/useChannels.js";
+import { useSendMessage } from "../hooks/useSendMessage.js";
 import { useSignal } from "../useSignal.js";
 import { MessageItem } from "../components/MessageItem.js";
 import { MessageList } from "../components/MessageList.js";
@@ -338,5 +339,46 @@ describe("agent message identity", () => {
     const view = render(<MessageItem message={message} />, { wrapper: wrap(chat) });
     expect(view.container.querySelector('[data-actor-kind="agent"]')).not.toBeNull();
     expect(screen.getByLabelText("Agent").textContent).toBe("Agent");
+  });
+});
+
+describe("useSendMessage concurrency", () => {
+  it("keeps sending true until all concurrent sends settle", async () => {
+    let releaseFirst: (() => void) | undefined;
+    let releaseSecond: (() => void) | undefined;
+    const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    const secondGate = new Promise<void>((resolve) => { releaseSecond = resolve; });
+    let call = 0;
+    const fetch: FetchLike = async () => {
+      call += 1;
+      const current = call;
+      await (current === 1 ? firstGate : secondGate);
+      return new Response(
+        JSON.stringify(serverMessage({ id: `srv-${String(current)}`, body: `msg-${String(current)}` })),
+        { status: 201, headers: { "Content-Type": "application/json" } },
+      );
+    };
+    const { chat } = makeChat(fetch, { userId: "42" });
+    const { result } = renderHook(() => useSendMessage("c"), { wrapper: wrap(chat) });
+
+    let firstPromise!: Promise<unknown>;
+    let secondPromise!: Promise<unknown>;
+    act(() => {
+      firstPromise = result.current.send("one");
+      secondPromise = result.current.send("two");
+    });
+    expect(result.current.sending).toBe(true);
+
+    await act(async () => {
+      releaseFirst?.();
+      await firstPromise;
+    });
+    expect(result.current.sending).toBe(true);
+
+    await act(async () => {
+      releaseSecond?.();
+      await secondPromise;
+    });
+    expect(result.current.sending).toBe(false);
   });
 });

@@ -102,7 +102,7 @@ export function createForumTopics(
       }
       topics.value = page.data;
       cursor.value = page.meta.next_cursor ?? null;
-      hasMore.value = page.meta.next_cursor !== null;
+      hasMore.value = page.meta.next_cursor != null;
     } catch (err: unknown) {
       if (generation !== epoch) {
         return;
@@ -129,7 +129,7 @@ export function createForumTopics(
       }
       topics.value = [...topics.value, ...page.data];
       cursor.value = page.meta.next_cursor ?? null;
-      hasMore.value = page.meta.next_cursor !== null;
+      hasMore.value = page.meta.next_cursor != null;
       return page.data.length > 0;
     } catch (err: unknown) {
       if (generation !== epoch) {

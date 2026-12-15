@@ -1,5 +1,5 @@
 {
     "schema": "chatom.retained-spi-constructors/1",
-    "basis": "Stage 4 Slice A moved these four container-built SPI Call services to private constructors via CoreBindings::constructHidden(), removing internal constructor dependencies from php-api.json.",
+    "basis": "Core SPI Call services (AuditIntents, DeliveryWriter, OutboxWriter, SearchProjectionSource, SearchProjectionWriter) are pure interfaces backed by Internal implementations, removing internal constructor dependencies and reflection hacks from php-api.json.",
     "constructors": {}
 }

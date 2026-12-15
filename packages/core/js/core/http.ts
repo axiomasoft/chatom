@@ -10,7 +10,7 @@
 import type { Problem, ChatomErrorCode } from "./types.js";
 
 /** The HTTP verbs the API uses. */
-export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** A minimal structural type for the global `fetch`, so it can be injected. */
 export type FetchLike = (
@@ -241,7 +241,7 @@ export class HttpClient {
       error: "http_error",
       message: `Request failed with status ${String(response.status)}.`,
       body: parsed ?? text,
-      ...(retryAfter !== undefined && !Number.isNaN(retryAfter)
+      ...(retryAfter !== undefined && Number.isFinite(retryAfter)
         ? { retryAfter }
         : {}),
     });

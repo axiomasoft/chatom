@@ -52,7 +52,7 @@ final class BadgePlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->node(self::node())
-            ->schemaDefinition(new SchemaDefinition('acme_badge', BadgeSchemaComponent::class))
+            ->schema(new SchemaDefinition('acme_badge', BadgeSchemaComponent::class))
             ->stage(self::validationStage())
             ->stage(StageDefinition::make('badge.record')->for('message.send')->in(Phase::Project)
                 ->effects(Effects::Db)->handledBy(RecordBadges::class))

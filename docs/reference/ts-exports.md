@@ -24,7 +24,6 @@ Generated from the `package.json` exports and the public TypeScript inventory of
 
 ## `@axiomasoft/chatom` symbols
 
-- `//`
 - `ActorRef`
 - `AddMemberInput`
 - `Attachment`

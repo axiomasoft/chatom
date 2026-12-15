@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
+use Chatom\Plugins\Internal\FirstPartyOwners;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Tests\Arch\Support\ConformanceProofControl;
 use Chatom\Tests\Arch\Support\OwnersCatalogue;

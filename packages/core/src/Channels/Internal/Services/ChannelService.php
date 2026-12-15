@@ -7,6 +7,7 @@ namespace Chatom\Channels\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\AuditIntents;
+use Chatom\Audit\Data\AuditId;
 use Chatom\Audit\Data\AuditIntent;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Audit\Internal\Services\AuditIdFactory;
@@ -23,9 +24,6 @@ use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Internal\Pipeline\DirectChannels;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Events\MemberAdded;
-use Chatom\Members\Events\MemberRemoved;
-use Chatom\Members\Events\MemberRoleChanged;
 use Chatom\Members\Exceptions\MembershipTransitionException;
 use Chatom\Members\Internal\Data\MembershipInput;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
@@ -38,7 +36,6 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
-use Closure;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -69,6 +66,8 @@ final readonly class ChannelService
         private SpaceRegistry $spaces,
         private ActorDirectory $actors,
         private AuditIdFactory $auditIds,
+        private SpaceTransactions $transactions,
+        private AuditIntents $audits,
     ) {}
 
     /**
@@ -148,7 +147,7 @@ final readonly class ChannelService
     public function query(Actor $actor, QueryChannelsInput $criteria): CursorPaginator
     {
         return $this->channels->paginateForUser(
-            userId: resolve(ActorDirectory::class)->refOf($actor),
+            userId: $this->actors->refOf($actor),
             type: $criteria->type,
             includeArchived: $criteria->includeArchived,
             cursor: $criteria->cursor,
@@ -194,7 +193,6 @@ final readonly class ChannelService
         return $this->finishMembershipMutation(
             channel: $channel,
             result: $result,
-            onCreated: static function (): void {},
         );
     }
 
@@ -215,7 +213,6 @@ final readonly class ChannelService
             $this->finishMembershipMutation(
                 channel: $channel,
                 result: $result,
-                onCreated: static function (): void {},
             );
         }
     }
@@ -243,7 +240,6 @@ final readonly class ChannelService
         return $this->finishMembershipMutation(
             channel: $channel,
             result: $result,
-            onCreated: static function (): void {},
         );
     }
 
@@ -263,7 +259,6 @@ final readonly class ChannelService
         return $this->finishMembershipMutation(
             channel: $channel,
             result: $result,
-            onCreated: static function (): void {},
         );
     }
 
@@ -274,7 +269,7 @@ final readonly class ChannelService
     {
         $result = $this->runMembershipMutation($channel, 'member.unmute', $actor, $caller ?? $actor);
 
-        return $this->finishMembershipMutation(channel: $channel, result: $result, onCreated: static function (): void {});
+        return $this->finishMembershipMutation(channel: $channel, result: $result);
     }
 
     /**
@@ -331,9 +326,8 @@ final readonly class ChannelService
         $space = $this->space($this->spaceOf($channel))->spaceId();
         $intent = new AuditIntent($this->auditIds->generate(), $space, $action,
             $this->actors->refOf($actor), $target, $outcome, new DateTimeImmutable);
-        $transactions = resolve(SpaceTransactions::class);
-        $work = fn () => resolve(AuditIntents::class)->record($intent);
-        $transactions->connection($space)->transactionLevel() > 0 ? $work() : $transactions->run($space, $work);
+        $work = fn (): AuditId => $this->audits->record($intent);
+        $this->transactions->connection($space)->transactionLevel() > 0 ? $work() : $this->transactions->run($space, $work);
     }
 
     private function runMembershipMutation(Channel $channel, string $operation, Actor $member, Actor $caller, ?MemberRole $role = null, ?DateTimeInterface $until = null, ?int $expectedRevision = null): MembershipTransitionResult
@@ -364,13 +358,9 @@ final readonly class ChannelService
         return $result->channel ?? throw new RuntimeException('Channel ['.Values::string($channel->getKey()).'] transition finished without a row.');
     }
 
-    /**
-     * @param  Closure(MembershipTransitionResult):void  $onCreated
-     */
     private function finishMembershipMutation(
         Channel $channel,
         MembershipTransitionResult $result,
-        Closure $onCreated,
     ): ChannelMember {
         if ($result->code === MembershipTransitionCode::Unauthorized) {
             throw ActionNotAllowedException::forMessage(
@@ -389,10 +379,6 @@ final readonly class ChannelService
             throw new RuntimeException(
                 'Membership transition on channel ['.Values::string($channel->getKey()).'] finished without a member row.',
             );
-        }
-
-        if ($result->code === MembershipTransitionCode::Created) {
-            $onCreated($result);
         }
 
         return $result->member;

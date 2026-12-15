@@ -17,6 +17,10 @@ final readonly class BadgeFileSource implements MessageFileSource
 
     public function files(Space $chatSpace, array $ids): array
     {
+        if ($ids === []) {
+            return [];
+        }
+
         $rows = $this->database->connection($chatSpace->connectionName())->table($chatSpace->table('badge_awards'))
             ->whereIn('message_id', $ids)->orderBy('message_id')->orderBy('instance_id')
             ->get(['message_id', 'instance_id', 'title']);

@@ -55,11 +55,11 @@ final class TranscriptPlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->schemaDefinition(new SchemaDefinition('agentools_chatom', LifecycleSchema::class));
-        $registrar->schemaDefinition(new SchemaDefinition(self::ROUTES_SCHEMA_ID, AgentRoutesSchema::class));
-        $registrar->purgeMemberDefinition(new PurgeMemberDefinition('agentools.chatom.lifecycle', LifecyclePurge::class));
+        $registrar->schema(new SchemaDefinition('agentools_chatom', LifecycleSchema::class));
+        $registrar->schema(new SchemaDefinition(self::ROUTES_SCHEMA_ID, AgentRoutesSchema::class));
+        $registrar->purgeMember(new PurgeMemberDefinition('agentools.chatom.lifecycle', LifecyclePurge::class));
         $registrar->delivery(new DeliveryDefinition(SourceLifecycle::DELIVERY, InvalidationDelivery::class, 1, [1]));
-        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(IncomingConsumer::KEY, IncomingConsumer::class));
+        $registrar->outboxConsumer(new OutboxConsumerDefinition(IncomingConsumer::KEY, IncomingConsumer::class));
         $registrar->delivery(new DeliveryDefinition(
             IncomingConsumer::KEY,
             IncomingDelivery::class,

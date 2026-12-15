@@ -1236,4 +1236,43 @@ describe("review regressions", () => {
     expect(fake.calls).toHaveLength(1);
     chat.disconnect();
   });
+
+  it("marks a channel gap when recovery fails after buffering live notices", async () => {
+    const pending = deferred<RecoverySnapshot>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    vi.spyOn(client.channels, "recover").mockReturnValueOnce(pending.promise);
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client, transport, userId: "actor-a" });
+    chat.ensureChannelSubscription("c");
+    const attempt = chat.recoverChannel("c");
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", serverMessage({ id: "buffered" })));
+    pending.reject(new Error("offline"));
+    await expect(attempt).rejects.toThrow("offline");
+    await Promise.resolve();
+    expect(chat.store.recovery("c")).toBe("gap");
+    chat.disconnect();
+  });
+
+  it("cancels in-flight message hydrations and clears recovery checkpoints on actor change", async () => {
+    const hydrated = deferred<Message>();
+    const client = new ChatomClient({ baseUrl: BASE });
+    const recover = vi.spyOn(client.channels, "recover")
+      .mockResolvedValueOnce({ ...recovery([]), checkpoint: "cp-actor-a" })
+      .mockResolvedValueOnce({ ...recovery([]), checkpoint: "cp-actor-b" });
+    vi.spyOn(client.messages, "get").mockReturnValueOnce(hydrated.promise);
+    const chat = new ChatomChat({ client, transport: new FakeTransport(), userId: "actor-a" });
+
+    await chat.recoverChannel("c");
+    chat.store.requestMessageHydration("c", "m-partial", 1);
+    chat.setUser("actor-b");
+
+    hydrated.resolve(serverMessage({ id: "m-partial", body: "stale-actor-body" }));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(chat.store.messages("c")).toEqual([]);
+
+    await chat.recoverChannel("c");
+    expect(recover.mock.calls[1]?.[1]).not.toHaveProperty("checkpoint");
+    chat.disconnect();
+  });
 });

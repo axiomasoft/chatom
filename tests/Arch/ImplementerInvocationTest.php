@@ -408,7 +408,7 @@ it('negative control: named calls through an Implement contract fail, positional
         <?php
         namespace Fixture;
 
-        use Chatom\Documents\Contracts\ExtensionHandlerV2;
+        use Chatom\Documents\Contracts\ExtensionHandler;
         use Chatom\Documents\Contracts\ProjectsPublicNode;
         use Chatom\Messages\Contracts\SearchDriver;
         use Chatom\Messages\Data\SearchQuery;
@@ -432,7 +432,7 @@ it('negative control: named calls through an Implement contract fail, positional
                 $this->user(actor: $x);
             }
 
-            public function narrowed(ExtensionHandlerV2 $handler): void
+            public function narrowed(ExtensionHandler $handler): void
             {
                 if ($handler instanceof ProjectsPublicNode) {
                     $handler->publicAttributes(attrs: []);

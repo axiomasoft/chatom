@@ -12,7 +12,7 @@ use Packman\Attributes\SpiKind;
 
 /** Own-table cleanup inside the core purge transaction. Every veto runs before cleanup. */
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
-interface MessagePurgeMemberV2
+interface MessagePurgeMember
 {
     public function blocksPurge(SpaceId $space, MessageId $message): bool;
 

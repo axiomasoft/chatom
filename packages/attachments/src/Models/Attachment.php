@@ -46,6 +46,7 @@ abstract class Attachment extends Model
         'type',
         'url',
         'size_bytes',
+        'position',
         'name',
         'meta',
         'state',

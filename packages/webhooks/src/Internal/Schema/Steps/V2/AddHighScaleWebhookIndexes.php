@@ -27,13 +27,13 @@ final class AddHighScaleWebhookIndexes implements SchemaStep
 
     public function down(SpaceSchema $schema): void
     {
-        $schema->alter('webhook_deliveries', static function (Blueprint $table): void {
-            $table->dropIndex($table->getTable().'_endpoint_status_idx');
-            $table->dropIndex($table->getTable().'_prune_idx');
+        $schema->alter('webhook_deliveries', static function (Blueprint $table) use ($schema): void {
+            $table->dropIndex($schema->name('webhook_deliveries', 'endpoint_status_idx'));
+            $table->dropIndex($schema->name('webhook_deliveries', 'prune_idx'));
         });
 
-        $schema->alter('webhook_endpoints', static function (Blueprint $table): void {
-            $table->dropIndex($table->getTable().'_space_active_idx');
+        $schema->alter('webhook_endpoints', static function (Blueprint $table) use ($schema): void {
+            $table->dropIndex($schema->name('webhook_endpoints', 'space_active_idx'));
         });
     }
 }

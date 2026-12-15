@@ -31,6 +31,7 @@ use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Closure;
+use Illuminate\Pagination\Cursor;
 use InvalidArgumentException;
 use LogicException;
 use Packman\Attributes\Internal;
@@ -38,10 +39,13 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class SqlViewerMessages implements ViewerMessageReader
 {
+    private const int HISTORY_WINDOW_FACTOR = 4;
+
     public function __construct(
         private ReadStorage $storage, private ChannelAccess $access, private Authorizer $authorization,
         private ChannelListingScope $channels, private MessageListingScope $visibility, private PaginationLimits $limits,
-        private MessageViewMapper $views,
+        private MessageViewMapper $views, private ScopeResolver $scopes, private MessageHides $hides,
+        private SpaceRegistry $spaceRegistry,
     ) {}
 
     public function history(ViewerMessageHistory $query): Page
@@ -54,21 +58,38 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$query->channel->value}].");
         }
         $space = $this->storage->spaces->get($query->space);
-        $scope = implode(':', ['viewer-message-history', resolve(ScopeResolver::class)->tenantSegment(),
+        $scope = implode(':', ['viewer-message-history', $this->scopes->tenantSegment(),
             hash('sha256', $space->storageFingerprint()), $query->space->value,
             (string) $query->viewer, $query->channel->value, $query->order->value]);
         $cursor = HistoryCursor::unwrap($query->cursor, $scope);
         $model = $this->messageModel($query->space);
         $this->storage->transactions->assertSame($query->space, $model);
         $rows = $model->newQuery()->where('channel_id', KeyShape::bind($space->idStrategyKey(), $query->channel->value))->whereNull('deleted_at');
-        resolve(MessageHides::class)->constrain($rows, $query->space, $query->viewer, $model->getTable().'.id');
+        $this->hides->constrain($rows, $query->space, $query->viewer, $model->getTable().'.id');
 
         if (! $this->authorization->can($query->viewer, ChannelAction::DeleteAnyMessage, $query->channel, $query->space)) {
             $rows->whereIn('status', SqlMessageListing::streamStatuses());
         }
         $order = $query->order === MessageHistoryOrder::CreatedAtDescending ? 'created_at' : 'position';
+        $rows->orderByDesc($order)->orderByDesc('id');
         // A null cursor lets Laravel resolve an unrelated cursor from the host request.
-        $page = $rows->orderByDesc($order)->orderByDesc('id')->cursorPaginate($query->limit, cursor: $cursor ?? '');
+        $decoded = $order === 'position' && $cursor !== null ? Cursor::fromEncoded($cursor) : null;
+        if ($decoded instanceof Cursor) {
+            $position = Values::integer($decoded->parameter('position'));
+            $forward = $decoded->pointsToNextItems();
+            $rows->where('position', $forward ? '<=' : '>=', $position);
+            $span = ($query->limit + 1) * self::HISTORY_WINDOW_FACTOR;
+            $edge = $forward ? $position - $span : $position + $span;
+            $page = (clone $rows)
+                ->where('position', $forward ? '>' : '<', $edge)
+                ->cursorPaginate($query->limit, cursor: $decoded);
+            $exhausted = $forward ? ! $page->hasMorePages() : $page->onFirstPage();
+            if ($exhausted && (! $forward || $edge >= 1)) {
+                $page = $rows->cursorPaginate($query->limit, cursor: $decoded);
+            }
+        } else {
+            $page = $rows->cursorPaginate($query->limit, cursor: $cursor ?? '');
+        }
         $views = $this->views->mapMany($page->items(), $space);
         $items = [];
         foreach ($page->items() as $row) {
@@ -118,7 +139,7 @@ final readonly class SqlViewerMessages implements ViewerMessageReader
 
     private function messageModel(SpaceId $space): Message
     {
-        $model = SpaceBoundModel::make(resolve(SpaceRegistry::class), $this->storage->transactions, $space->value, 'message');
+        $model = SpaceBoundModel::make($this->spaceRegistry, $this->storage->transactions, $space->value, 'message');
 
         if (! $model instanceof Message) {
             throw new LogicException('The message model binding is invalid.');

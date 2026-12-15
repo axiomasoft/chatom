@@ -85,3 +85,40 @@ it('detects a budget regression against the frozen base without resetting it', f
     ConformanceProofControl::verify('tests/Arch/PublicBudgetTest.php::detects a budget regression against the frozen base without resetting it', 'artifact-budget/v1', ['core' => $observed['core'], 'forum' => packageBudgetCompare($base, $candidate, []), 'outcome' => packageBudgetCompare($base, $candidate, []) === [] ? 'accepted' : 'rejected', 'diagnostic' => implode("\n", [...$observed['core'], ...packageBudgetCompare($base, $candidate, [])])]);
 
 });
+
+it('rejects a forged promoted_from claim for a new Implement method', function (): void {
+    $root = dirname(__DIR__, 2);
+    $base = ['core' => ['types' => [
+        'Chatom\\Tests\\Fixtures\\Api\\OptionalBudgetCapability' => [
+            'kind' => 'interface', 'layer' => 'spi', 'spiKind' => 'implement', 'methods' => [],
+        ],
+    ]]];
+    $candidate = ['core' => ['types' => [
+        'Chatom\\Tests\\Fixtures\\Api\\OptionalBudgetCapability' => [
+            'kind' => 'interface', 'layer' => 'spi', 'spiKind' => 'implement',
+            'methods' => ['budgetCapability' => 'budgetCapability(): string'],
+        ],
+    ]]];
+    $record = [
+        'package' => 'core',
+        'symbol' => 'Chatom\\Tests\\Fixtures\\Api\\OptionalBudgetCapability::budgetCapability',
+        'manifest' => 'packages/core/resources/contracts/php-api.json',
+        'manifest_symbol' => '/types/Chatom\\Tests\\Fixtures\\Api\\OptionalBudgetCapability/methods/budgetCapability',
+        'members' => [],
+        'introduced_source' => ['path' => 'tests/Fixtures/Api/PublicBudgetFixture.php', 'start_line' => 1, 'end_line' => 10],
+        'category' => 'spi.implement',
+        'caller' => 'tests/Fixtures/Api/PublicBudgetFixture.php',
+        'owning_package' => 'core',
+        'why_existing_api_cannot_serve' => 'forged promotion fixture',
+        'why_internal_is_insufficient' => 'forged promotion fixture',
+        'alternative_considered' => 'forged promotion fixture',
+        'evolution_strategy' => 'forged promotion fixture',
+        'compatibility' => 'additive',
+        'promoted_from' => 'Chatom\\Tests\\Fixtures\\Api\\NonExistentV2',
+        'compatibility_test' => 'tests/Fixtures/Api/PublicBudgetFixture.php',
+        'decision_reference' => 'fixture',
+    ];
+
+    expect(PublicBudget::violations($base, $candidate, [$record], $root))
+        ->toContain('required Implement method is breaking: core|/types/Chatom\\Tests\\Fixtures\\Api\\OptionalBudgetCapability/methods/budgetCapability');
+});

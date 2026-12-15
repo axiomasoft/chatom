@@ -20,6 +20,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\ConnectionInterface;
 use InvalidArgumentException;
+use LogicException;
 use Packman\Attributes\Internal;
 
 /**
@@ -59,7 +60,7 @@ final readonly class DatabaseAuditRecorder implements IdempotentAuditSink
     ];
 
     public function __construct(
-        private ConnectionInterface $connection,
+        private ?ConnectionInterface $connection = null,
         private string $table = 'chatom_audit_records',
         private ?SpaceTransactions $transactions = null,
     ) {}
@@ -133,7 +134,9 @@ final readonly class DatabaseAuditRecorder implements IdempotentAuditSink
 
     private function resolvedConnection(): ConnectionInterface
     {
-        return $this->transactions?->connection(SpaceId::from('default')) ?? $this->connection;
+        return $this->transactions?->connection(SpaceId::from('default'))
+            ?? $this->connection
+            ?? throw new LogicException('DATABASE_AUDIT_CONNECTION_REQUIRED');
     }
 
     /**

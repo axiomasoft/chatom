@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
 use Chatom\Documents\Data\NodeActionProjection;
@@ -14,7 +14,7 @@ use Packman\Attributes\Internal;
 
 /** Holds an authorized counter mutation inside its receipt transaction for concurrency fixtures. */
 #[Internal]
-final readonly class ExtensionRaceHoldHandler implements ExtensionHandlerV2
+final readonly class ExtensionRaceHoldHandler implements ExtensionHandler
 {
     public function __construct(private CounterHandler $counter) {}
 

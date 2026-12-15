@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Spaces\Data\SpaceId;
@@ -29,5 +30,6 @@ final readonly class OperationStart
         public object $command,
         public ?string $channelType = null,
         public array $capabilities = [],
+        public ?ActorDirectory $actors = null,
     ) {}
 }

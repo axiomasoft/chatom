@@ -6,7 +6,7 @@ namespace Chatom\Plugins\Internal\Compilation;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\HealthCheckDefinition;
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxConsumerDefinition;
@@ -62,7 +62,7 @@ final class ContributionCatalogue
         'rebuilders' => ProjectionRebuilder::class,
         'healthChecks' => HealthCheck::class,
         'pruners' => RetentionPruner::class,
-        'purgeMembers' => MessagePurgeMemberV2::class,
+        'purgeMembers' => MessagePurgeMember::class,
         'outboxConsumers' => OutboxConsumer::class,
         'messageContributors' => MessageViewContributor::class,
     ];

@@ -53,6 +53,14 @@ export class MessageHydrator {
     }
   }
 
+  /** Cancel every in-flight message hydration (e.g. on actor change). */
+  cancelAll(): void {
+    for (const entry of this.pending.values()) {
+      entry.cancelled = true;
+    }
+    this.pending.clear();
+  }
+
   /** Resolves once the message reached at least `revision` (or the attempt was abandoned). */
   hydrate(channelId: ChannelId, messageId: MessageId, revision?: number): Promise<void> {
     const key = `${channelId}\0${messageId}`;

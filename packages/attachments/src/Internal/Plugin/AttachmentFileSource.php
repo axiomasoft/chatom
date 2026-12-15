@@ -10,7 +10,6 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\MessageFileSource;
 use Chatom\Storage\Data\FileReference;
-use Chatom\Storage\Enums\MediaKind;
 use Packman\Attributes\Internal;
 
 /**
@@ -31,23 +30,37 @@ final readonly class AttachmentFileSource implements MessageFileSource
         /** @var class-string<Attachment> $class */
         $class = $space->model('attachment');
 
-        if (! class_exists($class) || new $class()->getTable() !== $space->table('attachments')) {
+        if (! class_exists($class)) {
+            return [];
+        }
+
+        $model = new $class;
+
+        if ($model->getTable() !== $space->table('attachments')) {
+            return [];
+        }
+
+        $keys = [];
+        foreach ($messageIds as $id) {
+            if ($model->acceptsChatomKey($id)) {
+                $keys[] = $model->getKeyType() === 'int' ? (int) $id : $id;
+            }
+        }
+
+        if ($keys === []) {
             return [];
         }
 
         $files = [];
 
-        $model = new $class;
-        $keys = $model->getKeyType() === 'int' ? array_map(intval(...), $messageIds) : $messageIds;
-
-        foreach ($class::query()->whereIn('message_id', $keys)->orderBy('position')->oldest()->orderBy($model->getKeyName())->get() as $attachment) {
+        foreach ($model->newQuery()->whereIn('message_id', $keys)->orderBy('position')->oldest()->orderBy($model->getKeyName())->get() as $attachment) {
             $messageId = StoredValue::string($attachment->message_id);
             $index = count($files[$messageId] ?? []);
             $finalized = $attachment->state === MediaState::Finalized;
 
             $files[$messageId][] = new FileReference(
                 index: $index,
-                kind: MediaKind::from($attachment->type->value),
+                kind: $attachment->type,
                 url: $finalized ? $attachment->url : StoredValue::string($attachment->getKey()),
                 sizeBytes: $attachment->size_bytes,
                 name: $attachment->name,

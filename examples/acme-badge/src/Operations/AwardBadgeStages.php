@@ -10,7 +10,7 @@ use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
@@ -29,7 +29,7 @@ final readonly class AwardBadgeStages implements Stage
     public function __construct(
         private ChannelAccess $channels,
         private MessageSnapshotReader $messages,
-        private MessageTransitionsV2 $locks,
+        private MessageTransitions $locks,
         private MessageAccess $access,
         private SpaceDefinitions $spaces,
         private DatabaseManager $database,

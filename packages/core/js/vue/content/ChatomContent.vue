@@ -55,7 +55,6 @@ import { BASE_NODES, UnknownNode } from "./defaults.js";
 import {
   provideExtensionState,
   provideMessageContext,
-  resolveExtensionData,
   useExtensions,
   type MessageContext,
 } from "./nodes.js";
@@ -140,6 +139,10 @@ const attachments = computed<readonly Attachment[]>(
   () => props.attachments ?? [],
 );
 
+const resolvedById = computed<ReadonlyMap<string, MessageExtension>>(
+  () => new Map((props.nodes ?? []).map((entry) => [entry.instanceId, entry])),
+);
+
 /** Read a node's optional `content` children, if it is a container. */
 function childrenOf(node: ChatomNode): ChatomNode[] | undefined {
   const content = (node as { content?: unknown }).content;
@@ -157,10 +160,10 @@ function renderChildren(node: ChatomNode, depth: number): VNode[] {
 function resolve(node: ChatomNode, reg: Readonly<NodeRegistry>): Component {
   if (node.type === "extension") {
     const attrs = (node as ChatomExtensionNode).attrs;
-    if (props.nodes?.some((entry) => entry.instanceId === attrs.instanceId && entry.status === "unknown")) {
+    if (resolvedById.value.get(attrs.instanceId)?.status === "unknown") {
       return required(BASE_NODES.extension);
     }
-    const ext = (node as ChatomExtensionNode).attrs.ext;
+    const ext = attrs.ext;
     const slugRenderer = ext && Object.hasOwn(reg, ext) ? reg[ext] : undefined;
     if (slugRenderer) {
       return slugRenderer;
@@ -243,15 +246,11 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
       // props ONLY to extension renderers (not base nodes) to keep their props
       // clean. The base ExtensionFallbackNode simply ignores the extra props.
       const attrs = (node as ChatomExtensionNode).attrs;
-      const resolved = props.nodes?.find((entry) => entry.instanceId === attrs.instanceId);
+      const resolved = resolvedById.value.get(attrs.instanceId);
       const renderedNode = resolved?.status === "unknown"
         ? { ...node, attrs: { ...attrs, fallbackText: resolved.fallbackText ?? attrs.fallbackText } }
         : node;
-      const state = resolveExtensionData(
-        attrs.instanceId,
-        attrs.data,
-        props.nodes,
-      );
+      const state = resolved !== undefined ? { ...attrs.data, ...resolved.data } : attrs.data;
       return h(component, {
         key,
         node: renderedNode,

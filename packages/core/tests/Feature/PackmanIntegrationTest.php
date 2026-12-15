@@ -14,6 +14,7 @@ use Chatom\Errors\Enums\ErrorCategory;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Outbox\DeliveryWriter;
+use Chatom\Outbox\OutboxWriter;
 use Chatom\Plugins\ChatomCorePlugin;
 use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
@@ -153,10 +154,9 @@ it('registers ChatomDoctorCheck cleanly for static and storage-probing diagnosti
         ->and($probedFindings[0]->status)->toBe(CheckStatus::Ok);
 });
 
-it('keeps public SPI constructors hidden when dependencies are internal', function (): void {
-    foreach ([DeliveryWriter::class, SearchProjectionWriter::class, SearchProjectionSource::class, AuditIntents::class] as $class) {
-        $constructor = new ReflectionClass($class)->getConstructor();
-        expect($constructor?->isPublic())->toBeFalse()
+it('keeps public SPI services as pure interfaces free of constructor leaks', function (): void {
+    foreach ([DeliveryWriter::class, OutboxWriter::class, SearchProjectionWriter::class, SearchProjectionSource::class, AuditIntents::class] as $class) {
+        expect(new ReflectionClass($class)->isInterface())->toBeTrue()
             ->and(app($class))->toBeInstanceOf($class);
     }
 

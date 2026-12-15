@@ -61,7 +61,7 @@ test('poll repair compares unordered and scalar tallies without rewriting valid 
         spaceId: 'default', projection: PollProjection::Tally,
         ids: [(string) $instance->getKey()], actor: ActorRef::of('operator', 'repair'),
     );
-    expect((new PollTallyRebuilder)->inspect($space, $scope)->drifted)->toBe($drifted)
+    expect(app(PollTallyRebuilder::class)->inspect($space, $scope)->drifted)->toBe($drifted)
         ->and(pollTallyKeySorted($instance->fresh()->data))->toBe(pollTallyKeySorted($data));
 })->with([
     [['tallies' => ['B' => 0, 'A' => 1], 'totalVotes' => 1], 0],
@@ -96,7 +96,7 @@ test('poll repair uses the same option decoding as the vote handler', function (
     ]);
     $space = app(SpaceDefinitions::class)->default();
     $scope = new RepairScope('default', PollProjection::Tally, [(string) $instance->getKey()], ActorRef::of('operator', 'repair'));
-    $rebuilder = new PollTallyRebuilder;
+    $rebuilder = app(PollTallyRebuilder::class);
     $expected = ['tallies' => array_fill_keys(PollData::fromArray(['options' => $options])->optionIds(), 0), 'totalVotes' => 0];
 
     $instance->getConnection()->transaction(fn () => $rebuilder->applyOne($space, (string) $instance->getKey()));

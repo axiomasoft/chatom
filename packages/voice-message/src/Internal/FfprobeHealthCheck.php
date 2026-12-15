@@ -17,6 +17,9 @@ use Throwable;
 #[Internal]
 final class FfprobeHealthCheck implements HealthCheck
 {
+    /** @var array{0: list<DoctorFinding>, 1: array<string, bool>}|null */
+    private ?array $cached = null;
+
     public function code(): string
     {
         return 'voice-message.ffprobe';
@@ -24,7 +27,7 @@ final class FfprobeHealthCheck implements HealthCheck
 
     public function slice(Space $space): array
     {
-        return $this->check();
+        return $this->cached ??= $this->check();
     }
 
     /** @return array{0: list<DoctorFinding>, 1: array<string, bool>} */

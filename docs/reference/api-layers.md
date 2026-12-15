@@ -15,7 +15,7 @@ page lists every classified type with its signatures, grouped by Composer packag
 | Application API | `#[Api]` | Your application: the `Chatom` facade, its module interfaces, commands, queries, views, enums and exceptions | Callers' code keeps working within a major |
 | Extension SPI, implement | `#[Spi(kind: SpiKind::Implement)]` | Code you write for chatom to call: actor providers, space providers, plugins, document node codecs, drivers | No new abstract method within a major; a new capability is a new interface |
 | Extension SPI, call | `#[Spi(kind: SpiKind::Call)]` | Services a plugin may call: the plugin registrar, operation stages, the testkit | Same as Application API, with its own changelog section |
-| Internal | namespace contains `\Internal\` | chatom itself | None. Repositories, Eloquent models, pipelines and adapters are internal even when PHP lets you load them |
+| Internal | `#[Internal]` or namespace contains `\Internal\` | chatom itself | None. Repositories, Eloquent models, pipelines and adapters are internal even when PHP lets you load them |
 
 ## Application API
 
@@ -59,10 +59,9 @@ another package's tables.
 ## Manifest
 
 Each package records its classified surface in `packages/<package>/resources/contracts/php-api.json`
-(format `chatom.php-api/1`): for every type its FQCN, kind, layer, `since` and, for SPI, the kind; then
+(format `php-api/1`): for every type its FQCN, kind, layer, `since` and, for SPI, the kind; then
 modifiers, parents, public properties, method signatures with parameter names, order, types and defaults, and
-enum cases. Internal types are excluded. The manifest also records platform metadata: package identity,
-provider, config, routes, commands, publish tags and middleware.
+enum cases. Internal types are excluded.
 
 ```bash
 php scripts/generate-api-manifest.php            # regenerate after a public change
@@ -85,26 +84,9 @@ type with two layers, a non-final Application API class, a public signature that
 unclassified type, and a reference to another package's `Internal` namespace. Negative fixtures prove each rule;
 there is no general violation baseline.
 
-### Retained SPI constructors
-
-P3.10 preserves four public constructors already recorded in core's `php-api.json`. Making them private would
-break the published PHP contract; promoting their dependencies to API/SPI would expose implementation details.
-Their visibility, parameter names, order, native types and defaults remain unchanged, as do the manifest and
-container lifetimes. Extensions should resolve these SPI Call services from the container and call their methods.
-
-| Service | Retained internal constructor dependencies |
-| --- | --- |
-| `Chatom\Audit\AuditIntents` | `Chatom\Audit\Internal\AuditSettings`, `Chatom\Plugins\Internal\PluginContributions` |
-| `Chatom\Outbox\DeliveryWriter` | `Chatom\Plugins\Internal\PluginContributions` |
-| `Chatom\Search\SearchProjectionSource` | `Chatom\Messages\Internal\Reads\ReadStorage` |
-| `Chatom\Search\SearchProjectionWriter` | `Chatom\Search\Internal\SearchProjectionSettings`, `Chatom\Plugins\Internal\PluginContributions`, `Chatom\Search\Internal\SearchProjectionPrivacy` |
-
-`tests/Fixtures/Api/retained-spi-constructors.json` records these exact signatures, seven dependency edges and
-their compatibility reasons. R5 permits only those constructor edges while the declaring type remains a final,
-readonly SPI Call class since 1.0. A missing constructor or a change to its signature, classification or complete
-internal dependency set invalidates its record (R7), leaving its R5 violations visible. Public methods,
-properties, PHPDoc dependencies outside that set, other constructors and cross-package imports retain the
-normal rules. This record does not make any dependency public or permit feature packages to import it.
+The five core Call-SPI services (`AuditIntents`, `DeliveryWriter`, `OutboxWriter`, `SearchProjectionSource` and
+`SearchProjectionWriter`) are pure interfaces backed by internal implementations bound in the container, so no
+internal constructor dependency leaks across the public API surface.
 
 ## What the manifest does not catch
 

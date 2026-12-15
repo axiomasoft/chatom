@@ -10,6 +10,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\ContentRejection;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Packman\Attributes\Internal;
@@ -28,6 +29,12 @@ final readonly class ParseMentions implements Stage
         $data = $context->command();
         assert($data instanceof SendMessageInput);
         assert($data->content instanceof MessageDocument);
+
+        $fingerprint = [$data->content, $data->mentions];
+        if ($context instanceof RunningOperation && $context->alreadyValidated(self::class, $fingerprint)) {
+            return;
+        }
+
         $mentions = $data->content->mentions();
 
         foreach ($mentions as $mention) {
@@ -41,6 +48,12 @@ final readonly class ParseMentions implements Stage
             }
         }
 
-        $context->replaceCommand($data->with(mentions: $mentions));
+        if ($data->mentions !== $mentions) {
+            $context->replaceCommand($data->with(mentions: $mentions));
+        }
+
+        if ($context instanceof RunningOperation) {
+            $context->markValidated(self::class, [$data->content, $mentions]);
+        }
     }
 }

@@ -35,7 +35,7 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Voice messages: the `chatom.voice-message` node and the probe settings of voice-message uploads. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class VoiceMessagePlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithPanels
+final readonly class VoiceMessagePlugin implements ChatomExtension, ExtensionPlugin, WithCapabilities, WithConfiguration, WithDiagnostics, WithPanels
 {
     use Configurable;
     use ProvidesCapabilities;
@@ -61,10 +61,10 @@ final class VoiceMessagePlugin implements ChatomExtension, ExtensionPlugin, With
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->configDefinitions(new ConfigSectionDefinition('chatom-voice-message.probe', VoiceProbeSection::class), new ConfigSectionDefinition('chatom-voice-message.waveform', VoiceWaveformSection::class))
+            ->config(new ConfigSectionDefinition('chatom-voice-message.probe', VoiceProbeSection::class), new ConfigSectionDefinition('chatom-voice-message.waveform', VoiceWaveformSection::class))
             ->mediaProbe(MediaKind::Voice, FfprobeMediaProbe::class)
             ->node(VoiceMessageNode::definition())
-            ->healthCheckDefinition(new HealthCheckDefinition('voice-message.ffprobe', FfprobeHealthCheck::class));
+            ->healthCheck(new HealthCheckDefinition('voice-message.ffprobe', FfprobeHealthCheck::class));
     }
 
     public function configRoot(): string

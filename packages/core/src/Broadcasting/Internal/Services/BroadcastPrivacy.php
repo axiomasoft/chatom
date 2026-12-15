@@ -13,6 +13,7 @@ use Chatom\Messages\Internal\Reads\ReadStorage;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\CanonicalJson;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Packman\Attributes\Internal;
 
@@ -25,7 +26,12 @@ final readonly class BroadcastPrivacy
 
     public function channelPolicy(SpaceId $space, string $channel): ?string
     {
-        $row = $this->storage->query($space, 'channels')->where('id', $channel)->whereNull('deleted_at')->first(['type', 'settings']);
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+
+        if (! KeyShape::accepts($strategy, $channel)) {
+            return null;
+        }
+        $row = $this->storage->query($space, 'channels')->where('id', KeyShape::bind($strategy, $channel))->whereNull('deleted_at')->first(['type', 'settings']);
 
         if ($row === null || ! $this->types->has(Values::string($row->type))) {
             return null;
@@ -56,13 +62,15 @@ final readonly class BroadcastPrivacy
         if ($capability !== null && ! $this->capabilities->enabled($space, $capability)) {
             return false;
         }
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+        $boundChannel = KeyShape::bind($strategy, $channel);
         $recipient = $snapshot['recipient'] ?? null;
 
         if ($recipient !== null) {
             $recipient = Values::record($recipient);
             $actor = ActorRef::of(Values::string($recipient['type'] ?? null), Values::string($recipient['id'] ?? null));
 
-            if (! $this->storage->query($space, 'members')->where('channel_id', $channel)
+            if (! $this->storage->query($space, 'members')->where('channel_id', $boundChannel)
                 ->where('actor_type', $actor->type)->where('actor_id', $actor->id)->whereNull('left_at')->exists()
                 || ! $this->access->view($space, ChannelId::from($channel), $actor)) {
                 return false;
@@ -79,10 +87,10 @@ final readonly class BroadcastPrivacy
             return true;
         }
 
-        if (! is_string($message)) {
+        if (! is_string($message) || ! KeyShape::accepts($strategy, $message)) {
             return false;
         }
-        $query = $this->storage->query($space, 'messages')->where('id', $message)->where('channel_id', $channel);
+        $query = $this->storage->query($space, 'messages')->where('id', KeyShape::bind($strategy, $message))->where('channel_id', $boundChannel);
         MessageVisibility::stream()->constrain($query);
 
         return $query->exists();

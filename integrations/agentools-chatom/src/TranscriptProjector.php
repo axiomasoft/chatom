@@ -9,7 +9,7 @@ use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Nodes\ReferenceV1ToV2;
 use AgenTools\Chatom\Nodes\Shape;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
@@ -23,7 +23,7 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Spaces\Data\SpaceId;
 
 /** Uses the existing batched viewer projection seam. References never execute an action. */
-final readonly class TranscriptProjector implements ExtensionHandlerV2, ProvidesViewerProjection
+final readonly class TranscriptProjector implements ExtensionHandler, ProvidesViewerProjection
 {
     public function __construct(private MessageSnapshotReader $messages, private SourceAccess $sources) {}
 
@@ -106,14 +106,24 @@ final readonly class TranscriptProjector implements ExtensionHandlerV2, Provides
                         continue;
                     }
                     $references = array_values($refs);
-                    $grants = $this->sources->visible($space, $viewer, $references);
-                    $externalVersions = $this->sources->externalRevisions($space, $viewer, $references);
-                    // Owner IO may race a local hide/edit/revoke. Never project the pre-call snapshot afterward.
-                    $current = [];
-                    foreach ($this->messages->findMany($space, $messageIds) as $row) {
-                        $current[$row->id->value] = $row;
+                    if ($references === []) {
+                        $grants = [];
+                        $externalVersions = [];
+                        $current = [];
+                        foreach ($rows as $row) {
+                            $current[$row->id->value] = $row;
+                        }
+                        $currentGrants = $outerGrants;
+                    } else {
+                        $grants = $this->sources->visible($space, $viewer, $references);
+                        $externalVersions = $this->sources->externalRevisions($space, $viewer, $references);
+                        // Owner IO may race a local hide/edit/revoke. Never project the pre-call snapshot afterward.
+                        $current = [];
+                        foreach ($this->messages->findMany($space, $messageIds) as $row) {
+                            $current[$row->id->value] = $row;
+                        }
+                        $currentGrants = $this->sources->visible($space, $viewer, $outer);
                     }
-                    $currentGrants = $this->sources->visible($space, $viewer, $outer);
                     $pinned = [];
                     foreach ($candidates as [, , , $reference, , $sourceRevision]) {
                         if ($sourceRevision !== null && $reference instanceof SourceReference && $reference->owner === 'chatom') {

@@ -2266,7 +2266,7 @@ Methods:
 - `code(): string`
 - `slice(Chatom\Spaces\Space $space): array`
 
-### `Chatom\Documents\Contracts\ExtensionHandlerV2` <Badge text="since 1.0" />
+### `Chatom\Documents\Contracts\ExtensionHandler` <Badge text="since 1.0" />
 
 interface
 
@@ -2449,15 +2449,7 @@ Methods:
 - `key(): string`
 - `sendRules(): array`
 
-### `Chatom\Messages\Contracts\MessagePurge` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `purge(Chatom\Messages\Data\PurgeMessage $command): void`
-
-### `Chatom\Messages\Contracts\MessagePurgeMemberV2` <Badge text="since 1.0" />
+### `Chatom\Messages\Contracts\MessagePurgeMember` <Badge text="since 1.0" />
 
 interface
 
@@ -3006,7 +2998,7 @@ Methods:
 
 ### `Chatom\Audit\AuditIntents` <Badge text="since 1.0" />
 
-final readonly class
+interface
 
 Methods:
 
@@ -3036,6 +3028,8 @@ Methods:
 - `__construct(string $value)`
 - `__toString(): string`
 - `static derive(?Chatom\Spaces\Data\TenantKey $tenant, Chatom\Spaces\Data\SpaceId $space, string $sourceId, string $consumerKey): self`
+- `equals(self $other): bool`
+- `static from(string $value): self`
 
 ### `Chatom\Audit\Data\AuditIntent` <Badge text="since 1.0" />
 
@@ -3166,7 +3160,7 @@ Methods:
 
 ### `Chatom\Channels\ChannelTypeRegistry` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Methods:
 
@@ -3597,6 +3591,8 @@ Methods:
 
 - `__construct(string $value)`
 - `__toString(): string`
+- `equals(self $other): bool`
+- `static from(string $value): self`
 
 ### `Chatom\Events\EventSubscription` <Badge text="since 1.0" />
 
@@ -3697,6 +3693,14 @@ Methods:
 - `space(): ?string`
 - `type(): Chatom\Messages\Enums\MessageType`
 
+### `Chatom\Messages\Contracts\MessagePurge` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `purge(Chatom\Messages\Data\PurgeMessage $command): void`
+
 ### `Chatom\Messages\Contracts\MessageReadLocks` <Badge text="since 1.0" />
 
 interface
@@ -3732,7 +3736,7 @@ Methods:
 - `sumOwnedMetric(Illuminate\Database\Query\Builder $ownedRows, Chatom\Spaces\Data\SpaceId $space, array $channels, Chatom\Messages\Data\OwnedMessageMetric $metric, Chatom\Messages\Enums\MessageReadConsistency $consistency = \Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?Chatom\Messages\Data\MessageReadLockScope $locks = null): array`
 - `visibleIds(Chatom\Spaces\Data\SpaceId $space, array $references, Chatom\Messages\Enums\MessageReadConsistency $consistency = \Chatom\Messages\Enums\MessageReadConsistency::Snapshot, ?Chatom\Messages\Data\MessageReadLockScope $locks = null): array`
 
-### `Chatom\Messages\Contracts\MessageTransitionsV2` <Badge text="since 1.0" />
+### `Chatom\Messages\Contracts\MessageTransitions` <Badge text="since 1.0" />
 
 interface
 
@@ -4022,6 +4026,7 @@ Properties:
 Methods:
 
 - `__toString(): string`
+- `equals(self $other): bool`
 - `static from(string $value): self`
 
 ### `Chatom\Outbox\Data\DeliveryRecord` <Badge text="since 1.0" />
@@ -4098,7 +4103,7 @@ Methods:
 
 ### `Chatom\Outbox\DeliveryWriter` <Badge text="since 1.0" />
 
-final readonly class
+interface
 
 Methods:
 
@@ -4161,15 +4166,12 @@ Methods:
 
 ### `Chatom\Outbox\OutboxWriter` <Badge text="since 1.0" />
 
-final readonly class
+interface
 
-Implements `Chatom\Outbox\Contracts\OutboundEventSink`.
+Extends `Chatom\Outbox\Contracts\OutboundEventSink`.
 
 Methods:
 
-- `__construct(Chatom\Spaces\Contracts\SpaceTransactions $transactions, Chatom\Spaces\Contracts\SpaceDefinitions $spaces)`
-- `completeLocked(Chatom\Spaces\Space $space, array $row): Chatom\Outbox\Data\OutboxStageResult`
-- `dispatch(Chatom\Outbox\Enums\OutboxEvent $event, array $payload, ?string $space = null): void`
 - `pendingAgeSeconds(Chatom\Spaces\Data\SpaceId $space): float`
 - `stage(Chatom\Spaces\Space $space, string $event, string $eventId, array $payload, ?string $topic = null): Chatom\Outbox\Data\OutboxStageResult`
 
@@ -4269,28 +4271,28 @@ Methods:
 - `capability(Chatom\Capabilities\Data\CapabilityDefinition $capability): self`
 - `channelActions(string $actions): self`
 - `channelType(string $key, Chatom\Channels\Data\ChannelTypeDefinition $type): self`
-- `commandDefinitions(Chatom\Plugins\Data\CommandDefinition ...$commands): self`
-- `configDefinitions(Chatom\Plugins\Data\ConfigSectionDefinition ...$sections): self`
+- `commands(Chatom\Plugins\Data\CommandDefinition ...$commands): self`
+- `config(Chatom\Plugins\Data\ConfigSectionDefinition ...$sections): self`
 - `declarations(): array`
 - `delivery(Chatom\Outbox\Data\DeliveryDefinition $definition): self`
 - `driver(Chatom\Plugins\Enums\DriverKind $kind, string $name, string $factory, bool $default = false): self`
 - `eventFamily(Chatom\Events\EventFamily $family): self`
 - `eventSubscription(Chatom\Events\EventSubscription $subscription): self`
-- `healthCheckDefinition(Chatom\Diagnostics\Data\HealthCheckDefinition $check): self`
+- `healthCheck(Chatom\Diagnostics\Data\HealthCheckDefinition $check): self`
 - `mediaProbe(Chatom\Storage\Enums\MediaKind $kind, string $probe): self`
-- `messageContributorDefinition(Chatom\Plugins\Data\MessageContributorDefinition $contributor): self`
+- `messageContributor(Chatom\Plugins\Data\MessageContributorDefinition $contributor): self`
 - `messageFiles(string $source): self`
 - `model(string $key, string $model): self`
 - `node(Chatom\Documents\NodeDefinition $node): self`
 - `operation(Chatom\Operations\Pipeline\OperationDefinition $operation): self`
-- `outboxConsumerDefinition(Chatom\Outbox\Data\OutboxConsumerDefinition $consumer): self`
-- `prunerDefinition(Chatom\Plugins\Data\PrunerDefinition $pruner): self`
-- `purgeMemberDefinition(Chatom\Plugins\Data\PurgeMemberDefinition $member): self`
-- `rebuilderDefinition(Chatom\Repair\Data\RebuilderDefinition $rebuilder): self`
+- `outboxConsumer(Chatom\Outbox\Data\OutboxConsumerDefinition $consumer): self`
+- `pruner(Chatom\Plugins\Data\PrunerDefinition $pruner): self`
+- `purgeMember(Chatom\Plugins\Data\PurgeMemberDefinition $member): self`
+- `rebuilder(Chatom\Repair\Data\RebuilderDefinition $rebuilder): self`
 - `routeGroup(Chatom\Http\RouteContribution $group): self`
-- `schemaDefinition(Chatom\Plugins\Data\SchemaDefinition $component): self`
+- `schema(Chatom\Plugins\Data\SchemaDefinition $component): self`
 - `searchProjection(Chatom\Search\Data\SearchProjectionDefinition $definition): self`
-- `spaceDefinition(Chatom\Plugins\Data\SpaceDefinition $provider): self`
+- `space(Chatom\Plugins\Data\SpaceDefinition $provider): self`
 - `spaceEntity(string $key, string $tableSuffix, string $model, ?string $defaultModel = null): self`
 - `stage(Chatom\Operations\Pipeline\StageDefinition $stage): self`
 - `telemetryLabels(string $label, string ...$values): self`
@@ -4504,7 +4506,7 @@ Extends `RuntimeException`.
 
 ### `Chatom\Search\SearchProjectionSource` <Badge text="since 1.0" />
 
-final readonly class
+interface
 
 Methods:
 
@@ -4512,7 +4514,7 @@ Methods:
 
 ### `Chatom\Search\SearchProjectionWriter` <Badge text="since 1.0" />
 
-final readonly class
+interface
 
 Methods:
 
@@ -4830,7 +4832,7 @@ Methods:
 
 ### `Chatom\Attachments\AttachmentsPlugin` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Composition\WithCapabilities`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
 
@@ -4933,7 +4935,7 @@ Constants:
 
 Methods:
 
-- `__construct(string $httpProfile, string $space, ?string $connection, array $models, array $features, string $channelType, string $creatorRole, string $forumMode, array $forumModes, int $defaultTrustLevel)`
+- `__construct(string $httpProfile, string $space, ?string $connection, array $models, array $features, string $channelType, string $creatorRole, string $forumMode, array $forumModes, int $defaultTrustLevel, array $contentLimits = ['below_trust_level' => 1, 'max_links' => null, 'max_mentions' => null])`
 - `static fromArray(array $config, string $path = 'chatom-forum'): self`
 
 ### `Chatom\Forum\Data\ForumFeedQuery` <Badge text="since 1.0" />
@@ -5090,7 +5092,7 @@ Enum cases:
 
 ### `Chatom\Forum\ForumPlugin` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
 
@@ -5238,7 +5240,7 @@ Enum cases:
 
 ### `Chatom\Poll\PollPlugin` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`.
 
@@ -5580,7 +5582,7 @@ Methods:
 
 ### `Chatom\VoiceMessage\VoiceMessagePlugin` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Composition\WithCapabilities`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`.
 
@@ -5776,7 +5778,7 @@ Methods:
 
 ### `Chatom\Webhooks\WebhooksPlugin` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Implements `Chatom\Plugins\Contracts\ChatomExtension`, `Packman\Plugins\Contracts\Registry\ExtensionPlugin`, `Packman\Extensions\Contracts\Configuration\WithConfiguration`, `Packman\Extensions\Contracts\Runtime\WithDiagnostics`, `Packman\Extensions\Contracts\Composition\WithPanels`, `Packman\Extensions\Contracts\Persistence\WithSchema`, `Packman\Extensions\Contracts\Composition\WithSlots`.
 

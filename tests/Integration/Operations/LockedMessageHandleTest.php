@@ -12,7 +12,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Messages\Contracts\MessageReadLocks;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageReadLockScope;
@@ -125,7 +125,7 @@ it('binds channel seat message authority and typed revision updates to one dispa
     $message = PortRows::message($channel);
     $message->update(['revision' => 1]);
     $access = app(ChannelAccess::class);
-    $transitions = app(MessageTransitionsV2::class);
+    $transitions = app(MessageTransitions::class);
     $scope = $locked = $authorized = $target = null;
     $context = null;
     $proof = [];
@@ -231,7 +231,7 @@ it('refuses forged authorization and rollback-invalidated reauthorization before
     HandleOperation::run([
         'lock' => function ($context) use ($channel, $message, &$held, &$target): void {
             $held = app(ChannelAccess::class)->lock($context, ChannelId::from($channel->getKey()));
-            $target = app(MessageTransitionsV2::class)->lock($context, $held, MessageId::from($message->getKey()));
+            $target = app(MessageTransitions::class)->lock($context, $held, MessageId::from($message->getKey()));
             expect(fn () => app(MessageReadLocks::class)->fromOperation(clone $context, [$held]))->toThrow(LogicException::class);
         },
         'reauthorize' => function ($context) use (&$held, &$authorized): void {
@@ -244,7 +244,7 @@ it('refuses forged authorization and rollback-invalidated reauthorization before
             DB::flushQueryLog();
             $forged = (new ReflectionClass(AuthorizedChannel::class))->newInstanceWithoutConstructor();
             foreach ([$forged, $authorized] as $handle) {
-                expect(fn () => app(MessageTransitionsV2::class)->transition($context, $handle, $target, new TransitionMessageStatus($target->snapshot->id, 1, MessageStatus::Hidden)))->toThrow(LogicException::class);
+                expect(fn () => app(MessageTransitions::class)->transition($context, $handle, $target, new TransitionMessageStatus($target->snapshot->id, 1, MessageStatus::Hidden)))->toThrow(LogicException::class);
             }
             expect(DB::getQueryLog())->toBe([]);
         },
@@ -285,13 +285,13 @@ it('rolls typed message transition and foreign owner writes back in one transact
     expect(ConformanceProofControl::observeException(fn () => HandleOperation::run([
         'lock' => function ($context) use ($channel, $message, &$held, &$target): void {
             $held = app(ChannelAccess::class)->lock($context, ChannelId::from($channel->getKey()));
-            $target = app(MessageTransitionsV2::class)->lock($context, $held, MessageId::from($message->getKey()));
+            $target = app(MessageTransitions::class)->lock($context, $held, MessageId::from($message->getKey()));
         },
         'reauthorize' => function ($context) use (&$held, &$authorized): void {
             $authorized = app(ChannelAccess::class)->reauthorize($context, $held, ChannelAction::DeleteAnyMessage, ChannelAccessIntent::Write);
         },
         'persist' => function ($context) use (&$target, &$authorized): void {
-            app(MessageTransitionsV2::class)->transition($context, $authorized, $target, new TransitionMessageStatus($target->snapshot->id, 1, MessageStatus::Hidden));
+            app(MessageTransitions::class)->transition($context, $authorized, $target, new TransitionMessageStatus($target->snapshot->id, 1, MessageStatus::Hidden));
         },
         'project' => function (): void {
             throw new RuntimeException('owner row failed');

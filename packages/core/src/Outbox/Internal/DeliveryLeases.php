@@ -64,8 +64,16 @@ final readonly class DeliveryLeases
             }
             $query->oldest('available_at')->orderBy('id')->limit($limit);
             $this->lock($query, $connection);
+            $rows = $query->get();
+
+            if ($rows->isEmpty()) {
+                return [];
+            }
+
+            $nowExpr = DeliveryClock::now($connection);
+            $dbNow = DeliveryClock::read($connection);
             $claims = [];
-            foreach ($query->get() as $row) {
+            foreach ($rows as $row) {
                 $definition = $definitions[Values::string($row->consumer_key)];
                 $base = $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', DeliveryRowStatus::Pending->value)->whereNull('cancel_requested_at');
 
@@ -78,8 +86,8 @@ final readonly class DeliveryLeases
 
                 if ($base->update([
                     'status' => DeliveryRowStatus::Leased->value, 'lease_token' => $token,
-                    'leased_until' => DeliveryClock::offset($connection, $definition->leaseSeconds),
-                    'attempts' => Values::integer($row->attempts) + 1, 'updated_at' => DeliveryClock::now($connection),
+                    'leased_until' => $dbNow->modify('+'.$definition->leaseSeconds.' seconds')->format('Y-m-d H:i:s'),
+                    'attempts' => Values::integer($row->attempts) + 1, 'updated_at' => $nowExpr,
                 ]) !== 1) {
                     continue;
                 }
@@ -100,12 +108,12 @@ final readonly class DeliveryLeases
                     }
                 } catch (Throwable) {
                     $this->rows($space, $allOrigins)->where('delivery_id', $row->delivery_id)->where('status', DeliveryRowStatus::Leased->value)->where('lease_token', $token)
-                        ->where('leased_until', '>', DeliveryClock::now($connection))
+                        ->where('leased_until', '>', $nowExpr)
                         ->update($this->terminal($connection, DeliveryRowStatus::Dead, 'DELIVERY_SCOPE_OR_PAYLOAD_INVALID'));
 
                     continue;
                 }
-                $claims[] = new DeliveryClaim($record, $token, $definition, $tenant, DeliveryClock::read($connection)->modify('+'.($definition->leaseSeconds * 2).' seconds'));
+                $claims[] = new DeliveryClaim($record, $token, $definition, $tenant, $dbNow->modify('+'.($definition->leaseSeconds * 2).' seconds'));
             }
 
             return $claims;

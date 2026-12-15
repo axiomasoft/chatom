@@ -45,7 +45,7 @@ final class PollProjectionContractTest extends ProjectionContractTestCase
 
     protected function projection(string $viewer): array
     {
-        return (new PollHandler)->projectForViewer($viewer, [['messageId' => $this->messageId, 'instanceId' => 'contract-poll', 'space' => 'default', 'actorType' => 'user']]);
+        return app(PollHandler::class)->projectForViewer($viewer, [['messageId' => $this->messageId, 'instanceId' => 'contract-poll', 'space' => 'default', 'actorType' => 'user']]);
     }
 
     protected function expectedProjection(string $viewer): array

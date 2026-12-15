@@ -55,24 +55,34 @@ final readonly class ForumVoteReadRepository
             return new ForumVoteTally(upCount: $up, downCount: $down, lastVoteAt: $lastVoteAt);
         }
 
-        $counts = ForumMessageVote::query()
+        $rows = ForumMessageVote::query()
             ->forMessage($messageId)
             ->toBase()
-            ->selectRaw('vote, COUNT(*) as aggregate')
+            ->selectRaw('vote, COUNT(*) as aggregate, MAX(updated_at) as last_vote_at')
             ->groupBy('vote')
-            ->pluck('aggregate', 'vote');
+            ->get();
 
-        $up = StoredValue::integer($counts->get(ForumMessageVote::UP, 0));
-        $down = StoredValue::integer($counts->get(ForumMessageVote::DOWN, 0));
+        $up = 0;
+        $down = 0;
+        $lastVoteAt = null;
 
-        $lastVoteAt = ForumMessageVote::query()
-            ->forMessage($messageId)
-            ->max('updated_at');
+        foreach ($rows as $row) {
+            $vote = StoredValue::integer($row->vote);
+            if ($vote === ForumMessageVote::UP) {
+                $up = StoredValue::integer($row->aggregate);
+            } elseif ($vote === ForumMessageVote::DOWN) {
+                $down = StoredValue::integer($row->aggregate);
+            }
+            $at = $this->parseTimestamp($row->last_vote_at);
+            if ($at instanceof Carbon && (! $lastVoteAt instanceof Carbon || $at->greaterThan($lastVoteAt))) {
+                $lastVoteAt = $at;
+            }
+        }
 
         return new ForumVoteTally(
             upCount: $up,
             downCount: $down,
-            lastVoteAt: $this->parseTimestamp($lastVoteAt),
+            lastVoteAt: $lastVoteAt,
         );
     }
 

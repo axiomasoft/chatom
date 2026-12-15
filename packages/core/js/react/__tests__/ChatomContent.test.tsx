@@ -3,8 +3,10 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ChatomNode, MessageDocument } from "@axiomasoft/chatom";
 import {
   type NodeProps,
+  ChatomComponents,
   ChatomContent,
   ChatomProvider,
+  MessageBody,
   MessageItem,
 } from "../index.js";
 import { serverMessage } from "./helpers.js";
@@ -198,5 +200,38 @@ describe("ChatomContent", () => {
     view.rerender(<MessageItem message={{ ...message, type: "deleted" }} />);
     expect(view.container.textContent).toContain("Message deleted");
     expect(view.container.textContent).not.toContain("document");
+  });
+
+  it("MessageBody renders rich documents directly and respects MessageBody override in MessageItem", () => {
+    const message = serverMessage({
+      id: "m-doc",
+      body: "fallback-plain",
+      content: doc([
+        {
+          type: "extension",
+          attrs: {
+            status: "ok",
+            reason: null,
+            ext: "chatom.link-card",
+            instanceId: "card-1",
+            version: 1,
+            data: { url: "https://example.test", title: "Card Title" },
+            fallbackText: "preview",
+          },
+        },
+      ]),
+    });
+
+    const direct = render(<MessageBody message={message} />);
+    expect(direct.container.querySelector(".chatom-link-card__title")?.textContent).toBe("Card Title");
+    direct.unmount();
+
+    const overridden = render(
+      <ChatomComponents overrides={{ MessageBody: () => <span data-testid="custom-body">custom</span> }}>
+        <MessageItem message={message} />
+      </ChatomComponents>,
+    );
+    expect(overridden.getByTestId("custom-body").textContent).toBe("custom");
+    expect(overridden.container.querySelector(".chatom-link-card__title")).toBeNull();
   });
 });

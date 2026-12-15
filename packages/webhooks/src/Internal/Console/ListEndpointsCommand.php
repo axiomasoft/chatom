@@ -31,7 +31,11 @@ final class ListEndpointsCommand extends Command
         $limit = max(1, min(self::LIMIT_CAP, StoredValue::integer($this->option('limit'))));
         $cursor = StoredValue::string($this->option('cursor') ?? '');
         $model = WebhookStorage::endpoint($spaces->get($space));
-        $query = $model->newQuery()->where('space', $space->value)->orderBy($model->getKeyName())->limit($limit + 1);
+        $query = $model->newQuery()
+            ->select([$model->getKeyName(), 'url', 'events', 'is_active', 'revoked_at', 'secret_version'])
+            ->where('space', $space->value)
+            ->orderBy($model->getKeyName())
+            ->limit($limit + 1);
 
         if ($cursor !== '') {
             if (! $model->acceptsChatomKey($cursor)) {
@@ -40,7 +44,7 @@ final class ListEndpointsCommand extends Command
                 return self::FAILURE;
             }
 
-            $query->where($model->getKeyName(), '>', $cursor);
+            $query->where($model->getKeyName(), '>', $model->getKeyType() === 'int' ? (int) $cursor : $cursor);
         }
 
         $endpoints = $query->get();

@@ -18,7 +18,7 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\MessageReadLocks;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\TransitionMessageStatus;
@@ -31,7 +31,7 @@ use Packman\Attributes\Internal;
 
 /**
  * forum.hide-post / Persist: hides a forum post as a moderator action, in the operation's one transaction:
- *   1. flips the message status to MessageStatus::Hidden (the core moderation gate) through the core MessageTransitionsV2
+ *   1. flips the message status to MessageStatus::Hidden (the core moderation gate) through the core MessageTransitions
  *      contract — never a raw Model::update, so the write lands in the right per-space schema;
  *   2. records ONE append-only forum_moderation audit row capturing the transition (prev_status -> 'hidden'), the actor
  *      and the optional reason_code + note;
@@ -49,7 +49,7 @@ use Packman\Attributes\Internal;
 final readonly class PersistHidePost implements Stage
 {
     public function __construct(
-        private MessageTransitionsV2 $messages,
+        private MessageTransitions $messages,
         private ForumModerationStoreRepository $audit,
         private ForumFlagStoreRepository $flags,
         private ActorDirectory $actors,

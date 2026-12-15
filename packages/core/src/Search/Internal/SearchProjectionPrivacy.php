@@ -9,6 +9,7 @@ use Chatom\Messages\Internal\Reads\ReadStorage;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\CanonicalJson;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Packman\Attributes\Internal;
 
@@ -20,7 +21,12 @@ final readonly class SearchProjectionPrivacy
 
     public function policy(SpaceId $space, string $channel): ?string
     {
-        $row = $this->storage->query($space, 'channels')->where('id', $channel)->whereNull('deleted_at')->first(['type', 'settings']);
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+
+        if (! KeyShape::accepts($strategy, $channel)) {
+            return null;
+        }
+        $row = $this->storage->query($space, 'channels')->where('id', KeyShape::bind($strategy, $channel))->whereNull('deleted_at')->first(['type', 'settings']);
 
         if ($row === null || ! $this->types->has(Values::string($row->type))) {
             return null;
@@ -43,7 +49,15 @@ final readonly class SearchProjectionPrivacy
         if ($this->policy($space, $channel) !== $policy) {
             return false;
         }
-        $query = $this->storage->query($space, 'messages')->where('id', $message)->where('channel_id', $channel)->where('revision', $revision);
+        $strategy = $this->storage->spaces->get($space)->idStrategyKey();
+
+        if (! KeyShape::accepts($strategy, $message) || ! KeyShape::accepts($strategy, $channel)) {
+            return false;
+        }
+        $query = $this->storage->query($space, 'messages')
+            ->where('id', KeyShape::bind($strategy, $message))
+            ->where('channel_id', KeyShape::bind($strategy, $channel))
+            ->where('revision', $revision);
         MessageVisibility::stream()->constrain($query);
 
         return $query->exists();

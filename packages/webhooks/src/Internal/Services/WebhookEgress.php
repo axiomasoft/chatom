@@ -68,12 +68,16 @@ final readonly class WebhookEgress
      */
     private function parse(string $url): array|EgressDecision
     {
-        if (str_contains($url, '@')) {
-            return EgressDecision::deny(SuppressionReason::UserinfoDenied->value);
-        }
-
         if (preg_match('/[\s\\\\]/', $url) === 1 || str_contains($url, '%00') || str_contains($url, "\0")) {
             return EgressDecision::deny(SuppressionReason::UrlAmbiguous->value);
+        }
+
+        // Reject userinfo (@) anywhere in the authority segment (before path/query/fragment), while allowing @ in paths/queries.
+        $schemePos = strpos($url, '://');
+        $afterScheme = $schemePos !== false ? substr($url, $schemePos + 3) : $url;
+        $authorityEnd = strcspn($afterScheme, '/?#');
+        if (str_contains(substr($afterScheme, 0, $authorityEnd), '@')) {
+            return EgressDecision::deny(SuppressionReason::UserinfoDenied->value);
         }
 
         $parts = parse_url($url);

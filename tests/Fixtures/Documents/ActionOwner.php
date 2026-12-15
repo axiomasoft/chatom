@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests\Fixtures\Documents;
 
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
@@ -20,7 +20,7 @@ use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Enums\MessageReadConsistency;
 use Illuminate\Support\Facades\DB;
 
-final class ActionOwner implements ExtensionHandlerV2, NodeStateStore
+final class ActionOwner implements ExtensionHandler, NodeStateStore
 {
     public static int $reads = 0;
 

@@ -81,25 +81,26 @@ final class ValueObjectPurity
      * @var array<string, string>
      */
     public const array EXCLUDED = [
+        'Chatom\\Attachments\\AttachmentsPlugin' => 'extension plugin descriptor, not a value',
         'Chatom\\Attachments\\Configuration\\AttachmentsOptions' => 'options factory, not a value',
-        'Chatom\\Audit\\AuditIntents' => 'audit intent service, not a value',
         'Chatom\\Authorization\\Policies\\ChannelPolicy' => 'authorization policy, not a value',
+        'Chatom\\Channels\\ChannelTypeRegistry' => 'channel type registry service, not a value',
         'Chatom\\Chatom' => 'root service, not a value',
         'Chatom\\Configuration\\ChatomOptions' => 'options factory, not a value',
         'Chatom\\Events\\EventFamilyRegistry' => 'event family registry, not a value',
         'Chatom\\Forum\\Configuration\\ForumOptions' => 'options factory, not a value',
+        'Chatom\\Forum\\ForumPlugin' => 'extension plugin descriptor, not a value',
         'Chatom\\Operations\\Data\\OperationResult' => 'operation result carries stage fact objects, not a readonly value',
         'Chatom\\Operations\\Pipeline\\OperationSnapshot' => 'pipeline snapshot carries the host Actor, not a readonly value',
-        'Chatom\\Outbox\\DeliveryWriter' => 'delivery writer service, not a value',
-        'Chatom\\Outbox\\OutboxWriter' => 'outbox writer service, not a value',
         'Chatom\\Plugins\\ChatomCorePlugin' => 'extension plugin descriptor, not a value',
         'Chatom\\Plugins\\PluginManifest' => 'plugin manifest service, not a value',
-        'Chatom\\Search\\SearchProjectionSource' => 'search projection source, not a value',
-        'Chatom\\Search\\SearchProjectionWriter' => 'search projection writer, not a value',
+        'Chatom\\Poll\\PollPlugin' => 'extension plugin descriptor, not a value',
         'Chatom\\Spaces\\PackmanTenantContext' => 'tenant context adapter, not a value',
         'Chatom\\Telemetry\\Signals' => 'telemetry service, not a value',
         'Chatom\\VoiceMessage\\Configuration\\VoiceMessageOptions' => 'options factory, not a value',
+        'Chatom\\VoiceMessage\\VoiceMessagePlugin' => 'extension plugin descriptor, not a value',
         'Chatom\\Webhooks\\Configuration\\WebhooksOptions' => 'options factory, not a value',
+        'Chatom\\Webhooks\\WebhooksPlugin' => 'extension plugin descriptor, not a value',
     ];
 
     private const array HELPERS = ['resolve', 'app', 'config', 'env'];

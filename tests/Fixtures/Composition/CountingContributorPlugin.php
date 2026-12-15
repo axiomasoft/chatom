@@ -23,6 +23,6 @@ final class CountingContributorPlugin implements ChatomExtension, ExtensionPlugi
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->messageContributorDefinition(new MessageContributorDefinition('counting', CountingContributor::class, ['badge']));
+        $registrar->messageContributor(new MessageContributorDefinition('counting', CountingContributor::class, ['badge']));
     }
 }

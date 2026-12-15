@@ -648,16 +648,16 @@
                 "valid_1": [],
                 "valid_2": [],
                 "invalid_0": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:60 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:64 non-protocol stored source_type"
                 ],
                 "invalid_1": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:60 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:64 non-protocol stored source_type"
                 ],
                 "invalid_2": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:60 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:64 non-protocol stored source_type"
                 ],
                 "invalid_3": [
-                    "packages/poll/src/Internal/Persistence/PollStateStore.php:60 non-protocol stored source_type"
+                    "packages/poll/src/Internal/Persistence/PollStateStore.php:64 non-protocol stored source_type"
                 ],
                 "outcome": "accepted",
                 "diagnostic": ""
@@ -1290,32 +1290,32 @@
             "assertions": {
                 "manifests": {
                     "attachments": {
-                        "generated_sha256": "1739bdfe91048bad9ff0164bf91ef322f5a1c26447595f52735696311ab52fff",
-                        "published_sha256": "1739bdfe91048bad9ff0164bf91ef322f5a1c26447595f52735696311ab52fff"
+                        "generated_sha256": "29ee8e2bd1fcb6b5fa894184d4035ad1381db677610a20b9965ec4d79fc0fb54",
+                        "published_sha256": "29ee8e2bd1fcb6b5fa894184d4035ad1381db677610a20b9965ec4d79fc0fb54"
                     },
                     "core": {
-                        "generated_sha256": "8230e66ed80f350015c2cab2e7452a194a1147397d87483887e4de77aff69ce9",
-                        "published_sha256": "8230e66ed80f350015c2cab2e7452a194a1147397d87483887e4de77aff69ce9"
+                        "generated_sha256": "c69e4373efa2f8e4238db1103ab3be3b2e22c427c46d34e3a64c500471d946a9",
+                        "published_sha256": "c69e4373efa2f8e4238db1103ab3be3b2e22c427c46d34e3a64c500471d946a9"
                     },
                     "forum": {
-                        "generated_sha256": "b7ac0b8c9f8d7ce4183d5563d90e21a7becd619adb0c9f7c8e0ff19df85b8061",
-                        "published_sha256": "b7ac0b8c9f8d7ce4183d5563d90e21a7becd619adb0c9f7c8e0ff19df85b8061"
+                        "generated_sha256": "e26478703cdfd055f37d9eca79c7d187f96624b889ca48ae80e245da5652febd",
+                        "published_sha256": "e26478703cdfd055f37d9eca79c7d187f96624b889ca48ae80e245da5652febd"
                     },
                     "poll": {
-                        "generated_sha256": "a797fd04a2a9902fefb9cb1a6c206a01a04fada8607ac0190d57b62f3b56782c",
-                        "published_sha256": "a797fd04a2a9902fefb9cb1a6c206a01a04fada8607ac0190d57b62f3b56782c"
+                        "generated_sha256": "c8ed7817b646427371372eccc44cdb8ba2576df94bd57aec75a62d62a3ed9496",
+                        "published_sha256": "c8ed7817b646427371372eccc44cdb8ba2576df94bd57aec75a62d62a3ed9496"
                     },
                     "testkit": {
                         "generated_sha256": "88c51e7351a09064ccefa17df963102d35fdc61510c35b7443e309ed8dcb0866",
                         "published_sha256": "88c51e7351a09064ccefa17df963102d35fdc61510c35b7443e309ed8dcb0866"
                     },
                     "voice-message": {
-                        "generated_sha256": "04ce620349f65e55c0c4d10e4ed70dbec3cce1a2ecd195d6a88edae04c4cb256",
-                        "published_sha256": "04ce620349f65e55c0c4d10e4ed70dbec3cce1a2ecd195d6a88edae04c4cb256"
+                        "generated_sha256": "64eccf1cf56f5bf424ed65e496416541d1d7dac6636f1e660b5c6d5ba8c6f35f",
+                        "published_sha256": "64eccf1cf56f5bf424ed65e496416541d1d7dac6636f1e660b5c6d5ba8c6f35f"
                     },
                     "webhooks": {
-                        "generated_sha256": "35c71f69fc95188ad35ec5f1418a92a07151b723a85f68ecb89bf4f6a1e81d0c",
-                        "published_sha256": "35c71f69fc95188ad35ec5f1418a92a07151b723a85f68ecb89bf4f6a1e81d0c"
+                        "generated_sha256": "7c51d046df89d30a1abccca2863bd098b8ee40fa063af1697af9846d67a1e719",
+                        "published_sha256": "7c51d046df89d30a1abccca2863bd098b8ee40fa063af1697af9846d67a1e719"
                     }
                 },
                 "orphans": [],
@@ -1833,6 +1833,17 @@
                             ],
                             "types": [
                                 "Chatom\\Diagnostics\\Data\\HealthCheckDefinition"
+                            ]
+                        },
+                        "purgeMembers": {
+                            "contract": [
+                                "key",
+                                "many unique",
+                                "owner/key",
+                                "none"
+                            ],
+                            "types": [
+                                "Chatom\\Plugins\\Data\\PurgeMemberDefinition"
                             ]
                         },
                         "stages": {
@@ -2443,6 +2454,11 @@
                             "owner": "chatom.webhooks",
                             "handler": "Chatom\\Webhooks\\Internal\\Plugin\\WebhookPurgeGuard",
                             "fields": []
+                        },
+                        "forum.purge": {
+                            "owner": "chatom.forum",
+                            "handler": "Chatom\\Forum\\Internal\\Plugin\\ForumPurgeMember",
+                            "fields": []
                         }
                     },
                     "rebuilders": {
@@ -2950,8 +2966,8 @@
                         },
                         "candidate": {
                             "api": 189,
-                            "spi.call": 152,
-                            "spi.implement": 71,
+                            "spi.call": 153,
+                            "spi.implement": 70,
                             "wire": 0,
                             "testing": 7
                         }
@@ -5445,6 +5461,13 @@
                             "package": "webhooks",
                             "plugin_ids": [
                                 "chatom.webhooks"
+                            ]
+                        },
+                        "forum.purge": {
+                            "owner": "chatom.forum",
+                            "package": "forum",
+                            "plugin_ids": [
+                                "chatom.forum"
                             ]
                         }
                     },
@@ -8208,6 +8231,7 @@
                     "spaces",
                     "routeGroups",
                     "healthChecks",
+                    "purgeMembers",
                     "stages",
                     "operations",
                     "rebuilders",
@@ -8223,6 +8247,7 @@
                     "spaces",
                     "routeGroups",
                     "healthChecks",
+                    "purgeMembers",
                     "stages",
                     "operations",
                     "rebuilders",
@@ -8262,6 +8287,10 @@
                         1
                     ],
                     "healthChecks": [
+                        1,
+                        1
+                    ],
+                    "purgeMembers": [
                         1,
                         1
                     ],
@@ -11422,9 +11451,9 @@
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
-                "graph_sha256": "86daa7287616926e46e79171947d9fb96d2a330aecd1fb95745d54f9a8c3cd9e",
+                "graph_sha256": "6c3c5880879979f1ee5b3a61b653ab3103e9fa4a8b09ccf82b5696f09528b372",
                 "core_graph_sha256": "d2245ee891a24f7fb2c4b56d10484634dfb6f4a99a3173b6afea9496b4db28ab",
-                "surface_sha256": "200c6381f15ac694cba8b8b79b40f3bd8b3384dea0881bc58314232b95227865",
+                "surface_sha256": "79d32c1da8ef673d68d8d92fa34cbb5a2a3161f223539b38c74139d12afeb324",
                 "forum_operations": [
                     "forum.accept-answer",
                     "forum.cast-vote",

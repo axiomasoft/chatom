@@ -1,5 +1,0 @@
-{
-    "schema": "chatom-host-model-api/v1",
-    "note": "Removed all deprecated host model adapters.",
-    "methods": []
-}

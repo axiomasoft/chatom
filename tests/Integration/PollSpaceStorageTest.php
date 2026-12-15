@@ -72,12 +72,13 @@ it('retains poll space and key strategy through hydration and related ballot wri
 
     $messages = Mockery::mock(MessageSnapshotReader::class);
     $messages->shouldReceive('find')->andReturnNull();
+    $messages->shouldReceive('findMany')->andReturn([]);
     app()->instance(MessageSnapshotReader::class, $messages);
     $poll = PollExtension::forSpace($spaces[0])->newQuery()->sole();
     $poll->forceFill(['data' => ['tallies' => ['A' => true, 'B' => true], 'totalVotes' => 1.9]])->save();
     $space = (new Space)->id('a');
     $scope = new RepairScope('a', PollProjection::Tally, [(string) $poll->getKey()], ActorRef::of('operator', 'repair'));
-    $rebuilder = new PollTallyRebuilder;
+    $rebuilder = app(PollTallyRebuilder::class);
     expect($rebuilder->inspect($space, $scope)->drifted)->toBe(1);
     DB::connection('poll_storage')->transaction(fn () => $rebuilder->applyOne($space, (string) $poll->getKey()));
     expect($rebuilder->inspect($space, $scope)->drifted)->toBe(0)

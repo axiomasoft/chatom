@@ -23,6 +23,6 @@ final class ReservedKeyContributorPlugin implements ChatomExtension, ExtensionPl
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->messageContributorDefinition(new MessageContributorDefinition('body', ReservedKeyContributor::class, ['body']));
+        $registrar->messageContributor(new MessageContributorDefinition('body', ReservedKeyContributor::class, ['body']));
     }
 }

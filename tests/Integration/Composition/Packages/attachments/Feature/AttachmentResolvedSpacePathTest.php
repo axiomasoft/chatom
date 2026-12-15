@@ -7,6 +7,8 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Capabilities\Contracts\Capabilities;
+use Chatom\Channels\Contracts\ChannelSnapshotReader;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
@@ -15,6 +17,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -146,6 +149,9 @@ function attachmentServiceWith(array $spacesByLookupKey): array
         actors: app(ActorDirectory::class),
         settings: app(AttachmentSettings::class),
         drivers: app(DriverSettings::class),
+        capabilities: app(Capabilities::class),
+        channels: app(ChannelSnapshotReader::class),
+        transactions: app(SpaceTransactions::class),
     );
 
     return [$service, $driver];

@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Diagnostics;
 
-use Chatom\Diagnostics\Data\DoctorFinding as ChatomDoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Poll\Diagnostics\Internal\StoredSourcesHealthCheck;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Spaces\Data\SpaceId;
 use Packman\Attributes\Internal;
 use Packman\Doctor\Contracts\DoctorCheck;
 use Packman\Doctor\Data\DoctorContext;
@@ -40,22 +38,29 @@ final readonly class PollDoctorCheck implements DoctorCheck
             return [DoctorFinding::ok('POLL-SCHEMA-OK', 'Poll schema definitions passed static checks.', slice: 'chatom.poll')];
         }
 
-        $space = $this->spaces->get(SpaceId::from('default'));
-        [$rawFindings, $facts] = $this->storedSources->slice($space);
-        $evidence = $this->scalarEvidence($facts);
+        $findings = [];
+        $okEvidence = [];
 
-        if ($rawFindings === []) {
-            return [DoctorFinding::ok('POLL-OK', 'Poll stored sources passed diagnostics.', evidence: $evidence, slice: 'chatom.poll.stored-sources')];
+        foreach ($this->spaces->all() as $space) {
+            [$rawFindings, $facts] = $this->storedSources->slice($space);
+            $evidence = $this->scalarEvidence($facts);
+            $evidence['space'] = $space->getId();
+            $okEvidence = $evidence;
+
+            foreach ($rawFindings as $finding) {
+                $findings[] = match ($finding->severity) {
+                    Severity::Error => DoctorFinding::error($finding->code, $finding->message, $finding->remediation, $evidence, $finding->slice),
+                    Severity::Warning => DoctorFinding::warning($finding->code, $finding->message, $finding->remediation, $evidence, $finding->slice),
+                    Severity::Info => DoctorFinding::ok($finding->code, $finding->message, $finding->remediation, $evidence, $finding->slice),
+                };
+            }
         }
 
-        return array_map(
-            static fn (ChatomDoctorFinding $finding): DoctorFinding => match ($finding->severity) {
-                Severity::Error => DoctorFinding::error($finding->code, $finding->message, $finding->remediation, $evidence, $finding->slice),
-                Severity::Warning => DoctorFinding::warning($finding->code, $finding->message, $finding->remediation, $evidence, $finding->slice),
-                Severity::Info => DoctorFinding::ok($finding->code, $finding->message, $finding->remediation, $evidence, $finding->slice),
-            },
-            $rawFindings,
-        );
+        if ($findings === []) {
+            return [DoctorFinding::ok('POLL-OK', 'Poll stored sources passed diagnostics.', evidence: $okEvidence, slice: 'chatom.poll.stored-sources')];
+        }
+
+        return $findings;
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumSettings;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Contracts\MessageListingScope;
@@ -47,12 +46,12 @@ final readonly class ForumFlagReadRepository
         $keyName = $flag->getKeyName();
 
         $query = ForumFlag::query()
-            ->select("{$flagsTable}.*")
-            ->open();
+            ->select("{$flagsTable}.*");
 
-        // The topic provides a typed channel reference; core's correlated
-        // predicate limits flags to that channel and the viewer's visibility.
+        // The topic provides a typed channel reference; pushing open() inside the subquery lets MySQL/SQLite
+        // use open_queue_idx before joining, while core's correlated predicate limits visibility.
         $source = ForumFlag::query()->select($flagsTable.'.*')
+            ->open()
             ->crossJoinSub(ForumTopic::query()->select('channel_id')->whereKey($channelId), 'forum_flag_topic')
             ->addSelect('forum_flag_topic.channel_id')->toBase();
         $query->fromSub($source, $flagsTable);
@@ -63,43 +62,5 @@ final readonly class ForumFlagReadRepository
             ->orderByDesc("{$flagsTable}.created_at")
             ->orderByDesc("{$flagsTable}.{$keyName}")
             ->cursorPaginate(perPage: $limit, cursor: $cursor ?? '');
-    }
-
-    /**
-     * Whether a post currently carries any OPEN flag — the "flagged" badge the topic
-     * post list shows a moderator. Batched by the caller via openMessageIds; this is the
-     * single-post form.
-     */
-    public function hasOpenFlag(string $messageId): bool
-    {
-        return ForumFlag::query()->forMessage($messageId)->open()->exists();
-    }
-
-    /**
-     * The subset of $messageIds that currently carry an OPEN flag, in ONE batched query
-     * — the read-path "flagged" badge for a moderator viewing a topic (no per-post N+1).
-     *
-     * @param  array<int, string>  $messageIds
-     * @return array<int, string>
-     */
-    public function openMessageIds(array $messageIds): array
-    {
-        $messageIds = array_values(array_unique(array_filter(
-            $messageIds,
-            static fn (string $id): bool => $id !== '',
-        )));
-
-        if ($messageIds === []) {
-            return [];
-        }
-
-        return ForumFlag::query()
-            ->open()
-            ->forMessages($messageIds)
-            ->distinct()
-            ->pluck('message_id')
-            ->map(static fn (mixed $id): string => StoredValue::string($id))
-            ->values()
-            ->all();
     }
 }

@@ -24,7 +24,6 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
 use LogicException;
 use Packman\Attributes\Internal;
@@ -53,6 +52,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
         private ChannelRepository $channels,
+        private MessageHides $hides,
     ) {}
 
     public function create(array $attributes, ?string $space = null, ?Channel $lockedChannel = null): Message
@@ -172,16 +172,16 @@ final readonly class EloquentMessageRepository implements MessageRepository
         ?ActorRef $senderId = null,
     ): ?Message {
         // The unique key still holds a soft-deleted client id. Slow-mode retry must see that row.
-        return $this->query(space: $space)->newQuery()
+        $query = $this->query(space: $space)->newQuery()
             ->withTrashed()
             ->where('channel_id', $this->bindKey($space, $channelId))
-            ->where('client_message_id', $clientMessageId)
-            ->when($senderId instanceof ActorRef, function (Builder $query) use ($senderId): void {
-                if ($senderId instanceof ActorRef) {
-                    $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id);
-                }
-            })
-            ->first();
+            ->where('client_message_id', $clientMessageId);
+
+        if ($senderId instanceof ActorRef) {
+            $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id);
+        }
+
+        return $query->first();
     }
 
     public function update(Message $message, array $attributes): Message
@@ -363,7 +363,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $query = $model->newQuery()->where('channel_id', $this->bindKey($space, $channelId));
 
         if ($viewer instanceof ActorRef) {
-            resolve(MessageHides::class)->constrain($query, SpaceId::from($space ?? 'default'), $viewer, $model->getTable().'.id');
+            $this->hides->constrain($query, SpaceId::from($space ?? 'default'), $viewer, $model->getTable().'.id');
         }
         MessageVisibility::stream()->constrain($query);
         $query->orderByDesc('position')->orderByDesc($model->getKeyName());
@@ -472,7 +472,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
     /** Only PostgreSQL rejects a malformed key instead of matching nothing; other drivers keep answering from the table. */
     private function wellFormed(string $id, ?string $space): bool
     {
-        return $this->query(space: $space)->acceptsChatomKey($id);
+        return KeyShape::accepts($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
     }
 
     private function query(?string $space): Message

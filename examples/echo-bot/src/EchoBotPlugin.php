@@ -29,7 +29,7 @@ final class EchoBotPlugin implements ChatomExtension, ExtensionPlugin, WithSchem
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->schemaDefinition(new SchemaDefinition('bots', BotsSchema::class))
+        $registrar->schema(new SchemaDefinition('bots', BotsSchema::class))
             ->agent(new AgentDefinition('bot', EchoHandler::class, MentionTrigger::class, handlerKey: 'echo'));
     }
 

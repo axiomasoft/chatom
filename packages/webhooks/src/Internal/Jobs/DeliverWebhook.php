@@ -70,10 +70,9 @@ final class DeliverWebhook implements ShouldQueue
         return SpaceId::from($this->spaceId);
     }
 
-    public function handle(WebhookDispatcher $dispatcher): void
+    public function handle(?WebhookDispatcher $dispatcher = null): void
     {
         $this->verifyTenantContext();
-        unset($dispatcher);
 
         // Queued while the package was registered, handled after it was unregistered. The job ends without an
         // effect; the delivery stays pending in its table for the retry once the module runs again.
@@ -309,15 +308,15 @@ final class DeliverWebhook implements ShouldQueue
             'chatom-key-version' => (string) $current->version(),
         ];
 
+        // Re-check endpoint grant after external secret-store IO before the first POST.
+        $currentEndpoint = $endpoint->newQuery()->find($endpoint->getKey());
+        $denial = $this->currentDenial($delivery, $endpoint, $currentEndpoint, $gate);
+
+        if ($denial !== null) {
+            return EgressDecision::deny($denial);
+        }
+
         while (true) {
-            // Re-check endpoint grant after external secret-store or redirect IO before every POST.
-            $currentEndpoint = $endpoint->newQuery()->find($endpoint->getKey());
-            $denial = $this->currentDenial($delivery, $endpoint, $currentEndpoint, $gate);
-
-            if ($denial !== null) {
-                return EgressDecision::deny($denial);
-            }
-
             $remaining = $deadline - microtime(true);
 
             if ($remaining <= 0) {
@@ -407,6 +406,8 @@ final class DeliverWebhook implements ShouldQueue
         $curl[CURLOPT_PROTOCOLS] = CURLPROTO_HTTPS;
         $curl[CURLOPT_REDIR_PROTOCOLS] = CURLPROTO_HTTPS;
         $curl[CURLOPT_MAXFILESIZE] = self::MAX_RESPONSE_BYTES;
+        $curl[CURLOPT_NOPROGRESS] = false;
+        $curl[CURLOPT_PROGRESSFUNCTION] = static fn (mixed $ch, int $downloadTotal, int $downloaded, int $uploadTotal, int $uploaded): int => ($downloadTotal > self::MAX_RESPONSE_BYTES || $downloaded > self::MAX_RESPONSE_BYTES) ? 1 : 0;
 
         $options = [
             'allow_redirects' => false,
@@ -471,15 +472,13 @@ final class DeliverWebhook implements ShouldQueue
 
     private function penalizeEndpoint(WebhookEndpoint $endpoint): void
     {
-        $current = $endpoint->newQuery()->find($endpoint->getKey());
-
-        if (! $current instanceof WebhookEndpoint) {
-            return;
-        }
+        $key = $endpoint->getKey();
 
         // Never write is_active true: a disable or revoke that landed after this read must stay off.
-        $current->newQuery()->whereKey($current->getKey())->increment('failure_count');
-        $current->newQuery()->whereKey($current->getKey())
+        if ($endpoint->newQuery()->whereKey($key)->increment('failure_count') === 0) {
+            return;
+        }
+        $endpoint->newQuery()->whereKey($key)
             ->where('failure_count', '>=', resolve(WebhookDeliveryPolicy::class)->disableAfterFailures)
             ->update(['is_active' => false]);
     }

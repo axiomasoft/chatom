@@ -39,6 +39,8 @@ final class RouteContributionLoader
         $container = Container::getInstance();
         $containerPolicy = $this->containerPolicy($container);
 
+        $scopedBefore = array_flip($this->resolvedScopedInstances($container));
+
         try {
             foreach ($groups as $group) {
                 $start = count($capture->declarations);
@@ -86,6 +88,11 @@ final class RouteContributionLoader
             }
         } finally {
             $router->setRoutes($original);
+            foreach ($this->resolvedScopedInstances($container) as $abstract) {
+                if (! isset($scopedBefore[$abstract])) {
+                    $container->forgetInstance($abstract);
+                }
+            }
         }
         foreach ($capture->declarations as $route) {
             $original->add($route);
@@ -107,6 +114,20 @@ final class RouteContributionLoader
         return $policy;
     }
 
+    /** @return list<string> */
+    private function resolvedScopedInstances(Container $container): array
+    {
+        /** @var array<string, mixed> $instances */
+        $instances = new ReflectionProperty(Container::class, 'instances')->getValue($container);
+        /** @var list<string> $scoped */
+        $scoped = new ReflectionProperty(Container::class, 'scopedInstances')->getValue($container);
+
+        return array_values(array_filter(
+            $scoped,
+            static fn (string $abstract): bool => array_key_exists($abstract, $instances),
+        ));
+    }
+
     public static function assertContext(Router $router, Route $route, RouteSettings $settings): void
     {
         $mandatory = [...$settings->middleware, 'chatom.user'];
@@ -122,7 +143,11 @@ final class RouteContributionLoader
                 }
             }
         }
-        $effective = $router->gatherRouteMiddleware($route);
+        try {
+            $effective = $router->gatherRouteMiddleware($route);
+        } finally {
+            $route->flushController();
+        }
         $position = -1;
         foreach ($expected as $resolved) {
             $index = array_search($resolved, $effective, true);

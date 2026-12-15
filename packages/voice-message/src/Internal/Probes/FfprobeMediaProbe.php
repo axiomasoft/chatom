@@ -168,6 +168,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
             $binary,
             '-v', 'error',
             '-protocol_whitelist', 'file',
+            '-select_streams', 'a:0',
             '-show_entries', 'format=duration:stream=codec_name',
             '-of', 'json',
             'file:'.$path,
@@ -279,9 +280,14 @@ final readonly class FfprobeMediaProbe implements MediaProbe
 
         $process = new Process([
             $binary,
+            '-v', 'error',
             '-nostdin',
             '-protocol_whitelist', 'file',
             '-i', 'file:'.$path,
+            '-map', '0:a:0',
+            '-vn',
+            '-sn',
+            '-dn',
             '-ac', '1',
             '-ar', (string) self::WAVEFORM_SAMPLE_RATE,
             '-t', (string) $maxSeconds,

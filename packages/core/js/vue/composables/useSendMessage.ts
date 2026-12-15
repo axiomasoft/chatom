@@ -38,8 +38,10 @@ export function useSendMessage(
   const chat = useChatom();
   const sending = ref(false);
   const error = ref<unknown>(null);
+  let inFlight = 0;
 
   async function send(input: string | SendMessageInput): Promise<Message> {
+    inFlight += 1;
     sending.value = true;
     error.value = null;
     try {
@@ -49,11 +51,13 @@ export function useSendMessage(
       error.value = err;
       throw err;
     } finally {
-      sending.value = false;
+      inFlight -= 1;
+      sending.value = inFlight > 0;
     }
   }
 
   async function retry(localId: string): Promise<Message | undefined> {
+    inFlight += 1;
     sending.value = true;
     error.value = null;
     try {
@@ -66,7 +70,8 @@ export function useSendMessage(
       error.value = err;
       throw err;
     } finally {
-      sending.value = false;
+      inFlight -= 1;
+      sending.value = inFlight > 0;
     }
   }
 

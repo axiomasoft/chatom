@@ -9,7 +9,7 @@ use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 
 /** Public erasure contract for permanently purging a message and invoking all registered purge members. */
-#[Spi(kind: SpiKind::Implement, since: '1.0')]
+#[Spi(kind: SpiKind::Call, since: '1.0')]
 interface MessagePurge
 {
     public function purge(PurgeMessage $command): void;

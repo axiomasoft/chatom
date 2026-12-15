@@ -74,8 +74,8 @@ final class PortContributorsPlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->messageContributorDefinition(new MessageContributorDefinition('fixture.ports.view', PortViewContributor::class, ['fixture_badge']))
-            ->messageContributorDefinition(new MessageContributorDefinition('fixture.ports.other', PortOtherContributor::class, []));
+            ->messageContributor(new MessageContributorDefinition('fixture.ports.view', PortViewContributor::class, ['fixture_badge']))
+            ->messageContributor(new MessageContributorDefinition('fixture.ports.other', PortOtherContributor::class, []));
     }
 }
 

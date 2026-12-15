@@ -61,7 +61,7 @@ function registerOverrideSpace(Space $space): void
     ContributedStageSpaceProvider::$definition = $space;
     $provider = ContributedStageSpaceProvider::class;
     $namespace = FixturePlugins::namespaceOf($provider);
-    FixturePlugins::add(app(), $namespace, [['spaceDefinition', [new SpaceDefinition($space->getId(), $provider)]]]);
+    FixturePlugins::add(app(), $namespace, [['space', [new SpaceDefinition($space->getId(), $provider)]]]);
     ChatomConfig::override([]);
 }
 

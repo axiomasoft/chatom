@@ -26,6 +26,11 @@ final readonly class AuditId implements Stringable
         }
     }
 
+    public static function from(string $value): self
+    {
+        return new self($value);
+    }
+
     /** UUIDv5 over byte-length-framed tenant, originating space, source/receipt ID and consumer/action key. */
     public static function derive(?TenantKey $tenant, SpaceId $space, string $sourceId, string $consumerKey): self
     {
@@ -35,6 +40,11 @@ final readonly class AuditId implements Stringable
         }
 
         return new self(Uuid::uuid5(self::NAMESPACE, $name)->toString());
+    }
+
+    public function equals(self $other): bool
+    {
+        return $this->value === $other->value;
     }
 
     public function __toString(): string

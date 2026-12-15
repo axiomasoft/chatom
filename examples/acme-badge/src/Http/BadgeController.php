@@ -45,6 +45,7 @@ final readonly class BadgeController
         $actor = $this->actors->authenticate($request);
         abort_if($actor === null, 401);
         $selected = $this->selector->select($request);
+        abort_if($selected !== null && ! is_string($selected), 422);
         $space = $selected === null || $selected === '' ? $this->spaces->default() : $this->spaces->get(SpaceId::from($selected));
         $input = $request->validate([
             'instance_id' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_-]+$/D'],

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
 use Chatom\Documents\Data\NodeActionProjection;
@@ -16,7 +16,7 @@ use Packman\Attributes\Internal;
 
 /** Synthetic owner; core's operation dispatcher authorizes before the first owner query. */
 #[Internal]
-final readonly class CounterHandler implements ExtensionHandlerV2
+final readonly class CounterHandler implements ExtensionHandler
 {
     public function handle(NodeActionContext $context): ExtensionActionResult
     {

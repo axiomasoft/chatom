@@ -223,7 +223,6 @@
         {
             "indexdef": "CREATE INDEX chatom_forum_webhook_deliveries_prune_idx ON public.chatom_forum_webhook_deliveries USING btree (status, created_at, id)",
             "indexname": "chatom_forum_webhook_deliveries_prune_idx",
-            "indexname": "chatom_forum_webhook_deliveries_prune_idx",
             "tablename": "chatom_forum_webhook_deliveries"
         },
         {

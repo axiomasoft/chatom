@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Internal\Http\Requests\UploadAttachmentRequest;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
@@ -23,7 +24,6 @@ use Chatom\Spaces\Data\FindSpace;
 use Chatom\Spaces\Data\SpaceId;
 use DateTimeImmutable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as HttpController;
 use Packman\Attributes\Internal;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -56,20 +56,21 @@ final class AttachmentController extends HttpController
      */
     public function store(UploadAttachmentRequest $request, string $channel): JsonResponse
     {
-        $model = $this->resolveChannel($request, $channel);
+        $actor = $this->actor($request);
+        $actorRef = $this->actors->refOf($actor);
+        $space = $this->space($request);
+        $spaceId = SpaceId::from($space ?? 'default');
+        $model = $this->resolveChannel($spaceId, $actorRef, $channel);
 
-        $this->authorization->authorize(
-            $this->actors->refOf($this->actor($request)), ChannelAction::SendMessage,
-            $model, SpaceId::from($this->space($request) ?? 'default'),
-        );
+        $this->authorization->authorize($actorRef, ChannelAction::SendMessage, $model, $spaceId);
 
-        $this->assertAttachmentsEnabled($request);
+        $this->assertAttachmentsEnabled($spaceId);
 
         $attachment = $this->attachments->uploadToChannel(
             channel: $model,
             file: $request->file('file'),
-            space: $this->space($request),
-            actor: $this->actor($request),
+            space: $space,
+            actor: $actor,
         );
 
         return AttachmentResource::make($attachment)
@@ -80,9 +81,9 @@ final class AttachmentController extends HttpController
     /**
      * Refuse the upload (422) when the channel's space has attachments turned off.
      */
-    private function assertAttachmentsEnabled(Request $request): void
+    private function assertAttachmentsEnabled(SpaceId $spaceId): void
     {
-        $space = $this->spaces->find(new FindSpace(SpaceId::from($this->space($request) ?? 'default')));
+        $space = $this->spaces->find(new FindSpace($spaceId));
 
         if (! in_array('attachments', $space->features, true)) {
             throw AttachmentsDisabledException::forSpace($space->id->value);
@@ -93,14 +94,13 @@ final class AttachmentController extends HttpController
      * Resolve a route-bound channel through the service (space-aware read), 404 on
      * absence. The controller never queries Eloquent directly.
      */
-    private function resolveChannel(Request $request, string $id): ChannelId
+    private function resolveChannel(SpaceId $space, ActorRef $actor, string $id): ChannelId
     {
-        $space = SpaceId::from($this->space($request) ?? 'default');
         $channel = ChannelId::from($id);
 
         $snapshot = $this->channels->find($space, $channel);
 
-        if (! $snapshot instanceof ChannelSnapshot || ! $this->access->view($space, $channel, $this->actors->refOf($this->actor($request)))) {
+        if (! $snapshot instanceof ChannelSnapshot || ! $this->access->view($space, $channel, $actor)) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
         }
 

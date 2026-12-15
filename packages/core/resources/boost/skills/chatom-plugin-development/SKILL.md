@@ -27,9 +27,9 @@ walkthrough is `docs/advanced/plugins.md`; the example package is `examples/acme
 2. Provider: in `register()` call `Chatom\Plugins\Plugins::add($this->app, YourPlugin::class)`. Registering after the
    definitions are resolved is refused.
 3. Plugin: implement `Packman\Plugins\Contracts\Registry\ExtensionPlugin` (+ composable `Packman\Extensions\Contracts\*` facets such as `WithConfiguration`, `WithSchema`, `WithSlots`, `WithDiagnostics`, `WithCapabilities`) and `Chatom\Plugins\Contracts\ChatomExtension` when registering chatom domain declarations; return a `Packman\Plugins\Data\Plugin\PluginManifest` from `manifest()` and list domain contributions on `Chatom\Plugins\PluginRegistrar` in `contribute()`.
-4. Contribute what you need: `node()` for a versioned document node with a codec and upgraders, `schemaDefinition()` for your
+4. Contribute what you need: `node()` for a versioned document node with a codec and upgraders, `schema()` for your
    own tables, `stage()` for a pipeline stage on an existing operation, `operation()` for a new write,
-   `eventFamily()`, `routeGroup()`, `configDefinitions()`, `driver()`, `agent()` and operator tooling.
+   `eventFamily()`, `routeGroup()`, `config()`, `driver()`, `agent()` and operator tooling.
 5. Stages: choose the phase and the effects honestly (a database write belongs in the project phase, an external call
    after commit). Facts on the operation context are typed and write-once. Core authorization, the transaction and
    receipts cannot be removed. A plugin operation needs its own authorize stage and exactly one persist stage, and its

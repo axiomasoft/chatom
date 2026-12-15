@@ -26,7 +26,7 @@ final class ForumSearchContribution
             $registrar->stage($stage);
         }
 
-        $registrar->rebuilderDefinition(new RebuilderDefinition('PRJ-FORUM-SEARCH', ForumSearchRebuilder::class));
+        $registrar->rebuilder(new RebuilderDefinition('PRJ-FORUM-SEARCH', ForumSearchRebuilder::class));
     }
 
     /**

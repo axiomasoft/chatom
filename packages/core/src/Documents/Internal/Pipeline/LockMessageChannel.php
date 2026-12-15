@@ -7,7 +7,7 @@ namespace Chatom\Documents\Internal\Pipeline;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Internal\Data\NodeActionInput;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -23,7 +23,7 @@ final readonly class LockMessageChannel implements Stage
         $input = $context->command();
         assert($input instanceof NodeActionInput);
         $channelHandle = resolve(ChannelAccess::class)->lock($context, ChannelId::from($input->channelId));
-        $messageHandle = resolve(MessageTransitionsV2::class)->lock($context, $channelHandle, MessageId::from($input->messageId));
+        $messageHandle = resolve(MessageTransitions::class)->lock($context, $channelHandle, MessageId::from($input->messageId));
         $context->put($channelHandle);
         $context->put($messageHandle);
         // The document, kind, version and child row must all come from the locked state,

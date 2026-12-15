@@ -37,6 +37,7 @@ final readonly class OperationStarts
                 $state->all(),
                 static fn (CapabilityState $capability): bool => $capability->allowsWrite(),
             )),
+            actors: $this->actors,
         );
     }
 }

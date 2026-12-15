@@ -66,6 +66,7 @@ class WebhookDelivery extends Model
         return [
             'payload' => 'array',
             'attempts' => 'integer',
+            'lease_expires_at' => 'datetime',
             'next_retry_at' => 'datetime',
         ];
     }

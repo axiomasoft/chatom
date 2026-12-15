@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Documents\Internal\Compatibility;
+namespace Chatom\Plugins\Internal;
 
 use Chatom\Support\Internal\Values;
 use Packman\Attributes\Internal;
@@ -15,9 +15,7 @@ final class FirstPartyOwners
     /** @return list<string> */
     public static function ids(): array
     {
-        $catalogue = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/resources/ownership/first-party-owners.json'), true, flags: JSON_THROW_ON_ERROR);
-
-        return Values::strings(Values::record($catalogue)['plugin_ids'] ?? []);
+        return Values::strings(self::catalogue()['plugin_ids'] ?? []);
     }
 
     public static function contains(string $owner, ?string $plugin = null): bool
@@ -40,14 +38,29 @@ final class FirstPartyOwners
                 $chatom = Values::record($extra['chatom'] ?? []);
                 $owns = Values::record($chatom['owns'] ?? []);
                 $ids = Values::strings($owns['plugin-ids'] ?? []);
-                $catalogue = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/resources/ownership/first-party-owners.json'), true, flags: JSON_THROW_ON_ERROR);
+                $packages = Values::strings(self::catalogue()['composer_packages'] ?? []);
 
-                return (isset($chatom['owns']) && in_array($data['name'] ?? '', Values::strings(Values::record($catalogue)['composer_packages'] ?? []), true))
+                return (isset($chatom['owns']) && in_array($data['name'] ?? '', $packages, true))
                     || array_intersect($ids, self::ids()) !== [];
             }
             $directory = dirname($directory);
         }
 
         return false;
+    }
+
+    /** @return array<string, mixed> */
+    private static function catalogue(): array
+    {
+        /** @var array<string, mixed>|null $cached */
+        static $cached = null;
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $decoded = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/resources/ownership/first-party-owners.json'), true, flags: JSON_THROW_ON_ERROR);
+
+        return $cached = Values::record($decoded);
     }
 }

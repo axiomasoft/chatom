@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AgenTools\Chatom\Lifecycle;
 
 use AgenTools\Chatom\Data\SourceReference;
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Outbox\OutboxWriter;
@@ -13,7 +13,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 
 /** Transactional cleanup coordination only. External irreversible cleanup happens after commit through the relay. */
-final readonly class LifecyclePurge implements MessagePurgeMemberV2
+final readonly class LifecyclePurge implements MessagePurgeMember
 {
     public function __construct(private SourceLifecycle $lifecycle, private OutboxWriter $outbox, private SpaceDefinitions $spaces) {}
 

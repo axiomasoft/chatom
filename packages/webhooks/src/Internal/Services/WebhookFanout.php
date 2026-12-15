@@ -22,7 +22,10 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class WebhookFanout implements OutboxConsumer
 {
-    public function __construct(private SpaceTransactions $transactions) {}
+    public function __construct(
+        private SpaceTransactions $transactions,
+        private ?EventFamilyRegistry $families = null,
+    ) {}
 
     public function key(): string
     {
@@ -31,26 +34,31 @@ final readonly class WebhookFanout implements OutboxConsumer
 
     public function consume(Space $space, OutboxRecord $record): bool
     {
-        if (! (resolve(EventFamilyRegistry::class)->findWire($record->event)?->shared() ?? false)) {
+        if (! (($this->families ?? resolve(EventFamilyRegistry::class))->findWire($record->event)?->shared() ?? false)) {
             return false;
         }
         $eligible = $this->eligibleEndpoints(space: $space, event: $record->event);
+        if ($eligible === []) {
+            return false;
+        }
+
+        $encodedPayload = json_encode($record->payload, JSON_THROW_ON_ERROR);
         $deliveryIds = [];
         foreach ($eligible as $endpoint) {
             $deliveryIds[] = $this->insertDelivery(
-                space: $space, eventId: $record->eventId, event: $record->event, payload: $record->payload,
+                space: $space, eventId: $record->eventId, event: $record->event, encodedPayload: $encodedPayload,
                 endpointId: $endpoint['id'], revision: $endpoint['revision'],
             );
-
         }
+
         $spaceId = $space->spaceId();
-        $this->transactions->afterCommit($space->spaceId(), static function () use ($deliveryIds, $spaceId): void {
+        $this->transactions->afterCommit($spaceId, static function () use ($deliveryIds, $spaceId): void {
             foreach ($deliveryIds as $deliveryId) {
                 Bus::dispatch(new DeliverWebhook(deliveryId: $deliveryId, space: $spaceId));
             }
         });
 
-        return $eligible !== [];
+        return true;
     }
 
     /**
@@ -61,7 +69,8 @@ final readonly class WebhookFanout implements OutboxConsumer
         $connection = $this->transactions->connection($space->spaceId());
         $rows = $connection->table($space->table('webhook_endpoints'))
             ->where('is_active', true)
-            ->get();
+            ->whereNull('revoked_at')
+            ->get(['id', 'events', 'space', 'storage_connection', 'delivery_scope', 'scope_allowlist', 'allow_cross_scope', 'revision']);
 
         $eligible = [];
 
@@ -109,14 +118,11 @@ final readonly class WebhookFanout implements OutboxConsumer
         return in_array($spaceId, $list, true);
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     */
     private function insertDelivery(
         Space $space,
         string $eventId,
         string $event,
-        array $payload,
+        string $encodedPayload,
         string $endpointId,
         int $revision,
     ): string {
@@ -132,17 +138,18 @@ final readonly class WebhookFanout implements OutboxConsumer
             return StoredValue::string($existing);
         }
 
+        $now = now();
         $row = [
             'endpoint_id' => $endpointId,
             'event_id' => $eventId,
             'destination_revision' => $destination,
             'event' => $event,
-            'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
+            'payload' => $encodedPayload,
             'status' => WebhookDeliveryStatus::Pending->value,
             'attempts' => 0,
-            'next_retry_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
+            'next_retry_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
         ];
 
         try {

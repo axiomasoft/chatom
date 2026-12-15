@@ -17,6 +17,7 @@ use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\MessageViewerProjection;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
+use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
@@ -27,7 +28,6 @@ use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
 use Chatom\Tests\Support\Performance\EnvironmentManifest;
 use Chatom\Tests\Support\Performance\QueryBudget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -197,14 +197,19 @@ it('keeps QRY-EXT-VIEWER query count flat as the page grows (A15)', function ():
 
 it('batches QRY-POLL-VIEWER for the page instances (A15)', function (): void {
     $handler = app(PollHandler::class);
-    $trace = QueryProbe::capture(fn () => $handler->projectForViewer(
-        viewerId: PerformanceDataset::ACTOR,
-        instances: [[
-            'messageId' => fakeId('perf-msg-0'),
-            'instanceId' => 'perf-poll',
+    $instances = [];
+    for ($i = 0; $i < 5; $i++) {
+        $instances[] = [
+            'messageId' => fakeId('perf-msg-'.$i),
+            'instanceId' => 'perf-poll-'.$i,
             'space' => 'default',
             'actorType' => 'user',
-        ]],
+        ];
+    }
+
+    $trace = QueryProbe::capture(fn () => $handler->projectForViewer(
+        viewerId: PerformanceDataset::ACTOR,
+        instances: $instances,
     ));
 
     expect($trace->count())->toBe(1);
@@ -243,16 +248,16 @@ it('runs QRY-FORUM-SEARCH as one bounded document query', function (): void {
 });
 
 it('claims QRY-OUTBOX-DUE with a single due-row read', function (): void {
-    $trace = QueryProbe::capture(function (): void {
-        DB::table('chatom_outbox')
-            ->whereIn('status', ['pending', 'open'])
-            ->where('available_at', '<=', now())
-            ->orderBy('available_at')
-            ->limit(20)
-            ->get();
-    });
+    $writer = app(OutboxWriter::class);
+    $trace = QueryProbe::capture(fn () => $writer->pendingAgeSeconds(SpaceId::from('default')));
+    $outboxReads = array_values(array_filter(
+        $trace->selects(),
+        static fn (array $query): bool => str_contains($query['sql'], 'available_at'),
+    ));
 
-    expect($trace->count())->toBe(1);
+    expect($outboxReads)->toHaveCount(1)
+        ->and($trace->count())->toBeLessThanOrEqual(3)
+        ->and($trace->sqlBlob())->toContain('chatom_outbox', 'available_at');
 });
 
 it('runs channel search (QRY-ID-STRATEGY uses the suite id strategy)', function (): void {
@@ -299,5 +304,6 @@ it('derives a query-count ceiling from a repeated series (median × 1.5)', funct
     $ceiling = QueryBudget::ceiling($samples);
 
     expect($ceiling)->toBeGreaterThanOrEqual(max($samples))
-        ->and(max($samples))->toBeLessThanOrEqual($ceiling);
+        ->and(QueryBudget::ceiling([2, 2, 2, 2, 2]))->toBe(3)
+        ->and(QueryBudget::ceiling([4, 4, 4, 4, 4]))->toBe(6);
 });

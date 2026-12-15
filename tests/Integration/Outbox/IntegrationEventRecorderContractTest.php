@@ -182,7 +182,7 @@ final class RecordingPlugin implements ChatomExtension, ExtensionPlugin
         $registrar->eventFamily(new EventFamily($key, $key, EventKind::DomainFact, EventAudience::Process, $key, 'none', 'view',
             owner: 'acme.recording', wireType: $key, recipientPolicy: EventRecipientPolicy::Actor))
             ->eventSubscription(new EventSubscription('acme.recording.capture', [$key], Handler::class, EventRecipientPolicy::Actor))
-            ->outboxConsumerDefinition(new OutboxConsumerDefinition('unsubscribed-generic', UnsubscribedConsumer::class))
+            ->outboxConsumer(new OutboxConsumerDefinition('unsubscribed-generic', UnsubscribedConsumer::class))
             ->operation(OperationDefinition::make('recording.produce')->command(Produce::class))
             ->stage(StageDefinition::make('recording.authorize')->for('recording.produce')->in(Phase::Authorize)->handledBy(Authorize::class))
             ->stage(StageDefinition::make('recording.reauthorize')->for('recording.produce')->in(Phase::Reauthorize)->handledBy(Authorize::class))

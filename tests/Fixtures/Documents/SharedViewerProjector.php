@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Documents;
 
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
@@ -12,7 +12,7 @@ use Chatom\Documents\Data\NodeActionProjection;
 use Chatom\Documents\Data\NodeActionReadContext;
 use LogicException;
 
-final class SharedViewerProjector implements ExtensionHandlerV2, ProvidesViewerProjection
+final class SharedViewerProjector implements ExtensionHandler, ProvidesViewerProjection
 {
     public static int $calls = 0;
 

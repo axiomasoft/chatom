@@ -13,6 +13,7 @@ use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteTally;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
+use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository;
 use Chatom\Forum\Votes\Internal\Services\WilsonScore;
@@ -64,25 +65,37 @@ final readonly class PersistCastVote implements Stage
         // The channel lock already serializes casts. An unchanged ballot must not create a zero stat row.
         if ($this->reads->myVote(messageId: $messageId, memberId: $memberId) === $value) {
             $context->markUnchanged();
-            $context->put($this->project(tally: $this->reads->tally($messageId), messageId: $messageId, memberId: $memberId));
+            $context->put($this->project(tally: $this->reads->tally($messageId), myVote: $value));
 
             return;
         }
 
-        $this->store->lockStats($messageId);
+        $lockedStat = $this->store->lockStats($messageId);
 
         $this->writeBallot(messageId: $messageId, memberId: $memberId, value: $value);
 
         $tally = $this->reads->tally($messageId);
+        $wilson = $this->wilson->lowerBound(up: $tally->upCount, down: $tally->downCount);
 
-        $this->store->upsertStats(
-            messageId: $messageId,
-            upCount: $tally->upCount,
-            downCount: $tally->downCount,
-            score: $tally->score(),
-            wilson: $this->wilson->lowerBound(up: $tally->upCount, down: $tally->downCount),
-            lastVoteAt: $tally->lastVoteAt,
-        );
+        if ($lockedStat instanceof ForumMessageVoteStat) {
+            $this->store->updateLockedStats(
+                stat: $lockedStat,
+                upCount: $tally->upCount,
+                downCount: $tally->downCount,
+                score: $tally->score(),
+                wilson: $wilson,
+                lastVoteAt: $tally->lastVoteAt,
+            );
+        } else {
+            $this->store->upsertStats(
+                messageId: $messageId,
+                upCount: $tally->upCount,
+                downCount: $tally->downCount,
+                score: $tally->score(),
+                wilson: $wilson,
+                lastVoteAt: $tally->lastVoteAt,
+            );
+        }
 
         // Dirty-flag the topic so the out-of-band reranker recomputes hot/top. This NEVER writes hot_score/top_score
         // on the vote request path — the vote gains signal, the topic is marked, and chatom:forum:rerank (the source
@@ -93,7 +106,7 @@ final readonly class PersistCastVote implements Stage
             'vote_count' => $tally->upCount + $tally->downCount,
         ]));
 
-        $context->put($this->project(tally: $tally, messageId: $messageId, memberId: $memberId));
+        $context->put($this->project(tally: $tally, myVote: $value));
     }
 
     /**
@@ -115,10 +128,10 @@ final readonly class PersistCastVote implements Stage
      * Build the voter's per-viewer projection: their (now re-read) own vote plus the shared aggregate from the
      * recomputed tally.
      */
-    private function project(ForumVoteTally $tally, string $messageId, ActorRef $memberId): ForumVoteProjection
+    private function project(ForumVoteTally $tally, int $myVote): ForumVoteProjection
     {
         return new ForumVoteProjection(
-            myVote: $this->reads->myVote(messageId: $messageId, memberId: $memberId),
+            myVote: $myVote,
             score: $tally->score(),
             upCount: $tally->upCount,
             downCount: $tally->downCount,

@@ -1004,7 +1004,7 @@ final class WriteOwnership
                 return ['k' => 'host-api', 'class' => $type, 't' => $this->unresolved('host-only model API')];
             }
 
-            if (is_a($type, 'Chatom\\Documents\\Contracts\\NodeStateStore', true) || is_a($type, 'Chatom\\Documents\\Contracts\\ExtensionHandlerV2', true)) {
+            if (is_a($type, 'Chatom\\Documents\\Contracts\\NodeStateStore', true) || is_a($type, 'Chatom\\Documents\\Contracts\\ExtensionHandler', true)) {
                 return ['k' => 'owner-api', 'class' => $type, 't' => $this->unresolved('owner SPI has no SQL target')];
             }
 
@@ -2038,7 +2038,7 @@ final class WriteOwnership
             $where = "{$sink['file']}:{$sink['line']} {$sink['caller']}";
             $known = $sink['target_owner'];
 
-            if (str_ends_with($sink['caller'], '::projectAction') && is_a(explode('::', $sink['caller'])[0], 'Chatom\\Documents\\Contracts\\ExtensionHandlerV2', true)) {
+            if (str_ends_with($sink['caller'], '::projectAction') && is_a(explode('::', $sink['caller'])[0], 'Chatom\\Documents\\Contracts\\ExtensionHandler', true)) {
                 $violations[] = "{$where}: readonly projectAction cannot write owned state";
             }
 

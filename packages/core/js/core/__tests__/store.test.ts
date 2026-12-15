@@ -551,4 +551,128 @@ describe("ChatomStore high-scale batching and windowing", () => {
     store.upsertMessage(msg({ id: "live", channel_id: "c", created_at: "2026-01-02T00:00:00.000Z" }));
     expect(store.messages("c")).toHaveLength(3);
   });
+
+  it("preserves channel title/locked_at during recovery, bounds recovery tombstones, and preserves extension version when omitted", () => {
+    const seeded: StoredMessage = {
+      ...msg({ id: "local-1", channel_id: "c", client_message_id: "cmid-seed" }),
+      _local: { status: "pending", clientMessageId: "cmid-seed" },
+    };
+    const store = new ChatomStore({
+      channels: {
+        c: {
+          id: "c",
+          name: "general",
+          title: "General Channel",
+          type: "group",
+          locked_at: "2026-01-01T00:00:00.000Z",
+          archived_at: null,
+          frozen: false,
+          member_count: 1,
+          last_message_at: null,
+          settings: null,
+          extra_data: null,
+          revision: 1,
+          created_at: "2026-01-01T00:00:00.000Z",
+          updated_at: "2026-01-01T00:00:00.000Z",
+        },
+      },
+      channelIds: ["c"],
+      messages: { c: { "local-1": seeded } },
+      messageIds: { c: ["local-1"] },
+      members: {},
+      typing: {},
+      presence: {},
+      cursors: {},
+      pins: {},
+      viewerReadPositions: {},
+      unreadCounts: {},
+    });
+
+    const channelsSignal = store.selectChannels();
+    const beforeChannels = channelsSignal.get();
+    store.reconcileMessage("c", msg({
+      id: "srv-1",
+      channel_id: "c",
+      client_message_id: "cmid-seed",
+      nodes: [{ status: "ok", reason: null, type: "chatom.poll", version: 4, instanceId: "p1", fallbackText: null, data: { total: 1 } }],
+    }));
+    expect(store.messages("c").map((m) => m.id)).toEqual(["srv-1"]);
+    // Memoized channel list returns identical array reference across message-only updates.
+    expect(channelsSignal.get()).toBe(beforeChannels);
+
+    // Omitting version preserves the existing extension version instead of resetting to 0.
+    store.applyExtensionUpdated({ channelId: "c", messageId: "srv-1", instanceId: "p1", data: { total: 2 } });
+    expect(store.messages("c")[0]?.nodes[0]?.version).toBe(4);
+    expect(store.messages("c")[0]?.nodes[0]?.data).toEqual({ total: 2 });
+
+    store.replaceRecoverySnapshot("c", {
+      schema: 1,
+      disposition: "replace",
+      core_only: false,
+      checkpoint: "cp-1",
+      checkpoint_verdict: "fresh",
+      high_position: 10,
+      history_cursor: null,
+      history_continuation: null,
+      reason: null,
+      removed_members: [],
+      replacement: [],
+      nodes: [],
+      channel: {
+        id: "c",
+        name: "general",
+        type: "group",
+        archived_at: null,
+        frozen: false,
+        member_count: 2,
+        last_message_at: null,
+        settings: null,
+        extra_data: null,
+        revision: 2,
+        created_at: null,
+        updated_at: null,
+      },
+      messages: Array.from({ length: 2050 }, (_, idx) => ({
+        id: `tomb-${String(idx)}`,
+        channel_id: "c",
+        position: idx + 1,
+        revision: 1,
+        visible: false,
+        deleted: true,
+        sender: null,
+        type: null,
+        status: "sent" as const,
+        body: null,
+        content: null,
+        silent: null,
+        reply_to_id: null,
+        parent_id: null,
+        client_message_id: null,
+        extra_data: null,
+        edited_at: null,
+        created_at: null,
+        updated_at: null,
+      })),
+      members: [],
+      pins: [],
+      reactions: [],
+      viewer: { last_read_position: null },
+    });
+
+    expect(store.channel("c")?.title).toBe("General Channel");
+    expect(store.channel("c")?.locked_at).toBe("2026-01-01T00:00:00.000Z");
+
+    // Oldest recovery tombstone evicted past cap while newest stays blocked.
+    store.upsertMessage(msg({ id: "tomb-0", channel_id: "c" }));
+    store.upsertMessage(msg({ id: "tomb-2049", channel_id: "c" }));
+    expect(store.messages("c").map((m) => m.id)).toEqual(["tomb-0"]);
+
+    // removeChannel clears position, recovery state, and channel tombstones.
+    store.requireRecovery("c");
+    store.removeChannel("c");
+    expect(store.recovery("c")).toBe("current");
+    expect(store.noteChannelPosition("c", 5)).toBe("current");
+    store.upsertMessage(msg({ id: "tomb-2049", channel_id: "c" }));
+    expect(store.messages("c").map((m) => m.id)).toEqual(["tomb-2049"]);
+  });
 });

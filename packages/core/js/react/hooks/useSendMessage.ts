@@ -8,7 +8,7 @@
  * server message (or a rejection).
  */
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { ChannelId, Message, SendMessageInput } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 
@@ -32,11 +32,13 @@ export function useSendMessage(channelId: ChannelId): UseSendMessage {
   const chat = useChatom();
   const handle = useMemo(() => chat.channel(channelId), [chat, channelId]);
 
+  const inFlight = useRef(0);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
   const send = useCallback(
     async (input: string | SendMessageInput): Promise<Message> => {
+      inFlight.current += 1;
       setSending(true);
       setError(null);
       try {
@@ -45,7 +47,8 @@ export function useSendMessage(channelId: ChannelId): UseSendMessage {
         setError(err);
         throw err;
       } finally {
-        setSending(false);
+        inFlight.current -= 1;
+        setSending(inFlight.current > 0);
       }
     },
     [handle],
@@ -53,6 +56,7 @@ export function useSendMessage(channelId: ChannelId): UseSendMessage {
 
   const retry = useCallback(
     async (localId: string): Promise<Message | undefined> => {
+      inFlight.current += 1;
       setSending(true);
       setError(null);
       try {
@@ -65,7 +69,8 @@ export function useSendMessage(channelId: ChannelId): UseSendMessage {
         setError(err);
         throw err;
       } finally {
-        setSending(false);
+        inFlight.current -= 1;
+        setSending(inFlight.current > 0);
       }
     },
     [handle],

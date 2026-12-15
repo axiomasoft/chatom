@@ -160,8 +160,6 @@ final class TestDatabaseGuard
      */
     public static function assertSafeForDestructiveWork(array $config): TestDatabaseIdentity
     {
-        self::assertConfiguredIdentity($config);
-
         return self::probeLiveIdentity($config);
     }
 

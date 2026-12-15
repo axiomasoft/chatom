@@ -84,7 +84,7 @@ const active = ref<string | undefined>();
 </template>
 ```
 
-To scope the chat to a subtree instead of the whole app, wrap it in `<ChatProvider :chat="chat">`. The composables (`useChannels`, `useChannel`, `useMessages`, `useSendMessage`, `useTyping`, `usePresence`, `useReactions`, `useReadReceipts`, `useMessageActions`, `useAttachments`) give you the data when you want your own markup. You can replace any base component through the override registry (`provideComponents`).
+To scope the chat to a subtree instead of the whole app, wrap it in `<ChatProvider :chat="chat">`. The composables (`useChannels`, `useChannel`, `useMessages`, `useSendMessage`, `useTyping`, `usePresence`, `useReactions`, `useReadReceipts`, `useMessageActions`; plus `useAttachments` from `@axiomasoft/chatom-attachments/vue`) give you the data when you want your own markup. You can replace any base component through the override registry (`provideComponents`).
 
 ## 3. React
 

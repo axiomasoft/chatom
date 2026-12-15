@@ -256,7 +256,7 @@ final readonly class ChatomHistorySource implements HistorySource
                 }
 
                 if ($policyCandidates !== []) {
-                    if ($recentLimit !== null) {
+                    if ($recentLimit !== null && $this->visibilityPolicy instanceof VisibilityPolicy) {
                         foreach ($this->revalidateNativeBatch($channel, $policyCandidates) as $validView) {
                             $collected[$validView->id->value] = $validView;
                         }
@@ -285,8 +285,9 @@ final readonly class ChatomHistorySource implements HistorySource
         }
 
         // Final native grant and exact-revision snapshot verification across all collected pages.
-        $needsFinalRevalidation = $recentLimit === null
-            || $pagesScanned > 1;
+        $needsFinalRevalidation = $this->visibilityPolicy instanceof VisibilityPolicy
+            ? ($recentLimit === null || $pagesScanned > 1)
+            : $pagesScanned > 1;
 
         $messages = $needsFinalRevalidation
             ? $this->revalidateNativeBatch($channel, array_values($collected))

@@ -599,7 +599,7 @@ it('batches pinned chatom source revision verification instead of issuing N+1 qu
     try {
         $saved = app(Messages::class)->send(i2Command($identity, $content))->message;
         $messageQueries = collect(DB::getQueryLog())
-            ->map(static fn (array $q): string => strtolower($q['query']))
+            ->map(static fn (array $q): string => str_replace('`', '"', strtolower($q['query'])))
             ->filter(static fn (string $sql): bool => str_starts_with(trim($sql), 'select')
                 && str_contains($sql, '"'.$messagesTable.'"'));
         $batchedPinSelects = $messageQueries->filter(static fn (string $sql): bool => str_contains($sql, ' in ('))->count();

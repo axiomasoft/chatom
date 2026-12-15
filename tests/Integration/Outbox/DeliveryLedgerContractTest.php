@@ -103,7 +103,7 @@ final class LedgerPlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->delivery(new DeliveryDefinition('test.delivery.send', LedgerHandler::class, self::$version, array_values(array_unique([1, self::$version])), maxAttempts: self::$maxAttempts))
-            ->outboxConsumerDefinition(new OutboxConsumerDefinition('test.delivery', LedgerConsumer::class));
+            ->outboxConsumer(new OutboxConsumerDefinition('test.delivery', LedgerConsumer::class));
     }
 }
 

@@ -43,7 +43,7 @@ final readonly class SqlChannelListing implements ChannelListingScope
         $adapter = $policy instanceof ChannelListingPolicy ? $policy
             : ($this->app->bound(ChannelListingPolicy::class) ? $this->app->make(ChannelListingPolicy::class) : null);
 
-        if ($adapter === null && new ReflectionMethod($policy, 'view')->class !== ChannelPolicy::class) {
+        if ($adapter === null && $this->viewDeclaringClass($policy::class) !== ChannelPolicy::class) {
             throw InvalidConfigurationException::forMessage('CHANNEL_LISTING_POLICY_REQUIRED: implement ChannelListingPolicy on the view policy or bind an equivalent adapter.');
         }
         $core->whereNull($alias.'.deleted_at');
@@ -70,5 +70,14 @@ final readonly class SqlChannelListing implements ChannelListingScope
             ->where(fn (Builder $query) => $query->whereNull($timestamp)
                 ->orWhereColumn('chatom_activity_channel.last_message_at', '>', $timestamp));
         $ownedQuery->whereExists($core);
+    }
+
+    /** @param class-string $policyClass */
+    private function viewDeclaringClass(string $policyClass): string
+    {
+        /** @var array<class-string, string> $cache */
+        static $cache = [];
+
+        return $cache[$policyClass] ??= new ReflectionMethod($policyClass, 'view')->class;
     }
 }

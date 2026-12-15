@@ -46,7 +46,8 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 {
     public function __construct(
         private SpaceTransactions $transactions, private SpaceRegistry $spaces, private PaginationLimits $pagination,
-        private ActorDirectory $actors) {}
+        private ActorDirectory $actors, private MessageViewMapper $views, private ViewerStateProjector $viewerState,
+        private MessageHides $hides) {}
 
     public function read(string $spaceId, string $channelId, ActorRef $actorId, int $messageLimit, ?Actor $viewer = null): array
     {
@@ -71,12 +72,11 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $channelModel = $this->model($space, 'channel', 'channels');
         $memberModel = $this->model($space, 'member', 'members');
         $messageModel = $this->model($space, 'message', 'messages');
-        $reactionModel = $this->model($space, 'reaction', 'reactions');
-        $pinModel = $this->model($space, 'pin', 'pins');
 
         if (! $channelModel instanceof Channel || ! $memberModel instanceof ChannelMember
-            || ! $messageModel instanceof Message || ! $reactionModel instanceof Reaction
-            || ! $pinModel instanceof Pin) {
+            || ! $messageModel instanceof Message
+            || ! is_a($space->model('reaction'), Reaction::class, true)
+            || ! is_a($space->model('pin'), Pin::class, true)) {
             throw new LogicException("Invalid recovery model map for space [{$spaceId}].");
         }
 
@@ -124,9 +124,11 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $visibleIds = [];
         $projectedMessages = [];
         $high = 0;
-        $hidden = $connection->table($space->table('message_hides'))
-            ->whereIn('message_id', $messages->map(fn (Message $message): string|int => KeyShape::bind($space->idStrategyKey(), Values::string($message->getKey())))->all())
-            ->where('actor_type', $actorId->type)->where('actor_id', $actorId->id)->pluck('message_id')->mapWithKeys(fn ($id): array => [Values::string($id) => true])->all();
+        $hidden = $messages->isEmpty()
+            ? []
+            : $connection->table($space->table('message_hides'))
+                ->whereIn('message_id', $messages->map(fn (Message $message): string|int => KeyShape::bind($space->idStrategyKey(), Values::string($message->getKey())))->all())
+                ->where('actor_type', $actorId->type)->where('actor_id', $actorId->id)->pluck('message_id')->mapWithKeys(fn ($id): array => [Values::string($id) => true])->all();
         $visibleMessages = [];
 
         foreach ($messages as $message) {
@@ -156,8 +158,8 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
                 $ownReactions[$reaction['message_id']][] = $reaction['emoji'];
             }
         }
-        $views = resolve(MessageViewMapper::class)->mapMany($visibleMessages, $space);
-        $viewerState = $viewer instanceof Actor ? resolve(ViewerStateProjector::class)->forPage($visibleMessages, $viewer, $spaceId, $channelId, $ownReactions) : [];
+        $views = $this->views->mapMany($visibleMessages, $space);
+        $viewerState = $viewer instanceof Actor ? $this->viewerState->forPage($visibleMessages, $viewer, $spaceId, $channelId, $ownReactions) : [];
         foreach ($projectedMessages as &$row) {
             $id = Values::string($row['id']);
             $view = $views[$id] ?? null;
@@ -178,7 +180,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
         $shown = $connection->table($space->table('messages'))->select($messageModel->getKeyName())->where('channel_id', $boundChannel);
         MessageVisibility::stream()->constrain($shown);
-        resolve(MessageHides::class)->constrain($shown, $space->spaceId(), $actorId, $space->table('messages').'.id');
+        $this->hides->constrain($shown, $space->spaceId(), $actorId, $space->table('messages').'.id');
         $pins = $space->featureEnabled('pins')
             ? $connection->table($space->table('pins'))->where('channel_id', $boundChannel)
                 // A pin of a deleted, pending or hidden message is absent, as from the channel's pins list.

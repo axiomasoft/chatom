@@ -24,7 +24,7 @@ final class SweepAttachmentsCommand extends Command
 
     protected $description = 'Delete abandoned attachment blobs and mark their staging rows deleted';
 
-    public function handle(SpaceDefinitions $spaces, ChatManager $manager, DriverSettings $drivers): int
+    public function handle(SpaceDefinitions $spaces, SpaceTransactions $transactions, ChatManager $manager, DriverSettings $drivers): int
     {
         $minutes = filter_var($this->option('minutes'), FILTER_VALIDATE_INT);
 
@@ -57,7 +57,8 @@ final class SweepAttachmentsCommand extends Command
             }
 
             $visited[$location] = true;
-            $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+            $spaceId = SpaceId::from($space->getId());
+            $connection = $transactions->connection($spaceId);
 
             if (! $connection->getSchemaBuilder()->hasTable($space->table('attachments'))) {
                 continue;
@@ -65,13 +66,14 @@ final class SweepAttachmentsCommand extends Command
 
             /** @var class-string<Attachment> $class */
             $class = $space->model('attachment');
+            $model = new $class;
 
             // A space without a model of its own would sweep the default space's table: its rows stay until one is bound.
-            if (new $class()->getTable() !== $space->table('attachments')) {
+            if ($model->getTable() !== $space->table('attachments')) {
                 continue;
             }
 
-            $class::query()
+            $model->newQuery()
                 ->tap(static fn (Builder $query) => $query->getQuery()->whereNull('message_id'))
                 ->where(function (Builder $query) use ($cutoff, $validatedCutoff): void {
                     $query->where(function (Builder $unfinished) use ($cutoff): void {
@@ -86,11 +88,11 @@ final class SweepAttachmentsCommand extends Command
                         });
                     }
                 })
-                ->chunkById(200, function ($rows) use ($class, $space, $manager, $drivers, $cutoff, $validatedCutoff, &$cleaned, &$failed): void {
+                ->chunkById(200, function ($rows) use ($model, $space, $spaceId, $transactions, $manager, $drivers, $cutoff, $validatedCutoff, &$cleaned, &$failed): void {
                     foreach ($rows as $row) {
                         try {
-                            $outcome = resolve(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
-                                $locked = $class::query()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
+                            $outcome = $transactions->run($spaceId, function () use ($model, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
+                                $locked = $model->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
 
                                 if (! $locked instanceof Attachment
                                     || $locked->message_id !== null
@@ -108,7 +110,7 @@ final class SweepAttachmentsCommand extends Command
                                     return 'skipped';
                                 }
 
-                                $name = (! in_array($locked->storage_driver, [null, '', '0'], true) ? $locked->storage_driver : null) ?? ($space->driverOverride('storage') ?? $drivers->storage);
+                                $name = ($locked->storage_driver !== null && $locked->storage_driver !== '' ? $locked->storage_driver : null) ?? ($space->driverOverride('storage') ?? $drivers->storage);
                                 $driver = $manager->storageDriver($name);
 
                                 if ($locked->storage_key !== null && ! $driver->delete($locked->storage_key)) {

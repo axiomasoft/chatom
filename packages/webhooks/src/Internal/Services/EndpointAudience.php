@@ -46,6 +46,9 @@ final readonly class EndpointAudience
         private EgressProfiles $profiles,
         private SpaceTransactions $transactions,
         private AuditIds $auditIds,
+        private SpaceDefinitions $spaces,
+        private WebhookSecretStore $secrets,
+        private EncryptedColumnSecretStore $encryptedSecrets,
     ) {}
 
     /**
@@ -72,7 +75,7 @@ final readonly class EndpointAudience
         );
         $this->assertUrl(url: $url, profile: EgressProfile::public());
 
-        $storageSpace = resolve(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
+        $storageSpace = $this->spaces->get(SpaceId::from($space ?? 'default'));
         $auditId = $this->auditIds->generate();
         $occurredAt = new DateTimeImmutable;
 
@@ -91,7 +94,7 @@ final readonly class EndpointAudience
                 'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
                 'egress_profile' => null,
             ]);
-            resolve(EncryptedColumnSecretStore::class)->initialize($endpoint, $secret);
+            $this->encryptedSecrets->initialize($endpoint, $secret);
             $endpoint->save();
             $this->auditEndpoint($endpoint, 'created', $auditId, $occurredAt);
 
@@ -214,7 +217,7 @@ final readonly class EndpointAudience
 
     private function storageSpace(WebhookEndpoint $endpoint): SpaceId
     {
-        foreach (resolve(SpaceDefinitions::class)->all() as $space) {
+        foreach ($this->spaces->all() as $space) {
             if ($space->connectionName() === $endpoint->getConnection()->getName()
                 && $space->table('webhook_endpoints') === $endpoint->getTable()) {
                 return $space->spaceId();
@@ -265,10 +268,12 @@ final readonly class EndpointAudience
         $occurredAt = new DateTimeImmutable;
 
         return $this->transactions->run($space, function () use ($endpoint, $secret, $space, $auditId, $occurredAt): WebhookEndpoint {
-            $version = resolve(WebhookSecretStore::class)->rotate(
+            /** @var WebhookEndpoint $current */
+            $current = $endpoint->newQuery()->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
+            $version = $this->secrets->rotate(
                 $space,
-                WebhookEndpointId::from(StoredValue::string($endpoint->getKey())),
-                Secret::fromString($secret, $endpoint->secret_version + 1),
+                WebhookEndpointId::from(StoredValue::string($current->getKey())),
+                Secret::fromString($secret, ($current->secret_version ?? 1) + 1),
                 now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),
             );
             $this->audits->record(new AuditIntent(
@@ -276,7 +281,7 @@ final readonly class EndpointAudience
                 space: $space,
                 action: AuditAction::Endpoint,
                 actor: ActorRef::of('system', 'endpoint'),
-                target: ['endpoint_id' => StoredValue::string($endpoint->getKey()), 'version' => (string) $version],
+                target: ['endpoint_id' => StoredValue::string($current->getKey()), 'version' => (string) $version],
                 outcome: 'secret_rotated',
                 occurredAt: $occurredAt,
             ));

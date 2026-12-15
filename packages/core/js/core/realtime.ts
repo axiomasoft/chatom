@@ -318,7 +318,7 @@ function onExtensionUpdated(
     channelId: payload.channel_id,
     messageId: payload.message_id,
     instanceId: payload.instance_id,
-    version: typeof payload.version === "number" ? payload.version : 0,
+    ...(typeof payload.version === "number" ? { version: payload.version } : {}),
     data: isRecord(payload.data) ? payload.data : {},
     ...(isString(payload.type) ? { type: payload.type } : {}),
   });

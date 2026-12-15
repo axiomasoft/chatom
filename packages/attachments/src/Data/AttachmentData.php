@@ -38,9 +38,9 @@ final readonly class AttachmentData
      */
     public static function from(array $attributes): self
     {
-        $type = $attributes['type'];
-        $url = $attributes['url'];
-        $size = $attributes['size_bytes'] ?? $attributes['sizeBytes'];
+        $type = $attributes['type'] ?? null;
+        $url = $attributes['url'] ?? null;
+        $size = $attributes['size_bytes'] ?? $attributes['sizeBytes'] ?? null;
         $name = $attributes['name'] ?? null;
         $meta = $attributes['meta'] ?? [];
 

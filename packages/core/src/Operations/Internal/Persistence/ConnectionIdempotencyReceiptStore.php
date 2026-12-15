@@ -163,9 +163,10 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
     ): ReceiptResult {
         $connection->statement('SAVEPOINT '.self::SAVEPOINT);
         $resumedAttempt = null;
+        $claimedRow = null;
 
         try {
-            $this->insertInFlight(connection: $connection, space: $space, intent: $intent, attempt: 1);
+            $claimedRow = $this->insertInFlight(connection: $connection, space: $space, intent: $intent, attempt: 1);
         } catch (UniqueConstraintViolationException $exception) {
             if (! $this->isReceiptKey(space: $space, exception: $exception)) {
                 $this->undoAttempt(connection: $connection);
@@ -211,19 +212,21 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
         }
 
         $attempt = $resumedAttempt ?? 1;
+        $claimedRow ??= $this->requireRow(connection: $connection, space: $space, intent: $intent);
         $connection->beginTransaction();
         $workLevel = $connection->transactionLevel();
 
         try {
             $completion = $work($this->hydrate(
                 space: $space,
-                row: $this->requireRow(connection: $connection, space: $space, intent: $intent),
+                row: $claimedRow,
             ));
-            $this->markCommitted(
+            $committedRow = $this->markCommitted(
                 connection: $connection,
                 space: $space,
                 intent: $intent,
                 completion: $completion,
+                claimedRow: $claimedRow,
             );
             $connection->commit();
             $connection->statement('RELEASE SAVEPOINT '.self::SAVEPOINT);
@@ -232,7 +235,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
                 code: $completion->outcome,
                 receipt: $this->hydrate(
                     space: $space,
-                    row: $this->requireRow(connection: $connection, space: $space, intent: $intent),
+                    row: $committedRow,
                 ),
             );
         } catch (QueryException $exception) {
@@ -242,11 +245,12 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
             throw $this->exposeDriver(exception: $exception);
         } catch (Throwable $exception) {
             $this->rollBackWork(connection: $connection, level: $workLevel);
-            $this->markRolledBack(
+            $rolledBackRow = $this->markRolledBack(
                 connection: $connection,
                 space: $space,
                 intent: $intent,
                 attempt: $attempt,
+                claimedRow: $claimedRow,
             );
             $connection->statement('RELEASE SAVEPOINT '.self::SAVEPOINT);
 
@@ -254,7 +258,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
                 code: ReceiptCode::RolledBack,
                 receipt: $this->hydrate(
                     space: $space,
-                    row: $this->requireRow(connection: $connection, space: $space, intent: $intent),
+                    row: $rolledBackRow,
                 ),
                 cause: $exception,
             );
@@ -402,9 +406,9 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
         Space $space,
         ReceiptIntent $intent,
         int $attempt,
-    ): void {
-        $now = now();
-        $connection->table($space->table('receipts'))->insert([
+    ): stdClass {
+        $now = now()->toDateTimeString();
+        $row = [
             ...$this->key(intent: $intent),
             'fingerprint_version' => $intent->fingerprint->version,
             'fingerprint' => $intent->fingerprint->digest,
@@ -417,7 +421,10 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
             'attempt' => $attempt,
             'created_at' => $now,
             'updated_at' => $now,
-        ]);
+        ];
+        $connection->table($space->table('receipts'))->insert($row);
+
+        return (object) $row;
     }
 
     private function markCommitted(
@@ -425,22 +432,27 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
         Space $space,
         ReceiptIntent $intent,
         ReceiptCompletion $completion,
-    ): void {
+        stdClass $claimedRow,
+    ): stdClass {
+        $now = now()->toDateTimeString();
+        $changes = [
+            'state' => 'committed',
+            'outcome' => $completion->outcome->value,
+            'resource_type' => $completion->resourceType,
+            'resource_id' => $completion->resourceId,
+            'delivery_intent_id' => $completion->deliveryIntentId,
+            'retention' => 'active',
+            'updated_at' => $now,
+        ];
         $updated = $this->keyQuery(connection: $connection, space: $space, intent: $intent)
             ->where('state', 'in_flight')
-            ->update([
-                'state' => 'committed',
-                'outcome' => $completion->outcome->value,
-                'resource_type' => $completion->resourceType,
-                'resource_id' => $completion->resourceId,
-                'delivery_intent_id' => $completion->deliveryIntentId,
-                'retention' => 'active',
-                'updated_at' => now(),
-            ]);
+            ->update($changes);
 
         if ($updated !== 1) {
             throw ReceiptIntentException::forMessage('The in-flight receipt disappeared before commit.');
         }
+
+        return (object) array_replace((array) $claimedRow, $changes);
     }
 
     private function markRolledBack(
@@ -448,19 +460,22 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
         Space $space,
         ReceiptIntent $intent,
         int $attempt,
-    ): void {
+        stdClass $claimedRow,
+    ): stdClass {
+        $now = now()->toDateTimeString();
+        $changes = [
+            'state' => 'rolled_back',
+            'outcome' => null,
+            'resource_type' => null,
+            'resource_id' => null,
+            'delivery_intent_id' => null,
+            'retention' => 'active',
+            'updated_at' => $now,
+        ];
         $updated = $this->keyQuery(connection: $connection, space: $space, intent: $intent)
             ->where('state', 'in_flight')
             ->where('attempt', $attempt)
-            ->update([
-                'state' => 'rolled_back',
-                'outcome' => null,
-                'resource_type' => null,
-                'resource_id' => null,
-                'delivery_intent_id' => null,
-                'retention' => 'active',
-                'updated_at' => now(),
-            ]);
+            ->update($changes);
 
         if ($updated !== 1) {
             throw new ReceiptContentionException(
@@ -468,6 +483,8 @@ final readonly class ConnectionIdempotencyReceiptStore implements CommittedRecei
                 message: 'The in-flight receipt was no longer held by this attempt.',
             );
         }
+
+        return (object) array_replace((array) $claimedRow, $changes);
     }
 
     private function keyQuery(Connection $connection, Space $space, ReceiptIntent $intent): Builder

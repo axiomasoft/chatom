@@ -85,27 +85,37 @@ final class ContractSchema
 
     private static function validator(): Validator
     {
-        $validator = new Validator;
-        foreach (ContractFiles::directories() as $directory) {
-            $files = [];
-            foreach (['events', 'json-schema'] as $group) {
-                if (! is_dir($directory.'/'.$group)) {
-                    continue;
-                }
-                $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory.'/'.$group, FilesystemIterator::SKIP_DOTS));
-                foreach ($iterator as $file) {
-                    if ($file instanceof SplFileInfo && $file->getExtension() === 'json') {
-                        $files[] = $file->getPathname();
+        /** @var array<string, list<stdClass>> $parsedByKey */
+        static $parsedByKey = [];
+
+        $directories = ContractFiles::directories();
+        $key = implode("\0", $directories);
+
+        if (! isset($parsedByKey[$key])) {
+            $schemas = [];
+            foreach ($directories as $directory) {
+                foreach (['events', 'json-schema'] as $group) {
+                    if (! is_dir($directory.'/'.$group)) {
+                        continue;
+                    }
+                    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory.'/'.$group, FilesystemIterator::SKIP_DOTS));
+                    foreach ($iterator as $file) {
+                        if ($file instanceof SplFileInfo && $file->getExtension() === 'json') {
+                            $schema = json_decode((string) file_get_contents($file->getPathname()), false, flags: JSON_THROW_ON_ERROR);
+                            if ($schema instanceof stdClass && isset($schema->{'$id'})) {
+                                $schemas[] = $schema;
+                            }
+                        }
                     }
                 }
             }
-            foreach ($files as $file) {
-                $schema = json_decode((string) file_get_contents($file), false, flags: JSON_THROW_ON_ERROR);
+            $parsedByKey[$key] = $schemas;
+        }
 
-                if ($schema instanceof stdClass && isset($schema->{'$id'})) {
-                    ($validator->loader()->resolver() ?? throw new RuntimeException('Schema resolver is missing.'))->registerRaw($schema);
-                }
-            }
+        $validator = new Validator;
+        $resolver = $validator->loader()->resolver() ?? throw new RuntimeException('Schema resolver is missing.');
+        foreach ($parsedByKey[$key] as $schema) {
+            $resolver->registerRaw($schema);
         }
 
         return $validator;

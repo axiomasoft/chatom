@@ -40,10 +40,11 @@ final readonly class ForumVoteStoreRepository
      * Ensure the post's stat row exists and lock it: concurrent ballots on one post queue here, so the desired-state
      * check and the tally recompute after it see every committed ballot. Runs inside the operation's transaction.
      */
-    public function lockStats(string $messageId): void
+    public function lockStats(string $messageId): ?ForumMessageVoteStat
     {
         ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
-        ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();
+
+        return ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();
     }
 
     public function setVote(string $messageId, ActorRef $memberId, int $value): void
@@ -103,5 +104,26 @@ final readonly class ForumVoteStoreRepository
                 'needs_rerank' => true,
             ],
         );
+    }
+
+    public function updateLockedStats(
+        ForumMessageVoteStat $stat,
+        int $upCount,
+        int $downCount,
+        int $score,
+        float $wilson,
+        ?Carbon $lastVoteAt,
+    ): ForumMessageVoteStat {
+        $stat->fill([
+            'up_count' => $upCount,
+            'down_count' => $downCount,
+            'score' => $score,
+            'wilson' => $wilson,
+            'last_vote_at' => $lastVoteAt,
+            'needs_rerank' => true,
+        ]);
+        $stat->save();
+
+        return $stat;
     }
 }

@@ -57,7 +57,7 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** Webhook schema, durable fanout, retention, diagnostics and bounded telemetry labels. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class WebhooksPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
+final readonly class WebhooksPlugin implements ChatomExtension, ExtensionPlugin, WithConfiguration, WithDiagnostics, WithPanels, WithSchema, WithSlots
 {
     use Configurable;
     use ContributesToSlots;
@@ -84,19 +84,19 @@ final class WebhooksPlugin implements ChatomExtension, ExtensionPlugin, WithConf
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->configDefinitions(new ConfigSectionDefinition('chatom-webhooks', WebhooksSection::class), new ConfigSectionDefinition('chatom-webhooks.storage', WebhookStorageSection::class, readKey: 'chatom-webhooks'), new ConfigSectionDefinition('chatom-webhooks.egress', EgressProfilesSection::class))
-            ->schemaDefinition(new SchemaDefinition('webhooks', WebhooksSchemaComponent::class))
+            ->config(new ConfigSectionDefinition('chatom-webhooks', WebhooksSection::class), new ConfigSectionDefinition('chatom-webhooks.storage', WebhookStorageSection::class, readKey: 'chatom-webhooks'), new ConfigSectionDefinition('chatom-webhooks.egress', EgressProfilesSection::class))
+            ->schema(new SchemaDefinition('webhooks', WebhooksSchemaComponent::class))
             ->capability(new CapabilityDefinition('webhooks', defaultEnabled: true))
             ->spaceEntity('webhook_endpoint', 'WebhookEndpoint', WebhookStorageSection::MODEL_DEFAULTS['webhook_endpoint'])
             ->spaceEntity('webhook_delivery', 'WebhookDelivery', WebhookStorageSection::MODEL_DEFAULTS['webhook_delivery'])
-            ->outboxConsumerDefinition(new OutboxConsumerDefinition('webhooks', WebhookFanout::class))
-            ->purgeMemberDefinition(new PurgeMemberDefinition('chatom.webhooks.purge', WebhookPurgeGuard::class))
-            ->prunerDefinition(new PrunerDefinition('chatom.webhooks.deliveries', WebhookDeliveryPruner::class))
-            ->healthCheckDefinition(new HealthCheckDefinition('DOC-BACKLOG', WebhookBacklogDoctorSlice::class))
-            ->healthCheckDefinition(new HealthCheckDefinition('chatom.webhooks.worker', WebhookWorkerDoctorSlice::class))
-            ->healthCheckDefinition(new HealthCheckDefinition('DOC-EGRESS', EgressProfileDoctorSlice::class))
+            ->outboxConsumer(new OutboxConsumerDefinition('webhooks', WebhookFanout::class))
+            ->purgeMember(new PurgeMemberDefinition('chatom.webhooks.purge', WebhookPurgeGuard::class))
+            ->pruner(new PrunerDefinition('chatom.webhooks.deliveries', WebhookDeliveryPruner::class))
+            ->healthCheck(new HealthCheckDefinition('DOC-BACKLOG', WebhookBacklogDoctorSlice::class))
+            ->healthCheck(new HealthCheckDefinition('chatom.webhooks.worker', WebhookWorkerDoctorSlice::class))
+            ->healthCheck(new HealthCheckDefinition('DOC-EGRESS', EgressProfileDoctorSlice::class))
             ->telemetryLabels('failure_class', ...array_column(SuppressionReason::cases(), 'value'))
-            ->commandDefinitions(new CommandDefinition('chatom:webhooks:retry', RetryDeliveriesCommand::class), new CommandDefinition('chatom:webhooks:redrive', RedriveCommand::class), new CommandDefinition('chatom:webhooks:egress-profile', EgressProfileCommand::class), new CommandDefinition('chatom:webhooks:register', RegisterEndpointCommand::class), new CommandDefinition('chatom:webhooks:list', ListEndpointsCommand::class), new CommandDefinition('chatom:webhooks:show', ShowEndpointCommand::class), new CommandDefinition('chatom:webhooks:rotate', RotateEndpointCommand::class), new CommandDefinition('chatom:webhooks:disable', DisableEndpointCommand::class));
+            ->commands(new CommandDefinition('chatom:webhooks:retry', RetryDeliveriesCommand::class), new CommandDefinition('chatom:webhooks:redrive', RedriveCommand::class), new CommandDefinition('chatom:webhooks:egress-profile', EgressProfileCommand::class), new CommandDefinition('chatom:webhooks:register', RegisterEndpointCommand::class), new CommandDefinition('chatom:webhooks:list', ListEndpointsCommand::class), new CommandDefinition('chatom:webhooks:show', ShowEndpointCommand::class), new CommandDefinition('chatom:webhooks:rotate', RotateEndpointCommand::class), new CommandDefinition('chatom:webhooks:disable', DisableEndpointCommand::class));
     }
 
     public function configRoot(): string

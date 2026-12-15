@@ -41,6 +41,10 @@ final readonly class BadgeContributor implements MessageViewContributor
 
     public function hydrate(SpaceId $chatSpace, array $page): array
     {
+        if ($page === []) {
+            return [];
+        }
+
         $space = $this->spaces->get($chatSpace);
         $ids = array_map(static fn ($message): string => $message->id->value, $page);
         $fields = [];

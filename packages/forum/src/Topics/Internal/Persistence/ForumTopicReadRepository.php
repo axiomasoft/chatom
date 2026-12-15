@@ -82,6 +82,24 @@ final readonly class ForumTopicReadRepository
     }
 
     /**
+     * All existing slugs that start with $prefix (used to allocate the first free numeric suffix in one query).
+     *
+     * @return list<string>
+     */
+    public function existingSlugsWithPrefix(string $prefix): array
+    {
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $prefix);
+
+        /** @var list<string> */
+        return ForumTopic::query()
+            ->toBase()
+            ->whereRaw("slug LIKE ? ESCAPE '!'", [$escaped.'%'])
+            ->pluck('slug')
+            ->map(static fn (mixed $slug): string => is_string($slug) ? $slug : '')
+            ->all();
+    }
+
+    /**
      * The cursor-paginated topic list behind GET /forum/topics. Optionally narrowed to
      * a category and/or a tag, and ordered by ?sort=hot|top|latest|new — or, when no
      * sort is given, by the UNCHANGED default (created_at DESC), so the pre-ranking

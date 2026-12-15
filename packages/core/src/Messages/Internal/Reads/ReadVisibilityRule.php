@@ -11,6 +11,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Internal\Persistence\MessageHides;
 use Chatom\Messages\Models\Message;
@@ -112,17 +113,15 @@ final readonly class ReadVisibilityRule
         return $this->includesWithheld || ($status instanceof MessageStatus && ! $status->isHiddenFromStream());
     }
 
+    /** Whether a message snapshot is shown in this visibility scope. */
+    public function showsSnapshot(MessageSnapshot $snapshot): bool
+    {
+        return $this->includesWithheld || ! $snapshot->status->isHiddenFromStream();
+    }
+
     /** @return list<string> */
     private function streamStatuses(): array
     {
-        $statuses = [];
-
-        foreach (MessageStatus::cases() as $status) {
-            if (! $status->isHiddenFromStream()) {
-                $statuses[] = $status->value;
-            }
-        }
-
-        return $statuses;
+        return SqlMessageListing::streamStatuses();
     }
 }

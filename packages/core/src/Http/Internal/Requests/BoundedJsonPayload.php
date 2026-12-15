@@ -49,6 +49,6 @@ final class BoundedJsonPayload
             return true;
         }
 
-        return array_any($value, fn ($item): bool => is_array($item) && self::exceedsDepth($item, $maxDepth, $current + 1));
+        return array_any($value, fn (mixed $item): bool => is_array($item) && self::exceedsDepth($item, $maxDepth, $current + 1));
     }
 }

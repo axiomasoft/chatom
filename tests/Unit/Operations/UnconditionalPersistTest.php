@@ -48,7 +48,7 @@ it('executes the sole writer after typed graph composition and cache roundtrip f
     foreach (ConformanceProofControl::control($proof)['input']['modes'] as $mode => $cached) {
         $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r): void {
             \Chatom\Tests\Unit\Plugins\Identity\registerOperation($r);
-            $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class));
+            $r->healthCheck(new HealthCheckDefinition('fixture.health', Handler::class));
         });
         $graph = (new PluginGraphCompiler)->compile([$plugin]);
         $codec = new DefinitionsCodec;

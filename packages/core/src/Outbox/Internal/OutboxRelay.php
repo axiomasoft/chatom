@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Internal;
 
-use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -29,7 +28,7 @@ final class OutboxRelay
     public function __construct(
         private readonly SpaceTransactions $transactions,
         private readonly SpaceDefinitions $spaces,
-        private readonly OutboxWriter $writer,
+        private readonly CoreOutboxWriter $writer,
         private readonly DeliveryRelay $deliveries,
         private readonly RelayTenant $tenants,
         private readonly RelayHeartbeat $heartbeat,

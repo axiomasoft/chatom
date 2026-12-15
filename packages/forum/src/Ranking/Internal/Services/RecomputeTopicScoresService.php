@@ -59,7 +59,7 @@ final readonly class RecomputeTopicScoresService
             ->map(static fn (ForumTopic $topic): string => StoredValue::string($topic->getKey()))
             ->all();
 
-        $signals = $this->reads->signalsFor(channelIds: array_values($channelIds), scope: $scope);
+        $signals = $this->reads->signalsFor(channelIds: array_values($channelIds), scope: $scope, loadedTopics: $topics);
 
         // An accepted answer that is deleted, pending or hidden earns no bonus (it stays accepted, so a restore
         // brings the bonus back on the next rerank).

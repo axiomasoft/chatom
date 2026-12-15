@@ -10,7 +10,7 @@ use Chatom\Diagnostics\Internal\Services\PackmanHealthCheckAdapter;
 use Chatom\Documents\Internal\ImmutableJson;
 use Chatom\Events\Internal\IntegrationEventFanout;
 use Chatom\Messages\Contracts\MessageContributor;
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
@@ -138,19 +138,12 @@ final readonly class PluginContributions
         return new MediaProbes($this->container, $this->graph()->mediaProbes);
     }
 
-    /** @return list<MessagePurgeMemberV2> */
-    public function purgeMembersV2(): array
-    {
-        return $this->make(array_values(array_filter($this->graph()->purgeMembers,
-            static fn (string $class): bool => is_a($class, MessagePurgeMemberV2::class, true))), MessagePurgeMemberV2::class);
-    }
-
-    /** @return list<MessagePurgeMemberV2> Original compiled contribution order. */
+    /** @return list<MessagePurgeMember> Original compiled contribution order. */
     public function purgeSequence(): array
     {
         $members = [];
         foreach ($this->graph()->purgeMembers as $class) {
-            $members[] = Values::makeAs($this->container, $class, MessagePurgeMemberV2::class);
+            $members[] = Values::makeAs($this->container, $class, MessagePurgeMember::class);
         }
 
         return $members;
@@ -160,15 +153,6 @@ final readonly class PluginContributions
     public function outboxConsumers(): array
     {
         $consumers = $this->make($this->graph()->outboxConsumers, OutboxConsumer::class);
-        $keys = ['core.integration' => true];
-        foreach ($consumers as $consumer) {
-            $key = $consumer->key();
-
-            if ($key === '' || isset($keys[$key])) {
-                throw new LogicException('OUTBOX_CONSUMER_KEY_DUPLICATE: '.$key);
-            }
-            $keys[$key] = true;
-        }
 
         return [new IntegrationEventFanout($this, $this->container->make(DeliveryWriter::class)), ...$consumers];
     }
@@ -274,20 +258,19 @@ final readonly class PluginContributions
                 throw new LogicException("Plugin contribution {$class} does not implement {$type}.");
             }
             $slot = match ($type) {
-                HealthCheck::class => 'healthChecks', ProjectionRebuilder::class => 'rebuilders',
-                OutboxConsumer::class => 'outboxConsumers', default => null,
+                ProjectionRebuilder::class => 'rebuilders',
+                OutboxConsumer::class => 'outboxConsumers',
+                default => null,
             };
 
             if ($slot !== null) {
                 $key = match (true) {
-                    $slot === 'healthChecks' && $instance instanceof HealthCheck => $instance->code(),
                     $slot === 'rebuilders' && $instance instanceof ProjectionRebuilder => $instance->projection()->value,
                     $slot === 'outboxConsumers' && $instance instanceof OutboxConsumer => $instance->key(),
                     default => throw new LogicException('Invalid identity-bearing contribution.'),
                 };
                 $this->assertIdentity($slot, $class, $key);
                 $reserved = match ($slot) {
-                    'healthChecks' => ContributionCatalogue::CORE_HEALTH,
                     'rebuilders' => array_column(ProjectionCode::cases(), 'value'),
                     'outboxConsumers' => ['core.integration'],
                 };

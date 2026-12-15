@@ -7,7 +7,7 @@ namespace Chatom\Plugins\Internal\Compilation;
 use Chatom\Agents\Contracts\DurableAgentHandler;
 use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Agents\Data\AgentDefinition;
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\NodeUpgrader;
@@ -245,7 +245,7 @@ final readonly class ContentCompiler
         $this->checkChildState($id, $node, $definition);
 
         if ($definition->handler !== null) {
-            $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler, ExtensionHandlerV2::class, instantiable: false);
+            $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler, ExtensionHandler::class, instantiable: false);
         }
     }
 

@@ -28,7 +28,7 @@ final class AllowBotPlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->schemaDefinition(new SchemaDefinition('bots', BotsSchema::class))
+        $registrar->schema(new SchemaDefinition('bots', BotsSchema::class))
             ->agent(new AgentDefinition('bot', EchoHandler::class, MentionTrigger::class, 2, ['bot'], handlerKey: 'echo'));
     }
 }

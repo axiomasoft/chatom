@@ -52,7 +52,7 @@ final readonly class PackmanCoreStandardHealthPlugin implements ChatomExtension,
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->healthCheckDefinition(new HealthCheckDefinition(
+        $registrar->healthCheck(new HealthCheckDefinition(
             'acme.packman-health.check',
             PackmanCoreStandardHealthCheck::class,
         ));

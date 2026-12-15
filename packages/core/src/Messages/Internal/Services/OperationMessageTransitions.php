@@ -8,7 +8,7 @@ use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Enums\ChannelAction;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageTransitionResult;
@@ -29,7 +29,7 @@ use LogicException;
 use Packman\Attributes\Internal;
 
 #[Internal]
-final readonly class OperationMessageTransitions implements MessageTransitionsV2
+final readonly class OperationMessageTransitions implements MessageTransitions
 {
     public function __construct(private OperationHandles $handles, private TransactionEpochs $epochs, private MessageRepository $messages) {}
 

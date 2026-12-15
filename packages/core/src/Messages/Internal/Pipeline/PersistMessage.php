@@ -16,6 +16,7 @@ use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\CompletedMessage;
 use Chatom\Messages\Pipeline\PersistedMessage;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\OperationHandles;
@@ -35,6 +36,8 @@ final readonly class PersistMessage implements Stage
         private MessageRepository $messages,
         private MessageViewMapper $views,
         private SpaceDefinitions $spaces,
+        private ?OperationHandles $handles = null,
+        private ?ActorDirectory $actors = null,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -48,7 +51,7 @@ final readonly class PersistMessage implements Stage
             throw PipelineViolationException::because($context->operation(), 'core.persist-message', 'lost the thread root of a reply; rebuild the command with SendMessageInput::with()');
         }
 
-        $channel = resolve(OperationHandles::class)->authorized($context, $context->get(AuthorizedChannel::class))['row'];
+        $channel = ($this->handles ?? resolve(OperationHandles::class))->authorized($context, $context->get(AuthorizedChannel::class))['row'];
         $message = $this->store(data: $data, channel: $channel);
 
         // Files reach a message only through its send command: one without files has none, so reading it back asks no provider.
@@ -78,7 +81,9 @@ final readonly class PersistMessage implements Stage
         }
         PendingEvents::of($context)->add(fn (): MessageSent => new MessageSent(
             space: $context->space(),
-            message: $this->views->map($message, $this->spaces->get($context->space())),
+            message: $context->has(CompletedMessage::class)
+                ? $context->get(CompletedMessage::class)->message
+                : $this->views->map($message, $this->spaces->get($context->space())),
             clientMessageId: $data->clientMessageId,
         ));
 
@@ -89,7 +94,7 @@ final readonly class PersistMessage implements Stage
         return $this->messages->create(
             attributes: [
                 'channel_id' => $data->channelId,
-                'sender_type' => resolve(ActorDirectory::class)->refOf($data->sender)->type,
+                'sender_type' => ($this->actors ?? resolve(ActorDirectory::class))->refOf($data->sender)->type,
                 'sender_id' => $data->sender->getChatomId(),
                 'type' => $data->type,
                 'content' => $data->content?->toArray(),

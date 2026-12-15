@@ -121,7 +121,7 @@
             "Chatom\\Notifications\\Contracts\\PushDriver",
             "Chatom\\Messages\\Contracts\\SearchDriver",
             "Chatom\\Storage\\Contracts\\StorageDriver",
-            "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
+            "Chatom\\Documents\\Contracts\\ExtensionHandler",
             "Chatom\\Documents\\Contracts\\MessageNodePayload",
             "Chatom\\Documents\\Contracts\\NodeStateStore",
             "Chatom\\Documents\\Contracts\\ProvidesViewerProjection",
@@ -169,15 +169,15 @@
         ],
         "facade_methods": [
             "channels",
+            "documents",
+            "members",
+            "mentions",
             "messages",
-            "space",
-            "spaces",
             "pins",
-            "presence",
             "reactions",
-            "readReceipts",
-            "typing",
-            "registerSpace"
+            "readState",
+            "realtime",
+            "spaces"
         ],
         "commands": [
             "chatom:about",
@@ -202,7 +202,6 @@
         ]
     },
     "ts_exports": [
-        "//",
         "ActorRef",
         "AddMemberInput",
         "Attachment",

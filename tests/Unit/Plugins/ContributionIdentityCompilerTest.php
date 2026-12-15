@@ -72,16 +72,16 @@ beforeEach(function (): void {
 function typedIdentityCases(): array
 {
     return [
-        'config' => ['configDefinitions', new ConfigSectionDefinition('fixture.config', Section::class)],
-        'schema' => ['schemaDefinition', new SchemaDefinition('fixture', Schema::class)],
-        'commands' => ['commandDefinitions', new CommandDefinition('fixture:command', ConsoleCommand::class)],
-        'spaces' => ['spaceDefinition', new SpaceDefinition('fixture', Provider::class)],
-        'rebuilders' => ['rebuilderDefinition', new RebuilderDefinition('PRJ-FIXTURE', Handler::class)],
-        'healthChecks' => ['healthCheckDefinition', new HealthCheckDefinition('fixture.health', Handler::class)],
-        'pruners' => ['prunerDefinition', new PrunerDefinition('fixture.pruner', Handler::class)],
-        'purgeMembers' => ['purgeMemberDefinition', new PurgeMemberDefinition('fixture.purge', Handler::class)],
-        'outboxConsumers' => ['outboxConsumerDefinition', new OutboxConsumerDefinition('fixture.handler', Handler::class)],
-        'messageContributors' => ['messageContributorDefinition', new MessageContributorDefinition('fixture.handler', Handler::class, ['fixture_field'])],
+        'config' => ['config', new ConfigSectionDefinition('fixture.config', Section::class)],
+        'schema' => ['schema', new SchemaDefinition('fixture', Schema::class)],
+        'commands' => ['commands', new CommandDefinition('fixture:command', ConsoleCommand::class)],
+        'spaces' => ['space', new SpaceDefinition('fixture', Provider::class)],
+        'rebuilders' => ['rebuilder', new RebuilderDefinition('PRJ-FIXTURE', Handler::class)],
+        'healthChecks' => ['healthCheck', new HealthCheckDefinition('fixture.health', Handler::class)],
+        'pruners' => ['pruner', new PrunerDefinition('fixture.pruner', Handler::class)],
+        'purgeMembers' => ['purgeMember', new PurgeMemberDefinition('fixture.purge', Handler::class)],
+        'outboxConsumers' => ['outboxConsumer', new OutboxConsumerDefinition('fixture.handler', Handler::class)],
+        'messageContributors' => ['messageContributor', new MessageContributorDefinition('fixture.handler', Handler::class, ['fixture_field'])],
     ];
 }
 
@@ -118,8 +118,8 @@ it('rejects duplicate declarations of every typed identity even from the same ow
 })->with(array_keys(ContributionCatalogue::DEFINITIONS));
 
 it('rejects distinct handler classes with one logical key for either owner order', function (bool $sameOwner, bool $reverse, string $method): void {
-    $type = $method === 'healthCheckDefinition' ? HealthCheckDefinition::class : OutboxConsumerDefinition::class;
-    $key = $method === 'healthCheckDefinition' ? 'fixture.health' : 'chatom.forum.flag-audit';
+    $type = $method === 'healthCheck' ? HealthCheckDefinition::class : OutboxConsumerDefinition::class;
+    $key = $method === 'healthCheck' ? 'fixture.health' : 'chatom.forum.flag-audit';
     $a = OwnerPlugin::define(new PluginManifest('fixture.identity'), static function (PluginRegistrar $r) use ($sameOwner, $method, $type, $key): void {
         $r->{$method}(new $type($key, Handler::class));
 
@@ -135,28 +135,28 @@ it('rejects distinct handler classes with one logical key for either owner order
             expect($e->getMessage())->toContain('other.identity');
         }
     });
-})->with([false, true])->with([false, true])->with(['healthCheckDefinition', 'outboxConsumerDefinition']);
+})->with([false, true])->with([false, true])->with(['healthCheck', 'outboxConsumer']);
 
 it('preclaims reserved core identities and message output fields', function (string $method, object $definition): void {
     $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->{$method}($definition));
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))->toThrow(InvalidPluginGraphException::class, '(core, fixture.identity)');
 })->with([
-    ['healthCheckDefinition', new HealthCheckDefinition('DOC-CONFIG', Handler::class)],
-    ['outboxConsumerDefinition', new OutboxConsumerDefinition('core.integration', Handler::class)],
-    ['rebuilderDefinition', new RebuilderDefinition('PRJ-ACTIVITY', Handler::class)],
-    ['schemaDefinition', new SchemaDefinition('core', Schema::class)],
-    ['configDefinitions', new ConfigSectionDefinition('chatom.messages', Section::class)],
-    ['messageContributorDefinition', new MessageContributorDefinition('nodes', Handler::class, [])],
-    ['messageContributorDefinition', new MessageContributorDefinition('fixture.handler', Handler::class, ['nodes'])],
-    ['messageContributorDefinition', new MessageContributorDefinition('fixture.handler', Handler::class, ['attachments'])],
-    ['commandDefinitions', new CommandDefinition('chatom:doctor', ConsoleCommand::class)],
+    ['healthCheck', new HealthCheckDefinition('DOC-CONFIG', Handler::class)],
+    ['outboxConsumer', new OutboxConsumerDefinition('core.integration', Handler::class)],
+    ['rebuilder', new RebuilderDefinition('PRJ-ACTIVITY', Handler::class)],
+    ['schema', new SchemaDefinition('core', Schema::class)],
+    ['config', new ConfigSectionDefinition('chatom.messages', Section::class)],
+    ['messageContributor', new MessageContributorDefinition('nodes', Handler::class, [])],
+    ['messageContributor', new MessageContributorDefinition('fixture.handler', Handler::class, ['nodes'])],
+    ['messageContributor', new MessageContributorDefinition('fixture.handler', Handler::class, ['attachments'])],
+    ['commands', new CommandDefinition('chatom:doctor', ConsoleCommand::class)],
     ['stage', StageDefinition::make('core.parse-mentions')->for('message.send')->in(Phase::Validate)->handledBy(RuntimeStage::class)],
 ]);
 
 it('rejects overlapping owned output fields even under different contributor keys', function (): void {
     $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r
-        ->messageContributorDefinition(new MessageContributorDefinition('fixture.one', Handler::class, ['widget']))
-        ->messageContributorDefinition(new MessageContributorDefinition('fixture.two', OtherHandler::class, ['widget'])));
+        ->messageContributor(new MessageContributorDefinition('fixture.one', Handler::class, ['widget']))
+        ->messageContributor(new MessageContributorDefinition('fixture.two', OtherHandler::class, ['widget'])));
     expect(fn () => (new PluginGraphCompiler)->compile([$plugin]))->toThrow(InvalidPluginGraphException::class, 'message output field widget');
 });
 
@@ -181,7 +181,7 @@ function identityRuntime(CompiledPluginGraph $graph): PluginContributions
 }
 
 it('checks declared and actual runtime identity including cached definitions', function (bool $cached): void {
-    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->healthCheckDefinition(new HealthCheckDefinition('fixture.wrong', Handler::class)));
+    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->healthCheck(new HealthCheckDefinition('fixture.wrong', Handler::class)));
     $graph = (new PluginGraphCompiler)->compile([$plugin]);
     $codec = new DefinitionsCodec;
 
@@ -192,7 +192,7 @@ it('checks declared and actual runtime identity including cached definitions', f
 })->with([false, true]);
 
 it('rejects malformed cache identities instead of silently replacing a compiled handler', function (string $mutation): void {
-    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class)));
+    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->healthCheck(new HealthCheckDefinition('fixture.health', Handler::class)));
     $codec = new DefinitionsCodec;
     $encoded = $codec->encode((new PluginGraphCompiler)->compile([$plugin]));
     match ($mutation) {
@@ -285,8 +285,8 @@ it('composes the existing pipeline compiler for unknown capabilities missing anc
 
 it('canonicalizes shuffled declarations as well as shuffled plugin registration', function (): void {
     $definitions = [
-        static fn (PluginRegistrar $r) => $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class)),
-        static fn (PluginRegistrar $r) => $r->prunerDefinition(new PrunerDefinition('fixture.prune', Handler::class)),
+        static fn (PluginRegistrar $r) => $r->healthCheck(new HealthCheckDefinition('fixture.health', Handler::class)),
+        static fn (PluginRegistrar $r) => $r->pruner(new PrunerDefinition('fixture.prune', Handler::class)),
         static fn (PluginRegistrar $r) => $r->telemetryLabels('fixture_kind', 'second'),
         static fn (PluginRegistrar $r) => $r->telemetryLabels('fixture_kind', 'first'),
     ];
@@ -319,7 +319,7 @@ it('refuses a delivery consumer used as an in-transaction stage instead of the S
 
 it('rejects a cached graph that reintroduces an explicitly disabled owner', function (): void {
     $proofObservations = [];
-    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->healthCheckDefinition(new HealthCheckDefinition('fixture.health', Handler::class)));
+    $plugin = OwnerPlugin::define(new PluginManifest('fixture.identity'), static fn (PluginRegistrar $r) => $r->healthCheck(new HealthCheckDefinition('fixture.health', Handler::class)));
     $codec = new DefinitionsCodec;
     $encoded = $codec->encode((new PluginGraphCompiler)->compile([$plugin]));
     $encoded['a']['disabled'] = ['@a' => ['fixture.identity']];

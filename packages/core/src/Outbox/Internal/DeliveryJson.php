@@ -16,10 +16,27 @@ final class DeliveryJson
     /** @param array<string, mixed> $value */
     public static function encode(array $value): string
     {
+        return self::encodeCanonical(self::canonical($value));
+    }
+
+    /**
+     * Validate, reject credentials, and canonicalize a JSON object without serializing yet.
+     *
+     * @param  array<string, mixed>  $value
+     * @return array<array-key, mixed>
+     */
+    public static function canonical(array $value): array
+    {
         $copy = ImmutableJson::object($value);
         self::rejectCredentials($copy);
 
-        return json_encode(CanonicalJson::of($copy), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+        return CanonicalJson::of($copy);
+    }
+
+    /** @param array<array-key, mixed> $canonical */
+    public static function encodeCanonical(array $canonical): string
+    {
+        return json_encode($canonical, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
     }
 
     /** @param array<array-key, mixed> $value */

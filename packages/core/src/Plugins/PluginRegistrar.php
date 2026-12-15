@@ -16,7 +16,7 @@ use Chatom\Events\EventFamily;
 use Chatom\Events\EventSubscription;
 use Chatom\Events\Internal\IntegrationSubscriptionDelivery;
 use Chatom\Http\RouteContribution;
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Contracts\MessageViewContributor;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -72,7 +72,7 @@ use Packman\Doctor\Contracts\HealthCheck as PackmanHealthCheck;
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
  * routeGroups?: list<RouteContribution>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck|PackmanHealthCheck|DoctorCheck>>, pruners?: list<class-string<RetentionPruner>>,
- * purgeMembers?: list<class-string<MessagePurgeMemberV2>>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
+ * purgeMembers?: list<class-string<MessagePurgeMember>>, outboxConsumers?: list<class-string<OutboxConsumer>>, deliveries?: list<DeliveryDefinition>, searchProjections?: list<\Chatom\Search\Data\SearchProjectionDefinition>, auditSinks?: list<\Chatom\Audit\Data\AuditSinkDefinition>,
  * messageContributors?: list<class-string<MessageViewContributor>>, messageFiles?: list<class-string<MessageFileSource>>, mediaProbes?: list<array{string, class-string<MediaProbe>}>, spaceEntities?: list<array{string, string, class-string<Model>, class-string<Model>}>,
  * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
  * eventFamilies?: list<EventFamily>, eventSubscriptions?: list<EventSubscription>, telemetryLabels?: list<array{string, list<string>}>
@@ -226,7 +226,6 @@ final class PluginRegistrar
         return $this;
     }
 
-    /** A versioned document node: its codec, upgrade chain and interaction policy (PLUGIN_DUPLICATE_CONTRIBUTION on a taken slug). */
     public function agent(AgentDefinition $agent): self
     {
         $this->declarations['agents'][] = $agent;
@@ -234,6 +233,7 @@ final class PluginRegistrar
         return $this;
     }
 
+    /** A versioned document node: its codec, upgrade chain and interaction policy (PLUGIN_DUPLICATE_CONTRIBUTION on a taken slug). */
     public function node(NodeDefinition $node): self
     {
         $this->declarations['nodes'][] = $node;
@@ -265,7 +265,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function configDefinitions(ConfigSectionDefinition ...$sections): self
+    public function config(ConfigSectionDefinition ...$sections): self
     {
         foreach ($sections as $definition) {
             $this->declarations['config'][] = $definition;
@@ -275,7 +275,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function schemaDefinition(SchemaDefinition $component): self
+    public function schema(SchemaDefinition $component): self
     {
         $this->declarations['schema'][] = $component;
 
@@ -283,7 +283,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function commandDefinitions(CommandDefinition ...$commands): self
+    public function commands(CommandDefinition ...$commands): self
     {
         foreach ($commands as $definition) {
             $this->declarations['commands'][] = $definition;
@@ -293,7 +293,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function spaceDefinition(SpaceDefinition $provider): self
+    public function space(SpaceDefinition $provider): self
     {
         $this->declarations['spaces'][] = $provider;
 
@@ -301,7 +301,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function rebuilderDefinition(RebuilderDefinition $rebuilder): self
+    public function rebuilder(RebuilderDefinition $rebuilder): self
     {
         $this->declarations['rebuilders'][] = $rebuilder;
 
@@ -309,7 +309,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function healthCheckDefinition(HealthCheckDefinition $check): self
+    public function healthCheck(HealthCheckDefinition $check): self
     {
         $this->declarations['healthChecks'][] = $check;
 
@@ -317,7 +317,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function prunerDefinition(PrunerDefinition $pruner): self
+    public function pruner(PrunerDefinition $pruner): self
     {
         $this->declarations['pruners'][] = $pruner;
 
@@ -325,7 +325,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function purgeMemberDefinition(PurgeMemberDefinition $member): self
+    public function purgeMember(PurgeMemberDefinition $member): self
     {
         $this->declarations['purgeMembers'][] = $member;
 
@@ -333,7 +333,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function outboxConsumerDefinition(OutboxConsumerDefinition $consumer): self
+    public function outboxConsumer(OutboxConsumerDefinition $consumer): self
     {
         $this->declarations['outboxConsumers'][] = $consumer;
 
@@ -341,7 +341,7 @@ final class PluginRegistrar
     }
 
     /** Explicit identity; the handler is resolved only when used at runtime. */
-    public function messageContributorDefinition(MessageContributorDefinition $contributor): self
+    public function messageContributor(MessageContributorDefinition $contributor): self
     {
         $this->declarations['messageContributors'][] = $contributor;
 

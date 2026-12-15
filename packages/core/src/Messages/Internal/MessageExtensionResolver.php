@@ -12,12 +12,14 @@ use Chatom\Documents\Data\NodeStateReadBatch;
 use Chatom\Documents\Data\NodeStateReference;
 use Chatom\Documents\Data\NodeStateSnapshot;
 use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Documents\Internal\Data\NodeStanding;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Internal\Values;
+use Illuminate\Contracts\Container\Container;
 use LogicException;
 use Packman\Attributes\Internal;
 
@@ -45,6 +47,7 @@ final readonly class MessageExtensionResolver
     public function __construct(
         private NodeRegistry $nodes,
         private CapabilityRegistry $capabilities,
+        private ?Container $container = null,
     ) {
         $this->versioning = new NodeVersioning($nodes);
     }
@@ -75,84 +78,87 @@ final readonly class MessageExtensionResolver
         }
 
         $nodes = [];
+        $hasNodes = false;
 
         foreach ($messages as $key => $message) {
-            $nodes[$key] = $this->document(message: $message)?->extensionNodes() ?? [];
-        }
-
-        $state = $this->loadOwnedState($nodes, SpaceId::from($space ?? 'default'));
-
-        $resolved = [];
-
-        foreach ($nodes as $key => $attrsList) {
-            // A bigint key comes back from the array as an int.
-            $resolved[$key] = $this->resolveNodes(attrsList: $attrsList, key: (string) $key, state: $state);
-        }
-
-        return $resolved;
-    }
-
-    /**
-     * @param  array<int, array<string, mixed>>  $attrsList  the message's extension node attrs
-     * @param  array<string, array<string, array<string, mixed>>>  $state  childModel => "{messageKey}\0{instanceId}" => data
-     * @return list<ResolvedExtension>
-     */
-    private function resolveNodes(array $attrsList, string $key, array $state): array
-    {
-        $resolved = [];
-
-        foreach ($attrsList as $attrs) {
-            $entry = $this->resolveNode(attrs: $attrs, messageKey: $key, state: $state);
-
-            if ($entry instanceof ResolvedExtension) {
-                $resolved[] = $entry;
+            $extNodes = $this->document(message: $message)?->extensionNodes() ?? [];
+            $nodes[$key] = $extNodes;
+            if ($extNodes !== []) {
+                $hasNodes = true;
             }
         }
 
+        if (! $hasNodes) {
+            return array_fill_keys(array_keys($nodes), []);
+        }
+
+        /** @var array<array-key, list<array{slug: string, instanceId: string, fallback: ?string, standing: NodeStanding}>> $parsed */
+        $parsed = [];
+        foreach ($nodes as $key => $attrsList) {
+            $parsed[$key] = [];
+            foreach ($attrsList as $attrs) {
+                $slug = $attrs['ext'] ?? null;
+                $instanceId = $attrs['instanceId'] ?? null;
+
+                if (! is_string($slug) || $slug === '' || ! is_string($instanceId) || $instanceId === '') {
+                    continue;
+                }
+
+                $parsed[$key][] = [
+                    'slug' => $slug,
+                    'instanceId' => $instanceId,
+                    'fallback' => is_string($attrs['fallbackText'] ?? null) ? $attrs['fallbackText'] : null,
+                    'standing' => $this->versioning->standing($attrs),
+                ];
+            }
+        }
+
+        $state = $this->loadOwnedState($parsed, SpaceId::from($space ?? 'default'));
+
+        $resolved = [];
+
+        foreach ($parsed as $key => $entries) {
+            // A bigint key comes back from the array as an int.
+            $resolved[$key] = $this->resolveNodes(entries: $entries, key: (string) $key, state: $state);
+        }
+
         return $resolved;
     }
 
     /**
-     * @param  array<string, mixed>  $attrs
-     * @param  array<string, array<string, array<string, mixed>>>  $state
+     * @param  list<array{slug: string, instanceId: string, fallback: ?string, standing: NodeStanding}>  $entries
+     * @param  array<string, array<string, array<string, mixed>>>  $state  childModel => "{messageKey}\0{instanceId}" => data
+     * @return list<ResolvedExtension>
      */
-    private function resolveNode(array $attrs, string $messageKey, array $state): ?ResolvedExtension
+    private function resolveNodes(array $entries, string $key, array $state): array
     {
-        $slug = $attrs['ext'] ?? null;
+        $resolved = [];
 
-        if (! is_string($slug) || $slug === '') {
-            return null;
+        foreach ($entries as $entry) {
+            $standing = $entry['standing'];
+            // An unknown node is opaque: its stored data is shown untouched, with no child state merged over it.
+            $data = $standing->known()
+                ? $this->mergeChildState(
+                    slug: $entry['slug'],
+                    nodeData: $standing->data,
+                    messageKey: $key,
+                    instanceId: $entry['instanceId'],
+                    state: $state,
+                )
+                : $standing->data;
+
+            $resolved[] = new ResolvedExtension(
+                type: $entry['slug'],
+                version: $standing->version,
+                instanceId: $entry['instanceId'],
+                fallbackText: $entry['fallback'],
+                data: $data,
+                status: $standing->status,
+                reason: $standing->reason,
+            );
         }
 
-        $instanceId = $attrs['instanceId'] ?? null;
-
-        if (! is_string($instanceId) || $instanceId === '') {
-            return null;
-        }
-
-        $standing = $this->versioning->standing($attrs);
-        $fallback = is_string($attrs['fallbackText'] ?? null) ? $attrs['fallbackText'] : null;
-
-        // An unknown node is opaque: its stored data is shown untouched, with no child state merged over it.
-        $data = $standing->known()
-            ? $this->mergeChildState(
-                slug: $slug,
-                nodeData: $standing->data,
-                messageKey: $messageKey,
-                instanceId: $instanceId,
-                state: $state,
-            )
-            : $standing->data;
-
-        return new ResolvedExtension(
-            type: $slug,
-            version: $standing->version,
-            instanceId: $instanceId,
-            fallbackText: $fallback,
-            data: $data,
-            status: $standing->status,
-            reason: $standing->reason,
-        );
+        return $resolved;
     }
 
     /**
@@ -187,20 +193,20 @@ final readonly class MessageExtensionResolver
     /**
      * One owner batch across all its slugs, chunked by references rather than by message or instance.
      *
-     * @param  array<array-key, array<int, array<string, mixed>>>  $nodes
+     * @param  array<array-key, list<array{slug: string, instanceId: string, fallback: ?string, standing: NodeStanding}>>  $parsed
      * @return array<string, array<string, array<string, mixed>>>
      */
-    private function loadOwnedState(array $nodes, SpaceId $space): array
+    private function loadOwnedState(array $parsed, SpaceId $space): array
     {
         if (! $this->capabilities->forSpace($space->value)->allowsRead(Capability::ExtensionChildStorage)) {
             return [];
         }
         $groups = [];
-        foreach ($nodes as $message => $attributes) {
-            foreach ($attributes as $attrs) {
-                $slug = $attrs['ext'] ?? null;
+        foreach ($parsed as $message => $entries) {
+            foreach ($entries as $entry) {
+                $slug = $entry['slug'];
 
-                if (! is_string($slug) || ! $this->nodes->has($slug) || ! $this->versioning->standing($attrs)->known()) {
+                if (! $this->nodes->has($slug) || ! $entry['standing']->known()) {
                     continue;
                 }
                 $definition = $this->nodes->get($slug);
@@ -208,14 +214,14 @@ final readonly class MessageExtensionResolver
                 if (! $definition->usesChildState() || $definition->stateStore === null) {
                     continue;
                 }
-                $reference = new NodeStateReference(MessageId::from($message), $slug, Values::string($attrs['instanceId']));
+                $reference = new NodeStateReference(MessageId::from($message), $slug, $entry['instanceId']);
                 $identity = $reference->message->value."\0".$slug."\0".$reference->instanceId;
                 $groups[$definition->stateStore][$identity] = $reference;
             }
         }
         $state = [];
         foreach ($groups as $class => $references) {
-            $store = resolve($class);
+            $store = $this->container instanceof Container ? $this->container->make($class) : resolve($class);
 
             if (! $store instanceof NodeStateStore) {
                 throw new LogicException('Registered child-state owner must implement NodeStateStore.');

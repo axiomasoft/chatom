@@ -149,7 +149,21 @@ final class PublicBudget
             }
 
             if ($addition['compatibility'] === 'breaking') {
-                $errors[] = 'required Implement method is breaking: '.$key;
+                $promoted = $record['promoted_from'] ?? null;
+                $parts = explode('/', (string) ($record['manifest_symbol'] ?? ''));
+                $method = $parts[4] ?? null;
+                $normalizedBase = sdNormalizePhpApiManifest($base[$record['package']] ?? []);
+                $normalizedCandidate = sdNormalizePhpApiManifest($candidate[$record['package']] ?? []);
+                $validPromotion = is_string($promoted)
+                    && $method !== null
+                    && isset($normalizedBase['types'][$promoted])
+                    && ! isset($normalizedCandidate['types'][$promoted])
+                    && sdPublicCategory($promoted, $normalizedBase['types'][$promoted]) === $addition['category']
+                    && array_key_exists($method, $normalizedBase['types'][$promoted]['methods'] ?? []);
+
+                if (! $validPromotion) {
+                    $errors[] = 'required Implement method is breaking: '.$key;
+                }
             }
         }
         foreach (array_diff_key($expected, $seen) as $key => $_) {

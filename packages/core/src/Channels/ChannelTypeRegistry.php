@@ -15,7 +15,7 @@ use Packman\Attributes\SpiKind;
  * definitions or compiled config overrides over the core presets.
  */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class ChannelTypeRegistry
+final readonly class ChannelTypeRegistry
 {
     /**
      * @param  array<string, ChannelTypeDefinition>  $types

@@ -49,11 +49,11 @@ final class BoardPlugin implements ChatomExtension, ExtensionPlugin
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->configDefinitions(new ConfigSectionDefinition('acme-board', BoardSection::class))
-            ->schemaDefinition(new SchemaDefinition('acme_board', BoardSchemaComponent::class))
-            ->schemaDefinition(new SchemaDefinition('acme_board_threads', BoardThreadsSchemaComponent::class))
+            ->config(new ConfigSectionDefinition('acme-board', BoardSection::class))
+            ->schema(new SchemaDefinition('acme_board', BoardSchemaComponent::class))
+            ->schema(new SchemaDefinition('acme_board_threads', BoardThreadsSchemaComponent::class))
             ->channelType(self::TYPE, self::channelType())
-            ->spaceDefinition(new SpaceDefinition(BoardSpaceProvider::SPACE, BoardSpaceProvider::class))
+            ->space(new SpaceDefinition(BoardSpaceProvider::SPACE, BoardSpaceProvider::class))
             ->operation(OperationDefinition::make(self::CREATE_TOPIC)->command(CreateTopic::class))
             ->stage(StageDefinition::make('acme-board.authorize-create-topic')->for(self::CREATE_TOPIC)->in(Phase::Authorize)->handledBy(AuthorizeCreateTopic::class))
             ->stage(StageDefinition::make('acme-board.reauthorize-create-topic')->for(self::CREATE_TOPIC)->in(Phase::Reauthorize)->handledBy(AuthorizeCreateTopic::class))

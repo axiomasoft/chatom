@@ -12,7 +12,7 @@ configuring spaces, or diagnosing a setup. For writing a plugin, use `chatom-plu
 
 ## Install
 
-1. `composer require axiomasoft/chatom` (permit RC dependencies first while chatom is a release candidate).
+1. `composer require axiomasoft/chatom`.
 2. `php artisan chatom:install` publishes `config/chatom.php`, asks for the primary-key strategy (`uuid7`, `ulid` or
    `bigint`) and runs the migrations. The service provider `Chatom\ChatomServiceProvider` is auto-discovered.
 3. `php artisan chatom:about` confirms what is installed; `php artisan chatom:doctor` reports problems.

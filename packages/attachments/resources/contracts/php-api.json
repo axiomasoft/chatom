@@ -7,7 +7,7 @@
             "layer": "spi",
             "since": "1.0",
             "final": true,
-            "readonly": false,
+            "readonly": true,
             "abstract": false,
             "extends": [],
             "implements": [
@@ -896,7 +896,7 @@
                     "readonly": false,
                     "visibility": "protected",
                     "static": false,
-                    "default": "['message_id', 'type', 'url', 'size_bytes', 'name', 'meta', 'state', 'storage_key', 'storage_driver', 'channel_id', 'actor_type', 'actor_id']",
+                    "default": "['message_id', 'type', 'url', 'size_bytes', 'position', 'name', 'meta', 'state', 'storage_key', 'storage_driver', 'channel_id', 'actor_type', 'actor_id']",
                     "doc": [],
                     "hooks": []
                 }

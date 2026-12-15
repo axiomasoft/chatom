@@ -112,6 +112,15 @@
                             "optional": false,
                             "default": null,
                             "flags": 1
+                        },
+                        {
+                            "name": "contentLimits",
+                            "type": "array",
+                            "by_reference": false,
+                            "variadic": false,
+                            "optional": true,
+                            "default": "['below_trust_level' => 1, 'max_links' => null, 'max_mentions' => null]",
+                            "flags": 1
                         }
                     ],
                     "return": null,
@@ -1089,7 +1098,7 @@
             "layer": "spi",
             "since": "1.0",
             "final": true,
-            "readonly": false,
+            "readonly": true,
             "abstract": false,
             "extends": [],
             "implements": [

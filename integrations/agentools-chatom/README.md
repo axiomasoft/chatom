@@ -119,7 +119,7 @@ it supplies no background-job principal or managed profile publication. The
 existing integration plan and Edufy profile README record exact installed proof
 and the remaining knowledge/artifact/Actions, lifecycle and live speech contracts.
 
-`IncomingConsumer` registers `agentools.chatom.input` through `outboxConsumerDefinition` and `DeliveryDefinition`.
+`IncomingConsumer` registers `agentools.chatom.input` through `outboxConsumer` and `DeliveryDefinition`.
 It captures only `message.created` and `message.restored` for current, visible regular messages from non-AgenTools actors.
 `IncomingSelection` is local commit-time routing configuration: it must do no network/queue/other-connection work.
 Selected assistants and policy expectations are captured once in the existing Chatom delivery ledger. Retries never
@@ -280,7 +280,7 @@ The one incoming outbox consumer also stages lifecycle work in the source transa
 covers source fencing, context, summary, memory candidates, history/search, provider cache, context cache and temporary
 payloads. Each intent carries tenant/origin/canonical-space/source refs, event identity, revision watermark, cause and
 one dependency. Dispatch uses `DeliveryWriter`, the existing scanner/relay, bounded retries and operator redrive.
-`MessagePurgeMemberV2` stages a separate ref-only cleanup fact and the same dependency intents before source deletion.
+`MessagePurgeMember` stages a separate ref-only cleanup fact and the same dependency intents before source deletion.
 All purge vetoes run first. External cleanup begins after commit and does not require the deleted source to be readable.
 Duplicate or reordered invalidations must preserve max watermarks and a closed latch at every receiver.
 

@@ -13,7 +13,7 @@ use Chatom\Agents\Internal\Services\AgentReplyRetentionPruner;
 use Chatom\Audit\AuditIntents;
 use Chatom\Audit\Contracts\AuditIds;
 use Chatom\Audit\Contracts\IdempotentAuditSink;
-use Chatom\Audit\Internal\AuditSettings;
+use Chatom\Audit\Internal\CoreAuditIntents;
 use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Audit\Internal\Services\AuditIdFactory;
 use Chatom\Authorization\Contracts\Authorizer;
@@ -66,14 +66,13 @@ use Chatom\Messages\Contracts\MessageReadLocks;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\MessageStreamAggregates;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Contracts\MessageViewerProjection;
 use Chatom\Messages\Contracts\ViewerMessageReader;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
 use Chatom\Messages\Internal\Persistence\EloquentRecoveryReader;
-use Chatom\Messages\Internal\Reads\ReadStorage;
 use Chatom\Messages\Internal\Reads\SnapshotViewerProjection;
 use Chatom\Messages\Internal\Reads\SqlMessageListing;
 use Chatom\Messages\Internal\Reads\SqlMessageSnapshots;
@@ -98,6 +97,9 @@ use Chatom\Operations\Internal\ReceiptChannelReads;
 use Chatom\Operations\Internal\Services\PipelineOperations;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\DeliveryWriter;
+use Chatom\Outbox\Internal\CoreDeliveryWriter;
+use Chatom\Outbox\Internal\CoreOutboxWriter;
+use Chatom\Outbox\Internal\RelayHeartbeat;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Internal\Contracts\PinRepository;
@@ -121,8 +123,8 @@ use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Internal\Bootstrap\SchemaBootstrap;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\CompiledSchemaSpaceResolver;
-use Chatom\Search\Internal\SearchProjectionPrivacy;
-use Chatom\Search\Internal\SearchProjectionSettings;
+use Chatom\Search\Internal\CoreSearchProjectionWriter;
+use Chatom\Search\Internal\SqlSearchProjectionSource;
 use Chatom\Search\SearchProjectionSource;
 use Chatom\Search\SearchProjectionWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -147,7 +149,6 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use LogicException;
 use Packman\Attributes\Internal;
-use ReflectionClass;
 use WeakMap;
 
 /**
@@ -160,7 +161,7 @@ final class CoreBindings
     {
         $app->bind(DefinitionsLoader::class);
 
-        $app->bind(static function (Application $app): ActorDirectory {
+        $app->scoped(ActorDirectory::class, static function (Application $app): ActorDirectory {
             $classes = $app->make(ActorSettings::class)->providers;
 
             if ($classes === []) {
@@ -196,7 +197,7 @@ final class CoreBindings
 
         SchemaBootstrap::register($app);
 
-        $app->singleton(
+        $app->bind(
             SpaceRegistry::class,
             static fn (Application $app): SpaceRegistry => $app->make(RuntimeDefinitions::class)->spaces,
         );
@@ -226,14 +227,17 @@ final class CoreBindings
             static fn (Application $app): ChatManager => new ChatManager(drivers: $app->make(DriverSettings::class), container: $app),
         );
 
-        $app->singleton(
+        $app->bind(
             CapabilityRegistry::class,
             static fn (Application $app): CapabilityRegistry => $app->make(RuntimeDefinitions::class)->capabilities,
         );
-        $app->singleton(
-            Capabilities::class,
-            static fn (Application $app): Capabilities => new RegistryCapabilities($app->make(CapabilityRegistry::class)),
-        );
+        $app->bind(static function (Application $app): Capabilities {
+            /** @var WeakMap<RuntimeDefinitions, Capabilities> $registries */
+            static $registries = new WeakMap;
+            $definitions = $app->make(RuntimeDefinitions::class);
+
+            return $registries[$definitions] ??= new RegistryCapabilities($definitions->capabilities);
+        });
         $app->bind(Authorizer::class, MemberAuthorizer::class);
         $app->bind(ChannelPolicies::class, ResolvingChannelPolicies::class);
         $app->bind(MessageSnapshotReader::class, SqlMessageSnapshots::class);
@@ -246,19 +250,26 @@ final class CoreBindings
         $app->bind(ViewerMessageReader::class, SqlViewerMessages::class);
         $app->bind(MessageViewerProjection::class, SnapshotViewerProjection::class);
         $app->bind(MessageReadLocks::class, TransactionReadLocks::class);
-        $app->bind(MessageStreamAggregates::class, SqlStreamAggregates::class);
+        $app->scoped(MessageStreamAggregates::class, SqlStreamAggregates::class);
+        $app->scoped(RelayHeartbeat::class);
         $app->register(TransactionEventsServiceProvider::class);
         $app->singleton(TransactionEpochs::class);
         $app->scoped(ReceiptChannelReads::class);
         $app->scoped(OperationHandles::class);
-        $app->bind(MessageTransitionsV2::class, OperationMessageTransitions::class);
+        $app->bind(MessageTransitions::class, OperationMessageTransitions::class);
 
         // Stateless resolver obtains immutable settings from the current definitions.
-        $app->singleton(EventFamilyRegistry::class, static fn (Application $app): EventFamilyRegistry => new EventFamilyRegistry([
-            ...EventFamilyRegistry::withDefaults()->all(),
-            ...$app->make(RuntimeDefinitions::class)->plugins->eventFamilies,
-        ]));
-        $app->singleton(EventEnvelopeFactory::class, ContainerEventEnvelopeFactory::class);
+        $app->bind(static function (Application $app): EventFamilyRegistry {
+            /** @var WeakMap<RuntimeDefinitions, EventFamilyRegistry> $registries */
+            static $registries = new WeakMap;
+            $definitions = $app->make(RuntimeDefinitions::class);
+
+            return $registries[$definitions] ??= new EventFamilyRegistry([
+                ...EventFamilyRegistry::withDefaults()->all(),
+                ...$definitions->plugins->eventFamilies,
+            ]);
+        });
+        $app->scoped(EventEnvelopeFactory::class, ContainerEventEnvelopeFactory::class);
         $app->scoped(IntegrationEvents::class, IntegrationEventRecorder::class);
         $app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
         $app->bind(MediaProbes::class, static fn (Application $app): MediaProbes => $app->make(PluginContributions::class)->mediaProbes());
@@ -281,6 +292,7 @@ final class CoreBindings
         $app->bind(ReactionRepository::class, EloquentReactionRepository::class);
         $app->bind(PinRepository::class, EloquentPinRepository::class);
         $app->bind(MentionRepository::class, EloquentMentionRepository::class);
+        $app->bind(OutboxWriter::class, CoreOutboxWriter::class);
         $app->bind(OutboundEventSink::class, OutboxWriter::class);
         $app->bind(IdempotencyReceiptStore::class, ConnectionIdempotencyReceiptStore::class);
         $app->bind(RecoveryReader::class, EloquentRecoveryReader::class);
@@ -314,49 +326,15 @@ final class CoreBindings
         );
         $app->when(DatabaseAuditRecorder::class)
             ->needs(ConnectionInterface::class)
-            ->give(static fn (Application $app) => $app->make('db')->connection(($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->connection));
+            ->give(static fn (): ?ConnectionInterface => null);
         $app->when(DatabaseAuditRecorder::class)->needs('$table')
             ->give(static fn (Application $app): string => ($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->table('audit_records'));
         $app->singleton(Signals::class);
         // Audit producers capture the current tenant context; resolve them anew for each consumer.
-        $app->bind(DeliveryWriter::class, static fn (Application $app): DeliveryWriter => self::constructHidden(
-            DeliveryWriter::class,
-            [
-                $app->make(SpaceTransactions::class),
-                $app->make(SpaceDefinitions::class),
-                $app->make(PluginContributions::class),
-                $app->make(TenantContext::class),
-            ],
-        ));
-        $app->bind(SearchProjectionSource::class, static fn (Application $app): SearchProjectionSource => self::constructHidden(
-            SearchProjectionSource::class,
-            [
-                $app->make(ReadStorage::class),
-                $app->make(SpaceTransactions::class),
-            ],
-        ));
-        $app->bind(SearchProjectionWriter::class, static fn (Application $app): SearchProjectionWriter => self::constructHidden(
-            SearchProjectionWriter::class,
-            [
-                $app->make(SearchProjectionSettings::class),
-                $app->make(PluginContributions::class),
-                $app->make(DeliveryWriter::class),
-                $app->make(OutboxWriter::class),
-                $app->make(SpaceDefinitions::class),
-                $app->make(SearchProjectionPrivacy::class),
-            ],
-        ));
-        $app->bind(AuditIntents::class, static fn (Application $app): AuditIntents => self::constructHidden(
-            AuditIntents::class,
-            [
-                $app->make(AuditSettings::class),
-                $app->make(SpaceTransactions::class),
-                $app->make(DeliveryWriter::class),
-                $app->make(PluginContributions::class),
-                $app->make(TenantContext::class),
-                $app->make(IdempotentAuditSink::class),
-            ],
-        ));
+        $app->bind(DeliveryWriter::class, CoreDeliveryWriter::class);
+        $app->bind(SearchProjectionSource::class, SqlSearchProjectionSource::class);
+        $app->bind(SearchProjectionWriter::class, CoreSearchProjectionWriter::class);
+        $app->bind(AuditIntents::class, CoreAuditIntents::class);
         $app->bind(AuditIds::class, AuditIdFactory::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
@@ -392,23 +370,5 @@ final class CoreBindings
         $app->alias(Chatom::class, 'chatom');
 
         RepairBindings::register($app);
-    }
-
-    /**
-     * @template T of object
-     *
-     * @param  class-string<T>  $class
-     * @param  list<mixed>  $arguments
-     * @return T
-     */
-    private static function constructHidden(string $class, array $arguments): object
-    {
-        $reflection = new ReflectionClass($class);
-        $constructor = $reflection->getConstructor()
-            ?? throw new LogicException("Missing constructor for {$class}.");
-        $instance = $reflection->newInstanceWithoutConstructor();
-        $constructor->invokeArgs($instance, $arguments);
-
-        return $instance;
     }
 }

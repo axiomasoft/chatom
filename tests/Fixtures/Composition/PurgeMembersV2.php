@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Composition;
 
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Facades\DB;
 
-class PurgeMemberV2 implements MessagePurgeMemberV2
+class PurgeMemberV2 implements MessagePurgeMember
 {
     public static array $calls = [];
 

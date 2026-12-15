@@ -77,7 +77,7 @@ function occSpy(bool $answer = true): OutboxConsumer
     app()->instance($class, $spy);
     $namespace = FixturePlugins::namespaceOf($class);
     app()->instance($class, $spy);
-    FixturePlugins::add(app(), $namespace, [['outboxConsumerDefinition', [new OutboxConsumerDefinition('contract.spy', $class)]]]);
+    FixturePlugins::add(app(), $namespace, [['outboxConsumer', [new OutboxConsumerDefinition('contract.spy', $class)]]]);
 
     return $spy;
 }

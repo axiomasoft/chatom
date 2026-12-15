@@ -139,7 +139,7 @@
             "kind": "producer",
             "owner": "audit",
             "family": "audit",
-            "class": "Chatom\\Audit\\AuditIntents",
+            "class": "Chatom\\Audit\\Internal\\CoreAuditIntents",
             "classes": [
                 "Chatom\\Audit\\Internal\\AuditDelivery",
                 "Chatom\\Audit\\Internal\\RecordOperationAudit",
@@ -151,7 +151,7 @@
             "required": true,
             "ledger": "core",
             "intent": {
-                "producer": "Chatom\\Audit\\AuditIntents",
+                "producer": "Chatom\\Audit\\Internal\\CoreAuditIntents",
                 "storage": "outbox_deliveries",
                 "write": "->stage(",
                 "evidence": [
@@ -169,7 +169,7 @@
             "kind": "producer",
             "owner": "search",
             "family": "search",
-            "class": "Chatom\\Search\\SearchProjectionWriter",
+            "class": "Chatom\\Search\\Internal\\CoreSearchProjectionWriter",
             "classes": [
                 "Chatom\\Search\\Internal\\SearchProjectionDelivery"
             ],
@@ -178,7 +178,7 @@
             "required": true,
             "ledger": "core",
             "intent": {
-                "producer": "Chatom\\Search\\SearchProjectionWriter",
+                "producer": "Chatom\\Search\\Internal\\CoreSearchProjectionWriter",
                 "storage": "outbox_deliveries",
                 "write": "->stage(",
                 "evidence": [

@@ -656,16 +656,6 @@
             "phase": "P3"
         },
         {
-            "fqcn": "Chatom\\Agents\\Internal\\Data\\AgentDepth",
-            "owner": "core",
-            "target": "Chatom\\Agents\\Internal\\Data\\AgentDepth",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Agents/Internal/Data/AgentDepth.php",
-            "target_marker": "internal",
-            "action": "keep",
-            "phase": null
-        },
-        {
             "fqcn": "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
             "owner": "core",
             "target": "Chatom\\Agents\\Internal\\Pipeline\\CaptureAgentInvocations",
@@ -1483,6 +1473,16 @@
             "target_marker": "internal",
             "action": "new",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Audit\\Internal\\CoreAuditIntents",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Audit/Internal/CoreAuditIntents.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
@@ -3468,9 +3468,9 @@
         {
             "fqcn": null,
             "owner": "core",
-            "target": "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
+            "target": "Chatom\\Documents\\Contracts\\ExtensionHandler",
             "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Contracts/ExtensionHandlerV2.php",
+            "target_path": "packages/core/src/Documents/Contracts/ExtensionHandler.php",
             "target_marker": "SpiI",
             "action": "new",
             "phase": "P2",
@@ -3786,17 +3786,6 @@
             "target_marker": "Api",
             "action": "keep",
             "phase": null
-        },
-        {
-            "fqcn": null,
-            "owner": "core",
-            "target": "Chatom\\Documents\\Internal\\Compatibility\\FirstPartyOwners",
-            "target_owner": "core",
-            "target_path": "packages/core/src/Documents/Internal/Compatibility/FirstPartyOwners.php",
-            "target_marker": "internal",
-            "action": "new",
-            "phase": "P2",
-            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Documents\\Internal\\Console\\UpgradeNodesCommand",
@@ -4909,6 +4898,16 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Internal\\Plugin\\ForumPurgeMember",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Internal/Plugin/ForumPurgeMember.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Forum\\Internal\\Repair\\ForumRankRebuilder",
@@ -7592,16 +7591,16 @@
             "target": "Chatom\\Messages\\Contracts\\MessagePurge",
             "target_owner": "core",
             "target_path": "packages/core/src/Messages/Contracts/MessagePurge.php",
-            "target_marker": "SpiI",
+            "target_marker": "SpiC",
             "action": "new",
             "phase": "P3"
         },
         {
             "fqcn": null,
             "owner": "core",
-            "target": "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
+            "target": "Chatom\\Messages\\Contracts\\MessagePurgeMember",
             "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Contracts/MessagePurgeMemberV2.php",
+            "target_path": "packages/core/src/Messages/Contracts/MessagePurgeMember.php",
             "target_marker": "SpiI",
             "action": "new",
             "phase": "P2",
@@ -7643,9 +7642,9 @@
         {
             "fqcn": null,
             "owner": "core",
-            "target": "Chatom\\Messages\\Contracts\\MessageTransitionsV2",
+            "target": "Chatom\\Messages\\Contracts\\MessageTransitions",
             "target_owner": "core",
-            "target_path": "packages/core/src/Messages/Contracts/MessageTransitionsV2.php",
+            "target_path": "packages/core/src/Messages/Contracts/MessageTransitions.php",
             "target_marker": "SpiC",
             "action": "new",
             "phase": "P2",
@@ -9993,6 +9992,26 @@
             "phase": "P2"
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\CoreDeliveryWriter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/CoreDeliveryWriter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Outbox\\Internal\\CoreOutboxWriter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Outbox/Internal/CoreOutboxWriter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Outbox\\Internal\\Data\\OutboundIntent",
             "owner": "core",
             "target": "Chatom\\Outbox\\Internal\\Data\\OutboundIntent",
@@ -10755,6 +10774,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Plugins\\Internal\\FirstPartyOwners",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Plugins/Internal/FirstPartyOwners.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P2",
+            "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
         },
         {
             "fqcn": "Chatom\\Plugins\\Internal\\PluginContributions",
@@ -12830,6 +12860,16 @@
             "phase": "P3"
         },
         {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\CoreSearchProjectionWriter",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/CoreSearchProjectionWriter.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
+        },
+        {
             "fqcn": "Chatom\\Search\\Internal\\Drivers\\DatabaseDriverFactory",
             "owner": "search",
             "target": "Chatom\\Search\\Internal\\Drivers\\DatabaseDriverFactory",
@@ -12929,6 +12969,16 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": null,
+            "owner": "core",
+            "target": "Chatom\\Search\\Internal\\SqlSearchProjectionSource",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Search/Internal/SqlSearchProjectionSource.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4"
         },
         {
             "fqcn": "Chatom\\Search\\SearchProjectionSource",

@@ -28,7 +28,11 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class PollStateStore implements NodeStateStore
 {
-    public function __construct(private SchemaSpaceResolver $spaces, private MessageReadLocks $locks) {}
+    public function __construct(
+        private SchemaSpaceResolver $spaces,
+        private MessageReadLocks $locks,
+        private SpaceTransactions $transactions,
+    ) {}
 
     private function model(NodeStateKey $key): PollExtension
     {
@@ -38,7 +42,7 @@ final readonly class PollStateStore implements NodeStateStore
 
         $model = PollExtension::forSpace($this->spaces->resolve($key->space->value));
 
-        if ($model->getConnection() !== resolve(SpaceTransactions::class)->connection($key->space)) {
+        if ($model->getConnection() !== $this->transactions->connection($key->space)) {
             throw new LogicException('Poll state connection differs from its originating space.');
         }
 
@@ -76,6 +80,11 @@ final readonly class PollStateStore implements NodeStateStore
     public function reconcile(NodeStateReconciliation $reconciliation): void
     {
         $this->locks->assertValid($reconciliation->locks, $reconciliation->space, [$reconciliation->channel]);
+
+        if ($reconciliation->nodeSlugs === []) {
+            return;
+        }
+
         $model = $this->model(new NodeStateKey($reconciliation->space, $reconciliation->message, $reconciliation->nodeSlugs[0], 'validation'));
         foreach ($reconciliation->nodeSlugs as $slug) {
             $this->assertOwner($slug);

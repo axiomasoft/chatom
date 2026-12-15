@@ -22,12 +22,12 @@ For a bot, read [Building a bot](/advanced/agents) after this page. For tests, r
 | You want to | Contribute | Registrar method |
 | --- | --- | --- |
 | Add a new kind of content to a message | A document node with a codec and upgraders | `node()` |
-| Store your own data per space | A typed schema definition | `schemaDefinition()` |
+| Store your own data per space | A typed schema definition | `schema()` |
 | Change what happens when a message is sent, edited or reacted to | A pipeline stage | `stage()` |
 | Add a write that chatom does not have | An operation, with its own stages | `operation()` |
 | Announce something to listeners | An event family | `eventFamily()` |
 | Add an HTTP endpoint | A typed protected route group | `routeGroup()` |
-| Add settings | Typed config definitions | `configDefinitions()` |
+| Add settings | Typed config definitions | `config()` |
 | Plug in a storage, push, search, presence or broadcast backend | A driver factory | `driver()` |
 | Add a bot | An agent definition | `agent()` |
 | Add operator tooling | Commands, a health check, a pruner, a rebuilder | `commands()`, `healthCheck()`, `pruner()`, `rebuilder()` |
@@ -99,12 +99,14 @@ The rebuilder copies authoritative `badge_awards` to `badge_award_projection`. I
 
 ```php
 use Chatom\Plugins\Contracts\ChatomExtension;
+use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest as PackmanPluginManifest;
 use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-final class AcmeBadgePlugin implements ChatomExtension, ExtensionPlugin
+final readonly class AcmeBadgePlugin implements ChatomExtension, ExtensionPlugin
 {
     public function manifest(): PackmanPluginManifest
     {
@@ -119,7 +121,9 @@ final class AcmeBadgePlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->config(BadgeSection::class)->schema(BadgeSchemaComponent::class);
+        $registrar
+            ->config(new ConfigSectionDefinition('chatom-badge', BadgeSection::class))
+            ->schema(new SchemaDefinition('acme_badge', BadgeSchemaComponent::class));
     }
 }
 ```
@@ -127,7 +131,7 @@ final class AcmeBadgePlugin implements ChatomExtension, ExtensionPlugin
 `ChatomExtension` and `ExtensionPlugin` are `#[Spi(kind: IMPLEMENT)]`; `PackmanPluginManifest`, `PluginRegistrar` and `Plugins` are `#[Spi(kind: CALL)]`.
 The manifest carries no version: Composer is the version authority.
 
-| `id` — dot-separated lowercase kebab-case segments (`PluginManifest::ID_PATTERN`). Ids starting with `chatom.`
+- `id` — dot-separated lowercase kebab-case segments (`PluginManifest::ID_PATTERN`). Ids starting with `chatom.`
   or `core` are reserved for classes in the `Chatom\` namespace.
 - `resourceRoot` — the absolute `resources` directory of the plugin (`contracts/` inside it holds the OpenAPI document, JSON schemas and event schemas). A relative path or one with a `..` segment fails with `PLUGIN_INVALID_RESOURCE_ROOT`.
 
@@ -159,23 +163,23 @@ Every argument is a class name, a scalar or a readonly value object, so the grap
 
 | Method | Contribution |
 | --- | --- |
-| `config(string ...$sections)` | `ConfigSection` classes; their settings are bound to the compiled definitions |
-| `schema(string $component)` | a `SchemaComponent`, built with the compiled sections |
+| `config(ConfigSectionDefinition ...$sections)` | `ConfigSection` definitions; their settings are bound to the compiled definitions |
+| `schema(SchemaDefinition $component)` | a `SchemaComponent` definition, built with the compiled sections |
 | `stage(StageDefinition $stage)` | a pipeline stage (see [Operation pipelines](/advanced/pipelines)) |
 | `operation(OperationDefinition $operation)` | a plugin operation (below) |
 | `channelType(string $key, ChannelTypeDefinition $type)` | a channel type; `chatom.channel_types.<key>` and core presets win |
-| `space(string $provider)` | a `ChatSpaceProvider` |
+| `space(SpaceDefinition $provider)` | a `ChatSpaceProvider` definition |
 | `capability(CapabilityDefinition $capability)` | a capability id, its evaluator and its default for spaces that do not set the feature |
 | `driver(DriverKind $kind, string $name, string $factory, bool $default = false)` | a `DriverFactory` for a `DriverKind`: `Storage`, `Push`, `Search`, `Presence` or `Broadcast` |
 | `agent(AgentDefinition $agent)` | a bot: an actor type, its handler and its trigger policy (see [Building a bot](/advanced/agents)) |
 | `routeGroup(RouteContribution $routes)` | a typed route group loaded inside the chatom API route group |
-| `commands(string ...$commands)` | console commands |
-| `rebuilder(string $rebuilder)` | a `ProjectionRebuilder` for `chatom:repair` |
-| `healthCheck(string $check)` | a `HealthCheck` slice of `chatom:doctor` |
-| `pruner(string $pruner)` | a `RetentionPruner` for `chatom:prune` |
-| `purgeMember(string $member)` | a `MessagePurgeMemberV2` taking part in message purge |
-| `outboxConsumer(string $consumer)` | an `OutboxConsumer` |
-| `messageViewContributor(string $contributor)` | a `MessageViewContributor` (send rules, payloads, `hydrate()` of snapshot page views) |
+| `commands(CommandDefinition ...$commands)` | console command definitions |
+| `rebuilder(RebuilderDefinition $rebuilder)` | a `ProjectionRebuilder` definition for `chatom:repair` |
+| `healthCheck(HealthCheckDefinition $check)` | a `HealthCheck` slice of `chatom:doctor` |
+| `pruner(PrunerDefinition $pruner)` | a `RetentionPruner` definition for `chatom:prune` |
+| `purgeMember(PurgeMemberDefinition $member)` | a `MessagePurgeMember` taking part in message purge |
+| `outboxConsumer(OutboxConsumerDefinition $consumer)` | an `OutboxConsumer` definition |
+| `messageContributor(MessageContributorDefinition $contributor)` | a `MessageViewContributor` (send rules, payloads, `hydrate()` of snapshot page views) |
 | `spaceEntity(string $key, string $tableSuffix, string $model)` | the base model `chatom:make-space` scaffolds for a space entity |
 | `model(string $key, string $model)` | the default model of `chatom.models.<key>`; the host's own `chatom.models.<key>` wins |
 | `node(NodeDefinition $node)` | a versioned document node (below) |
@@ -267,7 +271,7 @@ The badge node uses `NodeStorage::Inline`: its versioned payload stays in the me
 The child table records awards at send time and does not replace that payload or become its mutable
 node state. Editing a badge later does not change the award recorded at send time. An interactive
 node whose data lives in a child store instead declares `NodeStorage::ChildState`, a `NodeStateStore`,
-schema component ID and an `ExtensionHandlerV2`; its restrictions are listed below.
+schema component ID and an `ExtensionHandler`; its restrictions are listed below.
 
 ### Routes
 
@@ -330,7 +334,7 @@ $registrar->node(
 | `kind(NodeKind $kind)` | `Block` (its own line, default) or `Inline` |
 | `storage(NodeStorage $storage, ?string $stateModel, ?string $schemaComponent)` | `Inline` (default), `External` (data stored elsewhere, e.g. an attachment) or `ChildState`, which also names the typed child model and the **id** of the plugin's schema component that creates its table |
 | `reference(ReferencePolicy $policy)` | `Snapshot` (default), `Reference` or `Both` |
-| `interactive(string $handler)` | an `ExtensionHandlerV2` owns the node's actions |
+| `interactive(string $handler)` | an `ExtensionHandler` owns the node's actions |
 
 Codecs and upgraders are created with `new`: no container, no constructor arguments, and pure functions of their
 input, because the same upgrade chain runs lazily on read, on edit and in `chatom:nodes:upgrade`. A `NodeUpgrader`
@@ -388,16 +392,16 @@ final class AttachmentsPlugin implements ChatomExtension, ExtensionPlugin, WithC
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->configDefinitions(new ConfigSectionDefinition('chatom-attachments', AttachmentsSection::class))
-            ->schemaDefinition(new SchemaDefinition('attachments', AttachmentsSchemaComponent::class))
+            ->config(new ConfigSectionDefinition('chatom-attachments', AttachmentsSection::class))
+            ->schema(new SchemaDefinition('attachments', AttachmentsSchemaComponent::class))
             ->capability(new CapabilityDefinition('attachments', AttachmentsCapabilityEvaluator::class, defaultEnabled: true, diagnosticCode: 'CAP-ATT-001'))
             ->spaceEntity('attachment', 'Attachment', Attachment::class, defaultModel: DefaultAttachment::class)
-            ->messageContributorDefinition(new MessageContributorDefinition('attachments', AttachmentMessageContribution::class, fields: []))
+            ->messageContributor(new MessageContributorDefinition('attachments', AttachmentMessageContribution::class, fields: []))
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)->handledBy(ValidateAttachments::class))
             ->node(ImageNode::definition())
             ->driver(DriverKind::Storage, 'flysystem', FlysystemDriverFactory::class, default: true)
             ->routeGroup(new RouteContribution('chatom.attachments.api', dirname(__FILE__, 2).'/routes/api.php'))
-            ->commandDefinitions(new CommandDefinition('chatom:attachments:sweep', SweepAttachmentsCommand::class));
+            ->commands(new CommandDefinition('chatom:attachments:sweep', SweepAttachmentsCommand::class));
     }
 }
 ```
@@ -475,7 +479,7 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 | `PLUGIN_INVALID_CONTRIBUTION` | a contribution of the wrong type, or a node with a malformed slug, a version below 1 or an unusable codec |
 | `NODE_UPGRADE_CHAIN` | a node's upgraders do not cover exactly 1 … version-1, one step each in order, or one is not an instantiable `NodeUpgrader` |
 | `NODE_CHILD_STATE` | `ChildState` without a state model or the id of a schema component of the same plugin, `ChildState` above version 1 or with upgraders, or another storage that declares a model or component |
-| `NODE_HANDLER` | a node handler that is not an `ExtensionHandlerV2` |
+| `NODE_HANDLER` | a node handler that is not an `ExtensionHandler` |
 
 ## First-party companions
 

@@ -33,9 +33,11 @@ import {
   computed,
   inject,
   provide,
+  toValue,
   type Component,
   type ComputedRef,
   type InjectionKey,
+  type MaybeRefOrGetter,
 } from "vue";
 import type { ChannelId, MessageExtension, MessageId } from "@axiomasoft/chatom";
 
@@ -151,12 +153,13 @@ export function provideExtensionState(
  * child-row state merged onto the snapshot (resolved OVERRIDES snapshot).
  */
 export function useExtensionState(
-  instanceId: string,
+  instanceId: MaybeRefOrGetter<string>,
 ): ComputedRef<Record<string, unknown> | undefined> {
   const state = inject(extensionStateKey, undefined);
   return computed(() => {
+    const id = toValue(instanceId);
     const list = state?.value ?? EMPTY_STATE;
-    const match = list.find((entry) => entry.instanceId === instanceId);
+    const match = list.find((entry) => entry.instanceId === id);
     return match?.data;
   });
 }

@@ -120,6 +120,7 @@ final class AgentRoutesSchema implements SchemaComponent, SchemaStep
             $exactCollation($table->string('policy_revision', 191));
             $table->primary(['bot_id', 'channel_id', 'message_id'], $schema->name(self::CAPTURE_BINDINGS_TABLE, 'primary'));
             $schema->check($table, 'source_rev_check', 'source_revision > 0');
+            $schema->check($table, 'policy_rev_check', 'length(trim(policy_revision)) > 0');
         });
 
         if ($schema->driver() === 'sqlite') {

@@ -118,10 +118,10 @@ final readonly class ForumSearchProjector
             throw new LogicException('SEARCH_PROJECTION_TRANSACTION_REQUIRED');
         }
         $definition = $this->writer->definition() ?? throw new LogicException('SEARCH_PROJECTION_SINK_REQUIRED');
-        $rows = $connection->table($this->spaces->get($space)->table('search_projection_state'));
-        $rows->insertOrIgnore(['message_id' => $messageId, 'channel_id' => $channelId,
+        $table = $this->spaces->get($space)->table('search_projection_state');
+        $connection->table($table)->insertOrIgnore(['message_id' => $messageId, 'channel_id' => $channelId,
             'destination_id' => $definition->destinationId, 'generation' => $this->writer->generation(), 'revision' => 0]);
-        $row = $rows->where('message_id', $messageId)->where('destination_id', $definition->destinationId)->lockForUpdate()->first();
+        $row = $connection->table($table)->where('message_id', $messageId)->where('destination_id', $definition->destinationId)->lockForUpdate()->first();
 
         if ($row === null || StoredValue::integer($row->generation) > $this->writer->generation()) {
             throw new LogicException('SEARCH_PROJECTION_GENERATION_REGRESSED');
@@ -138,8 +138,10 @@ final readonly class ForumSearchProjector
         }
         $revision = StoredValue::integer($row->revision) + 1;
         $sourceId = (string) Str::uuid7();
-        $rows->update(['revision' => $revision, 'generation' => $this->writer->generation(),
-            'kind' => $kind, 'content_hash' => $hash, 'source_id' => $sourceId]);
+        $connection->table($table)->where('message_id', $messageId)->where('destination_id', $definition->destinationId)->update([
+            'revision' => $revision, 'generation' => $this->writer->generation(),
+            'kind' => $kind, 'content_hash' => $hash, 'source_id' => $sourceId,
+        ]);
         $tenant = $this->tenants->current();
         $documentId = hash('sha256', json_encode([$tenant?->value, $space->value, $messageId], JSON_THROW_ON_ERROR));
         $this->writer->stage($space, $sourceId, [

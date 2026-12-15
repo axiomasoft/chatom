@@ -8,11 +8,11 @@
  * last error, and `await` the dispatch's `result` so an `act()` caller can react
  * to the settled projected state (or a rejection).
  *
- * Pairs with Slice-5's `useExtensionState(instanceId)`: a stateful renderer reads
+ * Pairs with `useExtensionState(instanceId)`: a stateful renderer reads
  * the resolved `data` from `useExtensionState` and drives changes through `act`.
  *
  * Two call forms:
- *  - EXPLICIT (back-compat): pass `(channelId, messageId, instanceId)` when the
+ *  - EXPLICIT: pass `(channelId, messageId, instanceId)` when the
  *    host wires the ids itself.
  *  - THREADED: pass only `(instanceId)` inside an extension renderer rendered by
  *    `<ChatomContent :channel-id :message-id>` — the channel/message ids come from
@@ -64,7 +64,7 @@ export function useExtensionAction(
   instanceId: MaybeRefOrGetter<string>,
 ): UseExtensionAction;
 /**
- * Explicit form (back-compat) — the host supplies all three ids.
+ * Explicit form — the host supplies all three ids.
  */
 export function useExtensionAction(
   channelId: MaybeRefOrGetter<ChannelId>,
@@ -79,6 +79,7 @@ export function useExtensionAction(
   const chat = useChatom();
   const pending = ref(false);
   const error = ref<unknown>(null);
+  let inFlight = 0;
 
   // One-arg threaded form vs three-arg explicit form. In the threaded form the
   // channel/message ids come from the injected message context (the ids
@@ -100,6 +101,7 @@ export function useExtensionAction(
     value?: unknown,
     optimistic?: ExtensionOptimistic,
   ): Promise<Record<string, unknown>> {
+    inFlight += 1;
     pending.value = true;
     error.value = null;
     try {
@@ -115,7 +117,8 @@ export function useExtensionAction(
       error.value = err;
       throw err;
     } finally {
-      pending.value = false;
+      inFlight -= 1;
+      pending.value = inFlight > 0;
     }
   }
 

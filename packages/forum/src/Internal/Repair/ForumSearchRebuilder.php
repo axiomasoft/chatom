@@ -41,6 +41,8 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         private SearchProjectionWriter $writer,
         private SpaceTransactions $transactions,
         private ChannelSnapshotReader $channels,
+        private SearchProjectionSource $source,
+        private ForumSearchProjector $projector,
     ) {}
 
     public function projection(): Projection
@@ -135,14 +137,13 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('wrong_space');
         }
 
-        resolve(SpaceTransactions::class)->run($space->spaceId(), function () use ($space, $id): void {
-            $message = resolve(SearchProjectionSource::class)->find($space->spaceId(), MessageId::from($id));
-            $projector = resolve(ForumSearchProjector::class);
+        $this->transactions->run($space->spaceId(), function () use ($space, $id): void {
+            $message = $this->source->find($space->spaceId(), MessageId::from($id));
 
-            if ($message === null) {
-                $projector->remove($id);
+            if (! $message instanceof MessageSnapshot) {
+                $this->projector->remove($id);
             } else {
-                $projector->project($message);
+                $this->projector->project($message);
             }
         });
     }

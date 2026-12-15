@@ -116,7 +116,7 @@
             "Chatom\\Agents\\Contracts\\DurableAgentHandler",
             "Chatom\\Agents\\Contracts\\DurableAgentReply",
             "Chatom\\Audit\\Contracts\\IdempotentAuditSink",
-            "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
+            "Chatom\\Documents\\Contracts\\ExtensionHandler",
             "Chatom\\Documents\\Contracts\\MessageNodePayload",
             "Chatom\\Documents\\Contracts\\NodeStateStore",
             "Chatom\\Documents\\Contracts\\ProvidesViewerProjection",
@@ -170,15 +170,15 @@
         ],
         "facade_methods": [
             "channels",
+            "documents",
+            "members",
+            "mentions",
             "messages",
             "pins",
-            "presence",
             "reactions",
-            "readReceipts",
-            "registerSpace",
-            "space",
-            "spaces",
-            "typing"
+            "readState",
+            "realtime",
+            "spaces"
         ],
         "commands": [
             "chatom:about",
@@ -203,7 +203,6 @@
         ]
     },
     "ts_exports": [
-        "//",
         "ActorRef",
         "AddMemberInput",
         "Attachment",

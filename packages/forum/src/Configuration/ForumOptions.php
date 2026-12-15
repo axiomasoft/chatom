@@ -46,6 +46,7 @@ final readonly class ForumOptions implements OptionsFactory
      * @param  list<string>  $forumModes
      * @param  array<string, string>  $models
      * @param  array<string, bool>  $features
+     * @param  array{below_trust_level: int, max_links: ?int, max_mentions: ?int}  $contentLimits
      */
     public function __construct(
         public string $httpProfile,
@@ -58,6 +59,11 @@ final readonly class ForumOptions implements OptionsFactory
         public string $forumMode,
         public array $forumModes,
         public int $defaultTrustLevel,
+        public array $contentLimits = [
+            'below_trust_level' => 1,
+            'max_links' => null,
+            'max_mentions' => null,
+        ],
     ) {}
 
     /**
@@ -187,6 +193,11 @@ final readonly class ForumOptions implements OptionsFactory
         }
 
         $defaultTrustLevel = 100;
+        $contentLimits = [
+            'below_trust_level' => 1,
+            'max_links' => null,
+            'max_mentions' => null,
+        ];
         if (array_key_exists('moderation', $config)) {
             if (! is_array($config['moderation'])) {
                 $validator->add($path.'.moderation', 'must be an array');
@@ -215,11 +226,15 @@ final readonly class ForumOptions implements OptionsFactory
                             }
                             $raw = $limits[$key];
                             if ($raw === null && $nullable) {
+                                $contentLimits[$key] = null;
+
                                 continue;
                             }
                             $parsedLimit = self::parseInt($raw);
                             if ($parsedLimit === null || $parsedLimit < 0 || $parsedLimit > 1000) {
                                 $validator->add($path.'.moderation.content_limits.'.$key, 'must be an integer between 0 and 1000');
+                            } else {
+                                $contentLimits[$key] = $parsedLimit;
                             }
                         }
                     }
@@ -240,6 +255,7 @@ final readonly class ForumOptions implements OptionsFactory
             forumMode: $forumMode,
             forumModes: $forumModes,
             defaultTrustLevel: $defaultTrustLevel,
+            contentLimits: $contentLimits,
         );
     }
 

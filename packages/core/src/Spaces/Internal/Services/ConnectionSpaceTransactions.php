@@ -45,18 +45,17 @@ final readonly class ConnectionSpaceTransactions implements OperationTransaction
     /** @param  Closure(): void  $callback */
     public function afterCommitOnConnection(string $connection, Closure $callback): void
     {
-        $this->assertDeclared($connection);
-        $this->database->connection($connection)->afterCommit($callback);
+        $this->declaredConnection($connection)->afterCommit($callback);
     }
 
     public function connection(SpaceId $space): Connection
     {
-        return $this->database->connection($this->connectionName($space));
+        return $this->declaredConnection($this->spaces->get($space)->connectionName());
     }
 
     public function schema(SpaceId $space): Builder
     {
-        return $this->database->connection($this->connectionName($space))->getSchemaBuilder();
+        return $this->connection($space)->getSchemaBuilder();
     }
 
     public function assertSame(SpaceId $space, Model $model): void
@@ -78,8 +77,7 @@ final readonly class ConnectionSpaceTransactions implements OperationTransaction
 
     public function transaction(string $connection, Closure $work): mixed
     {
-        $this->assertDeclared($connection);
-        $db = $this->database->connection($connection);
+        $db = $this->declaredConnection($connection);
         $start = $db->transactionLevel();
 
         try {
@@ -95,33 +93,30 @@ final readonly class ConnectionSpaceTransactions implements OperationTransaction
 
     public function level(string $connection): int
     {
-        $this->assertDeclared($connection);
-
-        return $this->database->connection($connection)->transactionLevel();
+        return $this->declaredConnection($connection)->transactionLevel();
     }
 
     public function rollBackTo(string $connection, int $level): void
     {
-        $this->assertDeclared($connection);
-        $this->database->connection($connection)->rollBack($level);
+        $this->declaredConnection($connection)->rollBack($level);
     }
 
     private function connectionName(SpaceId $space): string
     {
         $name = $this->spaces->get($space)->connectionName();
-        $this->assertDeclared($name);
+        $this->declaredConnection($name);
 
         return $name;
     }
 
-    private function assertDeclared(string $name): void
+    private function declaredConnection(string $name): Connection
     {
         if ($name === '') {
             throw UnknownSpaceConnectionException::forMessage('Space connection name must not be empty.');
         }
 
         try {
-            $this->database->connection($name);
+            return $this->database->connection($name);
         } catch (InvalidArgumentException) {
             throw UnknownSpaceConnectionException::forMessage("Unknown space database connection [{$name}].");
         }

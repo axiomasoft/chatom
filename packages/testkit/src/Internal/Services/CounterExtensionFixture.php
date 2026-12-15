@@ -43,7 +43,7 @@ final class CounterExtensionFixture
     public static function install(): void
     {
         FixturePlugins::add(app(), __NAMESPACE__, [
-            ['healthCheckDefinition', [new HealthCheckDefinition('chatom.testkit.stored-sources', CounterStoredSourcesHealthCheck::class)]],
+            ['healthCheck', [new HealthCheckDefinition('chatom.testkit.stored-sources', CounterStoredSourcesHealthCheck::class)]],
         ], 'counter-health');
         self::register();
         self::migrate();

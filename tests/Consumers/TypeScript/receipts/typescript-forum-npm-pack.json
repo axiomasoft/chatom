@@ -2,16 +2,16 @@
     "row_id": "typescript-forum-npm-pack",
     "status": "green",
     "expect": "green",
-    "observed_at": "2026-10-21T22:48:57+00:00",
-    "node": "v24.12.0",
-    "npm": "11.6.2",
+    "observed_at": "2026-12-15T06:52:10+00:00",
+    "node": "v26.13.1",
+    "npm": "11.20.0",
     "command": "scripts/test-typescript-reference-consumer.sh",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0.tgz": "e200d31c49a9097455ba0694f8f531c883e7f0aa07f7e2d7149892fb2a0ac74a",
-        "axiomasoft-chatom-attachments-1.0.0.tgz": "b37fcb03e7a41cdb4484640ec97f0592262d5711b8dd2824c422f3d25e6702f0",
-        "axiomasoft-chatom-poll-1.0.0.tgz": "d912a9d8e87ded2daeb1020dcb59ab04383544fda822c601036b3084d4d4b2c6",
-        "axiomasoft-chatom-voice-message-1.0.0.tgz": "73a3066b7e36e818711b4776572d4330177f4ae3681bfb41d6a99c613597033a",
-        "axiomasoft-chatom-forum-1.0.0.tgz": "b455c168ba0a37b5784217abc97fe607bc7b171583743a5b5008ee367b11deed"
+        "axiomasoft-chatom-1.0.0.tgz": "4565569f19061a2bde41f36453ea4d03444fbda9dd174a7b2f6fab084339fa49",
+        "axiomasoft-chatom-attachments-1.0.0.tgz": "a2cf339b05ad735fb09ef88a35c706eba3225a3b2eac7e9c645438be1b041581",
+        "axiomasoft-chatom-poll-1.0.0.tgz": "5c6aea4632c5c7355992cc914fe15c70d15a0f5d1254139a258d3e405c372de7",
+        "axiomasoft-chatom-voice-message-1.0.0.tgz": "4dd2c141e972bde79dfb2ce77f309904e286a0824d067cf46e7765f405ba3ca4",
+        "axiomasoft-chatom-forum-1.0.0.tgz": "68c1aff3b39311b76f5dd717bbfa4a82f5a5e159971f34e868562019c8452c7b"
     },
     "report": {
         "exports": {
@@ -62,7 +62,7 @@
             "libs": [
                 "react"
             ],
-            "bytes": 63706,
+            "bytes": 63817,
             "violations": []
         },
         "attachments-vue": {
@@ -76,7 +76,7 @@
             "libs": [
                 "vue"
             ],
-            "bytes": 131570,
+            "bytes": 132797,
             "violations": []
         },
         "forum": {
@@ -86,7 +86,7 @@
                 "forum/headless"
             ],
             "libs": [],
-            "bytes": 13096,
+            "bytes": 41922,
             "violations": []
         },
         "forum-vue": {
@@ -108,7 +108,7 @@
                 "core"
             ],
             "libs": [],
-            "bytes": 13951,
+            "bytes": 42633,
             "violations": []
         },
         "poll-react": {
@@ -121,7 +121,7 @@
             "libs": [
                 "react"
             ],
-            "bytes": 69491,
+            "bytes": 70707,
             "violations": []
         },
         "poll-vue": {
@@ -134,7 +134,7 @@
             "libs": [
                 "vue"
             ],
-            "bytes": 127098,
+            "bytes": 129108,
             "violations": []
         },
         "react": {
@@ -146,7 +146,7 @@
             "libs": [
                 "react"
             ],
-            "bytes": 68921,
+            "bytes": 97595,
             "violations": []
         },
         "voice-message-react": {
@@ -157,7 +157,7 @@
             "libs": [
                 "react"
             ],
-            "bytes": 70262,
+            "bytes": 70643,
             "violations": []
         },
         "voice-message-vue": {
@@ -168,7 +168,7 @@
             "libs": [
                 "vue"
             ],
-            "bytes": 115594,
+            "bytes": 116297,
             "violations": []
         },
         "vue": {
@@ -180,7 +180,7 @@
             "libs": [
                 "vue"
             ],
-            "bytes": 148717,
+            "bytes": 177468,
             "violations": []
         },
         "widget": {
@@ -189,7 +189,7 @@
                 "widget"
             ],
             "libs": [],
-            "bytes": 311152,
+            "bytes": 329363,
             "violations": []
         }
     }

@@ -324,14 +324,6 @@
       "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
       "test": "tests/Integration/Composition/Packages/webhooks/Feature/OutboxWriterTest.php"
     },
-    "Chatom\\Outbox\\OutboxWriter::completeLocked#param:row": {
-      "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
-      "test": "packages/core/tests/Feature/OutboxWriterTest.php"
-    },
-    "Chatom\\Outbox\\OutboxWriter::dispatch#param:payload": {
-      "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
-      "test": "packages/core/tests/Feature/OutboxWriterTest.php"
-    },
     "Chatom\\Outbox\\OutboxWriter::stage#param:payload": {
       "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
       "test": "packages/core/tests/Feature/OutboxWriterTest.php"

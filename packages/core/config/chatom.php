@@ -157,7 +157,7 @@ return [
     | Message body normalisation + document bounds
     |--------------------------------------------------------------------------
     | max_length: maximum derived-plaintext body length enforced by
-    |   NormalizeContent. Ranges and unsafe_unbounded: docs/reference/config-schema.md.
+    |   ValidateLength. Ranges and unsafe_unbounded: docs/reference/config-schema.md.
     | max_nodes: hard ceiling on the number of nodes a `content` document may
     |   contain. ValidateContent rejects (content_invalid:too_many_nodes) BEFORE
     |   the deep walk to bound traversal cost (DoS guard); always positive.
@@ -178,16 +178,6 @@ return [
         'max_content_bytes' => 65536,
         'max_depth' => 64,
     ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Attachment validation (ValidateAttachments pipe)
-    |--------------------------------------------------------------------------
-    | allowed_types: MediaKind values; empty = allow all. max_size: bytes
-    | per MediaKind value plus a 'default'; 0 = unbounded. disk: the
-    | filesystem disk FlysystemStorageDriver writes binaries to; null falls back
-    | to the application's default disk (filesystems.default).
-    */
 
     /*
     |--------------------------------------------------------------------------

@@ -8,9 +8,6 @@ use AgenTools\Chatom\Contracts\IncomingInbox;
 use AgenTools\Chatom\Data\IncomingInput;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Documents\Exceptions\NodePayloadException;
-use Chatom\Messages\Contracts\MessageSnapshotReader;
-use Chatom\Messages\Data\MessageId;
-use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Outbox\Contracts\DeliveryHandler;
 use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliveryResult;
@@ -20,7 +17,6 @@ final readonly class IncomingDelivery implements DeliveryHandler
     public function __construct(
         private IncomingInbox $inbox,
         private BridgeAccess $access,
-        private MessageSnapshotReader $messages,
         private ActorDirectory $actors,
         private AgentRouteGuard $routeGuard,
     ) {}
@@ -38,16 +34,9 @@ final readonly class IncomingDelivery implements DeliveryHandler
                 || $delivery->destinationKey !== $input->transportKey()) {
                 throw new BridgeFailure('INPUT_INVALID');
             }
-            $this->access->assertSource($input->tenant, $input->origin, $input->space, $input->target->assistant, $input->source, $input->revision);
+            $message = $this->access->assertSource($input->tenant, $input->origin, $input->space, $input->target->assistant, $input->source, $input->revision);
 
             // Revalidate authoritative actor kind and trusted bot depth before inbox acceptance.
-            $message = $this->messages->find($input->origin, MessageId::from($input->source->id));
-            if (! $message instanceof MessageSnapshot
-                || $message->channel->value !== $input->source->channelId()
-                || $message->revision !== $input->revision) {
-                throw new BridgeFailure('SOURCE_SUPERSEDED');
-            }
-
             if ($this->routeGuard->isSourceSuppressedByBotPolicy($input->origin, $message, $this->actors)) {
                 throw new BridgeFailure('BOT_SOURCE_SUPPRESSED');
             }

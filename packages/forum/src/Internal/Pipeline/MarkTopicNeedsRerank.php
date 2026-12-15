@@ -23,7 +23,14 @@ use Throwable;
 #[Internal]
 final readonly class MarkTopicNeedsRerank implements Stage
 {
-    public function __construct(private ForumRankingStoreRepository $ranking, private RecomputeTopicScoresService $scores, private ForumSettings $settings, private ForumTopicReadRepository $topics) {}
+    public function __construct(
+        private ForumRankingStoreRepository $ranking,
+        private RecomputeTopicScoresService $scores,
+        private ForumSettings $settings,
+        private ForumTopicReadRepository $topics,
+        private SpaceTransactions $transactions,
+        private MessageReadLocks $readLocks,
+    ) {}
 
     public function handle(OperationContext $context): void
     {
@@ -42,8 +49,8 @@ final readonly class MarkTopicNeedsRerank implements Stage
             $this->ranking->markDirtyByChannel($channel->snapshot->id->value);
 
             try {
-                resolve(SpaceTransactions::class)->run($context->space(), function () use ($context, $channel): void {
-                    $scope = resolve(MessageReadLocks::class)->fromOperation($context, [$channel]);
+                $this->transactions->run($context->space(), function () use ($context, $channel): void {
+                    $scope = $this->readLocks->fromOperation($context, [$channel]);
                     $this->scores->recompute($this->topics->lockOfChannel($channel->snapshot->id->value), $scope);
                 });
             } catch (Throwable $error) {

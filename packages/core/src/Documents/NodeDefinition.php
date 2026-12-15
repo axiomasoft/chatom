@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents;
 
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Contracts\NodeUpgrader;
@@ -34,7 +34,7 @@ final readonly class NodeDefinition
      * @param  string  $slug  `vendor.kind`, e.g. acme.badge
      * @param  class-string<NodeCodec>|null  $codec  null: the node carries no typed payload
      * @param  list<class-string<NodeUpgrader>>  $upgraders  ordered: v1→v2, v2→v3 …
-     * @param  class-string<ExtensionHandlerV2>|null  $handler  owner action handler
+     * @param  class-string<ExtensionHandler>|null  $handler  owner action handler
      * @param  string|null  $schemaComponent  id of the SchemaComponent of the same plugin that creates the child table
      * @param  class-string<NodeStateStore>|null  $stateStore  owner child-state store
      */
@@ -104,7 +104,7 @@ final readonly class NodeDefinition
         );
     }
 
-    /** @param  class-string<ExtensionHandlerV2>  $handler */
+    /** @param  class-string<ExtensionHandler>  $handler */
     public function interactive(string $handler): self
     {
         return $this->with(handler: $handler);
@@ -127,7 +127,7 @@ final readonly class NodeDefinition
 
     /**
      * @param  class-string<NodeCodec>|null  $codec
-     * @param  class-string<ExtensionHandlerV2>|null  $handler
+     * @param  class-string<ExtensionHandler>|null  $handler
      * @param  list<class-string<NodeUpgrader>>|null  $upgraders
      */
     private function with(

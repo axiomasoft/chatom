@@ -69,7 +69,8 @@
             "value": "purge_blocked",
             "case": "PurgeBlocked",
             "sites": [
-                "packages/core/src/Messages/Internal/Services/MessageService.php"
+                "packages/core/src/Messages/Internal/Services/MessageService.php",
+                "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php"
             ]
         },
         {
@@ -90,8 +91,7 @@
             "value": "attachment_purge_blocked",
             "case": "AttachmentPurgeBlocked",
             "sites": [
-                "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
-                "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php"
+                "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php"
             ]
         },
         {

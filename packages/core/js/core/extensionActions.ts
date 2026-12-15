@@ -76,10 +76,19 @@ interface ActionQueue {
   tail: Promise<void>;
 }
 
+const BLOOM_WORDS = 2048;
+const BLOOM_ROTATE_AT = 4096;
+
+interface RotatingBloom {
+  current: Uint32Array;
+  previous: Uint32Array | null;
+  inserts: number;
+}
+
 interface EchoHistory {
-  evictedEvents: Uint32Array | null;
-  evictedKeys: Uint32Array | null;
-  uncertainKeys: Uint32Array | null;
+  evictedEvents: RotatingBloom | null;
+  evictedKeys: RotatingBloom | null;
+  uncertainKeys: RotatingBloom | null;
 }
 
 interface ActionGeneration {
@@ -99,8 +108,9 @@ function actionEventKey(space: string, channelId: ChannelId, messageId: MessageI
   return JSON.stringify([space, channelId, messageId, instanceId, key]);
 }
 
-// A bounded filter has no false negatives; a false positive triggers recovery.
-function evictedEvent(bits: Uint32Array, value: string, remember: boolean): boolean {
+// A rotating bounded filter avoids saturation over long sessions while keeping
+// zero false negatives inside the rolling window; a false positive triggers recovery.
+function bloomBits(bits: Uint32Array, value: string, remember: boolean): boolean {
   let first = 2166136261;
   let second = 2654435769;
   for (let index = 0; index < value.length; index += 1) {
@@ -120,12 +130,35 @@ function evictedEvent(bits: Uint32Array, value: string, remember: boolean): bool
   return present;
 }
 
+function createBloom(): RotatingBloom {
+  return { current: new Uint32Array(BLOOM_WORDS), previous: null, inserts: 0 };
+}
+
+function rememberBloom(bloom: RotatingBloom, value: string): void {
+  if (bloom.inserts >= BLOOM_ROTATE_AT) {
+    bloom.previous = bloom.current;
+    bloom.current = new Uint32Array(BLOOM_WORDS);
+    bloom.inserts = 0;
+  }
+  if (!bloomBits(bloom.current, value, true)) {
+    bloom.inserts += 1;
+  }
+}
+
+function hasBloom(bloom: RotatingBloom | null | undefined, value: string): boolean {
+  if (bloom == null) return false;
+  return (
+    bloomBits(bloom.current, value, false) ||
+    (bloom.previous !== null && bloomBits(bloom.previous, value, false))
+  );
+}
+
 function rememberEvictedEvent(history: EchoHistory, token: string, eventId: string | null | undefined): void {
   if (eventId == null) return;
   const parts = JSON.parse(token) as string[];
   parts[4] = eventId;
-  evictedEvent(history.evictedKeys ??= new Uint32Array(2048), token, true);
-  evictedEvent(history.evictedEvents ??= new Uint32Array(2048), JSON.stringify(parts), true);
+  rememberBloom(history.evictedKeys ??= createBloom(), token);
+  rememberBloom(history.evictedEvents ??= createBloom(), JSON.stringify(parts));
 }
 
 /** @internal Decide whether a matching-key event is a confirmed echo. */
@@ -153,12 +186,12 @@ export function skipExtensionActionEvent(
   }
   const hasKnownAction = ids?.has(token) ?? false;
   if (hasKnownAction && ids?.get(token) === eventId) return true;
-  if (history?.evictedKeys && history.evictedEvents && evictedEvent(history.evictedKeys, token, false)
-    && evictedEvent(history.evictedEvents, actionEventKey(space, target.channelId, target.messageId, target.instanceId, eventId), false)) {
+  if (hasBloom(history?.evictedKeys, token)
+    && hasBloom(history?.evictedEvents, actionEventKey(space, target.channelId, target.messageId, target.instanceId, eventId))) {
     store.requireRecovery(target.channelId);
     return true;
   }
-  if (history?.uncertainKeys && evictedEvent(history.uncertainKeys, token, false)) {
+  if (hasBloom(history?.uncertainKeys, token)) {
     store.requireRecovery(target.channelId);
     return true;
   }
@@ -175,7 +208,7 @@ export function invalidateExtensionActions(store: ChatomStore): void {
   if (generation) {
     generation.closed = true;
     for (const [token, eventId] of generation.eventIds) rememberEvictedEvent(generation.history, token, eventId);
-    for (const token of generation.activeTokens.keys()) evictedEvent(generation.history.uncertainKeys ??= new Uint32Array(2048), token, true);
+    for (const token of generation.activeTokens.keys()) rememberBloom(generation.history.uncertainKeys ??= createBloom(), token);
   }
   generation?.cancellations.forEach((cancel) => { cancel(); });
   generation?.cancellations.clear();
@@ -265,20 +298,23 @@ export function dispatchExtensionAction(
       queue.data = data;
       queue.version = (findExtension(store, channelId, messageId, instanceId)?.version ?? queue.version) + 1;
     }
-    if (!preserveVisible && (data !== undefined || optimistic !== undefined)) {
-      // Keep later clicks visible, rebasing them on this commit or rollback.
-      let projected = queue.data;
-      let version = queue.version;
-      for (const reducer of queue.pending) {
-        if (reducer !== undefined) {
-          projected = reducer(projected);
-          requireCurrentActor();
-          version += 1;
+    try {
+      if (!preserveVisible && (data !== undefined || optimistic !== undefined)) {
+        // Keep later clicks visible, rebasing them on this commit or rollback.
+        let projected = queue.data;
+        let version = queue.version;
+        for (const reducer of queue.pending) {
+          if (reducer !== undefined) {
+            projected = reducer(projected);
+            requireCurrentActor();
+            version += 1;
+          }
         }
+        apply(projected, version);
       }
-      apply(projected, version);
+    } finally {
+      if (queue.pending.length === 0) queues.delete(key);
     }
-    if (queue.pending.length === 0) queues.delete(key);
     requireCurrentActor();
   };
 
@@ -286,6 +322,7 @@ export function dispatchExtensionAction(
   // fence alone cannot distinguish a late old snapshot from a later server commit.
   let updatesAtStart = 0;
   let sentInput = input;
+  let requestSent = false;
   const controller = new AbortController();
   const request = queue.tail.then(() => {
     requireCurrentActor();
@@ -298,6 +335,7 @@ export function dispatchExtensionAction(
     requireCurrentActor();
     sentInput = { ...input, value: snapshot.value };
     generation.pendingEvents.set(eventToken, { ids: new Set(), characters: 0, overflow: false });
+    requestSent = true;
     return client.nodes.action(messageId, instanceId, sentInput, { ...space, signal: controller.signal });
   });
   const processed = request.then(async (response) => {
@@ -306,7 +344,7 @@ export function dispatchExtensionAction(
     generation.pendingEvents.delete(eventToken);
     const eventId = response.event_id;
     const hasEventId = eventId === null || (typeof eventId === "string" && eventId.length > 0 && eventId.length <= 512);
-    if (!hasEventId) evictedEvent(generation.history.uncertainKeys ??= new Uint32Array(2048), eventToken, true);
+    if (!hasEventId) rememberBloom(generation.history.uncertainKeys ??= createBloom(), eventToken);
     if (hasEventId) {
       const previous = generation.eventIds.get(eventToken);
       if (previous !== eventId) rememberEvictedEvent(generation.history, eventToken, previous);
@@ -374,7 +412,9 @@ export function dispatchExtensionAction(
     return data;
   }, (error: unknown) => {
     requireCurrentActor();
-    evictedEvent(generation.history.uncertainKeys ??= new Uint32Array(2048), eventToken, true);
+    if (requestSent) {
+      rememberBloom(generation.history.uncertainKeys ??= createBloom(), eventToken);
+    }
     const pending = generation.pendingEvents.get(eventToken);
     generation.pendingEvents.delete(eventToken);
     if (pending?.overflow || pending?.ids.size) {

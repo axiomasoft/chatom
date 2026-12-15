@@ -100,7 +100,7 @@ export function createForumTopic(
       topic.value = rest;
       posts.value = page.data;
       cursor.value = page.meta.next_cursor ?? null;
-      hasMore.value = page.meta.next_cursor !== null;
+      hasMore.value = page.meta.next_cursor != null;
     } catch (err: unknown) {
       if (generation !== epoch) {
         return;

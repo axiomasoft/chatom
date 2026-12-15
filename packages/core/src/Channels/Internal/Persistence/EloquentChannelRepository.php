@@ -50,6 +50,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
+        private SqlChannelListing $listing,
     ) {}
 
     public function create(array $attributes, ?string $space = null): Channel
@@ -207,7 +208,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channel = $this->channel(space: $space);
 
         $query = $channel->newQuery();
-        resolve(SqlChannelListing::class)->constrainChannels(
+        $this->listing->constrainChannels(
             $query->getQuery(), SpaceId::from($space ?? 'default'), $userId, $channel->getTable(),
         );
         $query
@@ -332,7 +333,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
             ->first();
@@ -388,7 +389,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
+            ->where('channel_id', $this->bindKey($space, $channelId))
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
             ->lockForUpdate()
@@ -746,7 +747,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     /** Only PostgreSQL rejects a malformed key instead of matching nothing; other drivers keep answering from the table. */
     private function wellFormed(string $id, ?string $space): bool
     {
-        return $this->channel(space: $space)->acceptsChatomKey($id);
+        return KeyShape::accepts($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
     }
 
     private function channel(?string $space): Channel

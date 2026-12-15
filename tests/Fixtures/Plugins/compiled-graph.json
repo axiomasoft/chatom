@@ -2260,6 +2260,7 @@
         "purgeMembers": {
             "@a": [
                 "Chatom\\Attachments\\Internal\\Plugin\\AttachmentPurgeMember",
+                "Chatom\\Forum\\Internal\\Plugin\\ForumPurgeMember",
                 "Chatom\\Webhooks\\Internal\\Plugin\\WebhookPurgeGuard"
             ]
         },
@@ -3332,6 +3333,15 @@
                             "@a": {
                                 "owner": "chatom.webhooks",
                                 "handler": "Chatom\\Webhooks\\Internal\\Plugin\\WebhookPurgeGuard",
+                                "fields": {
+                                    "@a": []
+                                }
+                            }
+                        },
+                        "forum.purge": {
+                            "@a": {
+                                "owner": "chatom.forum",
+                                "handler": "Chatom\\Forum\\Internal\\Plugin\\ForumPurgeMember",
                                 "fields": {
                                     "@a": []
                                 }
@@ -4876,6 +4886,17 @@
                                     "a": {
                                         "key": "chatom.forum.flag-audit",
                                         "handler": "Chatom\\Forum\\Audit\\Internal\\ForumFlagAuditConsumer"
+                                    }
+                                }
+                            ]
+                        },
+                        "purgeMembers": {
+                            "@a": [
+                                {
+                                    "@c": "Chatom\\Plugins\\Data\\PurgeMemberDefinition",
+                                    "a": {
+                                        "key": "forum.purge",
+                                        "handler": "Chatom\\Forum\\Internal\\Plugin\\ForumPurgeMember"
                                     }
                                 }
                             ]

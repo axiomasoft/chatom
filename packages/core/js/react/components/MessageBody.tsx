@@ -14,6 +14,7 @@
 
 import { Fragment, useMemo, type ReactNode } from "react";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { ChatomContent } from "../content/ChatomContent.js";
 import { parseMentions, type MentionResolver } from "./mentions.js";
 
 /** Props for {@link MessageBody}. */
@@ -32,13 +33,30 @@ export function MessageBody({
   onMentionClick,
 }: MessageBodyProps): ReactNode {
   const isDeleted = message.type === "deleted";
+  const hasDocument =
+    message.content != null && Array.isArray(message.content.content);
   const segments = useMemo(
-    () => parseMentions(message.body, resolveMention ?? {}),
-    [message.body, resolveMention],
+    () => (hasDocument ? [] : parseMentions(message.body, resolveMention ?? {})),
+    [hasDocument, message.body, resolveMention],
   );
 
   if (isDeleted) {
     return <span className="chatom-message__deleted">Message deleted</span>;
+  }
+
+  if (hasDocument) {
+    return (
+      <span className="chatom-message__body">
+        <ChatomContent
+          document={message.content}
+          nodes={message.nodes}
+          attachments={message.attachments}
+          channelId={message.channel_id}
+          messageId={message.id}
+          onMentionClick={onMentionClick}
+        />
+      </span>
+    );
   }
 
   return (

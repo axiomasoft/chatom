@@ -8,7 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Enums\ChannelAction;
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
@@ -60,18 +60,25 @@ use stdClass;
  * actor's own ballots, the REST-response truth an optimistic UI reconciles against.
  */
 #[Internal]
-final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerProjection
+final readonly class PollHandler implements ExtensionHandler, ProvidesViewerProjection
 {
     public const string ACTION_VOTE = 'vote';
 
     public const string ACTION_CLOSE = 'close';
+
+    public function __construct(
+        private MessageReadLocks $locks,
+        private Authorizer $authorizer,
+        private SchemaSpaceResolver $spaces,
+        private SpaceTransactions $transactions,
+    ) {}
 
     /**
      * The result carries the actor projection and shared state after the action.
      */
     public function handle(NodeActionContext $context): ExtensionActionResult
     {
-        resolve(MessageReadLocks::class)->assertValid($context->locks, $context->key->space, [$context->message->channel]);
+        $this->locks->assertValid($context->locks, $context->key->space, [$context->message->channel]);
 
         if (! in_array($context->actionId, [self::ACTION_VOTE, self::ACTION_CLOSE], true)) {
             throw ValidationException::withMessages([
@@ -81,7 +88,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
 
         if ($context->actionId === self::ACTION_CLOSE
             && ! $context->message->sender->equals($context->actor)
-            && ! resolve(Authorizer::class)->can($context->actor, ChannelAction::DeleteAnyMessage, $context->message->channel, $context->key->space)
+            && ! $this->authorizer->can($context->actor, ChannelAction::DeleteAnyMessage, $context->message->channel, $context->key->space)
         ) {
             throw ActionNotAllowedException::forMessage('Only the poll author or a channel moderator may close this poll.');
         }
@@ -103,7 +110,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
 
     public function projectAction(NodeActionReadContext $context): NodeActionProjection
     {
-        resolve(MessageReadLocks::class)->assertValid($context->locks, $context->key->space, [$context->message->channel]);
+        $this->locks->assertValid($context->locks, $context->key->space, [$context->message->channel]);
         $instance = $this->instance($context, forUpdate: false);
         $projection = $this->projection($instance, $context->actor, $this->config($context->message, $context->key->instanceId));
 
@@ -174,18 +181,29 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             }
 
             $wanted["{$messageId}\0{$instanceId}"] = true;
-            $messageIds[$messageId] = true;
-            $instanceIds[$instanceId] = true;
+            $messageIds[$messageId] = $messageId;
+            $instanceIds[$instanceId] = $instanceId;
         }
 
         if ($wanted === []) {
             return [];
         }
 
-        $space = resolve(SchemaSpaceResolver::class)->resolve($instances[0]['space']);
+        $space = $this->spaces->resolve($instances[0]['space']);
         $votes = PollVote::forSpace($space);
         $votesTable = $votes->getTable();
-        $instancesTable = PollExtension::forSpace($space)->getTable();
+        $instanceModel = PollExtension::forSpace($space);
+        $instancesTable = $instanceModel->getTable();
+        $boundMessageIds = [];
+        foreach ($messageIds as $rawMessageId) {
+            if (! $instanceModel->acceptsChatomKey($rawMessageId)) {
+                continue;
+            }
+            $boundMessageIds[] = $instanceModel->getKeyType() === 'int' ? (int) $rawMessageId : $rawMessageId;
+        }
+        if ($boundMessageIds === []) {
+            return [];
+        }
 
         // The base query builder (not the model builder) carries no per-model column
         // typing, so a joined SELECT over qualified columns stays type-clean while
@@ -194,8 +212,8 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         // the real pairs below so a shared instance_id across messages can't leak.
         $rows = $votes->newQuery()->getQuery()
             ->join($instancesTable, "{$instancesTable}.id", '=', "{$votesTable}.poll_instance_id")
-            ->whereIn("{$instancesTable}.message_id", array_keys($messageIds))
-            ->whereIn("{$instancesTable}.instance_id", array_keys($instanceIds))
+            ->whereIn("{$instancesTable}.message_id", $boundMessageIds)
+            ->whereIn("{$instancesTable}.instance_id", array_values($instanceIds))
             ->where("{$votesTable}.actor_type", $instances[0]['actorType'])->where("{$votesTable}.actor_id", $viewerId)
             ->orderBy("{$votesTable}.created_at")
             ->orderBy("{$votesTable}.id")
@@ -242,7 +260,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
      */
     private function instance(NodeActionContext|NodeActionReadContext $context, bool $forUpdate = false): PollExtension
     {
-        $model = PollExtension::forSpace(resolve(SchemaSpaceResolver::class)->resolve($context->key->space->value));
+        $model = PollExtension::forSpace($this->spaces->resolve($context->key->space->value));
         $query = $model->newQuery()
             ->where('message_id', $model->getKeyType() === 'int' ? (int) $context->key->message->value : $context->key->message->value)
             ->where('instance_id', $context->key->instanceId);
@@ -252,7 +270,6 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
 
     private function votes(PollExtension $instance): PollVote
     {
-
         return PollVote::forSpace($instance->schemaSpace());
     }
 
@@ -324,29 +341,42 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
     private function writeSingleSelect(SpaceId $space, PollExtension $instance, ActorRef $userId, string $optionId): array
     {
         $deltas = [];
-        $priorQuery = $this->votes($instance)->newQuery()
-            ->where('poll_instance_id', $this->instanceKey($instance))
-            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
-            ->where('option_id', '!=', $optionId);
+        $instanceKey = $this->instanceKey($instance);
+        $actorVotes = $this->votes($instance)->newQuery()
+            ->where('poll_instance_id', $instanceKey)
+            ->where('actor_type', $userId->type)
+            ->where('actor_id', $userId->id);
 
-        /** @var list<string> $removedOptions */
-        $removedOptions = $priorQuery->clone()->pluck('option_id')->all();
+        /** @var list<string> $existing */
+        $existing = $actorVotes->clone()->pluck('option_id')->all();
+
+        if ($existing === [$optionId]) {
+            return [];
+        }
+
+        $removedOptions = array_values(array_filter(
+            $existing,
+            static fn (string $id): bool => $id !== $optionId,
+        ));
 
         if ($removedOptions !== []) {
-            $priorQuery->delete();
+            $actorVotes->where('option_id', '!=', $optionId)->delete();
             foreach ($removedOptions as $removed) {
                 $deltas[$removed] = ($deltas[$removed] ?? 0) - 1;
             }
         }
 
-        $key = [
-            'poll_instance_id' => $this->instanceKey($instance),
-            'actor_type' => $userId->type, 'actor_id' => $userId->id,
-            'option_id' => $optionId,
-        ];
+        if (! in_array($optionId, $existing, true)) {
+            $key = [
+                'poll_instance_id' => $instanceKey,
+                'actor_type' => $userId->type,
+                'actor_id' => $userId->id,
+                'option_id' => $optionId,
+            ];
 
-        if (! $this->votes($instance)->newQuery()->where($key)->exists() && $this->insertVoteSavepoint($space, $instance, $key)) {
-            $deltas[$optionId] = ($deltas[$optionId] ?? 0) + 1;
+            if ($this->insertVoteSavepoint($space, $instance, $key)) {
+                $deltas[$optionId] = ($deltas[$optionId] ?? 0) + 1;
+            }
         }
 
         return array_filter($deltas, static fn (int $delta): bool => $delta !== 0);
@@ -384,7 +414,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
         $voteModel = $this->votes($instance);
 
         try {
-            resolve(SpaceTransactions::class)->run($space, static function () use ($voteModel, $key): void {
+            $this->transactions->run($space, static function () use ($voteModel, $key): void {
                 $voteModel->newQuery()->create($key);
             });
 
@@ -512,7 +542,7 @@ final readonly class PollHandler implements ExtensionHandlerV2, ProvidesViewerPr
             'instanceId' => $this->nodeInstanceId($instance),
             'tallies' => $aggregate['tallies'],
             'totalVotes' => $aggregate['totalVotes'],
-            'closed' => ($this->data(instance: $instance)['closed'] ?? false) === true,
+            'closed' => ($shared['closed'] ?? false) === true,
             'voted' => $this->projectVoted(own: $own, allowMultiselect: $config->allowMultiselect),
         ], 'viewer' => $own === [] ? null : ['voted' => true, 'option_ids' => array_values($own)]];
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelSnapshot;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Configuration\Data\PaginationLimits;
@@ -85,9 +86,13 @@ final class ForumTopicController extends HttpController
      */
     public function index(Request $request): JsonResponse
     {
+        $space = $this->space($request);
+        $viewer = $this->actor($request);
+        $memberId = resolve(ActorDirectory::class)->refOf($viewer);
+
         try {
             ['page' => $topics, 'scope' => $scope] = $this->reads->feedRows(new ForumFeedQuery(
-                SpaceId::from($this->space($request)), resolve(ActorDirectory::class)->refOf($this->actor($request)),
+                SpaceId::from($space), $memberId,
                 $this->optionalString($request, 'category'), $this->optionalString($request, 'tag'),
                 ForumFeedOrder::tryFrom($this->optionalString($request, 'sort') ?? '') ?? ForumFeedOrder::New,
                 $this->inputCursor($request), min(100, resolve(PaginationLimits::class)->clamp($this->paginationLimit($request) ?? 20)),
@@ -98,26 +103,19 @@ final class ForumTopicController extends HttpController
         $request->attributes->set('chatom_cursor_scope', $scope);
 
         // Per-viewer UNREAD indicator, BATCHED across the whole page: one query for the
-        // viewer's watermarks (WHERE member_id=? AND channel_id IN (...)), one grouped
-        // query for each topic's latest post ordinal, one for the viewer's muted topics
-        // — no per-topic N+1. The indicator is DERIVED from the watermark vs the latest
-        // post (unread / new-since), suppressed for a muted topic, and merged SPARSELY
-        // into each topic resource's viewer_state (null when nothing is unread), correct
-        // per DISTINCT viewer.
-        $viewer = $this->actor($request);
-        $memberId = resolve(ActorDirectory::class)->refOf($viewer);
-
+        // viewer's watermarks and read cursors (WHERE member_id=? AND channel_id IN (...)),
+        // one grouped query for each topic's latest post ordinal, one for the viewer's muted topics
+        // — no per-topic N+1.
         $channelIds = array_map(
             static fn (ForumTopic $topic): string => (string) $topic->channel_id,
             array_values($topics->items()),
         );
 
-        $watermarks = $this->readState->watermarksFor(memberId: $memberId, channelIds: $channelIds);
+        [$watermarks, $unreadCounts] = $this->readState->watermarksAndUnreadCountsFor(memberId: $memberId, channelIds: $channelIds);
         $latestPostNumbers = $this->readState->latestPostNumbersFor(channelIds: $channelIds);
-        $unreadCounts = $this->readState->unreadCountsFor($memberId, $channelIds);
         $mutedChannelIds = $this->readState->mutedTopicChannelIds(memberId: $memberId, channelIds: $channelIds);
 
-        $masked = $this->withheldPointers->forViewer($topics->items(), $viewer, $this->space($request));
+        $masked = $this->withheldPointers->forViewer($topics->items(), $viewer, $space);
 
         $topics->through(
             fn (ForumTopic $topic): ForumTopicResource => ForumTopicResource::make($topic)
@@ -198,9 +196,13 @@ final class ForumTopicController extends HttpController
      */
     public function show(Request $request, string $slug): JsonResponse
     {
+        $space = $this->space($request);
+        $spaceId = SpaceId::from($space);
+        $actor = $this->actor($request);
+        $actorRef = resolve(ActorDirectory::class)->refOf($actor);
+
         try {
-            $topic = $this->reads->visibleTopic(new ForumTopicQuery(SpaceId::from($this->space($request)),
-                resolve(ActorDirectory::class)->refOf($this->actor($request)), $slug));
+            $topic = $this->reads->visibleTopic(new ForumTopicQuery($spaceId, $actorRef, $slug));
         } catch (InvalidArgumentException $error) {
             throw ValidationException::withMessages(['slug' => [$error->getMessage()]]);
         }
@@ -210,19 +212,15 @@ final class ForumTopicController extends HttpController
         }
         $channel = $this->forumChannel($request, (string) $topic->channel_id, ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
 
-        $actor = $this->actor($request);
-
         // A moderator (DeleteAnyMessage on the topic channel) sees hidden posts (flagged
         // for review); a non-moderator's page excludes them. This is a ROW filter over the
         // SAME cursor key core uses (created_at + id), so paging stays stable per viewer —
         // a hidden post simply drops out, the cursor never shifts.
-        $posts = $this->resolvePosts($request, $channel);
-
-        $space = $this->space($request);
+        $posts = $this->resolvePosts($request, $channel, $actorRef, $space);
 
         $views = $posts->items;
-        $snapshots = $this->snapshots->findMany(SpaceId::from($space), array_map(static fn (MessageView $view): MessageId => $view->id, $views));
-        $viewerState = $this->viewerProjection->forPage(SpaceId::from($space), resolve(ActorDirectory::class)->refOf($actor), $snapshots, $channel->id);
+        $snapshots = $this->snapshots->findMany($spaceId, array_map(static fn (MessageView $view): MessageId => $view->id, $views));
+        $viewerState = $this->viewerProjection->forPage($spaceId, $actorRef, $snapshots, $channel->id);
 
         // can_accept is a FORUM concern (core's ViewerProjection knows nothing about
         // AcceptAnswer), computed ONCE per request through the SAME evaluator the
@@ -240,7 +238,7 @@ final class ForumTopicController extends HttpController
 
         $ownVotes = $this->votes->ownVotesForViewer(
             messageIds: $messageIds,
-            memberId: resolve(ActorDirectory::class)->refOf($actor),
+            memberId: $actorRef,
         );
 
         $voteStats = $this->votes->statsForMessages(messageIds: $messageIds);
@@ -315,7 +313,7 @@ final class ForumTopicController extends HttpController
      *
      * @return Page<MessageView>
      */
-    private function resolvePosts(Request $request, ChannelSnapshot $channel): Page
+    private function resolvePosts(Request $request, ChannelSnapshot $channel, ActorRef $viewer, string $space): Page
     {
         $cursor = $request->query('cursor');
 
@@ -325,10 +323,10 @@ final class ForumTopicController extends HttpController
 
         return $this->posts->history(
             channelId: $channel->id->value,
-            viewer: resolve(ActorDirectory::class)->refOf($this->actor($request)),
+            viewer: $viewer,
             cursor: $cursor,
             limit: $this->paginationLimit($request) ?? 50,
-            space: $this->space($request),
+            space: $space,
         );
     }
 

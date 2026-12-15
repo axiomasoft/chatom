@@ -558,7 +558,7 @@ it('uses real Forum moderation transitions to release hidden input and deduplica
         'joined_at' => now(), 'notifications' => true]);
     app(AgentRouteGuard::class)->assign(OwnerContractsDouble::ASSISTANT, $world->topicChannel, AgentRouteGuard::ROUTE_OUTBOX, SpaceId::from('forum'));
     $post = $world->posts[1];
-    // Seed an initially held row; release itself uses the existing real HTTP operation and MessageTransitionsV2.
+    // Seed an initially held row; release itself uses the existing real HTTP operation and MessageTransitions.
     ForumMessage::query()->whereKey($post)->update(['status' => $status]);
 
     if ($status === 'pending') {

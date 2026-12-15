@@ -18,7 +18,7 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\MessageReadLocks;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\TransitionMessageStatus;
@@ -37,12 +37,13 @@ use Packman\Attributes\Internal;
 final readonly class PersistRestorePost implements Stage
 {
     public function __construct(
-        private MessageTransitionsV2 $messages,
+        private MessageTransitions $messages,
         private ForumModerationStoreRepository $audit,
         private ForumModerationReadRepository $auditReads,
         private ActorDirectory $actors,
         private RecomputeTopicScoresService $scores,
         private ForumTopicReadRepository $topics,
+        private MessageReadLocks $readLocks,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -66,18 +67,20 @@ final readonly class PersistRestorePost implements Stage
         $result = $this->messages->transition($context, $context->get(AuthorizedChannel::class), $locked,
             new TransitionMessageStatus(MessageId::from($messageId), $command->expectedRevision, $restoreTo));
 
-        $this->audit->record(
-            messageId: $messageId,
-            action: ForumModerationAction::ACTION_RESTORE,
-            actorId: $actorId,
-            prevStatus: MessageStatus::Hidden->value,
-            newStatus: $restoreTo->value,
-        );
+        if ($result->changed) {
+            $this->audit->record(
+                messageId: $messageId,
+                action: ForumModerationAction::ACTION_RESTORE,
+                actorId: $actorId,
+                prevStatus: MessageStatus::Hidden->value,
+                newStatus: $restoreTo->value,
+            );
+        }
 
         // A withheld post leaves (and a restored one rejoins) the reply count, vote sum and accepted bonus of the
         // scores. Rescored now, in this transaction: a score left for the next rerank would still count a post no
         // reader is shown, and its drop afterwards would tell that it existed (ranks are of the stream).
-        $scope = resolve(MessageReadLocks::class)->fromOperation($context, [$context->get(LockedChannel::class)]);
+        $scope = $this->readLocks->fromOperation($context, [$context->get(LockedChannel::class)]);
         $this->scores->recompute($this->topics->lockOfChannel($channelId), $scope);
 
         $context->put(new ModeratedPost($result->message));

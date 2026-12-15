@@ -19,7 +19,7 @@ use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Enums\MessageVisibilityRequirement;
@@ -33,7 +33,7 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class LockPostAuthority implements Stage
 {
-    public function __construct(private ChannelAccess $channels, private MessageTransitionsV2 $messages, private MessageAccess $visibility) {}
+    public function __construct(private ChannelAccess $channels, private MessageTransitions $messages, private MessageAccess $visibility) {}
 
     public function handle(OperationContext $context): void
     {

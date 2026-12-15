@@ -117,9 +117,11 @@ final readonly class ForumRankingReadRepository
     }
 
     /**
-     * @param list<string> $channelIds
-     * @return array<string, TopicSignal> */
-    public function signalsFor(array $channelIds, ?MessageReadLockScope $scope = null): array
+     * @param  list<string>  $channelIds
+     * @param  \Illuminate\Support\Collection<int, ForumTopic>|null  $loadedTopics
+     * @return array<string, TopicSignal>
+     */
+    public function signalsFor(array $channelIds, ?MessageReadLockScope $scope = null, ?\Illuminate\Support\Collection $loadedTopics = null): array
     {
         $ids = array_map(ChannelId::from(...), array_values(array_unique($channelIds)));
 
@@ -132,7 +134,8 @@ final readonly class ForumRankingReadRepository
             new OwnedMessageMetric($stats->getTable(), 'message_id', 'score'), $consistency, $scope);
         $counts = $this->messages->counts($this->space(), $ids, $consistency, $scope);
         $roots = [];
-        foreach (ForumTopic::query()->whereIn('channel_id', array_map(static fn (ChannelId $id): string => $id->value, $ids))->get(['channel_id', 'first_message_id']) as $topic) {
+        $topicRows = $loadedTopics ?? ForumTopic::query()->whereIn('channel_id', array_map(static fn (ChannelId $id): string => $id->value, $ids))->get(['channel_id', 'first_message_id']);
+        foreach ($topicRows as $topic) {
             if ($topic->first_message_id !== null) {
                 $roots[] = new MessageReferenceId(ChannelId::from((string) $topic->channel_id), MessageId::from((string) $topic->first_message_id));
             }

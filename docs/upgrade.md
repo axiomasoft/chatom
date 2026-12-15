@@ -25,7 +25,7 @@ headless/disabled groups are deployment profiles, not a second set of renamed en
 
 Use the additive `PluginRegistrar::routeGroup(new Chatom\Http\RouteContribution('acme.badge.api', $packageRoot.'/routes/api.php'))`. The compiler assigns ownership from the manifest. Group IDs start with the owner's plugin ID plus a dot. Supply an absolute real file inside the package root (the parent of its `resourceRoot`); traversal and symlink escapes fail. Optional `uriPrefix`, `namePrefix` and `middleware` extend the existing host API group. `requiresEndpointGroups` declares required installed HTTP adapters; `Chatom\Http\EndpointGroups::CORE_API` is the stable core identity. Owner config settings may implement the new optional `RouteDependencyProfile` contract to explicitly select custom HTTP. No existing Implement signature changes.
 
-Forum and Attachments migrate to `chatom.forum.api` and `chatom.attachments.api`. Existing default URI, names, actions and middleware remain unchanged. Legacy `routes(string)` retains its signature, grouping and existing absolute-file behavior, including hosts without a `resourceRoot`; it does **not** prove filesystem ownership. Prefer typed groups for new declarations. This change schedules no legacy removal or deprecation deadline beyond the existing SemVer policy.
+Forum and Attachments use `chatom.forum.api` and `chatom.attachments.api`. Existing default URI, names, actions and middleware remain unchanged. Untyped `routes(string)` has been removed; declare all HTTP adapters through typed `routeGroup(RouteContribution)` declarations.
 
 `chatom.route.enabled=false` remains the global master off for core, optional core endpoints and every plugin route. `core_enabled=false` disables only the built-in HTTP adapters, keeping headless operations and feature routes. `disabled_groups=['chatom.forum.api']` disables only that feature's HTTP, retaining its operations and physical data. Entries must name installed declared typed groups; known groups of disabled plugins are legal no-ops. Remove stale entries when uninstalling a package; unknown IDs fail with `HTTP_UNKNOWN_DISABLED_GROUP`.
 
@@ -43,11 +43,11 @@ The generated API/config manifests and graph fixtures add typed group descriptor
 
 ## Typed contribution identities
 
-Use readonly definitions with the additive registrar methods `configDefinitions`, `schemaDefinition`, `commandDefinitions`, `spaceDefinition`, `rebuilderDefinition`, `healthCheckDefinition`, `prunerDefinition`, `purgeMemberDefinition`, `outboxConsumerDefinition` and `messageContributorDefinition`: `ConfigSectionDefinition`, `SchemaDefinition`, `CommandDefinition`, `SpaceDefinition`, `RebuilderDefinition`, `HealthCheckDefinition`, `PrunerDefinition`, `PurgeMemberDefinition`, `OutboxConsumerDefinition` and `MessageContributorDefinition`. Repair/health/outbox definitions live in their owning module's `Data` namespace; the others live in `Chatom\Plugins\Data`. The registrar supplies the owner. Runtime handlers may retain constructor dependencies; compilation never resolves them to discover an identity. Existing Implement interfaces receive no new required methods.
+Use readonly definitions with the additive registrar methods `config`, `schema`, `commands`, `space`, `rebuilder`, `healthCheck`, `pruner`, `purgeMember`, `outboxConsumer` and `messageContributor`: `ConfigSectionDefinition`, `SchemaDefinition`, `CommandDefinition`, `SpaceDefinition`, `RebuilderDefinition`, `HealthCheckDefinition`, `PrunerDefinition`, `PurgeMemberDefinition`, `OutboxConsumerDefinition` and `MessageContributorDefinition`. Repair/health/outbox definitions live in their owning module's `Data` namespace; the others live in `Chatom\Plugins\Data`. The registrar supplies the owner. Runtime handlers may retain constructor dependencies; compilation never resolves them to discover an identity. Existing Implement interfaces receive no new required methods.
 
-For example, use `outboxConsumerDefinition(new OutboxConsumerDefinition('host.example.audit', ExampleConsumer::class))`. A repeated claim fails with both owners and locations, including the same owner and identical values. Core health, projection and consumer identities are reserved. Message contributors declare their output fields and cannot overwrite core or another contributor's fields. Runtime registries also reject collisions and descriptor/handler disagreement. Forum uses `chatom.forum.flag-audit`; Poll and Counter retain their named stored-source slices and unchanged `DOC-STORED-001` Info findings.
+For example, use `outboxConsumer(new OutboxConsumerDefinition('host.example.audit', ExampleConsumer::class))`. A repeated claim fails with both owners and locations, including the same owner and identical values. Core health, projection and consumer identities are reserved. Message contributors declare their output fields and cannot overwrite core or another contributor's fields. Runtime registries also reject collisions and descriptor/handler disagreement. Forum uses `chatom.forum.flag-audit`; Poll and Counter retain their named stored-source slices and unchanged `DOC-STORED-001` Info findings.
 
-The original class-string identity methods keep their signatures and remain callable as deprecated host-only compatibility, announced in 1.0. It has no compile-time logical-key proof: identity is checked when materialized. Prefer the corresponding typed definition method. Under the existing SemVer policy, removal cannot precede 2.0 and requires at least one released 1.x minor; this change schedules no removal and moves no deadline. `purgeMember()` retains its existing deprecated model-hook ABI. Legacy `routes(string)` retains its file behavior; typed HTTP group/route-tuple guarantees are a separate migration.
+All contribution registrations now take typed definition value objects via `config`, `schema`, `commands`, `space`, `rebuilder`, `healthCheck`, `pruner`, `purgeMember`, `outboxConsumer` and `messageContributor`. Legacy untyped class-string and `routes(string)` registration methods have been removed for 1.0.
 
 `model()` and `spaceEntity()` now claim the same final `chatom.models` namespace. Both registration orders fail on a duplicate key, even with the same owner or model. Table suffixes have a separate unique namespace. When scaffold and runtime models differ, use the additive fourth argument, for example `spaceEntity('attachment', 'Attachment', Attachment::class, defaultModel: DefaultAttachment::class)`. Explicit host `chatom.models` overrides still win.
 
@@ -636,7 +636,7 @@ This storage/SPI addition alone does not claim the later relay or required-effec
 ## Owner state and purge migration
 
 First-party child-state nodes now register `NodeDefinition::stateStore()` and implement the existing additive
-`NodeStateStore` and `ExtensionHandlerV2` contracts. Core supplies immutable message/state snapshots, the original
+`NodeStateStore` and `ExtensionHandler` contracts. Core supplies immutable message/state snapshots, the original
 JSON action value and a live channel lock scope through its authorized dispatcher. Persist seeds a new row;
 an edit preserves accumulated state and updates version/source metadata. Reconciliation receives the complete
 retained set, including empty. Receipt replay calls `projectAction` with current locked owner state and never
@@ -736,14 +736,14 @@ their declared fields include the host action and reference-policy SPI contracts
 are unchanged; this corrects the API classification and manifest without changing host Implement signatures.
 
 Operation stages lock through `ChannelAccess::lock($context, $channelId)` in Lock, then
-`MessageTransitionsV2::lock($context, $lockedChannel, $messageId)`. Core acquires channel, actor seat and message
+`MessageTransitions::lock($context, $lockedChannel, $messageId)`. Core acquires channel, actor seat and message
 in that order. Reauthorize calls `ChannelAccess::reauthorize` for the exact nullable action and Read/Write intent.
 Null action still requires active membership and the configured view policy, while allowing muted read access.
 Write intent rejects archived channels, including Forum hide/restore. `MessageAccess::requireVisible` checks Stream
 or viewer visibility from that locked authority; snapshots alone never authorize a mutation.
 
 Persist passes both `AuthorizedChannel` and `LockedMessage` plus `TransitionMessageStatus` to
-`MessageTransitionsV2::transition`. This supports moderation hide and restore, checks the current revision and
+`MessageTransitions::transition`. This supports moderation hide and restore, checks the current revision and
 status, and stages core intents in the operation transaction. Arbitrary attribute writes are not part of this port.
 Core records these intents even when a plugin owns the operation. Owner rows and core changes roll back together.
 
@@ -761,7 +761,7 @@ old model-returning `MessageTransitions` stay callable for deprecated host adapt
 version and adds no mandatory methods to existing Implement interfaces.
 
 New `NodeStateStore` owners receive persistence/reconciliation only from the core document Project lifecycle.
-`ExtensionHandlerV2::handle` receives the server actor, immutable current message/state, stable action ID and exact
+`ExtensionHandler::handle` receives the server actor, immutable current message/state, stable action ID and exact
 validated JSON value. Committed action receipts call `readMany(CurrentLocked)` and `projectAction`, with no new
 mutation or integration event. Constructible action DTOs do not grant authority. Existing host handlers remain on
 the legacy path; production Poll migration is separate from this operation wiring.
@@ -831,7 +831,7 @@ Snapshot hydration runs once per contributor/page and rejects foreign message ID
 
 `NodeStateStore` has exactly `persist/reconcile/exists/readMany`; `NodeDefinition::stateStore()` registers its owner
 and schema component. Shared reads batch across that store's slugs using composite message/slug/instance identities.
-The write/action DTOs and `ExtensionHandlerV2` declare the owner ABI; operation authorization, dispatcher phase binding,
+The write/action DTOs and `ExtensionHandler` declare the owner ABI; operation authorization, dispatcher phase binding,
 receipt replay and first-party state-owner migration are follow-up work. Constructing a DTO grants no authority.
 Existing legacy stateModel registrations and host Implement signatures continue to load during that migration.
 
@@ -923,7 +923,6 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Configuration\Data\PushSettings` |
 | `Chatom\Diagnostics\Contracts\ConnectionIndependentHealthCheck` |
 | `Chatom\Diagnostics\Data\HealthCheckDefinition` |
-| `Chatom\Documents\Contracts\ExtensionHandlerV2` |
 | `Chatom\Documents\Contracts\NodeStateStore` |
 | `Chatom\Documents\Contracts\ProjectsPublicNode` |
 | `Chatom\Documents\Data\ExtensionActionResult` |
@@ -966,11 +965,9 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Messages\Contracts\MessageContentData` |
 | `Chatom\Messages\Contracts\MessageListingScope` |
 | `Chatom\Messages\Contracts\MessagePurge` |
-| `Chatom\Messages\Contracts\MessagePurgeMemberV2` |
 | `Chatom\Messages\Contracts\MessageReadLocks` |
 | `Chatom\Messages\Contracts\MessageSnapshotReader` |
 | `Chatom\Messages\Contracts\MessageStreamAggregates` |
-| `Chatom\Messages\Contracts\MessageTransitionsV2` |
 | `Chatom\Messages\Contracts\MessageViewContributor` |
 | `Chatom\Messages\Contracts\MessageViewerProjection` |
 | `Chatom\Messages\Contracts\RejectionReason` |
@@ -1066,6 +1063,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Attachments\AttachmentsServiceProvider` |
 | `Chatom\Attachments\Data\AttachmentData` |
 | `Chatom\Capabilities\Enums\Capability` |
+| `Chatom\Documents\Contracts\ExtensionHandler` |
 | `Chatom\Documents\Data\MessageDocument` |
 | `Chatom\Events\EventEnvelope` |
 | `Chatom\Events\EventFamily` |
@@ -1073,6 +1071,8 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Forum\ForumServiceProvider` |
 | `Chatom\Forum\ForumSpaceProvider` |
 | `Chatom\Messages\Contracts\MessageContributor` |
+| `Chatom\Messages\Contracts\MessagePurgeMember` |
+| `Chatom\Messages\Contracts\MessageTransitions` |
 | `Chatom\Messages\Contracts\SearchDriver` |
 | `Chatom\Messages\Exceptions\MessageRejectedException` |
 | `Chatom\Notifications\Contracts\PushDriver` |
@@ -1118,12 +1118,9 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Configuration\Contracts\ConfigSection` → removed |
 | `Chatom\Configuration\Contracts\SettingsLookup` → removed |
 | `Chatom\Configuration\Data\CompileContext` → removed |
-| `Chatom\Documents\Contracts\ExtensionHandler` → removed |
 | `Chatom\Documents\Contracts\ProjectsActionState` → removed |
 | `Chatom\Documents\Exceptions\InvalidExtensionDefinitionException` → removed |
 | `Chatom\Messages\Contracts\MessageLookup` → removed |
-| `Chatom\Messages\Contracts\MessagePurgeMember` → removed |
-| `Chatom\Messages\Contracts\MessageTransitions` → removed |
 | `Chatom\Messages\Pipeline\SentMessage` → removed |
 | `Chatom\Messages\ViewerProjection` → removed |
 | `Chatom\Operations\Data\MessageTransition` → removed |
@@ -1149,6 +1146,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Agents\Data\AgentDefinition` | `properties.supportedVersions` | added |
 | `Chatom\Agents\Data\AgentDefinition` | `properties.version` | added |
 | `Chatom\Attachments\AttachmentsPlugin` | `@implements` | changed |
+| `Chatom\Attachments\AttachmentsPlugin` | `@modifiers` | changed |
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.configRoot` | added |
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.configSectionClass` | added |
 | `Chatom\Attachments\AttachmentsPlugin` | `methods.contribute` | added |
@@ -1181,6 +1179,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Audit\Data\AuditRecord` | `methods.forActor` | removed |
 | `Chatom\Authorization\Exceptions\ActionNotAllowedException` | `@implements` | changed |
 | `Chatom\Capabilities\Exceptions\CapabilityAbsentException` | `@implements` | changed |
+| `Chatom\Channels\ChannelTypeRegistry` | `@modifiers` | changed |
 | `Chatom\Channels\Data\ChannelTypeDefinition` | `methods.fromReader` | changed |
 | `Chatom\Channels\Exceptions\ChannelArchivedException` | `@implements` | changed |
 | `Chatom\Channels\Exceptions\ChannelNotFoundException` | `@implements` | changed |
@@ -1254,6 +1253,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Plugins\Exceptions\InvalidPluginException` | `@implements` | changed |
 | `Chatom\Plugins\Exceptions\InvalidPluginGraphException` | `@implements` | changed |
 | `Chatom\Poll\PollPlugin` | `@implements` | changed |
+| `Chatom\Poll\PollPlugin` | `@modifiers` | changed |
 | `Chatom\Poll\PollPlugin` | `methods.contribute` | added |
 | `Chatom\Poll\PollPlugin` | `methods.healthChecks` | added |
 | `Chatom\Poll\PollPlugin` | `methods.manifest` | changed |
@@ -1305,6 +1305,7 @@ This section is generated from the API transition map. It lists every supported 
 | `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` | `methods.__construct` | changed |
 | `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` | `methods.errorDescriptor` | added |
 | `Chatom\Webhooks\WebhooksPlugin` | `@implements` | changed |
+| `Chatom\Webhooks\WebhooksPlugin` | `@modifiers` | changed |
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.configRoot` | added |
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.configSectionClass` | added |
 | `Chatom\Webhooks\WebhooksPlugin` | `methods.contribute` | added |

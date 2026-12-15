@@ -17,6 +17,7 @@ use Chatom\Forum\Internal\Pipeline\ContentLimitsStage;
 use Chatom\Forum\Internal\Pipeline\LockForumChannel;
 use Chatom\Forum\Internal\Pipeline\LockPostAuthority;
 use Chatom\Forum\Internal\Pipeline\RecordForumAudit;
+use Chatom\Forum\Internal\Plugin\ForumPurgeMember;
 use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
 use Chatom\Forum\Internal\Sections\ForumHttpSection;
@@ -32,6 +33,7 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Data\OutboxConsumerDefinition;
 use Chatom\Plugins\Data\ConfigSectionDefinition;
+use Chatom\Plugins\Data\PurgeMemberDefinition;
 use Chatom\Plugins\Data\SchemaDefinition;
 use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Plugins\PluginRegistrar;
@@ -48,15 +50,16 @@ final class ForumFoundationContribution
         }
 
         $registrar
-            ->configDefinitions(new ConfigSectionDefinition('chatom-forum.http', ForumHttpSection::class))
-            ->outboxConsumerDefinition(new OutboxConsumerDefinition('chatom.forum.flag-audit', ForumFlagAuditConsumer::class))
-            ->configDefinitions(new ConfigSectionDefinition('chatom-forum', ForumSection::class), new ConfigSectionDefinition('chatom-forum.moderation', ForumModerationSection::class), new ConfigSectionDefinition('chatom-forum.moderation.content_limits', ForumContentLimitsSection::class))
-            ->schemaDefinition(new SchemaDefinition('forum', ForumSchemaComponent::class))
+            ->config(new ConfigSectionDefinition('chatom-forum.http', ForumHttpSection::class))
+            ->outboxConsumer(new OutboxConsumerDefinition('chatom.forum.flag-audit', ForumFlagAuditConsumer::class))
+            ->config(new ConfigSectionDefinition('chatom-forum', ForumSection::class), new ConfigSectionDefinition('chatom-forum.moderation', ForumModerationSection::class), new ConfigSectionDefinition('chatom-forum.moderation.content_limits', ForumContentLimitsSection::class))
+            ->schema(new SchemaDefinition('forum', ForumSchemaComponent::class))
             ->channelType(ForumPlugin::TYPE, self::channelType())
             ->channelActions(ForumAction::class)
-            ->spaceDefinition(new SpaceDefinition('forum', ForumSpaceProvider::class, ForumSettings::class, 'space'))
+            ->space(new SpaceDefinition('forum', ForumSpaceProvider::class, ForumSettings::class, 'space'))
             ->routeGroup(new RouteContribution('chatom.forum.api', $packageRoot.'/routes/api.php', requiresEndpointGroups: [EndpointGroups::CORE_API]))
-            ->healthCheckDefinition(new HealthCheckDefinition('forum.context', ForumContextHealthCheck::class));
+            ->healthCheck(new HealthCheckDefinition('forum.context', ForumContextHealthCheck::class))
+            ->purgeMember(new PurgeMemberDefinition('forum.purge', ForumPurgeMember::class));
 
         foreach (self::messageStages() as $stage) {
             $registrar->stage($stage);

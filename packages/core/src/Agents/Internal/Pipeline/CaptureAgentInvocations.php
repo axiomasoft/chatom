@@ -7,7 +7,6 @@ namespace Chatom\Agents\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Actors\Exceptions\ActorNotFoundException;
 use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Agents\Contracts\Agent;
 use Chatom\Agents\Contracts\AgentTrigger;
@@ -69,8 +68,11 @@ final readonly class CaptureAgentInvocations
         $depth = is_int($depth) && $depth >= 0 ? $depth : 0;
         $agentTypes = array_keys($definitions);
         $cursor = null;
+        $tenant = $this->tenants->current();
+        $messageSnapshot = new AgentMessageSnapshot($message->id, $message->sender, $message->content, $message->position, $message->revision);
         do {
             $members = $this->channels->paginateMembersByActorTypes($message->channel->value, $agentTypes, $cursor, 100, $context->space()->value);
+            $eligibleRefs = [];
             foreach ($members->items() as $member) {
                 $agent = ActorRef::of(Values::string($member->getAttribute('actor_type')), Values::string($member->getAttribute('actor_id')));
                 $definition = $definitions[$agent->type] ?? null;
@@ -88,19 +90,35 @@ final readonly class CaptureAgentInvocations
                 if ($context->origin() === ActorKind::Agent && ! in_array($message->sender->type, $definition->allowedAgentOrigins, true)) {
                     continue;
                 }
+
+                $eligibleRefs[] = $agent;
+            }
+
+            $refsByType = [];
+            foreach ($eligibleRefs as $agent) {
+                $refsByType[$agent->type][] = $agent;
+            }
+
+            $resolvedActors = [];
+            foreach ($refsByType as $typedRefs) {
                 try {
-                    $actor = $this->actors->resolve($agent);
-                } catch (ActorNotFoundException|UnknownActorTypeException) {
+                    $resolvedActors += $this->actors->resolveMany($typedRefs);
+                } catch (UnknownActorTypeException) {
                     continue;
                 }
+            }
+
+            foreach ($eligibleRefs as $agent) {
+                $actor = $resolvedActors[(string) $agent] ?? null;
+                $definition = $definitions[$agent->type];
 
                 if (! $actor instanceof Agent || $actor->handlerKey() !== $definition->handlerKey) {
                     continue;
                 }
                 $trigger = $this->invocations->bind(new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth), $actor->handlerKey());
                 $policy = Values::makeAs($this->container, $definition->trigger, TriggerPolicy::class);
-                $invocation = new AgentInvocation($this->tenants->current(), $context->space(), $message->channel,
-                    new AgentMessageSnapshot($message->id, $message->sender, $message->content, $message->position, $message->revision),
+                $invocation = new AgentInvocation($tenant, $context->space(), $message->channel,
+                    $messageSnapshot,
                     $agent, $actor->handlerKey(), $definition->version, $trigger->invocationKey(), $trigger->channelType, $depth);
 
                 if ($policy->shouldTrigger($trigger) && $this->eligibility->refusal($invocation) === null) {

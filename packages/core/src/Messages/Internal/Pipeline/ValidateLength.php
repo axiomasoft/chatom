@@ -8,6 +8,7 @@ use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -26,6 +27,12 @@ final readonly class ValidateLength implements Stage
     {
         $data = $context->command();
         assert($data instanceof SendMessageInput);
+
+        $fingerprint = [$data->body, $data->space];
+        if ($context instanceof RunningOperation && $context->alreadyValidated(self::class, $fingerprint)) {
+            return;
+        }
+
         $space = $this->spaces->get($data->space ?? 'default');
 
         $max = Values::integer($space->settingValue('messages.max_length') ?? $this->limits->maxLength);
@@ -34,5 +41,8 @@ final readonly class ValidateLength implements Stage
             throw new MessageRejectedException(reason: RejectionCode::MessageTooLong);
         }
 
+        if ($context instanceof RunningOperation) {
+            $context->markValidated(self::class, $fingerprint);
+        }
     }
 }

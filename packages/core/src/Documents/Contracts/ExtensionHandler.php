@@ -12,7 +12,7 @@ use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
 
 #[Spi(kind: SpiKind::Implement, since: '1.0')]
-interface ExtensionHandlerV2
+interface ExtensionHandler
 {
     public function handle(NodeActionContext $context): ExtensionActionResult;
 

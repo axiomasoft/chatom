@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Data;
 
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use InvalidArgumentException;
 use Packman\Attributes\Spi;
 use Packman\Attributes\SpiKind;
@@ -13,7 +13,7 @@ use Packman\Attributes\SpiKind;
 #[Spi(kind: SpiKind::Call, since: '1.0')]
 final readonly class PurgeMemberDefinition
 {
-    /** @param class-string<MessagePurgeMemberV2> $handler */
+    /** @param class-string<MessagePurgeMember> $handler */
     public function __construct(
         public string $key,
         public string $handler,

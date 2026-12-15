@@ -76,10 +76,11 @@ final readonly class ForumFlagAuditConsumer implements RestrictedOutboxConsumer
             }
             $target['reopened'] = $data['reopened'];
         }
+        $outcome = $record->event === 'chatom.forum.flag.resolved' ? 'resolved' : 'created';
         $this->audits->record(new AuditIntent(
             AuditId::derive($this->tenants->current(), $space->spaceId(), $record->eventId, $this->key()),
             $space->spaceId(), AuditAction::Moderate, ActorRef::of($actor['type'], $actor['id']),
-            $target, 'created', new DateTimeImmutable($envelope['time']),
+            $target, $outcome, new DateTimeImmutable($envelope['time']),
             eventId: new EventId($record->eventId),
         ));
 

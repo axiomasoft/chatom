@@ -194,6 +194,8 @@ export class ChatomChat {
       this.actorVersion += 1;
       stopChannelListing(this);
       historyVersions.delete(this);
+      this.checkpoints.clear();
+      this.hydrator.cancelAll();
       for (const channelId of this.recoveryBuffers.keys()) this.store.requireRecovery(channelId);
       this.recoveryRequests.clear();
       this.recoveryBuffers.clear();
@@ -248,6 +250,7 @@ export class ChatomChat {
     this.userSubscription = null;
     this.recoveryBuffers.clear();
     this.recoveryRequests.clear();
+    this.checkpoints.clear();
     for (const unsub of this.lifecycleSubs) {
       unsub();
     }
@@ -490,6 +493,9 @@ export class ChatomChat {
         if (this.recoveryRequests.get(channelId) !== request) return;
         this.recoveryBuffers.delete(channelId);
         this.recoveryRequests.delete(channelId);
+        if (!completed && isCurrent() && (buffer.length > 0 || this.channelSubs.has(channelId))) {
+          this.store.requireRecovery(channelId);
+        }
         if (
           isCurrent() &&
           completed &&
@@ -642,7 +648,7 @@ export class ChannelHandle {
     const userId = this.chat.effectiveUserId;
     if (userId === undefined) {
       throw new Error(
-        "ChatomChat.send requires a actor identifier. Pass `userId` to the options or call setUser().",
+        "ChatomChat.send requires an actor identifier. Pass `userId` to the options or call setUser().",
       );
     }
     const payload: SendMessageInput =
@@ -663,7 +669,7 @@ export class ChannelHandle {
   retry(localId: string): OptimisticSend | undefined {
     const userId = this.chat.effectiveUserId;
     if (userId === undefined) {
-      throw new Error("ChatomChat.retry requires a actor identifier.");
+      throw new Error("ChatomChat.retry requires an actor identifier.");
     }
     return retryOptimistic(
       this.chat.client,

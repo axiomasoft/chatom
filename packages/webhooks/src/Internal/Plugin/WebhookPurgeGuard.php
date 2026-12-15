@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Plugin;
 
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Enums\RejectionCode;
@@ -18,8 +18,13 @@ use Packman\Attributes\Internal;
 
 /** Contribution registered through the plugin registrar. */
 #[Internal]
-final class WebhookPurgeGuard implements MessagePurgeMemberV2
+final readonly class WebhookPurgeGuard implements MessagePurgeMember
 {
+    public function __construct(
+        private SpaceTransactions $transactions,
+        private SpaceDefinitions $spaces,
+    ) {}
+
     public function blocksPurge(SpaceId $space, MessageId $message): bool
     {
         $query = $this->rows($space, $message);
@@ -29,7 +34,7 @@ final class WebhookPurgeGuard implements MessagePurgeMemberV2
         }
 
         // Hold matching terminal rows too: an operator cannot redrive one between veto and erasure.
-        if (resolve(SpaceTransactions::class)->connection($space)->transactionLevel() > 0) {
+        if ($this->transactions->connection($space)->transactionLevel() > 0) {
             $query->lockForUpdate();
         }
         foreach ($query->get(['status']) as $row) {
@@ -44,7 +49,7 @@ final class WebhookPurgeGuard implements MessagePurgeMemberV2
     public function purge(SpaceId $space, MessageSnapshot $message): void
     {
         if ($this->blocksPurge($space, $message->id)) {
-            throw new MessageRejectedException(reason: RejectionCode::AttachmentPurgeBlocked);
+            throw new MessageRejectedException(reason: RejectionCode::PurgeBlocked);
         }
         $query = $this->rows($space, $message->id);
 
@@ -52,8 +57,8 @@ final class WebhookPurgeGuard implements MessagePurgeMemberV2
             return;
         }
         $connection = $query->getConnection();
-        $table = resolve(SpaceDefinitions::class)->get($space)->table('webhook_deliveries');
-        $query->orderBy('id')->lockForUpdate()->chunkById(100, function ($rows) use ($connection, $table): void {
+        $table = $this->spaces->get($space)->table('webhook_deliveries');
+        $query->orderBy('id')->lockForUpdate()->chunkById(100, function (iterable $rows) use ($connection, $table): void {
             /** @var array<string, list<int|string>> $buckets */
             $buckets = [];
             foreach ($rows as $row) {
@@ -79,14 +84,19 @@ final class WebhookPurgeGuard implements MessagePurgeMemberV2
 
     private function rows(SpaceId $space, MessageId $message): ?Builder
     {
-        $connection = resolve(SpaceTransactions::class)->connection($space);
-        $table = resolve(SpaceDefinitions::class)->get($space)->table('webhook_deliveries');
+        $connection = $this->transactions->connection($space);
+        $table = $this->spaces->get($space)->table('webhook_deliveries');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return null;
         }
 
-        return $connection->table($table)->where(fn (Builder $query) => $query->where('payload->message_id', $message->value)
-            ->orWhere(fn (Builder $query) => $query->where('event', 'like', 'message.%')->where('payload->id', $message->value)));
+        return $connection->table($table)->where(static fn (Builder $query): Builder => $query
+            ->where('payload->message_id', $message->value)
+            ->orWhere(static fn (Builder $nested): Builder => $nested->where('event', 'like', 'message.%')->where('payload->id', $message->value))
+            ->orWhere('payload->envelope->data->message_id', $message->value)
+            ->orWhere('payload->envelope->data->first_message_id', $message->value)
+            ->orWhere('payload->envelope->data->accepted_message_id', $message->value)
+            ->orWhere('payload->envelope->data->previous_accepted_message_id', $message->value));
     }
 }

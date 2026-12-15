@@ -230,6 +230,6 @@ final class DuplicateFlagPlugin implements ChatomExtension, ExtensionPlugin
 
     public function contribute(PluginRegistrar $registrar): void
     {
-        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition('chatom.forum.flag-audit', DuplicateFlagConsumer::class));
+        $registrar->outboxConsumer(new OutboxConsumerDefinition('chatom.forum.flag-audit', DuplicateFlagConsumer::class));
     }
 }

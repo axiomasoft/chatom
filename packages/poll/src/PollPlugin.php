@@ -31,7 +31,7 @@ use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
 /** The `chatom.poll` node, its tables and the tally rebuilder. */
 #[Spi(kind: SpiKind::Call, since: '1.0')]
-final class PollPlugin implements ChatomExtension, ExtensionPlugin, WithDiagnostics, WithPanels, WithSchema
+final readonly class PollPlugin implements ChatomExtension, ExtensionPlugin, WithDiagnostics, WithPanels, WithSchema
 {
     use OwnsSchema;
     use ProvidesDiagnostics;
@@ -54,9 +54,9 @@ final class PollPlugin implements ChatomExtension, ExtensionPlugin, WithDiagnost
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar
-            ->schemaDefinition(new SchemaDefinition('poll', PollSchemaComponent::class))
-            ->rebuilderDefinition(new RebuilderDefinition('PRJ-POLL-TALLY', PollTallyRebuilder::class))
-            ->healthCheckDefinition(new HealthCheckDefinition('chatom.poll.stored-sources', StoredSourcesHealthCheck::class))
+            ->schema(new SchemaDefinition('poll', PollSchemaComponent::class))
+            ->rebuilder(new RebuilderDefinition('PRJ-POLL-TALLY', PollTallyRebuilder::class))
+            ->healthCheck(new HealthCheckDefinition('chatom.poll.stored-sources', StoredSourcesHealthCheck::class))
             ->node(PollNode::definition());
     }
 

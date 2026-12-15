@@ -395,11 +395,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Agents/Internal/Data/AgentDepth.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Agents/Internal/Pipeline/CaptureAgentInvocations.php",
             "package": "core",
             "zone": "general"
@@ -543,6 +538,11 @@
         },
         {
             "path": "packages/core/src/Audit/Internal/AuditSettings.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Audit/Internal/CoreAuditIntents.php",
             "package": "core",
             "zone": "general"
         },
@@ -1530,7 +1530,7 @@
             "sha256": "e8df720ee3a74e4a325168224b60ebbdcc05c01b70df544292d5b571a2533161"
         },
         {
-            "path": "packages/core/src/Documents/Contracts/ExtensionHandlerV2.php",
+            "path": "packages/core/src/Documents/Contracts/ExtensionHandler.php",
             "package": "core",
             "zone": "general"
         },
@@ -1697,11 +1697,6 @@
         },
         {
             "path": "packages/core/src/Documents/Exceptions/UnknownExtensionException.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Documents/Internal/Compatibility/FirstPartyOwners.php",
             "package": "core",
             "zone": "general"
         },
@@ -2496,10 +2491,10 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "0b7bd5282ee3f40eac697385112828f85fe519af34e85d376841b6d8fdd43f34"
+            "sha256": "2fa019b8b8d04d4dd7e5bd05de550aea1ce5c4d96db42659485df388b984795b"
         },
         {
-            "path": "packages/core/src/Messages/Contracts/MessagePurgeMemberV2.php",
+            "path": "packages/core/src/Messages/Contracts/MessagePurgeMember.php",
             "package": "core",
             "zone": "general"
         },
@@ -2519,7 +2514,7 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Messages/Contracts/MessageTransitionsV2.php",
+            "path": "packages/core/src/Messages/Contracts/MessageTransitions.php",
             "package": "core",
             "zone": "general"
         },
@@ -3734,6 +3729,16 @@
             "zone": "consistency"
         },
         {
+            "path": "packages/core/src/Outbox/Internal/CoreDeliveryWriter.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Outbox/Internal/CoreOutboxWriter.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
             "path": "packages/core/src/Outbox/Internal/Data/OutboundIntent.php",
             "package": "core",
             "zone": "consistency"
@@ -4115,6 +4120,11 @@
         },
         {
             "path": "packages/core/src/Plugins/Internal/CompiledPluginGraph.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Plugins/Internal/FirstPartyOwners.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -5057,6 +5067,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Search/Internal/CoreSearchProjectionWriter.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Search/Internal/Drivers/DatabaseDriverFactory.php",
             "package": "core",
             "zone": "general"
@@ -5103,6 +5118,11 @@
         },
         {
             "path": "packages/core/src/Search/Internal/Services/SearchService.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Search/Internal/SqlSearchProjectionSource.php",
             "package": "core",
             "zone": "general"
         },
@@ -5764,6 +5784,11 @@
         },
         {
             "path": "packages/forum/src/Internal/Pipeline/RecordForumAudit.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Internal/Plugin/ForumPurgeMember.php",
             "package": "forum",
             "zone": "general"
         },

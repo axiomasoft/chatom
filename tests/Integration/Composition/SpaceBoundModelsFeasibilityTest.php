@@ -301,7 +301,7 @@ it('keeps the legacy forum attachment rows until the host binds a model: purge r
     ]);
     $space = app(SpaceRegistry::class)->get('forum');
 
-    expect(fn () => (new AttachmentPurgeMember)->purge($space->spaceId(), SnapshotMapper::message($message->attributesToArray())))
+    expect(fn () => app(AttachmentPurgeMember::class)->purge($space->spaceId(), SnapshotMapper::message($message->attributesToArray())))
         ->toThrow(MessageRejectedException::class)
         ->and(Artisan::call('chatom:attachments:sweep', ['--minutes' => 60]))->toBe(0)
         ->and(DB::table('chatom_forum_attachments')->where('state', 'staging')->count())->toBe(1)

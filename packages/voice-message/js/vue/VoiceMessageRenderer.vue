@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `VoiceMessageRenderer` — the `@axiomasoft/chatom/voice-message/vue` renderer for a `chatom.voice-message`
+ * `VoiceMessageRenderer` — the `@axiomasoft/chatom-voice-message/vue` renderer for a `chatom.voice-message`
  * extension node. A RENDER-ONLY WhatsApp-style voice bubble: play/pause, a
  * waveform, a duration label, scrub-to-seek, and a 1x/1.5x/2x speed cycle. It
  * makes NO server calls — playback is a single local `HTMLAudioElement`.
@@ -141,7 +141,7 @@ const bars = computed<number[]>(() =>
 );
 
 /** The clip duration in milliseconds from meta, or `0` when absent/malformed. */
-const durationMs = computed<VoiceMessageData["attachmentIndex"]>(() => {
+const durationMs = computed<number>(() => {
   const raw = meta.value.duration_ms;
   if (typeof raw === "number" && Number.isFinite(raw) && raw >= 0) {
     return raw;
@@ -173,7 +173,7 @@ const speedIndex = ref(0);
 const speed = computed<number>(() => SPEED_STEPS[speedIndex.value] ?? 1);
 
 /** The played fraction (0..1), guarding a zero/absent duration. */
-const progressFraction = computed<VoiceMessageData["attachmentIndex"]>(() => {
+const progressFraction = computed<number>(() => {
   const total = durationMs.value;
   if (total <= 0) {
     return 0;

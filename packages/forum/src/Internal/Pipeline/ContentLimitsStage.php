@@ -25,6 +25,7 @@ final readonly class ContentLimitsStage implements Stage
         private ForumTrust $trust,
         private ForumDocumentInventory $inventory,
         private ForumContentLimits $limits,
+        private ActorDirectory $actors,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -44,6 +45,10 @@ final readonly class ContentLimitsStage implements Stage
      */
     private function applies(MessagePipeData $data): bool
     {
+        if ($this->limits->maxLinks === null && $this->limits->maxMentions === null) {
+            return false;
+        }
+
         if (! $this->gatesThisSend($data)) {
             return false;
         }
@@ -51,7 +56,7 @@ final readonly class ContentLimitsStage implements Stage
         $threshold = $this->limits->belowTrustLevel;
 
         return ! $this->trust->isAtLeast(
-            memberId: resolve(ActorDirectory::class)->refOf($data->sender()),
+            memberId: $this->actors->refOf($data->sender()),
             threshold: $threshold,
         );
     }

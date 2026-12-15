@@ -91,7 +91,7 @@ No Eloquent calls and no storage logic live in the controller.
 public function uploadToChannel(ChannelId $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
 ```
 
-The deprecated host adapter `upload(Channel)` delegates here. The actor is required. The method commits a staging row before any bytes are written, then stores the file and marks the row validated. It does four things:
+The actor is required. The method commits a staging row before any bytes are written, then stores the file and marks the row validated. It does four things:
 
 **1. Infer the type from the file bytes.** The client-declared type is never trusted. `finfo` reads the real path; a missing path becomes `application/octet-stream`. A client `image/*` type whose bytes are not an image is rejected as `attachment_mime_spoofed`:
 

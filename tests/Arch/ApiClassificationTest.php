@@ -184,7 +184,7 @@ it('rejects records for a missing type a missing constructor and an API construc
     }
 });
 
-it('keeps the four former retained constructor services free of public constructor leaks', function (): void {
+it('exposes the five core SPI Call services as pure interfaces free of constructor leaks', function (): void {
     $root = dirname(__DIR__, 2);
     $ledger = json_decode((string) file_get_contents($root.'/tests/Fixtures/Api/retained-spi-constructors.json'), true, flags: JSON_THROW_ON_ERROR);
     $manifest = json_decode((string) file_get_contents($root.'/packages/core/resources/contracts/php-api.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -200,14 +200,15 @@ it('keeps the four former retained constructor services free of public construct
     foreach ([
         'Chatom\\Audit\\AuditIntents',
         'Chatom\\Outbox\\DeliveryWriter',
+        'Chatom\\Outbox\\OutboxWriter',
         'Chatom\\Search\\SearchProjectionSource',
         'Chatom\\Search\\SearchProjectionWriter',
     ] as $type) {
         Assert::assertArrayHasKey($type, $manifest['symbols']);
+        Assert::assertSame('interface', $manifest['symbols'][$type]['kind']);
         Assert::assertIsArray($manifest['symbols'][$type]['methods']);
         Assert::assertArrayNotHasKey('__construct', $manifest['symbols'][$type]['methods']);
-        $constructor = new ReflectionMethod($type, '__construct');
-        Assert::assertTrue($constructor->isPrivate());
+        Assert::assertTrue((new ReflectionClass($type))->isInterface());
     }
 });
 

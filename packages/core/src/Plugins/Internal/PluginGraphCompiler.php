@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal;
 
-use Chatom\Broadcasting\Internal\BroadcastingPlugin;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\HealthCheckDefinition;
-use Chatom\Documents\Internal\Compatibility\FirstPartyOwners;
 use Chatom\Documents\Internal\LinkCardCodec;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Http\RouteContribution;
@@ -425,7 +423,7 @@ final class PluginGraphCompiler
                         $consumerKey = $sc->key ?? $sc->id;
 
                         if (! $this->hasHandler($existing['outboxConsumers'] ?? [], $sc->implementation)) {
-                            $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition($consumerKey, $sc->implementation));
+                            $registrar->outboxConsumer(new OutboxConsumerDefinition($consumerKey, $sc->implementation));
                         }
                     } elseif (($slot === PackmanHealthCheck::class || $slot === HealthCheck::class) && (is_a($sc->implementation, PackmanHealthCheck::class, true) || is_a($sc->implementation, HealthCheck::class, true))) {
                         $checkCode = $sc->key ?? $sc->id;
@@ -433,7 +431,7 @@ final class PluginGraphCompiler
                         if (! $this->hasHandler($existing['healthChecks'] ?? [], $sc->implementation)) {
                             /** @var class-string<HealthCheck> $handler */
                             $handler = $sc->implementation;
-                            $registrar->healthCheckDefinition(new HealthCheckDefinition($checkCode, $handler));
+                            $registrar->healthCheck(new HealthCheckDefinition($checkCode, $handler));
                         }
                     }
                 }
@@ -461,21 +459,21 @@ final class PluginGraphCompiler
                     $itemClass = $item->class;
 
                     if (is_a($itemClass, OutboxConsumer::class, true) && ! $this->hasHandler($existing['outboxConsumers'] ?? [], $itemClass)) {
-                        $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition($item->key, $itemClass));
+                        $registrar->outboxConsumer(new OutboxConsumerDefinition($item->key, $itemClass));
                     } elseif ((is_a($itemClass, HealthCheck::class, true) || is_a($itemClass, PackmanHealthCheck::class, true) || is_a($itemClass, DoctorCheck::class, true)) && ! $this->hasHandler($existing['healthChecks'] ?? [], $itemClass)) {
                         /** @var class-string<HealthCheck> $healthClass */
                         $healthClass = $itemClass;
-                        $registrar->healthCheckDefinition(new HealthCheckDefinition($item->key, $healthClass));
+                        $registrar->healthCheck(new HealthCheckDefinition($item->key, $healthClass));
                     } elseif (is_a($itemClass, Command::class, true) && ! $this->hasHandler($existing['commands'] ?? [], $itemClass)) {
-                        $registrar->commandDefinitions(new CommandDefinition($item->key, $itemClass));
+                        $registrar->commands(new CommandDefinition($item->key, $itemClass));
                     } elseif (is_a($itemClass, SchemaComponent::class, true) && ! $this->hasHandler($existing['schema'] ?? [], $itemClass)) {
-                        $registrar->schemaDefinition(new SchemaDefinition($item->key, $itemClass));
+                        $registrar->schema(new SchemaDefinition($item->key, $itemClass));
                     } elseif (is_a($itemClass, ConfigSection::class, true) && ! $this->hasHandler($existing['config'] ?? [], $itemClass)) {
-                        $registrar->configDefinitions(new ConfigSectionDefinition($item->key, $itemClass));
+                        $registrar->config(new ConfigSectionDefinition($item->key, $itemClass));
                     } elseif (is_a($itemClass, ProjectionRebuilder::class, true) && ! $this->hasHandler($existing['rebuilders'] ?? [], $itemClass)) {
-                        $registrar->rebuilderDefinition(new RebuilderDefinition($item->key, $itemClass));
+                        $registrar->rebuilder(new RebuilderDefinition($item->key, $itemClass));
                     } elseif (is_a($itemClass, RetentionPruner::class, true) && ! $this->hasHandler($existing['pruners'] ?? [], $itemClass)) {
-                        $registrar->prunerDefinition(new PrunerDefinition($item->key, $itemClass));
+                        $registrar->pruner(new PrunerDefinition($item->key, $itemClass));
                     }
                 }
             }
@@ -599,7 +597,7 @@ final class PluginGraphCompiler
                 [$kind, $name] = array_pad(explode('.', $entry['id'], 2), 2, '');
                 $registrar->driver(DriverKind::from($kind), $name, $entry['implementation']);
             } elseif ($entry['slot'] === OutboxConsumer::class && is_a($entry['implementation'], OutboxConsumer::class, true)) {
-                $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(
+                $registrar->outboxConsumer(new OutboxConsumerDefinition(
                     $entry['key'] ?? $entry['id'],
                     $entry['implementation'],
                 ));
@@ -612,15 +610,9 @@ final class PluginGraphCompiler
             }
         }
 
-        if ($plugin instanceof BroadcastingPlugin) {
-            foreach (BroadcastingPlugin::stages() as $stage) {
-                $registrar->stage($stage);
-            }
-        }
-
         if ($profile->hasConfiguration && $profile->configSectionClass !== null && is_a($profile->configSectionClass, ConfigSection::class, true)) {
             $section = new ($profile->configSectionClass)();
-            $registrar->configDefinitions(new ConfigSectionDefinition($section->key(), $profile->configSectionClass));
+            $registrar->config(new ConfigSectionDefinition($section->key(), $profile->configSectionClass));
         }
 
         return [$manifest, $registrar->declarations(), $pm->requires];

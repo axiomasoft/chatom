@@ -50,6 +50,7 @@ use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\ViewerMessageReader;
@@ -78,6 +79,8 @@ use Chatom\Outbox\Data\DeliveryRecord;
 use Chatom\Outbox\Data\DeliverySource;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\DeliveryWriter;
+use Chatom\Outbox\Internal\CoreDeliveryWriter;
+use Chatom\Outbox\Internal\CoreOutboxWriter;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginContributions;
@@ -250,7 +253,7 @@ final class SingleTriggerRouteTest extends TestCase
         $outboxInput = IncomingInput::fromArray($staged['payload']);
         self::assertSame($outboxInput->key(), $staged['destinationKey']);
 
-        $deliveryHandler = new IncomingDelivery($env['inbox'], $bridgeAccess, $messageReader, $env['actors'], $guard);
+        $deliveryHandler = new IncomingDelivery($env['inbox'], $bridgeAccess, $env['actors'], $guard);
         $deliveryRecord = new DeliveryRecord(
             deliveryId: DeliveryId::from($staged['deliveryId']),
             source: DeliverySource::event($outboxRecord->eventId),
@@ -1970,13 +1973,15 @@ SQL);
         $container->instance(PluginContributions::class, $contributions);
         Container::setInstance($container);
 
-        $deliveries = Closure::bind(
-            static fn (): DeliveryWriter => new DeliveryWriter($transactions, $spaces, $contributions, $tenantContext),
-            null,
-            DeliveryWriter::class,
-        )();
+        $deliveries = new CoreDeliveryWriter($transactions, $spaces, $contributions, $tenantContext);
         $container->instance(DeliveryWriter::class, $deliveries);
-        $outbox = new OutboxWriter($transactions, $spaces);
+        $outbox = new CoreOutboxWriter(
+            $transactions,
+            $spaces,
+            $contributions,
+            EventFamilyRegistry::withDefaults(),
+        );
+        $container->instance(OutboxWriter::class, $outbox);
 
         $lifecycle = new SourceLifecycle($transactions, $spaces, $scope, $deliveries, $outbox);
 

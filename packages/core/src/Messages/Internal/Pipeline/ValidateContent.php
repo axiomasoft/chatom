@@ -12,6 +12,7 @@ use Chatom\Documents\Internal\Services\PlainTextRenderer;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Packman\Attributes\Internal;
@@ -40,6 +41,11 @@ final readonly class ValidateContent implements Stage
         $document = $data->content;
         assert($document instanceof MessageDocument);
 
+        $fingerprint = [$document, $data->body, $data->hasContributions()];
+        if ($context instanceof RunningOperation && $context->alreadyValidated(self::class, $fingerprint)) {
+            return;
+        }
+
         $this->validator->validate(document: $document);
 
         $body = $this->renderer->render(document: $document);
@@ -48,6 +54,12 @@ final readonly class ValidateContent implements Stage
             throw new MessageRejectedException(reason: RejectionCode::EmptyMessage);
         }
 
-        $context->replaceCommand($data->with(body: $body, content: $document));
+        if ($data->body !== $body) {
+            $context->replaceCommand($data->with(body: $body, content: $document));
+        }
+
+        if ($context instanceof RunningOperation) {
+            $context->markValidated(self::class, [$document, $body, $data->hasContributions()]);
+        }
     }
 }

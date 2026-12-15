@@ -666,8 +666,8 @@
             ],
             "introduced_source": {
                 "path": "packages/core/src/Audit/AuditIntents.php",
-                "start_line": 27,
-                "end_line": 68
+                "start_line": 20,
+                "end_line": 20
             },
             "category": "spi.call",
             "caller": "packages/webhooks/src/Internal/Services/DlqRedrive.php",
@@ -739,6 +739,8 @@
                 "methods/__construct",
                 "methods/__toString",
                 "methods/derive",
+                "methods/equals",
+                "methods/from",
                 "properties/value"
             ],
             "introduced_source": {
@@ -1052,7 +1054,7 @@
             "caller": "integrations/agentools-chatom/src/Nodes/ReferenceCodec.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "ReferencePolicy and ProvidesViewerProjection do not redact shared content, resolved nodes or derived fallback body. A reproduced owner-only reference leak requires a pure, optional shared projection capability.",
-            "why_internal_is_insufficient": "The independent AgenTools–Chatom consumer plugin must implement or call this capability without importing core Internal.",
+            "why_internal_is_insufficient": "The independent AgenTools\u2013Chatom consumer plugin must implement or call this capability without importing core Internal.",
             "alternative_considered": "A new required method on NodeCodec or MessagePipeData would break existing implementers; a host-only serializer would miss native REST, broadcast and push paths.",
             "evolution_strategy": "Additive optional interface. Existing Implement contracts and schema migrations remain unchanged.",
             "compatibility": "additive-via-optional-interface",
@@ -1369,6 +1371,8 @@
             "members": [
                 "methods/__construct",
                 "methods/__toString",
+                "methods/equals",
+                "methods/from",
                 "properties/value"
             ],
             "introduced_source": {
@@ -1542,38 +1546,12 @@
             "caller": "integrations/agentools-chatom/src/Stages/ValidateTranscript.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "MessagePipeData exposes send content only. Reproduced client edit and reserved-key forgery require optional read-only original/current content, metadata and send client key at every pipeline entry without an Internal import.",
-            "why_internal_is_insufficient": "The independent AgenTools–Chatom consumer plugin must implement or call this capability without importing core Internal.",
+            "why_internal_is_insufficient": "The independent AgenTools\u2013Chatom consumer plugin must implement or call this capability without importing core Internal.",
             "alternative_considered": "A new required method on NodeCodec or MessagePipeData would break existing implementers; a host-only serializer would miss native REST, broadcast and push paths.",
             "evolution_strategy": "Additive optional interface. Existing Implement contracts and schema migrations remain unchanged.",
             "compatibility": "additive",
             "compatibility_test": "tests/Integration/AgenToolsChatom/TranscriptTest.php",
             "decision_reference": "docs/concepts/documents-and-nodes.md#owner-only-references"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessagePurgeMemberV2",
-            "members": [
-                "methods/blocksPurge",
-                "methods/purge"
-            ],
-            "introduced_source": {
-                "path": "packages/core/src/Messages/Contracts/MessagePurgeMemberV2.php",
-                "start_line": 15,
-                "end_line": 20
-            },
-            "category": "spi.implement",
-            "caller": "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Legacy MessagePurgeMember receives a core Model and Space. The additive member preserves the host Implement ABI while first-party cleanup receives only immutable identities.",
-            "why_internal_is_insufficient": "Independent package code needs a classified cross-package contract; internal access would reintroduce migration debt.",
-            "evolution_strategy": "Additive API; legacy host model/Implement signatures and the established SemVer removal policy remain unchanged.",
-            "compatibility_test": "tests/Integration/Composition/PurgeMemberV2ContractTest.php::passes immutable identity to members inside the core purge transaction after every veto",
-            "decision_reference": "runtime-design#ports; runtime-design#node-state; docs/upgrade.md#owner-state-and-purge-migration",
-            "alternative_considered": "Legacy MessagePurgeMember receives a core Model and Space. The additive member preserves the host Implement ABI while first-party cleanup receives only immutable identities.",
-            "compatibility": "additive",
-            "compatibility_test_support": "tests/Fixtures/Composition/PurgeMembersV2.php"
         },
         {
             "package": "core",
@@ -1734,16 +1712,16 @@
                 "end_line": 18
             },
             "category": "spi.implement",
-            "caller": "packages/core/src/Outbox/OutboxWriter.php",
+            "caller": "packages/core/src/Outbox/Internal/CoreOutboxWriter.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer: The delivery protocol gives a plugin a stable delivery identity, immutable source, bounded handler and explicit settlement result. The old event outbox only stores facts and cannot represent per-destination retry state.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "Retaining a separate event row per attempt loses stable destination identity and would duplicate the existing event ledger.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
-            "compatibility_test": "tests/Integration/Outbox/OutboxConsumerContractTest.php",
+            "compatibility_test": "tests/Integration/Outbox/ForumFlagAuditIntentTest.php",
             "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget",
-            "compatibility_test_support": "packages/core/src/Outbox/OutboxWriter.php"
+            "compatibility_test_support": "packages/forum/src/Audit/Internal/ForumFlagAuditConsumer.php"
         },
         {
             "package": "core",
@@ -1783,6 +1761,7 @@
             "manifest_symbol": "/types/Chatom\\Outbox\\Data\\DeliveryId",
             "members": [
                 "methods/__toString",
+                "methods/equals",
                 "methods/from",
                 "properties/value"
             ],
@@ -1888,7 +1867,7 @@
                 "end_line": 31
             },
             "category": "spi.call",
-            "caller": "packages/core/src/Search/SearchProjectionWriter.php",
+            "caller": "packages/core/src/Search/Internal/CoreSearchProjectionWriter.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Outbox\\Data\\DeliverySource: The delivery protocol gives a plugin a stable delivery identity, immutable source, bounded handler and explicit settlement result. The old event outbox only stores facts and cannot represent per-destination retry state.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Outbox\\Data\\DeliverySource across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -1935,10 +1914,10 @@
             "introduced_source": {
                 "path": "packages/core/src/Outbox/DeliveryWriter.php",
                 "start_line": 23,
-                "end_line": 56
+                "end_line": 25
             },
             "category": "spi.call",
-            "caller": "packages/core/src/Search/SearchProjectionWriter.php",
+            "caller": "packages/core/src/Search/Internal/CoreSearchProjectionWriter.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Outbox\\DeliveryWriter: The delivery protocol gives a plugin a stable delivery identity, immutable source, bounded handler and explicit settlement result. The old event outbox only stores facts and cannot represent per-destination retry state.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Outbox\\DeliveryWriter across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -2016,7 +1995,7 @@
                 "end_line": 18
             },
             "category": "spi.call",
-            "caller": "packages/core/src/Outbox/DeliveryWriter.php",
+            "caller": "packages/core/src/Outbox/Internal/CoreDeliveryWriter.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Outbox\\Exceptions\\DeliveryIntentConflict: The delivery protocol gives a plugin a stable delivery identity, immutable source, bounded handler and explicit settlement result. The old event outbox only stores facts and cannot represent per-destination retry state.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Outbox\\Exceptions\\DeliveryIntentConflict across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
@@ -2034,8 +2013,8 @@
             "members": [],
             "introduced_source": {
                 "path": "packages/core/src/Outbox/OutboxWriter.php",
-                "start_line": 50,
-                "end_line": 66
+                "start_line": 23,
+                "end_line": 23
             },
             "category": "spi.call",
             "caller": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
@@ -2318,50 +2297,6 @@
         },
         {
             "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::commandDefinitions",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/commandDefinitions",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/webhooks/src/WebhooksPlugin.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::commandDefinitions: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::commandDefinitions across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::configDefinitions",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/configDefinitions",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/voice-message/src/VoiceMessagePlugin.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::configDefinitions: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::configDefinitions across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
             "symbol": "Chatom\\Plugins\\PluginRegistrar::delivery",
             "manifest": "packages/core/resources/contracts/php-api.json",
             "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/delivery",
@@ -2406,138 +2341,6 @@
         },
         {
             "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::healthCheckDefinition",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/healthCheckDefinition",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/voice-message/src/VoiceMessagePlugin.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::healthCheckDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::healthCheckDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::messageContributorDefinition",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/messageContributorDefinition",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/attachments/src/AttachmentsPlugin.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::messageContributorDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::messageContributorDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::outboxConsumerDefinition",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/outboxConsumerDefinition",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::outboxConsumerDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::outboxConsumerDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::prunerDefinition",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/prunerDefinition",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/webhooks/src/WebhooksPlugin.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::prunerDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::prunerDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::purgeMemberDefinition",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/purgeMemberDefinition",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/webhooks/src/WebhooksPlugin.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::purgeMemberDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::purgeMemberDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::rebuilderDefinition",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/rebuilderDefinition",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/poll/src/PollPlugin.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::rebuilderDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::rebuilderDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
             "symbol": "Chatom\\Plugins\\PluginRegistrar::routeGroup",
             "manifest": "packages/core/resources/contracts/php-api.json",
             "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/routeGroup",
@@ -2561,28 +2364,6 @@
         },
         {
             "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::schemaDefinition",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/schemaDefinition",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/poll/src/PollPlugin.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::schemaDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::schemaDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
             "symbol": "Chatom\\Plugins\\PluginRegistrar::searchProjection",
             "manifest": "packages/core/resources/contracts/php-api.json",
             "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/searchProjection",
@@ -2597,28 +2378,6 @@
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::searchProjection: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
             "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::searchProjection across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
-            "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
-            "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
-            "compatibility": "additive",
-            "compatibility_test": "tests/Unit/Plugins/ContributionIdentityCompilerTest.php",
-            "decision_reference": "docs/architecture/adr/0011-core-conformance-contract.md; docs/upgrade.md; boundary-enforcement#public-budget"
-        },
-        {
-            "package": "core",
-            "symbol": "Chatom\\Plugins\\PluginRegistrar::spaceDefinition",
-            "manifest": "packages/core/resources/contracts/php-api.json",
-            "manifest_symbol": "/types/Chatom\\Plugins\\PluginRegistrar/methods/spaceDefinition",
-            "members": [],
-            "introduced_source": {
-                "path": "packages/core/src/Plugins/PluginRegistrar.php",
-                "start_line": 82,
-                "end_line": 362
-            },
-            "category": "spi.call",
-            "caller": "packages/forum/src/Internal/Contributions/ForumFoundationContribution.php",
-            "owning_package": "core",
-            "why_existing_api_cannot_serve": "Chatom\\Plugins\\PluginRegistrar::spaceDefinition: Typed contribution declarations let the compiler validate owner, key, implementation and availability before runtime construction. Legacy bare class arrays cannot express this full slot contract.",
-            "why_internal_is_insufficient": "The named caller needs Chatom\\Plugins\\PluginRegistrar::spaceDefinition across the owner/host boundary; importing its implementation would create a foreign-internal dependency.",
             "alternative_considered": "A generic resolver or eager handler construction would hide the typed slot ownership and cache-safe declaration.",
             "evolution_strategy": "Additive dedicated contract; preserve existing Implement signatures. Mandatory changes require the established SemVer release decision.",
             "compatibility": "additive",
@@ -2820,8 +2579,8 @@
             ],
             "introduced_source": {
                 "path": "packages/core/src/Search/SearchProjectionSource.php",
-                "start_line": 20,
-                "end_line": 38
+                "start_line": 18,
+                "end_line": 18
             },
             "category": "spi.call",
             "caller": "packages/forum/src/Search/Internal/Services/ProjectForumSearchChanges.php",
@@ -2848,7 +2607,7 @@
             "introduced_source": {
                 "path": "packages/core/src/Search/SearchProjectionWriter.php",
                 "start_line": 23,
-                "end_line": 64
+                "end_line": 24
             },
             "category": "spi.call",
             "caller": "packages/forum/src/Search/Internal/Services/ForumSearchProjector.php",
@@ -2985,6 +2744,7 @@
                 "methods/fromArray",
                 "properties/channelType",
                 "properties/connection",
+                "properties/contentLimits",
                 "properties/creatorRole",
                 "properties/defaultTrustLevel",
                 "properties/features",
@@ -4643,7 +4403,7 @@
                 "start_line": 11,
                 "end_line": 15
             },
-            "category": "spi.implement",
+            "category": "spi.call",
             "caller": "packages/core/src/Messages/Internal/Services/MessagesApi.php",
             "owning_package": "core",
             "why_existing_api_cannot_serve": "Chatom\\Messages\\Contracts\\MessagePurge: MessageService::purge() was internal and not exposed as a public SPI.",
@@ -4726,6 +4486,51 @@
             "compatibility": "additive",
             "compatibility_test": "tests/Consumers/Tenancy/TenancyRecipesTest.php",
             "decision_reference": "docs/advanced/tenancy.md"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Documents\\Contracts\\ExtensionHandler::projectAction",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Documents\\Contracts\\ExtensionHandler/methods/projectAction",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Documents/Contracts/ExtensionHandler.php",
+                "start_line": 15,
+                "end_line": 20
+            },
+            "category": "spi.implement",
+            "caller": "packages/core/src/Documents/Internal/Pipeline/NodeActions.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Promoted ExtensionHandlerV2 to canonical ExtensionHandler after removal of legacy V1 compatibility contracts; projectAction provides readonly receipt-replay projection.",
+            "why_internal_is_insufficient": "Node extension packages implement ExtensionHandler across the public SPI boundary.",
+            "alternative_considered": "Shipping a permanent V2 suffix without any V1 interface pollutes the locked 1.0 SPI surface.",
+            "evolution_strategy": "Canonical 1.0 Implement SPI promoted from ExtensionHandlerV2 prior to 1.0.0 release.",
+            "compatibility": "additive",
+            "promoted_from": "Chatom\\Documents\\Contracts\\ExtensionHandlerV2",
+            "compatibility_test": "tests/Unit/Api/PublicAdditionContractTest.php",
+            "decision_reference": "docs/upgrade.md; pre-1.0 canonical API freeze"
+        },
+        {
+            "package": "core",
+            "symbol": "Chatom\\Messages\\Contracts\\MessageTransitions::transition",
+            "manifest": "packages/core/resources/contracts/php-api.json",
+            "manifest_symbol": "/types/Chatom\\Messages\\Contracts\\MessageTransitions/methods/transition",
+            "members": [],
+            "introduced_source": {
+                "path": "packages/core/src/Messages/Contracts/MessageTransitions.php",
+                "start_line": 15,
+                "end_line": 22
+            },
+            "category": "spi.call",
+            "caller": "packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php",
+            "owning_package": "core",
+            "why_existing_api_cannot_serve": "Promoted MessageTransitionsV2 to canonical MessageTransitions after removal of legacy V1 compatibility contracts; transition() executes authorized owner-locked status changes.",
+            "why_internal_is_insufficient": "Feature packages call MessageTransitions::transition() across the public Call SPI boundary without touching core tables.",
+            "alternative_considered": "Shipping a permanent V2 suffix without any V1 interface pollutes the locked 1.0 SPI surface.",
+            "evolution_strategy": "Canonical 1.0 Call SPI promoted from MessageTransitionsV2 prior to 1.0.0 release.",
+            "compatibility": "additive",
+            "compatibility_test": "tests/Integration/Operations/LockedMessageHandleTest.php",
+            "decision_reference": "docs/upgrade.md; pre-1.0 canonical API freeze"
         }
     ]
 }

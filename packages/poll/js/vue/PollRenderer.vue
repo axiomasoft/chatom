@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `PollRenderer` — the `@axiomasoft/chatom/poll/vue` renderer for a `chatom.poll`
+ * `PollRenderer` — the `@axiomasoft/chatom-poll/vue` renderer for a `chatom.poll`
  * extension node. A THIN stateful renderer over the `@axiomasoft/chatom/vue` SDK: every bit
  * of transport/state/dedup machinery lives in `@axiomasoft/chatom`/`@axiomasoft/chatom/vue`
  * (`useExtensionAction` → `dispatchExtensionAction` → the store). Here we only
@@ -102,7 +102,7 @@ const options = computed<PollOption[]>(() => {
 // The live AGGREGATE — resolved `nodes[]` data (reactive; picks up the
 // `extension.updated` broadcast). Falls back to the walker-passed `state`, then the
 // node snapshot, so a poll with a seeded aggregate renders before any vote.
-const resolved = useExtensionState(instanceId.value);
+const resolved = useExtensionState(instanceId);
 const aggregate = computed<Record<string, unknown>>(
   () => resolved.value ?? props.state ?? props.node.attrs.data,
 );
@@ -180,7 +180,7 @@ function normalizeVoted(voted: unknown): string[] {
 
 // Threaded form: the channel/message ids come from the injected message context
 // (the same ids passed as props), so the renderer needs no host shim.
-const { act, pending, error } = useExtensionAction(instanceId.value);
+const { act, pending, error } = useExtensionAction(instanceId);
 
 /**
  * Compute the next local selection for an option toggle: single-select replaces

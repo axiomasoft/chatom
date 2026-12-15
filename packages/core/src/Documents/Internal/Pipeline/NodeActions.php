@@ -8,7 +8,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Enums\ChannelAction;
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\NodeStateStore;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\MessageDocument;
@@ -184,7 +184,7 @@ final readonly class NodeActions
         }
         $definition = $this->nodes->get($input->key->nodeSlug);
 
-        return Values::makeAs($this->container, $definition->handler ?? throw new LogicException('Missing node handler.'), ExtensionHandlerV2::class)->handle($input);
+        return Values::makeAs($this->container, $definition->handler ?? throw new LogicException('Missing node handler.'), ExtensionHandler::class)->handle($input);
     }
 
     public function replayOwned(OperationContext $context): NodeActionProjection
@@ -196,6 +196,6 @@ final readonly class NodeActions
         }
         $definition = $this->nodes->get($input->key->nodeSlug);
 
-        return Values::makeAs($this->container, $definition->handler ?? throw new LogicException('Missing node handler.'), ExtensionHandlerV2::class)->projectAction($input);
+        return Values::makeAs($this->container, $definition->handler ?? throw new LogicException('Missing node handler.'), ExtensionHandler::class)->projectAction($input);
     }
 }

@@ -74,7 +74,7 @@ final class BadgePlugin implements ChatomExtension, ExtensionPlugin, WithSchema,
     public function contribute(PluginRegistrar $registrar): void
     {
         $registrar->node(self::node())
-            ->schemaDefinition(new SchemaDefinition('acme_badge', BadgeSchemaComponent::class))
+            ->schema(new SchemaDefinition('acme_badge', BadgeSchemaComponent::class))
             ->stage(self::validationStage())
             ->stage(StageDefinition::make('badge.record')->for('message.send')->in(Phase::Project)
                 ->effects(Effects::Db)->handledBy(RecordBadges::class))
@@ -86,8 +86,8 @@ final class BadgePlugin implements ChatomExtension, ExtensionPlugin, WithSchema,
                 schema: BadgeAwarded::FAMILY,
                 revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
             ))
-            ->messageContributorDefinition(new MessageContributorDefinition('acme_badges', BadgeContributor::class, ['acme_badges']))
-            ->rebuilderDefinition(new RebuilderDefinition('PRJ-ACME-BADGE-AWARDS', BadgeAwardsRebuilder::class))
+            ->messageContributor(new MessageContributorDefinition('acme_badges', BadgeContributor::class, ['acme_badges']))
+            ->rebuilder(new RebuilderDefinition('PRJ-ACME-BADGE-AWARDS', BadgeAwardsRebuilder::class))
             ->driver(DriverKind::Search, 'acme', BadgeDriverFactory::class)
             ->driver(DriverKind::Broadcast, 'acme', BadgeDriverFactory::class)
             ->driver(DriverKind::Push, 'acme', BadgeDriverFactory::class)

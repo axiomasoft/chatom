@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Forum\Configuration\ForumOptions;
+use Chatom\Forum\Internal\Plugin\ForumPurgeMember;
+use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
+use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageSnapshot;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Internal\Plugin\WebhookPurgeGuard;
+use Chatom\Webhooks\Internal\Services\WebhookEgress;
+use Chatom\Webhooks\Internal\Settings\EgressProfile;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+uses(RefreshDatabase::class);
+
+it('persists ForumOptions moderation content limits through fromArray()', function (): void {
+    $options = ForumOptions::fromArray([
+        'moderation' => [
+            'default_trust_level' => 1,
+            'content_limits' => [
+                'below_trust_level' => 2,
+                'max_links' => 3,
+                'max_mentions' => 5,
+            ],
+        ],
+    ]);
+
+    expect($options->contentLimits)->toBe([
+        'below_trust_level' => 2,
+        'max_links' => 3,
+        'max_mentions' => 5,
+    ]);
+});
+
+it('blocks message purge in WebhookPurgeGuard for nested SharedIntegrationPayload message ids', function (): void {
+    $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default',
+        'url' => 'https://hooks.example.test/events',
+        'events' => ['message.created'],
+        'secret_version' => 1,
+        'signing_secret' => 'whsec_test_secret_value_1234567890',
+    ]);
+
+    $messageId = (string) Str::uuid7();
+    $otherMessageId = (string) Str::uuid7();
+
+    WebhookDelivery::query()->create([
+        'endpoint_id' => $endpoint->getKey(),
+        'event_id' => (string) Str::uuid7(),
+        'event' => 'message.created',
+        'payload' => [
+            'schema' => 1,
+            'envelope' => [
+                'id' => (string) Str::uuid7(),
+                'type' => 'forum.post.voted',
+                'data' => [
+                    'message_id' => $messageId,
+                    'channel_id' => (string) Str::uuid7(),
+                ],
+            ],
+        ],
+        'status' => 'pending',
+        'attempts' => 0,
+        'next_retry_at' => now(),
+    ]);
+
+    $guard = app(WebhookPurgeGuard::class);
+
+    expect($guard->blocksPurge(SpaceId::from('default'), MessageId::from($messageId)))->toBeTrue()
+        ->and($guard->blocksPurge(SpaceId::from('default'), MessageId::from($otherMessageId)))->toBeFalse();
+});
+
+it('allows @ in webhook URL path or query while denying userinfo in the authority segment', function (): void {
+    $dns = new class implements DnsResolver
+    {
+        public function resolve(string $host): array
+        {
+            return ['93.184.216.34'];
+        }
+    };
+
+    $egress = new WebhookEgress($dns);
+    $profile = EgressProfile::public();
+
+    $allowedPath = $egress->inspect('https://hooks.example.test/users/@bot/events?actor=a@b', $profile);
+    $deniedAuthority = $egress->inspect('https://user@hooks.example.test/events', $profile);
+
+    expect($allowedPath->allowed)->toBeTrue()
+        ->and($deniedAuthority->allowed)->toBeFalse()
+        ->and($deniedAuthority->reason)->toBe('userinfo_denied');
+});
+
+it('cleans up forum search documents, read pointers, and accepted answer in ForumPurgeMember', function (): void {
+    $forumSpace = app(ForumSettings::class)->space;
+    $resolvedSpace = app(SpaceDefinitions::class)->get(SpaceId::from($forumSpace));
+    $channelClass = $resolvedSpace->model('channel');
+    $messageClass = $resolvedSpace->model('message');
+    $channel = $channelClass::query()->create([
+        'type' => 'forum_topic',
+        'created_by_type' => 'user',
+        'created_by_id' => '1',
+    ]);
+    $channelId = (string) $channel->getKey();
+    $message = $messageClass::query()->create([
+        'channel_id' => $channelId,
+        'sender_type' => 'user',
+        'sender_id' => '1',
+        'type' => MessageType::Regular,
+        'status' => MessageStatus::Sent,
+        'body' => 'searchable body',
+        'content' => MessageDocument::fromPlainText('searchable body')->toArray(),
+        'revision' => 1,
+    ]);
+    $messageId = (string) $message->getKey();
+
+    $topic = ForumTopic::query()->create([
+        'channel_id' => $channelId,
+        'slug' => 'purge-cleanup-topic',
+        'accepted_message_id' => $messageId,
+        'hot_score' => 0,
+        'hot_rank_key' => 0,
+        'top_rank_key' => 0,
+        'needs_rerank' => false,
+    ]);
+
+    ForumSearchDocument::query()->create([
+        'message_id' => $messageId,
+        'channel_id' => $channelId,
+        'author_type' => 'user',
+        'author_id' => '1',
+        'body_text' => 'searchable body',
+        'created_at' => now(),
+    ]);
+
+    ForumTopicUserState::query()->create([
+        'member_type' => 'user',
+        'member_id' => '2',
+        'channel_id' => $channelId,
+        'last_seen_post_number' => 1,
+        'last_seen_message_id' => $messageId,
+        'last_read_at' => now(),
+    ]);
+
+    $now = new DateTimeImmutable;
+    $snapshot = new MessageSnapshot(
+        id: MessageId::from($messageId),
+        channel: ChannelId::from($channelId),
+        sender: ActorRef::of('user', '1'),
+        type: MessageType::Regular,
+        status: MessageStatus::Sent,
+        content: MessageDocument::fromPlainText('searchable body'),
+        body: 'searchable body',
+        silent: false,
+        parent: null,
+        threadRoot: null,
+        replyTo: null,
+        position: 1,
+        revision: 1,
+        createdAt: $now,
+        updatedAt: $now,
+        editedAt: null,
+    );
+
+    app(ForumPurgeMember::class)->purge(SpaceId::from($forumSpace), $snapshot);
+
+    expect(ForumSearchDocument::query()->where('message_id', $messageId)->exists())->toBeFalse()
+        ->and(DB::table((new ForumTopicUserState)->getTable())->where('channel_id', $channelId)->value('last_seen_message_id'))->toBeNull()
+        ->and($topic->fresh()?->accepted_message_id)->toBeNull()
+        ->and((bool) $topic->fresh()?->needs_rerank)->toBeTrue();
+});

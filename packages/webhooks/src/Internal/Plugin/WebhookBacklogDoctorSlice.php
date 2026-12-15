@@ -43,17 +43,28 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
             )], ['due' => 0, 'leased' => 0, 'dead' => 0, 'suppressed' => 0, 'outbox_age_seconds' => 0]];
         }
 
-        $now = now();
-        $due = $connection->table($deliveries)
-            ->whereIn('status', WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed))
-            ->where('next_retry_at', '<=', $now)
-            ->count();
-        $leased = $connection->table($deliveries)
-            ->where('status', WebhookDeliveryStatus::Leased->value)
-            ->where('lease_expires_at', '>', $now)
-            ->count();
-        $dead = $connection->table($deliveries)->where('status', WebhookDeliveryStatus::Dead->value)->count();
-        $suppressed = $connection->table($deliveries)->where('status', WebhookDeliveryStatus::Suppressed->value)->count();
+        $now = now()->toDateTimeString();
+        $dueStatuses = WebhookDeliveryStatus::values(WebhookDeliveryStatus::Pending, WebhookDeliveryStatus::Retryable, WebhookDeliveryStatus::Failed);
+        $counts = $connection->table($deliveries)
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN status IN (?, ?, ?) AND next_retry_at <= ? THEN 1 ELSE 0 END), 0) AS due_count, '
+                .'COALESCE(SUM(CASE WHEN status = ? AND lease_expires_at > ? THEN 1 ELSE 0 END), 0) AS leased_count, '
+                .'COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS dead_count, '
+                .'COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS suppressed_count',
+                [
+                    ...$dueStatuses,
+                    $now,
+                    WebhookDeliveryStatus::Leased->value,
+                    $now,
+                    WebhookDeliveryStatus::Dead->value,
+                    WebhookDeliveryStatus::Suppressed->value,
+                ],
+            )
+            ->first();
+        $due = is_object($counts) && is_numeric($counts->due_count ?? null) ? (int) $counts->due_count : 0;
+        $leased = is_object($counts) && is_numeric($counts->leased_count ?? null) ? (int) $counts->leased_count : 0;
+        $dead = is_object($counts) && is_numeric($counts->dead_count ?? null) ? (int) $counts->dead_count : 0;
+        $suppressed = is_object($counts) && is_numeric($counts->suppressed_count ?? null) ? (int) $counts->suppressed_count : 0;
 
         $age = $this->outbox->pendingAgeSeconds($space->spaceId());
 

@@ -31,7 +31,7 @@ test('API-reference inputs are a subset of the public inventory', function (): v
         expect($snapshot['contracts'])->toHaveKey($fqcn);
     }
     expect($inputs['php']['facade_methods'])->toContain('channels');
-    expect($inputs['php']['facade_methods'])->toContain('readReceipts');
+    expect($inputs['php']['facade_methods'])->toContain('readState');
     expect(array_column($inputs['packages'], 'name'))->toContain('axiomasoft/chatom');
     expect(array_column($inputs['packages'], 'name'))->not->toContain('axiomasoft/chatom-core');
     expect($inputs['ts_exports'])->toContain('ChatomClient');

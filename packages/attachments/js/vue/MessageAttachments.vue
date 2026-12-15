@@ -23,7 +23,12 @@ const props = defineProps<{
   files: readonly FileReference[];
 }>();
 
-const attachments = computed<readonly Attachment[]>(() => props.files);
+const items = computed(() =>
+  props.files.map((attachment) => ({
+    attachment,
+    url: safeUrl(attachment.url),
+  })),
+);
 
 /**
  * Allowlisted protocols for an attachment url. Attachments are downloadable/viewable
@@ -65,39 +70,43 @@ function size(bytes: number): string {
 }
 
 function label(attachment: Attachment): string {
-  return attachment.name ?? attachment.url.split("/").pop() ?? "file";
+  if (attachment.name) {
+    return attachment.name;
+  }
+  const segment = attachment.url.split("/").pop();
+  return segment && segment.length > 0 ? segment : "file";
 }
 </script>
 
 <template>
   <div
-    v-if="attachments.length > 0"
+    v-if="items.length > 0"
     class="chatom-attachments"
   >
     <template
-      v-for="(attachment, i) in attachments"
+      v-for="({ attachment, url }, i) in items"
       :key="i"
     >
       <!-- image with a SAFE url → a lazy thumbnail linking to the full url. -->
       <a
-        v-if="attachment.type === 'image' && safeUrl(attachment.url)"
+        v-if="attachment.type === 'image' && url"
         class="chatom-attachment chatom-attachment--image"
-        :href="safeUrl(attachment.url)!"
+        :href="url"
         target="_blank"
         rel="noopener noreferrer"
       >
         <img
           class="chatom-attachment__thumb"
-          :src="safeUrl(attachment.url)!"
+          :src="url"
           :alt="label(attachment)"
           loading="lazy"
         >
       </a>
       <!-- non-image with a SAFE url → a file chip linking to the url. -->
       <a
-        v-else-if="safeUrl(attachment.url)"
+        v-else-if="url"
         class="chatom-attachment chatom-attachment--file"
-        :href="safeUrl(attachment.url)!"
+        :href="url"
         target="_blank"
         rel="noopener noreferrer"
       >

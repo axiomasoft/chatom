@@ -148,7 +148,7 @@ it('calls a durable consumer once and reports replay without calling it again', 
     $class = $consumer::class;
     $namespace = FixturePlugins::namespaceOf($class);
     app()->instance($class, $consumer);
-    FixturePlugins::add(app(), $namespace, [['outboxConsumerDefinition', [new OutboxConsumerDefinition('test', $class)]]]);
+    FixturePlugins::add(app(), $namespace, [['outboxConsumer', [new OutboxConsumerDefinition('test', $class)]]]);
     $space = app(SpaceRegistry::class)->get('default');
     $writer = app(OutboxWriter::class);
     $first = $writer->stage($space, 'message.created', 'core:once', []);

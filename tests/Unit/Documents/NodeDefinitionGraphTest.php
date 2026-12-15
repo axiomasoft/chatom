@@ -46,7 +46,7 @@ function nodePlugin(array $nodes, string $schema = ''): string
         }
 
         if ($schema !== '') {
-            $registrar->schemaDefinition(new SchemaDefinition('acme.a.schema', $schema));
+            $registrar->schema(new SchemaDefinition('acme.a.schema', $schema));
         }
     });
 }
@@ -174,13 +174,13 @@ it('reports a slug declared twice by one plugin instead of keeping the first sil
     expect(nodeProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION node acme.badge (acme.a, acme.a) declarations [Acme\\A\\APlugin::node[acme.badge]#1, Acme\\A\\APlugin::node[acme.badge]#2]']);
 });
 
-it('reports NODE_HANDLER for a handler that is not an ExtensionHandlerV2', function (): void {
+it('reports NODE_HANDLER for a handler that is not an ExtensionHandler', function (): void {
     $a = nodePlugin([NodeDefinition::make('acme.badge')->interactive(NotAHandler::class)]);
 
-    expect(nodeProblems([$a]))->toBe(['NODE_HANDLER acme.a node acme.badge handler Acme\\A\\NotAHandler is not a Chatom\\Documents\\Contracts\\ExtensionHandlerV2']);
+    expect(nodeProblems([$a]))->toBe(['NODE_HANDLER acme.a node acme.badge handler Acme\\A\\NotAHandler is not a Chatom\\Documents\\Contracts\\ExtensionHandler']);
 });
 
-it('accepts an interactive node with an ExtensionHandlerV2', function (): void {
+it('accepts an interactive node with an ExtensionHandler', function (): void {
     $a = nodePlugin([NodeDefinition::make('acme.badge')->interactive(NodeHandler::class)->storage(NodeStorage::External)], BadgeSchema::class);
 
     expect(nodeProblems([$a]))->toBe([])

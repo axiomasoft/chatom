@@ -61,6 +61,20 @@ describe("useForumTopics", () => {
     stop();
   });
 
+  it("treats omitted meta.next_cursor as having no more pages", async () => {
+    const { fetch } = makeFetch([
+      { json: { data: [topic({ slug: "only" })], meta: {} } },
+    ]);
+    const forum = makeForum(fetch);
+    const { value: feed, stop } = inScope(() =>
+      createForumTopics(forum, { immediate: false }),
+    );
+    await feed.reload();
+    expect(feed.topics.value.map((t) => t.slug)).toEqual(["only"]);
+    expect(feed.hasMore.value).toBe(false);
+    stop();
+  });
+
   it("reloads the first page when a reactive filter changes", async () => {
     const category = ref<string | undefined>(undefined);
     const { fetch, calls } = makeFetch([

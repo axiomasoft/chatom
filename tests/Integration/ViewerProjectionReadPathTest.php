@@ -335,9 +335,9 @@ it('computes viewer_state with batched queries that do not scale per message', f
 
     $state = $hook->forPage($space, ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), $snapshots);
 
-    // One snapshot batch query + one own_reactions query + one poll batch query for the whole page = 3.
+    // One own_reactions query + one poll batch query for the whole page = 2 (no redundant snapshot re-query).
     // Crucially it does NOT grow with the 5 messages / 5 instances.
-    expect($queries)->toBe(3)
+    expect($queries)->toBe(2)
         ->and($state)->toHaveCount(5);
 
     // And the result is still correct for every message.

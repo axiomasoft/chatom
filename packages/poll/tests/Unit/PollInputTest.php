@@ -41,23 +41,23 @@ test('poll models normalize Laravel enum connections', function (string $modelCl
 test('vote normalization preserves scalar identifiers', function (mixed $value, array $expected): void {
     $config = new PollData('Q', [new PollOption('0', 'Zero'), new PollOption('1', 'One')], true);
     $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
-    expect($normalize->invoke(new PollHandler, $value, $config))->toBe($expected);
+    expect($normalize->invoke(app(PollHandler::class), $value, $config))->toBe($expected);
 })->with([[0, ['0']], [1, ['1']], [[0, '1', 0], ['0', '1']]]);
 
 test('empty scalar votes retain validation refusal', function (mixed $value): void {
     $config = new PollData('Q', [new PollOption('0', 'Zero')]);
     $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
-    expect(fn () => $normalize->invoke(new PollHandler, $value, $config))->toThrow(ValidationException::class);
+    expect(fn () => $normalize->invoke(app(PollHandler::class), $value, $config))->toThrow(ValidationException::class);
 })->with([true, false, null, '']);
 
 test('nested vote values are rejected without coercing arrays into option names', function (): void {
     $config = new PollData('Q', [new PollOption('Array', 'Array')]);
     $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
-    expect(fn () => $normalize->invoke(new PollHandler, [['a']], $config))->toThrow(ValidationException::class);
+    expect(fn () => $normalize->invoke(app(PollHandler::class), [['a']], $config))->toThrow(ValidationException::class);
 });
 
 test('projection refuses ambiguous message ids shared by two spaces before reading ballots', function (): void {
-    expect(fn () => (new PollHandler)->projectForViewer('viewer', [
+    expect(fn () => app(PollHandler::class)->projectForViewer('viewer', [
         ['messageId' => '1', 'instanceId' => 'poll', 'space' => 'a', 'actorType' => 'user'],
         ['messageId' => '1', 'instanceId' => 'poll', 'space' => 'b', 'actorType' => 'user'],
     ]))->toThrow(InvalidArgumentException::class);

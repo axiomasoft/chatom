@@ -7,7 +7,6 @@ namespace Chatom\Webhooks\Diagnostics;
 use Chatom\Diagnostics\Data\DoctorFinding as ChatomDoctorFinding;
 use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Configuration\WebhooksOptions;
 use Chatom\Webhooks\Internal\Plugin\WebhookBacklogDoctorSlice;
 use Chatom\Webhooks\Internal\Plugin\WebhookWorkerDoctorSlice;
@@ -44,27 +43,34 @@ final readonly class WebhooksDoctorCheck implements DoctorCheck
     {
         $findings = [];
 
-        if ($this->options->leaseSeconds <= $this->options->timeout) {
-            $findings[] = DoctorFinding::error(
-                code: 'DOC-WORKER-001',
-                message: 'Webhook lease_seconds does not outlive timeout.',
-                remediation: 'Set chatom-webhooks.lease_seconds greater than chatom-webhooks.timeout.',
-                slice: 'DOC-WORKER',
-            );
-        }
-
         if (! $context->mayProbeStorage()) {
+            if ($this->options->leaseSeconds <= $this->options->timeout) {
+                $findings[] = DoctorFinding::error(
+                    code: 'DOC-WORKER-001',
+                    message: 'Webhook lease_seconds does not outlive timeout.',
+                    remediation: 'Set chatom-webhooks.lease_seconds greater than chatom-webhooks.timeout.',
+                    slice: 'DOC-WORKER',
+                );
+            }
+
             return $findings === []
                 ? [DoctorFinding::ok('WEBHOOKS-CONFIG-OK', 'Webhooks configuration passed static readiness checks.', slice: 'chatom.webhooks')]
                 : $findings;
         }
 
-        $space = $this->spaces->get(SpaceId::from('default'));
-        foreach ([$this->workerSlice, $this->egressSlice, $this->backlogSlice] as $slice) {
-            [$rawFindings, $facts] = $slice->slice($space);
-            $evidence = $this->scalarEvidence($facts);
-            foreach ($rawFindings as $finding) {
-                $findings[] = $this->mapFinding($finding, $evidence);
+        $spaces = $this->spaces->all();
+        $first = true;
+        foreach ($spaces as $space) {
+            $slices = $first
+                ? [$this->workerSlice, $this->egressSlice, $this->backlogSlice]
+                : [$this->backlogSlice];
+            $first = false;
+            foreach ($slices as $slice) {
+                [$rawFindings, $facts] = $slice->slice($space);
+                $evidence = $this->scalarEvidence($facts);
+                foreach ($rawFindings as $finding) {
+                    $findings[] = $this->mapFinding($finding, $evidence);
+                }
             }
         }
 

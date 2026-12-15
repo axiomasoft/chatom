@@ -15,6 +15,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Persistence\MessageHides;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -44,12 +45,19 @@ final readonly class ValidateReferences implements Stage
         private ChannelRepository $channels,
         private ChannelTypeRegistry $types,
         private SpaceDefinitions $spaces,
+        private ?ActorDirectory $actors = null,
+        private ?MessageHides $hides = null,
     ) {}
 
     public function handle(OperationContext $context): void
     {
         $data = $context->command();
         assert($data instanceof SendMessageInput);
+
+        $fingerprint = [$data->replyToId, $data->parentId, $data->threadRootId, $data->channelId, $data->space];
+        if ($context instanceof RunningOperation && $context->alreadyValidated(self::class, $fingerprint)) {
+            return;
+        }
 
         if ($data->replyToId !== null && ! $this->inChannel($this->target($data->replyToId, $data), $data->channelId, $data)) {
             throw new MessageRejectedException(reason: RejectionCode::ReplyToInvalid);
@@ -59,6 +67,10 @@ final readonly class ValidateReferences implements Stage
 
         if ($data->threadRootId !== $root) {
             $context->replaceCommand($data->withThreadRoot($root));
+        }
+
+        if ($context instanceof RunningOperation) {
+            $context->markValidated(self::class, [$data->replyToId, $data->parentId, $root, $data->channelId, $data->space]);
         }
     }
 
@@ -107,9 +119,9 @@ final readonly class ValidateReferences implements Stage
         }
 
         $space = SpaceId::from($data->space ?? 'default');
-        $senderRef = resolve(ActorDirectory::class)->refOf($data->sender);
+        $senderRef = ($this->actors ?? resolve(ActorDirectory::class))->refOf($data->sender);
 
-        if (resolve(MessageHides::class)->contains($space, Values::string($target->getKey()), $senderRef)) {
+        if (($this->hides ?? resolve(MessageHides::class))->contains($space, Values::string($target->getKey()), $senderRef)) {
             return false;
         }
 

@@ -29,19 +29,30 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class SqlMessageListing implements MessageListingScope
 {
-    public function __construct(private ReadStorage $storage, private ChannelListingScope $channels, private Container $app, private ChannelTypeRegistry $types) {}
+    public function __construct(
+        private ReadStorage $storage,
+        private ChannelListingScope $channels,
+        private Container $app,
+        private ChannelTypeRegistry $types,
+        private ?MessageHides $hides = null,
+    ) {}
 
     /** @return list<string> */
     public static function streamStatuses(): array
     {
-        return array_values(array_map(static fn (MessageStatus $status): string => $status->value,
-            array_filter(MessageStatus::cases(), static fn (MessageStatus $status): bool => ! $status->isHiddenFromStream())));
+        /** @var list<string>|null $cached */
+        static $cached = null;
+
+        return $cached ??= array_values(array_map(
+            static fn (MessageStatus $status): string => $status->value,
+            array_filter(MessageStatus::cases(), static fn (MessageStatus $status): bool => ! $status->isHiddenFromStream()),
+        ));
     }
 
     public function constrain(Builder $ownedQuery, SpaceId $space, ActorRef $viewer, MessageReference $reference, MessageMatch $match = MessageMatch::Visible): void
     {
         $core = $this->base($ownedQuery, $space, $reference);
-        resolve(MessageHides::class)->constrain($core, $space, $viewer, 'chatom_visible_message.id');
+        ($this->hides ?? $this->app->make(MessageHides::class))->constrain($core, $space, $viewer, 'chatom_visible_message.id');
         $this->channels->constrain($core, $space, $viewer, new ChannelReference('chatom_visible_message'));
 
         if ($match === MessageMatch::NotVisible) {
