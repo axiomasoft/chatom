@@ -2,12 +2,14 @@ diff --git a/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepo
 index b1b91246..5ae68547 100644
 --- a/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php
 +++ b/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php
-@@ -342,7 +342,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
+@@ -371,8 +371,13 @@ final readonly class EloquentMessageRepository implements MessageRepository
          $decoded = $cursor !== null ? Cursor::fromEncoded($cursor) : null;
  
          if ($decoded === null) {
--            return $query->cursorPaginate(perPage: $limit);
-+            $page = $query->cursorPaginate(perPage: $limit);
+-            // A null cursor lets Laravel resolve an unrelated cursor from the host request.
+-            return $query->cursorPaginate(perPage: $limit, cursor: '');
++            // A null cursor lets Laravel resolve an unrelated cursor from the host request.
++            $page = $query->cursorPaginate(perPage: $limit, cursor: '');
 +            foreach ($page as $message) {
 +                $model->newQuery()->find($message->getKey());
 +            }

@@ -64,7 +64,7 @@ final class BadgePlugin implements ChatomExtension, ExtensionPlugin
                 schema: BadgeAwarded::FAMILY,
                 revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
             ))
-            ->routeGroup(new RouteContribution('acme.badge.api', __DIR__.'/../routes/api.php'));
+            ->routeGroup(new RouteContribution('acme.badge.api', dirname(__DIR__).'/routes/api.php'));
     }
 }
 
