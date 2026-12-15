@@ -18,6 +18,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Data\SpaceDefinition;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Spaces\ChatSpaceProvider;
@@ -69,7 +70,7 @@ function opctxRegister(Space $space): void
     RegOperationSpaceProvider::$definition = $space;
     $provider = RegOperationSpaceProvider::class;
     $namespace = FixturePlugins::namespaceOf($provider);
-    FixturePlugins::add(app(), $namespace, [['space', [$provider]]]);
+    FixturePlugins::add(app(), $namespace, [['space', [new SpaceDefinition($space->getId(), $provider)]]]);
     ChatomConfig::override([]);
 }
 
