@@ -20,7 +20,7 @@ beforeEach(function (): void {
     }
     file_put_contents($this->coverageRoot.'/outside/unselected.php', '<?php final class Unselected {}');
     // The fixture producer emits a declared JSON report and succeeds. It does not analyze package code.
-    file_put_contents($this->coverageRoot.'/bin/php8.4', <<<'SH'
+    file_put_contents($this->coverageRoot.'/bin/php8.5', <<<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
 case "$1" in
@@ -37,7 +37,7 @@ case "$1" in
 esac
 exit 90
 SH);
-    chmod($this->coverageRoot.'/bin/php8.4', 0755);
+    chmod($this->coverageRoot.'/bin/php8.5', 0755);
 });
 
 afterEach(function (): void {

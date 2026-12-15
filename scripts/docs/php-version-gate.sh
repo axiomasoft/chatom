@@ -36,15 +36,31 @@ for maj in $(seq 5 $((laravel_floor - 1))); do laravel_patterns+=("${maj}"); don
 join() { local IFS='|'; echo "$*"; }
 
 files=$(git ls-files -- 'docs/*.md' 'packages/*/docs/*.md' 'packages/*/README.md' README.md UPGRADING.md \
-    ':!docs/comparison.md' ':!docs/upgrade.md')
+    ':!docs/comparison.md' ':!docs/upgrade.md' ':!docs/reference/generated/qualification-1.0.0.md')
+
+scan_hits() {
+    local re=$1 file
+    while IFS= read -r file; do
+        [ -n "$file" ] || continue
+        if [ "$file" = "docs/reference/performance.md" ]; then
+            awk '
+                /<!-- generated:performance-metadata -->/ { skip=1; next }
+                /<!-- \/generated:performance-metadata -->/ { skip=0; next }
+                !skip { print FILENAME ":" NR ":" $0 }
+            ' "$file" | grep -Ei "$re" || true
+        else
+            grep -HnEi "$re" "$file" || true
+        fi
+    done <<< "$files"
+}
 
 hits=""
 if [ ${#php_patterns[@]} -gt 0 ]; then
     php_re="(^|[^[:alnum:]_])php([[:space:]]+version)?[[:space:]]*([><=^~]+[[:space:]]*)?($(join "${php_patterns[@]}"))([^[:digit:]]|$)"
-    hits+=$(echo "$files" | xargs -r grep -nEi "$php_re" || true)$'\n'
+    hits+=$(scan_hits "$php_re")$'\n'
 fi
 laravel_re="(^|[^[:alnum:]_])laravel[[:space:]]+([><=^~]+[[:space:]]*)?($(join "${laravel_patterns[@]}"))(\\.[0-9x*]+)*([^[:digit:].]|$)"
-hits+=$(echo "$files" | xargs -r grep -nEi "$laravel_re" || true)
+hits+=$(scan_hits "$laravel_re")
 hits=$(echo "$hits" | sed '/^$/d')
 
 if [ -n "$hits" ]; then

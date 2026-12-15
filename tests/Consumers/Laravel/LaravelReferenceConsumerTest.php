@@ -8,8 +8,8 @@ test('the packed Laravel comments receipt is green and bound to the core consume
     $archive = 'axiomasoft-chatom-'.$version.'.zip';
     $receiptRoot = getenv('CONSUMER_LARAVEL_RECEIPTS_ROOT') ?: $root.'/tests/Consumers/Laravel/receipts';
     $coreRoot = getenv('CONSUMER_RECEIPTS_ROOT') ?: $root.'/tests/Consumer/receipts';
-    $receiptFile = $receiptRoot.'/laravel-comments-php84-l13-sqlite.json';
-    $p09File = $coreRoot.'/cell-php84-l13-sqlite-core.json';
+    $receiptFile = $receiptRoot.'/laravel-comments-php85-l13-sqlite.json';
+    $p09File = $coreRoot.'/cell-php85-l13-sqlite-core.json';
 
     expect($receiptFile)->toBeFile();
     expect($p09File)->toBeFile();
@@ -19,7 +19,7 @@ test('the packed Laravel comments receipt is green and bound to the core consume
 
     expect($receipt['status'])->toBe('green')
         ->and($receipt['expect'])->toBe('green')
-        ->and($receipt['p09_cell'])->toBe('cell-php84-l13-sqlite-core')
+        ->and($receipt['p09_cell'])->toBe('cell-php85-l13-sqlite-core')
         ->and($receipt['artifact_sha256'][$archive])->toBeString()->toHaveLength(64)
         ->and($receipt['p09_core_sha256'])->toBe($p09['artifact_sha256'][$archive])
         ->and($receipt['p09_core_match'])->toBeTrue()

@@ -8,7 +8,7 @@ RECEIPTS="${CONSUMER_LARAVEL_RECEIPTS_ROOT:-${ROOT}/tests/Consumers/Laravel/rece
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 EXAMPLE_APP="${ROOT}/examples/laravel-comments/app"
 RUNNER_SRC="${ROOT}/scripts/laravel-comments-scenario-runner.php"
-P09_RECEIPT="${CONSUMER_RECEIPTS_ROOT:-${ROOT}/tests/Consumer/receipts}/cell-php84-l13-sqlite-core.json"
+P09_RECEIPT="${CONSUMER_RECEIPTS_ROOT:-${ROOT}/tests/Consumer/receipts}/cell-php85-l13-sqlite-core.json"
 PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["packages"]["core"];' "${ROOT}/composer.json")"
 # shellcheck source=scripts/consumer-archive.sh
 source "${ROOT}/scripts/consumer-archive.sh"
@@ -53,8 +53,8 @@ main() {
 
   local actual_php
   actual_php="$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')"
-  if [[ "$actual_php" != "8.4" ]]; then
-    die "requires PHP 8.4, active CLI is PHP ${actual_php}"
+  if [[ "$actual_php" != "8.5" ]]; then
+    die "requires PHP 8.5, active CLI is PHP ${actual_php}"
   fi
 
   [[ -f "$P09_RECEIPT" ]] || die "missing core consumer receipt ${P09_RECEIPT}"

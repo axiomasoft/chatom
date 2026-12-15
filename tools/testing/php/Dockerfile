@@ -1,5 +1,5 @@
 # Test image; the bench measurement image is independent.
-ARG PHP_VERSION=8.4
+ARG PHP_VERSION=8.5
 FROM php:${PHP_VERSION}-cli
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip libzip-dev libicu-dev libpq-dev libpng-dev libjpeg62-turbo-dev \

@@ -27,7 +27,7 @@ jobs:
           ref: ${{ github.sha }}
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           coverage: none
       - name: Check the tagged package version before splitting
         if: startsWith(github.ref, 'refs/tags/')

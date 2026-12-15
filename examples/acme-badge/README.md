@@ -27,8 +27,8 @@ physical data; deliberate uninstall follows the component registry lifecycle.
 Focused executable contracts (from this directory, after `composer install`):
 
 ```sh
-/usr/bin/php8.4 vendor/bin/pest tests/BadgeDurableOperationTest.php
-/usr/bin/php8.4 vendor/bin/pest tests/BadgeRepairContractTest.php
+/usr/bin/php8.5 vendor/bin/pest tests/BadgeDurableOperationTest.php
+/usr/bin/php8.5 vendor/bin/pest tests/BadgeRepairContractTest.php
 ```
 
 These cover rollback after Persist/Record, shared-event privacy, receipt conflict/replay,
@@ -54,7 +54,7 @@ cd ../..
 pnpm install
 pnpm --filter @acme/chatom-badge test
 pnpm --filter @acme/chatom-badge typecheck
-CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh
+CONSUMER_ROW_ID=cell-php85-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh
 ```
 
 For a local Laravel application, declare copied Composer path repositories for `packages/core`

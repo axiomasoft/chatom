@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-PHP 8.4–8.6, Composer 2, Node 26 and pnpm 12.6.0 (pinned in `package.json`).
+PHP 8.5–8.6, Composer 2, Node 26 and pnpm 12.6.0 (pinned in `package.json`).
 
 ## Setup
 

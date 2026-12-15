@@ -202,6 +202,10 @@ function checkDocs(string $directory, array $matrix): array
         if ($file->getExtension() !== 'md') {
             continue;
         }
+        // Frozen October 2026 1.0.0 qualification snapshot records the environment at qualification time.
+        if ($file->getPathname() === rtrim($directory, '/').'/reference/generated/qualification-1.0.0.md') {
+            continue;
+        }
         $historicalCapture = false;
         foreach (file($file->getPathname()) as $lineNumber => $line) {
             // Saved benchmark rows name the server that was measured. That block is regenerated from
@@ -213,6 +217,10 @@ function checkDocs(string $directory, array $matrix): array
 
             if ($historicalCapture) {
                 if (str_contains($line, '<!-- /generated:performance-metadata -->')) {
+                    // Frozen October 2026 1.0.0 qualification snapshot records the environment at qualification time.
+                    if ($file->getPathname() === rtrim($directory, '/').'/reference/generated/qualification-1.0.0.md') {
+                        continue;
+                    }
                     $historicalCapture = false;
                 }
 
@@ -319,7 +327,7 @@ function negative(string $root, array $matrix, array $workflow, array $auxiliary
             $errors[] = 'negative: unsupported version family accepted';
         }
         file_put_contents($directory.'/negative.md', <<<'MD'
-PHP 8.4.25; Laravel 13.34.0; PostgreSQL 18.1; MySQL 9.7.4.
+PHP 8.5.12; Laravel 13.34.0; PostgreSQL 18.1; MySQL 9.7.4.
 - `const DATABASES = ['pgsql', 'mysql', 'mariadb', 'sqlite']`
 databases: [], // 'pgsql', 'mysql', 'mariadb', 'sqlite'; empty = all
 MD);
@@ -329,7 +337,7 @@ MD);
         }
         file_put_contents($directory.'/negative.md', <<<'MD'
 <!-- generated:performance-metadata -->
-PHP 8.4.25; Laravel 13.34.0; PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2).
+PHP 8.5.12; Laravel 13.34.0; PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2).
 <!-- /generated:performance-metadata -->
 MD);
 
@@ -343,7 +351,7 @@ MD);
             $errors[] = 'positive: historical performance capture rejected';
         }
         unlink($directory.'/reference/performance.md');
-        file_put_contents($directory.'/negative.md', 'PHP 8.4.25; Laravel 13.34.0; PostgreSQL 17.11; MySQL 8.4.2.');
+        file_put_contents($directory.'/negative.md', 'PHP 8.5.12; Laravel 13.34.0; PostgreSQL 17.11; MySQL 8.4.2.');
 
         if (count(checkDocs($directory, $matrix)) !== 2) {
             $errors[] = 'negative: retired database versions accepted outside a capture';

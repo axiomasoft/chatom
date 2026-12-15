@@ -33,7 +33,7 @@ jobs:
       - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
           coverage: pcov
           tools: composer:v2
@@ -85,7 +85,7 @@ jobs:
       - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           coverage: pcov
           tools: composer:v2
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -140,7 +140,7 @@ jobs:
       - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
           coverage: pcov
           tools: composer:v2
@@ -180,7 +180,7 @@ jobs:
       - uses: ./.github/actions/setup-packman
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: dom, mbstring, pdo_sqlite, sqlite3
           coverage: pcov
           tools: composer:v2

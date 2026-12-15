@@ -24,7 +24,7 @@ body:
     id: artifact
     attributes:
       label: Packed artifact or receipt path (if any)
-      placeholder: tests/Consumer/receipts/cell-php84-l13-sqlite-core.json
+      placeholder: tests/Consumer/receipts/cell-php85-l13-sqlite-core.json
   - type: textarea
     id: doctor
     attributes:

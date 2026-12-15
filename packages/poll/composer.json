@@ -21,7 +21,7 @@
         "source": "https://github.com/axiomasoft/chatom"
     },
     "require": {
-        "php": ">=8.4 <8.7",
+        "php": ">=8.5 <8.7",
         "axiomasoft/chatom": "^1.0",
         "axiomasoft/packman": "^0.1.2",
         "axiomasoft/packman-panels": "^0.1.2",

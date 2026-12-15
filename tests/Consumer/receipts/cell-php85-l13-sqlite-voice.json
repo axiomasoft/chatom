@@ -1,11 +1,11 @@
 {
-    "row_id": "cell-php84-l13-sqlite-webhooks",
-    "baseline": "B-PKG-php-webhooks",
-    "profile": "webhooks",
+    "row_id": "cell-php85-l13-sqlite-voice",
+    "baseline": "B-PKG-php-voice",
+    "profile": "voice-message",
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-23T16:54:23+00:00",
+    "observed_at": "2026-10-23T16:53:39+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
@@ -88,15 +88,16 @@
                 "zend opcache"
             ],
             "optional_dependencies": {
-                "ext-curl": [
-                    "axiomasoft/chatom-webhooks"
-                ],
+                "ext-curl": [],
                 "ext-fileinfo": [
+                    "axiomasoft/chatom-attachments",
+                    "axiomasoft/chatom-voice-message",
                     "league/flysystem-local",
                     "league/mime-type-detection"
                 ],
                 "ext-redis": [],
                 "symfony/process": [
+                    "axiomasoft/chatom-voice-message",
                     "laravel/framework"
                 ],
                 "predis/predis": []
@@ -105,10 +106,12 @@
             "classmap_authoritative": true
         },
         "smoke": [
-            "smoke: ok providers=5 routes=24",
+            "smoke: ok providers=6 routes=25",
             "chatom-settings=23",
             "core: send=ok history=ok read=ok",
-            "webhooks: register=ok relay=ok delivered=ok",
+            "core: relay=ok",
+            "attachments: upload=ok type=image",
+            "voice-message: upload=ok duration_ms=18342",
             "doctor: errors=0"
         ]
     },

@@ -98,8 +98,8 @@ To reproduce the data, use the existing release builder, then capture a candidat
 ```sh
 pnpm --dir packages/core build
 bash scripts/release/build-archives.sh var/package-budgets/archives
-/usr/bin/php8.4 scripts/measure-package-budgets.php --capture=var/package-budgets/archives --output=var/package-budgets/candidate.json
-/usr/bin/php8.4 scripts/measure-package-budgets.php --check
+/usr/bin/php8.5 scripts/measure-package-budgets.php --capture=var/package-budgets/archives --output=var/package-budgets/candidate.json
+/usr/bin/php8.5 scripts/measure-package-budgets.php --check
 ```
 
 Capture never updates the committed baseline. Exact semantic surfaces compare as sets/maps; integer bounds start at measured integers without a guessed allowance. A necessary increase requires a named entry in `tests/Fixtures/Budgets/changes.json` binding the immutable base/candidate source fingerprints, profile, axis, before/after values, rationale and review evidence. An entry for Forum cannot authorize core growth. Source/archive hashes and actual archive contents are validated; neither a workspace directory size nor a fabricated receipt is a measurement. The explicit measured deltas from the audit source to the accepted implementation are inputs to the required P5.3 independent review; the executor does not claim that pending review has run. This item adds no shipped PHP surface. Future source pairs cannot reuse those deltas. Decreases do not regenerate or reset the baseline.
@@ -149,7 +149,7 @@ The ordinary architecture tests read only the committed footprint baseline; fres
 
 Public-addition references must use the named symbol and member in executable code. A compatibility test using a fixture records an explicit support path; the checker verifies both the symbol reference there and the test's use of that fixture. Disabled-family send measurements cover every registry entry, including the installed Webhooks ledger; runtime SQL injections prove that even constant extra reads are detected.
 
-Actual no-dev, authoritative-classmap consumer observations are recorded in `tests/Consumer/receipts/cell-php84-l13-sqlite-core.json` and `tests/Consumer/receipts/cell-php84-l13-sqlite-forum.json`, under `package_budgets`. These installed Laravel measurements are descriptive receipts, separate from the Testbench capture. They do not qualify unmatched Forum latency, lag, rerank or backlog measurements, which remain `INCONCLUSIVE`.
+Actual no-dev, authoritative-classmap consumer observations are recorded in `tests/Consumer/receipts/cell-php85-l13-sqlite-core.json` and `tests/Consumer/receipts/cell-php85-l13-sqlite-forum.json`, under `package_budgets`. These installed Laravel measurements are descriptive receipts, separate from the Testbench capture. They do not qualify unmatched Forum latency, lag, rerank or backlog measurements, which remain `INCONCLUSIVE`.
 
 ## Known ceilings
 

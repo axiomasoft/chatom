@@ -13,7 +13,7 @@
 # supplied an isolated loopback database. The wrapper flag alone does not authorize migration: the child
 # still requires the sentinel, container identity, ownership label, mapped port and database name.
 # A missing Forum source is not autoloadable from this workspace.
-# Rows with "runtime": "minimal" run inside the chatom-consumer-php84-minimal image (tests/Consumer/docker/minimal):
+# Rows with "runtime": "minimal" run inside the chatom-consumer-php85-minimal image (tests/Consumer/docker/minimal):
 # no ext-curl, no ext-redis. Docker is called through `sg docker -c`; images and containers are disposable.
 set -euo pipefail
 export COMPOSER_ROOT_VERSION="${COMPOSER_ROOT_VERSION:-1.0.0}"
@@ -25,7 +25,7 @@ ARTIFACTS=''
 RECEIPTS="${CONSUMER_RECEIPTS_ROOT:-${ROOT}/tests/Consumer/receipts}"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 SMOKE_SRC="${ROOT}/tests/Consumer/smoke.php"
-MINIMAL_IMAGE="chatom-consumer-php84-minimal"
+MINIMAL_IMAGE="chatom-consumer-php85-minimal"
 PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["packages"]["core"];' "${ROOT}/composer.json")"
 # shellcheck source=scripts/consumer-archive.sh
 source "${ROOT}/scripts/consumer-archive.sh"

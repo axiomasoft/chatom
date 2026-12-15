@@ -1,5 +1,5 @@
 {
-    "row_id": "cell-php84-l13-pgsql-forum-lifecycle",
+    "row_id": "cell-php85-l13-pgsql-forum-lifecycle",
     "baseline": "B-SUPPORT-db-postgresql",
     "profile": "forum",
     "resolution_mode": "upper",

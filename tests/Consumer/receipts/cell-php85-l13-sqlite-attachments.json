@@ -1,11 +1,11 @@
 {
-    "row_id": "cell-php84-l13-pgsql-full",
-    "baseline": "B-SUPPORT-db-postgresql",
-    "profile": "all-modules",
+    "row_id": "cell-php85-l13-sqlite-attachments",
+    "baseline": "B-PKG-php-attachments",
+    "profile": "attachments",
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-23T16:52:53+00:00",
+    "observed_at": "2026-10-23T16:53:15+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
@@ -88,18 +88,14 @@
                 "zend opcache"
             ],
             "optional_dependencies": {
-                "ext-curl": [
-                    "axiomasoft/chatom-webhooks"
-                ],
+                "ext-curl": [],
                 "ext-fileinfo": [
                     "axiomasoft/chatom-attachments",
-                    "axiomasoft/chatom-voice-message",
                     "league/flysystem-local",
                     "league/mime-type-detection"
                 ],
                 "ext-redis": [],
                 "symfony/process": [
-                    "axiomasoft/chatom-voice-message",
                     "laravel/framework"
                 ],
                 "predis/predis": []
@@ -108,14 +104,11 @@
             "classmap_authoritative": true
         },
         "smoke": [
-            "smoke: ok providers=9 routes=43",
-            "chatom-settings=29",
+            "smoke: ok providers=5 routes=25",
+            "chatom-settings=21",
             "core: send=ok history=ok read=ok",
-            "webhooks: register=ok relay=ok delivered=ok",
-            "poll: vote=ok",
+            "core: relay=ok",
             "attachments: upload=ok type=image",
-            "voice-message: upload=ok duration_ms=18342",
-            "forum: create-topic=201",
             "doctor: errors=0"
         ]
     },

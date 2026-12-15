@@ -21,7 +21,7 @@
         "source": "https://github.com/axiomasoft/chatom"
     },
     "require": {
-        "php": "^8.4",
+        "php": "^8.5",
         "axiomasoft/chatom": "^1.0",
         "illuminate/collections": "^13.0",
         "illuminate/console": "^13.0",

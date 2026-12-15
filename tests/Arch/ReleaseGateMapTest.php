@@ -99,7 +99,7 @@ function releaseGateLocalViolations(string $gate, string $command): array
             $violations[] = $missing('pnpm script of package.json');
         }
     } else {
-        $path = in_array($tool, ['bash', 'php', 'php8.4'], true) ? (string) ($tokens[0] ?? '') : $tool;
+        $path = in_array($tool, ['bash', 'php', 'php8.4', 'php8.5'], true) ? (string) ($tokens[0] ?? '') : $tool;
 
         if ($path === '' || ! is_file(RELEASE_GATE_ROOT.'/'.$path)) {
             $violations[] = $missing("file `{$path}`");

@@ -21,7 +21,7 @@
         "source": "https://github.com/axiomasoft/chatom"
     },
     "require": {
-        "php": ">=8.4 <8.7",
+        "php": ">=8.5 <8.7",
         "ext-fileinfo": "*",
         "ext-filter": "*",
         "axiomasoft/chatom": "^1.0",

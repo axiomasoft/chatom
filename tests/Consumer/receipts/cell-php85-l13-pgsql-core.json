@@ -1,11 +1,11 @@
 {
-    "row_id": "cell-php84-l13-sqlite-attachments",
-    "baseline": "B-PKG-php-attachments",
-    "profile": "attachments",
+    "row_id": "cell-php85-l13-pgsql-core",
+    "baseline": "B-SUPPORT-db-postgresql",
+    "profile": "core-only",
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-23T16:53:15+00:00",
+    "observed_at": "2026-10-23T16:52:01+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
@@ -90,7 +90,6 @@
             "optional_dependencies": {
                 "ext-curl": [],
                 "ext-fileinfo": [
-                    "axiomasoft/chatom-attachments",
                     "league/flysystem-local",
                     "league/mime-type-detection"
                 ],
@@ -104,11 +103,10 @@
             "classmap_authoritative": true
         },
         "smoke": [
-            "smoke: ok providers=5 routes=25",
-            "chatom-settings=21",
+            "smoke: ok providers=4 routes=24",
+            "chatom-settings=20",
             "core: send=ok history=ok read=ok",
             "core: relay=ok",
-            "attachments: upload=ok type=image",
             "doctor: errors=0"
         ]
     },

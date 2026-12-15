@@ -48,7 +48,7 @@ $run = static function (string $command): string {
 };
 
 $receipt = [
-    'row_id' => 'laravel-comments-php84-l13-sqlite',
+    'row_id' => 'laravel-comments-php85-l13-sqlite',
     'baseline' => 'B-SUPPORT-laravel-13',
     'expect' => 'green',
     'status' => 'green',
@@ -57,7 +57,7 @@ $receipt = [
     'composer' => $run('composer --version 2>/dev/null'),
     'artifact_sha256' => $artifactHashes,
     'source_sha256' => ['axiomasoft/chatom' => $sourceHash],
-    'p09_cell' => 'cell-php84-l13-sqlite-core',
+    'p09_cell' => 'cell-php85-l13-sqlite-core',
     'p09_core_sha256' => $p09Core,
     'p09_core_match' => $liveCore === $p09Core,
     'command' => 'scripts/test-laravel-reference-consumer.sh',
@@ -73,6 +73,6 @@ if (! is_dir($outDir) && ! mkdir($outDir, 0777, true) && ! is_dir($outDir)) {
     exit(1);
 }
 
-$out = rtrim($outDir, '/').'/laravel-comments-php84-l13-sqlite.json';
+$out = rtrim($outDir, '/').'/laravel-comments-php85-l13-sqlite.json';
 file_put_contents($out, json_encode($receipt, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
 fwrite(STDOUT, "receipt: {$out}\n");

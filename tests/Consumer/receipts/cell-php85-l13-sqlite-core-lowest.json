@@ -1,13 +1,13 @@
 {
-    "row_id": "cell-php84-l13-sqlite-forum-lowest",
-    "baseline": "B-PKG-php-forum",
-    "profile": "forum",
+    "row_id": "cell-php85-l13-sqlite-core-lowest",
+    "baseline": "B-SUPPORT-laravel-13",
+    "profile": "core-only",
     "resolution_mode": "lowest",
     "scenario": "install",
     "runtime": "host",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-28T19:08:48+00:00",
+    "observed_at": "2026-10-28T19:08:07+00:00",
     "php_cli": "8.4.1",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
@@ -1692,8 +1692,8 @@
             }
         }
     },
-    "input_sha": "8d2990bf4adc33921c280861a55b92b54e71b79b",
-    "dependency_lock_sha256": "e5ff779b910867f7698836ec7cfe10dcc609a789a1e5e1f1d46a5057edda30a1",
+    "input_sha": "9828cbb02fd95292d0274461f0e1026feeaef424",
+    "dependency_lock_sha256": "6d5b81a6d939ac8f00b15de9bb4358e577de36324ce81cdb3ce8b15389d70e41",
     "source_sha256": {
         "axiomasoft/chatom": "89a1b78a4f9fe3b0bb7e02f27c32f9ec8d66cf015ef2e4c9a4723d22d32bf98d"
     },
@@ -1786,12 +1786,11 @@
             "classmap_authoritative": true
         },
         "smoke": [
-            "Deprecated: Symfony\\Component\\Translation\\t(): Implicitly marking parameter $domain as nullable is deprecated, the explicit nullable type must be used instead in /home/vostrikov/projects/packages/chatom/var/consumer-work/cell-php84-l13-sqlite-forum-lowest.SzZMJ8/vendor/symfony/translation/Resources/functions.php on line 18",
-            "smoke: ok providers=5 routes=42",
-            "chatom-settings=27",
+            "Deprecated: Symfony\\Component\\Translation\\t(): Implicitly marking parameter $domain as nullable is deprecated, the explicit nullable type must be used instead in /home/vostrikov/projects/packages/chatom/var/consumer-work/cell-php84-l13-sqlite-core-lowest.KZS5cJ/vendor/symfony/translation/Resources/functions.php on line 18",
+            "smoke: ok providers=4 routes=24",
+            "chatom-settings=23",
             "core: send=ok history=ok read=ok",
             "core: relay=ok",
-            "forum: create-topic=201",
             "doctor: errors=0"
         ]
     },
@@ -1819,14 +1818,8 @@
                 "Chatom\\Audit\\Internal\\DatabaseAuditRecorder": "@core/src/Audit/Internal/DatabaseAuditRecorder.php",
                 "Chatom\\Audit\\Internal\\LegacyHostAuditAdapter": "@core/src/Audit/Internal/LegacyHostAuditAdapter.php",
                 "Chatom\\Audit\\Internal\\Services\\AuditIdFactory": "@core/src/Audit/Internal/Services/AuditIdFactory.php",
-                "Chatom\\Authorization\\Contracts\\Authorizer": "@core/src/Authorization/Contracts/Authorizer.php",
-                "Chatom\\Authorization\\Contracts\\ChannelAccess": "@core/src/Authorization/Contracts/ChannelAccess.php",
-                "Chatom\\Authorization\\Contracts\\ChannelPolicies": "@core/src/Authorization/Contracts/ChannelPolicies.php",
                 "Chatom\\Authorization\\Internal\\Policies\\SpacePolicyResolver": "@core/src/Authorization/Internal/Policies/SpacePolicyResolver.php",
                 "Chatom\\Authorization\\Internal\\SenderAuthorization": "@core/src/Authorization/Internal/SenderAuthorization.php",
-                "Chatom\\Authorization\\Internal\\Services\\MemberAuthorizer": "@core/src/Authorization/Internal/Services/MemberAuthorizer.php",
-                "Chatom\\Authorization\\Internal\\Services\\ReadChannelAccess": "@core/src/Authorization/Internal/Services/ReadChannelAccess.php",
-                "Chatom\\Authorization\\Internal\\Services\\ResolvingChannelPolicies": "@core/src/Authorization/Internal/Services/ResolvingChannelPolicies.php",
                 "Chatom\\Broadcasting\\Internal\\BroadcastingPlugin": "@core/src/Broadcasting/Internal/BroadcastingPlugin.php",
                 "Chatom\\Broadcasting\\Internal\\Drivers\\EchoDriverFactory": "@core/src/Broadcasting/Internal/Drivers/EchoDriverFactory.php",
                 "Chatom\\Broadcasting\\Internal\\Drivers\\RedisDriverFactory": "@core/src/Broadcasting/Internal/Drivers/RedisDriverFactory.php",
@@ -1843,8 +1836,6 @@
                 "Chatom\\Capabilities\\Internal\\Services\\RegistryCapabilities": "@core/src/Capabilities/Internal/Services/RegistryCapabilities.php",
                 "Chatom\\Capabilities\\Internal\\Services\\SpaceCapabilities": "@core/src/Capabilities/Internal/Services/SpaceCapabilities.php",
                 "Chatom\\Channels\\ChannelTypeRegistry": "@core/src/Channels/ChannelTypeRegistry.php",
-                "Chatom\\Channels\\Contracts\\ChannelListingScope": "@core/src/Channels/Contracts/ChannelListingScope.php",
-                "Chatom\\Channels\\Contracts\\ChannelSnapshotReader": "@core/src/Channels/Contracts/ChannelSnapshotReader.php",
                 "Chatom\\Channels\\Contracts\\GrantableAction": "@core/src/Channels/Contracts/GrantableAction.php",
                 "Chatom\\Channels\\Data\\ChannelTypeDefinition": "@core/src/Channels/Data/ChannelTypeDefinition.php",
                 "Chatom\\Channels\\Enums\\ChannelAction": "@core/src/Channels/Enums/ChannelAction.php",
@@ -1864,8 +1855,6 @@
                 "Chatom\\Channels\\Internal\\Pipeline\\PersistNewChannel": "@core/src/Channels/Internal/Pipeline/PersistNewChannel.php",
                 "Chatom\\Channels\\Internal\\Pipeline\\ValidateChannelType": "@core/src/Channels/Internal/Pipeline/ValidateChannelType.php",
                 "Chatom\\Channels\\Internal\\Pipeline\\ValidateDirectSupported": "@core/src/Channels/Internal/Pipeline/ValidateDirectSupported.php",
-                "Chatom\\Channels\\Internal\\Reads\\SqlChannelListing": "@core/src/Channels/Internal/Reads/SqlChannelListing.php",
-                "Chatom\\Channels\\Internal\\Reads\\SqlChannelSnapshots": "@core/src/Channels/Internal/Reads/SqlChannelSnapshots.php",
                 "Chatom\\Channels\\Internal\\Services\\ChannelService": "@core/src/Channels/Internal/Services/ChannelService.php",
                 "Chatom\\Channels\\Internal\\Views\\ChannelViewMapper": "@core/src/Channels/Internal/Views/ChannelViewMapper.php",
                 "Chatom\\Channels\\Models\\Channel": "@core/src/Channels/Models/Channel.php",
@@ -1925,8 +1914,6 @@
                 "Chatom\\Configuration\\Internal\\Settings\\TenancySettings": "@core/src/Configuration/Internal/Settings/TenancySettings.php",
                 "Chatom\\Configuration\\Internal\\Settings\\UnsafeSettings": "@core/src/Configuration/Internal/Settings/UnsafeSettings.php",
                 "Chatom\\Configuration\\Internal\\Settings\\WireSettings": "@core/src/Configuration/Internal/Settings/WireSettings.php",
-                "Chatom\\Diagnostics\\Contracts\\HealthCheck": "@core/src/Diagnostics/Contracts/HealthCheck.php",
-                "Chatom\\Diagnostics\\Data\\HealthCheckDefinition": "@core/src/Diagnostics/Data/HealthCheckDefinition.php",
                 "Chatom\\Diagnostics\\Internal\\Console\\ChatomAboutCommand": "@core/src/Diagnostics/Internal/Console/ChatomAboutCommand.php",
                 "Chatom\\Diagnostics\\Internal\\Console\\DoctorCommand": "@core/src/Diagnostics/Internal/Console/DoctorCommand.php",
                 "Chatom\\Documents\\Enums\\NodeKind": "@core/src/Documents/Enums/NodeKind.php",
@@ -1942,129 +1929,12 @@
                 "Chatom\\Documents\\Internal\\Pipeline\\ResolveNode": "@core/src/Documents/Internal/Pipeline/ResolveNode.php",
                 "Chatom\\Documents\\Internal\\Services\\ExtensionActionService": "@core/src/Documents/Internal/Services/ExtensionActionService.php",
                 "Chatom\\Documents\\Internal\\Services\\NodeVersioning": "@core/src/Documents/Internal/Services/NodeVersioning.php",
-                "Chatom\\Documents\\Internal\\Services\\PlainTextRenderer": "@core/src/Documents/Internal/Services/PlainTextRenderer.php",
                 "Chatom\\Documents\\NodeDefinition": "@core/src/Documents/NodeDefinition.php",
                 "Chatom\\Documents\\Testing\\NodeRegistryView": "@core/src/Documents/Testing/NodeRegistryView.php",
                 "Chatom\\Events\\Enums\\EventAudience": "@core/src/Events/Enums/EventAudience.php",
                 "Chatom\\Events\\Enums\\EventKind": "@core/src/Events/Enums/EventKind.php",
-                "Chatom\\Events\\Enums\\EventRecipientPolicy": "@core/src/Events/Enums/EventRecipientPolicy.php",
                 "Chatom\\Events\\EventFamily": "@core/src/Events/EventFamily.php",
                 "Chatom\\Events\\EventFamilyRegistry": "@core/src/Events/EventFamilyRegistry.php",
-                "Chatom\\Events\\Internal\\EventSchema": "@core/src/Events/Internal/EventSchema.php",
-                "Chatom\\Forum\\Audit\\Internal\\ForumFlagAuditConsumer": "@forum/src/Audit/Internal/ForumFlagAuditConsumer.php",
-                "Chatom\\Forum\\Contracts\\ForumFeedReader": "@forum/src/Contracts/ForumFeedReader.php",
-                "Chatom\\Forum\\Contracts\\ForumSearch": "@forum/src/Contracts/ForumSearch.php",
-                "Chatom\\Forum\\Contracts\\ForumTopicReader": "@forum/src/Contracts/ForumTopicReader.php",
-                "Chatom\\Forum\\ForumPlugin": "@forum/src/ForumPlugin.php",
-                "Chatom\\Forum\\ForumServiceProvider": "@forum/src/ForumServiceProvider.php",
-                "Chatom\\Forum\\ForumSpaceProvider": "@forum/src/ForumSpaceProvider.php",
-                "Chatom\\Forum\\Internal\\Console\\RerankTopicsCommand": "@forum/src/Internal/Console/RerankTopicsCommand.php",
-                "Chatom\\Forum\\Internal\\Contributions\\ForumContributions": "@forum/src/Internal/Contributions/ForumContributions.php",
-                "Chatom\\Forum\\Internal\\Contributions\\ForumFoundationContribution": "@forum/src/Internal/Contributions/ForumFoundationContribution.php",
-                "Chatom\\Forum\\Internal\\Contributions\\ForumOperationStages": "@forum/src/Internal/Contributions/ForumOperationStages.php",
-                "Chatom\\Forum\\Internal\\Events\\ForumEventCatalogue": "@forum/src/Internal/Events/ForumEventCatalogue.php",
-                "Chatom\\Forum\\Internal\\Events\\RecordForumEvents": "@forum/src/Internal/Events/RecordForumEvents.php",
-                "Chatom\\Forum\\Internal\\ForumContextHealthCheck": "@forum/src/Internal/ForumContextHealthCheck.php",
-                "Chatom\\Forum\\Internal\\Http\\Concerns\\ResolvesForumSpace": "@forum/src/Internal/Http/Concerns/ResolvesForumSpace.php",
-                "Chatom\\Forum\\Internal\\Pipeline\\ContentLimitsStage": "@forum/src/Internal/Pipeline/ContentLimitsStage.php",
-                "Chatom\\Forum\\Internal\\Pipeline\\GatesForumPosts": "@forum/src/Internal/Pipeline/GatesForumPosts.php",
-                "Chatom\\Forum\\Internal\\Pipeline\\LockForumChannel": "@forum/src/Internal/Pipeline/LockForumChannel.php",
-                "Chatom\\Forum\\Internal\\Pipeline\\LockPostAuthority": "@forum/src/Internal/Pipeline/LockPostAuthority.php",
-                "Chatom\\Forum\\Internal\\Pipeline\\MarkTopicNeedsRerank": "@forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php",
-                "Chatom\\Forum\\Internal\\Pipeline\\ProjectSearchDocument": "@forum/src/Internal/Pipeline/ProjectSearchDocument.php",
-                "Chatom\\Forum\\Internal\\Pipeline\\RecordForumAudit": "@forum/src/Internal/Pipeline/RecordForumAudit.php",
-                "Chatom\\Forum\\Internal\\Repair\\ForumRankRebuilder": "@forum/src/Internal/Repair/ForumRankRebuilder.php",
-                "Chatom\\Forum\\Internal\\Repair\\ForumSearchRebuilder": "@forum/src/Internal/Repair/ForumSearchRebuilder.php",
-                "Chatom\\Forum\\Internal\\Repair\\ForumVoteRebuilder": "@forum/src/Internal/Repair/ForumVoteRebuilder.php",
-                "Chatom\\Forum\\Internal\\Schema\\ForumSchemaComponent": "@forum/src/Internal/Schema/ForumSchemaComponent.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateCategories": "@forum/src/Internal/Schema/Steps/V1/CreateCategories.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateCategoryTagRules": "@forum/src/Internal/Schema/Steps/V1/CreateCategoryTagRules.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateFlags": "@forum/src/Internal/Schema/Steps/V1/CreateFlags.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateMemberTrust": "@forum/src/Internal/Schema/Steps/V1/CreateMemberTrust.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateMessageVoteStats": "@forum/src/Internal/Schema/Steps/V1/CreateMessageVoteStats.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateMessageVotes": "@forum/src/Internal/Schema/Steps/V1/CreateMessageVotes.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateModeration": "@forum/src/Internal/Schema/Steps/V1/CreateModeration.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateSearchDocument": "@forum/src/Internal/Schema/Steps/V1/CreateSearchDocument.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateSubscriptions": "@forum/src/Internal/Schema/Steps/V1/CreateSubscriptions.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTagGroupMembers": "@forum/src/Internal/Schema/Steps/V1/CreateTagGroupMembers.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTagGroups": "@forum/src/Internal/Schema/Steps/V1/CreateTagGroups.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTags": "@forum/src/Internal/Schema/Steps/V1/CreateTags.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTopicTags": "@forum/src/Internal/Schema/Steps/V1/CreateTopicTags.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTopicUserState": "@forum/src/Internal/Schema/Steps/V1/CreateTopicUserState.php",
-                "Chatom\\Forum\\Internal\\Schema\\Steps\\V1\\CreateTopics": "@forum/src/Internal/Schema/Steps/V1/CreateTopics.php",
-                "Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection": "@forum/src/Internal/Sections/ForumContentLimitsSection.php",
-                "Chatom\\Forum\\Internal\\Sections\\ForumHttpSection": "@forum/src/Internal/Sections/ForumHttpSection.php",
-                "Chatom\\Forum\\Internal\\Sections\\ForumModerationSection": "@forum/src/Internal/Sections/ForumModerationSection.php",
-                "Chatom\\Forum\\Internal\\Sections\\ForumSection": "@forum/src/Internal/Sections/ForumSection.php",
-                "Chatom\\Forum\\Internal\\Services\\ForumActorGuard": "@forum/src/Internal/Services/ForumActorGuard.php",
-                "Chatom\\Forum\\Internal\\Services\\ForumCompanionContext": "@forum/src/Internal/Services/ForumCompanionContext.php",
-                "Chatom\\Forum\\Internal\\Services\\ForumOperations": "@forum/src/Internal/Services/ForumOperations.php",
-                "Chatom\\Forum\\Internal\\Settings\\ForumContentLimits": "@forum/src/Internal/Settings/ForumContentLimits.php",
-                "Chatom\\Forum\\Internal\\Settings\\ForumHttpSettings": "@forum/src/Internal/Settings/ForumHttpSettings.php",
-                "Chatom\\Forum\\Internal\\Settings\\ForumModerationSettings": "@forum/src/Internal/Settings/ForumModerationSettings.php",
-                "Chatom\\Forum\\Internal\\Settings\\ForumSettings": "@forum/src/Internal/Settings/ForumSettings.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Contributions\\ForumModerationContribution": "@forum/src/Moderation/Internal/Contributions/ForumModerationContribution.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Data\\FlagPostCommand": "@forum/src/Moderation/Internal/Data/FlagPostCommand.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Data\\HidePostCommand": "@forum/src/Moderation/Internal/Data/HidePostCommand.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Data\\ResolveFlagCommand": "@forum/src/Moderation/Internal/Data/ResolveFlagCommand.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Data\\RestorePostCommand": "@forum/src/Moderation/Internal/Data/RestorePostCommand.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Http\\Controllers\\ForumModerationController": "@forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumFlagReadRepository": "@forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumPostReadRepository": "@forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\AuthorizeModeration": "@forum/src/Moderation/Internal/Pipeline/AuthorizeModeration.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistFlagPost": "@forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistHidePost": "@forum/src/Moderation/Internal/Pipeline/PersistHidePost.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistResolveFlag": "@forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Pipeline\\PersistRestorePost": "@forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php",
-                "Chatom\\Forum\\Moderation\\Internal\\Services\\ForumModerationAuthorization": "@forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php",
-                "Chatom\\Forum\\Ranking\\Internal\\Contributions\\ForumRankingContribution": "@forum/src/Ranking/Internal/Contributions/ForumRankingContribution.php",
-                "Chatom\\Forum\\ReadState\\Internal\\Contributions\\ForumReadStateContribution": "@forum/src/ReadState/Internal/Contributions/ForumReadStateContribution.php",
-                "Chatom\\Forum\\ReadState\\Internal\\Data\\MarkTopicReadCommand": "@forum/src/ReadState/Internal/Data/MarkTopicReadCommand.php",
-                "Chatom\\Forum\\ReadState\\Internal\\Http\\Controllers\\ForumReadStateController": "@forum/src/ReadState/Internal/Http/Controllers/ForumReadStateController.php",
-                "Chatom\\Forum\\ReadState\\Internal\\Persistence\\ForumReadStateReadRepository": "@forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
-                "Chatom\\Forum\\ReadState\\Internal\\Pipeline\\AuthorizeRead": "@forum/src/ReadState/Internal/Pipeline/AuthorizeRead.php",
-                "Chatom\\Forum\\ReadState\\Internal\\Pipeline\\PersistMarkRead": "@forum/src/ReadState/Internal/Pipeline/PersistMarkRead.php",
-                "Chatom\\Forum\\Search\\Internal\\Contributions\\ForumSearchContribution": "@forum/src/Search/Internal/Contributions/ForumSearchContribution.php",
-                "Chatom\\Forum\\Search\\Internal\\Http\\Controllers\\ForumSearchController": "@forum/src/Search/Internal/Http/Controllers/ForumSearchController.php",
-                "Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchReadRepository": "@forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
-                "Chatom\\Forum\\Search\\Internal\\Schema\\V1\\CreateSearchProjectionState": "@forum/src/Search/Internal/Schema/V1/CreateSearchProjectionState.php",
-                "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchReads": "@forum/src/Search/Internal/Services/ForumSearchReads.php",
-                "Chatom\\Forum\\Search\\Internal\\Services\\ForumSearchService": "@forum/src/Search/Internal/Services/ForumSearchService.php",
-                "Chatom\\Forum\\Search\\Internal\\Services\\ProjectForumSearchChanges": "@forum/src/Search/Internal/Services/ProjectForumSearchChanges.php",
-                "Chatom\\Forum\\Search\\Internal\\Services\\RetractPrivateChannelSearch": "@forum/src/Search/Internal/Services/RetractPrivateChannelSearch.php",
-                "Chatom\\Forum\\Subscriptions\\Internal\\Contributions\\ForumSubscriptionContribution": "@forum/src/Subscriptions/Internal/Contributions/ForumSubscriptionContribution.php",
-                "Chatom\\Forum\\Subscriptions\\Internal\\Data\\DeleteSubscriptionCommand": "@forum/src/Subscriptions/Internal/Data/DeleteSubscriptionCommand.php",
-                "Chatom\\Forum\\Subscriptions\\Internal\\Data\\SetSubscriptionCommand": "@forum/src/Subscriptions/Internal/Data/SetSubscriptionCommand.php",
-                "Chatom\\Forum\\Subscriptions\\Internal\\Http\\Controllers\\ForumSubscriptionController": "@forum/src/Subscriptions/Internal/Http/Controllers/ForumSubscriptionController.php",
-                "Chatom\\Forum\\Subscriptions\\Internal\\Persistence\\ForumSubscriptionReadRepository": "@forum/src/Subscriptions/Internal/Persistence/ForumSubscriptionReadRepository.php",
-                "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\AuthorizeSubscription": "@forum/src/Subscriptions/Internal/Pipeline/AuthorizeSubscription.php",
-                "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\PersistDeleteSubscription": "@forum/src/Subscriptions/Internal/Pipeline/PersistDeleteSubscription.php",
-                "Chatom\\Forum\\Subscriptions\\Internal\\Pipeline\\PersistSetSubscription": "@forum/src/Subscriptions/Internal/Pipeline/PersistSetSubscription.php",
-                "Chatom\\Forum\\Taxonomy\\Internal\\Http\\Controllers\\ForumTaxonomyController": "@forum/src/Taxonomy/Internal/Http/Controllers/ForumTaxonomyController.php",
-                "Chatom\\Forum\\Taxonomy\\Internal\\Persistence\\ForumCategoryReadRepository": "@forum/src/Taxonomy/Internal/Persistence/ForumCategoryReadRepository.php",
-                "Chatom\\Forum\\Taxonomy\\Internal\\Persistence\\ForumTagReadRepository": "@forum/src/Taxonomy/Internal/Persistence/ForumTagReadRepository.php",
-                "Chatom\\Forum\\Topics\\Enums\\ForumAction": "@forum/src/Topics/Enums/ForumAction.php",
-                "Chatom\\Forum\\Topics\\Internal\\Contributions\\ForumTopicContribution": "@forum/src/Topics/Internal/Contributions/ForumTopicContribution.php",
-                "Chatom\\Forum\\Topics\\Internal\\Data\\AcceptAnswerCommand": "@forum/src/Topics/Internal/Data/AcceptAnswerCommand.php",
-                "Chatom\\Forum\\Topics\\Internal\\Data\\CreateTopicCommand": "@forum/src/Topics/Internal/Data/CreateTopicCommand.php",
-                "Chatom\\Forum\\Topics\\Internal\\Http\\Controllers\\ForumTopicController": "@forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
-                "Chatom\\Forum\\Topics\\Internal\\Persistence\\ForumTopicReadRepository": "@forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php",
-                "Chatom\\Forum\\Topics\\Internal\\Pipeline\\AuthorizeAcceptAnswer": "@forum/src/Topics/Internal/Pipeline/AuthorizeAcceptAnswer.php",
-                "Chatom\\Forum\\Topics\\Internal\\Pipeline\\AuthorizeCreateTopic": "@forum/src/Topics/Internal/Pipeline/AuthorizeCreateTopic.php",
-                "Chatom\\Forum\\Topics\\Internal\\Pipeline\\CreateTopicReceipts": "@forum/src/Topics/Internal/Pipeline/CreateTopicReceipts.php",
-                "Chatom\\Forum\\Topics\\Internal\\Pipeline\\PersistAcceptAnswer": "@forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
-                "Chatom\\Forum\\Topics\\Internal\\Pipeline\\PersistCreateTopic": "@forum/src/Topics/Internal/Pipeline/PersistCreateTopic.php",
-                "Chatom\\Forum\\Topics\\Internal\\Pipeline\\ValidateCreateTopic": "@forum/src/Topics/Internal/Pipeline/ValidateCreateTopic.php",
-                "Chatom\\Forum\\Topics\\Internal\\Services\\ForumReadContext": "@forum/src/Topics/Internal/Services/ForumReadContext.php",
-                "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicAuthorization": "@forum/src/Topics/Internal/Services/ForumTopicAuthorization.php",
-                "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicReads": "@forum/src/Topics/Internal/Services/ForumTopicReads.php",
-                "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicWithheldPointers": "@forum/src/Topics/Internal/Services/ForumTopicWithheldPointers.php",
-                "Chatom\\Forum\\Votes\\Internal\\Contributions\\ForumVoteContribution": "@forum/src/Votes/Internal/Contributions/ForumVoteContribution.php",
-                "Chatom\\Forum\\Votes\\Internal\\Data\\CastVoteCommand": "@forum/src/Votes/Internal/Data/CastVoteCommand.php",
-                "Chatom\\Forum\\Votes\\Internal\\Http\\Controllers\\ForumVoteController": "@forum/src/Votes/Internal/Http/Controllers/ForumVoteController.php",
-                "Chatom\\Forum\\Votes\\Internal\\Persistence\\ForumVoteReadRepository": "@forum/src/Votes/Internal/Persistence/ForumVoteReadRepository.php",
-                "Chatom\\Forum\\Votes\\Internal\\Pipeline\\AuthorizeVote": "@forum/src/Votes/Internal/Pipeline/AuthorizeVote.php",
-                "Chatom\\Forum\\Votes\\Internal\\Pipeline\\PersistCastVote": "@forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
                 "Chatom\\Http\\Concerns\\ResolvesChatomHttp": "@core/src/Http/Concerns/ResolvesChatomHttp.php",
                 "Chatom\\Http\\EndpointGroups": "@core/src/Http/EndpointGroups.php",
                 "Chatom\\Http\\Enums\\EndpointGroup": "@core/src/Http/Enums/EndpointGroup.php",
@@ -2075,8 +1945,6 @@
                 "Chatom\\Http\\Internal\\Routing\\HttpRoutePolicy": "@core/src/Http/Internal/Routing/HttpRoutePolicy.php",
                 "Chatom\\Http\\Internal\\Routing\\RouteCapture": "@core/src/Http/Internal/Routing/RouteCapture.php",
                 "Chatom\\Http\\Internal\\Routing\\RouteContributionLoader": "@core/src/Http/Internal/Routing/RouteContributionLoader.php",
-                "Chatom\\Http\\RouteContribution": "@core/src/Http/RouteContribution.php",
-                "Chatom\\Http\\RouteDependencyProfile": "@core/src/Http/RouteDependencyProfile.php",
                 "Chatom\\Internal\\Bootstrap\\CoreBindings": "@core/src/Internal/Bootstrap/CoreBindings.php",
                 "Chatom\\Internal\\Console\\InstallCommand": "@core/src/Internal/Console/InstallCommand.php",
                 "Chatom\\Internal\\Console\\PruneCommand": "@core/src/Internal/Console/PruneCommand.php",
@@ -2098,13 +1966,6 @@
                 "Chatom\\Mentions\\Internal\\Services\\MentionService": "@core/src/Mentions/Internal/Services/MentionService.php",
                 "Chatom\\Mentions\\Internal\\Views\\MentionViewMapper": "@core/src/Mentions/Internal/Views/MentionViewMapper.php",
                 "Chatom\\Mentions\\Models\\Mention": "@core/src/Mentions/Models/Mention.php",
-                "Chatom\\Messages\\Contracts\\MessageListingScope": "@core/src/Messages/Contracts/MessageListingScope.php",
-                "Chatom\\Messages\\Contracts\\MessageReadLocks": "@core/src/Messages/Contracts/MessageReadLocks.php",
-                "Chatom\\Messages\\Contracts\\MessageSnapshotReader": "@core/src/Messages/Contracts/MessageSnapshotReader.php",
-                "Chatom\\Messages\\Contracts\\MessageStreamAggregates": "@core/src/Messages/Contracts/MessageStreamAggregates.php",
-                "Chatom\\Messages\\Contracts\\MessageViewerProjection": "@core/src/Messages/Contracts/MessageViewerProjection.php",
-                "Chatom\\Messages\\Contracts\\Messages": "@core/src/Messages/Contracts/Messages.php",
-                "Chatom\\Messages\\Contracts\\ViewerMessageReader": "@core/src/Messages/Contracts/ViewerMessageReader.php",
                 "Chatom\\Messages\\Internal\\Contracts\\MessageRepository": "@core/src/Messages/Internal/Contracts/MessageRepository.php",
                 "Chatom\\Messages\\Internal\\Contracts\\RecoveryReader": "@core/src/Messages/Internal/Contracts/RecoveryReader.php",
                 "Chatom\\Messages\\Internal\\Http\\Controllers\\MessageController": "@core/src/Messages/Internal/Http/Controllers/MessageController.php",
@@ -2113,7 +1974,6 @@
                 "Chatom\\Messages\\Internal\\Models\\DefaultMessage": "@core/src/Messages/Internal/Models/DefaultMessage.php",
                 "Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository": "@core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
                 "Chatom\\Messages\\Internal\\Persistence\\EloquentRecoveryReader": "@core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php",
-                "Chatom\\Messages\\Internal\\Persistence\\MessageBatchReader": "@core/src/Messages/Internal/Persistence/MessageBatchReader.php",
                 "Chatom\\Messages\\Internal\\Pipeline\\ApplyContentFilters": "@core/src/Messages/Internal/Pipeline/ApplyContentFilters.php",
                 "Chatom\\Messages\\Internal\\Pipeline\\AttachNodes": "@core/src/Messages/Internal/Pipeline/AttachNodes.php",
                 "Chatom\\Messages\\Internal\\Pipeline\\AuthorizeMessageDelete": "@core/src/Messages/Internal/Pipeline/AuthorizeMessageDelete.php",
@@ -2138,16 +1998,9 @@
                 "Chatom\\Messages\\Internal\\Pipeline\\ValidateLength": "@core/src/Messages/Internal/Pipeline/ValidateLength.php",
                 "Chatom\\Messages\\Internal\\Pipeline\\ValidateReferences": "@core/src/Messages/Internal/Pipeline/ValidateReferences.php",
                 "Chatom\\Messages\\Internal\\Reads\\ReadStorage": "@core/src/Messages/Internal/Reads/ReadStorage.php",
-                "Chatom\\Messages\\Internal\\Reads\\SnapshotViewerProjection": "@core/src/Messages/Internal/Reads/SnapshotViewerProjection.php",
-                "Chatom\\Messages\\Internal\\Reads\\SqlMessageListing": "@core/src/Messages/Internal/Reads/SqlMessageListing.php",
-                "Chatom\\Messages\\Internal\\Reads\\SqlMessageSnapshots": "@core/src/Messages/Internal/Reads/SqlMessageSnapshots.php",
-                "Chatom\\Messages\\Internal\\Reads\\SqlStreamAggregates": "@core/src/Messages/Internal/Reads/SqlStreamAggregates.php",
-                "Chatom\\Messages\\Internal\\Reads\\SqlViewerMessages": "@core/src/Messages/Internal/Reads/SqlViewerMessages.php",
                 "Chatom\\Messages\\Internal\\Reads\\TransactionEpochs": "@core/src/Messages/Internal/Reads/TransactionEpochs.php",
                 "Chatom\\Messages\\Internal\\Reads\\TransactionEventsServiceProvider": "@core/src/Messages/Internal/Reads/TransactionEventsServiceProvider.php",
-                "Chatom\\Messages\\Internal\\Reads\\TransactionReadLocks": "@core/src/Messages/Internal/Reads/TransactionReadLocks.php",
                 "Chatom\\Messages\\Internal\\Services\\MessageService": "@core/src/Messages/Internal/Services/MessageService.php",
-                "Chatom\\Messages\\Internal\\Services\\MessagesApi": "@core/src/Messages/Internal/Services/MessagesApi.php",
                 "Chatom\\Messages\\Internal\\Services\\RecoveryService": "@core/src/Messages/Internal/Services/RecoveryService.php",
                 "Chatom\\Messages\\Internal\\Services\\RejectionReasons": "@core/src/Messages/Internal/Services/RejectionReasons.php",
                 "Chatom\\Messages\\Internal\\Views\\FilelessMessages": "@core/src/Messages/Internal/Views/FilelessMessages.php",
@@ -2156,8 +2009,6 @@
                 "Chatom\\Messages\\ViewerProjection": "@core/src/Messages/ViewerProjection.php",
                 "Chatom\\Notifications\\Enums\\PushDeliveryMode": "@core/src/Notifications/Enums/PushDeliveryMode.php",
                 "Chatom\\Notifications\\Internal\\CapturePushDispatchPolicy": "@core/src/Notifications/Internal/CapturePushDispatchPolicy.php",
-                "Chatom\\Operations\\Contracts\\Operations": "@core/src/Operations/Contracts/Operations.php",
-                "Chatom\\Operations\\Contracts\\ReceiptPolicy": "@core/src/Operations/Contracts/ReceiptPolicy.php",
                 "Chatom\\Operations\\Internal\\Bootstrap\\OperationBindings": "@core/src/Operations/Internal/Bootstrap/OperationBindings.php",
                 "Chatom\\Operations\\Internal\\Console\\PipelinesCommand": "@core/src/Operations/Internal/Console/PipelinesCommand.php",
                 "Chatom\\Operations\\Internal\\Contracts\\IdempotencyReceiptStore": "@core/src/Operations/Internal/Contracts/IdempotencyReceiptStore.php",
@@ -2181,18 +2032,14 @@
                 "Chatom\\Operations\\Internal\\Pipeline\\Stages\\DispatchDomainEvents": "@core/src/Operations/Internal/Pipeline/Stages/DispatchDomainEvents.php",
                 "Chatom\\Operations\\Internal\\Pipeline\\Stages\\RecordOutboxIntents": "@core/src/Operations/Internal/Pipeline/Stages/RecordOutboxIntents.php",
                 "Chatom\\Operations\\Internal\\Pipeline\\StoreReceiptGate": "@core/src/Operations/Internal/Pipeline/StoreReceiptGate.php",
-                "Chatom\\Operations\\Internal\\ReceiptChannelReads": "@core/src/Operations/Internal/ReceiptChannelReads.php",
                 "Chatom\\Operations\\Internal\\Services\\FingerprintVersions": "@core/src/Operations/Internal/Services/FingerprintVersions.php",
-                "Chatom\\Operations\\Internal\\Services\\PipelineOperations": "@core/src/Operations/Internal/Services/PipelineOperations.php",
                 "Chatom\\Operations\\Internal\\Services\\ReceiptRetention": "@core/src/Operations/Internal/Services/ReceiptRetention.php",
                 "Chatom\\Operations\\Pipeline\\CoreStages": "@core/src/Operations/Pipeline/CoreStages.php",
                 "Chatom\\Operations\\Pipeline\\Effects": "@core/src/Operations/Pipeline/Effects.php",
-                "Chatom\\Operations\\Pipeline\\OperationDefinition": "@core/src/Operations/Pipeline/OperationDefinition.php",
                 "Chatom\\Operations\\Pipeline\\Phase": "@core/src/Operations/Pipeline/Phase.php",
                 "Chatom\\Operations\\Pipeline\\Stage": "@core/src/Operations/Pipeline/Stage.php",
                 "Chatom\\Operations\\Pipeline\\StageDefinition": "@core/src/Operations/Pipeline/StageDefinition.php",
                 "Chatom\\Outbox\\Contracts\\OutboxConsumer": "@core/src/Outbox/Contracts/OutboxConsumer.php",
-                "Chatom\\Outbox\\Contracts\\RestrictedOutboxConsumer": "@core/src/Outbox/Contracts/RestrictedOutboxConsumer.php",
                 "Chatom\\Outbox\\Data\\DeliveryDefinition": "@core/src/Outbox/Data/DeliveryDefinition.php",
                 "Chatom\\Outbox\\Data\\OutboxConsumerDefinition": "@core/src/Outbox/Data/OutboxConsumerDefinition.php",
                 "Chatom\\Outbox\\Enums\\OutboxEvent": "@core/src/Outbox/Enums/OutboxEvent.php",
@@ -2213,10 +2060,6 @@
                 "Chatom\\Plugins\\Contracts\\DriverFactory": "@core/src/Plugins/Contracts/DriverFactory.php",
                 "Chatom\\Plugins\\Contracts\\GraphView": "@core/src/Plugins/Contracts/GraphView.php",
                 "Chatom\\Plugins\\Contracts\\Plugin": "@core/src/Plugins/Contracts/Plugin.php",
-                "Chatom\\Plugins\\Data\\CommandDefinition": "@core/src/Plugins/Data/CommandDefinition.php",
-                "Chatom\\Plugins\\Data\\ConfigSectionDefinition": "@core/src/Plugins/Data/ConfigSectionDefinition.php",
-                "Chatom\\Plugins\\Data\\SchemaDefinition": "@core/src/Plugins/Data/SchemaDefinition.php",
-                "Chatom\\Plugins\\Data\\SpaceDefinition": "@core/src/Plugins/Data/SpaceDefinition.php",
                 "Chatom\\Plugins\\Enums\\DriverKind": "@core/src/Plugins/Enums/DriverKind.php",
                 "Chatom\\Plugins\\Internal\\Compilation\\CapabilitiesDriversCompiler": "@core/src/Plugins/Internal/Compilation/CapabilitiesDriversCompiler.php",
                 "Chatom\\Plugins\\Internal\\Compilation\\ChannelsCompiler": "@core/src/Plugins/Internal/Compilation/ChannelsCompiler.php",
@@ -2256,8 +2099,6 @@
                 "Chatom\\ReadState\\Internal\\Pipeline\\LockReader": "@core/src/ReadState/Internal/Pipeline/LockReader.php",
                 "Chatom\\ReadState\\Internal\\Services\\ReadReceiptService": "@core/src/ReadState/Internal/Services/ReadReceiptService.php",
                 "Chatom\\Repair\\Contracts\\Projection": "@core/src/Repair/Contracts/Projection.php",
-                "Chatom\\Repair\\Contracts\\ProjectionRebuilder": "@core/src/Repair/Contracts/ProjectionRebuilder.php",
-                "Chatom\\Repair\\Data\\RebuilderDefinition": "@core/src/Repair/Data/RebuilderDefinition.php",
                 "Chatom\\Repair\\Internal\\Bootstrap\\RepairBindings": "@core/src/Repair/Internal/Bootstrap/RepairBindings.php",
                 "Chatom\\Repair\\Internal\\Console\\RepairCommand": "@core/src/Repair/Internal/Console/RepairCommand.php",
                 "Chatom\\Repair\\Internal\\Console\\RestoreRehearseCommand": "@core/src/Repair/Internal/Console/RestoreRehearseCommand.php",
@@ -2318,8 +2159,6 @@
                 "Chatom\\Spaces\\Models\\Concerns\\ResolvesConfiguredModel": "@core/src/Spaces/Models/Concerns/ResolvesConfiguredModel.php",
                 "Chatom\\Spaces\\Space": "@core/src/Spaces/Space.php",
                 "Chatom\\Spaces\\Testing\\SpaceRegistryView": "@core/src/Spaces/Testing/SpaceRegistryView.php",
-                "Chatom\\Support\\Contracts\\ScopedCursorCodec": "@core/src/Support/Contracts/ScopedCursorCodec.php",
-                "Chatom\\Support\\Internal\\HmacScopedCursorCodec": "@core/src/Support/Internal/HmacScopedCursorCodec.php",
                 "Chatom\\Support\\Internal\\Models\\Concerns\\HasExtraData": "@core/src/Support/Internal/Models/Concerns/HasExtraData.php",
                 "Chatom\\Support\\Internal\\Values": "@core/src/Support/Internal/Values.php",
                 "Chatom\\Telemetry\\Contracts\\SignalRecorder": "@core/src/Telemetry/Contracts/SignalRecorder.php",
@@ -2327,12 +2166,11 @@
                 "Chatom\\Telemetry\\Internal\\NullSignalRecorder": "@core/src/Telemetry/Internal/NullSignalRecorder.php",
                 "Chatom\\Telemetry\\Signals": "@core/src/Telemetry/Signals.php"
             },
-            "autoload_count": 524,
+            "autoload_count": 364,
             "commands": [
                 "chatom:about",
                 "chatom:clear",
                 "chatom:doctor",
-                "chatom:forum:rerank",
                 "chatom:install",
                 "chatom:make-space",
                 "chatom:nodes:upgrade",
@@ -2350,122 +2188,6 @@
                 "chatom:schema:uninstall"
             ],
             "config_schema": [
-                {
-                    "default": "forum_topic",
-                    "doc": "Channel type the forum registers for topics.",
-                    "path": "chatom-forum.channel_type",
-                    "type": "string"
-                },
-                {
-                    "default": null,
-                    "doc": "Database connection for forum tables; null follows database.default.",
-                    "path": "chatom-forum.connection",
-                    "type": "?string"
-                },
-                {
-                    "allowed": [
-                        "owner",
-                        "moderator",
-                        "member",
-                        "guest"
-                    ],
-                    "default": "member",
-                    "doc": "Member role a topic author is seated with; the CreateTopic grant is checked against it.",
-                    "path": "chatom-forum.creator_role",
-                    "type": "enum"
-                },
-                {
-                    "default": [],
-                    "doc": "Feature switches of the forum space over its defaults (reactions, threads, pins; attachments when a model is bound).",
-                    "path": "chatom-forum.features",
-                    "type": "array"
-                },
-                {
-                    "allowed": [
-                        "flat",
-                        "flat_with_reply_refs"
-                    ],
-                    "default": "flat",
-                    "doc": "Default mode of new topics.",
-                    "path": "chatom-forum.forum_mode",
-                    "type": "enum"
-                },
-                {
-                    "allowed": [
-                        "flat",
-                        "flat_with_reply_refs"
-                    ],
-                    "default": [
-                        "flat",
-                        "flat_with_reply_refs"
-                    ],
-                    "doc": "Topic modes a client may choose.",
-                    "path": "chatom-forum.forum_modes",
-                    "type": "list<string>"
-                },
-                {
-                    "allowed": [
-                        "standard-ui",
-                        "headless"
-                    ],
-                    "default": "standard-ui",
-                    "doc": "standard-ui requires core message/read/reaction endpoints. Explicit headless profile requires host-owned protected post adapters.",
-                    "path": "chatom-forum.http.profile",
-                    "type": "enum"
-                },
-                {
-                    "default": [],
-                    "doc": "Host models added to the forum space, keyed by entity (e.g. attachment => App\\Chatom\\Models\\ForumAttachment); scaffold them with chatom:make-space --entities-only.",
-                    "path": "chatom-forum.models",
-                    "type": "map<string,string>"
-                },
-                {
-                    "default": 10,
-                    "doc": "Members below this trust level are subject to the content limits.",
-                    "max": 1000,
-                    "min": 0,
-                    "path": "chatom-forum.moderation.content_limits.below_trust_level",
-                    "type": "int"
-                },
-                {
-                    "default": null,
-                    "doc": "Maximum links per post for members below the trust threshold; null disables the check.",
-                    "max": 1000,
-                    "min": 0,
-                    "path": "chatom-forum.moderation.content_limits.max_links",
-                    "type": "?int"
-                },
-                {
-                    "default": null,
-                    "doc": "Maximum mentions per post for members below the trust threshold; null disables the check.",
-                    "max": 1000,
-                    "min": 0,
-                    "path": "chatom-forum.moderation.content_limits.max_mentions",
-                    "type": "?int"
-                },
-                {
-                    "default": 100,
-                    "doc": "Trust level of a member without a stored trust row.",
-                    "max": 1000,
-                    "min": 0,
-                    "path": "chatom-forum.moderation.default_trust_level",
-                    "type": "int"
-                },
-                {
-                    "default": null,
-                    "doc": "Reserved; not read yet. Null keeps default_trust_level.",
-                    "max": 1000,
-                    "min": 0,
-                    "path": "chatom-forum.moderation.new_member_trust_level",
-                    "type": "?int"
-                },
-                {
-                    "default": "forum",
-                    "doc": "Dedicated space the forum owns; must not be default.",
-                    "path": "chatom-forum.space",
-                    "pattern": "/^[a-z][a-z0-9_]*$/",
-                    "type": "string"
-                },
                 {
                     "default": [
                         "Chatom\\Actors\\Internal\\Providers\\EloquentUserProvider"
@@ -2804,50 +2526,50 @@
                 "agents": 0,
                 "auditSinks": 1,
                 "capabilities": 0,
-                "channelActions": 3,
-                "channelTypes": 1,
-                "commands": 1,
-                "databases": 4,
+                "channelActions": 0,
+                "channelTypes": 0,
+                "commands": 0,
+                "databases": 3,
                 "deliveries": 5,
                 "deliveryOwners": 5,
                 "disabled": 0,
                 "driverDefaults": 0,
                 "drivers": 3,
-                "eventFamilies": 10,
-                "eventSchemas": 10,
+                "eventFamilies": 0,
+                "eventSchemas": 0,
                 "eventSubscriptions": 0,
-                "healthChecks": 1,
-                "identities": 7,
-                "installedHttp": 4,
+                "healthChecks": 0,
+                "identities": 1,
+                "installedHttp": 3,
                 "mediaProbes": 0,
                 "messageContributors": 0,
                 "models": 0,
                 "nodeOwners": 1,
                 "nodes": 1,
-                "operationOwners": 10,
-                "operations": 10,
-                "order": 4,
-                "outboxConsumers": 2,
-                "pluginClasses": 4,
+                "operationOwners": 0,
+                "operations": 0,
+                "order": 3,
+                "outboxConsumers": 1,
+                "pluginClasses": 3,
                 "pruners": 0,
                 "purgeMembers": 0,
-                "rebuilders": 3,
-                "registrations": 4,
-                "resourceRoots": 4,
-                "routeGroups": 1,
+                "rebuilders": 0,
+                "registrations": 3,
+                "resourceRoots": 3,
+                "routeGroups": 0,
                 "routes": 0,
-                "schemaComponents": 4,
-                "schemaOwners": 1,
+                "schemaComponents": 3,
+                "schemaOwners": 0,
                 "searchProjections": 0,
-                "sections": 4,
+                "sections": 0,
                 "spaceEntities": 0,
-                "spaces": 1,
-                "stageOwners": 46,
-                "stages": 46,
+                "spaces": 0,
+                "stageOwners": 9,
+                "stages": 9,
                 "telemetryLabels": 0
             },
-            "graph_bytes": 89786,
-            "graph_sha256": "805f4d7e9ad35f8603b14c70003ff600d42a0131e021f189cb453fec8735249b",
+            "graph_bytes": 15423,
+            "graph_sha256": "c894d4d8aba274a94ab3552b426c9d691561d01f086dd860a4acd1e68dd5dc02",
             "logical_tables": {
                 "audit": [
                     "audit_records"
@@ -2866,24 +2588,6 @@
                     "receipts",
                     "space_state"
                 ],
-                "forum": [
-                    "categories",
-                    "category_tag_rules",
-                    "flags",
-                    "member_trust",
-                    "message_vote_stats",
-                    "message_votes",
-                    "moderation",
-                    "search_document",
-                    "search_projection_state",
-                    "subscriptions",
-                    "tag_group_members",
-                    "tag_groups",
-                    "tags",
-                    "topic_tags",
-                    "topic_user_state",
-                    "topics"
-                ],
                 "registry": [
                     "schema_registry"
                 ]
@@ -2891,12 +2595,9 @@
             "providers": {
                 "core": [
                     "Chatom\\ChatomServiceProvider"
-                ],
-                "forum": [
-                    "Chatom\\Forum\\ForumServiceProvider"
                 ]
             },
-            "route_count": 42,
+            "route_count": 24,
             "routes": [
                 [
                     "chatom.channels.archive",
@@ -2978,139 +2679,6 @@
                         "PATCH"
                     ],
                     "api/v1/chatom/channels/{channel}"
-                ],
-                [
-                    "chatom.forum.categories.index",
-                    [
-                        "GET",
-                        "HEAD"
-                    ],
-                    "api/v1/chatom/forum/categories"
-                ],
-                [
-                    "chatom.forum.flags.resolve",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/flags/{id}/resolve"
-                ],
-                [
-                    "chatom.forum.messages.flag",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/messages/{id}/flag"
-                ],
-                [
-                    "chatom.forum.messages.hide",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/messages/{id}/hide"
-                ],
-                [
-                    "chatom.forum.messages.restore",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/messages/{id}/restore"
-                ],
-                [
-                    "chatom.forum.messages.vote",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/messages/{id}/vote"
-                ],
-                [
-                    "chatom.forum.search",
-                    [
-                        "GET",
-                        "HEAD"
-                    ],
-                    "api/v1/chatom/forum/search"
-                ],
-                [
-                    "chatom.forum.subscriptions.destroy",
-                    [
-                        "DELETE"
-                    ],
-                    "api/v1/chatom/forum/subscriptions"
-                ],
-                [
-                    "chatom.forum.subscriptions.index",
-                    [
-                        "GET",
-                        "HEAD"
-                    ],
-                    "api/v1/chatom/forum/subscriptions"
-                ],
-                [
-                    "chatom.forum.subscriptions.store",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/subscriptions"
-                ],
-                [
-                    "chatom.forum.subscriptions.update",
-                    [
-                        "PUT"
-                    ],
-                    "api/v1/chatom/forum/subscriptions"
-                ],
-                [
-                    "chatom.forum.tags.index",
-                    [
-                        "GET",
-                        "HEAD"
-                    ],
-                    "api/v1/chatom/forum/tags"
-                ],
-                [
-                    "chatom.forum.topics.accept",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/topics/{slug}/accept"
-                ],
-                [
-                    "chatom.forum.topics.flags",
-                    [
-                        "GET",
-                        "HEAD"
-                    ],
-                    "api/v1/chatom/forum/topics/{slug}/flags"
-                ],
-                [
-                    "chatom.forum.topics.index",
-                    [
-                        "GET",
-                        "HEAD"
-                    ],
-                    "api/v1/chatom/forum/topics"
-                ],
-                [
-                    "chatom.forum.topics.read",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/topics/{slug}/read"
-                ],
-                [
-                    "chatom.forum.topics.show",
-                    [
-                        "GET",
-                        "HEAD"
-                    ],
-                    "api/v1/chatom/forum/topics/{slug}"
-                ],
-                [
-                    "chatom.forum.topics.store",
-                    [
-                        "POST"
-                    ],
-                    "api/v1/chatom/forum/topics"
                 ],
                 [
                     "chatom.mentions.index",
@@ -3233,33 +2801,16 @@
                     "symfony/console": "^7.0|^8.0",
                     "symfony/http-foundation": "^7.0|^8.1",
                     "symfony/http-kernel": "^7.0|^8.1"
-                },
-                "forum": {
-                    "axiomasoft/chatom": "^1.0",
-                    "ext-mbstring": "*",
-                    "illuminate/collections": "^13.0",
-                    "illuminate/console": "^13.0",
-                    "illuminate/contracts": "^13.0",
-                    "illuminate/database": "^13.0",
-                    "illuminate/http": "^13.0",
-                    "illuminate/pagination": "^13.0",
-                    "illuminate/routing": "^13.0",
-                    "illuminate/support": "^13.0",
-                    "illuminate/validation": "^13.0",
-                    "php": "^8.4",
-                    "symfony/http-foundation": "^7.0|^8.1",
-                    "symfony/http-kernel": "^7.0|^8.1"
                 }
             }
         },
-        "boot_ms": 106.640276,
-        "memory_bytes": 31457280,
+        "boot_ms": 78.354577,
+        "memory_bytes": 27262976,
         "php": "8.4.1",
         "host": "72fdf96136bfdf59ebd909b1642a0b53f98908183eabd37dff0408cfef977217",
-        "dependency_lock_sha256": "e5ff779b910867f7698836ec7cfe10dcc609a789a1e5e1f1d46a5057edda30a1",
+        "dependency_lock_sha256": "6d5b81a6d939ac8f00b15de9bb4358e577de36324ce81cdb3ce8b15389d70e41",
         "cache": "uncached",
         "packages": [
-            "forum",
             "core"
         ],
         "verdict": "OBSERVED"

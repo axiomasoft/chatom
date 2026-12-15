@@ -21,11 +21,11 @@ matches, installation fails with a qualification message; it does not partially 
 files or suppress a diagnostic. This tooling does not change product dependencies,
 rules, baselines or source exclusions.
 
-After a Larastan upgrade, qualify or remove the patch with PHP 8.4 or later:
+After a Larastan upgrade, qualify or remove the patch with PHP 8.5 or later:
 
 ```bash
 bash scripts/patch-analysis.sh
-php8.4 vendor/bin/pest tests/Unit/Quality/LarastanInstanceMethodsTest.php
+php8.5 vendor/bin/pest tests/Unit/Quality/LarastanInstanceMethodsTest.php
 ```
 
 The real PHPStan positive control accepts instance chains, scopes, soft deletes, static

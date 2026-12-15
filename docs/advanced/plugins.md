@@ -49,8 +49,8 @@ The unpublished [external package](https://github.com/axiomasoft/chatom/blob/mai
 ```sh
 cd examples/acme-badge
 COMPOSER_ROOT_VERSION=1.0.0 composer install
-/usr/bin/php8.4 vendor/bin/pest tests/BadgeDurableOperationTest.php
-/usr/bin/php8.4 vendor/bin/pest tests/BadgeRepairContractTest.php
+/usr/bin/php8.5 vendor/bin/pest tests/BadgeDurableOperationTest.php
+/usr/bin/php8.5 vendor/bin/pest tests/BadgeRepairContractTest.php
 ```
 
 ### Follow the implementation

@@ -10,7 +10,7 @@ it('preserves the declared platform requirements and their CI coverage', functio
     $root = dirname(__DIR__, 2);
     $matrix = json_decode((string) file_get_contents($root.'/docs/support-matrix.json'), true, flags: JSON_THROW_ON_ERROR);
 
-    expect($matrix['php'])->toBe(['8.4', '8.5', '8.6'])
+    expect($matrix['php'])->toBe(['8.5', '8.6'])
         ->and($matrix['laravel'])->toBe(['13'])
         ->and($matrix['node'])->toBe(['26'])
         ->and($matrix['databases'])->toBe([
@@ -78,11 +78,11 @@ it('covers every packed consumer row in an existing CI job or an explicit isolat
 
     expect(supportMatrixConsumerGaps($matrix['rows'], $covered))->toBe([])
         ->and($covered)->toContain(
-            'cell-php84-l13-sqlite-core-lowest',
-            'cell-php84-l13-sqlite-forum-lowest',
-            'cell-php84-l13-sqlite-forum-lifecycle',
+            'cell-php85-l13-sqlite-core-lowest',
+            'cell-php85-l13-sqlite-forum-lowest',
+            'cell-php85-l13-sqlite-forum-lifecycle',
         )
-        ->and($covered)->not->toContain('cell-php84-l13-pgsql-forum-lifecycle', 'cell-php84-l13-mysql-forum-lifecycle');
+        ->and($covered)->not->toContain('cell-php85-l13-pgsql-forum-lifecycle', 'cell-php85-l13-mysql-forum-lifecycle');
 
     foreach ($matrix['rows'] as $row) {
         if (! str_ends_with((string) $row['id'], '-forum-lifecycle') || $row['database'] === 'sqlite') {
@@ -97,7 +97,7 @@ it('covers every packed consumer row in an existing CI job or an explicit isolat
 it('rejects a consumer row with neither CI coverage nor an omission rationale', function (): void {
     $gaps = supportMatrixConsumerGaps([
         ['id' => 'cell-uncovered', 'database' => 'pgsql'],
-    ], ['cell-php84-l13-sqlite-core']);
+    ], ['cell-php85-l13-sqlite-core']);
 
     expect($gaps)->toBe(['cell-uncovered']);
     ConformanceProofControl::verifyFindings('tests/Arch/SupportMatrixTest.php::rejects a consumer row with neither CI coverage nor an omission rationale', 'support-consumer-gap/v1', ['gaps' => $gaps]);

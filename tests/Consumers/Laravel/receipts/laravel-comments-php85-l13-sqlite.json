@@ -1,5 +1,5 @@
 {
-    "row_id": "laravel-comments-php84-l13-sqlite",
+    "row_id": "laravel-comments-php85-l13-sqlite",
     "baseline": "B-SUPPORT-laravel-13",
     "expect": "green",
     "status": "green",
@@ -12,7 +12,7 @@
     "source_sha256": {
         "axiomasoft/chatom": "a4ce93138e13a310a29510e667761848639323562ad22f6d1f280ee58b38484f"
     },
-    "p09_cell": "cell-php84-l13-sqlite-core",
+    "p09_cell": "cell-php85-l13-sqlite-core",
     "p09_core_sha256": "eadab95b56057ff24457194c0bab667b1058b2ccdbe5c7ad2226325b1995cef7",
     "p09_core_match": true,
     "command": "scripts/test-laravel-reference-consumer.sh",

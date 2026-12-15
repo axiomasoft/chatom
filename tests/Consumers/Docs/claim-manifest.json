@@ -161,7 +161,7 @@
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+                "receipt": "tests/Consumer/receipts/cell-php85-l13-sqlite-core.json"
             },
             "fixture": "tests/Consumers/Docs/fixtures/current/engine-require.md",
             "assertion": "composer-package-name",
@@ -177,7 +177,7 @@
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+                "receipt": "tests/Consumer/receipts/cell-php85-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/php-api.json",
             "assertion": "provider-discovered",
@@ -193,7 +193,7 @@
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+                "receipt": "tests/Consumer/receipts/cell-php85-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/php-api.json",
             "assertion": "snapshot-contract-methods",
@@ -214,7 +214,7 @@
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+                "receipt": "tests/Consumer/receipts/cell-php85-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/php-api.json",
             "assertion": "snapshot-facade-methods",
@@ -243,7 +243,7 @@
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+                "receipt": "tests/Consumer/receipts/cell-php85-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/json-schema/problem.json",
             "assertion": "error-schema-required",
@@ -257,7 +257,7 @@
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+                "receipt": "tests/Consumer/receipts/cell-php85-l13-sqlite-core.json"
             },
             "fixture": "packages/core/src/Outbox/Enums/OutboxEvent.php",
             "assertion": "webhook-event-wire-key",
@@ -274,7 +274,7 @@
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+                "receipt": "tests/Consumer/receipts/cell-php85-l13-sqlite-core.json"
             },
             "fixture": "packages/core/resources/contracts/php-api.json",
             "assertion": "snapshot-command",
@@ -289,7 +289,7 @@
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+                "receipt": "tests/Consumer/receipts/cell-php85-l13-sqlite-core.json"
             },
             "fixture": "packages/core/src/Repair/Internal/Console/RepairCommand.php",
             "assertion": "repair-dry-run-default",
