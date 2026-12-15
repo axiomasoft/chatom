@@ -6,7 +6,7 @@ runs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: axiomasoft/packman
-        ref: 7e53f854751a6bf778c2dc38e38fc369a7e86463
+        ref: 909b7472e57af20eb65e85bbc7434a2c912655bb
         path: var/packman-checkout
         persist-credentials: false
     - shell: bash
