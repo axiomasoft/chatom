@@ -342,6 +342,14 @@ value ChatProvider
 value ChatWindow
 type ComponentKey
 type ComponentOverrides
+type ComposerBeforeSend
+type ComposerDraft
+type ComposerDraftAdapter
+type ComposerDraftChange
+type ComposerDraftFlush
+type ComposerDraftSnapshot
+type ComposerDraftState
+type ComposerSendAttempt
 function createChatom
 type CreateChatomOptions
 value DEFAULT_EXTENSIONS
@@ -392,6 +400,8 @@ function useChannels
 type UseChannels
 function useChatom
 function useComponents
+function useComposerDraft
+type UseComposerDraft
 function useExtensionAction
 type UseExtensionAction
 function useExtensions

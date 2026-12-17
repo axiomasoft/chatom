@@ -1,6 +1,6 @@
 import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
-import { describe, expect, it } from "vitest";
-import { defineComponent, h, nextTick, ref, type Component } from "vue";
+import { describe, expect, it, vi } from "vitest";
+import { defineComponent, effectScope, h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import type { ChatomChat } from "@axiomasoft/chatom";
 import { channelName } from "@axiomasoft/chatom";
@@ -19,6 +19,7 @@ import ChatProvider from "../components/ChatProvider.vue";
 import { useChannels } from "../composables/useChannels.js";
 import { useMessages } from "../composables/useMessages.js";
 import { useChatom } from "../composables/useChatom.js";
+import { useComposerDraft, type ComposerDraft, type ComposerDraftAdapter } from "../index.js";
 import { useReadReceipts } from "../composables/useReadReceipts.js";
 
 /**
@@ -220,3 +221,123 @@ function required<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error("Expected a present value.");
   return value;
 }
+
+describe("useComposerDraft", () => {
+  it("isolates late loads and saves the outgoing editor on channel change and disposal", async () => {
+    const channel = ref("a");
+    let resolveA!: (draft: ComposerDraft | null) => void;
+    const a = new Promise<ComposerDraft | null>((resolve) => { resolveA = resolve; });
+    const records = new Map<string, ComposerDraft>();
+    const adapter = {
+      signal: new AbortController().signal,
+      load: (id: string) => id === "a" ? a : Promise.resolve(records.get(id) ?? null),
+      save: vi.fn<ComposerDraftAdapter["save"]>((id, text) => {
+        const draft = { text, revision: `saved-${id}` };
+        records.set(id, draft);
+        return Promise.resolve({ kind: "saved", draft });
+      }),
+      clear: (): ReturnType<ComposerDraftAdapter["clear"]> => Promise.resolve({ kind: "cleared" }),
+    };
+    const scope = effectScope();
+    const composer = required(scope.run(() => useComposerDraft(channel, adapter)));
+    await flush();
+    composer.text.value = "edited a";
+    channel.value = "b";
+    await flush();
+    composer.text.value = "edited b";
+    expect(await composer.flush()).toEqual({
+      kind: "saved", snapshot: { channelId: "b", text: "edited b", revision: "saved-b" },
+    });
+
+    resolveA({ text: "old a", revision: "a0" });
+    await flush();
+    expect(composer.text.value).toBe("edited b");
+    expect(adapter.save).toHaveBeenCalledWith("a", "edited a", "a0");
+
+    composer.text.value = "new b";
+    scope.stop();
+    await flush();
+    expect(adapter.save).toHaveBeenLastCalledWith("b", "new b", "saved-b");
+  });
+
+  it("resolves both CAS choices, exposes failures, and lets the user retry a failed write", async () => {
+    let record: ComposerDraft | null = null;
+    let fail = false;
+    let revision = 0;
+    const controller = new AbortController();
+    const adapter: ComposerDraftAdapter = {
+      signal: controller.signal,
+      load: () => Promise.resolve(record),
+      save: vi.fn<ComposerDraftAdapter["save"]>((_id, text, expected) => {
+        if (fail) return Promise.reject(new Error("storage offline"));
+        if ((record?.revision ?? null) !== expected) return Promise.resolve({ kind: "conflict", current: record });
+        record = { text, revision: String(++revision) };
+        return Promise.resolve({ kind: "saved", draft: record });
+      }),
+      clear: () => Promise.resolve({ kind: "cleared" }),
+    };
+    const firstScope = effectScope();
+    const secondScope = effectScope();
+    const first = required(firstScope.run(() => useComposerDraft("a", adapter)));
+    const second = required(secondScope.run(() => useComposerDraft("a", adapter)));
+    await flush();
+
+    first.text.value = "first window";
+    await first.flush();
+    second.text.value = "second window";
+    expect(await second.flush()).toEqual({ kind: "conflict" });
+    await second.resolveConflict("use-current");
+    expect(second.text.value).toBe("first window");
+
+    first.text.value = "changed again";
+    await first.flush();
+    second.text.value = "my text";
+    expect(await second.flush()).toEqual({ kind: "conflict" });
+    fail = true;
+    await second.resolveConflict("keep-local");
+    expect(second.state.value.kind).toBe("error");
+    expect(second.text.value).toBe("my text");
+
+    fail = false;
+    expect(await second.flush()).toEqual({ kind: "conflict" });
+    await second.resolveConflict("keep-local");
+    expect(record).toEqual({ text: "my text", revision: "3" });
+
+    controller.abort();
+    expect(second.text.value).toBe("");
+    expect(await second.flush()).toEqual({ kind: "aborted" });
+    firstScope.stop();
+    secondScope.stop();
+  });
+
+  it("debounces writes and records a new revision after editing back to the same text", async () => {
+    vi.useFakeTimers();
+    const scope = effectScope();
+    let revision = 0;
+    const save = vi.fn<ComposerDraftAdapter["save"]>((_id, text) => Promise.resolve({
+      kind: "saved", draft: { text, revision: String(++revision) },
+    }));
+    try {
+      const composer = required(scope.run(() => useComposerDraft("a", {
+        signal: new AbortController().signal,
+        load: () => Promise.resolve({ text: "same", revision: "0" }),
+        save,
+        clear: () => Promise.resolve({ kind: "cleared" }),
+      })));
+      await vi.advanceTimersByTimeAsync(0);
+      composer.text.value = "another value";
+      await vi.advanceTimersByTimeAsync(299);
+      expect(save).not.toHaveBeenCalled();
+      composer.text.value = "same";
+      await vi.advanceTimersByTimeAsync(300);
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(save).toHaveBeenCalledWith("a", "same", "0");
+      expect(await composer.flush()).toEqual({
+        kind: "saved", snapshot: { channelId: "a", text: "same", revision: "1" },
+      });
+    } finally {
+      scope.stop();
+      vi.useRealTimers();
+    }
+  });
+});

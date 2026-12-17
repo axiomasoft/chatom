@@ -134,12 +134,11 @@ export function retryOptimistic(
 
   const clientMessageId = existing._local?.clientMessageId ?? localId;
   const request = existing._local?.request;
-  const clientSpace = client.context.space(undefined);
+  const resolvedSpace = client.context.space(options.space);
   // Older placeholders do not record omitted fields. Guessing from the display row changes the key's payload.
   if (
     request === undefined ||
-    (options.space !== undefined && options.space !== request.space) ||
-    (clientSpace !== undefined && clientSpace !== request.space)
+    (resolvedSpace !== undefined && resolvedSpace !== request.space)
   ) {
     return undefined;
   }

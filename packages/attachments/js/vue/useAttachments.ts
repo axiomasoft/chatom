@@ -16,11 +16,13 @@
 
 import {
   computed,
+  inject,
   onScopeDispose,
   readonly,
-  ref,
+  shallowRef,
   toValue,
   watch,
+  type ComputedRef,
   type MaybeRefOrGetter,
   type Ref,
 } from "vue";
@@ -59,96 +61,171 @@ export interface UseAttachments {
   clear: () => void;
 }
 
-export function useAttachments(
-  channelId: MaybeRefOrGetter<ChannelId>,
-): UseAttachments {
-  const files = createAttachmentsClient(useChatom().client);
+interface UploadedFile {
+  readonly input: MessageAttachmentInput;
+  readonly source: Blob;
+  readonly name: string;
+}
 
-  const staged = ref<StagedAttachment[]>([]);
-  const uploading = ref(false);
-  const error = ref<unknown>(null);
+const attachmentsKey = Symbol("chatom.composer.attachments");
+// Shared with core through Vue context, including consumers on a core version without managed staging.
+interface ComposerStagingScope {
+  readonly signal: AbortSignal;
+  readonly space: string | undefined;
+  resource<T>(key: symbol, create: () => T): T;
+  release(key: symbol, resource: unknown): void;
+}
+
+function createStaging(scope?: ComposerStagingScope) {
+  const files = shallowRef<readonly UploadedFile[]>([]);
+  const pending = shallowRef(0);
+  const error = shallowRef<unknown>(null);
+  const revoked = shallowRef(scope?.signal.aborted ?? false);
   let generation = 0;
-  let activeUploads = 0;
+  let mounts = 0;
+
+  function clear(): void {
+    generation += 1;
+    pending.value = 0;
+    error.value = null;
+    files.value = [];
+  }
+
+  function collect(): void {
+    if (mounts || pending.value || files.value.length) return;
+    scope?.signal.removeEventListener("abort", revoke);
+    scope?.release(attachmentsKey, staging);
+  }
+
+  function revoke(): void {
+    revoked.value = true;
+    clear();
+    scope?.release(attachmentsKey, staging);
+  }
+
+  const staging = {
+    files, pending, error, revoked, clear, collect,
+    get generation() { return generation; },
+    attach() {
+      mounts += 1;
+      scope?.signal.addEventListener("abort", revoke, { once: true });
+    },
+    detach: () => {
+      mounts -= 1;
+      if (!scope) clear();
+      collect();
+    },
+  };
+  return staging;
+}
+
+export function useAttachments(channelId: MaybeRefOrGetter<ChannelId>): UseAttachments {
+  const { staged, uploading, error, hasStaged, upload, remove, clear } = useComposerAttachments(channelId);
+  return { staged: readonly(staged) as UseAttachments["staged"], uploading, error, hasStaged, upload, remove, clear };
+}
+
+export function useComposerAttachments(channelId: MaybeRefOrGetter<ChannelId>) {
+  const files = createAttachmentsClient(useChatom().client);
+  const context = inject<ComputedRef<ComposerStagingScope | undefined> | undefined>(Symbol.for("chatom.composer.staging.v1"), undefined);
+  const source = shallowRef(createStaging());
+  const staged = shallowRef<readonly StagedAttachment[]>([]);
   let disposed = false;
 
-  async function upload(file: File): Promise<void> {
-    if (disposed) return;
-    const current = generation;
-    activeUploads += 1;
-    uploading.value = true;
-    error.value = null;
-    const channel = toValue(channelId);
-    const previewUrl = URL.createObjectURL(file);
-    try {
-      const attachment = await files.upload(
-        channel,
-        file,
-        { filename: file.name },
-      );
-      if (generation !== current || toValue(channelId) !== channel) {
-        URL.revokeObjectURL(previewUrl);
-        return;
+  watch(() => [toValue(channelId), context?.value] as const, ([, scope], _, onCleanup) => {
+    const staging = scope?.resource(attachmentsKey, () => createStaging(scope)) ?? createStaging();
+    staging.attach();
+    source.value = staging;
+    onCleanup(staging.detach);
+  }, { immediate: true, flush: "sync" });
+
+  watch(() => source.value.files.value, (current) => {
+    // Preview URLs belong to this mount. Keep URLs for items still displayed.
+    const previous = new Map(staged.value.map((preview) => [preview.input, preview]));
+    staged.value = current.map((item) => {
+      const existing = previous.get(item.input);
+      if (existing) {
+        previous.delete(item.input);
+        return existing;
       }
+      return { input: item.input, previewUrl: URL.createObjectURL(item.source), name: item.name };
+    });
+    for (const preview of previous.values()) URL.revokeObjectURL(preview.previewUrl);
+    // onScopeDispose below owns the URLs when the renderer unmounts.
+  }, { immediate: true, flush: "sync" });
+
+  onScopeDispose(() => {
+    disposed = true;
+    for (const preview of staged.value) URL.revokeObjectURL(preview.previewUrl);
+    staged.value = [];
+  });
+
+  async function upload(file: File): Promise<void> {
+    const scope = context?.value;
+    if (disposed || scope?.signal.aborted) return;
+    const staging = source.value;
+    const generation = staging.generation;
+    const channel = toValue(channelId);
+    const active = () => staging.generation === generation && !scope?.signal.aborted;
+    staging.pending.value += 1;
+    staging.error.value = null;
+    try {
+      const attachment = await files.upload(channel, file, {
+        filename: file.name,
+        ...(scope ? { signal: scope.signal } : {}),
+        ...(scope?.space !== undefined ? { space: scope.space } : {}),
+      });
+      if (!active()) return;
       const input: MessageAttachmentInput = {
         type: attachment.type,
         url: attachment.url,
         size_bytes: attachment.size_bytes,
         name: attachment.name ?? file.name,
-        ...(attachment.meta !== null
-          ? { meta: attachment.meta }
-          : {}),
+        ...(attachment.meta !== null ? { meta: attachment.meta } : {}),
       };
-      staged.value = [
-        ...staged.value,
-        { input, previewUrl, name: file.name },
-      ];
-    } catch (err: unknown) {
-      URL.revokeObjectURL(previewUrl);
-      if (generation !== current) return;
-      error.value = err;
-      throw err;
+      staging.files.value = [...staging.files.value, { input, source: file, name: file.name }];
+    } catch (error: unknown) {
+      if (!active()) return;
+      staging.error.value = error;
+      throw error;
     } finally {
-      if (generation === current) {
-        activeUploads -= 1;
-        uploading.value = activeUploads > 0;
+      if (active()) {
+        staging.pending.value -= 1;
+        staging.collect();
       }
     }
   }
 
-  function remove(index: number): void {
-    const item = staged.value[index];
-    if (!item) {
+  async function uploadChosen(files: File[]): Promise<void> {
+    if (context?.value) {
+      await Promise.allSettled(files.map(upload));
       return;
     }
-    URL.revokeObjectURL(item.previewUrl);
-    staged.value = staged.value.filter((_, i) => i !== index);
+    for (const file of files) {
+      try {
+        await upload(file);
+      } catch {
+        // Keep processing the remaining files.
+      }
+    }
   }
 
-  function clear(): void {
-    generation += 1;
-    activeUploads = 0;
-    uploading.value = false;
-    error.value = null;
-    for (const item of staged.value) {
-      URL.revokeObjectURL(item.previewUrl);
-    }
-    staged.value = [];
+  function clearCaptured(captured: readonly MessageAttachmentInput[]): void {
+    const selected = new Set(captured);
+    source.value.files.value = source.value.files.value.filter((file) => !selected.has(file.input));
   }
-
-  watch(() => toValue(channelId), (next, previous) => {
-    if (next !== previous) {
-      clear();
-    }
-  }, { flush: "sync" });
-  onScopeDispose(() => { disposed = true; clear(); });
 
   return {
-    staged: readonly(staged) as Readonly<Ref<readonly StagedAttachment[]>>,
-    uploading: readonly(uploading),
-    error: readonly(error),
+    staged: computed(() => staged.value),
+    uploading: computed(() => source.value.pending.value > 0),
+    revoked: computed(() => source.value.revoked.value),
+    error: computed(() => source.value.error.value),
     hasStaged: computed(() => staged.value.length > 0),
     upload,
-    remove,
-    clear,
+    remove: (index: number) => {
+      source.value.files.value = source.value.files.value.filter((_, position) => position !== index);
+    },
+    clear: () => { source.value.clear(); },
+    clearCaptured,
+    uploadChosen,
   };
 }

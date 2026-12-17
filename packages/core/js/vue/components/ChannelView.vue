@@ -16,6 +16,8 @@
  */
 import { computed, type Component } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { useChatom } from "../composables/useChatom.js";
+import type { ComposerBeforeSend, ComposerDraftAdapter, ComposerDraftState } from "../composables/useComposerDraft.js";
 import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../composables/useChannel.js";
 import { useSendMessage } from "../composables/useSendMessage.js";
@@ -35,11 +37,15 @@ const props = defineProps<{
   avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
   /** Handle → actor resolver for `@mention` chips in message bodies. */
   resolveMention?: MentionResolver | undefined;
+  draftAdapter?: ComposerDraftAdapter | undefined;
+  beforeSend?: ComposerBeforeSend | undefined;
 }>();
 
 const { channel, members } = useChannel(() => props.channelId);
 const { retry } = useSendMessage(() => props.channelId);
-const { start: startTyping, stop: stopTyping } = useTyping(() => props.channelId);
+const { start: startTyping } = useTyping(() => props.channelId);
+const chat = useChatom();
+const emit = defineEmits<{ "draft-state": [state: ComposerDraftState] }>();
 
 // Registry-resolved sub-components: a consumer can swap the composer,
 // the typing indicator or the avatar globally without touching this container.
@@ -67,9 +73,20 @@ function onTyping(): void {
   void startTyping().catch(() => { /* Typing is best effort. */ });
 }
 
-function onTypingStop(): void {
-  void stopTyping().catch(() => { /* The server TTL also clears typing. */ });
-}
+const typingListeners = computed(() => {
+  const channel = chat.channel(props.channelId);
+  return {
+    typing: onTyping,
+    "typing-stop": () => {
+      void channel.stopTyping().catch(() => { /* The server TTL also clears typing. */ });
+    },
+  };
+});
+
+const composerProps = computed(() => ({
+  ...(props.draftAdapter ? { draftAdapter: props.draftAdapter } : {}),
+  ...(props.beforeSend ? { beforeSend: props.beforeSend } : {}),
+}));
 </script>
 
 <template>
@@ -139,9 +156,20 @@ function onTypingStop(): void {
         :is="InputComponent"
         :key="channelId"
         :channel-id="channelId"
-        @typing="onTyping"
-        @typing-stop="onTypingStop"
-      />
+        v-bind="composerProps"
+        v-on="typingListeners"
+        @draft-state="emit('draft-state', $event)"
+      >
+        <template
+          v-if="$slots['draft-status']"
+          #draft-status="status"
+        >
+          <slot
+            name="draft-status"
+            v-bind="status"
+          />
+        </template>
+      </component>
     </slot>
   </div>
 </template>

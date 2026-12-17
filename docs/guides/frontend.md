@@ -184,3 +184,48 @@ mount("#chat", {
 - [Retry and reconnect](/guides/retry-and-reconnect)
 - [Realtime vs webhooks](/concepts/realtime-vs-webhooks)
 - [TypeScript exports](/reference/ts-exports)
+
+## Vue composer drafts and send preparation
+
+`ChannelView` and `MessageInput` accept an optional `draftAdapter` and `beforeSend`.
+Use one adapter instance per authorized session. The adapter implements
+`load(channelId)`, `save(channelId, text, expectedRevision)`, and
+`clear(channelId, expectedRevision)`. Revisions are opaque. An expected revision
+of `null` means the draft is absent. Make compare-and-set atomic across windows
+and return a conflict with the current draft when the revision differs. Reject
+storage failures. Abort the adapter's `signal` on logout or access revocation
+and have storage fence calls already in progress.
+
+The composer saves text after 300 ms of inactivity and flushes on channel
+change, close, and submit. Subscribe to `draft-state` for updates or use
+`#draft-status="{ state, resolveConflict }"` to replace the default status and
+conflict controls. The resolution choices are `use-current` and `keep-local`.
+Custom composers can use `useComposerDraft(channelId, adapter)` for the text,
+state, explicit flush, and conflict resolution. The `ChannelView` input and
+typing slots retain their existing slot props.
+
+An async `beforeSend({ channelId, input, snapshot, signal })` can record a send
+attempt before Chatom creates an optimistic row or runs the request. The input
+is a frozen copy of the complete outgoing body, including attachment descriptors
+and the generated `client_message_id`. The snapshot records the saved text and
+revision and can be `null` when storage is unavailable or there is no draft.
+Reject the hook to leave the current input and staged files available. Pass
+`signal` to any cancellable preparation work. Channel changes, composer
+disposal, actor changes, and adapter revocation abort preparation. With either
+prop enabled, unsaved text and the built-in attachment selection stay in memory
+for the channel and authorized `ChatomChat` session. A hook-only composer shares
+one session per client and actor. Reopen the channel to restore its selection,
+including uploads that finished while it was closed. The renderer creates preview
+URLs from the staged files when mounted and revokes them when those files leave
+its view. The draft adapter receives text and revisions only.
+
+When Chatom accepts the prepared input, the built-in renderer removes the files
+captured for that submission. Files added while preparation was pending stay
+in the composer. Two panels on the same client and channel share one
+preparation at a time.
+
+After dispatch, Chatom's failed-message row retries the original body and key.
+The composer tracks confirmations for five minutes on the chat and session,
+so closing the composer does not prevent an authorized ACK from clearing the
+original revision. A newer edit keeps its revision and stays in the
+composer. Use a fresh adapter for a new authorization context.

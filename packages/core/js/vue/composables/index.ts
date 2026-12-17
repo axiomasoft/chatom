@@ -15,3 +15,15 @@ export {
   type UseExtensionAction,
   type ExtensionOptimistic,
 } from "./useExtensionAction.js";
+export {
+  useComposerDraft,
+  type ComposerBeforeSend,
+  type ComposerDraft,
+  type ComposerDraftAdapter,
+  type ComposerDraftChange,
+  type ComposerDraftFlush,
+  type ComposerDraftSnapshot,
+  type ComposerDraftState,
+  type ComposerSendAttempt,
+  type UseComposerDraft,
+} from "./useComposerDraft.js";

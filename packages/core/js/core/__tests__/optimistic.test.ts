@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ChatomChat } from "../chat.js";
 import { ChatomClient } from "../client.js";
 import { ChatomStore } from "../store.js";
 import {
@@ -208,6 +209,34 @@ describe("optimistic retry and timer boundaries", () => {
     expect(store.messages("c").map((message) => message.id)).toEqual(["committed"]);
   });
 
+  it("retries in the ChatomChat space when it overrides the client default", async () => {
+    const fake = makeFetch([{ status: 503 }, { status: 201, json: serverMessage({ id: "confirmed", client_message_id: "key" }) }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch, space: "one" });
+    const chat = new ChatomChat({ client, space: "two", userId: "42", generateId: () => "key" });
+    const channel = chat.channel("c");
+    const first = channel.send({ body: "original", silent: true });
+    await expect(first.result).rejects.toThrow();
+    const before = chat.store.snapshot();
+    expect(retryOptimistic(client, chat.store, "c", "key", { senderId: "42", space: "three" })).toBeUndefined();
+    expect(retryOptimistic(client, chat.store, "c", "key", { senderId: "42" })).toBeUndefined();
+    expect(fake.calls).toHaveLength(1);
+    expect(chat.store.snapshot()).toBe(before);
+    expect(chat.store.messages("c")[0]?._local?.status).toBe("failed");
+
+    const retry = channel.retry(first.localId);
+    expect(retry?.localId).toBe(first.localId);
+    expect(retry?.clientMessageId).toBe(first.clientMessageId);
+    await expect(retry?.result).resolves.toMatchObject({ id: "confirmed" });
+    expect(fake.calls.map((call) => call.url)).toEqual([
+      `${BASE}/channels/c/messages?space=two`, `${BASE}/channels/c/messages?space=two`,
+    ]);
+    expect(fake.calls.map((call) => call.body)).toEqual([
+      { body: "original", silent: true, client_message_id: "key" },
+      { body: "original", silent: true, client_message_id: "key" },
+    ]);
+    expect(chat.store.messages("c").map(({ id }) => id)).toEqual(["confirmed"]);
+  });
+
   it("leaves older or damaged local rows untouched when their original request is unavailable", () => {
     const fake = makeFetch([]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
@@ -228,9 +257,12 @@ describe("optimistic retry and timer boundaries", () => {
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = new ChatomStore();
     await expect(sendOptimistic(client, store, "c", { body: "original" }, { senderId: "42", generateId: () => "key" }).result).rejects.toThrow();
-    expect(retryOptimistic(client, store, "c", "key", { senderId: "42", space: "different" })).toBeUndefined();
+    const before = store.snapshot();
+    expect(retryOptimistic(client, store, "c", "key", { senderId: "42", space: "two" })).toBeUndefined();
     const other = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch, space: "different" });
     expect(retryOptimistic(other, store, "c", "key", { senderId: "42" })).toBeUndefined();
+    expect(store.snapshot()).toBe(before);
+    expect(fake.calls).toHaveLength(1);
     await expect(sendOptimistic(client, store, "c", { body: "spaced" }, { senderId: "42", generateId: () => "spaced-key", space: "team" }).result).rejects.toThrow();
     expect(retryOptimistic(other, store, "c", "spaced-key", { senderId: "42" })).toBeUndefined();
     expect(fake.calls).toHaveLength(2);

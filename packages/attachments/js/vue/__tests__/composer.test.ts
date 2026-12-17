@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
-import { ChatProvider, MessageInput, MessageItem, provideExtensions, type ExtensionRegistry } from "@axiomasoft/chatom/vue";
+import {
+  ChannelView, ChatProvider, MessageInput, MessageItem, provideExtensions,
+  type ComposerBeforeSend, type ComposerDraftAdapter, type ComposerSendAttempt, type ExtensionRegistry,
+} from "@axiomasoft/chatom/vue";
 import type { ChatomChat } from "@axiomasoft/chatom";
 import { attachments } from "../index.js";
 import { useAttachments } from "../useAttachments.js";
@@ -10,11 +13,11 @@ import { flush, makeChat, makeFetch, serverMessage } from "./helpers.js";
 const renderers = attachments().renderers as ExtensionRegistry;
 
 /** Mount `inner` under a chat with the attachments module registered (or not). */
-function withModule(chat: ChatomChat, inner: () => unknown, registered = true) {
+function withModule(chat: ChatomChat, inner: () => ReturnType<typeof h>, registered = true) {
   return mount(defineComponent({
     setup() {
       if (registered) provideExtensions(renderers);
-      return () => h(ChatProvider, { chat } as never, { default: inner });
+      return () => h(ChatProvider, { chat } as never, { default: () => h("div", [inner()]) });
     },
   }));
 }
@@ -103,6 +106,7 @@ describe("composer slot filled by the attachments module", () => {
     await input.find('[aria-label="Remove a.txt"]').trigger("click");
     expect(input.find(".chatom-attachment-preview").exists()).toBe(false);
     expect(revoke).toHaveBeenCalledOnce();
+    revoke.mockRestore();
     expect(input.find<HTMLButtonElement>('[data-testid="composer-send"]').element.disabled).toBe(true);
     expect(calls).toHaveLength(1);
   });
@@ -125,6 +129,311 @@ describe("composer slot filled by the attachments module", () => {
     const wrapper = withModule(chat, () => h(MessageInput, { channelId: "c", disableAttachments: true }));
     expect(wrapper.find('[aria-label="Attach a file"]').exists()).toBe(false);
     expect(wrapper.find("textarea").exists()).toBe(true);
+  });
+});
+
+function pending<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((accept) => { resolve = accept; });
+  return { promise, resolve };
+}
+
+function uploadResponse(name: string): Response {
+  return new Response(JSON.stringify({ ...uploaded.json, name, url: `https://cdn.test/${name}` }), { status: 201 });
+}
+
+function image(name: string): File {
+  return new File([name], name, { type: "image/png" });
+}
+
+const previews = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.findAll(".chatom-attachment-preview img").map((preview) => preview.attributes("alt"));
+
+const composerText = (wrapper: ReturnType<typeof mount>) => wrapper.get("textarea").element.value;
+
+describe("managed composer staging with the attachments renderer", () => {
+  it("restores A after A to B to A and panel close, including an upload completed while A is closed", async () => {
+    const lateUpload = pending<Response>();
+    const preparation = pending<undefined>();
+    const routes: string[] = [];
+    const { chat } = makeChat((url, init) => {
+      const route = new URL(url).pathname;
+      if (init?.method !== "POST" || !route.endsWith("/attachments")) {
+        return Promise.resolve(new Response(JSON.stringify({ data: [], meta: {} })));
+      }
+      routes.push(route);
+      if (routes.length === 2) return lateUpload.promise;
+      return Promise.resolve(uploadResponse(route.includes("/channels/a/") ? "a.png" : "b.png"));
+    }, { userId: "me" });
+    const channel = ref("a");
+    const beforeSend = vi.fn<ComposerBeforeSend>(() => preparation.promise);
+    const create = vi.spyOn(URL, "createObjectURL")
+      .mockReturnValueOnce("blob:a-first").mockReturnValueOnce("blob:b-first")
+      .mockReturnValueOnce("blob:a-new").mockReturnValueOnce("blob:late-new");
+    const revoke = vi.spyOn(URL, "revokeObjectURL");
+    const mountPanel = () => withModule(chat, () => h(ChannelView, { channelId: channel.value, beforeSend }));
+    const wrapper = mountPanel();
+    let mounted = true;
+    try {
+      await wrapper.get("textarea").setValue("text A");
+      await choose(wrapper, image("a.png"));
+      await flush();
+      expect(previews(wrapper)).toEqual(["a.png"]);
+      await wrapper.get("form").trigger("submit");
+      await flush();
+      expect(beforeSend).toHaveBeenCalledOnce();
+      await choose(wrapper, image("late.png"));
+      await flush();
+      channel.value = "b";
+      await nextTick();
+      expect(beforeSend.mock.calls[0]?.[0].signal.aborted).toBe(true);
+      preparation.resolve(undefined);
+      await flush();
+      expect(chat.store.messages("a")).toEqual([]);
+      expect(revoke.mock.calls).toEqual([["blob:a-first"]]);
+      expect(composerText(wrapper)).toBe("");
+      expect(previews(wrapper)).toEqual([]);
+      await wrapper.get("textarea").setValue("text B");
+      await choose(wrapper, image("b.png"));
+      await flush();
+      expect(previews(wrapper)).toEqual(["b.png"]);
+
+      lateUpload.resolve(uploadResponse("late.png"));
+      await flush();
+      expect(previews(wrapper)).toEqual(["b.png"]);
+      expect(create).toHaveBeenCalledTimes(2);
+      channel.value = "a";
+      await nextTick();
+      expect(composerText(wrapper)).toBe("text A");
+      expect(previews(wrapper)).toEqual(["a.png", "late.png"]);
+      expect(create.mock.calls.map(([blob]) => (blob as File).name)).toEqual(["a.png", "b.png", "a.png", "late.png"]);
+      expect(revoke.mock.calls).toEqual([["blob:a-first"], ["blob:b-first"]]);
+
+      wrapper.unmount();
+      mounted = false;
+      expect(revoke.mock.calls).toEqual([["blob:a-first"], ["blob:b-first"], ["blob:a-new"], ["blob:late-new"]]);
+      const reopened = mountPanel();
+      try {
+        expect(composerText(reopened)).toBe("text A");
+        expect(previews(reopened)).toEqual(["a.png", "late.png"]);
+        channel.value = "b";
+        await nextTick();
+        expect(composerText(reopened)).toBe("text B");
+        expect(previews(reopened)).toEqual(["b.png"]);
+      } finally {
+        reopened.unmount();
+      }
+      expect(routes.map((route) => route.split("/").at(-2))).toEqual(["a", "a", "b"]);
+      expect(beforeSend).toHaveBeenCalledOnce();
+    } finally {
+      if (mounted) wrapper.unmount();
+      create.mockRestore();
+      revoke.mockRestore();
+      chat.disconnect();
+    }
+  });
+
+  it("keeps staged files on hook rejection and unmount, then consumes only captured files at dispatch", async () => {
+    const cancelled = pending<undefined>();
+    const allowed = pending<undefined>();
+    const beforeSend = vi.fn<(attempt: ComposerSendAttempt) => Promise<void>>()
+      .mockRejectedValueOnce(new Error("unavailable"))
+      .mockReturnValueOnce(cancelled.promise)
+      .mockReturnValueOnce(allowed.promise);
+    const { fetch, calls } = makeFetch([
+      uploaded,
+      { status: 201, json: { ...uploaded.json, url: "https://cdn/added.png", name: "added.png" } },
+      { status: 500 },
+      { status: 201, json: serverMessage({ id: "confirmed", client_message_id: "send-3", body: "original" }) },
+    ]);
+    let id = 0;
+    const { chat } = makeChat(fetch, { userId: "me", generateId: () => `send-${String(++id)}` });
+    const mountInput = () => withModule(chat, () => h(MessageInput, { channelId: "c", beforeSend }));
+    const sent = () => calls.filter(({ url }) => new URL(url).pathname.endsWith("/messages"));
+    const first = mountInput();
+    await first.get("textarea").setValue("original");
+    await choose(first, image("up.png"));
+    await flush();
+    await first.get("form").trigger("submit");
+    await flush();
+    expect(first.text()).toContain("Could not prepare the message");
+    expect(previews(first)).toEqual(["up.png"]);
+    expect(composerText(first)).toBe("original");
+    expect(sent()).toEqual([]);
+    expect(chat.store.messages("c")).toEqual([]);
+
+    await first.get("form").trigger("submit");
+    await flush();
+    first.unmount();
+    expect(beforeSend.mock.calls[1]?.[0].signal.aborted).toBe(true);
+    cancelled.resolve(undefined);
+    await flush();
+    expect(sent()).toEqual([]);
+    expect(chat.store.messages("c")).toEqual([]);
+
+    const second = mountInput();
+    try {
+      expect(previews(second)).toEqual(["up.png"]);
+      await second.get("form").trigger("submit");
+      await flush();
+      await choose(second, image("added.png"));
+      await second.get("textarea").setValue("added while waiting");
+      await flush();
+      expect(previews(second)).toEqual(["up.png", "added.png"]);
+      expect(sent()).toEqual([]);
+      const revokedPreviews = vi.spyOn(URL, "revokeObjectURL");
+      try {
+        allowed.resolve(undefined);
+        await flush();
+        expect(revokedPreviews).toHaveBeenCalledOnce();
+      } finally {
+        revokedPreviews.mockRestore();
+      }
+      expect(previews(second)).toEqual(["added.png"]);
+      expect(composerText(second)).toBe("added while waiting");
+      const attempt = beforeSend.mock.calls[2]?.[0];
+      expect(attempt?.input).toMatchObject({ body: "original", attachments: [{ url: "https://cdn/up.png" }] });
+      expect(sentJson(sent()[0]?.body)).toEqual(attempt?.input);
+      expect(chat.store.messages("c")[0]?._local?.status).toBe("failed");
+
+      await chat.channel("c").retry("send-3")?.result;
+      await flush();
+      expect(sent().map(({ body }) => sentJson(body))).toEqual([attempt?.input, attempt?.input]);
+      expect(beforeSend).toHaveBeenCalledTimes(3);
+      expect(previews(second)).toEqual(["added.png"]);
+      expect(composerText(second)).toBe("added while waiting");
+    } finally {
+      second.unmount();
+      chat.disconnect();
+    }
+  });
+
+  it.each(["adapter", "hook only"] as const)("shares an atomic preparation across panels with %s", async (mode) => {
+    const cancelled = pending<undefined>();
+    const accepted = pending<undefined>();
+    const beforeSend = vi.fn<ComposerBeforeSend>()
+      .mockReturnValueOnce(cancelled.promise).mockReturnValueOnce(accepted.promise).mockResolvedValue(undefined);
+    const authorization = new AbortController();
+    const clear = vi.fn(() => Promise.resolve({ kind: "cleared" } as const));
+    let revision = 0;
+    const draftAdapter: ComposerDraftAdapter | undefined = mode === "adapter" ? {
+      signal: authorization.signal,
+      load: () => Promise.resolve(null),
+      save: (_channel, text) => Promise.resolve({ kind: "saved", draft: { text, revision: String(++revision) } }),
+      clear,
+    } : undefined;
+    const { fetch, calls } = makeFetch([
+      uploaded,
+      { status: 201, json: serverMessage({ id: "sent", client_message_id: "attempt-2" }) },
+      { status: 201, json: serverMessage({ id: "next", client_message_id: "attempt-3" }) },
+    ]);
+    let id = 0;
+    const { chat } = makeChat(fetch, { userId: "me", generateId: () => `attempt-${String(++id)}` });
+    const open = () => withModule(chat, () => h(MessageInput, { channelId: "c", beforeSend, draftAdapter }));
+    const first = open();
+    const second = open();
+    const sends = () => calls.filter(({ url }) => url.endsWith("/channels/c/messages"));
+    await first.get("textarea").setValue("shared text");
+    await choose(first, image("up.png"));
+    await flush();
+    expect(composerText(second)).toBe("shared text");
+    expect(previews(second)).toEqual(["up.png"]);
+    await first.get("form").trigger("submit");
+    await second.get("form").trigger("submit");
+    await flush();
+    expect(beforeSend).toHaveBeenCalledOnce();
+    expect(sends()).toEqual([]);
+    first.unmount();
+    expect(beforeSend.mock.calls[0]?.[0].signal.aborted).toBe(true);
+
+    await second.get("form").trigger("submit");
+    await flush();
+    expect(beforeSend).toHaveBeenCalledTimes(2);
+    accepted.resolve(undefined);
+    await flush();
+    expect(sends()).toHaveLength(1);
+    expect(composerText(second)).toBe("");
+    expect(previews(second)).toEqual([]);
+    expect(clear).toHaveBeenCalledTimes(draftAdapter ? 1 : 0);
+
+    cancelled.resolve(undefined);
+    await flush();
+    expect(sends()).toHaveLength(1);
+    expect(clear).toHaveBeenCalledTimes(draftAdapter ? 1 : 0);
+    expect(sentJson(sends()[0]?.body)).toMatchObject({
+      body: "shared text", client_message_id: "attempt-2", attachments: [{ name: "up.png" }],
+    });
+    await second.get("textarea").setValue("next text");
+    await second.get("form").trigger("submit");
+    await flush();
+    expect(sends()).toHaveLength(2);
+    expect(sentJson(sends()[1]?.body)).toEqual({ body: "next text", client_message_id: "attempt-3" });
+    second.unmount();
+    chat.disconnect();
+  });
+
+  it.each(["actor", "logout"] as const)("purges previews and fences pending uploads and preparation on %s", async (change) => {
+    const lateUpload = pending<Response>();
+    const preparation = pending<undefined>();
+    const authorization = new AbortController();
+    const beforeSend = vi.fn<ComposerBeforeSend>(() => preparation.promise);
+    const draftAdapter: ComposerDraftAdapter | undefined = change === "logout" ? {
+      signal: authorization.signal,
+      load: () => Promise.resolve(null),
+      save: (_channel, text) => Promise.resolve({ kind: "saved", draft: { text, revision: "1" } }),
+      clear: vi.fn(() => Promise.resolve({ kind: "cleared" } as const)),
+    } : undefined;
+    const methods: string[] = [];
+    let uploadSignal: AbortSignal | undefined;
+    const { chat } = makeChat((url, init) => {
+      methods.push(new URL(url).pathname.split("/").at(-1) ?? "");
+      if (methods.length === 1) return Promise.resolve(uploadResponse("ready.png"));
+      uploadSignal = init?.signal ?? undefined;
+      return lateUpload.promise;
+    }, { userId: "first" });
+    const mountInput = () => withModule(chat, () => h(MessageInput, { channelId: "c", beforeSend, draftAdapter }));
+    const wrapper = mountInput();
+    let mounted = true;
+    const revoke = vi.spyOn(URL, "revokeObjectURL");
+    try {
+      await choose(wrapper, image("ready.png"));
+      await flush();
+      await wrapper.get("textarea").setValue("private text");
+      await wrapper.get("form").trigger("submit");
+      await flush();
+      await choose(wrapper, image("pending.png"));
+      await flush();
+      expect(previews(wrapper)).toEqual(["ready.png"]);
+      expect(beforeSend).toHaveBeenCalledOnce();
+
+      if (change === "actor") chat.setUser("second");
+      else authorization.abort();
+      expect(beforeSend.mock.calls[0]?.[0].signal.aborted).toBe(true);
+      expect(uploadSignal?.aborted).toBe(true);
+      expect(revoke).toHaveBeenCalledOnce();
+      lateUpload.resolve(uploadResponse("pending.png"));
+      preparation.resolve(undefined);
+      await flush();
+      expect(previews(wrapper)).toEqual([]);
+      expect(composerText(wrapper)).toBe("");
+      expect(methods).toEqual(["attachments", "attachments"]);
+      expect(chat.store.messages("c")).toEqual([]);
+      expect(wrapper.get("textarea").element.disabled).toBe(change === "logout");
+      wrapper.unmount();
+      mounted = false;
+
+      const reopened = mountInput();
+      try {
+        expect(previews(reopened)).toEqual([]);
+        expect(composerText(reopened)).toBe("");
+      } finally {
+        reopened.unmount();
+      }
+    } finally {
+      if (mounted) wrapper.unmount();
+      revoke.mockRestore();
+      chat.disconnect();
+    }
   });
 });
 

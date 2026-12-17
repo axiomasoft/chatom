@@ -146,6 +146,7 @@ export class ChatomChat {
   private readonly backoff: BackoffScheduler;
   private userId: UserId | undefined;
   private actorVersion = 0;
+  private actorLifetime = new AbortController();
   private actorTransitions = 0;
 
   /** Channels we hold a live realtime subscription for → its teardown. */
@@ -169,7 +170,7 @@ export class ChatomChat {
     this.onNotice = options.onNotice;
     this.store = options.store ?? new ChatomStore(undefined, { maxMessagesPerChannel: options.maxMessagesPerChannel });
     this.transport = options.transport ?? new NullTransport();
-    this.space = options.space;
+    this.space = this.client.context.space(options.space);
     this.tenant = options.tenant;
     this.pageSize = options.pageSize ?? 50;
     this.generateId = options.generateId;
@@ -192,6 +193,9 @@ export class ChatomChat {
     this.actorTransitions += 1;
     try {
       this.actorVersion += 1;
+      const previousActor = this.actorLifetime;
+      this.actorLifetime = new AbortController();
+      previousActor.abort();
       stopChannelListing(this);
       historyVersions.delete(this);
       this.checkpoints.clear();
@@ -298,6 +302,11 @@ export class ChatomChat {
     return this.actorVersion;
   }
 
+  /** @internal Lifetime of the current actor generation. */
+  get currentActorSignal(): AbortSignal {
+    return this.actorLifetime.signal;
+  }
+
   /** @internal Recover gaps detected after an action has left the realtime callback. */
   recoverActionGap(channelId: ChannelId, actorVersion: number): void {
     if (this.actorTransitions > 0 || this.actorVersion !== actorVersion || !this.channelSubs.has(channelId)) return;
@@ -330,6 +339,7 @@ export class ChatomChat {
       this.transport.subscribe(
         channelName(channelId, this.space, this.tenant),
         (event, payload) => {
+          if (isChatomEnvelope(payload) && payload.chatomspace !== (this.space ?? "default")) return;
           const buffer = this.recoveryBuffers.get(channelId);
           if (buffer) {
             buffer.push({ event, payload });
@@ -813,6 +823,8 @@ export class ChannelHandle {
 
   /** Apply a single raw broadcast event to the store (escape hatch / tests). */
   applyEvent(event: string, payload: unknown): void {
+    if (isChatomEnvelope(payload) && payload.type === "chatom.message.created" &&
+      payload.chatomspace !== (this.chat.effectiveSpace ?? "default")) return;
     applyEvent(this.chat.store, this.id, event, payload);
   }
 

@@ -7,9 +7,9 @@
  * row; the core `MessageInput` renders its textarea and send button into the default slot,
  * receives the staged files through `change` and calls `clear()` after sending.
  */
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import type { MessageAttachmentInput } from "@axiomasoft/chatom";
-import { useAttachments } from "./useAttachments.js";
+import { useComposerAttachments } from "./useAttachments.js";
 
 const props = defineProps<{
   /** The channel files are uploaded into. */
@@ -21,11 +21,12 @@ const emit = defineEmits<
   (event: "change", state: { attachments: MessageAttachmentInput[]; uploading: boolean }) => void
 >();
 
-const { staged, uploading, hasStaged, upload, remove, clear } = useAttachments(() => props.channelId);
+const { staged, uploading, revoked, hasStaged, uploadChosen, remove, clear, clearCaptured } = useComposerAttachments(() => props.channelId);
+const attachments = computed(() => staged.value.map((item) => item.input));
 
-watch([staged, uploading], () => {
-  emit("change", { attachments: staged.value.map((item) => item.input), uploading: uploading.value });
-});
+watch([attachments, uploading], ([files, uploading]) => {
+  emit("change", { attachments: files, uploading });
+}, { immediate: true, flush: "sync" });
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
@@ -34,16 +35,10 @@ async function onFilesChosen(event: Event): Promise<void> {
   const files = input.files ? Array.from(input.files) : [];
   // Reset so choosing the same file again re-fires `change`.
   input.value = "";
-  for (const file of files) {
-    try {
-      await upload(file);
-    } catch {
-      // The upload error surfaces via `useAttachments().error`; keep going.
-    }
-  }
+  await uploadChosen(files);
 }
 
-defineExpose({ clear });
+defineExpose({ clear, clearCaptured });
 </script>
 
 <template>
@@ -86,7 +81,7 @@ defineExpose({ clear });
       type="button"
       class="chatom-message-input__attach"
       aria-label="Attach a file"
-      :disabled="uploading"
+      :disabled="uploading || revoked"
       @click="fileInput?.click()"
     >
       📎
@@ -96,6 +91,7 @@ defineExpose({ clear });
       type="file"
       class="chatom-message-input__file"
       multiple
+      :disabled="revoked"
       hidden
       @change="onFilesChosen"
     >
