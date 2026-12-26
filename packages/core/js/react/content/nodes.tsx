@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { ActorRef, Attachment, ChatomExtensionNode, ChatomNode, ChatomTextMark } from "@axiomasoft/chatom";
 import { safeHttpUrl, safeMediaUrl } from "../../core/url.js";
 import { cx } from "../context.js";
@@ -54,14 +54,14 @@ export function LinkCardRenderer({ node, state }: NodeProps): ReactNode {
   const image = safeMediaUrl(data.imageUrl);
   const title = typeof data.title === "string" ? data.title : node.attrs.fallbackText;
   const description = str(data.description);
-  const body = <>
+  const body = <Fragment>
     {image && url && <img className="chatom-link-card__image" src={image} alt={title} loading="lazy" />}
     <span className="chatom-link-card__body">
       {title && <span className="chatom-link-card__title">{title}</span>}
       {description && <span className="chatom-link-card__description">{description}</span>}
       {url && <span className="chatom-link-card__url">{url}</span>}
     </span>
-  </>;
+  </Fragment>;
   return url
     ? <a className="chatom-extension chatom-link-card" data-ext={node.attrs.ext} href={url} target="_blank" rel="noopener noreferrer">{body}</a>
     : <span className="chatom-extension chatom-link-card chatom-link-card--unsafe" data-ext={node.attrs.ext}>{body}</span>;

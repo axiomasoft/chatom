@@ -13,11 +13,10 @@ use Chatom\Spaces\Space;
 use Chatom\Webhooks\Enums\Internal\WebhookDeliveryStatus;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Support\StoredValue;
-use Illuminate\Database\ConnectionInterface;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Packman\Attributes\Internal;
+use RuntimeException;
 
 #[Internal]
 final readonly class WebhookFanout implements OutboxConsumer
@@ -42,14 +41,7 @@ final readonly class WebhookFanout implements OutboxConsumer
             return false;
         }
 
-        $encodedPayload = json_encode($record->payload, JSON_THROW_ON_ERROR);
-        $deliveryIds = [];
-        foreach ($eligible as $endpoint) {
-            $deliveryIds[] = $this->insertDelivery(
-                space: $space, eventId: $record->eventId, event: $record->event, encodedPayload: $encodedPayload,
-                endpointId: $endpoint['id'], revision: $endpoint['revision'],
-            );
-        }
+        $deliveryIds = $this->insertDeliveries(space: $space, record: $record, eligible: $eligible);
 
         $spaceId = $space->spaceId();
         $this->transactions->afterCommit($spaceId, static function () use ($deliveryIds, $spaceId): void {
@@ -118,71 +110,89 @@ final readonly class WebhookFanout implements OutboxConsumer
         return in_array($spaceId, $list, true);
     }
 
-    private function insertDelivery(
-        Space $space,
-        string $eventId,
-        string $event,
-        string $encodedPayload,
-        string $endpointId,
-        int $revision,
-    ): string {
+    /**
+     * @param  list<array{id: string, revision: int}>  $eligible
+     * @return list<string>
+     */
+    private function insertDeliveries(Space $space, OutboxRecord $record, array $eligible): array
+    {
         $connection = $this->transactions->connection($space->spaceId());
         $table = $space->table('webhook_deliveries');
-        $destination = $endpointId.':'.$revision;
-        $existing = $connection->table($table)
-            ->where('event_id', $eventId)
-            ->where('destination_revision', $destination)
-            ->value('id');
-
-        if ($existing !== null) {
-            return StoredValue::string($existing);
-        }
-
+        $strategy = IdStrategy::from($space->idStrategyKey());
+        $encodedPayload = json_encode($record->payload, JSON_THROW_ON_ERROR);
         $now = now();
-        $row = [
-            'endpoint_id' => $endpointId,
-            'event_id' => $eventId,
-            'destination_revision' => $destination,
-            'event' => $event,
-            'payload' => $encodedPayload,
-            'status' => WebhookDeliveryStatus::Pending->value,
-            'attempts' => 0,
-            'next_retry_at' => $now,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ];
 
-        try {
-            // The row key follows the id strategy of the space: a bigint table keys by auto-increment.
-            // A savepoint: on pgsql a unique violation aborts the enclosing outbox transaction otherwise.
-            $id = $this->transactions->run($space->spaceId(), fn (): string => match (IdStrategy::from($space->idStrategyKey())) {
-                IdStrategy::Bigint => (string) $connection->table($table)->insertGetId($row),
-                IdStrategy::Ulid => $this->insertKeyed($connection, $table, (string) Str::ulid(), $row),
-                IdStrategy::Uuid7 => $this->insertKeyed($connection, $table, (string) Str::uuid7(), $row),
-            });
-        } catch (UniqueConstraintViolationException $exception) {
-            $id = $connection->table($table)
-                ->where('event_id', $eventId)
-                ->where('destination_revision', $destination)
-                ->value('id');
+        $rows = [];
+        $destinations = [];
+        $generatedIds = [];
 
-            // Only the event/destination collision is an idempotent replay. An unrelated key
-            // collision or another integrity failure must leave the outbox intent uncommitted.
-            if ($id === null) {
-                throw $exception;
+        foreach ($eligible as $endpoint) {
+            $destination = $endpoint['id'].':'.$endpoint['revision'];
+            $destinations[] = $destination;
+
+            $row = [
+                'endpoint_id' => $endpoint['id'],
+                'event_id' => $record->eventId,
+                'destination_revision' => $destination,
+                'event' => $record->event,
+                'payload' => $encodedPayload,
+                'status' => WebhookDeliveryStatus::Pending->value,
+                'attempts' => 0,
+                'next_retry_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+
+            if ($strategy === IdStrategy::Uuid7) {
+                $id = (string) Str::uuid7();
+                $row = ['id' => $id, ...$row];
+                $generatedIds[$destination] = $id;
+            } elseif ($strategy === IdStrategy::Ulid) {
+                $id = (string) Str::ulid();
+                $row = ['id' => $id, ...$row];
+                $generatedIds[$destination] = $id;
             }
 
-            return StoredValue::string($id);
+            $rows[] = $row;
         }
 
-        return $id;
-    }
+        // Laravel's insertOrIgnore uses ON CONFLICT DO NOTHING on PostgreSQL, so idempotent
+        // (event_id, destination_revision) collisions do not poison the enclosing transaction.
+        $inserted = 0;
+        foreach (array_chunk($rows, 500) as $chunk) {
+            $inserted += $connection->table($table)->insertOrIgnore($chunk);
+        }
 
-    /** @param  array<string, mixed>  $row */
-    private function insertKeyed(ConnectionInterface $connection, string $table, string $id, array $row): string
-    {
-        $connection->table($table)->insert(['id' => $id, ...$row]);
+        if ($strategy !== IdStrategy::Bigint && $inserted === count($rows)) {
+            return array_values($generatedIds);
+        }
 
-        return $id;
+        $found = [];
+        foreach (array_chunk($destinations, 500) as $chunk) {
+            $existing = $connection->table($table)
+                ->where('event_id', $record->eventId)
+                ->whereIn('destination_revision', $chunk)
+                ->get(['id', 'destination_revision']);
+
+            foreach ($existing as $existingRow) {
+                $found[StoredValue::string($existingRow->destination_revision)] = StoredValue::string($existingRow->id);
+            }
+        }
+
+        // Only (event_id, destination_revision) collisions are idempotent replays. Any missing
+        // row means an unrelated key collision or integrity failure prevented insertion.
+        if (count($found) !== count($destinations)) {
+            throw new RuntimeException('WEBHOOK_DELIVERY_INSERT_FAILED');
+        }
+
+        $deliveryIds = [];
+        foreach ($destinations as $destination) {
+            if (! isset($found[$destination])) {
+                throw new RuntimeException('WEBHOOK_DELIVERY_INSERT_FAILED');
+            }
+            $deliveryIds[] = $found[$destination];
+        }
+
+        return $deliveryIds;
     }
 }

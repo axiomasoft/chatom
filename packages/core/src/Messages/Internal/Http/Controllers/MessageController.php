@@ -67,24 +67,28 @@ final class MessageController extends Controller
             viewer: $actor,
         );
 
+        $items = $history->items();
         $space = $this->space($request);
+        $documents = $this->views->canonicalDocuments($items);
 
-        $views = $this->views->mapMany($history->items(), $this->scopes->space($this->space($request)));
+        $views = $this->views->mapMany($items, $this->scopes->space($space), documents: $documents);
 
         // Batch-compute the acting viewer's per-viewer projection (own_reactions +
         // per-extension viewer state) for the whole page alongside the shared
         // nodes — one query per concern, viewer-scoped, never stored.
         $viewerState = $this->viewerProjection->forPage(
-            messages: $history->items(),
+            messages: $items,
             viewer: $actor,
             space: $space,
             channelId: Values::string($model->getKey()),
+            channel: $model,
+            documents: $documents,
         );
 
         return CursorResourceCollection::project($history, MessageResource::class, array_map(
             fn (Message $message): MessageResource => MessageResource::make($views[Values::string($message->getKey())])
                 ->withViewerState($viewerState[Values::string($message->getKey())] ?? []),
-            $history->items(),
+            $items,
         ));
     }
 
@@ -100,16 +104,20 @@ final class MessageController extends Controller
         $actor = $this->actor($request);
 
         $space = $this->space($request);
+        $canonical = $this->views->canonicalDocument($model);
+        $id = Values::string($model->getKey());
 
         $viewerState = $this->viewerProjection->forPage(
             messages: [$model],
             viewer: $actor,
             space: $space,
             channelId: Values::string($channel->getKey()),
+            channel: $channel,
+            documents: [$id => $canonical],
         );
 
-        return MessageResource::make($this->views->map($model, $this->scopes->space($space)))
-            ->withViewerState($viewerState[Values::string($model->getKey())] ?? []);
+        return MessageResource::make($this->views->map($model, $this->scopes->space($space), canonical: $canonical))
+            ->withViewerState($viewerState[$id] ?? []);
     }
 
     /**
@@ -134,7 +142,7 @@ final class MessageController extends Controller
             extraData: $request->extraDataPayload(),
             clientMessageId: $this->nullableString($request->validated('client_message_id')),
             silent: $request->boolean('silent'),
-        ));
+        ), channel: $model);
 
         return MessageResource::make($this->views->map($message, $this->scopes->space($this->space($request))))
             ->response()

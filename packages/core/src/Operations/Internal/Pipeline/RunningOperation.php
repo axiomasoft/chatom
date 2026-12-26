@@ -78,6 +78,10 @@ final class RunningOperation implements OperationContext
         $this->started = hrtime(true);
         $this->command = $start->command;
         $this->baseline = $this->identityOf($start->command);
+
+        foreach ($start->facts as $fact) {
+            $this->put($fact);
+        }
     }
 
     public function operation(): string

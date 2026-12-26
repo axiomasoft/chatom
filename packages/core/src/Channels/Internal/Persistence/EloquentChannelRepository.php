@@ -22,6 +22,7 @@ use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
@@ -35,6 +36,7 @@ use Illuminate\Pagination\CursorPaginator as ConcreteCursorPaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Str;
 use Packman\Attributes\Internal;
 use stdClass;
 
@@ -483,10 +485,75 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function seatNewRoster(Channel $channel, ActorRef $owner, array $members, ?string $space = null): array
     {
-        $seated = [$this->seat(channel: $channel, userId: $owner, role: MemberRole::Owner, space: $space)];
+        $resolvedSpace = $this->spaces->get($space ?? 'default');
+        $strategy = IdStrategy::from($resolvedSpace->idStrategyKey());
+        $model = $this->member(space: $space);
 
+        if ($strategy === IdStrategy::Bigint && $members === []) {
+            $seated = [$this->seat(channel: $channel, userId: $owner, role: MemberRole::Owner, space: $space)];
+            $channel->forceFill(['member_count' => 1])->save();
+
+            return $seated;
+        }
+
+        $now = $model->fromDateTime($model->freshTimestamp());
+        $channelId = $channel->getKey();
+        $joinPosition = Values::integer($channel->getAttribute('next_message_position') ?? 0);
+
+        $entries = [[$owner, MemberRole::Owner]];
         foreach ($members as $member) {
-            $seated[] = $this->seat(channel: $channel, userId: $member, role: MemberRole::Member, space: $space);
+            $entries[] = [$member, MemberRole::Member];
+        }
+
+        $rows = [];
+        foreach ($entries as [$actor, $role]) {
+            $row = [
+                'channel_id' => $channelId,
+                'actor_type' => $actor->type,
+                'actor_id' => $actor->id,
+                'channel_role' => $role->value,
+                'revision' => 1,
+                'joined_at' => $now,
+                'left_at' => null,
+                'muted_until' => null,
+                'last_read_message_id' => null,
+                'last_read_at' => null,
+                'last_read_position' => null,
+                'notifications' => true,
+                'notification_join_position' => $joinPosition,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+
+            if ($strategy === IdStrategy::Uuid7) {
+                $row = ['id' => (string) Str::uuid7(), ...$row];
+            } elseif ($strategy === IdStrategy::Ulid) {
+                $row = ['id' => (string) Str::ulid(), ...$row];
+            }
+
+            $rows[] = $row;
+        }
+
+        $connection = $this->transactions->connection($resolvedSpace->spaceId());
+        $table = $model->getTable();
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            $connection->table($table)->insert($chunk);
+        }
+
+        if ($strategy === IdStrategy::Bigint) {
+            /** @var list<ChannelMember> $seated */
+            $seated = $model->newQuery()
+                ->where('channel_id', $channelId)
+                ->orderBy($model->getKeyName())
+                ->get()
+                ->all();
+        } else {
+            $connectionName = $model->getConnectionName();
+            $seated = [];
+            foreach ($rows as $row) {
+                $seated[] = $model->newFromBuilder($row, $connectionName);
+            }
         }
 
         // The channel had no seats before this batch, so the active count is the batch size.

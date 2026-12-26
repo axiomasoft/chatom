@@ -83,40 +83,12 @@ function unindexMessageClientId(
   index: Map<string, MessageId> | undefined,
   message: StoredMessage,
 ): void {
-  if (index === undefined) return;
-  const localId = message._local?.clientMessageId;
-  if (localId !== undefined && index.get(localId) === message.id) {
-    index.delete(localId);
-  }
-  const serverId = message.client_message_id;
-  if (serverId !== null && index.get(serverId) === message.id) {
-    index.delete(serverId);
-  }
-}
-
-function findByClientMessageId(
-  state: NormalizedState,
-  channelId: ChannelId,
-  clientMessageId: string,
-  clientIdIndex: Map<string, MessageId>,
-): MessageId | undefined {
-  const byId = state.messages[channelId];
-  if (!byId) {
-    return undefined;
-  }
-  const indexedId = clientIdIndex.get(clientMessageId);
-  if (indexedId !== undefined) {
-    const candidate = byId[indexedId];
-    if (
-      candidate !== undefined &&
-      (candidate._local?.clientMessageId === clientMessageId ||
-        candidate.client_message_id === clientMessageId)
-    ) {
-      return candidate.id;
-    }
-    clientIdIndex.delete(clientMessageId);
-  }
-  return undefined;
+  if (!index) return;
+  const del = (key: string | null | undefined): void => {
+    if (key != null && index.get(key) === message.id) index.delete(key);
+  };
+  del(message._local?.clientMessageId);
+  del(message.client_message_id);
 }
 
 export function clearPendingPlaceholder(
@@ -126,14 +98,22 @@ export function clearPendingPlaceholder(
   incomingId: MessageId,
   clientIdIndex: Map<string, MessageId>,
 ): NormalizedState {
-  if (clientId === null || clientId === undefined) return s;
-  const pendingId = findByClientMessageId(s, channelId, clientId, clientIdIndex);
-  return pendingId !== undefined && pendingId !== incomingId
-    ? removeMessageFrom(s, channelId, pendingId, clientIdIndex)
+  if (clientId == null) return s;
+  const indexedId = clientIdIndex.get(clientId);
+  const candidate = indexedId !== undefined ? s.messages[channelId]?.[indexedId] : undefined;
+  if (
+    candidate === undefined ||
+    (candidate._local?.clientMessageId !== clientId && candidate.client_message_id !== clientId)
+  ) {
+    if (indexedId !== undefined) clientIdIndex.delete(clientId);
+    return s;
+  }
+  return candidate.id !== incomingId
+    ? removeMessageFrom(s, channelId, candidate.id, clientIdIndex)
     : s;
 }
 
-/** Batch-insert messages into a channel with a single object/array copy. */
+/** Batch-insert messages into a channel with O(N + M) merge and a single state copy. */
 export function insertMessagesBatch(
   state: NormalizedState,
   channelId: ChannelId,
@@ -145,7 +125,7 @@ export function insertMessagesBatch(
   const nextById: Record<MessageId, StoredMessage> = replace
     ? {}
     : { ...(state.messages[channelId] ?? {}) };
-  let nextIds: MessageId[] | undefined = replace ? [] : undefined;
+  const addedIds: MessageId[] = [];
   let changed = replace;
 
   for (const message of messages) {
@@ -160,12 +140,45 @@ export function insertMessagesBatch(
       if (message._local === undefined) Reflect.deleteProperty(merged, "_local");
     } else {
       merged = message;
-      nextIds ??= replace ? [] : [...(state.messageIds[channelId] ?? [])];
-      insertOrderedInPlace(nextIds, merged, nextById);
+      addedIds.push(message.id);
     }
     nextById[message.id] = merged;
     indexMessageClientId(clientIdIndex, merged);
     changed = true;
+  }
+
+  let nextIds: MessageId[] | undefined = replace ? [] : undefined;
+  if (addedIds.length > 0) {
+    const cmp = (aId: MessageId, bId: MessageId): number => {
+      const a = nextById[aId];
+      const b = nextById[bId];
+      if (!a || !b) return !a ? (b ? 1 : 0) : -1;
+      return (cachedTs(b) - cachedTs(a)) || (aId < bId ? 1 : aId > bId ? -1 : 0);
+    };
+    addedIds.sort(cmp);
+    const existingIds = replace ? undefined : state.messageIds[channelId];
+    if (!existingIds?.length) {
+      nextIds = addedIds;
+    } else if (cmp(existingIds.at(-1) ?? "", addedIds[0] ?? "") <= 0) {
+      nextIds = [...existingIds, ...addedIds];
+    } else if (cmp(addedIds.at(-1) ?? "", existingIds[0] ?? "") <= 0) {
+      nextIds = [...addedIds, ...existingIds];
+    } else {
+      nextIds = [];
+      let i = 0;
+      let j = 0;
+      while (i < existingIds.length || j < addedIds.length) {
+        const a = existingIds[i];
+        const b = addedIds[j];
+        if (a !== undefined && (b === undefined || cmp(a, b) <= 0)) {
+          nextIds.push(a);
+          i += 1;
+        } else if (b !== undefined) {
+          nextIds.push(b);
+          j += 1;
+        }
+      }
+    }
   }
 
   if (maxMessages !== undefined) {
@@ -192,48 +205,12 @@ export function insertMessagesBatch(
 
 function cachedTs(message: StoredMessage): number {
   let ts = tsCache.get(message);
-  if (ts !== undefined) return ts;
-  const parsed = message.created_at ? Date.parse(message.created_at) : Number.NaN;
-  // Pending (no created_at) → +Infinity so it sorts newest (front).
-  ts = Number.isNaN(parsed) ? Number.POSITIVE_INFINITY : parsed;
-  tsCache.set(message, ts);
-  return ts;
-}
-
-/**
- * Insert a new id into a newest-first id list at the right position by
- * (`created_at`, id) in O(log N) comparisons. Pending messages sort to the front.
- */
-function insertOrderedInPlace(
-  result: MessageId[],
-  message: StoredMessage,
-  byId: Record<MessageId, StoredMessage>,
-): void {
-  const keyTs = cachedTs(message);
-  const keyId = message.id;
-
-  let lo = 0;
-  let hi = result.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    const other = byId[required(result[mid])];
-    if (!other) {
-      hi = mid;
-      continue;
-    }
-    const otherTs = cachedTs(other);
-    const cmp =
-      keyTs !== otherTs
-        ? otherTs - keyTs
-        : keyId < other.id
-          ? 1
-          : keyId > other.id
-            ? -1
-            : 0;
-    if (cmp < 0) hi = mid;
-    else lo = mid + 1;
+  if (ts === undefined) {
+    ts = Date.parse(message.created_at ?? "");
+    if (Number.isNaN(ts)) ts = Number.POSITIVE_INFINITY;
+    tsCache.set(message, ts);
   }
-  result.splice(lo, 0, keyId);
+  return ts;
 }
 
 /** Evict oldest settled messages beyond `maxMessages` while keeping pending/failed rows. */

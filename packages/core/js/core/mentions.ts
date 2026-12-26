@@ -1,6 +1,7 @@
 import type { ActorRef } from "./types.js";
 
 const ACTOR_TYPE = /^[a-z][a-z0-9_-]{0,31}$/;
+const encoder = new TextEncoder();
 
 function scalarId(value: unknown): string | undefined {
   if (typeof value === "string") return value;
@@ -15,7 +16,8 @@ function scalarId(value: unknown): string | undefined {
  */
 export function mentionActor(attrs: Readonly<Record<string, unknown>> | undefined): ActorRef | undefined {
   const id = scalarId(attrs?.actorId);
-  if (id === undefined || id.length === 0 || new TextEncoder().encode(id).length > 64) return undefined;
+  // Each UTF-16 code unit encodes to <= 3 UTF-8 bytes, so length <= 21 is guaranteed <= 63 bytes.
+  if (id === undefined || id.length === 0 || (id.length > 21 && encoder.encode(id).length > 64)) return undefined;
   const type = attrs?.actorType;
   if (typeof type !== "string" || !ACTOR_TYPE.test(type)) return undefined;
   return { type, id };

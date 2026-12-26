@@ -75,10 +75,7 @@ let nextObjectId = 1;
 const oid = (v: object | null | undefined): number | null => {
   if (!v) return null;
   let id = objectIds.get(v);
-  if (id === undefined) {
-    id = nextObjectId++;
-    objectIds.set(v, id);
-  }
+  if (id === undefined) objectIds.set(v, (id = nextObjectId++));
   return id;
 };
 
@@ -91,19 +88,17 @@ const connectionKey = computed(() => JSON.stringify([
 ]));
 
 function teardown(): void {
-  if (chat.value) {
-    chat.value.disconnect();
-    chat.value = null;
-  }
+  chat.value?.disconnect();
+  chat.value = null;
 }
 
-function isEchoLike(value: unknown): value is EchoLike {
-  if (typeof value !== "object" || value === null) return false;
-  const echo = value as Record<string, unknown>;
+function isEchoLike(v: unknown): v is EchoLike {
+  if (typeof v !== "object" || v === null) return false;
+  const e = v as Record<string, unknown>;
   return (
-    typeof echo.private === "function" &&
-    typeof echo.leaveChannel === "function" &&
-    (echo.disconnect === undefined || typeof echo.disconnect === "function")
+    typeof e.private === "function" &&
+    typeof e.leaveChannel === "function" &&
+    (e.disconnect === undefined || typeof e.disconnect === "function")
   );
 }
 
@@ -122,23 +117,16 @@ function build(): void {
 
   const raw = toRaw(config);
   const auth = resolveAuth(raw);
-  const client = new ChatomClient({
-    ...raw,
-    baseUrl: config.baseUrl,
-    ...(auth !== undefined ? { auth } : {}),
-  });
-
+  const client = new ChatomClient({ ...raw, baseUrl: config.baseUrl, ...(auth && { auth }) });
   const transport = pickTransport(config);
   const next = new ChatomChat({
     client,
-    ...(transport !== undefined ? { transport } : {}),
+    ...(transport && { transport }),
     ...(config.actorId !== undefined
       ? { actor: { type: config.actorType ?? "user", id: config.actorId } }
-      : config.actorType !== undefined
-        ? { actorType: config.actorType }
-        : {}),
-    ...(config.space !== undefined ? { space: config.space } : {}),
-    ...(config.tenant !== undefined ? { tenant: config.tenant } : {}),
+      : config.actorType !== undefined ? { actorType: config.actorType } : {}),
+    ...(config.space !== undefined && { space: config.space }),
+    ...(config.tenant !== undefined && { tenant: config.tenant }),
   });
   next.connect();
   connectionVersion.value += 1;
@@ -147,9 +135,7 @@ function build(): void {
   // consumer (or the demo) can preload rosters / drive the store directly.
   if (host) {
     (host as HTMLElement & { chat?: ChatomChat }).chat = next;
-    host.dispatchEvent(
-      new CustomEvent("chatom:chat-ready", { detail: { chat: next }, bubbles: true }),
-    );
+    host.dispatchEvent(new CustomEvent("chatom:chat-ready", { detail: { chat: next }, bubbles: true }));
   }
 }
 
@@ -185,10 +171,10 @@ const tokenStyle = computed<Record<string, string> | undefined>(() => {
       v-if="chat"
       :key="connectionVersion"
       :chat="chat"
-      :variant="config.variant ?? 'popup'"
-      :default-open="config.defaultOpen ?? false"
-      :corner="config.corner ?? 'bottom-right'"
-      :side="config.side ?? 'right'"
+      :variant="config.variant"
+      :default-open="config.defaultOpen"
+      :corner="config.corner"
+      :side="config.side"
       :title="config.title"
       :launcher-label="config.launcherLabel"
       :name-for="config.nameFor"

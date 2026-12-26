@@ -39,9 +39,9 @@ export function MessageBody({
     return <span className="chatom-message__deleted">{t("messageDeleted", "Message deleted")}</span>;
   }
 
-  if (message.content != null && Array.isArray(message.content.content)) {
-    return (
-      <span className="chatom-message__body">
+  return (
+    <span className="chatom-message__body">
+      {message.content != null && Array.isArray(message.content.content) ? (
         <ChatomContent
           document={message.content}
           nodes={message.nodes}
@@ -50,16 +50,12 @@ export function MessageBody({
           messageId={message.id}
           onMentionClick={onMentionClick}
         />
-      </span>
-    );
-  }
-
-  return (
-    <span className="chatom-message__body">
-      {parseMentions(message.body, resolveMention ?? {}).map((segment, i) =>
-        segment.kind === "mention"
-          ? <MentionChip key={i} actor={segment.actor} label={segment.label} onClick={onMentionClick} />
-          : <Fragment key={i}>{segment.text}</Fragment>,
+      ) : (
+        parseMentions(message.body, resolveMention).map((segment, i) =>
+          segment.kind === "mention"
+            ? <MentionChip key={i} actor={segment.actor} label={segment.label} onClick={onMentionClick} />
+            : <Fragment key={i}>{segment.text}</Fragment>,
+        )
       )}
     </span>
   );

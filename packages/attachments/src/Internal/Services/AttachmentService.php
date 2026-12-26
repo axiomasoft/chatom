@@ -24,6 +24,7 @@ use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -34,7 +35,6 @@ use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
 use DateTimeImmutable;
 use finfo;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Packman\Attributes\Internal;
@@ -120,16 +120,27 @@ final readonly class AttachmentService
             throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadInTransaction);
         }
 
+        $preId = match (IdStrategy::from($resolved->idStrategyKey())) {
+            IdStrategy::Uuid7 => (string) Str::uuid7(),
+            IdStrategy::Ulid => (string) Str::ulid(),
+            IdStrategy::Bigint => null,
+        };
+
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $row = new $class;
         $this->transactions->assertSame(space: $spaceId, model: $row);
 
         $key = $prefix.'/'.bin2hex(random_bytes(24));
+
+        if ($preId !== null) {
+            $row->setAttribute($row->getKeyName(), $preId);
+        }
+
         $row->fill([
             'message_id' => null,
             'type' => $type,
-            'url' => 'staging',
+            'url' => $preId ?? 'staging',
             'size_bytes' => $sizeBytes,
             'name' => $this->displayName(file: $file),
             'meta' => null,
@@ -142,56 +153,87 @@ final readonly class AttachmentService
         ]);
         $row->save();
 
-        $token = StoredValue::string($row->getKey());
-        $row->fill(['url' => $token]);
-        $row->save();
+        if ($preId === null) {
+            $token = StoredValue::string($row->getKey());
+            $row->fill(['url' => $token]);
+            $row->save();
+        }
 
+        // Perform storage upload and media probing outside any database transaction so
+        // no DB connection or row lock is held across network/subprocess I/O.
         try {
-            return $this->transactions->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
-                $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->firstOrFail();
+            $driver->storeAt($file, $key);
 
-                if ($locked->state !== MediaState::Staging) {
-                    throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadExpired);
-                }
-
-                $driver->storeAt($file, $key);
-
-                try {
-                    $meta = $this->probes->probe($file, $type, new MediaProbeResult)->facts;
-                } catch (Throwable) {
-                    throw new MessageRejectedException(reason: RejectionCode::MediaProbeFailed);
-                }
-
-                $locked->fill([
-                    'meta' => $meta === [] ? null : $meta,
-                    'state' => MediaState::Validated,
-                ]);
-                $locked->save();
-
-                return $locked;
-            });
-        } catch (Throwable $exception) {
             try {
-                $this->transactions->run($spaceId, function () use ($row, $driver): void {
-                    $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
-
-                    if (! $locked instanceof Attachment || $locked->state !== MediaState::Staging) {
-                        return;
-                    }
-
-                    $locked->state = MediaState::Failed;
-                    $locked->save();
-
-                    if ($driver->delete((string) $locked->storage_key)) {
-                        $locked->state = MediaState::Deleted;
-                        $locked->save();
-                    }
-                });
+                $meta = $this->probes->probe($file, $type, new MediaProbeResult)->facts;
             } catch (Throwable) {
-                // The durable staging row remains available for the sweeper.
+                throw new MessageRejectedException(reason: RejectionCode::MediaProbeFailed);
             }
+        } catch (Throwable $exception) {
+            $this->cleanupFailedUpload(row: $row, driver: $driver, key: $key);
 
             throw $exception;
+        }
+
+        $encodedMeta = $meta === [] ? null : json_encode($meta, JSON_THROW_ON_ERROR);
+        $updatedAt = $row->freshTimestampString();
+        $updated = $row->newQuery()
+            ->whereKey($row->getKey())
+            ->where('state', MediaState::Staging->value)
+            ->update([
+                'meta' => $encodedMeta,
+                'state' => MediaState::Validated->value,
+                'updated_at' => $updatedAt,
+            ]);
+
+        if ($updated !== 1) {
+            // The staging row was swept concurrently while bytes were uploading/probing:
+            // clean up the newly uploaded orphan blob outside any transaction and reject.
+            try {
+                $driver->delete($key);
+            } catch (Throwable) {
+                // Best-effort orphan cleanup; the sweeper already transitioned this row.
+            }
+
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadExpired);
+        }
+
+        $row->setRawAttributes([
+            ...$row->getAttributes(),
+            'meta' => $encodedMeta,
+            'state' => MediaState::Validated->value,
+            'updated_at' => $updatedAt,
+        ], sync: true);
+
+        return $row;
+    }
+
+    private function cleanupFailedUpload(Attachment $row, AddressableStorageDriver $driver, string $key): void
+    {
+        try {
+            $markedFailed = $row->newQuery()
+                ->whereKey($row->getKey())
+                ->where('state', MediaState::Staging->value)
+                ->update([
+                    'state' => MediaState::Failed->value,
+                    'updated_at' => $row->freshTimestampString(),
+                ]);
+
+            if ($markedFailed !== 1) {
+                return;
+            }
+
+            if ($driver->delete($key)) {
+                $row->newQuery()
+                    ->whereKey($row->getKey())
+                    ->where('state', MediaState::Failed->value)
+                    ->update([
+                        'state' => MediaState::Deleted->value,
+                        'updated_at' => $row->freshTimestampString(),
+                    ]);
+            }
+        } catch (Throwable) {
+            // The durable staging/failed row remains available for the sweeper.
         }
     }
 

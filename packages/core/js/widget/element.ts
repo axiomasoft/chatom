@@ -76,9 +76,8 @@ const VueChatomElement = defineCustomElement(WidgetRoot, {
 export class ChatomWidgetElement extends VueChatomElement {
   static get observedAttributes(): string[] {
     // Merge our config attributes with whatever the Vue element observes (props).
-    const base = ("observedAttributes" in VueChatomElement && Array.isArray(VueChatomElement.observedAttributes)
-      ? VueChatomElement.observedAttributes.filter((value: unknown): value is string => typeof value === "string")
-      : []);
+    const raw = (VueChatomElement as { observedAttributes?: unknown }).observedAttributes;
+    const base = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string") : [];
     return [...new Set([...base, ...OBSERVED_ATTRIBUTES])];
   }
 

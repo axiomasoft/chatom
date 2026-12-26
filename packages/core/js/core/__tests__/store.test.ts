@@ -776,4 +776,135 @@ describe("ChatomStore high-scale batching and windowing", () => {
     store.upsertMessage(msg({ id: "tomb-2049", channel_id: "c" }));
     expect(store.messages("c").map((m) => m.id)).toEqual(["tomb-2049"]);
   });
+
+  it("merges older, newer, interleaved, ascending, tied, pending, and replace batches in exact newest-first order", () => {
+    const store = new ChatomStore();
+
+    // Equal timestamps tie-break by id descending; pending (created_at: null) sorts at front.
+    store.insertOptimistic({
+      ...msg({ id: "pend-a", channel_id: "c" }),
+      created_at: null,
+      client_message_id: "pend-a",
+      _local: { status: "pending", clientMessageId: "pend-a" },
+    });
+    store.insertOptimistic({
+      ...msg({ id: "pend-b", channel_id: "c" }),
+      created_at: null,
+      client_message_id: "pend-b",
+      _local: { status: "pending", clientMessageId: "pend-b" },
+    });
+    store.upsertMessages("c", [
+      msg({ id: "t-a", channel_id: "c", created_at: "2026-03-01T12:00:00.000Z" }),
+      msg({ id: "t-c", channel_id: "c", created_at: "2026-03-01T12:00:00.000Z" }),
+      msg({ id: "t-b", channel_id: "c", created_at: "2026-03-01T12:00:00.000Z" }),
+    ]);
+    expect(store.messages("c").map((m) => m.id)).toEqual([
+      "pend-b",
+      "pend-a",
+      "t-c",
+      "t-b",
+      "t-a",
+    ]);
+
+    // Strictly older batch (loadMore fast-path) appends cleanly at tail.
+    store.upsertMessages("c", [
+      msg({ id: "old-1", channel_id: "c", created_at: "2026-03-01T10:00:00.000Z" }),
+      msg({ id: "old-2", channel_id: "c", created_at: "2026-03-01T11:00:00.000Z" }),
+    ]);
+    expect(store.messages("c").map((m) => m.id)).toEqual([
+      "pend-b",
+      "pend-a",
+      "t-c",
+      "t-b",
+      "t-a",
+      "old-2",
+      "old-1",
+    ]);
+
+    // Interleaved batch + duplicate id with higher revision + stale lower revision ignored.
+    const beforeIdsRef = store.state.get().messageIds.c;
+    store.upsertMessages("c", [
+      msg({ id: "t-b", channel_id: "c", body: "stale", revision: 0, created_at: "2026-03-01T12:00:00.000Z" }),
+      msg({ id: "t-c", channel_id: "c", body: "edited", revision: 2, created_at: "2026-03-01T12:00:00.000Z" }),
+    ]);
+    // Existing-only update keeps the exact messageIds array reference untouched.
+    expect(store.state.get().messageIds.c).toBe(beforeIdsRef);
+    expect(store.messages("c").find((m) => m.id === "t-b")?.body).toBe("x");
+    expect(store.messages("c").find((m) => m.id === "t-c")?.body).toBe("edited");
+
+    store.upsertMessages("c", [
+      msg({ id: "mid-1", channel_id: "c", created_at: "2026-03-01T10:30:00.000Z" }),
+      msg({ id: "new-1", channel_id: "c", created_at: "2026-03-01T13:00:00.000Z" }),
+      msg({ id: "mid-2", channel_id: "c", created_at: "2026-03-01T11:30:00.000Z" }),
+      msg({ id: "mid-2", channel_id: "c", body: "deduped", revision: 2, created_at: "2026-03-01T11:30:00.000Z" }),
+    ]);
+    expect(store.messages("c").map((m) => m.id)).toEqual([
+      "pend-b",
+      "pend-a",
+      "new-1",
+      "t-c",
+      "t-b",
+      "t-a",
+      "mid-2",
+      "old-2",
+      "mid-1",
+      "old-1",
+    ]);
+    expect(store.messages("c").find((m) => m.id === "mid-2")?.body).toBe("deduped");
+
+    // Strictly newer batch prepends cleanly when no pending messages sit at front.
+    store.replaceChannelMessages("c", [
+      msg({ id: "base-1", channel_id: "c", created_at: "2026-03-01T08:00:00.000Z" }),
+      msg({ id: "base-2", channel_id: "c", created_at: "2026-03-01T09:00:00.000Z" }),
+    ]);
+    store.upsertMessages("c", [
+      msg({ id: "head-1", channel_id: "c", created_at: "2026-03-01T10:00:00.000Z" }),
+      msg({ id: "head-2", channel_id: "c", created_at: "2026-03-01T11:00:00.000Z" }),
+    ]);
+    expect(store.messages("c").map((m) => m.id)).toEqual(["head-2", "head-1", "base-2", "base-1"]);
+  });
+
+  it("merges N=2000 existing messages with M=200 interleaved messages accurately and quickly", () => {
+    const store = new ChatomStore();
+    const baseMs = Date.parse("2026-01-01T00:00:00.000Z");
+
+    // Seed 2000 even-second messages in ascending order.
+    const initial: Message[] = [];
+    for (let i = 0; i < 2000; i += 1) {
+      initial.push(
+        msg({
+          id: `e-${String(i).padStart(4, "0")}`,
+          channel_id: "c",
+          created_at: new Date(baseMs + i * 2000).toISOString(),
+        }),
+      );
+    }
+    store.upsertMessages("c", initial);
+
+    // Interleave 200 odd-second messages scattered across the entire window.
+    const interleaved: Message[] = [];
+    for (let i = 0; i < 200; i += 1) {
+      const slot = i * 10;
+      interleaved.push(
+        msg({
+          id: `o-${String(i).padStart(4, "0")}`,
+          channel_id: "c",
+          created_at: new Date(baseMs + slot * 2000 + 1000).toISOString(),
+        }),
+      );
+    }
+
+    const start = performance.now();
+    store.upsertMessages("c", interleaved);
+    const elapsedMs = performance.now() - start;
+
+    const merged = store.messages("c");
+    expect(merged).toHaveLength(2200);
+    for (let i = 1; i < merged.length; i += 1) {
+      const prevTs = Date.parse(merged[i - 1]?.created_at ?? "");
+      const curTs = Date.parse(merged[i]?.created_at ?? "");
+      expect(prevTs).toBeGreaterThanOrEqual(curTs);
+    }
+    expect(elapsedMs).toBeLessThan(250);
+  });
 });

@@ -1,6 +1,6 @@
 /** Internal i18n label lookup and date/time formatting helpers shared by Vue and React. */
 import type { ActorRef } from "@axiomasoft/chatom";
-import { dateKey, formatClockTime } from "./time.js";
+import { formatCalendarDay, formatClockTime, recentDayKeys } from "./time.js";
 
 export interface I18nOptions {
   labels?: Record<string, string> | undefined;
@@ -28,17 +28,11 @@ export function formatDayValue(
   key: string,
   t: (key: string, fallback: string) => string,
   formatDay?: (iso: string) => string,
+  keys?: readonly [string, string],
 ): string {
   if (formatDay) return formatDay(iso);
-  const d = new Date();
-  if (key === dateKey(d)) return t("today", "Today");
-  d.setDate(d.getDate() - 1);
-  if (key === dateKey(d)) return t("yesterday", "Yesterday");
-  return new Date(Date.parse(iso)).toLocaleDateString([], {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const k = keys ?? recentDayKeys();
+  return key === k[0] ? t("today", "Today") : key === k[1] ? t("yesterday", "Yesterday") : formatCalendarDay(iso);
 }
 
 export function mergeI18n(a: I18nOptions | undefined, b: I18nOptions | undefined): I18nOptions {

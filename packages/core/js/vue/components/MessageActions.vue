@@ -15,13 +15,11 @@
  * a11y: a toolbar of real `<button>`s with labels; the react popover is a menu and
  * closes on Escape / outside click.
  */
-import { computed, ref, watch, type Component } from "vue";
+import { computed, inject, ref, watch, type Component } from "vue";
 import type { StoredMessage } from "@axiomasoft/chatom";
-import { useMessageActions } from "../composables/useMessageActions.js";
-import { useReactions } from "../composables/useReactions.js";
 import { useChatom } from "../composables/useChatom.js";
-import { useI18n } from "../keys.js";
-import { useSignal } from "../reactivity.js";
+import { channelPins, pinsKey, useI18n } from "../keys.js";
+import { usePropReactions } from "./propReactions.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultReactionPicker from "./ReactionPicker.vue";
 
@@ -42,17 +40,14 @@ const emit = defineEmits<{
   (event: "error", error: unknown): void;
 }>();
 
-const channelId = computed(() => props.message.channel_id);
-const messageId = computed(() => props.message.id);
+const chat = useChatom();
 const { t } = useI18n();
 
-const { isOwn, remove, pin, unpin } = useMessageActions(
-  channelId,
-  messageId,
-  () => props.message.sender.id,
-  () => props.message.sender.type,
-);
-const { toggle } = useReactions(channelId, messageId);
+const isOwn = computed(() => {
+  const me = chat.effectiveActor;
+  return me?.id === props.message.sender.id && me.type === props.message.sender.type;
+});
+const { toggle } = usePropReactions(() => props.message);
 
 const registry = useComponents();
 const PickerComponent = computed<Component>(() =>
@@ -69,20 +64,19 @@ function onReact(emoji: string): void {
 async function onDelete(): Promise<void> {
   try {
     // Own message → delete for self; otherwise a moderation delete for everyone.
-    await remove(isOwn.value ? "self" : "everyone");
+    await chat.channel(props.message.channel_id).deleteMessage(props.message.id, isOwn.value ? "self" : "everyone");
   } catch (error) {
     emit("error", error);
   }
 }
 
-const state = useSignal(useChatom().store.state);
-const pins = computed(() => state.value.pins?.[channelId.value]);
+const pins = inject(pinsKey, undefined) ?? channelPins(chat, () => props.message.channel_id);
 const localPinned = ref(false);
 const pinPending = ref(false);
 let pinGeneration = 0;
-watch([channelId, messageId, pins], ([, msgId, list]) => {
+watch([() => props.message.channel_id, () => props.message.id, pins], ([, msgId, set]) => {
   pinGeneration += 1;
-  localPinned.value = list?.includes(msgId) ?? false;
+  localPinned.value = set.has(msgId);
   pinPending.value = false;
 }, { immediate: true });
 async function pinClick(): Promise<void> {
@@ -92,7 +86,8 @@ async function pinClick(): Promise<void> {
   pinPending.value = true;
   localPinned.value = !wasPinned;
   try {
-    await (wasPinned ? unpin() : pin());
+    const handle = chat.channel(props.message.channel_id);
+    await (wasPinned ? handle.unpin(props.message.id) : handle.pin(props.message.id));
   } catch (error) {
     if (generation === pinGeneration) {
       localPinned.value = wasPinned;

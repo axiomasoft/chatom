@@ -22,31 +22,23 @@
 import { onScopeDispose, watch, type Ref } from "vue";
 
 /** Elements that can receive keyboard focus, in document order. */
-const FOCUSABLE_SELECTOR = [
-  "a[href]",
-  "button:not([disabled])",
-  "textarea:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  '[tabindex]:not([tabindex="-1"])',
-].join(",");
+const FOCUSABLE_SELECTOR =
+  'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 function isHidden(el: HTMLElement): boolean {
   // `hidden`/`disabled` already excluded by the selector; this catches the
   // common `display:none`/`visibility:hidden` cases without depending on
   // `offsetParent` (which is unreliable under `position:fixed` and absent in
   // non-layout DOM test environments).
-  if (el.hasAttribute("hidden")) {
-    return true;
-  }
+  if (el.hasAttribute("hidden")) return true;
   const style = typeof getComputedStyle === "function" ? getComputedStyle(el) : null;
   return style ? style.display === "none" || style.visibility === "hidden" : false;
 }
 
 function tabbablesIn(container: HTMLElement): HTMLElement[] {
-  return Array.from(
-    container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-  ).filter((el) => !isHidden(el));
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => !isHidden(el),
+  );
 }
 
 /**
@@ -61,21 +53,15 @@ export function useFocusTrap(
 ): void {
   // No DOM (SSR) → nothing to trap. The dialog still renders; the trap is a
   // browser-only enhancement wired up on the client.
-  if (typeof document === "undefined") {
-    return;
-  }
+  if (typeof document === "undefined") return;
 
   function onKeydown(event: KeyboardEvent): void {
-    if (event.key !== "Tab" || !active.value) {
-      return;
-    }
+    if (event.key !== "Tab" || !active.value) return;
     const root = container.value;
-    if (!root) {
-      return;
-    }
+    if (!root) return;
     const items = tabbablesIn(root);
     const first = items[0];
-    const last = items[items.length - 1];
+    const last = items.at(-1);
     if (!first || !last) {
       event.preventDefault();
       root.focus();
@@ -96,6 +82,8 @@ export function useFocusTrap(
     }
   }
 
+  const detach = (): void => { document.removeEventListener("keydown", onKeydown, true); };
+
   watch(
     active,
     (isActive) => {
@@ -107,12 +95,10 @@ export function useFocusTrap(
         });
         return;
       }
-      document.removeEventListener("keydown", onKeydown, true);
+      detach();
     },
     { immediate: true, flush: "post" },
   );
 
-  onScopeDispose(() => {
-    document.removeEventListener("keydown", onKeydown, true);
-  });
+  onScopeDispose(detach);
 }

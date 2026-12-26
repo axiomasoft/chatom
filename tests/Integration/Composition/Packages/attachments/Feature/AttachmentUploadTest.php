@@ -30,6 +30,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Chatom\Storage\Contracts\MediaProbe;
 use Chatom\Storage\Contracts\StorageDriver;
 use Chatom\Storage\Data\MediaProbeResult;
@@ -1044,4 +1045,130 @@ it('strips ASCII control characters and Unicode bidi/format characters from atta
     } finally {
         @unlink($path);
     }
+});
+
+it('executes storage upload and media probing outside any database transaction', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+    $observedLevels = [];
+    $storedBlobs = [];
+
+    $driver = new class($observedLevels, $storedBlobs) implements AddressableStorageDriver
+    {
+        /** @param array<string, int> $levels @param array<string, true> $blobs */
+        public function __construct(private array &$levels, private array &$blobs) {}
+
+        public function locator(string $key): string
+        {
+            return $key;
+        }
+
+        public function store(UploadedFile $file, string $path): string
+        {
+            return $path;
+        }
+
+        public function storeAt(UploadedFile $file, string $key): void
+        {
+            $this->levels['storeAt'] = DB::connection('testing')->transactionLevel();
+            $this->blobs[$key] = true;
+        }
+
+        public function delete(string $url): bool
+        {
+            unset($this->blobs[$url]);
+
+            return true;
+        }
+
+        public function temporaryUrl(string $url, int $ttlSeconds = 3600): string
+        {
+            return $url;
+        }
+    };
+    DriverTesting::register(app(), 'storage', 'tx-level-probe', fn () => $driver);
+    ChatomConfig::set('chatom.drivers.storage', 'tx-level-probe');
+
+    $probe = new class($observedLevels) implements MediaProbe
+    {
+        /** @param array<string, int> $levels */
+        public function __construct(private array &$levels) {}
+
+        public function probe(UploadedFile $file, MediaKind $kind, MediaProbeResult $current): MediaProbeResult
+        {
+            $this->levels['probe'] = DB::connection('testing')->transactionLevel();
+
+            return new MediaProbeResult(['width' => 1, 'height' => 1]);
+        }
+    };
+    app()->instance($probe::class, $probe);
+    app()->instance(MediaProbes::class, new MediaProbes(app(), [MediaKind::Image->value => $probe::class]));
+    app()->forgetInstance(AttachmentService::class);
+
+    $uploaded = app(AttachmentService::class)->uploadToChannel(
+        ChannelId::from((string) $channel->getKey()),
+        UploadedFile::fake()->image('off-tx.jpg'),
+        actor: attachmentActor($actorId),
+    );
+
+    expect($observedLevels)->toBe(['storeAt' => 0, 'probe' => 0])
+        ->and($uploaded->state)->toBe(MediaState::Validated)
+        ->and($uploaded->meta)->toBe(['width' => 1, 'height' => 1])
+        ->and($uploaded->url)->toBe((string) $uploaded->getKey());
+});
+
+it('rejects upload with AttachmentUploadExpired and deletes orphan blob outside tx when swept concurrently', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+    $deletedKeys = [];
+    $deleteTxLevels = [];
+
+    $driver = new class($deletedKeys, $deleteTxLevels) implements AddressableStorageDriver
+    {
+        /** @param list<string> $deleted @param list<int> $levels */
+        public function __construct(private array &$deleted, private array &$levels) {}
+
+        public function locator(string $key): string
+        {
+            return $key;
+        }
+
+        public function store(UploadedFile $file, string $path): string
+        {
+            return $path;
+        }
+
+        public function storeAt(UploadedFile $file, string $key): void
+        {
+            // Simulate a concurrent sweep transitioning the staging row while bytes are uploading.
+            Attachment::query()->where('storage_key', $key)->update(['state' => MediaState::Deleted->value]);
+        }
+
+        public function delete(string $url): bool
+        {
+            $this->deleted[] = $url;
+            $this->levels[] = DB::connection('testing')->transactionLevel();
+
+            return true;
+        }
+
+        public function temporaryUrl(string $url, int $ttlSeconds = 3600): string
+        {
+            return $url;
+        }
+    };
+    DriverTesting::register(app(), 'storage', 'race-sweep-driver', fn () => $driver);
+    ChatomConfig::set('chatom.drivers.storage', 'race-sweep-driver');
+    app()->forgetInstance(AttachmentService::class);
+
+    expect(fn () => app(AttachmentService::class)->uploadToChannel(
+        ChannelId::from((string) $channel->getKey()),
+        UploadedFile::fake()->image('raced.jpg'),
+        actor: attachmentActor($actorId),
+    ))->toThrow(MessageRejectedException::class, 'attachment_upload_expired');
+
+    $row = Attachment::query()->sole();
+    expect($row->state)->toBe(MediaState::Deleted)
+        ->and($deletedKeys)->toBe([(string) $row->storage_key])
+        ->and($deleteTxLevels)->toBe([0]);
 });

@@ -14,9 +14,12 @@ use Packman\Attributes\Internal;
 
 /** Shared projection only; never writes a projected document back to storage. */
 #[Internal]
-final readonly class PublicDocumentProjection
+final class PublicDocumentProjection
 {
-    public function __construct(private NodeRegistry $nodes) {}
+    /** @var array<string, ?ProjectsPublicNode> */
+    private array $projectors = [];
+
+    public function __construct(private readonly NodeRegistry $nodes) {}
 
     public function document(MessageDocument $document): MessageDocument
     {
@@ -31,6 +34,10 @@ final readonly class PublicDocumentProjection
      */
     public function resolved(array $nodes, MessageDocument $canonical): array
     {
+        if ($nodes === []) {
+            return [];
+        }
+
         $attrs = [];
         foreach ($canonical->extensionNodes() as $node) {
             $safe = $this->attributes($node);
@@ -53,33 +60,93 @@ final readonly class PublicDocumentProjection
      */
     private function walk(array $nodes, bool &$changed): array
     {
+        $result = null;
+
         foreach ($nodes as $index => $node) {
             $attrs = $node['attrs'] ?? null;
             $safe = ($node['type'] ?? null) === 'extension' && is_array($attrs) ? $this->attributes(Values::record($attrs)) : null;
 
             if ($safe !== null) {
-
                 if ($safe['ext'] !== ($attrs['ext'] ?? null) || $safe['instanceId'] !== ($attrs['instanceId'] ?? null)) {
                     throw new LogicException('PUBLIC_NODE_IDENTITY_CHANGED');
                 }
-                $nodes[$index] = ['type' => 'extension', 'attrs' => $safe];
+                $result ??= $nodes;
+                $result[$index] = ['type' => 'extension', 'attrs' => $safe];
                 $changed = true;
             } elseif (is_array($node['content'] ?? null)) {
-                $nodes[$index]['content'] = $this->walk(array_map(Values::record(...), array_values($node['content'])), $changed);
+                $childChanged = false;
+                $children = $this->walkChild($node['content'], $childChanged);
+
+                if ($childChanged) {
+                    $result ??= $nodes;
+                    $result[$index]['content'] = $children;
+                    $changed = true;
+                }
             }
         }
 
-        return $nodes;
+        return $result ?? $nodes;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $nodes
+     * @return array<int, array<string, mixed>>
+     */
+    private function walkChild(array $nodes, bool &$changed): array
+    {
+        $result = null;
+        $pos = 0;
+
+        foreach ($nodes as $node) {
+            if (! is_array($node)) {
+                $pos++;
+
+                continue;
+            }
+
+            $attrs = $node['attrs'] ?? null;
+            $safe = ($node['type'] ?? null) === 'extension' && is_array($attrs) ? $this->attributes(Values::record($attrs)) : null;
+
+            if ($safe !== null) {
+                if ($safe['ext'] !== ($attrs['ext'] ?? null) || $safe['instanceId'] !== ($attrs['instanceId'] ?? null)) {
+                    throw new LogicException('PUBLIC_NODE_IDENTITY_CHANGED');
+                }
+                $result ??= array_map(Values::record(...), array_values($nodes));
+                $result[$pos] = ['type' => 'extension', 'attrs' => $safe];
+                $changed = true;
+            } elseif (is_array($node['content'] ?? null)) {
+                $childChanged = false;
+                $children = $this->walkChild($node['content'], $childChanged);
+
+                if ($childChanged) {
+                    $result ??= array_map(Values::record(...), array_values($nodes));
+                    $result[$pos]['content'] = $children;
+                    $changed = true;
+                }
+            }
+
+            $pos++;
+        }
+
+        return $result ?? [];
     }
 
     private function projector(mixed $slug): ?ProjectsPublicNode
     {
-        if (! is_string($slug) || ! $this->nodes->has($slug)) {
+        if (! is_string($slug)) {
+            return null;
+        }
+
+        if (array_key_exists($slug, $this->projectors)) {
+            return $this->projectors[$slug];
+        }
+
+        if (! $this->nodes->has($slug)) {
             return null;
         }
         $codec = $this->nodes->get($slug)->codec;
 
-        return $codec !== null && is_a($codec, ProjectsPublicNode::class, true) ? new $codec : null;
+        return $this->projectors[$slug] = $codec !== null && is_a($codec, ProjectsPublicNode::class, true) ? new $codec : null;
     }
 
     /** @param array<string, mixed> $attrs

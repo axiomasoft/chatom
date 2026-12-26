@@ -58,12 +58,12 @@ export function ChannelList({
 
   return (
     <div className={cx("chatom-channel-list", className)}>
-      {loading && isEmpty ? (
-        <div className="chatom-channel-list__loading">{t("loadingChannels", "Loading channels…")}</div>
-      ) : error && isEmpty ? (
-        <div className="chatom-channel-list__error">{t("failedChannels", "Failed to load channels.")}</div>
-      ) : isEmpty ? (
-        renderEmpty ? renderEmpty() : (
+      {isEmpty ? (
+        loading ? (
+          <div className="chatom-channel-list__loading">{t("loadingChannels", "Loading channels…")}</div>
+        ) : error ? (
+          <div className="chatom-channel-list__error">{t("failedChannels", "Failed to load channels.")}</div>
+        ) : renderEmpty ? renderEmpty() : (
           <div className="chatom-channel-list__empty">{t("noChannels", "No channels yet.")}</div>
         )
       ) : (
@@ -74,6 +74,7 @@ export function ChannelList({
             const active = id === activeChannelId;
             const name = channel.name ?? id;
             const time = formatClockTime(last_message_at);
+            const select = () => onSelect?.(channel);
             return (
               <li
                 key={id}
@@ -84,14 +85,14 @@ export function ChannelList({
                     channel={channel}
                     unread={unread}
                     active={active}
-                    onSelect={() => onSelect?.(channel)}
+                    onSelect={select}
                   />
                 ) : (
                   <button
                     type="button"
                     className="chatom-channel-list__button"
                     data-testid="channel-list-item"
-                    onClick={() => onSelect?.(channel)}
+                    onClick={select}
                   >
                     <AvatarComponent id={id} name={name} />
                     <span className="chatom-channel-list__main">

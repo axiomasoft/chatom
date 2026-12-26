@@ -95,9 +95,9 @@ it('creates a channel with a fixed cost per seated member', function (): void {
     $small = QueryProbe::capture(fn () => budgetChannel(2, 'small'))->count();
     $large = QueryProbe::capture(fn () => budgetChannel(12, 'large'))->count();
 
-    // Per seat: the member INSERT and its member.added outbox event (insert, consumer read, settle).
-    expect(($large - $small) / 10)->toBe(4)
-        ->and($small)->toBeLessThanOrEqual(17);
+    // Per seat: its member.added outbox event (insert, consumer read, settle); initial seats bulk-insert in one query.
+    expect(($large - $small) / 10)->toBe(3)
+        ->and($small)->toBeLessThanOrEqual(15);
 });
 
 it('sends with a statement count independent of the roster size', function (): void {
@@ -114,8 +114,8 @@ it('sends with a statement count independent of the roster size', function (): v
     }
 
     expect($largeTrace->count())->toBe($smallTrace->count())
-        // 11: the pre-transaction sender check reads the channel for its archive flag.
-        ->and($largeTrace->count())->toBeLessThanOrEqual(11)
+        // 10: pre-transaction channel lookup is reused by AuthorizeSender (Phase::Authorize only).
+        ->and($largeTrace->count())->toBeLessThanOrEqual(10)
         // The null push driver reads no roster; a plain message reads no extension child table and no attachments.
         ->and(budgetSql($largeTrace))->not->toContain('notifications = ?')
         ->and(budgetSql($largeTrace))->not->toContain('chatom_polls')
@@ -160,7 +160,7 @@ it('adds a member without recounting the roster', function (): void {
  * baseline fails; lowering a baseline after an optimisation is deliberate, raising one is forbidden.
  */
 it('keeps every hot path within its recorded statement baseline', function (): void {
-    $baseline = ['create_2_members' => 17, 'create_per_seat' => 4, 'send' => 11, 'history_page' => 3, 'add_member' => 15];
+    $baseline = ['create_2_members' => 15, 'create_per_seat' => 3, 'send' => 10, 'history_page' => 3, 'add_member' => 15];
 
     $small = QueryProbe::capture(fn () => budgetChannel(2, 'baseline small'))->count();
     $large = QueryProbe::capture(fn () => budgetChannel(12, 'baseline large'))->count();

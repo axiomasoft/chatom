@@ -31,8 +31,8 @@
  * no options degrades to an empty, inert card.
  */
 import { computed, ref, watch } from "vue";
-import type { ChatomExtensionNode } from "@axiomasoft/chatom";
-import { useChatom, useSignal, useExtensionState, useExtensionAction } from "@axiomasoft/chatom/vue";
+import { derive, type ChatomExtensionNode } from "@axiomasoft/chatom";
+import { useChatom, useExtensionState, useExtensionAction } from "@axiomasoft/chatom/vue";
 
 import type { PollOption } from "../generated/index.js";
 import {
@@ -91,17 +91,24 @@ function percentOf(optionId: string): number {
 }
 
 // Own selections come from the viewer projection; broadcasts remain shared aggregates.
+const chat = useChatom();
 const votedIds = ref<readonly string[]>([]);
-const snapshot = useSignal(useChatom().store.state);
-const selection = computed(() =>
-  extractViewerPollOptionIds(
-    snapshot.value.messages[props.channelId ?? ""]?.[props.messageId ?? ""]?.viewer_state,
-    instanceId.value,
-  ),
+watch(
+  [() => props.channelId, () => props.messageId, instanceId],
+  ([channelId, messageId, instId], _, onCleanup) => {
+    const projected = derive(chat.store.state, (s) =>
+      extractViewerPollOptionIds(
+        s.messages[channelId ?? ""]?.[messageId ?? ""]?.viewer_state,
+        instId,
+      ),
+    );
+    votedIds.value = normalizePollVoted(projected.get());
+    onCleanup(projected.subscribe((next) => {
+      votedIds.value = normalizePollVoted(next);
+    }));
+  },
+  { immediate: true },
 );
-watch([() => props.channelId, () => props.messageId, instanceId, selection], () => {
-  votedIds.value = normalizePollVoted(selection.value);
-}, { immediate: true });
 
 function hasVoted(optionId: string): boolean {
   return votedIds.value.includes(optionId);
