@@ -23,7 +23,7 @@ final class DeliveryClock
     }
 
     /** @return literal-string */
-    private static function sql(Connection $connection): string
+    public static function sql(Connection $connection): string
     {
         return match ($connection->getDriverName()) {
             'pgsql' => "date_trunc('second', clock_timestamp() AT TIME ZONE 'UTC')",

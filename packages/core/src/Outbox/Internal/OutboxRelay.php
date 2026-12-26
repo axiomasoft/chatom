@@ -97,9 +97,11 @@ final class OutboxRelay
                 ->whereIn('status', OutboxRowStatus::values(OutboxRowStatus::Pending, OutboxRowStatus::Open))
                 ->where('available_at', '<=', DeliveryClock::now($connection))
                 ->limit($limit);
-            $query->whereIn('space', $origins)
-                ->orderByRaw('CASE WHEN space = ? THEN 0 ELSE 1 END', [$origins[0] ?? 'default'])
-                ->oldest('available_at')->orderBy('id');
+            $query->whereIn('space', $origins);
+            if (count($origins) > 1) {
+                $query->orderByRaw('CASE WHEN space = ? THEN 0 ELSE 1 END', [$origins[0]]);
+            }
+            $query->oldest('available_at')->orderBy('id');
 
             if (in_array($connection->getDriverName(), ['pgsql', 'mysql'], true)) {
                 $query->lock('FOR UPDATE SKIP LOCKED');
