@@ -59,9 +59,7 @@ function onFilesChange(state: { attachments: MessageAttachmentInput[]; uploading
 }
 
 const draft = ref("");
-let typingSignalled = false;
-let typingRefresh: ReturnType<typeof setTimeout> | undefined;
-const TYPING_REFRESH_MS = 4000;
+let typingTimer: ReturnType<typeof setInterval> | undefined;
 
 const canSend = computed(
   () =>
@@ -70,40 +68,21 @@ const canSend = computed(
     (draft.value.trim().length > 0 || files.value.length > 0),
 );
 
-function refreshTyping(): void {
-  if (typingRefresh !== undefined) return;
-  typingRefresh = setTimeout(() => {
-    typingRefresh = undefined;
-    if (draft.value.trim().length === 0) {
-      return;
-    }
-    emit("typing");
-    refreshTyping();
-  }, TYPING_REFRESH_MS);
-}
-
 function stopTypingSignal(): void {
-  if (typingRefresh !== undefined) {
-    clearTimeout(typingRefresh);
-    typingRefresh = undefined;
-  }
-  if (!typingSignalled) {
-    return;
-  }
-  typingSignalled = false;
+  if (typingTimer === undefined) return;
+  clearInterval(typingTimer);
+  typingTimer = undefined;
   emit("typing-stop");
 }
 
 function onInput(): void {
-  if (draft.value.trim().length > 0) {
-    if (!typingSignalled) {
-      typingSignalled = true;
-      emit("typing");
-    }
-    refreshTyping();
+  if (draft.value.trim().length === 0) {
+    stopTypingSignal();
     return;
   }
-  stopTypingSignal();
+  if (typingTimer !== undefined) return;
+  emit("typing");
+  typingTimer = setInterval(() => { emit("typing"); }, 4000);
 }
 
 onBeforeUnmount(stopTypingSignal);

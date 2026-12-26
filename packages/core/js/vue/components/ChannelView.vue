@@ -18,8 +18,6 @@ import { computed, type Component } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../composables/useChannel.js";
-import { useSendMessage } from "../composables/useSendMessage.js";
-import { useTyping } from "../composables/useTyping.js";
 import { useI18n } from "../keys.js";
 import { adaptTypingNameFor } from "../../shared/i18n.js";
 import { resolveComponent, useComponents } from "./registry.js";
@@ -39,9 +37,7 @@ const props = defineProps<{
   resolveMention?: MentionResolver | undefined;
 }>();
 
-const { channel, members } = useChannel(() => props.channelId);
-const { retry } = useSendMessage(() => props.channelId);
-const { start: startTyping, stop: stopTyping } = useTyping(() => props.channelId);
+const { channel, members, handle } = useChannel(() => props.channelId);
 const { t } = useI18n();
 
 // Registry-resolved sub-components: a consumer can swap the composer,
@@ -64,16 +60,18 @@ const memberCount = computed(
 
 const typingNameFor = computed(() => adaptTypingNameFor(props.nameFor));
 
+const noop = (): void => undefined;
+
 function onRetry(localId: string): void {
-  void retry(localId);
+  void handle.value.retry(localId)?.result.catch(noop);
 }
 
 function onTyping(): void {
-  void startTyping().catch(() => { /* Typing is best effort. */ });
+  void handle.value.startTyping().catch(noop);
 }
 
 function onTypingStop(): void {
-  void stopTyping().catch(() => { /* The server TTL also clears typing. */ });
+  void handle.value.stopTyping().catch(noop);
 }
 </script>
 

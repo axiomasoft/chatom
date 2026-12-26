@@ -43,18 +43,17 @@ export function usePropReactions(getMessage: () => StoredMessage): {
     active.add(emoji);
     const current = generation;
     const had = mine.has(emoji);
-    const present = !had;
     const msg = getMessage();
     const handle = chat.channel(msg.channel_id);
-    if (present) mine.add(emoji);
-    else mine.delete(emoji);
+    const apply = (present: boolean): void => {
+      if (present) mine.add(emoji);
+      else mine.delete(emoji);
+    };
+    apply(!had);
     try {
-      await (present ? handle.react(msg.id, emoji) : handle.unreact(msg.id, emoji));
+      await (had ? handle.unreact(msg.id, emoji) : handle.react(msg.id, emoji));
     } catch (error) {
-      if (current === generation) {
-        if (had) mine.add(emoji);
-        else mine.delete(emoji);
-      }
+      if (current === generation) apply(had);
       throw error;
     } finally {
       active.delete(emoji);

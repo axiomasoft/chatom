@@ -14,7 +14,7 @@ export function formatCalendarDay(iso: string): string {
   return (dayFmt ??= new Intl.DateTimeFormat([], { day: "numeric", month: "short", year: "numeric" })).format(Date.parse(iso));
 }
 
-export function dateKey(d: Date): string {
+function dateKey(d: Date): string {
   return [d.getFullYear(), d.getMonth(), d.getDate()].join("-");
 }
 

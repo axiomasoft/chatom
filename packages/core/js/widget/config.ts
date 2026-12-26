@@ -161,7 +161,6 @@ const ENUM_ATTRS: Record<string, readonly string[]> = {
 export function configFromAttributes(el: Element): WidgetConfig {
   const config: WidgetConfig = {};
   for (const attr of OBSERVED_ATTRIBUTES) {
-    if (!el.hasAttribute(attr)) continue;
     const value = el.getAttribute(attr);
     if (value === null) continue;
     if (attr === "default-open") {
