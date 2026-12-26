@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Configuration\ForumOptions;
 use Chatom\Forum\Internal\Plugin\ForumPurgeMember;
@@ -11,12 +15,18 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Testkit\Internal\Actors\TestActor;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Internal\Plugin\WebhookPurgeGuard;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
@@ -24,6 +34,7 @@ use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -183,4 +194,75 @@ it('cleans up forum search documents, read pointers, and accepted answer in Foru
         ->and(DB::table((new ForumTopicUserState)->getTable())->where('channel_id', $channelId)->value('last_seen_message_id'))->toBeNull()
         ->and($topic->fresh()?->accepted_message_id)->toBeNull()
         ->and((bool) $topic->fresh()?->needs_rerank)->toBeTrue();
+});
+
+function hardeningBindHeaderActors(): void
+{
+    $provider = new class implements ActorProvider
+    {
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return is_string($id) && $id !== '' ? $this->resolveById($id) : null;
+        }
+
+        public function resolveById(string|int $id): ?Actor
+        {
+            return new TestActor((string) $id);
+        }
+    };
+
+    ChatomConfig::set('chatom.actors.providers', [$provider::class]);
+    app()->instance($provider::class, $provider);
+}
+
+it('rejects non-regular message types over HTTP while preserving regular HTTP sends and PHP API system sends', function (): void {
+    hardeningBindHeaderActors();
+    $actorId = (string) Str::uuid7();
+
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by_type' => 'user',
+        'created_by_id' => $actorId,
+    ]);
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'actor_type' => 'user',
+        'actor_id' => $actorId,
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    foreach (['system', 'error', 'ephemeral', 'deleted'] as $spoofedType) {
+        $this->postJson(
+            route('chatom.messages.store', ['channel' => $channel->getKey()]),
+            ['body' => 'spoofed', 'type' => $spoofedType],
+            ['X-Chatom-Actor' => $actorId],
+        )->assertStatus(422);
+    }
+
+    $this->postJson(
+        route('chatom.messages.store', ['channel' => $channel->getKey()]),
+        ['body' => 'regular explicit', 'type' => 'regular'],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertCreated();
+
+    $this->postJson(
+        route('chatom.messages.store', ['channel' => $channel->getKey()]),
+        ['body' => 'regular omitted'],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertCreated();
+
+    $system = app(Messages::class)->send(new SendMessage(
+        channel: ChannelId::from((string) $channel->getKey()),
+        sender: ActorRef::of('user', $actorId),
+        content: MessageDocument::fromPlainText('server system notice'),
+        type: MessageType::System,
+    ))->message;
+
+    expect($system->type)->toBe(MessageType::System);
 });

@@ -540,3 +540,24 @@ it('allows a trusted member to edit a forum post above the low-trust cap', funct
 
     expect(ForumMessage::query()->findOrFail($messageId)->revision)->toBe($revision + 1);
 })->with('content_caps');
+
+it('cannot bypass forum content limits over HTTP by spoofing type=system', function (): void {
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    ChatomConfig::set('chatom-forum.moderation.content_limits.max_links', 1);
+
+    [$channelId] = openGateTopic();
+
+    $actorId = 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e';
+    seatGateMember($channelId, $actorId);
+    setGateTrust($actorId, 0);
+
+    $before = ForumMessage::query()->count();
+
+    test()->postJson(
+        route('chatom.messages.store', ['channel' => $channelId]),
+        ['content' => gateDocWithLinks(5), 'type' => 'system', 'space' => 'forum'],
+        gateHeaders($actorId),
+    )->assertStatus(422);
+
+    expect(ForumMessage::query()->count())->toBe($before);
+});
