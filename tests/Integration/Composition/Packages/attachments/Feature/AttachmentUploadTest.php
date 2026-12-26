@@ -902,3 +902,36 @@ it('sweeps only uploads with a known timestamp at or before the cutoff', functio
     'fresh' => [59, false],
     'missing timestamp' => [null, false],
 ]);
+
+it('does not classify M3U8 playlist uploads (audio/x-mpegurl) as MediaKind::Voice', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+
+    $probedKinds = [];
+    app()->instance(MediaProbe::class, new class($probedKinds) implements MediaProbe
+    {
+        /** @param array<int, MediaKind> $kinds */
+        public function __construct(private array &$kinds) {}
+
+        public function probe(UploadedFile $file, MediaKind $kind, MediaProbeResult $current): MediaProbeResult
+        {
+            $this->kinds[] = $kind;
+
+            return $current;
+        }
+    });
+
+    $file = UploadedFile::fake()->createWithContent(
+        'playlist.m3u8',
+        "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:10.0,\nfile:///etc/passwd\n#EXT-X-ENDLIST\n",
+    );
+
+    $response = $this->post(
+        route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => $file],
+        ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+    )->assertCreated();
+
+    expect($response->json('data.type'))->toBe(MediaKind::Document->value)
+        ->and($probedKinds)->not->toContain(MediaKind::Voice);
+});

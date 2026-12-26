@@ -220,12 +220,44 @@ final readonly class AttachmentService
         }
     }
 
+    /**
+     * Explicit allowlist of non-playlist audio MIME types eligible for MediaKind::Voice classification.
+     * Excludes playlist MIMEs (audio/x-mpegurl, audio/mpegurl, audio/vnd.apple.mpegurl, audio/x-scpls)
+     * so they never trigger voice media probing.
+     *
+     * @var list<string>
+     */
+    private const array ALLOWED_VOICE_MIMES = [
+        'audio/ogg',
+        'audio/opus',
+        'audio/mpeg',
+        'audio/mp3',
+        'audio/mp4',
+        'audio/x-m4a',
+        'audio/mp4a-latm',
+        'audio/webm',
+        'audio/wav',
+        'audio/x-wav',
+        'audio/flac',
+        'audio/x-flac',
+        'audio/aac',
+        'audio/x-aac',
+        'audio/amr',
+        'audio/3gpp',
+        'audio/3gpp2',
+        'audio/aiff',
+        'audio/x-aiff',
+        'audio/x-caf',
+    ];
+
     private function typeFromMime(string $mime): MediaKind
     {
+        $normalized = strtolower($mime);
+
         return match (true) {
-            str_starts_with($mime, 'image/') => MediaKind::Image,
-            str_starts_with($mime, 'video/') => MediaKind::Video,
-            str_starts_with($mime, 'audio/') => MediaKind::Voice,
+            str_starts_with($normalized, 'image/') => MediaKind::Image,
+            str_starts_with($normalized, 'video/') => MediaKind::Video,
+            in_array($normalized, self::ALLOWED_VOICE_MIMES, true) => MediaKind::Voice,
             default => MediaKind::Document,
         };
     }
