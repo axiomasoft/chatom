@@ -22,6 +22,7 @@ import {
   type ReactNode,
 } from "react";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { dayKey } from "../../shared/time.js";
 import { useMessages } from "../hooks/useMessages.js";
 import { useChatom } from "../context.js";
 import type { MentionResolver } from "./mentions.js";
@@ -65,33 +66,13 @@ type Row =
   | { kind: "message"; message: StoredMessage; own: boolean; grouped: boolean }
   | { kind: "divider"; key: string; label: string };
 
-/** `YYYY-M-D` bucket for a message's day (local), or `""` when unknown. */
-function dayKey(iso: string | null): string {
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  const d = new Date(ms);
-  return `${String(d.getFullYear())}-${String(d.getMonth())}-${String(d.getDate())}`;
-}
-
 /** A friendly day label (Today / Yesterday / locale date). */
-function dayLabel(iso: string): string {
-  const ms = Date.parse(iso);
-  const d = new Date(ms);
+function dayLabel(iso: string, key: string): string {
   const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
-  if (dayKey(iso) === dayKey(today.toISOString())) {
-    return "Today";
-  }
-  if (dayKey(iso) === dayKey(yesterday.toISOString())) {
-    return "Yesterday";
-  }
-  return d.toLocaleDateString([], {
+  if (key === dayKey(today.toISOString())) return "Today";
+  today.setDate(today.getDate() - 1);
+  if (key === dayKey(today.toISOString())) return "Yesterday";
+  return new Date(Date.parse(iso)).toLocaleDateString([], {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -121,25 +102,25 @@ export function MessageList({
   // grouping/ownership flags.
   const rows = useMemo<Row[]>(() => {
     const ordered = [...messages].reverse();
-    const me = chat.effectiveUserId;
+    const me = chat.effectiveActor;
     const out: Row[] = [];
     let prevDay = "";
     let prevSender: string | null = null;
 
     for (const message of ordered) {
       const day = dayKey(message.created_at);
-      if (day !== "" && day !== prevDay) {
+      if (day && day !== prevDay && message.created_at) {
         out.push({
           kind: "divider",
           key: `divider-${day}`,
-          label: dayLabel(required(message.created_at)),
+          label: dayLabel(message.created_at, day),
         });
         prevSender = null;
       }
       prevDay = day;
 
       const senderKey = `${message.sender.type}:${message.sender.id}`;
-      const own = me !== undefined && message.sender.type === "user" && message.sender.id === me;
+      const own = me?.type === message.sender.type && me.id === message.sender.id;
       const grouped = senderKey === prevSender;
       prevSender = senderKey;
 
@@ -228,10 +209,4 @@ export function MessageList({
       )}
     </div>
   );
-}
-
-/** Narrow an expected value and fail at the owning boundary if absent. */
-function required<T>(value: T | null | undefined): T {
-  if (value === null || value === undefined) throw new Error("Expected a present value.");
-  return value;
 }

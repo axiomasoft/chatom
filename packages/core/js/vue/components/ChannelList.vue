@@ -46,11 +46,11 @@ const AvatarComponent = computed<Component>(() =>
 );
 
 function unreadFor(channelId: string): number {
-  const me = chat.effectiveUserId;
+  const me = chat.effectiveActor;
   if (me === undefined) {
     return 0;
   }
-  return allMembers.value[channelId]?.[`user:${me}`] ?? 0;
+  return allMembers.value[channelId]?.[`${me.type}:${me.id}`] ?? 0;
 }
 
 function nameOf(channel: Channel): string {

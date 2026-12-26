@@ -19,7 +19,7 @@
  */
 
 import type { ChatomClient } from "./client.js";
-import type { Channel, ChannelId, UserId } from "./types.js";
+import type { ActorRef, Channel, ChannelId, UserId } from "./types.js";
 import { ChatomStore, type NormalizedState } from "./store.js";
 import {
   channelName,
@@ -58,6 +58,10 @@ export interface ChatomChatOptions {
    * Required for `send()`; can be set later via {@link ChatomChat.setUser}.
    */
   userId?: UserId;
+  /** Typed acting actor identity (takes precedence over `userId`/`actorType`). */
+  actor?: ActorRef;
+  /** Actor type paired with `userId` and `setUser()` (defaults to `"user"`). */
+  actorType?: string;
   /** Default space threaded into every REST call and into the realtime channel names. */
   space?: string;
   /** Tenant of the host (the server's `TenantContext`): realtime channel names start with `chatom.tenant.{tenant}.` inside it. */
@@ -104,7 +108,8 @@ export class ChatomChat {
   private readonly pageSize: number;
   private readonly generateId: ClientMessageIdFactory | undefined;
   private readonly backoff: BackoffScheduler;
-  private userId: UserId | undefined;
+  private actor: ActorRef | undefined;
+  private actorType: string;
   private actorVersion = 0;
   private actorTransitions = 0;
 
@@ -132,7 +137,12 @@ export class ChatomChat {
     this.tenant = options.tenant;
     this.pageSize = options.pageSize ?? 50;
     this.generateId = options.generateId;
-    this.userId = options.userId;
+    this.actorType = options.actor?.type ?? options.actorType ?? "user";
+    this.actor = options.actor
+      ? { type: options.actor.type, id: options.actor.id }
+      : options.userId !== undefined
+        ? { type: this.actorType, id: options.userId }
+        : undefined;
     this.backoff = new BackoffScheduler(options.backoff);
 
     if (options.onUnknownEvent) this.store.onUnknownEvent(options.onUnknownEvent);
@@ -165,9 +175,9 @@ export class ChatomChat {
     };
   }
 
-  /** Set the actor identifier; pending extension actions reject when the actor changes. Already-sent requests may still commit. */
-  setUser(userId: UserId): void {
-    if (this.userId === userId) return;
+  /** Set the typed acting actor; pending extension actions reject when the actor changes. Already-sent requests may still commit. */
+  setActor(actor: ActorRef): void {
+    if (this.actor?.type === actor.type && this.actor.id === actor.id) return;
     this.actorTransitions += 1;
     try {
       this.actorVersion += 1;
@@ -178,7 +188,8 @@ export class ChatomChat {
       invalidateExtensionActions(this.store);
       this.userSubscription?.();
       this.userSubscription = null;
-      this.userId = userId;
+      this.actorType = actor.type;
+      this.actor = { type: actor.type, id: actor.id };
       if (this.lifecycleSubs.length > 0 || this.channelSubs.size > 0) this.subscribeUser();
     } finally {
       this.actorTransitions -= 1;
@@ -194,6 +205,11 @@ export class ChatomChat {
         });
       }
     }
+  }
+
+  /** Set the actor identifier keeping the current `actorType` (default `"user"`). */
+  setUser(userId: UserId): void {
+    this.setActor({ type: this.actorType, id: userId });
   }
 
   /**
@@ -262,9 +278,14 @@ export class ChatomChat {
     return this.pageSize;
   }
 
+  /** The acting typed actor, when configured. */
+  get effectiveActor(): ActorRef | undefined {
+    return this.actor;
+  }
+
   /** @internal */
   get effectiveUserId(): UserId | undefined {
-    return this.userId;
+    return this.actor?.id;
   }
 
   /** @internal */
@@ -414,9 +435,9 @@ export class ChatomChat {
 
   /** Viewer-scoped facts (including delete-for-self) arrive on the actor's private channel. */
   private subscribeUser(): void {
-    if (this.userSubscription !== null || this.userId === undefined) return;
+    if (this.userSubscription !== null || this.actor === undefined) return;
     this.userSubscription = this.transport.subscribe(
-      userChannelName({ type: "user", id: this.userId }, this.tenant),
+      userChannelName(this.actor, this.tenant),
       (event, payload) => {
         if (!isChatomEnvelope(payload) || payload.chatomspace !== (this.space ?? "default")) return;
         const data = payload.data;

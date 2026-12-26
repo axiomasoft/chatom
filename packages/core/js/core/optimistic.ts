@@ -18,7 +18,7 @@
  */
 
 import type { ChatomClient } from "./client.js";
-import type { ChannelId, Message, SendMessageInput } from "./types.js";
+import type { ActorRef, ChannelId, Message, SendMessageInput } from "./types.js";
 import type { ChatomStore, StoredMessage } from "./store.js";
 
 /** A monotonic-ish client message id generator. */
@@ -47,6 +47,8 @@ export interface OptimisticSend {
 export interface SendOptimisticOptions {
   /** The acting user's id, used to author the optimistic placeholder. */
   senderId: string;
+  /** Optional typed acting actor (defaults to `{ type: "user", id: senderId }`). */
+  sender?: ActorRef;
   /** Override the id factory (tests). */
   generateId?: ClientMessageIdFactory;
   /** Space override threaded into the REST call. */
@@ -69,6 +71,7 @@ export function sendOptimistic(
   const generate = options.generateId ?? defaultClientMessageId;
   const clientMessageId = input.client_message_id ?? generate();
   const localId = clientMessageId;
+  const sender = options.sender ?? { type: "user", id: options.senderId };
 
   const body: SendMessageInput = {
     ...input,
@@ -85,7 +88,7 @@ export function sendOptimistic(
       localId,
       clientMessageId,
       channelId,
-      senderId: options.senderId,
+      sender,
       input: safeInput,
     });
     store.insertOptimistic(failedPlaceholder);
@@ -97,7 +100,7 @@ export function sendOptimistic(
     localId,
     clientMessageId,
     channelId,
-    senderId: options.senderId,
+    sender,
     input: detached,
   });
   const space = client.context.space(options.space);
@@ -303,7 +306,7 @@ function buildPlaceholder(args: {
   localId: string;
   clientMessageId: string;
   channelId: ChannelId;
-  senderId: string;
+  sender: ActorRef;
   input: SendMessageInput;
 }): StoredMessage {
   return {
@@ -315,7 +318,7 @@ function buildPlaceholder(args: {
 
     id: args.localId,
     channel_id: args.channelId,
-    sender: { type: "user", id: args.senderId },
+    sender: args.sender,
     type: args.input.type ?? "regular",
     status: "sending",
     body: args.input.body ?? null,

@@ -105,13 +105,14 @@ const activeChannelId = ref<string | null>(null);
 // own setup is above the provider boundary).
 const members = useSelector(chat.store.state, (s) => s.unreadCounts ?? {});
 const totalUnread = computed(() => {
-  const me = chat.effectiveUserId;
+  const me = chat.effectiveActor;
   if (me === undefined) {
     return 0;
   }
+  const key = `${me.type}:${me.id}`;
   let total = 0;
   for (const channelId of Object.keys(members.value)) {
-    total += members.value[channelId]?.[`user:${me}`] ?? 0;
+    total += members.value[channelId]?.[key] ?? 0;
   }
   return total;
 });

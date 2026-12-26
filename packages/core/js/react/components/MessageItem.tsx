@@ -15,8 +15,9 @@
  * are deferred (see package README "Deferred").
  */
 
-import { useMemo, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { formatClockTime } from "../../shared/time.js";
 import type { MentionResolver } from "./mentions.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import { Avatar as DefaultAvatar } from "./Avatar.js";
@@ -42,21 +43,6 @@ export interface MessageItemProps {
   onMentionClick?: ((actor: ActorRef) => void) | undefined;
 }
 
-/** `HH:MM` from an ISO timestamp; empty when unparseable/absent. */
-function timeOf(iso: string | null): string {
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  return new Date(ms).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 /* eslint-disable react-hooks/static-components -- Registry lookup returns pre-existing component identities. */
 export function MessageItem({
   message,
@@ -69,14 +55,14 @@ export function MessageItem({
   onMentionClick,
 }: MessageItemProps): ReactNode {
   const registry = useComponents();
-  const AvatarComponent = useMemo(() => resolveComponent(registry, "Avatar", DefaultAvatar), [registry]);
-  const BodyComponent = useMemo(() => resolveComponent(registry, "MessageBody", DefaultMessageBody), [registry]);
+  const AvatarComponent = resolveComponent(registry, "Avatar", DefaultAvatar);
+  const BodyComponent = resolveComponent(registry, "MessageBody", DefaultMessageBody);
 
   const status = message._local?.status;
   const isAgent = (message.sender_kind ?? message.chatomorigin) === "agent";
   const isDeleted = message.type === "deleted";
   const displayName = authorName ?? message.sender.id;
-  const time = useMemo(() => timeOf(message.created_at), [message.created_at]);
+  const time = formatClockTime(message.created_at);
 
   const className =
     "chatom-message" +

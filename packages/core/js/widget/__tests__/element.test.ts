@@ -427,4 +427,41 @@ describe("module plugins", () => {
     el.remove();
     await nextTick();
   });
+
+  it("supports actor-type attribute and configure({ actorType }) for non-user acting actors", async () => {
+    const echo = { private: vi.fn(() => ({ listen: vi.fn() })), leaveChannel: vi.fn(), disconnect: vi.fn() };
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const chats: ChatomChat[] = [];
+    host.addEventListener("chatom:chat-ready", (event) => {
+      chats.push((event as CustomEvent<{ chat: ChatomChat }>).detail.chat);
+    });
+
+    const el = document.createElement(TAG_NAME) as ChatomWidgetElement;
+    el.setAttribute("base-url", "https://api.test/api/v1/chatom");
+    el.setAttribute("actor-id", "42");
+    el.setAttribute("actor-type", "staff");
+    el.configure({ echo });
+    host.appendChild(el);
+    await flush();
+    await nextTick();
+
+    expect(el.getConfig().actorType).toBe("staff");
+    expect(chats).toHaveLength(1);
+    expect(chats[0]?.effectiveActor).toEqual({ type: "staff", id: "42" });
+    expect(echo.private).toHaveBeenCalledWith("chatom.user.staff:42");
+
+    el.setAttribute("actor-type", "agent");
+    await flush();
+    await nextTick();
+    expect(chats).toHaveLength(2);
+    expect(chats[1]?.effectiveActor).toEqual({ type: "agent", id: "42" });
+    expect(echo.private).toHaveBeenCalledWith("chatom.user.agent:42");
+
+    el.removeAttribute("actor-type");
+    expect(el.getConfig().actorType).toBeUndefined();
+    el.remove();
+    await nextTick();
+  });
 });
+

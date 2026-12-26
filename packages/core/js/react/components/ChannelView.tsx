@@ -12,7 +12,7 @@
  * Reuses the SAME `chatom-channel-view*` class hooks as the Vue adapter.
  */
 
-import { useMemo, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { ActorRef } from "@axiomasoft/chatom";
 import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../hooks/useChannel.js";
@@ -51,9 +51,9 @@ export function ChannelView({
   const { start: startTyping, stop: stopTyping } = useTyping(channelId);
 
   const registry = useComponents();
-  const InputComponent = useMemo(() => resolveComponent(registry, "MessageInput", DefaultMessageInput), [registry]);
-  const TypingComponent = useMemo(() => resolveComponent(registry, "TypingIndicator", DefaultTypingIndicator), [registry]);
-  const AvatarComponent = useMemo(() => resolveComponent(registry, "Avatar", DefaultAvatar), [registry]);
+  const InputComponent = resolveComponent(registry, "MessageInput", DefaultMessageInput);
+  const TypingComponent = resolveComponent(registry, "TypingIndicator", DefaultTypingIndicator);
+  const AvatarComponent = resolveComponent(registry, "Avatar", DefaultAvatar);
 
   const title = channel?.name ?? channelId;
   const memberCount = channel?.member_count ?? members.length;

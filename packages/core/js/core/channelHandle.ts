@@ -111,17 +111,18 @@ export class ChannelHandle {
    * or a full {@link SendMessageInput}. Requires a known actor identifier.
    */
   send(input: string | SendMessageInput): OptimisticSend {
-    const userId = this.chat.effectiveUserId;
-    if (userId === undefined) {
+    const actor = this.chat.effectiveActor;
+    if (actor === undefined) {
       throw new Error(
-        "ChatomChat.send requires an actor identifier. Pass `userId` to the options or call setUser().",
+        "ChatomChat.send requires an actor identifier. Pass `actor` or `userId` to the options or call setActor()/setUser().",
       );
     }
     const payload: SendMessageInput =
       typeof input === "string" ? { body: input } : input;
 
     return sendOptimistic(this.chat.client, this.chat.store, this.id, payload, {
-      senderId: userId,
+      senderId: actor.id,
+      sender: actor,
       ...(this.chat.idFactory !== undefined
         ? { generateId: this.chat.idFactory }
         : {}),
@@ -133,8 +134,8 @@ export class ChannelHandle {
 
   /** Retry a previously-failed optimistic message by its local id. */
   retry(localId: string): OptimisticSend | undefined {
-    const userId = this.chat.effectiveUserId;
-    if (userId === undefined) {
+    const actor = this.chat.effectiveActor;
+    if (actor === undefined) {
       throw new Error("ChatomChat.retry requires an actor identifier.");
     }
     return retryOptimistic(
@@ -143,7 +144,8 @@ export class ChannelHandle {
       this.id,
       localId,
       {
-        senderId: userId,
+        senderId: actor.id,
+        sender: actor,
         ...(this.chat.idFactory !== undefined
           ? { generateId: this.chat.idFactory }
           : {}),
@@ -260,7 +262,7 @@ export class ChannelHandle {
       upTo !== undefined ? { up_to: upTo } : {},
       this.spaceOpts(),
     );
-    const me = this.chat.effectiveUserId;
+    const me = this.chat.effectiveActor;
     if (me !== undefined) {
       // The read response supplies a count, not the committed watermark (a stale upTo may be a no-op).
       this.chat.store.applyMessageRead(this.id, me, undefined, result.unread_count);

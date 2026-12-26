@@ -320,4 +320,47 @@ describe("adapter components", () => {
     expect(renders).toBe(baseRenders + 1);
     chat.disconnect();
   });
+
+  it("handles typed ActorRef identity across MessageList, ChannelList, and useReadReceipts", async () => {
+    const [{ ChannelList }, { channelPage }] = await Promise.all([
+      import("../components/ChannelList.js"),
+      import("./helpers.js"),
+    ]);
+    const staff = { type: "staff", id: "42" };
+    const humanSameId = { type: "user", id: "42" };
+    const messages = [
+      serverMessage({ id: "m-staff", channel_id: "c", sender: staff, body: "staff" }),
+      serverMessage({ id: "m-human", channel_id: "c", sender: humanSameId, body: "human" }),
+    ];
+    const fetch: FetchLike = (url) => Promise.resolve(new Response(
+      JSON.stringify(url.includes("/recovery") ? recovery(messages, null, "c") : channelPage([channelRecord("c", "Support")])),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    ));
+    const { chat } = makeChat(fetch, { actor: staff });
+    chat.store.applyMessageRead("c", staff, null, 4);
+    chat.store.applyMessageRead("c", humanSameId, null, 9);
+
+    const view = render(
+      <>
+        <ChannelList />
+        <MessageList channelId="c" />
+      </>,
+      { wrapper: wrap(chat) },
+    );
+
+    await waitFor(() => {
+      const staffRow = view.container.querySelector('[data-message-id="m-staff"]');
+      const humanRow = view.container.querySelector('[data-message-id="m-human"]');
+      expect(staffRow?.className).toContain("chatom-message--own");
+      expect(humanRow?.className).not.toContain("chatom-message--own");
+      expect(view.container.querySelector(".chatom-badge")?.textContent).toBe("4");
+    });
+
+    const defaultHook = renderHook(() => useReadReceipts("c"), { wrapper: wrap(chat) });
+    expect(defaultHook.result.current.unreadCount).toBe(4);
+    const explicitHook = renderHook(() => useReadReceipts("c", humanSameId), { wrapper: wrap(chat) });
+    expect(explicitHook.result.current.unreadCount).toBe(9);
+    chat.disconnect();
+  });
 });
+

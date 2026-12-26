@@ -103,7 +103,7 @@ function dayLabel(iso: string): string {
 // grouping/ownership flags for display.
 const rows = computed<Row[]>(() => {
   const ordered = [...messages.value].reverse();
-  const me = chat.effectiveUserId;
+  const me = chat.effectiveActor;
   const out: Row[] = [];
   let prevDay = "";
   let prevSender: string | null = null;
@@ -121,7 +121,7 @@ const rows = computed<Row[]>(() => {
     prevDay = day;
 
     const senderKey = `${message.sender.type}:${message.sender.id}`;
-    const own = me !== undefined && message.sender.type === "user" && message.sender.id === me;
+    const own = me?.type === message.sender.type && me.id === message.sender.id;
     const grouped = senderKey === prevSender;
     prevSender = senderKey;
 

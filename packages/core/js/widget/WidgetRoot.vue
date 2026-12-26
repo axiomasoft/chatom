@@ -99,6 +99,7 @@ const connectionKey = computed(() =>
   JSON.stringify({
     baseUrl: props.config.baseUrl ?? null,
     actorId: props.config.actorId ?? null,
+    actorType: props.config.actorType ?? null,
     authToken: props.config.authToken ?? null,
     actorHeader: props.config.actorHeader ?? null,
     space: props.config.space ?? null,
@@ -160,7 +161,11 @@ function build(): void {
   const next = new ChatomChat({
     client,
     ...(transport !== undefined ? { transport } : {}),
-    ...(config.actorId !== undefined ? { userId: config.actorId } : {}),
+    ...(config.actorId !== undefined
+      ? { actor: { type: config.actorType ?? "user", id: config.actorId } }
+      : config.actorType !== undefined
+        ? { actorType: config.actorType }
+        : {}),
     ...(config.space !== undefined ? { space: config.space } : {}),
     ...(config.tenant !== undefined ? { tenant: config.tenant } : {}),
   });

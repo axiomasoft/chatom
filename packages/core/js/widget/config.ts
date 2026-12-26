@@ -54,6 +54,8 @@ export interface WidgetConfig {
   baseUrl?: string;
   /** Acting actor identifier — authors optimistic sends and marks "me". */
   actorId?: string;
+  /** Acting actor type paired with `actorId` (defaults to `"user"`). */
+  actorType?: string;
   /** Bearer token; shorthand for `auth: { Authorization: "Bearer <token>" }`. */
   authToken?: string;
   /** Name of a custom actor header (default `X-Chatom-Actor`) paired with `actorId`. */
@@ -103,6 +105,7 @@ export interface WidgetConfig {
 export const OBSERVED_ATTRIBUTES = [
   "base-url",
   "actor-id",
+  "actor-type",
   "auth-token",
   "actor-header",
   "space",
@@ -118,6 +121,7 @@ export const OBSERVED_ATTRIBUTES = [
 export const ATTRIBUTE_CONFIG_KEYS: Record<(typeof OBSERVED_ATTRIBUTES)[number], keyof WidgetConfig> = {
   "base-url": "baseUrl",
   "actor-id": "actorId",
+  "actor-type": "actorType",
   "auth-token": "authToken",
   "actor-header": "actorHeader",
   space: "space",
@@ -142,6 +146,8 @@ export function configFromAttributes(el: Element): WidgetConfig {
   if (baseUrl !== undefined) config.baseUrl = baseUrl;
   const actorId = read("actor-id");
   if (actorId !== undefined) config.actorId = actorId;
+  const actorType = read("actor-type");
+  if (actorType !== undefined) config.actorType = actorType;
   const authToken = read("auth-token");
   if (authToken !== undefined) config.authToken = authToken;
   const actorHeader = read("actor-header");

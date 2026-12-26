@@ -13,6 +13,7 @@
 
 import { type ComponentType, type ReactNode } from "react";
 import type { Channel } from "@axiomasoft/chatom";
+import { formatClockTime } from "../../shared/time.js";
 import { useChannels } from "../hooks/useChannels.js";
 import { useChatom } from "../context.js";
 import { useSignal } from "../useSignal.js";
@@ -29,22 +30,6 @@ export interface ChannelListProps {
 
 function nameOf(channel: Channel): string {
   return channel.name ?? channel.id;
-}
-
-/** `HH:MM` from the channel's last-activity timestamp; empty when absent. */
-function timeOf(channel: Channel): string {
-  const iso = channel.last_message_at;
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  return new Date(ms).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 export function ChannelList({
@@ -65,13 +50,9 @@ export function ChannelList({
   }> | undefined) ?? null;
   const AvatarComponent = resolveComponent(registry, "Avatar", DefaultAvatar);
 
-  function unreadFor(channelId: string): number {
-    const me = chat.effectiveUserId;
-    if (me === undefined) {
-      return 0;
-    }
-    return state.unreadCounts?.[channelId]?.[`user:${me}`] ?? 0;
-  }
+  const me = chat.effectiveActor;
+  const meKey = me ? `${me.type}:${me.id}` : "";
+  const unreadFor = (channelId: string): number => (meKey ? (state.unreadCounts?.[channelId]?.[meKey] ?? 0) : 0);
 
   const isEmpty = channels.length === 0;
 
@@ -105,6 +86,7 @@ export function ChannelList({
         {channels.map((channel) => {
           const unread = unreadFor(channel.id);
           const active = channel.id === activeChannelId;
+          const time = formatClockTime(channel.last_message_at);
           return (
             <li
               key={channel.id}
@@ -133,9 +115,9 @@ export function ChannelList({
                       <span className="chatom-channel-list__name">
                         {nameOf(channel)}
                       </span>
-                      {timeOf(channel) && (
+                      {time && (
                         <time className="chatom-channel-list__time">
-                          {timeOf(channel)}
+                          {time}
                         </time>
                       )}
                     </span>
