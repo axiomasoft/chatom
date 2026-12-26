@@ -1,5 +1,5 @@
 import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { mount } from "@vue/test-utils";
 import { channelName } from "@axiomasoft/chatom";
@@ -268,3 +268,67 @@ describe("agent message identity", () => {
     safeAvatar.unmount();
   });
 });
+
+describe("MessageList reactivity scaling", () => {
+  it("registers a constant number of store listeners for 120 messages and avoids row cascades on typing/presence", async () => {
+    const messages = Array.from({ length: 120 }, (_, i) =>
+      serverMessage({
+        id: `m-${String(i).padStart(3, "0")}`,
+        body: `Message ${String(i)}`,
+        created_at: new Date(Date.UTC(2026, 5, 1, 10, Math.floor(i / 60), i % 60)).toISOString(),
+        reaction_summary: i % 5 === 0 ? { "👍": 1 } : {},
+        viewer_state: i % 10 === 0 ? { own_reactions: ["👍"] } : null,
+      }),
+    );
+    const snapshot = recovery(messages);
+    snapshot.pins = [{ id: "pin-1", message_id: "m-050" }];
+    const { fetch } = makeFetch([{ json: snapshot }]);
+    const { chat } = makeChat(fetch, { userId: "42" });
+
+    const storeSubscribe = vi.spyOn(chat.store, "subscribe");
+    const stateSubscribe = vi.spyOn(chat.store.state, "subscribe");
+    const formatTime = vi.fn((iso: string) => iso.slice(11, 16));
+
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(
+              ChatProvider,
+              { chat, formatTime } as never,
+              { default: () => h(MessageList, { channelId: "c" }) },
+            );
+        },
+      }),
+    );
+    await flush();
+    await nextTick();
+
+    expect(wrapper.findAll('[data-testid="message"]')).toHaveLength(120);
+    // Zero per-row store.subscribe() listeners (MessageReactions/MessageActions read props + injected pins).
+    expect(storeSubscribe).toHaveBeenCalledTimes(0);
+    // Constant number of store.state subscriptions (messages, cursor, loading, hoisted pins) — not O(N).
+    expect(stateSubscribe.mock.calls.length).toBeLessThanOrEqual(6);
+
+    // Hoisted pin Set marks m-050 as pinned and others as unpinned.
+    const pinnedRow = wrapper.find('[data-message-id="m-050"]');
+    expect(pinnedRow.find('[aria-label="Unpin message"]').exists()).toBe(true);
+    const unpinnedRow = wrapper.find('[data-message-id="m-051"]');
+    expect(unpinnedRow.find('[aria-label="Pin message"]').exists()).toBe(true);
+
+    // Unrelated typing, presence, and other-channel mutations must not re-run row formatting.
+    const callsAfterMount = formatTime.mock.calls.length;
+    expect(callsAfterMount).toBe(120);
+    chat.store.setTyping("c", "u-other");
+    chat.store.setPresence("c", ["u-other"]);
+    chat.store.upsertMessages("other-channel", [
+      serverMessage({ id: "other-1", channel_id: "other-channel", body: "unrelated" }),
+    ]);
+    await nextTick();
+    expect(formatTime).toHaveBeenCalledTimes(callsAfterMount);
+
+    wrapper.unmount();
+    chat.disconnect();
+  });
+});
+

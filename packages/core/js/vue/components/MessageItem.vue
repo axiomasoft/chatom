@@ -22,7 +22,7 @@
  */
 import { computed, nextTick, ref, watch, type Component } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
-import { useMessageActions } from "../composables/useMessageActions.js";
+import { useChatom } from "../composables/useChatom.js";
 import { useI18n } from "../keys.js";
 import type { MentionResolver } from "./mentions.js";
 import { FILE_LIST_SLOT, useExtensions } from "../content/nodes.js";
@@ -83,6 +83,7 @@ const ActionsComponent = computed<Component>(() =>
   resolveComponent(registry, "MessageActions", DefaultMessageActions),
 );
 
+const chat = useChatom();
 const { t, time: formatTime } = useI18n();
 
 // -- derived display state ----------------------------------------------------
@@ -95,13 +96,6 @@ const displayName = computed(() => props.authorName ?? props.message.sender.id);
 const time = computed(() => formatTime(props.message.created_at));
 
 // -- edit-in-place ------------------------------------------------------------
-const { edit } = useMessageActions(
-  () => props.message.channel_id,
-  () => props.message.id,
-  () => props.message.sender.id,
-  () => props.message.sender.type,
-);
-
 const editing = ref(false);
 const draft = ref("");
 const saving = ref(false);
@@ -128,7 +122,7 @@ async function saveEdit(): Promise<void> {
   saving.value = true;
   editError.value = false;
   try {
-    await edit(next);
+    await chat.channel(props.message.channel_id).edit(props.message.id, next);
     editing.value = false;
   } catch (error) {
     editError.value = true;

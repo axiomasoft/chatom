@@ -15,12 +15,12 @@
  * `#load-more` and `#empty` slots cover those affordances. `retry` is re-emitted
  * so a parent can wire it to `useSendMessage().retry`.
  */
-import { computed, nextTick, ref, watch, type Component } from "vue";
+import { computed, nextTick, provide, ref, watch, type Component } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
-import { dayKey } from "../../shared/time.js";
+import { dayKey, recentDayKeys } from "../../shared/time.js";
 import { useMessages } from "../composables/useMessages.js";
 import { useChatom } from "../composables/useChatom.js";
-import { useI18n } from "../keys.js";
+import { channelPins, pinsKey, useI18n } from "../keys.js";
 import type { MentionResolver } from "./mentions.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultMessageItem from "./MessageItem.vue";
@@ -55,6 +55,8 @@ const { messages, loading, hasMore, loadMore } = useMessages(
   () => props.channelId,
 );
 
+provide(pinsKey, channelPins(chat, () => props.channelId));
+
 /** A display row: either a message (with derived flags) or a date divider. */
 interface MessageRow {
   kind: "message";
@@ -72,19 +74,22 @@ type Row = MessageRow | DividerRow;
 // Store order is newest-first; display oldest-first and weave in dividers +
 // grouping/ownership flags for display.
 const rows = computed<Row[]>(() => {
-  const ordered = [...messages.value].reverse();
+  const list = messages.value;
   const me = chat.effectiveActor;
+  const keys = recentDayKeys();
   const out: Row[] = [];
   let prevDay = "";
   let prevSender: string | null = null;
 
-  for (const message of ordered) {
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const message = list[i];
+    if (!message) continue;
     const day = dayKey(message.created_at);
     if (day && day !== prevDay && message.created_at) {
       out.push({
         kind: "divider",
         key: `divider-${day}`,
-        label: formatDay(message.created_at, day),
+        label: formatDay(message.created_at, day, keys),
       });
       prevSender = null;
     }

@@ -468,6 +468,42 @@ describe("PollRenderer (chatom.poll) — graceful degradation", () => {
         .text(),
     ).toContain("0");
   });
+
+  it("ignores unrelated typing/presence store updates without resetting local selection", async () => {
+    const config = pollConfig([
+      { id: "pizza", label: "Pizza" },
+      { id: "sushi", label: "Sushi" },
+    ]);
+    const start = { tallies: { pizza: 0, sushi: 0 }, totalVotes: 0 };
+    const { fetch } = makeFetch([
+      {
+        json: {
+          data: {
+            instanceId: INSTANCE,
+            tallies: { pizza: 1, sushi: 0 },
+            totalVotes: 1,
+            voted: "pizza",
+          },
+        },
+      },
+    ]);
+    const { chat } = makeChat(fetch, { userId: "u-me" });
+    seed(chat, start);
+    const wrapper = mountPoll(chat, pollDoc(config));
+
+    const pizza = () => wrapper.find('[data-testid="poll-option-pizza"]');
+    await pizza().trigger("click");
+    await flushAll();
+    await nextTick();
+    expect(pizza().attributes("aria-checked")).toBe("true");
+
+    // Unrelated store updates must not re-fire viewer_state projection and wipe votedIds.
+    chat.store.setTyping(CHANNEL, "u-other");
+    chat.store.setPresence(CHANNEL, ["u-other"]);
+    await nextTick();
+    expect(pizza().attributes("aria-checked")).toBe("true");
+    wrapper.unmount();
+  });
 });
 
 /** Flush microtasks + the macrotask the fake fetch resolves on. */
