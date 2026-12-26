@@ -324,6 +324,45 @@ it('rejects a document whose schemaVersion is from the future', function (): voi
     }
 });
 
+it('rejects a document whose schemaVersion is below 1', function (int $version): void {
+    try {
+        documentValidator()->validate(validatorDocOf([], schemaVersion: $version));
+
+        throw new RuntimeException("Expected a rejection for schemaVersion [{$version}].");
+    } catch (MessageRejectedException $e) {
+        expect($e->reason()->code())->toBe('content_invalid:unsupported_schema_version');
+    }
+})->with([
+    'zero' => [0],
+    'negative' => [-1],
+]);
+
+it('rejects malformed, control-char, authority-backslash, and invalid mailto link hrefs', function (string $href, string $expectedCode): void {
+    try {
+        documentValidator()->validate(validatorDocOf([
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'link', 'attrs' => ['href' => $href]],
+            ]],
+        ]));
+
+        throw new RuntimeException("Expected a rejection for link href [{$href}].");
+    } catch (MessageRejectedException $e) {
+        expect($e->reason()->code())->toBe($expectedCode);
+    }
+})->with([
+    'relative http scheme' => ['http:foo', 'content_invalid:link_invalid_href'],
+    'relative https scheme' => ['https:example.test', 'content_invalid:link_invalid_href'],
+    'hostless https' => ['https:///no-host', 'content_invalid:link_protocol_not_allowed:'],
+    'backslash in authority with userinfo' => ['https://good.test\\@evil.test', 'content_invalid:link_invalid_href'],
+    'backslash in authority path' => ['https://evil.test\\path', 'content_invalid:link_invalid_href'],
+    'empty mailto' => ['mailto:', 'content_invalid:link_invalid_href'],
+    'whitespace in mailto' => ['mailto:a b@example.test', 'content_invalid:link_invalid_href'],
+    'newline control char in https' => ["https://example.test/\nfoo", 'content_invalid:link_invalid_href'],
+    'NUL control char in https' => ["https://example.test/\0foo", 'content_invalid:link_invalid_href'],
+    'DEL control char in mailto' => ["mailto:a@example.test\x7f", 'content_invalid:link_invalid_href'],
+    'leading whitespace before https' => [' https://example.test', 'content_invalid:link_protocol_not_allowed:'],
+]);
+
 it('rejects a node whose content is not a list', function (): void {
     try {
         documentValidator()->validate(validatorDocOf([['type' => 'paragraph', 'content' => 'oops']]));

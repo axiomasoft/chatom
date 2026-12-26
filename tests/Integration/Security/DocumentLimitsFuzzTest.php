@@ -158,6 +158,30 @@ it('DocumentLimitsFuzz accepts the limit and rejects one past it with a stable c
     ];
 }));
 
+it('rejects non-positive schemaVersion and malformed link hrefs consistently', function (array $payload, string $expectedCode): void {
+    $validator = new DocumentValidator(limits: new MessageLimits(
+        maxLength: 100_000,
+        maxNodes: 10_000,
+        maxContentBytes: 1_000_000,
+        maxDepth: 64,
+    ));
+
+    expect(fn () => $validator->validate(MessageDocument::fromArray($payload)))
+        ->toThrow(MessageRejectedException::class);
+
+    try {
+        $validator->validate(MessageDocument::fromArray($payload));
+    } catch (MessageRejectedException $exception) {
+        expect($exception->reason()->code())->toBe($expectedCode);
+    }
+})->with([
+    'schemaVersion 0' => [['schemaVersion' => 0, 'type' => 'doc', 'content' => []], 'content_invalid:unsupported_schema_version'],
+    'schemaVersion -1' => [['schemaVersion' => -1, 'type' => 'doc', 'content' => []], 'content_invalid:unsupported_schema_version'],
+    'relative http scheme' => [['schemaVersion' => 1, 'type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'link', 'attrs' => ['href' => 'http:foo']]]]]], 'content_invalid:link_invalid_href'],
+    'authority backslash' => [['schemaVersion' => 1, 'type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'link', 'attrs' => ['href' => 'https://good.test\\@evil.test']]]]]], 'content_invalid:link_invalid_href'],
+    'empty mailto' => [['schemaVersion' => 1, 'type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'link', 'attrs' => ['href' => 'mailto:']]]]]], 'content_invalid:link_invalid_href'],
+]);
+
 /**
  * @return array<string, mixed>
  */
