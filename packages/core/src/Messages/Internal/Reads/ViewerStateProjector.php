@@ -77,10 +77,19 @@ final readonly class ViewerStateProjector
      *
      * @param  iterable<int, Message>  $messages
      * @param  array<string, list<string>>|null  $ownReactions  A space-bound batch already read by recovery.
+     * @param  array<array-key, MessageDocument>  $documents  Optional pre-parsed canonical documents keyed by message key.
      * @return array<string, array<string, mixed>> message id => viewer_state
      */
-    public function forPage(iterable $messages, Actor $viewer, ?string $space = null, ?string $channelId = null, ?array $ownReactions = null): array
-    {
+    public function forPage(
+        iterable $messages,
+        Actor $viewer,
+        ?string $space = null,
+        ?string $channelId = null,
+        ?array $ownReactions = null,
+        ?Channel $channel = null,
+        ?ChannelMember $member = null,
+        array $documents = [],
+    ): array {
         $items = [];
         foreach ($messages as $message) {
             $id = Values::string($message->getKey());
@@ -91,7 +100,7 @@ final readonly class ViewerStateProjector
                 'silent' => (bool) $message->getAttribute('silent'),
                 'streamShown' => ReadVisibilityRule::stream()->shows($message),
                 'position' => $position === null ? null : Values::integer($position),
-                'content' => $this->document(message: $message),
+                'content' => $documents[$id] ?? $this->document(message: $message),
                 'space' => $space ?? $message->chatomSpaceId(),
             ];
         }
@@ -102,7 +111,7 @@ final readonly class ViewerStateProjector
 
         $viewerId = $this->container->make(ActorDirectory::class)->refOf($viewer);
 
-        return $this->projectItems($items, $viewerId, $space, $channelId, $ownReactions);
+        return $this->projectItems($items, $viewerId, $space, $channelId, $ownReactions, $channel, $member);
     }
 
     /**
@@ -112,7 +121,7 @@ final readonly class ViewerStateProjector
      * @param  array<string, list<string>>|null  $ownReactions
      * @return array<string, array<string, mixed>> message id => viewer_state
      */
-    public function forSnapshots(array $snapshots, ActorRef $viewer, ?string $space = null, ?string $channelId = null, ?array $ownReactions = null): array
+    public function forSnapshots(array $snapshots, ActorRef $viewer, ?string $space = null, ?string $channelId = null, ?array $ownReactions = null, ?Channel $channel = null, ?ChannelMember $member = null): array
     {
         if ($snapshots === []) {
             return [];
@@ -132,7 +141,7 @@ final readonly class ViewerStateProjector
             ];
         }
 
-        return $this->projectItems($items, $viewer, $space, $channelId, $ownReactions);
+        return $this->projectItems($items, $viewer, $space, $channelId, $ownReactions, $channel, $member);
     }
 
     /**
@@ -140,8 +149,15 @@ final readonly class ViewerStateProjector
      * @param  array<string, list<string>>|null  $ownReactions
      * @return array<string, array<string, mixed>>
      */
-    private function projectItems(array $items, ActorRef $viewerId, ?string $space, ?string $channelId, ?array $ownReactions): array
-    {
+    private function projectItems(
+        array $items,
+        ActorRef $viewerId,
+        ?string $space,
+        ?string $channelId,
+        ?array $ownReactions,
+        ?Channel $channel,
+        ?ChannelMember $member,
+    ): array {
         $messageIds = array_map(strval(...), array_keys($items));
 
         $ownReactions ??= $this->reactions()->ownReactionsForViewer(
@@ -157,12 +173,12 @@ final readonly class ViewerStateProjector
         // and the capabilities projection (no second membership query). Null when the
         // channel is standalone (channelId === null) or the viewer is not a member —
         // both overlays are then skipped, keeping viewer_state sparse.
-        $member = $this->resolveMember(viewerId: $viewerId, space: $space, channelId: $channelId);
+        $resolvedMember = $this->reuseOrResolveMember(viewerId: $viewerId, space: $space, channelId: $channelId, preloaded: $member);
 
         $readState = $this->loadReadState(
             items: $items,
             viewerId: $viewerId,
-            member: $member,
+            member: $resolvedMember,
         );
 
         $capabilities = $this->loadCapabilities(
@@ -170,7 +186,8 @@ final readonly class ViewerStateProjector
             viewerId: $viewerId,
             space: $space,
             channelId: $channelId,
-            member: $member,
+            member: $resolvedMember,
+            channel: $channel,
         );
 
         return $this->merge(
@@ -180,6 +197,24 @@ final readonly class ViewerStateProjector
             readState: $readState,
             capabilities: $capabilities,
         );
+    }
+
+    private function reuseOrResolveMember(ActorRef $viewerId, ?string $space, ?string $channelId, ?ChannelMember $preloaded): ?ChannelMember
+    {
+        if ($channelId === null) {
+            return null;
+        }
+
+        if (
+            $preloaded instanceof ChannelMember
+            && $preloaded->left_at === null
+            && Values::string($preloaded->channel_id) === $channelId
+            && ActorRef::of(Values::string($preloaded->actor_type), Values::string($preloaded->actor_id))->equals($viewerId)
+        ) {
+            return $preloaded;
+        }
+
+        return $this->resolveMember(viewerId: $viewerId, space: $space, channelId: $channelId);
     }
 
     /**
@@ -291,18 +326,21 @@ final readonly class ViewerStateProjector
         ?string $space,
         ?string $channelId,
         ?ChannelMember $member,
+        ?Channel $channel = null,
     ): array {
         if ($channelId === null || ! $member instanceof ChannelMember) {
             return [];
         }
 
-        $channel = $this->channels()->find(id: $channelId, space: $space);
+        $resolvedChannel = $channel instanceof Channel && Values::string($channel->getKey()) === $channelId
+            ? $channel
+            : $this->channels()->find(id: $channelId, space: $space);
 
-        if (! $channel instanceof Channel) {
+        if (! $resolvedChannel instanceof Channel) {
             return [];
         }
 
-        $channelType = Values::string($channel->getAttribute('type'));
+        $channelType = Values::string($resolvedChannel->getAttribute('type'));
         $authorization = $this->authorization();
         $canEditOwn = $authorization->allows(member: $member, action: ChannelAction::EditOwnMessage, channelType: $channelType);
         $canDeleteOwn = $authorization->allows(member: $member, action: ChannelAction::DeleteOwnMessage, channelType: $channelType);

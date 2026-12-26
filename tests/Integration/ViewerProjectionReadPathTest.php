@@ -25,6 +25,7 @@ use Chatom\Reactions\Models\Reaction;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Chatom\Testkit\Internal\Services\QueryProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -807,4 +808,31 @@ it('omits the read overlay on a silent foreign message (parity with countUnread)
 
     $silentState = vpEntry($response, (string) $silent->getKey())['viewer_state'] ?? [];
     expect($silentState)->not->toHaveKey('read');
+});
+
+it('queries chatom_channels only once on HTTP GET messages.index while computing viewer capabilities', function (): void {
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef']);
+    $m1 = vpPlainMessage($channel, $author, body: 'hello');
+    $m2 = vpPlainMessage($channel, $author, body: 'world');
+
+    $response = null;
+    $trace = QueryProbe::capture(function () use ($channel, &$response): void {
+        $response = vpHistory($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef')->assertOk();
+    });
+
+    $channelQueries = array_values(array_filter(
+        $trace->queries,
+        static fn (array $query): bool => str_contains(str_replace(['"', '`'], '', strtolower($query['sql'])), 'from chatom_channels'),
+    ));
+
+    expect($channelQueries)->toHaveCount(1)
+        ->and(vpEntry($response, (string) $m1->getKey())['viewer_state']['capabilities'])->toBe([
+            'can_edit' => true,
+            'can_delete' => true,
+        ])
+        ->and(vpEntry($response, (string) $m2->getKey())['viewer_state']['capabilities'])->toBe([
+            'can_edit' => true,
+            'can_delete' => true,
+        ]);
 });

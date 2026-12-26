@@ -57,9 +57,12 @@ final readonly class MessageExtensionResolver
      *
      * @return list<ResolvedExtension>
      */
-    public function resolve(Message $message, ?string $space = null): array
+    public function resolve(Message $message, ?string $space = null, ?MessageDocument $document = null): array
     {
-        return $this->resolveMany(messages: [$message], space: $space)[$this->key($message)] ?? [];
+        $key = $this->key($message);
+        $documents = $document instanceof MessageDocument ? [$key => $document] : [];
+
+        return $this->resolveMany(messages: [$message], space: $space, documents: $documents)[$key] ?? [];
     }
 
     /**
@@ -67,9 +70,10 @@ final readonly class MessageExtensionResolver
      * stateful kind's child rows to avoid N+1.
      *
      * @param  iterable<int, Message>  $messages
+     * @param  array<array-key, MessageDocument>  $documents  Optional pre-parsed canonical documents keyed by message key
      * @return array<array-key, list<ResolvedExtension>> message key (a bigint key is an int) => resolved nodes
      */
-    public function resolveMany(iterable $messages, ?string $space = null): array
+    public function resolveMany(iterable $messages, ?string $space = null, array $documents = []): array
     {
         $messages = $this->index(messages: $messages);
 
@@ -81,7 +85,8 @@ final readonly class MessageExtensionResolver
         $hasNodes = false;
 
         foreach ($messages as $key => $message) {
-            $extNodes = $this->document(message: $message)?->extensionNodes() ?? [];
+            $document = $documents[$key] ?? $this->document(message: $message);
+            $extNodes = $document?->extensionNodes() ?? [];
             $nodes[$key] = $extNodes;
             if ($extNodes !== []) {
                 $hasNodes = true;

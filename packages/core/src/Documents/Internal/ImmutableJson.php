@@ -15,7 +15,7 @@ final class ImmutableJson
     /** @return ($value is array ? array<array-key, mixed> : scalar|null) */
     public static function copy(mixed $value, int $depth = 0): mixed
     {
-        if (is_string($value) && preg_match('//u', $value) !== 1) {
+        if (is_string($value) && ! mb_check_encoding($value, 'UTF-8')) {
             throw new InvalidArgumentException('JSON strings must be valid UTF-8.');
         }
 
@@ -26,7 +26,7 @@ final class ImmutableJson
         if (is_array($value)) {
             $copy = [];
             foreach ($value as $key => $entry) {
-                if (is_string($key) && preg_match('//u', $key) !== 1) {
+                if (is_string($key) && ! mb_check_encoding($key, 'UTF-8')) {
                     throw new InvalidArgumentException('JSON object keys must be valid UTF-8.');
                 }
                 $copy[$key] = self::copy($entry, $depth + 1);
@@ -53,7 +53,7 @@ final class ImmutableJson
         }
         $copy = [];
         foreach ($value as $key => $entry) {
-            if (is_string($key) && preg_match('//u', $key) !== 1) {
+            if (is_string($key) && ! mb_check_encoding($key, 'UTF-8')) {
                 throw new InvalidArgumentException('JSON object keys must be valid UTF-8.');
             }
             $copy[$key] = self::copy($entry);
