@@ -568,4 +568,57 @@ describe("createForumClient factory", () => {
     expect(forum).toBeInstanceOf(ForumClient);
     expect(fake.last().url).toBe(`${BASE}/forum/tags`);
   });
+
+  it("reuses a shared ChatomClient transport, auth, credentials, interceptors, and spaceTransport", async () => {
+    const { ChatomClient } = await import("@axiomasoft/chatom");
+    const seen: { url: string; headers: Record<string, string>; credentials: RequestCredentials | undefined }[] = [];
+    const core = new ChatomClient({
+      baseUrl: BASE,
+      auth: { Authorization: "Bearer shared-token" },
+      credentials: "include",
+      spaceTransport: { header: "X-Chatom-Space" },
+      onRequest: (ctx) => {
+        ctx.headers["X-Shared-Hook"] = "ok";
+      },
+      fetch: (url, init) => {
+        seen.push({
+          url,
+          headers: { ...((init?.headers ?? {}) as Record<string, string>) },
+          credentials: init?.credentials,
+        });
+        return Promise.resolve(new Response(JSON.stringify({ data: { id: "m1" } }), { status: 201 }));
+      },
+    });
+
+    const forum = createForumClient({ client: core });
+    await forum.reply("ch-1", { body: "Shared reply" });
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.url).toBe(`${BASE}/channels/ch-1/messages`);
+    expect(seen[0]?.headers.Authorization).toBe("Bearer shared-token");
+    expect(seen[0]?.headers["X-Shared-Hook"]).toBe("ok");
+    expect(seen[0]?.headers["X-Chatom-Space"]).toBe(DEFAULT_FORUM_SPACE);
+    expect(seen[0]?.credentials).toBe("include");
+
+    // Inherits space from shared client unless explicitly overridden.
+    const scopedCore = new ChatomClient({
+      baseUrl: BASE,
+      space: "community",
+      fetch: (url, init) => {
+        seen.push({
+          url,
+          headers: { ...((init?.headers ?? {}) as Record<string, string>) },
+          credentials: init?.credentials,
+        });
+        return Promise.resolve(new Response(JSON.stringify({ data: { id: "m2" } }), { status: 201 }));
+      },
+    });
+    const scopedForum = new ForumClient({ client: scopedCore });
+    await scopedForum.reply("ch-2", { body: "Community reply" });
+    expect(seen[1]?.url).toBe(`${BASE}/channels/ch-2/messages?space=community`);
+
+    // Throws clearly when neither client nor baseUrl is supplied.
+    expect(() => new ForumClient({})).toThrow(/requires either `client` or `baseUrl`/);
+  });
 });
+

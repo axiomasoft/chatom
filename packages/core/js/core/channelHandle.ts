@@ -12,7 +12,7 @@ import type {
   UserId,
 } from "./types.js";
 import type { ChannelCursor, StoredMessage } from "./store.js";
-import { channelName, type Unsubscribe } from "./transport.js";
+import type { Unsubscribe } from "./transport.js";
 import { editDocumentText } from "./documentEdit.js";
 import { applyEvent } from "./realtime.js";
 import {
@@ -281,12 +281,12 @@ export class ChannelHandle {
 
   /** Apply a single raw broadcast event to the store (escape hatch / tests). */
   applyEvent(event: string, payload: unknown): void {
-    applyEvent(this.chat.store, this.id, event, payload);
+    applyEvent(this.chat.store, this.id, event, payload, undefined, this.chat.customEventHandlers);
   }
 
   /** The presence channel name this channel's typing events arrive on. */
   presenceChannel(): string {
-    return channelName(this.id, this.chat.effectiveSpace, this.chat.effectiveTenant);
+    return this.chat.resolveChannelName(this.id);
   }
 
   private spaceOpts(): { space?: string } {

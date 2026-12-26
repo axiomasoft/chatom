@@ -9,9 +9,9 @@
 
 import {
   HttpClient,
-  type AuthHeaders,
-  type FetchLike,
-  type HeaderRecord,
+  type HttpClientOptions,
+  type HttpMethod,
+  type QueryParams,
 } from "./http.js";
 import type {
   AddMemberInput,
@@ -39,25 +39,10 @@ import type {
 } from "./types.js";
 
 /** Construction options for {@link ChatomClient}. */
-export interface ChatomClientOptions {
+export interface ChatomClientOptions extends HttpClientOptions {
   /**
-   * Full base URL including the route prefix, e.g.
-   * `https://app.test/api/v1/chatom`. The default core prefix is `api/v1/chatom`.
-   */
-  baseUrl: string;
-  /**
-   * Auth headers — a static record or a (possibly async) factory. The client
-   * stays scheme-agnostic: pass a Bearer token, a custom actor header
-   * (`X-Chatom-Actor`), or both.
-   */
-  auth?: AuthHeaders;
-  /** Extra static headers sent on every request. */
-  headers?: HeaderRecord;
-  /** Injected fetch (tests / SSR / Node < 18). Defaults to the global. */
-  fetch?: FetchLike;
-  /**
-   * Default space selector, threaded as `?space=` into every space-aware
-   * request. Per-call options can override it.
+   * Default space selector, threaded into every space-aware request according
+   * to `spaceTransport`. Per-call options can override it.
    */
   space?: string;
 }
@@ -100,46 +85,148 @@ export interface SearchOptions {
   signal?: AbortSignal;
 }
 
-export class ChatomClient {
-  private readonly http: HttpClient;
-  private readonly defaultSpace: string | undefined;
+interface CallOptions {
+  body?: unknown;
+  query?: QueryParams;
+  space?: string | undefined;
+  signal?: AbortSignal | undefined;
+}
 
+export class ChatomClient {
   /** The transport of this client, for module clients such as `createAttachmentsClient`. */
   readonly context: ClientContext;
-  readonly channels: ChannelsApi;
-  readonly messages: MessagesApi;
-  readonly reactions: ReactionsApi;
-  readonly nodes: ExtensionsApi;
-  readonly pins: PinsApi;
-  readonly mentions: MentionsApi;
-  readonly reads: ReadsApi;
-  readonly typing: TypingApi;
-  readonly presence: PresenceApi;
+  readonly channels: {
+    recover(channelId: ChannelId, options?: PageOptions & { checkpoint?: string }): Promise<RecoverySnapshot>;
+    list(options?: ListChannelsOptions): Promise<CursorPage<Channel>>;
+    get(channelId: ChannelId, options?: SpaceOptions): Promise<Channel>;
+    create(input: CreateChannelInput, options?: SpaceOptions): Promise<Channel>;
+    update(channelId: ChannelId, input: UpdateChannelInput, options?: SpaceOptions): Promise<Channel>;
+    delete(channelId: ChannelId, revision: number, options?: SpaceOptions): Promise<void>;
+    archive(channelId: ChannelId, revision: number, options?: SpaceOptions): Promise<Channel>;
+    unarchive(channelId: ChannelId, revision: number, options?: SpaceOptions): Promise<Channel>;
+    addMember(channelId: ChannelId, input: AddMemberInput, options?: SpaceOptions): Promise<ChannelMember>;
+    removeMember(channelId: ChannelId, memberId: string, options?: SpaceOptions): Promise<void>;
+    search(channelId: ChannelId, options: SearchOptions): Promise<Message[]>;
+    searchPage(channelId: ChannelId, options: SearchOptions): Promise<CursorPage<Message>>;
+  };
+  readonly messages: {
+    list(channelId: ChannelId, options?: PageOptions): Promise<CursorPage<Message>>;
+    send(channelId: ChannelId, input: SendMessageInput, options?: SpaceOptions): Promise<Message>;
+    get(messageId: MessageId, options?: SpaceOptions): Promise<Message>;
+    edit(messageId: MessageId, input: EditMessageInput, options?: SpaceOptions): Promise<Message>;
+    delete(messageId: MessageId, options: DeleteMessageOptions): Promise<void>;
+  };
+  readonly reactions: {
+    add(messageId: MessageId, input: ReactionInput, options?: SpaceOptions): Promise<Reaction>;
+    remove(messageId: MessageId, input: ReactionInput, options?: SpaceOptions): Promise<void>;
+  };
+  readonly nodes: {
+    action(messageId: MessageId, instanceId: string, input: ExtensionActionInput, options?: SpaceOptions): Promise<ExtensionActionResult>;
+    replay(messageId: MessageId, instanceId: string, input: ExtensionActionInput, options?: SpaceOptions): Promise<ExtensionActionResult>;
+  };
+  readonly pins: {
+    pin(messageId: MessageId, options?: SpaceOptions): Promise<Pin>;
+    unpin(messageId: MessageId, options?: SpaceOptions): Promise<void>;
+    list(channelId: ChannelId, options?: PageOptions): Promise<CursorPage<Pin>>;
+  };
+  readonly mentions: {
+    inbox(options?: PageOptions): Promise<CursorPage<Mention>>;
+  };
+  readonly reads: {
+    mark(channelId: ChannelId, input?: MarkReadInput, options?: SpaceOptions): Promise<UnreadState>;
+    unread(channelId: ChannelId, options?: SpaceOptions): Promise<UnreadState>;
+  };
+  readonly typing: {
+    start(channelId: ChannelId, options?: SpaceOptions): Promise<void>;
+    stop(channelId: ChannelId, options?: SpaceOptions): Promise<void>;
+  };
+  readonly presence: {
+    heartbeat(options?: SpaceOptions): Promise<void>;
+    online(channelId: ChannelId, options?: SpaceOptions): Promise<OnlineState>;
+  };
 
   constructor(options: ChatomClientOptions) {
-    this.http = new HttpClient({
-      baseUrl: options.baseUrl,
-      ...(options.auth !== undefined ? { auth: options.auth } : {}),
-      ...(options.headers !== undefined ? { headers: options.headers } : {}),
-      ...(options.fetch !== undefined ? { fetch: options.fetch } : {}),
-    });
-    this.defaultSpace = options.space;
+    const http = new HttpClient(options);
+    const resolveSpace = (override?: string) => override ?? options.space;
+    this.context = { http, space: resolveSpace };
 
-    const ctx: ClientContext = {
-      http: this.http,
-      space: (override) => override ?? this.defaultSpace,
+    const req = <T>(method: HttpMethod, path: string, opts?: CallOptions): Promise<T> =>
+      http.request<T>(method, path, {
+        ...(opts?.body !== undefined ? { body: opts.body } : {}),
+        query: { ...opts?.query, space: resolveSpace(opts?.space) },
+        ...(opts?.signal !== undefined ? { signal: opts.signal } : {}),
+      });
+    const res = async <T>(method: HttpMethod, path: string, opts?: CallOptions): Promise<T> => {
+      const result: unknown = await req(method, path, opts);
+      return result !== null && typeof result === "object" && "data" in result ? (result.data as T) : (result as T);
     };
-    this.context = ctx;
+    const voidReq = async (method: HttpMethod, path: string, opts?: CallOptions): Promise<void> => {
+      await req<undefined>(method, path, opts);
+    };
+    const ch = (id: ChannelId, tail = "") => `/channels/${enc(id)}${tail}`;
+    const msg = (id: MessageId, tail = "") => `/messages/${enc(id)}${tail}`;
+    const sendAction = (
+      messageId: MessageId,
+      instanceId: string,
+      input: ExtensionActionInput,
+      opts: SpaceOptions | undefined,
+      replay: boolean,
+    ) =>
+      req<ExtensionActionResult>(
+        "POST",
+        msg(messageId, `/nodes/${enc(instanceId)}/actions${replay ? "/replay" : ""}`),
+        { ...opts, body: { action_id: input.actionId, value: input.value, idempotency_key: input.idempotencyKey } },
+      );
 
-    this.channels = new ChannelsApi(ctx);
-    this.messages = new MessagesApi(ctx);
-    this.reactions = new ReactionsApi(ctx);
-    this.nodes = new ExtensionsApi(ctx);
-    this.pins = new PinsApi(ctx);
-    this.mentions = new MentionsApi(ctx);
-    this.reads = new ReadsApi(ctx);
-    this.typing = new TypingApi(ctx);
-    this.presence = new PresenceApi(ctx);
+    this.channels = {
+      recover: (id, o = {}) => req("GET", ch(id, "/recovery"), { ...o, query: { limit: o.limit, checkpoint: o.checkpoint } }),
+      list: (o = {}) => req("GET", "/channels", { ...o, query: { type: o.type, include_archived: o.include_archived, cursor: o.cursor, limit: o.limit } }),
+      get: (id, o) => res("GET", ch(id), o),
+      create: (body, o) => res("POST", "/channels", { ...o, body }),
+      update: (id, body, o) => res("PATCH", ch(id), { ...o, body }),
+      delete: (id, revision, o) => voidReq("DELETE", ch(id), { ...o, body: { revision } }),
+      archive: (id, revision, o) => res("POST", ch(id, "/archive"), { ...o, body: { revision } }),
+      unarchive: (id, revision, o) => res("POST", ch(id, "/unarchive"), { ...o, body: { revision } }),
+      addMember: (id, body, o) => res("POST", ch(id, "/members"), { ...o, body }),
+      removeMember: (id, memberId, o) => voidReq("DELETE", ch(id, `/members/${enc(memberId)}`), o),
+      search: (id, o) => res("GET", ch(id, "/search"), { ...o, query: { q: o.q, cursor: o.cursor, limit: o.limit } }),
+      searchPage: (id, o) => req("GET", ch(id, "/search"), { ...o, query: { q: o.q, cursor: o.cursor, limit: o.limit } }),
+    };
+    this.messages = {
+      list: (id, o = {}) => req("GET", ch(id, "/messages"), { ...o, query: { cursor: o.cursor, limit: o.limit } }),
+      send: (id, body, o) => res("POST", ch(id, "/messages"), { ...o, body }),
+      get: (id, o) => res("GET", msg(id), o),
+      edit: (id, body, o) => res("PATCH", msg(id), { ...o, body }),
+      delete: (id, o) => voidReq("DELETE", msg(id), { ...o, body: { revision: o.revision, scope: o.scope } }),
+    };
+    this.reactions = {
+      add: (id, body, o) => res("POST", msg(id, "/reactions"), { ...o, body }),
+      remove: (id, body, o) => voidReq("DELETE", msg(id, "/reactions"), { ...o, body }),
+    };
+    this.nodes = {
+      action: (id, instanceId, input, o) => sendAction(id, instanceId, input, o, false),
+      replay: (id, instanceId, input, o) => sendAction(id, instanceId, input, o, true),
+    };
+    this.pins = {
+      pin: (id, o) => res("POST", msg(id, "/pin"), o),
+      unpin: (id, o) => voidReq("DELETE", msg(id, "/pin"), o),
+      list: (id, o = {}) => req("GET", ch(id, "/pins"), { ...o, query: { cursor: o.cursor, limit: o.limit } }),
+    };
+    this.mentions = {
+      inbox: (o = {}) => req("GET", "/mentions", { ...o, query: { cursor: o.cursor, limit: o.limit } }),
+    };
+    this.reads = {
+      mark: (id, body = {}, o) => req("POST", ch(id, "/read"), { ...o, body }),
+      unread: (id, o) => req("GET", ch(id, "/unread"), o),
+    };
+    this.typing = {
+      start: (id, o) => voidReq("POST", ch(id, "/typing/start"), o),
+      stop: (id, o) => voidReq("POST", ch(id, "/typing/stop"), o),
+    };
+    this.presence = {
+      heartbeat: (o) => voidReq("POST", "/presence/heartbeat", o),
+      online: (id, o) => req("GET", ch(id, "/online"), o),
+    };
   }
 
   /** Run a search (`GET channels/{id}/search`). Flat hits, not paginated. */
@@ -155,518 +242,7 @@ export interface ClientContext {
   space: (override?: string) => string | undefined;
 }
 
-abstract class BaseApi {
-  protected readonly http: HttpClient;
-  protected readonly resolveSpace: (override?: string) => string | undefined;
-
-  constructor(ctx: ClientContext) {
-    this.http = ctx.http;
-    this.resolveSpace = ctx.space;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Channels (+ members)
-// ---------------------------------------------------------------------------
-
-class ChannelsApi extends BaseApi {
-  /** Authoritative bounded replacement after reconnect or a position gap. */
-  recover(channelId: ChannelId, options: PageOptions & { checkpoint?: string } = {}): Promise<RecoverySnapshot> {
-    return this.http.request<RecoverySnapshot>("GET", `/channels/${enc(channelId)}/recovery`, {
-      query: {
-        limit: options.limit,
-        checkpoint: options.checkpoint,
-        space: this.resolveSpace(options.space),
-      },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `GET channels` — cursor-paginated channels the actor belongs to. */
-  list(options: ListChannelsOptions = {}): Promise<CursorPage<Channel>> {
-    return this.http.request<CursorPage<Channel>>("GET", "/channels", {
-      query: {
-        type: options.type,
-        include_archived: options.include_archived,
-        cursor: options.cursor,
-        limit: options.limit,
-        space: this.resolveSpace(options.space),
-      },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `GET channels/{id}`. */
-  get(channelId: ChannelId, options: SpaceOptions = {}): Promise<Channel> {
-    return resource<Channel>(this.http, "GET", `/channels/${enc(channelId)}`, {
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `POST channels`. The creator is the resolved actor, never the body. */
-  create(
-    input: CreateChannelInput,
-    options: SpaceOptions = {},
-  ): Promise<Channel> {
-    return resource<Channel>(this.http, "POST", "/channels", {
-      body: input,
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `PATCH channels/{id}`. */
-  update(
-    channelId: ChannelId,
-    input: UpdateChannelInput,
-    options: SpaceOptions = {},
-  ): Promise<Channel> {
-    return resource<Channel>(this.http, "PATCH", `/channels/${enc(channelId)}`, {
-      body: input,
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `DELETE channels/{id}` — soft delete (`204`). */
-  async delete(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<undefined>("DELETE", `/channels/${enc(channelId)}`, {
-      body: { revision },
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `POST channels/{id}/archive`. */
-  archive(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<Channel> {
-    return resource<Channel>(
-      this.http,
-      "POST",
-      `/channels/${enc(channelId)}/archive`,
-      {
-        body: { revision },
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `POST channels/{id}/unarchive`. */
-  unarchive(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<Channel> {
-    return resource<Channel>(
-      this.http,
-      "POST",
-      `/channels/${enc(channelId)}/unarchive`,
-      {
-        body: { revision },
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `POST channels/{id}/members`. */
-  addMember(
-    channelId: ChannelId,
-    input: AddMemberInput,
-    options: SpaceOptions = {},
-  ): Promise<ChannelMember> {
-    return resource<ChannelMember>(
-      this.http,
-      "POST",
-      `/channels/${enc(channelId)}/members`,
-      {
-        body: input,
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `DELETE channels/{id}/members/{member}` — `member` is the actor identifier (`204`). */
-  async removeMember(
-    channelId: ChannelId,
-    memberId: string,
-    options: SpaceOptions = {},
-  ): Promise<void> {
-    await this.http.request<undefined>(
-      "DELETE",
-      `/channels/${enc(channelId)}/members/${enc(memberId)}`,
-      {
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `GET channels/{id}/search` — message hits, preserving the original array API. */
-  search(channelId: ChannelId, options: SearchOptions): Promise<Message[]> {
-    return resource<Message[]>(this.http, "GET", `/channels/${enc(channelId)}/search`, {
-      query: {
-        q: options.q,
-        cursor: options.cursor,
-        limit: options.limit,
-        space: this.resolveSpace(options.space),
-      },
-      ...sig(options.signal),
-    });
-  }
-
-  /** Search hits with the opaque continuation cursor for the next page. */
-  searchPage(channelId: ChannelId, options: SearchOptions): Promise<CursorPage<Message>> {
-    return this.http.request<CursorPage<Message>>("GET", `/channels/${enc(channelId)}/search`, {
-      query: {
-        q: options.q,
-        cursor: options.cursor,
-        limit: options.limit,
-        space: this.resolveSpace(options.space),
-      },
-      ...sig(options.signal),
-    });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Messages
-// ---------------------------------------------------------------------------
-
-class MessagesApi extends BaseApi {
-  /** `GET channels/{id}/messages` — cursor-paginated history, newest-first. */
-  list(
-    channelId: ChannelId,
-    options: PageOptions = {},
-  ): Promise<CursorPage<Message>> {
-    return this.http.request<CursorPage<Message>>(
-      "GET",
-      `/channels/${enc(channelId)}/messages`,
-      {
-        query: {
-          cursor: options.cursor,
-          limit: options.limit,
-          space: this.resolveSpace(options.space),
-        },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `POST channels/{id}/messages`. */
-  send(
-    channelId: ChannelId,
-    input: SendMessageInput,
-    options: SpaceOptions = {},
-  ): Promise<Message> {
-    return resource<Message>(
-      this.http,
-      "POST",
-      `/channels/${enc(channelId)}/messages`,
-      {
-        body: input,
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `GET messages/{id}` — one message with the acting viewer's `viewer_state`. */
-  get(messageId: MessageId, options: SpaceOptions = {}): Promise<Message> {
-    return resource<Message>(this.http, "GET", `/messages/${enc(messageId)}`, {
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `PATCH messages/{id}`. */
-  edit(
-    messageId: MessageId,
-    input: EditMessageInput,
-    options: SpaceOptions = {},
-  ): Promise<Message> {
-    return resource<Message>(this.http, "PATCH", `/messages/${enc(messageId)}`, {
-      body: input,
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `DELETE messages/{id}` — soft delete (`204`). `scope` defaults to `self`. */
-  async delete(
-    messageId: MessageId,
-    options: DeleteMessageOptions,
-  ): Promise<void> {
-    await this.http.request<undefined>("DELETE", `/messages/${enc(messageId)}`, {
-      body: { revision: options.revision, scope: options.scope },
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Reactions
-// ---------------------------------------------------------------------------
-
-class ReactionsApi extends BaseApi {
-  /** `POST messages/{id}/reactions` — idempotent (`201`). */
-  add(
-    messageId: MessageId,
-    input: ReactionInput,
-    options: SpaceOptions = {},
-  ): Promise<Reaction> {
-    return resource<Reaction>(
-      this.http,
-      "POST",
-      `/messages/${enc(messageId)}/reactions`,
-      {
-        body: input,
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `DELETE messages/{id}/reactions` — idempotent (`204`). */
-  async remove(
-    messageId: MessageId,
-    input: ReactionInput,
-    options: SpaceOptions = {},
-  ): Promise<void> {
-    await this.http.request<undefined>(
-      "DELETE",
-      `/messages/${enc(messageId)}/reactions`,
-      {
-        body: input,
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Extensions (interactive action round-trip)
-// ---------------------------------------------------------------------------
-
-class ExtensionsApi extends BaseApi {
-  /**
-   * Dispatch an idempotent action and return the actor's projected state.
-   * Camel-case input is mapped to the snake-case wire body.
-   */
-  action(
-    messageId: MessageId,
-    instanceId: string,
-    input: ExtensionActionInput,
-    options: SpaceOptions = {},
-  ): Promise<ExtensionActionResult> {
-    return this.sendAction(messageId, instanceId, input, options, false);
-  }
-
-  /** Read the current actor projection for an existing committed action. */
-  replay(
-    messageId: MessageId,
-    instanceId: string,
-    input: ExtensionActionInput,
-    options: SpaceOptions = {},
-  ): Promise<ExtensionActionResult> {
-    return this.sendAction(messageId, instanceId, input, options, true);
-  }
-
-  private sendAction(
-    messageId: MessageId,
-    instanceId: string,
-    input: ExtensionActionInput,
-    options: SpaceOptions,
-    receiptOnly: boolean,
-  ): Promise<ExtensionActionResult> {
-    return this.http.request<ExtensionActionResult>(
-      "POST",
-      `/messages/${enc(messageId)}/nodes/${enc(instanceId)}/actions${receiptOnly ? "/replay" : ""}`,
-      {
-        body: {
-          action_id: input.actionId,
-          value: input.value,
-          idempotency_key: input.idempotencyKey,
-        },
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Pins
-// ---------------------------------------------------------------------------
-
-class PinsApi extends BaseApi {
-  /** `POST messages/{id}/pin` — idempotent (`201`). */
-  pin(messageId: MessageId, options: SpaceOptions = {}): Promise<Pin> {
-    return resource<Pin>(this.http, "POST", `/messages/${enc(messageId)}/pin`, {
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `DELETE messages/{id}/pin` — idempotent (`204`). */
-  async unpin(messageId: MessageId, options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<undefined>("DELETE", `/messages/${enc(messageId)}/pin`, {
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `GET channels/{id}/pins` — cursor-paginated, message eager-loaded. */
-  list(
-    channelId: ChannelId,
-    options: PageOptions = {},
-  ): Promise<CursorPage<Pin>> {
-    return this.http.request<CursorPage<Pin>>(
-      "GET",
-      `/channels/${enc(channelId)}/pins`,
-      {
-        query: {
-          cursor: options.cursor,
-          limit: options.limit,
-          space: this.resolveSpace(options.space),
-        },
-        ...sig(options.signal),
-      },
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Mentions
-// ---------------------------------------------------------------------------
-
-class MentionsApi extends BaseApi {
-  /** `GET mentions` — the actor's mentions inbox, newest-first, cursor-paged. */
-  inbox(options: PageOptions = {}): Promise<CursorPage<Mention>> {
-    return this.http.request<CursorPage<Mention>>("GET", "/mentions", {
-      query: {
-        cursor: options.cursor,
-        limit: options.limit,
-        space: this.resolveSpace(options.space),
-      },
-      ...sig(options.signal),
-    });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Reads (read receipts)
-// ---------------------------------------------------------------------------
-
-class ReadsApi extends BaseApi {
-  /** `POST channels/{id}/read` — advance the watermark; returns unread state. */
-  mark(
-    channelId: ChannelId,
-    input: MarkReadInput = {},
-    options: SpaceOptions = {},
-  ): Promise<UnreadState> {
-    return this.http.request<UnreadState>(
-      "POST",
-      `/channels/${enc(channelId)}/read`,
-      {
-        body: input,
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `GET channels/{id}/unread` — the actor's unread count for the channel. */
-  unread(
-    channelId: ChannelId,
-    options: SpaceOptions = {},
-  ): Promise<UnreadState> {
-    return this.http.request<UnreadState>(
-      "GET",
-      `/channels/${enc(channelId)}/unread`,
-      {
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Typing (ephemeral)
-// ---------------------------------------------------------------------------
-
-class TypingApi extends BaseApi {
-  /** `POST channels/{id}/typing/start` (`204`). */
-  async start(channelId: ChannelId, options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<undefined>(
-      "POST",
-      `/channels/${enc(channelId)}/typing/start`,
-      {
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-
-  /** `POST channels/{id}/typing/stop` (`204`). */
-  async stop(channelId: ChannelId, options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<undefined>(
-      "POST",
-      `/channels/${enc(channelId)}/typing/stop`,
-      {
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Presence (ephemeral)
-// ---------------------------------------------------------------------------
-
-class PresenceApi extends BaseApi {
-  /** `POST presence/heartbeat` — refresh the actor's online TTL (`204`). */
-  async heartbeat(options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<undefined>("POST", "/presence/heartbeat", {
-      query: { space: this.resolveSpace(options.space) },
-      ...sig(options.signal),
-    });
-  }
-
-  /** `GET channels/{id}/online` — ids of members currently online. */
-  online(
-    channelId: ChannelId,
-    options: SpaceOptions = {},
-  ): Promise<OnlineState> {
-    return this.http.request<OnlineState>(
-      "GET",
-      `/channels/${enc(channelId)}/online`,
-      {
-        query: { space: this.resolveSpace(options.space) },
-        ...sig(options.signal),
-      },
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/** Decode Laravel resource responses while retaining hosts with unwrapped resources. */
-async function resource<T>(http: HttpClient, ...args: Parameters<HttpClient["request"]>): Promise<T> {
-  const result: unknown = await http.request(...args);
-  return result !== null && typeof result === "object" && "data" in result ? result.data as T : result as T;
-}
-
 /** Percent-encode a path segment (ids are opaque strings). */
 function enc(segment: string): string {
   return encodeURIComponent(segment);
-}
-
-/** Spread an abort signal into request options only when present. */
-function sig(signal: AbortSignal | undefined): { signal?: AbortSignal } {
-  return signal !== undefined ? { signal } : {};
 }

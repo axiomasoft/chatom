@@ -76,6 +76,16 @@ export interface ChatomChatOptions {
   pageSize?: number;
   /** Optional cap on retained settled messages per channel in the store. */
   maxMessagesPerChannel?: number;
+  /** Optional custom channel/user broadcast naming overrides (defaults to built-in channelName/userChannelName). */
+  channelNamer?: {
+    channel?: (id: ChannelId) => string;
+    user?: (actor: ActorRef) => string;
+  };
+  /** Optional handlers for custom plugin wire events, keyed by event type. */
+  eventHandlers?: Record<
+    string,
+    (event: import("../generated/events.js").UnknownChatomEvent, store: ChatomStore) => void
+  >;
 }
 
 /** The channel-list sub-facade. */
@@ -107,6 +117,8 @@ export class ChatomChat {
   private readonly tenant: string | undefined;
   private readonly pageSize: number;
   private readonly generateId: ClientMessageIdFactory | undefined;
+  private readonly channelNamer: ChatomChatOptions["channelNamer"];
+  private readonly eventHandlers: ChatomChatOptions["eventHandlers"];
   private readonly backoff: BackoffScheduler;
   private actor: ActorRef | undefined;
   private actorType: string;
@@ -137,6 +149,8 @@ export class ChatomChat {
     this.tenant = options.tenant;
     this.pageSize = options.pageSize ?? 50;
     this.generateId = options.generateId;
+    this.channelNamer = options.channelNamer;
+    this.eventHandlers = options.eventHandlers;
     this.actorType = options.actor?.type ?? options.actorType ?? "user";
     this.actor = options.actor
       ? { type: options.actor.type, id: options.actor.id }
@@ -156,6 +170,7 @@ export class ChatomChat {
       space: this.space,
       pageSize: this.pageSize,
       onNotice: options.onNotice,
+      eventHandlers: this.eventHandlers,
       isSubscribed: (channelId) => this.channelSubs.has(channelId),
       isActorTransitioning: () => this.actorTransitions > 0,
       getActorVersion: () => this.actorVersion,
@@ -332,6 +347,16 @@ export class ChatomChat {
     return this.generateId;
   }
 
+  /** @internal */
+  get customEventHandlers(): ChatomChatOptions["eventHandlers"] {
+    return this.eventHandlers;
+  }
+
+  /** @internal */
+  resolveChannelName(channelId: ChannelId): string {
+    return this.channelNamer?.channel?.(channelId) ?? channelName(channelId, this.space, this.tenant);
+  }
+
   /**
    * Ensure a live realtime subscription exists for a channel. Idempotent — a
    * second call returns the existing teardown without re-subscribing.
@@ -345,7 +370,7 @@ export class ChatomChat {
     this.channelSubs.set(
       channelId,
       this.transport.subscribe(
-        channelName(channelId, this.space, this.tenant),
+        this.resolveChannelName(channelId),
         (event, payload) => {
           this.recovery.ingestEvent(channelId, event, payload);
         },
@@ -436,15 +461,25 @@ export class ChatomChat {
   /** Viewer-scoped facts (including delete-for-self) arrive on the actor's private channel. */
   private subscribeUser(): void {
     if (this.userSubscription !== null || this.actor === undefined) return;
+    const name = this.channelNamer?.user?.(this.actor) ?? userChannelName(this.actor, this.tenant);
     this.userSubscription = this.transport.subscribe(
-      userChannelName(this.actor, this.tenant),
+      name,
       (event, payload) => {
         if (!isChatomEnvelope(payload) || payload.chatomspace !== (this.space ?? "default")) return;
         const data = payload.data;
-        if (typeof data !== "object" || data === null || !("channel_id" in data) || typeof data.channel_id !== "string") return;
-        const channelId = data.channel_id;
-        if (!this.channelSubs.has(channelId)) return;
-        this.recovery.ingestEvent(channelId, event, payload);
+        if (typeof data === "object" && data !== null && "channel_id" in data && typeof data.channel_id === "string") {
+          const channelId = data.channel_id;
+          if (!this.channelSubs.has(channelId)) return;
+          this.recovery.ingestEvent(channelId, event, payload);
+          return;
+        }
+        if (
+          this.eventHandlers &&
+          Object.hasOwn(this.eventHandlers, payload.type) &&
+          this.store.acceptEvent(JSON.stringify([payload.source, payload.id]))
+        ) {
+          this.eventHandlers[payload.type]?.(payload, this.store);
+        }
       },
     );
   }

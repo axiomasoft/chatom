@@ -1350,3 +1350,77 @@ describe("ChatomChat — typed ActorRef acting identity", () => {
   });
 });
 
+describe("ChatomChat — channelNamer and custom eventHandlers", () => {
+  it("uses custom channelNamer for channel subscriptions, presenceChannel, and user channel", () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({
+      client,
+      transport,
+      actor: { type: "staff", id: "42" },
+      channelNamer: {
+        channel: (id) => `custom.room.${id}`,
+        user: (actor) => `custom.inbox.${actor.type}.${actor.id}`,
+      },
+    });
+
+    chat.connect();
+    chat.ensureChannelSubscription("c-1");
+
+    expect(transport.hasSubscription("custom.room.c-1")).toBe(true);
+    expect(transport.hasSubscription("custom.inbox.staff.42")).toBe(true);
+    expect(chat.channel("c-1").presenceChannel()).toBe("custom.room.c-1");
+    chat.disconnect();
+  });
+
+  it("dispatches custom wire events to eventHandlers with deduplication and prototype safety", () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const transport = new FakeTransport();
+    const handled: { type: string; id: string; storeMatched: boolean }[] = [];
+    const unknown = vi.fn();
+    const chat = new ChatomChat({
+      client,
+      transport,
+      actor: { type: "user", id: "42" },
+      onUnknownEvent: unknown,
+      eventHandlers: {
+        "acme.poll.closed": (event, store) => {
+          handled.push({ type: event.type, id: event.id, storeMatched: store === chat.store });
+        },
+      },
+    });
+
+    chat.connect();
+    chat.ensureChannelSubscription("c");
+
+    const customEnvelope = {
+      ...eventEnvelope("chatom.acme.poll.closed", { id: "evt-1", data: { channel_id: "c", poll_id: "p1" } }),
+      type: "acme.poll.closed",
+    };
+    transport.emit(channelName("c"), "acme.poll.closed", customEnvelope);
+    // Duplicate (source, id) must be deduplicated.
+    transport.emit(channelName("c"), "acme.poll.closed", customEnvelope);
+    expect(handled).toEqual([{ type: "acme.poll.closed", id: "evt-1", storeMatched: true }]);
+    expect(unknown).not.toHaveBeenCalled();
+
+    // Prototype keys (e.g. "toString") must never be invoked as handlers.
+    const protoEnvelope = {
+      ...eventEnvelope("chatom.proto.test", { id: "evt-proto", data: { channel_id: "c" } }),
+      type: "toString",
+    };
+    transport.emit(channelName("c"), "toString", protoEnvelope);
+    expect(unknown).toHaveBeenCalledTimes(1);
+
+    // Actor-level custom event without channel_id on user private channel.
+    const userEvent = {
+      ...eventEnvelope("chatom.acme.poll.closed", { id: "evt-2", data: { poll_id: "p2" } }),
+      type: "acme.poll.closed",
+    };
+    transport.emit("chatom.user.user:42", "acme.poll.closed", userEvent);
+    expect(handled).toHaveLength(2);
+    expect(handled[1]?.id).toBe("evt-2");
+    chat.disconnect();
+  });
+});
+
+

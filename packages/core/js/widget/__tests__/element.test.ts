@@ -463,5 +463,45 @@ describe("module plugins", () => {
     el.remove();
     await nextTick();
   });
+
+  it("forwards credentials, spaceTransport, and HTTP interceptors into the widget ChatomClient", async () => {
+    const calls: { url: string; headers: Record<string, string>; credentials: RequestCredentials | undefined }[] = [];
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    let readyChat: ChatomChat | undefined;
+    host.addEventListener("chatom:chat-ready", (event) => {
+      readyChat = (event as CustomEvent<{ chat: ChatomChat }>).detail.chat;
+    });
+
+    const el = mount(host, {
+      baseUrl: "https://api.test/api/v1/chatom",
+      space: "helpdesk",
+      spaceTransport: { header: "X-Chatom-Space" },
+      credentials: "include",
+      timeoutMs: 5000,
+      onRequest: (ctx) => {
+        ctx.headers["X-Widget-Trace"] = "1";
+      },
+      fetch: (url, init) => {
+        calls.push({
+          url,
+          headers: { ...((init?.headers ?? {}) as Record<string, string>) },
+          credentials: init?.credentials,
+        });
+        return Promise.resolve(new Response(JSON.stringify({ data: { id: "c1" } }), { status: 200 }));
+      },
+    });
+    await flush();
+    await nextTick();
+
+    await readyChat?.client.channels.get("c1");
+    expect(calls[0]?.url).toBe("https://api.test/api/v1/chatom/channels/c1");
+    expect(calls[0]?.headers["X-Chatom-Space"]).toBe("helpdesk");
+    expect(calls[0]?.headers["X-Widget-Trace"]).toBe("1");
+    expect(calls[0]?.credentials).toBe("include");
+    el.remove();
+    await nextTick();
+  });
 });
+
 

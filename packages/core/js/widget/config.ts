@@ -19,10 +19,12 @@ import type { Component } from "vue";
 import type {
   ActorRef,
   AuthHeaders,
+  ChatomClientOptions,
   ChatomPlugin,
   ChatomTransport,
   FetchLike,
   HeaderRecord,
+  HttpClientOptions,
 } from "@axiomasoft/chatom";
 
 /** A minimal structural type for a Laravel Echo instance (peer/optional). */
@@ -66,6 +68,8 @@ export interface WidgetConfig {
   headers?: HeaderRecord;
   /** Default space selector threaded into every space-aware request. */
   space?: string;
+  /** How the space selector is transmitted: `"query"` (default), `{ header }`, or `"none"`. */
+  spaceTransport?: NonNullable<ChatomClientOptions["spaceTransport"]>;
   /** Tenant of the host: realtime channel names start with `chatom.tenant.{tenant}.` inside it. */
   tenant?: string;
 
@@ -85,6 +89,16 @@ export interface WidgetConfig {
   // --- JS-only injection (cannot be expressed as an attribute) --------------
   /** Injected fetch — for an in-memory mock or a custom transport layer. */
   fetch?: FetchLike;
+  /** Default `fetch` credentials mode (`"include"`, `"same-origin"`, `"omit"`). */
+  credentials?: RequestCredentials;
+  /** Default HTTP request timeout in milliseconds. */
+  timeoutMs?: number;
+  /** Hook called before each HTTP request attempt. */
+  onRequest?: NonNullable<HttpClientOptions["onRequest"]>;
+  /** Hook called after each HTTP response before parsing. */
+  onResponse?: NonNullable<HttpClientOptions["onResponse"]>;
+  /** Hook called on a `ChatomApiError` with a `retry` callback. */
+  onError?: NonNullable<HttpClientOptions["onError"]>;
   /** A ready transport (e.g. a `FakeTransport` for demos). Wins over `echo`. */
   transport?: ChatomTransport;
   /** A constructed Laravel Echo instance → wrapped in `LaravelEchoTransport`. */

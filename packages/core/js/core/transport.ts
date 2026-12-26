@@ -326,6 +326,11 @@ export interface LaravelEchoTransportOptions {
    * narrow the surface.
    */
   events?: readonly string[];
+  /**
+   * Predicate deciding whether a logical channel name has a companion presence
+   * channel to join (defaults to `/\.channel\.[^.]+$/`).
+   */
+  presenceMatcher?: (channelName: string) => boolean;
 }
 
 /**
@@ -349,6 +354,7 @@ const PRESENCE_EVENTS = [
 export class LaravelEchoTransport implements ChatomTransport {
   private readonly machine = new ConnectionStateMachine();
   private readonly events: readonly string[] | undefined;
+  private readonly presenceMatcher: (channelName: string) => boolean;
   /** Active subscriptions keyed by channel name → set of fan-out handlers. */
   private readonly channels = new Map<string, Set<TransportEventHandler>>();
   /** Logical names whose presence channel was joined. */
@@ -359,6 +365,7 @@ export class LaravelEchoTransport implements ChatomTransport {
     options: LaravelEchoTransportOptions = {},
   ) {
     this.events = options.events;
+    this.presenceMatcher = options.presenceMatcher ?? ((name) => /\.channel\.[^.]+$/.test(name));
     this.bindSocketState();
   }
 
@@ -438,7 +445,7 @@ export class LaravelEchoTransport implements ChatomTransport {
    * presence-auth error leaves the private subscription in place.
    */
   private joinPresence(channel: string, forward: TransportEventHandler): boolean {
-    if (!/\.channel\.[^.]+$/.test(channel)) return false;
+    if (!this.presenceMatcher(channel)) return false;
     const events = (this.events ?? PRESENCE_EVENTS).filter((event) =>
       (PRESENCE_EVENTS as readonly string[]).includes(event),
     );

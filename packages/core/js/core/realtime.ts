@@ -72,6 +72,7 @@ export function applyEvent(
   _event: string,
   envelope: unknown,
   onNotice?: (event: string, payload: unknown) => void,
+  eventHandlers?: Record<string, (event: UnknownChatomEvent, store: ChatomStore) => void>,
 ): void {
   const malformed = () => {
     try { onNotice?.("malformed", envelope); } catch { /* Consumer diagnostics cannot break the stream. */ }
@@ -125,7 +126,18 @@ export function applyEvent(
     case "chatom.viewer.extension_state":
       // These thin facts lack the complete channel/viewer projection.
       store.requireRecovery(channelId); return;
-    default: store.recordUnknownEvent(envelope); return;
+    default: {
+      const custom = eventHandlers && Object.hasOwn(eventHandlers, envelope.type)
+        ? eventHandlers[envelope.type]
+        : undefined;
+      if (custom) {
+        if (!store.acceptEvent(JSON.stringify([envelope.source, envelope.id]))) return;
+        custom(envelope, store);
+        return;
+      }
+      store.recordUnknownEvent(envelope);
+      return;
+    }
   }
 }
 
