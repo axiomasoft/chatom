@@ -4,20 +4,15 @@
  */
 
 const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
-const SAFE_PROTOCOL = /^https?:\/\/\S/i;
+const SAFE_PROTOCOL = /^https?:\/\/[^/\s?#\\]+(?:[/?#]|$)/i;
 
 /** Return a trimmed, protocol-allowlisted attachment URL, or `undefined` when unsafe/absent. */
 export function safeAttachmentUrl(value: unknown): string | undefined {
   const raw = typeof value === "string" ? value.trim() : "";
-  if (raw === "" || CONTROL_CHARS.test(raw) || !SAFE_PROTOCOL.test(raw)) {
-    return undefined;
-  }
-  const afterScheme = raw.slice(raw.indexOf("://") + 3);
-  const authority = afterScheme.split(/[/?#]/, 1)[0] ?? "";
-  if (authority.includes("\\")) return undefined;
+  if (!raw || CONTROL_CHARS.test(raw) || !SAFE_PROTOCOL.test(raw)) return undefined;
   try {
-    const { protocol } = new URL(raw);
-    return protocol === "http:" || protocol === "https:" ? raw : undefined;
+    new URL(raw);
+    return raw;
   } catch {
     return undefined;
   }

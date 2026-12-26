@@ -305,10 +305,12 @@ describe("ChatomStore — reactions", () => {
     const summary = store.messages("c")[0]?.reaction_summary;
     expect(summary).not.toBeNull();
     expect(Object.getPrototypeOf(summary)).toBeNull();
-    expect(summary?.constructor).toBe(2);
-    expect(summary?.toString).toBe(2);
-    expect(summary?.valueOf).toBe(2);
-    expect(summary?.["__proto__"]).toBe(2);
+    if (summary !== null && summary !== undefined) {
+      expect(Reflect.get(summary, "constructor")).toBe(2);
+      expect(Reflect.get(summary, "toString")).toBe(2);
+      expect(Reflect.get(summary, "valueOf")).toBe(2);
+      expect(Reflect.get(summary, "__proto__")).toBe(2);
+    }
 
     for (const emoji of ["constructor", "toString", "valueOf", "__proto__"]) {
       store.applyReactionRemoved("c", "a", emoji);
@@ -384,10 +386,12 @@ describe("ChatomStore — reactions", () => {
     const summary = store.messages("c")[0]?.reaction_summary;
     expect(summary).not.toBeNull();
     expect(Object.getPrototypeOf(summary)).toBeNull();
-    expect(summary?.constructor).toBe(1);
-    expect(summary?.toString).toBe(1);
-    expect(summary?.valueOf).toBe(1);
-    expect(summary?.["__proto__"]).toBe(2);
+    if (summary !== null && summary !== undefined) {
+      expect(Reflect.get(summary, "constructor")).toBe(1);
+      expect(Reflect.get(summary, "toString")).toBe(1);
+      expect(Reflect.get(summary, "valueOf")).toBe(1);
+      expect(Reflect.get(summary, "__proto__")).toBe(2);
+    }
   });
 });
 

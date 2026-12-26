@@ -1,27 +1,18 @@
 const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
-const HTTP_HTTPS = /^https?:\/\/\S/i;
-const RELATIVE_ORIGIN = "https://chatom.invalid";
+const HTTP_HTTPS = /^https?:\/\/[^/\s?#\\]+(?:[/?#]|$)/i;
+const ORIGIN = "https://chatom.invalid";
 
-function isSafeHttpUrl(trimmed: string): boolean {
-  if (!HTTP_HTTPS.test(trimmed)) return false;
-  const afterScheme = trimmed.slice(trimmed.indexOf("://") + 3);
-  const authority = afterScheme.split(/[/?#]/, 1)[0] ?? "";
-  if (authority.includes("\\")) return false;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
+function clean(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed && !CONTROL_CHARS.test(trimmed) ? trimmed : undefined;
 }
 
-function isSafeRelativePath(trimmed: string): boolean {
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
-    return false;
-  }
+function isHttp(trimmed: string): boolean {
+  if (!HTTP_HTTPS.test(trimmed)) return false;
   try {
-    const parsed = new URL(trimmed, RELATIVE_ORIGIN);
-    return parsed.origin === RELATIVE_ORIGIN;
+    new URL(trimmed);
+    return true;
   } catch {
     return false;
   }
@@ -32,10 +23,8 @@ function isSafeRelativePath(trimmed: string): boolean {
  * protocol-relative URLs, authority backslashes, and control characters).
  */
 export function safeHttpUrl(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  if (trimmed === "" || CONTROL_CHARS.test(trimmed)) return undefined;
-  return isSafeHttpUrl(trimmed) ? trimmed : undefined;
+  const s = clean(value);
+  return s && isHttp(s) ? s : undefined;
 }
 
 /**
@@ -43,11 +32,8 @@ export function safeHttpUrl(value: unknown): string | undefined {
  * Trims whitespace, rejects control characters, and collapses unsafe schemes (`javascript:`, `data:`, `vbscript:`) to `undefined`.
  */
 export function safeLinkUrl(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  if (trimmed === "" || CONTROL_CHARS.test(trimmed)) return undefined;
-  if (isSafeHttpUrl(trimmed)) return trimmed;
-  return /^mailto:\S+$/i.test(trimmed) ? trimmed : undefined;
+  const s = clean(value);
+  return s && (isHttp(s) || /^mailto:\S+$/i.test(s)) ? s : undefined;
 }
 
 /**
@@ -55,9 +41,13 @@ export function safeLinkUrl(value: unknown): string | undefined {
  * Rejects control characters, protocol-relative `//` or `/\` URLs, `mailto:`, and scriptable schemes (`javascript:`, `data:`).
  */
 export function safeMediaUrl(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  if (trimmed === "" || CONTROL_CHARS.test(trimmed)) return undefined;
-  if (isSafeHttpUrl(trimmed)) return trimmed;
-  return isSafeRelativePath(trimmed) ? trimmed : undefined;
+  const s = clean(value);
+  if (!s) return undefined;
+  if (isHttp(s)) return s;
+  if (!s.startsWith("/") || s.startsWith("//") || s.startsWith("/\\")) return undefined;
+  try {
+    return new URL(s, ORIGIN).origin === ORIGIN ? s : undefined;
+  } catch {
+    return undefined;
+  }
 }

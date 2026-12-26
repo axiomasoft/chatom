@@ -443,9 +443,11 @@ describe("error contract → ChatomApiError", () => {
     const apiError = err as ChatomApiError;
     expect(apiError.errors).toBeDefined();
     expect(Object.getPrototypeOf(apiError.errors)).toBeNull();
-    expect(apiError.errors?.constructor).toEqual(["bad constructor"]);
-    expect(apiError.errors?.toString).toEqual(["bad toString"]);
-    expect(apiError.errors?.["__proto__"]).toEqual(["bad proto", "still bad proto"]);
+    if (apiError.errors !== undefined) {
+      expect(Reflect.get(apiError.errors, "constructor")).toEqual(["bad constructor"]);
+      expect(Reflect.get(apiError.errors, "toString")).toEqual(["bad toString"]);
+      expect(Reflect.get(apiError.errors, "__proto__")).toEqual(["bad proto", "still bad proto"]);
+    }
   });
 });
 
