@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Http\Requests;
 
+use Chatom\Configuration\ChatomOptions;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Http\Requests\ChatomFormRequest;
+use Closure;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\Rule;
 use Packman\Attributes\Internal;
 
@@ -25,6 +28,16 @@ use Packman\Attributes\Internal;
 #[Internal]
 final class CreateTopicRequest extends ChatomFormRequest
 {
+    private const int DEFAULT_MAX_CONTENT_BYTES = 65_536;
+
+    private const int MAX_CATEGORY_LENGTH = 128;
+
+    private const int MAX_TAGS = 50;
+
+    private const int MAX_TAG_LENGTH = 128;
+
+    private const int MAX_IDEMPOTENCY_KEY_BYTES = 128;
+
     /**
      * @return array<string, mixed>
      */
@@ -32,13 +45,27 @@ final class CreateTopicRequest extends ChatomFormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'content' => ['required_without:body', 'nullable', 'array'],
-            'body' => ['required_without:content', 'nullable', 'string'],
+            'content' => ['required_without:body', 'nullable', 'array', $this->contentSizeRule()],
+            'body' => ['required_without:content', 'nullable', 'string', $this->bodySizeRule()],
             'forum_mode' => ['sometimes', 'nullable', 'string', Rule::in($this->allowedModes())],
-            'category' => ['sometimes', 'nullable', 'string'],
-            'tags' => ['sometimes', 'array'],
-            'tags.*' => ['string'],
+            'category' => ['sometimes', 'nullable', 'string', 'max:'.self::MAX_CATEGORY_LENGTH],
+            'tags' => ['sometimes', 'array', 'max:'.self::MAX_TAGS],
+            'tags.*' => ['string', 'max:'.self::MAX_TAG_LENGTH],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $rawKey = $this->header('X-Idempotency-Key');
+
+            if (is_string($rawKey) && strlen($rawKey) > self::MAX_IDEMPOTENCY_KEY_BYTES) {
+                $validator->errors()->add(
+                    'X-Idempotency-Key',
+                    'The X-Idempotency-Key header may not exceed '.self::MAX_IDEMPOTENCY_KEY_BYTES.' bytes.',
+                );
+            }
+        });
     }
 
     /**
@@ -117,6 +144,74 @@ final class CreateTopicRequest extends ChatomFormRequest
         $mode = $this->validated('forum_mode');
 
         return is_string($mode) && $mode !== '' ? $mode : $this->defaultMode();
+    }
+
+    /**
+     * Reject oversized structured documents at the HTTP edge before entering the topic transaction.
+     *
+     * @return Closure(string, mixed, Closure(string): void): void
+     */
+    private function contentSizeRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $bounds = $this->messageSizeBounds();
+
+            if ($bounds['unbounded'] || ! is_array($value)) {
+                return;
+            }
+
+            $encoded = json_encode($value);
+
+            if ($encoded === false) {
+                $fail('The message content must be valid JSON.');
+
+                return;
+            }
+
+            if (strlen($encoded) > $bounds['maxContentBytes']) {
+                $fail("The message content may not exceed {$bounds['maxContentBytes']} bytes.");
+            }
+        };
+    }
+
+    /**
+     * Reject oversized plain-text bodies at the HTTP edge before entering the topic transaction.
+     *
+     * @return Closure(string, mixed, Closure(string): void): void
+     */
+    private function bodySizeRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $bounds = $this->messageSizeBounds();
+
+            if ($bounds['unbounded'] || ! is_string($value)) {
+                return;
+            }
+
+            if (strlen($value) > $bounds['maxContentBytes']) {
+                $fail("The message body may not exceed {$bounds['maxContentBytes']} bytes.");
+            }
+        };
+    }
+
+    /**
+     * @return array{maxContentBytes: int, unbounded: bool}
+     */
+    private function messageSizeBounds(): array
+    {
+        $options = resolve(ChatomOptions::class);
+        $messages = $options->raw['messages'] ?? null;
+
+        if (! is_array($messages)) {
+            return ['maxContentBytes' => self::DEFAULT_MAX_CONTENT_BYTES, 'unbounded' => false];
+        }
+
+        $maxContentBytes = is_int($messages['max_content_bytes'] ?? null)
+            ? $messages['max_content_bytes']
+            : self::DEFAULT_MAX_CONTENT_BYTES;
+        $unbounded = ($messages['unsafe_unbounded'] ?? false) === true;
+
+        return ['maxContentBytes' => $maxContentBytes, 'unbounded' => $unbounded];
     }
 
     /**
