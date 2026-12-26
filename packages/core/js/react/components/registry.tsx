@@ -60,12 +60,10 @@ export interface ComponentOverrides {
 export type ComponentKey = keyof ComponentOverrides;
 
 /** The empty default registry — frozen and shared so the context default is allocation-free. */
-const EMPTY: Readonly<ComponentOverrides> = Object.freeze({});
+const EMPTY: Readonly<ComponentOverrides> = {};
 
 /** Context carrying the merged override map down the tree. */
-const ComponentsContext =
-  createContext<Readonly<ComponentOverrides>>(EMPTY);
-ComponentsContext.displayName = "ChatomComponentsContext";
+const ComponentsContext = createContext<Readonly<ComponentOverrides>>(EMPTY);
 
 /** Props for {@link ChatomComponents}. */
 export interface ChatomComponentsProps {
@@ -91,10 +89,8 @@ export function ChatomComponents({
   children,
 }: ChatomComponentsProps): ReactNode {
   const parent = useContext(ComponentsContext);
-  // Shallow-merge over the ancestor registry; stable identity per dependency set
-  // so descendants only re-render when the effective map changes.
   const merged = useMemo<Readonly<ComponentOverrides>>(
-    () => Object.freeze({ ...parent, ...overrides }),
+    () => ({ ...parent, ...overrides }),
     [parent, overrides],
   );
   return (

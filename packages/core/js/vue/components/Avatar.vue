@@ -45,31 +45,16 @@ watch(
 );
 
 const safeSrc = computed(() => safeMediaUrl(props.src));
-
-const showImage = computed(
-  () => safeSrc.value !== undefined && !broken.value,
-);
-
 const display = computed(() => resolveAvatarDisplay(props.id, props.name));
-const label = computed(() => display.value.label);
-const initial = computed(() => display.value.initial);
-const hue = computed(() => display.value.hue);
-
-/** Inline custom property the stylesheet consumes for the initials background. */
-const style = computed(() =>
-  hue.value === null
-    ? undefined
-    : { "--chatom-avatar-hue": String(hue.value) },
-);
 </script>
 
 <template>
   <img
-    v-if="showImage"
+    v-if="safeSrc !== undefined && !broken"
     class="chatom-avatar chatom-avatar--image"
     :class="{ 'chatom-avatar--sm': size === 'sm' }"
     :src="safeSrc"
-    :alt="label"
+    :alt="display.label"
     loading="lazy"
     @error="broken = true"
   >
@@ -78,12 +63,12 @@ const style = computed(() =>
     class="chatom-avatar"
     :class="{
       'chatom-avatar--sm': size === 'sm',
-      'chatom-avatar--tinted': hue !== null,
+      'chatom-avatar--tinted': display.hue !== null,
     }"
-    :style="style"
-    :title="label || undefined"
+    :style="display.hue === null ? undefined : { '--chatom-avatar-hue': String(display.hue) }"
+    :title="display.label || undefined"
     aria-hidden="true"
   >
-    {{ initial }}
+    {{ display.initial }}
   </span>
 </template>

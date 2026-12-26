@@ -37,8 +37,7 @@ export class MessageHydrator {
     });
     return () => {
       this.store.setMessageHydration(null);
-      for (const entry of this.pending.values()) entry.cancelled = true;
-      this.pending.clear();
+      this.cancelAll();
     };
   }
 

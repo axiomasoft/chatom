@@ -12,7 +12,7 @@ import type {
   UserId,
 } from "./types.js";
 import type { ChannelCursor, StoredMessage } from "./store.js";
-import { channelName, type Unsubscribe } from "./transport.js";
+import type { Unsubscribe } from "./transport.js";
 import { editDocumentText } from "./documentEdit.js";
 import { applyEvent } from "./realtime.js";
 import {
@@ -106,52 +106,35 @@ export class ChannelHandle {
     return this.chat.loadHistoryPage(this.id, current.nextCursor);
   }
 
+  private optimisticOptions(action: "send" | "retry") {
+    const actor = this.chat.effectiveActor;
+    if (actor === undefined) {
+      throw new Error(
+        action === "send"
+          ? "ChatomChat.send requires an actor identifier. Pass `actor` or `userId` to the options or call setActor()/setUser()."
+          : "ChatomChat.retry requires an actor identifier.",
+      );
+    }
+    return {
+      senderId: actor.id,
+      sender: actor,
+      ...(this.chat.idFactory !== undefined ? { generateId: this.chat.idFactory } : {}),
+      ...this.spaceOpts(),
+    };
+  }
+
   /**
    * Send a message optimistically. Accepts a plain string (becomes `{ body }`)
    * or a full {@link SendMessageInput}. Requires a known actor identifier.
    */
   send(input: string | SendMessageInput): OptimisticSend {
-    const userId = this.chat.effectiveUserId;
-    if (userId === undefined) {
-      throw new Error(
-        "ChatomChat.send requires an actor identifier. Pass `userId` to the options or call setUser().",
-      );
-    }
-    const payload: SendMessageInput =
-      typeof input === "string" ? { body: input } : input;
-
-    return sendOptimistic(this.chat.client, this.chat.store, this.id, payload, {
-      senderId: userId,
-      ...(this.chat.idFactory !== undefined
-        ? { generateId: this.chat.idFactory }
-        : {}),
-      ...(this.chat.effectiveSpace !== undefined
-        ? { space: this.chat.effectiveSpace }
-        : {}),
-    });
+    const payload: SendMessageInput = typeof input === "string" ? { body: input } : input;
+    return sendOptimistic(this.chat.client, this.chat.store, this.id, payload, this.optimisticOptions("send"));
   }
 
   /** Retry a previously-failed optimistic message by its local id. */
   retry(localId: string): OptimisticSend | undefined {
-    const userId = this.chat.effectiveUserId;
-    if (userId === undefined) {
-      throw new Error("ChatomChat.retry requires an actor identifier.");
-    }
-    return retryOptimistic(
-      this.chat.client,
-      this.chat.store,
-      this.id,
-      localId,
-      {
-        senderId: userId,
-        ...(this.chat.idFactory !== undefined
-          ? { generateId: this.chat.idFactory }
-          : {}),
-        ...(this.chat.effectiveSpace !== undefined
-          ? { space: this.chat.effectiveSpace }
-          : {}),
-      },
-    );
+    return retryOptimistic(this.chat.client, this.chat.store, this.id, localId, this.optimisticOptions("retry"));
   }
 
   /**
@@ -260,7 +243,7 @@ export class ChannelHandle {
       upTo !== undefined ? { up_to: upTo } : {},
       this.spaceOpts(),
     );
-    const me = this.chat.effectiveUserId;
+    const me = this.chat.effectiveActor;
     if (me !== undefined) {
       // The read response supplies a count, not the committed watermark (a stale upTo may be a no-op).
       this.chat.store.applyMessageRead(this.id, me, undefined, result.unread_count);
@@ -279,12 +262,12 @@ export class ChannelHandle {
 
   /** Apply a single raw broadcast event to the store (escape hatch / tests). */
   applyEvent(event: string, payload: unknown): void {
-    applyEvent(this.chat.store, this.id, event, payload);
+    applyEvent(this.chat.store, this.id, event, payload, undefined, this.chat.customEventHandlers);
   }
 
   /** The presence channel name this channel's typing events arrive on. */
   presenceChannel(): string {
-    return channelName(this.id, this.chat.effectiveSpace, this.chat.effectiveTenant);
+    return this.chat.resolveChannelName(this.id);
   }
 
   private spaceOpts(): { space?: string } {

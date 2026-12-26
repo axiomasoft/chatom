@@ -31,6 +31,32 @@ export function toStored(message: Message): StoredMessage {
   return { ...message };
 }
 
+export function emptyStoredMessage(
+  overrides: Partial<StoredMessage> & Pick<StoredMessage, "id" | "channel_id" | "sender">,
+): StoredMessage {
+  return {
+    content: null,
+    nodes: [],
+    position: 0,
+    revision: 1,
+    viewer_state: null,
+    type: "regular",
+    status: "sent",
+    body: null,
+    silent: false,
+    reply_to_id: null,
+    parent_id: null,
+    reaction_summary: null,
+    client_message_id: null,
+    extra_data: null,
+    edited_at: null,
+    created_at: null,
+    updated_at: null,
+    extra: null,
+    ...overrides,
+  };
+}
+
 function indexMessageClientId(
   index: Map<string, MessageId>,
   message: StoredMessage,

@@ -18,6 +18,8 @@ final readonly class ActorSettings
     public function __construct(
         public array $providers,
         public string $userModel,
+        public ?string $guard = null,
+        public bool $includeDefaultUserProvider = true,
     ) {}
 
 }

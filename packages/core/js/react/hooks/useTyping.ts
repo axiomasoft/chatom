@@ -5,7 +5,7 @@
  * to the core, which fans the event back out. Thin over `ChannelHandle`.
  */
 
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import type { ChannelId, UserId } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 import { useSignal } from "../useSignal.js";
@@ -22,19 +22,10 @@ export interface UseTyping {
 
 export function useTyping(channelId: ChannelId): UseTyping {
   const chat = useChatom();
-
-  const typingUserIds = useSignal(
-    useMemo(() => chat.store.selectTyping(channelId), [chat, channelId]),
-  );
-
-  const start = useCallback(
-    () => chat.channel(channelId).startTyping(),
-    [chat, channelId],
-  );
-  const stop = useCallback(
-    () => chat.channel(channelId).stopTyping(),
-    [chat, channelId],
-  );
-
-  return { typingUserIds, start, stop };
+  const typingUserIds = useSignal(useMemo(() => chat.store.selectTyping(channelId), [chat, channelId]));
+  return {
+    typingUserIds,
+    start: () => chat.channel(channelId).startTyping(),
+    stop: () => chat.channel(channelId).stopTyping(),
+  };
 }

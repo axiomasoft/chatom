@@ -48,39 +48,21 @@ export function parseMentions(
   body: string | null,
   resolve: MentionResolver = {},
 ): BodySegment[] {
-  if (!body) {
-    return [];
-  }
-
+  if (!body) return [];
   const segments: BodySegment[] = [];
-  let lastIndex = 0;
-
-  // `matchAll` is safe here — MENTION_RE has the global flag and we read each
-  // match's index/length to slice the original string (never re-injecting it).
+  let last = 0;
   for (const match of body.matchAll(MENTION_RE)) {
-    const index = match.index;
-    const whole = match[0];
+    const i = match.index;
+    if (i > last) segments.push({ kind: "text", text: body.slice(last, i) });
     const handle = match[1] ?? "";
-
-    if (index > lastIndex) {
-      segments.push({ kind: "text", text: body.slice(lastIndex, index) });
-    }
-
-    const actor = resolve.actorFor?.(handle);
-    const name = resolve.nameFor?.(handle) ?? handle;
     segments.push({
       kind: "mention",
       handle,
-      label: `@${name}`,
-      actor,
+      label: `@${resolve.nameFor?.(handle) ?? handle}`,
+      actor: resolve.actorFor?.(handle),
     });
-
-    lastIndex = index + whole.length;
+    last = i + match[0].length;
   }
-
-  if (lastIndex < body.length) {
-    segments.push({ kind: "text", text: body.slice(lastIndex) });
-  }
-
+  if (last < body.length) segments.push({ kind: "text", text: body.slice(last) });
   return segments;
 }

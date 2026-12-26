@@ -1,7 +1,6 @@
 /** Exact unread counts come from read responses and viewer.read, independently of roster data. */
 
-import { useCallback, useMemo } from "react";
-import type { ChannelId, MessageId, UserId } from "@axiomasoft/chatom";
+import type { ActorRef, ChannelId, MessageId, UserId } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 import { useSignal } from "../useSignal.js";
 
@@ -15,23 +14,15 @@ export interface UseReadReceipts {
 
 export function useReadReceipts(
   channelId: ChannelId,
-  /** The acting user's id, used to select their exact unread count. */
-  userId: UserId | undefined,
+  /** The acting actor or user id; defaults to `chat.effectiveActor` when omitted. */
+  ...rest: [actor?: UserId | ActorRef | undefined]
 ): UseReadReceipts {
   const chat = useChatom();
-
   const state = useSignal(chat.store.state);
-  const unreadCount = useMemo<number>(() => {
-    if (userId === undefined) {
-      return 0;
-    }
-    return state.unreadCounts?.[channelId]?.[`user:${userId}`] ?? 0;
-  }, [state, channelId, userId]);
+  const target = rest.length > 0 ? rest[0] : chat.effectiveActor;
+  const unreadCount = target === undefined
+    ? 0
+    : (state.unreadCounts?.[channelId]?.[typeof target === "string" ? `user:${target}` : `${target.type}:${target.id}`] ?? 0);
 
-  const markRead = useCallback(
-    (upTo?: MessageId) => chat.channel(channelId).markRead(upTo),
-    [chat, channelId],
-  );
-
-  return { unreadCount, markRead };
+  return { unreadCount, markRead: (upTo?: MessageId) => chat.channel(channelId).markRead(upTo) };
 }

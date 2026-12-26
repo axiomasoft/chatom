@@ -181,7 +181,7 @@ export function channelRecord(
 /** Wire a `ChatomChat` on the given fetch + a fresh `FakeTransport`, connected. */
 export function makeChat(
   fetch: FetchLike,
-  options: { userId?: string; generateId?: () => string } = {},
+  options: { userId?: string; actor?: { type: string; id: string }; actorType?: string; generateId?: () => string } = {},
 ): { chat: ChatomChat; transport: FakeTransport } {
   const client = new ChatomClient({ baseUrl: BASE, fetch });
   const transport = new FakeTransport();
@@ -189,6 +189,8 @@ export function makeChat(
     client,
     transport,
     ...(options.userId !== undefined ? { userId: options.userId } : {}),
+    ...(options.actor !== undefined ? { actor: options.actor } : {}),
+    ...(options.actorType !== undefined ? { actorType: options.actorType } : {}),
     ...(options.generateId !== undefined
       ? { generateId: options.generateId }
       : {}),

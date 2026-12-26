@@ -17,6 +17,7 @@ import { computed, type Component } from "vue";
 import type { Channel } from "@axiomasoft/chatom";
 import { useChannels } from "../composables/useChannels.js";
 import { useChatom } from "../composables/useChatom.js";
+import { useI18n } from "../keys.js";
 import { useSelector } from "../reactivity.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultAvatar from "./Avatar.vue";
@@ -30,6 +31,7 @@ const emit = defineEmits</** Fired with the channel the user activated. */
 (event: "select", channel: Channel) => void>();
 
 const { channels, loading, error } = useChannels();
+const { t, time } = useI18n();
 
 // Project the member roster so unread badges track `message.read` broadcasts.
 const chat = useChatom();
@@ -46,31 +48,19 @@ const AvatarComponent = computed<Component>(() =>
 );
 
 function unreadFor(channelId: string): number {
-  const me = chat.effectiveUserId;
+  const me = chat.effectiveActor;
   if (me === undefined) {
     return 0;
   }
-  return allMembers.value[channelId]?.[`user:${me}`] ?? 0;
+  return allMembers.value[channelId]?.[`${me.type}:${me.id}`] ?? 0;
 }
 
 function nameOf(channel: Channel): string {
   return channel.name ?? channel.id;
 }
 
-/** `HH:MM` from the channel's last-activity timestamp; empty when absent. */
 function timeOf(channel: Channel): string {
-  const iso = channel.last_message_at;
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  return new Date(ms).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return time(channel.last_message_at);
 }
 
 function select(channel: Channel): void {
@@ -87,7 +77,7 @@ const isEmpty = computed(() => channels.value.length === 0);
       name="loading"
     >
       <div class="chatom-channel-list__loading">
-        Loading channels…
+        {{ t("loadingChannels", "Loading channels…") }}
       </div>
     </slot>
 
@@ -97,7 +87,7 @@ const isEmpty = computed(() => channels.value.length === 0);
       :error="error"
     >
       <div class="chatom-channel-list__error">
-        Failed to load channels.
+        {{ t("failedChannels", "Failed to load channels.") }}
       </div>
     </slot>
 
@@ -106,7 +96,7 @@ const isEmpty = computed(() => channels.value.length === 0);
       name="empty"
     >
       <div class="chatom-channel-list__empty">
-        No channels yet.
+        {{ t("noChannels", "No channels yet.") }}
       </div>
     </slot>
 
@@ -161,13 +151,13 @@ const isEmpty = computed(() => channels.value.length === 0);
                 </time>
               </span>
               <span class="chatom-channel-list__preview">
-                {{ channel.member_count }} members
+                {{ channel.member_count }} {{ t("members", "members") }}
               </span>
             </span>
             <span
               v-if="unreadFor(channel.id) > 0"
               class="chatom-badge"
-              :aria-label="`${unreadFor(channel.id)} unread`"
+              :aria-label="`${unreadFor(channel.id)} ${t('unread', 'unread')}`"
             >
               {{ unreadFor(channel.id) }}
             </span>

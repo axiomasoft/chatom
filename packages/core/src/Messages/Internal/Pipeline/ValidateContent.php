@@ -15,6 +15,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Packman\Attributes\Internal;
 
 #[Internal]
@@ -25,7 +26,8 @@ final readonly class ValidateContent implements Stage
     private PlainTextRenderer $renderer;
 
     public function __construct(
-        MessageLimits $limits,
+        private MessageLimits $limits,
+        private SpaceRegistry $spaces,
         ?DocumentValidator $validator = null,
         ?PlainTextRenderer $renderer = null,
         ?NodeRegistry $nodes = null,
@@ -41,12 +43,14 @@ final readonly class ValidateContent implements Stage
         $document = $data->content;
         assert($document instanceof MessageDocument);
 
-        $fingerprint = [$document, $data->body, $data->hasContributions()];
+        $spaceId = $data->space ?? $context->space()->value;
+        $fingerprint = [$document, $data->body, $data->hasContributions(), $spaceId];
         if ($context instanceof RunningOperation && $context->alreadyValidated(self::class, $fingerprint)) {
             return;
         }
 
-        $this->validator->validate(document: $document);
+        $limits = $this->limits->forSpace($this->spaces->get($spaceId));
+        $this->validator->validate(document: $document, limits: $limits);
 
         $body = $this->renderer->render(document: $document);
 
@@ -59,7 +63,7 @@ final readonly class ValidateContent implements Stage
         }
 
         if ($context instanceof RunningOperation) {
-            $context->markValidated(self::class, [$document, $body, $data->hasContributions()]);
+            $context->markValidated(self::class, [$document, $body, $data->hasContributions(), $spaceId]);
         }
     }
 }

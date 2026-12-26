@@ -18,7 +18,6 @@ use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\Values;
 use Packman\Attributes\Internal;
 
 #[Internal]
@@ -49,10 +48,14 @@ final readonly class ValidateEdit implements Stage
             return;
         }
 
-        $document = $this->validator->validateEdit(document: $document, stored: $input->stored);
+        $space = $this->spaces->get($spaceId);
+        $limits = $this->limits->forSpace($space);
+        $document = $this->validator->validateEdit(document: $document, stored: $input->stored, limits: $limits);
         $body = $this->renderer->render(document: $document);
-        $this->enforceLength(body: $body, space: $spaceId);
-        $this->enforceContentFilters(body: $body);
+        if ($limits->exceedsLength(mb_strlen($body))) {
+            throw new MessageRejectedException(reason: RejectionCode::MessageTooLong);
+        }
+        $this->enforceContentFilters(body: $body, filters: $this->filters->forSpace($space));
         $attributes = ['content' => $document->toArray(), 'body' => $body, 'edited_at' => now()];
 
         if ($input->extraData !== null) {
@@ -66,20 +69,9 @@ final readonly class ValidateEdit implements Stage
         }
     }
 
-    private function enforceLength(string $body, string $space): void
+    private function enforceContentFilters(string $body, ContentFilterSettings $filters): void
     {
-        $resolved = $this->spaces->get($space);
-        $max = Values::integer($resolved->settingValue('messages.max_length') ?? $this->limits->maxLength);
-
-        if (! $this->limits->unbounded && mb_strlen($body) > $max) {
-            throw new MessageRejectedException(reason: RejectionCode::MessageTooLong);
-        }
-    }
-
-    private function enforceContentFilters(string $body): void
-    {
-        /** @var array<int, string> $blocklist */
-        $blocklist = $this->filters->blocklist;
+        $blocklist = $filters->blocklist;
 
         if ($blocklist === []) {
             return;

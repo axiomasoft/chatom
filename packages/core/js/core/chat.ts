@@ -19,7 +19,7 @@
  */
 
 import type { ChatomClient } from "./client.js";
-import type { Channel, ChannelId, UserId } from "./types.js";
+import type { ActorRef, Channel, ChannelId, UserId } from "./types.js";
 import { ChatomStore, type NormalizedState } from "./store.js";
 import {
   channelName,
@@ -58,6 +58,10 @@ export interface ChatomChatOptions {
    * Required for `send()`; can be set later via {@link ChatomChat.setUser}.
    */
   userId?: UserId;
+  /** Typed acting actor identity (takes precedence over `userId`/`actorType`). */
+  actor?: ActorRef;
+  /** Actor type paired with `userId` and `setUser()` (defaults to `"user"`). */
+  actorType?: string;
   /** Default space threaded into every REST call and into the realtime channel names. */
   space?: string;
   /** Tenant of the host (the server's `TenantContext`): realtime channel names start with `chatom.tenant.{tenant}.` inside it. */
@@ -72,6 +76,16 @@ export interface ChatomChatOptions {
   pageSize?: number;
   /** Optional cap on retained settled messages per channel in the store. */
   maxMessagesPerChannel?: number;
+  /** Optional custom channel/user broadcast naming overrides (defaults to built-in channelName/userChannelName). */
+  channelNamer?: {
+    channel?: (id: ChannelId) => string;
+    user?: (actor: ActorRef) => string;
+  };
+  /** Optional handlers for custom plugin wire events, keyed by event type. */
+  eventHandlers?: Record<
+    string,
+    (event: import("../generated/events.js").UnknownChatomEvent, store: ChatomStore) => void
+  >;
 }
 
 /** The channel-list sub-facade. */
@@ -103,8 +117,11 @@ export class ChatomChat {
   private readonly tenant: string | undefined;
   private readonly pageSize: number;
   private readonly generateId: ClientMessageIdFactory | undefined;
+  private readonly channelNamer: ChatomChatOptions["channelNamer"];
+  private readonly eventHandlers: ChatomChatOptions["eventHandlers"];
   private readonly backoff: BackoffScheduler;
-  private userId: UserId | undefined;
+  private actor: ActorRef | undefined;
+  private actorType: string;
   private actorVersion = 0;
   private actorTransitions = 0;
 
@@ -132,7 +149,14 @@ export class ChatomChat {
     this.tenant = options.tenant;
     this.pageSize = options.pageSize ?? 50;
     this.generateId = options.generateId;
-    this.userId = options.userId;
+    this.channelNamer = options.channelNamer;
+    this.eventHandlers = options.eventHandlers;
+    this.actorType = options.actor?.type ?? options.actorType ?? "user";
+    this.actor = options.actor
+      ? { type: options.actor.type, id: options.actor.id }
+      : options.userId !== undefined
+        ? { type: this.actorType, id: options.userId }
+        : undefined;
     this.backoff = new BackoffScheduler(options.backoff);
 
     if (options.onUnknownEvent) this.store.onUnknownEvent(options.onUnknownEvent);
@@ -146,6 +170,7 @@ export class ChatomChat {
       space: this.space,
       pageSize: this.pageSize,
       onNotice: options.onNotice,
+      eventHandlers: this.eventHandlers,
       isSubscribed: (channelId) => this.channelSubs.has(channelId),
       isActorTransitioning: () => this.actorTransitions > 0,
       getActorVersion: () => this.actorVersion,
@@ -165,9 +190,9 @@ export class ChatomChat {
     };
   }
 
-  /** Set the actor identifier; pending extension actions reject when the actor changes. Already-sent requests may still commit. */
-  setUser(userId: UserId): void {
-    if (this.userId === userId) return;
+  /** Set the typed acting actor; pending extension actions reject when the actor changes. Already-sent requests may still commit. */
+  setActor(actor: ActorRef): void {
+    if (this.actor?.type === actor.type && this.actor.id === actor.id) return;
     this.actorTransitions += 1;
     try {
       this.actorVersion += 1;
@@ -178,7 +203,8 @@ export class ChatomChat {
       invalidateExtensionActions(this.store);
       this.userSubscription?.();
       this.userSubscription = null;
-      this.userId = userId;
+      this.actorType = actor.type;
+      this.actor = { type: actor.type, id: actor.id };
       if (this.lifecycleSubs.length > 0 || this.channelSubs.size > 0) this.subscribeUser();
     } finally {
       this.actorTransitions -= 1;
@@ -194,6 +220,11 @@ export class ChatomChat {
         });
       }
     }
+  }
+
+  /** Set the actor identifier keeping the current `actorType` (default `"user"`). */
+  setUser(userId: UserId): void {
+    this.setActor({ type: this.actorType, id: userId });
   }
 
   /**
@@ -262,9 +293,14 @@ export class ChatomChat {
     return this.pageSize;
   }
 
+  /** The acting typed actor, when configured. */
+  get effectiveActor(): ActorRef | undefined {
+    return this.actor;
+  }
+
   /** @internal */
   get effectiveUserId(): UserId | undefined {
-    return this.userId;
+    return this.actor?.id;
   }
 
   /** @internal */
@@ -311,6 +347,16 @@ export class ChatomChat {
     return this.generateId;
   }
 
+  /** @internal */
+  get customEventHandlers(): ChatomChatOptions["eventHandlers"] {
+    return this.eventHandlers;
+  }
+
+  /** @internal */
+  resolveChannelName(channelId: ChannelId): string {
+    return this.channelNamer?.channel?.(channelId) ?? channelName(channelId, this.space, this.tenant);
+  }
+
   /**
    * Ensure a live realtime subscription exists for a channel. Idempotent — a
    * second call returns the existing teardown without re-subscribing.
@@ -324,7 +370,7 @@ export class ChatomChat {
     this.channelSubs.set(
       channelId,
       this.transport.subscribe(
-        channelName(channelId, this.space, this.tenant),
+        this.resolveChannelName(channelId),
         (event, payload) => {
           this.recovery.ingestEvent(channelId, event, payload);
         },
@@ -414,16 +460,26 @@ export class ChatomChat {
 
   /** Viewer-scoped facts (including delete-for-self) arrive on the actor's private channel. */
   private subscribeUser(): void {
-    if (this.userSubscription !== null || this.userId === undefined) return;
+    if (this.userSubscription !== null || this.actor === undefined) return;
+    const name = this.channelNamer?.user?.(this.actor) ?? userChannelName(this.actor, this.tenant);
     this.userSubscription = this.transport.subscribe(
-      userChannelName({ type: "user", id: this.userId }, this.tenant),
+      name,
       (event, payload) => {
         if (!isChatomEnvelope(payload) || payload.chatomspace !== (this.space ?? "default")) return;
         const data = payload.data;
-        if (typeof data !== "object" || data === null || !("channel_id" in data) || typeof data.channel_id !== "string") return;
-        const channelId = data.channel_id;
-        if (!this.channelSubs.has(channelId)) return;
-        this.recovery.ingestEvent(channelId, event, payload);
+        if (typeof data === "object" && data !== null && "channel_id" in data && typeof data.channel_id === "string") {
+          const channelId = data.channel_id;
+          if (!this.channelSubs.has(channelId)) return;
+          this.recovery.ingestEvent(channelId, event, payload);
+          return;
+        }
+        if (
+          this.eventHandlers &&
+          Object.hasOwn(this.eventHandlers, payload.type) &&
+          this.store.acceptEvent(JSON.stringify([payload.source, payload.id]))
+        ) {
+          this.eventHandlers[payload.type]?.(payload, this.store);
+        }
       },
     );
   }

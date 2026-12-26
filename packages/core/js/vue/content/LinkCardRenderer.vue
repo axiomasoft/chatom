@@ -33,45 +33,29 @@ const props = defineProps<{
   state?: Record<string, unknown> | undefined;
 }>();
 
+const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
 const payload = computed<Record<string, unknown>>(
   () => props.state ?? ((props.node.attrs as { data?: Record<string, unknown> } | undefined)?.data ?? {}),
 );
-
-const url = computed<string | null>(() => safeHttpUrl(payload.value.url) ?? null);
-const imageUrl = computed<string | null>(() => safeMediaUrl(payload.value.imageUrl) ?? null);
-
-const title = computed<string | null>(() => {
-  const value = payload.value.title;
-  return typeof value === "string" && value.length > 0 ? value : null;
-});
-const description = computed<string | null>(() => {
-  const value = payload.value.description;
-  return typeof value === "string" && value.length > 0 ? value : null;
-});
-
-/**
- * Display label for the inert (no-safe-url) case: the title, else the
- * fallbackText, else a neutral marker — so the card is never blank even when the
- * url is unsafe.
- */
-const fallbackText = computed<string | null>(() => {
-  const text = props.node.attrs.fallbackText;
-  return typeof text === "string" && text.length > 0 ? text : null;
-});
+const url = computed(() => safeHttpUrl(payload.value.url) ?? null);
+const imageUrl = computed(() => safeMediaUrl(payload.value.imageUrl) ?? null);
+const title = computed(() => str(payload.value.title));
+const description = computed(() => str(payload.value.description));
+const heading = computed(() => title.value ?? (url.value ? null : str(props.node.attrs.fallbackText)));
 </script>
 
 <template>
-  <!-- Safe url → an anchor card. -->
-  <a
-    v-if="url"
+  <component
+    :is="url ? 'a' : 'span'"
     class="chatom-extension chatom-link-card"
+    :class="{ 'chatom-link-card--unsafe': !url }"
     :data-ext="node.attrs?.ext"
-    :href="url"
-    target="_blank"
-    rel="noopener noreferrer"
+    :href="url ?? undefined"
+    :target="url ? '_blank' : undefined"
+    :rel="url ? 'noopener noreferrer' : undefined"
   >
     <img
-      v-if="imageUrl"
+      v-if="url && imageUrl"
       class="chatom-link-card__image"
       :src="imageUrl"
       :alt="title ?? ''"
@@ -79,42 +63,17 @@ const fallbackText = computed<string | null>(() => {
     >
     <span class="chatom-link-card__body">
       <span
-        v-if="title"
+        v-if="heading"
         class="chatom-link-card__title"
-      >{{ title }}</span>
+      >{{ heading }}</span>
       <span
         v-if="description"
         class="chatom-link-card__description"
-      >{{
-        description
-      }}</span>
-      <span class="chatom-link-card__url">{{ url }}</span>
+      >{{ description }}</span>
+      <span
+        v-if="url"
+        class="chatom-link-card__url"
+      >{{ url }}</span>
     </span>
-  </a>
-
-  <!-- Unsafe/absent url → an INERT card (no anchor), never throws, never blank. -->
-  <span
-    v-else
-    class="chatom-extension chatom-link-card chatom-link-card--unsafe"
-    :data-ext="node.attrs?.ext"
-  >
-    <span class="chatom-link-card__body">
-      <span
-        v-if="title"
-        class="chatom-link-card__title"
-      >{{ title }}</span>
-      <span
-        v-else-if="fallbackText"
-        class="chatom-link-card__title"
-      >{{
-        fallbackText
-      }}</span>
-      <span
-        v-if="description"
-        class="chatom-link-card__description"
-      >{{
-        description
-      }}</span>
-    </span>
-  </span>
+  </component>
 </template>

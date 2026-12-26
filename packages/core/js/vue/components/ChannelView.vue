@@ -20,6 +20,8 @@ import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../composables/useChannel.js";
 import { useSendMessage } from "../composables/useSendMessage.js";
 import { useTyping } from "../composables/useTyping.js";
+import { useI18n } from "../keys.js";
+import { adaptTypingNameFor } from "../../shared/i18n.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import MessageList from "./MessageList.vue";
 import DefaultMessageInput from "./MessageInput.vue";
@@ -40,6 +42,7 @@ const props = defineProps<{
 const { channel, members } = useChannel(() => props.channelId);
 const { retry } = useSendMessage(() => props.channelId);
 const { start: startTyping, stop: stopTyping } = useTyping(() => props.channelId);
+const { t } = useI18n();
 
 // Registry-resolved sub-components: a consumer can swap the composer,
 // the typing indicator or the avatar globally without touching this container.
@@ -58,6 +61,8 @@ const title = computed(() => channel.value?.name ?? props.channelId);
 const memberCount = computed(
   () => channel.value?.member_count ?? members.value.length,
 );
+
+const typingNameFor = computed(() => adaptTypingNameFor(props.nameFor));
 
 function onRetry(localId: string): void {
   void retry(localId);
@@ -91,7 +96,7 @@ function onTypingStop(): void {
             v-if="memberCount"
             class="chatom-channel-view__subtitle"
           >
-            {{ memberCount }} {{ memberCount === 1 ? "member" : "members" }}
+            {{ memberCount }} {{ memberCount === 1 ? t("member", "member") : t("members", "members") }}
           </span>
         </span>
       </header>
@@ -127,6 +132,7 @@ function onTypingStop(): void {
       <component
         :is="TypingComponent"
         :channel-id="channelId"
+        :name-for="typingNameFor"
       />
     </slot>
 

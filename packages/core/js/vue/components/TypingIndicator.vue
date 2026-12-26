@@ -4,14 +4,22 @@
  * channel via `useTyping`. Renders nothing when no one is typing. Override the
  * text via the default slot (receives `{ userIds }`).
  */
+import { computed } from "vue";
 import { useTyping } from "../composables/useTyping.js";
+import { useI18n } from "../keys.js";
 
 const props = defineProps<{
   /** The channel to observe typing for. */
   channelId: string;
+  /** Optional user/actor id → display name resolver. */
+  nameFor?: ((userId: string) => string | undefined) | undefined;
 }>();
 
 const { typingUserIds } = useTyping(() => props.channelId);
+const { t } = useI18n();
+const names = computed(() =>
+  typingUserIds.value.map((id) => props.nameFor?.(id) ?? id).join(", "),
+);
 </script>
 
 <template>
@@ -21,7 +29,7 @@ const { typingUserIds } = useTyping(() => props.channelId);
     aria-live="polite"
   >
     <slot :user-ids="typingUserIds">
-      {{ typingUserIds.join(", ") }} typing…
+      {{ names }} {{ t("typing", "typing…") }}
     </slot>
   </div>
 </template>

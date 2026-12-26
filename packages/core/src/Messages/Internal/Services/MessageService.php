@@ -10,6 +10,7 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -214,11 +215,13 @@ final readonly class MessageService
      */
     public function history(Channel $channel, ?string $cursor = null, ?int $limit = null, ?Actor $viewer = null): CursorPaginator
     {
+        $spaceId = $channel->chatomSpaceId();
+
         return $this->messages->getHistory(
             channelId: Values::string($channel->getKey()),
             cursor: $cursor,
-            limit: $limit ?? $this->pagination->defaultLimit,
-            space: $channel->chatomSpaceId(),
+            limit: $limit ?? PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($spaceId))->defaultLimit,
+            space: $spaceId,
             viewer: $viewer instanceof Actor ? $this->actors->refOf($viewer) : null,
         );
     }

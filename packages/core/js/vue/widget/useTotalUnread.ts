@@ -21,13 +21,14 @@ export function useTotalUnread(): ComputedRef<number> {
   const members = useSelector(chat.store.state, (s) => s.unreadCounts ?? {});
 
   return computed(() => {
-    const me = chat.effectiveUserId;
+    const me = chat.effectiveActor;
     if (me === undefined) {
       return 0;
     }
+    const key = `${me.type}:${me.id}`;
     let total = 0;
     for (const channelId of Object.keys(members.value)) {
-      total += members.value[channelId]?.[`user:${me}`] ?? 0;
+      total += members.value[channelId]?.[key] ?? 0;
     }
     return total;
   });

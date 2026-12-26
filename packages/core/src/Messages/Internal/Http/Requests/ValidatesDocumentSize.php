@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Http\Requests;
 
 use Chatom\Configuration\Internal\Settings\MessageLimits;
+use Chatom\Spaces\Contracts\SpaceSelector;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Closure;
 use Packman\Attributes\Internal;
 
@@ -19,7 +21,7 @@ trait ValidatesDocumentSize
     private function contentSizeRule(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
-            $limits = $this->container->make(MessageLimits::class);
+            $limits = $this->messageLimitsForRequest();
             if ($limits->unbounded || ! is_array($value)) {
                 return;
             }
@@ -46,7 +48,7 @@ trait ValidatesDocumentSize
     private function bodySizeRule(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
-            $limits = $this->container->make(MessageLimits::class);
+            $limits = $this->messageLimitsForRequest();
 
             if ($limits->unbounded || ! is_string($value)) {
                 return;
@@ -56,5 +58,22 @@ trait ValidatesDocumentSize
                 $fail("The message body may not exceed {$limits->maxContentBytes} bytes.");
             }
         };
+    }
+
+    private function messageLimitsForRequest(): MessageLimits
+    {
+        $limits = $this->container->make(MessageLimits::class);
+
+        if (! $this->container->bound(SpaceSelector::class) || ! $this->container->bound(SpaceRegistry::class)) {
+            return $limits;
+        }
+
+        $spaceId = $this->container->make(SpaceSelector::class)->select($this);
+        $resolvedId = ($spaceId === null || $spaceId === '') ? 'default' : $spaceId;
+        $spaces = $this->container->make(SpaceRegistry::class);
+
+        return $spaces->has($resolvedId)
+            ? $limits->forSpace($spaces->get($resolvedId))
+            : $limits;
     }
 }

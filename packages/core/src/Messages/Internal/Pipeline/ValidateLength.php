@@ -12,7 +12,6 @@ use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\Values;
 use Packman\Attributes\Internal;
 
 #[Internal]
@@ -28,16 +27,15 @@ final readonly class ValidateLength implements Stage
         $data = $context->command();
         assert($data instanceof SendMessageInput);
 
-        $fingerprint = [$data->body, $data->space];
+        $spaceId = $data->space ?? $context->space()->value;
+        $fingerprint = [$data->body, $spaceId];
         if ($context instanceof RunningOperation && $context->alreadyValidated(self::class, $fingerprint)) {
             return;
         }
 
-        $space = $this->spaces->get($data->space ?? 'default');
+        $limits = $this->limits->forSpace($this->spaces->get($spaceId));
 
-        $max = Values::integer($space->settingValue('messages.max_length') ?? $this->limits->maxLength);
-
-        if (! $this->limits->unbounded && mb_strlen($data->body) > $max) {
+        if ($limits->exceedsLength(mb_strlen($data->body))) {
             throw new MessageRejectedException(reason: RejectionCode::MessageTooLong);
         }
 

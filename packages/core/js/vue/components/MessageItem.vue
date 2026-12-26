@@ -23,6 +23,7 @@
 import { computed, nextTick, ref, watch, type Component } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import { useMessageActions } from "../composables/useMessageActions.js";
+import { useI18n } from "../keys.js";
 import type { MentionResolver } from "./mentions.js";
 import { FILE_LIST_SLOT, useExtensions } from "../content/nodes.js";
 import { resolveComponent, useComponents } from "./registry.js";
@@ -82,6 +83,8 @@ const ActionsComponent = computed<Component>(() =>
   resolveComponent(registry, "MessageActions", DefaultMessageActions),
 );
 
+const { t, time: formatTime } = useI18n();
+
 // -- derived display state ----------------------------------------------------
 const status = computed(() => props.message._local?.status);
 const isAgent = computed(() => (props.message.sender_kind ?? props.message.chatomorigin) === "agent");
@@ -89,21 +92,7 @@ const isDeleted = computed(() => props.message.type === "deleted");
 
 const displayName = computed(() => props.authorName ?? props.message.sender.id);
 
-/** `HH:MM` from an ISO timestamp; empty when unparseable/absent. */
-const time = computed(() => {
-  const iso = props.message.created_at;
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  return new Date(ms).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-});
+const time = computed(() => formatTime(props.message.created_at));
 
 // -- edit-in-place ------------------------------------------------------------
 const { edit } = useMessageActions(
@@ -229,21 +218,21 @@ watch(
               class="chatom-message__edit-save"
               :disabled="saving || draft.trim().length === 0"
             >
-              Save
+              {{ t("save", "Save") }}
             </button>
             <button
               type="button"
               class="chatom-message__edit-cancel"
               @click="cancelEdit"
             >
-              Cancel
+              {{ t("cancel", "Cancel") }}
             </button>
           </div>
           <span
             v-if="editError"
             class="chatom-message__edit-error"
           >
-            Edit failed.
+            {{ t("editFailed", "Edit failed.") }}
           </span>
         </form>
 
@@ -292,8 +281,8 @@ watch(
           <span
             v-if="isAgent"
             class="chatom-message__agent"
-            aria-label="Agent"
-          >Agent</span>
+            :aria-label="t('agent', 'Agent')"
+          >{{ t("agent", "Agent") }}</span>
           <time
             v-if="time"
             class="chatom-message__time"
@@ -305,12 +294,12 @@ watch(
             v-if="message.edited_at && !isDeleted"
             class="chatom-message__edited"
           >
-            edited
+            {{ t("edited", "edited") }}
           </span>
           <span
             v-if="status === 'pending'"
             class="chatom-message__indicator"
-            aria-label="Sending"
+            :aria-label="t('sending', 'Sending')"
           >…</span>
           <button
             v-else-if="status === 'failed'"
@@ -318,7 +307,7 @@ watch(
             class="chatom-message__retry"
             @click="emit('retry', message.id)"
           >
-            Retry
+            {{ t("retry", "Retry") }}
           </button>
         </div>
       </slot>

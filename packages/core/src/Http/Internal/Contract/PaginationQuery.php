@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Http\Internal\Contract;
 
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Spaces\Contracts\SpaceSelector;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Space;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Packman\Attributes\Internal;
@@ -16,14 +19,14 @@ use Packman\Attributes\Internal;
 #[Internal]
 final class PaginationQuery
 {
-    public static function limit(Request $request): ?int
+    public static function limit(Request $request, ?Space $space = null): ?int
     {
         if (! $request->exists('limit')) {
             return null;
         }
 
         $limit = $request->input('limit');
-        $max = Container::getInstance()->make(PaginationLimits::class)->maxLimit;
+        $max = self::limitsFor($request, $space)->maxLimit;
 
         if (is_int($limit)) {
             if ($limit < 1 || $limit > $max) {
@@ -44,6 +47,49 @@ final class PaginationQuery
         }
 
         HttpError::validation(['limit' => ["The limit must be an integer in 1..{$max}."]]);
+    }
+
+    public static function defaultLimit(Request $request, ?Space $space = null): int
+    {
+        return self::limitsFor($request, $space)->defaultLimit;
+    }
+
+    public static function limitsFor(?Request $request = null, ?Space $space = null): PaginationLimits
+    {
+        $container = Container::getInstance();
+        $base = $container->make(PaginationLimits::class);
+
+        if (! $space instanceof Space && $request instanceof Request
+            && $container->bound(SpaceSelector::class) && $container->bound(SpaceRegistry::class)) {
+            $spaceId = $container->make(SpaceSelector::class)->select($request);
+            $resolvedId = ($spaceId === null || $spaceId === '') ? 'default' : $spaceId;
+            $spaces = $container->make(SpaceRegistry::class);
+
+            if ($spaces->has($resolvedId)) {
+                $space = $spaces->get($resolvedId);
+            }
+        }
+
+        return self::limitsForSpace($base, $space);
+    }
+
+    public static function limitsForSpace(PaginationLimits $base, ?Space $space): PaginationLimits
+    {
+        if (! $space instanceof Space) {
+            return $base;
+        }
+
+        $defaultOverride = $space->settingValue('pagination.default_limit');
+        $maxOverride = $space->settingValue('pagination.max_limit');
+
+        if ($defaultOverride === null && $maxOverride === null) {
+            return $base;
+        }
+
+        $max = is_int($maxOverride) ? $maxOverride : $base->maxLimit;
+        $default = is_int($defaultOverride) ? $defaultOverride : min($base->defaultLimit, $max);
+
+        return new PaginationLimits($default, $max);
     }
 
     public static function cursor(Request $request, string $scope): ?string

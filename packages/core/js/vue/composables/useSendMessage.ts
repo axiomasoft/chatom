@@ -40,32 +40,12 @@ export function useSendMessage(
   const error = ref<unknown>(null);
   let inFlight = 0;
 
-  async function send(input: string | SendMessageInput): Promise<Message> {
+  async function track<T>(fn: () => Promise<T>): Promise<T> {
     inFlight += 1;
     sending.value = true;
     error.value = null;
     try {
-      const handle = chat.channel(toValue(channelId)).send(input);
-      return await handle.result;
-    } catch (err: unknown) {
-      error.value = err;
-      throw err;
-    } finally {
-      inFlight -= 1;
-      sending.value = inFlight > 0;
-    }
-  }
-
-  async function retry(localId: string): Promise<Message | undefined> {
-    inFlight += 1;
-    sending.value = true;
-    error.value = null;
-    try {
-      const handle = chat.channel(toValue(channelId)).retry(localId);
-      if (handle === undefined) {
-        return undefined;
-      }
-      return await handle.result;
+      return await fn();
     } catch (err: unknown) {
       error.value = err;
       throw err;
@@ -78,7 +58,7 @@ export function useSendMessage(
   return {
     sending: readonly(sending),
     error: readonly(error),
-    send,
-    retry,
+    send: (input) => track(() => chat.channel(toValue(channelId)).send(input).result),
+    retry: (localId) => track(async () => chat.channel(toValue(channelId)).retry(localId)?.result),
   };
 }

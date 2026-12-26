@@ -20,6 +20,7 @@ use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Http\Internal\Requests\BodylessRequest;
 use Chatom\Http\Resources\CursorResourceCollection;
@@ -66,17 +67,18 @@ final class ChannelController extends Controller
      */
     public function index(Request $request): CursorResourceCollection
     {
+        $space = $this->space($request);
         $channels = $this->channels->query(
             actor: $this->actor($request),
             criteria: new QueryChannelsInput(
                 type: is_string($request->input('type')) ? $request->input('type') : null,
-                space: $this->space($request),
+                space: $space,
                 includeArchived: $request->boolean('include_archived'),
                 cursor: $this->listingCursor($request, 'channels', [
                     'type' => is_string($request->input('type')) ? $request->input('type') : null,
                     'include_archived' => $request->boolean('include_archived'),
                 ]),
-                limit: $this->paginationLimit($request) ?? $this->pagination->defaultLimit,
+                limit: $this->paginationLimit($request) ?? PaginationQuery::limitsForSpace($this->pagination, $this->scopes->space($space))->defaultLimit,
             ),
         );
 

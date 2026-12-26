@@ -149,4 +149,24 @@ describe("transport lifecycle", () => {
     expect(reconnect).toHaveBeenCalledTimes(3);
     expect(state).toHaveBeenCalledTimes(8);
   });
+
+  it("joins presence channels according to custom presenceMatcher", () => {
+    const fake = fakeEcho();
+    const presenceChannel: EchoChannelLike = { listen() { return this; } };
+    const echo = { ...fake.echo, join: vi.fn(() => presenceChannel) };
+    const transport = new LaravelEchoTransport(echo, {
+      presenceMatcher: (name) => name.startsWith("rooms."),
+    });
+
+    const unsubRoom = transport.subscribe("rooms.42", vi.fn());
+    const unsubInbox = transport.subscribe("inbox.42", vi.fn());
+    expect(echo.join).toHaveBeenCalledWith("rooms.42");
+    expect(echo.join).not.toHaveBeenCalledWith("inbox.42");
+
+    unsubRoom();
+    unsubInbox();
+    expect(echo.leaveChannel).toHaveBeenCalledWith("presence-rooms.42");
+    expect(echo.leaveChannel).not.toHaveBeenCalledWith("presence-inbox.42");
+  });
 });
+

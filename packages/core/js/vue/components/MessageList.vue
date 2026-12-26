@@ -17,8 +17,10 @@
  */
 import { computed, nextTick, ref, watch, type Component } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { dayKey } from "../../shared/time.js";
 import { useMessages } from "../composables/useMessages.js";
 import { useChatom } from "../composables/useChatom.js";
+import { useI18n } from "../keys.js";
 import type { MentionResolver } from "./mentions.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultMessageItem from "./MessageItem.vue";
@@ -48,6 +50,7 @@ const MessageComponent = computed<Component>(() =>
 );
 
 const chat = useChatom();
+const { t, day: formatDay } = useI18n();
 const { messages, loading, hasMore, loadMore } = useMessages(
   () => props.channelId,
 );
@@ -66,62 +69,29 @@ interface DividerRow {
 }
 type Row = MessageRow | DividerRow;
 
-/** `YYYY-MM-DD` bucket for a message's day (local), or `""` when unknown. */
-function dayKey(iso: string | null): string {
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  const d = new Date(ms);
-  return `${String(d.getFullYear())}-${String(d.getMonth())}-${String(d.getDate())}`;
-}
-
-/** A friendly day label (Today / Yesterday / locale date). */
-function dayLabel(iso: string): string {
-  const ms = Date.parse(iso);
-  const d = new Date(ms);
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
-  if (dayKey(iso) === dayKey(today.toISOString())) {
-    return "Today";
-  }
-  if (dayKey(iso) === dayKey(yesterday.toISOString())) {
-    return "Yesterday";
-  }
-  return d.toLocaleDateString([], {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 // Store order is newest-first; display oldest-first and weave in dividers +
 // grouping/ownership flags for display.
 const rows = computed<Row[]>(() => {
   const ordered = [...messages.value].reverse();
-  const me = chat.effectiveUserId;
+  const me = chat.effectiveActor;
   const out: Row[] = [];
   let prevDay = "";
   let prevSender: string | null = null;
 
   for (const message of ordered) {
     const day = dayKey(message.created_at);
-    if (day !== "" && day !== prevDay) {
+    if (day && day !== prevDay && message.created_at) {
       out.push({
         kind: "divider",
         key: `divider-${day}`,
-        label: dayLabel(required(message.created_at)),
+        label: formatDay(message.created_at, day),
       });
       prevSender = null;
     }
     prevDay = day;
 
     const senderKey = `${message.sender.type}:${message.sender.id}`;
-    const own = me !== undefined && message.sender.type === "user" && message.sender.id === me;
+    const own = me?.type === message.sender.type && me.id === message.sender.id;
     const grouped = senderKey === prevSender;
     prevSender = senderKey;
 
@@ -156,12 +126,6 @@ watch(
     }
   },
 );
-
-/** Narrow an expected value and fail at the owning boundary if absent. */
-function required<T>(value: T | null | undefined): T {
-  if (value === null || value === undefined) throw new Error("Expected a present value.");
-  return value;
-}
 </script>
 
 <template>
@@ -184,7 +148,7 @@ function required<T>(value: T | null | undefined): T {
           :disabled="loading"
           @click="loadMore"
         >
-          Load older messages
+          {{ t("loadOlder", "Load older messages") }}
         </button>
       </slot>
     </div>
@@ -194,7 +158,7 @@ function required<T>(value: T | null | undefined): T {
       name="empty"
     >
       <div class="chatom-message-list__empty">
-        No messages yet.
+        {{ t("noMessages", "No messages yet.") }}
       </div>
     </slot>
 

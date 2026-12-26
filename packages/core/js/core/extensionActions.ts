@@ -18,6 +18,7 @@
  */
 
 import type { ChatomClient } from "./client.js";
+import { randomId } from "./optimistic.js";
 import { clearExtensionActionEchoes, type ChatomStore } from "./store.js";
 import type { ChannelId, MessageExtension, MessageId } from "./types.js";
 
@@ -28,13 +29,7 @@ export type IdempotencyKeyFactory = () => string;
  * The default idempotency-key generator (`crypto.randomUUID` when present). Same
  * shape as {@link defaultClientMessageId} — a stable id per attempt.
  */
-export const defaultIdempotencyKey: IdempotencyKeyFactory = () => {
-  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
-  if (c?.randomUUID) {
-    return c.randomUUID();
-  }
-  return `idmp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-};
+export const defaultIdempotencyKey: IdempotencyKeyFactory = () => randomId("idmp");
 
 /** Options for {@link dispatchExtensionAction}. */
 export interface ExtensionActionOptions {

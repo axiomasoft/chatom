@@ -95,11 +95,10 @@ export class ChatomWidgetElement extends VueChatomElement {
   // chain. This callback is purely additive: reflect OUR observed attributes
   // into the reactive config bag whenever one changes.
   attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null): void {
-    if (!(OBSERVED_ATTRIBUTES as readonly string[]).includes(name)) return;
+    if (!Object.hasOwn(ATTRIBUTE_CONFIG_KEYS, name)) return;
     const bag = hostConfig(this);
     if (newValue === null) {
-      const key = ATTRIBUTE_CONFIG_KEYS[name as keyof typeof ATTRIBUTE_CONFIG_KEYS];
-      Reflect.deleteProperty(bag, key);
+      Reflect.deleteProperty(bag, ATTRIBUTE_CONFIG_KEYS[name as keyof typeof ATTRIBUTE_CONFIG_KEYS]);
     }
     Object.assign(bag, configFromAttributes(this));
   }

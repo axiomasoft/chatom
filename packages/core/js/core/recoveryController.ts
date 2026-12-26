@@ -9,7 +9,7 @@ import type { ChatomClient } from "./client.js";
 import type { ChannelId } from "./types.js";
 import type { ChatomStore } from "./store.js";
 import type { MessageHydrator } from "./hydration.js";
-import { KNOWN_EVENT_TYPES, type ChatomEvent } from "../generated/events.js";
+import { KNOWN_EVENT_TYPES, type ChatomEvent, type UnknownChatomEvent } from "../generated/events.js";
 import { applyEvent, isChatomEnvelope } from "./realtime.js";
 import { required } from "./store/messageWindow.js";
 
@@ -20,6 +20,7 @@ export interface RecoveryControllerHost {
   readonly space: string | undefined;
   readonly pageSize: number;
   readonly onNotice: ((event: string, payload: unknown) => void) | undefined;
+  readonly eventHandlers: Record<string, (event: UnknownChatomEvent, store: ChatomStore) => void> | undefined;
   isSubscribed(channelId: ChannelId): boolean;
   isActorTransitioning(): boolean;
   getActorVersion(): number;
@@ -49,7 +50,7 @@ export class ChannelRecoveryController {
       buffer.push({ event, payload });
       return;
     }
-    applyEvent(this.host.store, channelId, event, payload, this.host.onNotice);
+    applyEvent(this.host.store, channelId, event, payload, this.host.onNotice, this.host.eventHandlers);
     if (this.host.store.recovery(channelId) === "gap") {
       void this.recoverChannel(channelId).catch(() => {
         // The gap flag remains set so the next reconnect or notice retries.
@@ -164,6 +165,7 @@ export class ChannelRecoveryController {
           notice.event,
           notice.payload,
           this.host.onNotice,
+          this.host.eventHandlers,
         );
       }
       if (needsRefresh) this.host.store.requireRecovery(channelId);

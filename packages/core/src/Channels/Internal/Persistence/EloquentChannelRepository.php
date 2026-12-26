@@ -12,6 +12,7 @@ use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Internal\Reads\SqlChannelListing;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Internal\Data\MembershipTransitionContext;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
@@ -204,7 +205,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ?string $space = null,
         Builder|array|null $channelIds = null,
     ): CursorPaginator {
-        $limit = $this->pagination->clamp($limit);
+        $limit = PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($space ?? 'default'))->clamp($limit);
 
         $channel = $this->channel(space: $space);
 
@@ -231,7 +232,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = $this->pagination->clamp($limit);
+        $limit = PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($space ?? 'default'))->clamp($limit);
         $model = $this->member(space: $space);
 
         return $model->newQuery()
@@ -251,7 +252,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = $this->pagination->clamp($limit);
+        $limit = PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($space ?? 'default'))->clamp($limit);
         $types = array_values(array_unique(array_filter($actorTypes, static fn (string $type): bool => $type !== '')));
 
         if ($types === []) {

@@ -11,6 +11,7 @@ use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
@@ -103,11 +104,13 @@ final readonly class PinService
      */
     public function pinsFor(Channel $channel, ?string $cursor = null, ?int $limit = null, ?Actor $viewer = null): CursorPaginator
     {
+        $spaceId = $this->spaceOf($channel);
+
         return $this->pins->paginateForChannel(
             channelId: Values::string($channel->getKey()),
             cursor: $cursor,
-            limit: $limit ?? $this->pagination->defaultLimit,
-            space: $this->spaceOf($channel),
+            limit: $limit ?? PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($spaceId))->defaultLimit,
+            space: $spaceId,
             viewer: $viewer instanceof Actor ? resolve(ActorDirectory::class)->refOf($viewer) : null,
         );
     }

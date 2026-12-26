@@ -7,8 +7,7 @@ export { RendererRegistry, ChatomRegistryError } from "@axiomasoft/chatom";
 export type NodeRenderer = ComponentType<NodeProps>;
 export type ReactChatomPlugin = ChatomPlugin<NodeRenderer>;
 
-const EMPTY = Object.freeze({});
-const RenderersContext = createContext<Readonly<Record<string, NodeRenderer>>>(EMPTY);
+const RenderersContext = createContext<Readonly<Record<string, NodeRenderer>>>({});
 
 /** Internal provider shared with ChatomProvider; nested registries stay isolated. */
 export function NodeRenderersProvider({ plugins, children }: {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Packman\Attributes\Internal;
 
@@ -35,9 +36,10 @@ final class DocumentWalkState
     private function __construct(
         public readonly bool $editing,
         public readonly array $storedNodes,
+        public readonly MessageLimits $limits,
     ) {}
 
-    public static function forWalk(bool $editing, ?MessageDocument $stored): self
+    public static function forWalk(bool $editing, ?MessageDocument $stored, MessageLimits $limits): self
     {
         $storedNodes = [];
 
@@ -47,7 +49,7 @@ final class DocumentWalkState
             }
         }
 
-        return new self(editing: $editing, storedNodes: $storedNodes);
+        return new self(editing: $editing, storedNodes: $storedNodes, limits: $limits);
     }
 
     public function incrementNodeCount(): int
