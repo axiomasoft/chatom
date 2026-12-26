@@ -176,6 +176,7 @@ final readonly class WebhookHttpClient
 
         $options = [
             'allow_redirects' => false,
+            'verify' => true,
             // An omitted proxy option falls through to HTTPS_PROXY. The proxy resolves the
             // hostname itself, so CURLOPT_RESOLVE would no longer be the connection.
             'proxy' => '',
