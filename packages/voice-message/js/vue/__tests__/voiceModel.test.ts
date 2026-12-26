@@ -14,6 +14,10 @@ describe("voiceModel helpers", () => {
     expect(playableVoiceUrl(null)).toBeUndefined();
     expect(playableVoiceUrl("   ")).toBeUndefined();
     expect(playableVoiceUrl("//evil.test/clip.ogg")).toBeUndefined();
+    expect(playableVoiceUrl("/\\evil.com/clip.ogg")).toBeUndefined();
+    expect(playableVoiceUrl("/\\/evil.com/clip.ogg")).toBeUndefined();
+    expect(playableVoiceUrl("\\evil.com/clip.ogg")).toBeUndefined();
+    expect(playableVoiceUrl("https://good.test\\@evil.test/clip.ogg")).toBeUndefined();
     expect(playableVoiceUrl("javascript:alert(1)")).toBeUndefined();
     expect(playableVoiceUrl("data:audio/ogg;base64,AAAA")).toBeUndefined();
     expect(playableVoiceUrl("https://")).toBeUndefined();

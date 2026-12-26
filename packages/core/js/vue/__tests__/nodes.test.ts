@@ -143,6 +143,26 @@ describe("LinkCardRenderer (chatom.link-card)", () => {
       "<script>x</script>",
     );
   });
+
+  it("renders INERT for a mailto: url and drops backslash protocol-relative imageUrl", () => {
+    const mailtoDoc = extensionDoc(
+      linkCardAttrs({ url: "mailto:phish@evil.test", title: "Mail" }),
+    );
+    const mailtoWrapper = mount(ChatomContent, { props: { doc: mailtoDoc } });
+    expect(mailtoWrapper.find("a").exists()).toBe(false);
+    expect(mailtoWrapper.find(".chatom-link-card--unsafe").exists()).toBe(true);
+
+    const imgDoc = extensionDoc(
+      linkCardAttrs({
+        url: "https://example.com",
+        title: "Safe",
+        imageUrl: "/\\evil.com/tracker.png",
+      }),
+    );
+    const imgWrapper = mount(ChatomContent, { props: { doc: imgDoc } });
+    expect(imgWrapper.find("a.chatom-link-card").exists()).toBe(true);
+    expect(imgWrapper.find("img.chatom-link-card__image").exists()).toBe(false);
+  });
 });
 
 describe("nodes[] resolved state — override by instanceId", () => {

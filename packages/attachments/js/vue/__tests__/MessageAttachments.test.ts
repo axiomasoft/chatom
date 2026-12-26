@@ -48,12 +48,16 @@ describe("MessageAttachments", () => {
     const files: FileReference[] = [
       { type: "document", url: "javascript:alert(1)", size_bytes: 10, name: "evil", meta: null },
       { type: "image", url: "data:text/html,<script>x</script>", size_bytes: 10, name: "x", meta: null },
+      { type: "image", url: "/\\evil.com/a.png", size_bytes: 10, name: "bs1", meta: null },
+      { type: "image", url: "/\\/evil.com/b.png", size_bytes: 10, name: "bs2", meta: null },
+      { type: "image", url: "\\evil.com/c.png", size_bytes: 10, name: "bs3", meta: null },
+      { type: "document", url: "https://good.test\\@evil.test/d.pdf", size_bytes: 10, name: "bs4", meta: null },
     ];
     const wrapper = mount(MessageAttachments, { props: { files } });
 
     expect(wrapper.find("a").exists()).toBe(false);
     expect(wrapper.find("img").exists()).toBe(false);
-    expect(wrapper.findAll(".chatom-attachment--unsafe")).toHaveLength(2);
+    expect(wrapper.findAll(".chatom-attachment--unsafe")).toHaveLength(6);
     expect(wrapper.text()).toContain("evil");
     expect(wrapper.text()).toContain("x");
   });

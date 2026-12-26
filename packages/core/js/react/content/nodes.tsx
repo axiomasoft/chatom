@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ActorRef, Attachment, ChatomExtensionNode, ChatomNode, ChatomTextMark } from "@axiomasoft/chatom";
-import { safeLinkUrl, safeMediaUrl } from "../../core/url.js";
+import { safeHttpUrl, safeMediaUrl } from "../../core/url.js";
 
 /** Props every plugin renderer receives from ChatomContent. */
 export interface NodeProps {
@@ -33,7 +33,7 @@ export function UnknownNode({ node, children }: { node: ChatomNode; children?: R
 
 export function LinkCardRenderer({ node, state }: NodeProps): ReactNode {
   const data = state ?? node.attrs.data;
-  const url = safeLinkUrl(data.url);
+  const url = safeHttpUrl(data.url);
   const image = safeMediaUrl(data.imageUrl);
   const title = typeof data.title === "string" ? data.title : node.attrs.fallbackText;
   const description = typeof data.description === "string" ? data.description : undefined;
