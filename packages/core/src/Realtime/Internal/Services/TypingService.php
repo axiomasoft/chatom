@@ -19,6 +19,7 @@ use Chatom\Realtime\Events\TypingStarted;
 use Chatom\Realtime\Events\TypingStopped;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
@@ -53,8 +54,9 @@ final readonly class TypingService
      */
     public function start(Channel $channel, Actor $actor): void
     {
+        $space = $this->scopes->spaceFromModel($channel);
         $key = $this->key(channel: $channel, actor: $actor);
-        $ttl = $this->settings->typingTtl;
+        $ttl = $this->typingTtlFor($space);
         $lastTouched = $this->presence->lastTouchedAt($key);
         $this->presence->touch($key, $ttl);
 
@@ -118,7 +120,7 @@ final readonly class TypingService
         ];
 
         if ($event === 'typing.started') {
-            $data['ttl_seconds'] = $this->settings->typingTtl;
+            $data['ttl_seconds'] = $this->typingTtlFor($space);
         }
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toPresence(
@@ -134,6 +136,13 @@ final readonly class TypingService
                 subject: 'channels/'.$channelId,
             )->toArray(),
         );
+    }
+
+    private function typingTtlFor(Space $space): int
+    {
+        $override = $space->settingValue('presence.typing_ttl');
+
+        return is_int($override) ? $override : $this->settings->typingTtl;
     }
 
     private function key(Channel $channel, Actor $actor): string

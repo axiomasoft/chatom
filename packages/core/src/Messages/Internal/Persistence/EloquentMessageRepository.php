@@ -10,6 +10,7 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Enums\PositionSource;
@@ -357,7 +358,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
     public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null, ?ActorRef $viewer = null): CursorPaginator
     {
-        $limit = min($limit, $this->pagination->maxLimit);
+        $limit = min($limit, PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($space ?? 'default'))->maxLimit);
 
         $model = $this->query(space: $space);
 

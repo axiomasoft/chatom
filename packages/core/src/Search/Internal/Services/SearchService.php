@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Messages\Data\SearchQuery;
 use Chatom\Messages\Data\SearchResult;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
@@ -48,15 +49,16 @@ final readonly class SearchService
      */
     public function search(Channel $channel, Actor $viewer, string $text, ?int $limit = null, ?string $cursor = null): SearchResult
     {
-        $limit = $this->pagination->clamp($limit);
+        $space = $this->spaces->get(SpaceId::from($channel->chatomSpaceId()));
+        $pagination = PaginationQuery::limitsForSpace($this->pagination, $space);
+        $limit = $pagination->clamp($limit);
         if ($limit < 1 || trim($text) === '') {
             return new SearchResult([]);
         }
 
-        $space = $this->spaces->get(SpaceId::from($channel->chatomSpaceId()));
         $driver = $this->manager->searchDriver($space->driverOverride('search'));
         $visibility = MessageVisibility::forViewer($viewer, $channel);
-        $ceiling = $this->pagination->maxLimit * self::REFILL_FACTOR;
+        $ceiling = $pagination->maxLimit * self::REFILL_FACTOR;
         /** @var int|string $key Persisted channel primary key. */
         $key = $channel->getKey();
         $channelId = (string) $key;

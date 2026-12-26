@@ -13,6 +13,7 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
@@ -308,7 +309,7 @@ final class ConfigurationCompiler
             $register($class);
         }
 
-        self::assertSpaceSettings($builders);
+        self::assertSpaceSettings($builders, $sections->get(PaginationLimits::class));
 
         // Materialize owners before aliases, regardless of provider registration
         // order. An alias inherits the resolved map, including default overrides.
@@ -397,11 +398,23 @@ final class ConfigurationCompiler
     }
 
     /** @param array<string, Space> $spaces */
-    private static function assertSpaceSettings(array $spaces): void
+    private static function assertSpaceSettings(array $spaces, PaginationLimits $pagination): void
     {
         $journal = new CompileJournal;
+        $intBounds = [
+            'messages.max_length' => [1, 100_000],
+            'messages.max_nodes' => [1, 100_000],
+            'messages.max_content_bytes' => [256, 16_777_216],
+            'messages.max_depth' => [1, 64],
+            'pagination.default_limit' => [1, 1000],
+            'pagination.max_limit' => [1, 1000],
+            'presence.heartbeat_ttl' => [1, 3600],
+            'presence.typing_ttl' => [1, 600],
+            'slow_mode' => [0, 86_400],
+        ];
+
         foreach ($spaces as $id => $space) {
-            foreach (['messages.max_length' => [1, 100_000], 'slow_mode' => [0, 86_400]] as $key => [$min, $max]) {
+            foreach ($intBounds as $key => [$min, $max]) {
                 $value = $space->settingValue($key);
 
                 if ($value === null) {
@@ -413,6 +426,30 @@ final class ConfigurationCompiler
                     $journal->problem($path, 'must be an integer, got '.get_debug_type($value));
                 } elseif ($value < $min || $value > $max) {
                     $journal->problem($path, "must be between {$min} and {$max}, got {$value}");
+                }
+            }
+
+            $defaultLimit = $space->settingValue('pagination.default_limit');
+            $maxLimit = $space->settingValue('pagination.max_limit');
+            if (is_int($defaultLimit)) {
+                $effectiveMax = is_int($maxLimit) ? $maxLimit : $pagination->maxLimit;
+                if ($defaultLimit > $effectiveMax) {
+                    $journal->problem("spaces.{$id}.settings.pagination.default_limit", 'must not exceed pagination.max_limit');
+                }
+            }
+
+            $blocklist = $space->settingValue('content_filters.blocklist');
+            if ($blocklist !== null) {
+                $path = "spaces.{$id}.settings.content_filters.blocklist";
+                if (! is_array($blocklist) || ! array_is_list($blocklist)) {
+                    $journal->problem($path, 'must be a list of strings, got '.get_debug_type($blocklist));
+                } else {
+                    foreach ($blocklist as $index => $item) {
+                        if (! is_string($item) || $item === '') {
+                            $journal->problem($path, "item {$index} must be a non-empty string, got ".get_debug_type($item));
+                            break;
+                        }
+                    }
                 }
             }
         }

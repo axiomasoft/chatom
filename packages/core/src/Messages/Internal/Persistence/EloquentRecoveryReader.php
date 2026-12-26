@@ -13,6 +13,7 @@ use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -105,7 +106,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             return $empty;
         }
 
-        $limit = max(1, min($messageLimit, $this->pagination->maxLimit));
+        $limit = max(1, min($messageLimit, PaginationQuery::limitsForSpace($this->pagination, $space)->maxLimit));
         $messages = $connection->table($space->table('messages'))
             ->where('channel_id', $boundChannel)
             ->orderByDesc('position')

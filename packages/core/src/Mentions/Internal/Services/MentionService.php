@@ -7,9 +7,11 @@ namespace Chatom\Mentions\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Packman\Attributes\Internal;
@@ -27,6 +29,7 @@ final readonly class MentionService
     public function __construct(
         private PaginationLimits $pagination,
         private MentionRepository $mentions,
+        private SpaceRegistry $spaces,
     ) {}
 
     /**
@@ -47,7 +50,7 @@ final readonly class MentionService
         return $this->mentions->forUser(
             userId: resolve(ActorDirectory::class)->refOf($actor),
             cursor: $cursor,
-            limit: $limit ?? $this->pagination->defaultLimit,
+            limit: $limit ?? PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($space ?? 'default'))->defaultLimit,
             space: $space,
             channelIds: $channelIds,
         );

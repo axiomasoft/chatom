@@ -90,9 +90,9 @@ final readonly class DocumentValidator
      * visited node and rejects past the configured node ceiling (folded into this
      * single traversal — no extra pass).
      */
-    public function validate(MessageDocument $document): void
+    public function validate(MessageDocument $document, ?MessageLimits $limits = null): void
     {
-        $this->walk(document: $document, editing: false, stored: null);
+        $this->walk(document: $document, editing: false, stored: null, limits: $limits ?? $this->limits);
     }
 
     /**
@@ -102,9 +102,10 @@ final readonly class DocumentValidator
      *
      * @throws MessageRejectedException
      */
-    public function validateEdit(MessageDocument $document, ?MessageDocument $stored = null): MessageDocument
+    public function validateEdit(MessageDocument $document, ?MessageDocument $stored = null, ?MessageLimits $limits = null): MessageDocument
     {
-        $this->walk(document: $document, editing: true, stored: $stored);
+        $effectiveLimits = $limits ?? $this->limits;
+        $this->walk(document: $document, editing: true, stored: $stored, limits: $effectiveLimits);
 
         if (! $this->nodes instanceof NodeRegistry || $this->nodes->isEmpty()) {
             return $document;
@@ -120,7 +121,7 @@ final readonly class DocumentValidator
         }
 
         if ($upgraded !== $document) {
-            $this->enforceByteBound(document: $upgraded);
+            $this->enforceByteBound(document: $upgraded, limits: $effectiveLimits);
 
             foreach ($nodes as $attrs) {
                 $slug = Values::string($attrs['ext']);
@@ -137,11 +138,12 @@ final readonly class DocumentValidator
      * body is turned away without paying the traversal cost (DoS guard).
      * Only the explicit unsafe switch disables the bound.
      */
-    public function enforceByteBound(MessageDocument $document): void
+    public function enforceByteBound(MessageDocument $document, ?MessageLimits $limits = null): void
     {
-        $max = $this->limits->maxContentBytes;
+        $effectiveLimits = $limits ?? $this->limits;
+        $max = $effectiveLimits->maxContentBytes;
 
-        if ($this->limits->unbounded) {
+        if ($effectiveLimits->unbounded) {
             return;
         }
 
@@ -155,11 +157,11 @@ final readonly class DocumentValidator
         }
     }
 
-    private function walk(MessageDocument $document, bool $editing, ?MessageDocument $stored): void
+    private function walk(MessageDocument $document, bool $editing, ?MessageDocument $stored, MessageLimits $limits): void
     {
-        $state = DocumentWalkState::forWalk(editing: $editing, stored: $stored);
+        $state = DocumentWalkState::forWalk(editing: $editing, stored: $stored, limits: $limits);
 
-        $this->enforceByteBound(document: $document);
+        $this->enforceByteBound(document: $document, limits: $limits);
 
         if ($document->schemaVersion < 1 || $document->schemaVersion > MessageDocument::SCHEMA_VERSION) {
             $this->reject(
@@ -179,7 +181,7 @@ final readonly class DocumentValidator
     private function validateBlockNode(array $node, int $depth, DocumentWalkState $state): void
     {
         $this->countNode(state: $state);
-        $this->enforceDepthBound(depth: $depth);
+        $this->enforceDepthBound(depth: $depth, state: $state);
 
         $type = $this->nodeType(node: $node);
 
@@ -210,7 +212,7 @@ final readonly class DocumentValidator
     private function validateInlineNode(array $node, int $depth, DocumentWalkState $state): void
     {
         $this->countNode(state: $state);
-        $this->enforceDepthBound(depth: $depth);
+        $this->enforceDepthBound(depth: $depth, state: $state);
 
         $type = $this->nodeType(node: $node);
 
@@ -254,9 +256,9 @@ final readonly class DocumentValidator
     {
         $count = $state->incrementNodeCount();
 
-        $max = $this->limits->maxNodes;
+        $max = $state->limits->maxNodes;
 
-        if (! $this->limits->unbounded && $count > $max) {
+        if ($state->limits->exceedsNodes($count)) {
             $this->reject(
                 detail: 'too_many_nodes',
                 message: "A chatom document may contain at most {$max} nodes.",
@@ -271,11 +273,11 @@ final readonly class DocumentValidator
      * but byte-small doc can't pass the server yet break the client. The explicit
      * unsafe switch is the only way to disable this bound.
      */
-    private function enforceDepthBound(int $depth): void
+    private function enforceDepthBound(int $depth, DocumentWalkState $state): void
     {
-        $max = $this->limits->maxDepth;
+        $max = $state->limits->maxDepth;
 
-        if (! $this->limits->unbounded && $depth > $max) {
+        if ($state->limits->exceedsDepth($depth)) {
             $this->reject(
                 detail: 'max_depth_exceeded',
                 message: "A chatom document may not nest deeper than {$max} levels.",
