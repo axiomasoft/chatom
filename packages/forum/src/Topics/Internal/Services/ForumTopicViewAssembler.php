@@ -15,9 +15,8 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Http\Resources\CursorResourceCollection;
-use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Contracts\MessageViewerProjection;
-use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Spaces\Data\SpaceId;
@@ -41,7 +40,6 @@ final readonly class ForumTopicViewAssembler
         private MessageViewerProjection $viewerProjection,
         private ForumVoteReadRepository $votes,
         private ForumReadStateReadRepository $readState,
-        private MessageSnapshotReader $snapshots,
         private ForumTopicWithheldPointers $withheldPointers,
     ) {}
 
@@ -89,11 +87,13 @@ final readonly class ForumTopicViewAssembler
 
     /**
      * Build a single topic resource with withheld first/accepted pointers masked for the viewer.
+     *
+     * @param  list<string>  $knownVisibleIds
      */
-    public function topicResource(ForumTopic $topic, Actor $viewer, string $space): ForumTopicResource
+    public function topicResource(ForumTopic $topic, Actor $viewer, string $space, array $knownVisibleIds = []): ForumTopicResource
     {
         return ForumTopicResource::make($topic)
-            ->withMaskedMessages($this->withheldPointers->forViewer([$topic], $viewer, $space)[(string) $topic->channel_id] ?? []);
+            ->withMaskedMessages($this->withheldPointers->forViewer([$topic], $viewer, $space, $knownVisibleIds)[(string) $topic->channel_id] ?? []);
     }
 
     /**
@@ -119,7 +119,27 @@ final readonly class ForumTopicViewAssembler
         int $perPage,
     ): array {
         $views = $posts->items;
-        $snapshots = $this->snapshots->findMany($spaceId, array_map(static fn (MessageView $view): MessageId => $view->id, $views));
+        $snapshots = array_map(
+            static fn (MessageView $view): MessageSnapshot => new MessageSnapshot(
+                id: $view->id,
+                channel: $view->channel,
+                sender: $view->sender,
+                type: $view->type,
+                status: $view->status,
+                content: $view->content,
+                body: $view->body,
+                silent: $view->silent,
+                parent: $view->parent,
+                threadRoot: $view->threadRoot,
+                replyTo: $view->replyTo,
+                position: $view->position,
+                revision: $view->revision,
+                createdAt: $view->createdAt,
+                updatedAt: $view->updatedAt,
+                editedAt: $view->editedAt,
+            ),
+            $views,
+        );
         $viewerState = $this->viewerProjection->forPage($spaceId, $actorRef, $snapshots, $channel->id);
 
         // can_accept is a FORUM concern (core's ViewerProjection knows nothing about

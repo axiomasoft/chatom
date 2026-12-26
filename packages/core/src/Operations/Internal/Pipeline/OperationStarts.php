@@ -18,8 +18,11 @@ final readonly class OperationStarts
 {
     public function __construct(private ActorDirectory $actors, private CapabilityRegistry $capabilities) {}
 
-    /** @param  object  $command  an OperationCommand for core operations; the plugin command for plugin operations */
-    public function for(string $operation, Space $space, Actor|ActorRef $actor, object $command, ?string $channelType = null): OperationStart
+    /**
+     * @param  object  $command  an OperationCommand for core operations; the plugin command for plugin operations
+     * @param  list<object>  $facts
+     */
+    public function for(string $operation, Space $space, Actor|ActorRef $actor, object $command, ?string $channelType = null, array $facts = []): OperationStart
     {
         $ref = $actor instanceof ActorRef ? $actor : $this->actors->refOf($actor);
         $state = $this->capabilities->forSpace($space->getId());
@@ -38,6 +41,7 @@ final readonly class OperationStarts
                 static fn (CapabilityState $capability): bool => $capability->allowsWrite(),
             )),
             actors: $this->actors,
+            facts: $facts,
         );
     }
 }

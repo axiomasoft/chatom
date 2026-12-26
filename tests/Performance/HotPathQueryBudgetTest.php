@@ -114,8 +114,8 @@ it('sends with a statement count independent of the roster size', function (): v
     }
 
     expect($largeTrace->count())->toBe($smallTrace->count())
-        // 11: the pre-transaction sender check reads the channel for its archive flag.
-        ->and($largeTrace->count())->toBeLessThanOrEqual(11)
+        // 10: pre-transaction channel lookup is reused by AuthorizeSender (Phase::Authorize only).
+        ->and($largeTrace->count())->toBeLessThanOrEqual(10)
         // The null push driver reads no roster; a plain message reads no extension child table and no attachments.
         ->and(budgetSql($largeTrace))->not->toContain('notifications = ?')
         ->and(budgetSql($largeTrace))->not->toContain('chatom_polls')
@@ -160,7 +160,7 @@ it('adds a member without recounting the roster', function (): void {
  * baseline fails; lowering a baseline after an optimisation is deliberate, raising one is forbidden.
  */
 it('keeps every hot path within its recorded statement baseline', function (): void {
-    $baseline = ['create_2_members' => 15, 'create_per_seat' => 3, 'send' => 11, 'history_page' => 3, 'add_member' => 15];
+    $baseline = ['create_2_members' => 15, 'create_per_seat' => 3, 'send' => 10, 'history_page' => 3, 'add_member' => 15];
 
     $small = QueryProbe::capture(fn () => budgetChannel(2, 'baseline small'))->count();
     $large = QueryProbe::capture(fn () => budgetChannel(12, 'baseline large'))->count();

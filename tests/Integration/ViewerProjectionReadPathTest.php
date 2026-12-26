@@ -23,6 +23,7 @@ use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\QueryProbe;
@@ -835,4 +836,44 @@ it('queries chatom_channels only once on HTTP GET messages.index while computing
             'can_edit' => true,
             'can_delete' => true,
         ]);
+});
+
+it('queries forum messages table only once on HTTP GET forum.topics.show while preserving viewer_state', function (): void {
+    $actorId = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+    $created = test()->postJson(
+        route('chatom.forum.topics.store'),
+        ['title' => 'Single Query Topic', 'body' => 'first post'],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertCreated();
+
+    $slug = $created->json('data.slug');
+    $channel = ForumChannel::query()->findOrFail($created->json('data.channel_id'));
+
+    Carbon::setTestNow(now()->addSeconds(10));
+    $pollMessage = vpPollMessage($channel, vpActor($actorId), instanceId: 'forum-budget-poll', space: 'forum');
+    vpVote($pollMessage, 'forum-budget-poll', 'B', $actorId, key: 'fbk', space: 'forum')->assertOk();
+
+    $response = null;
+    $trace = QueryProbe::capture(function () use ($slug, $actorId, &$response): void {
+        $response = test()->getJson(
+            route('chatom.forum.topics.show', ['slug' => $slug]),
+            ['X-Chatom-Actor' => $actorId],
+        )->assertOk();
+    });
+
+    Carbon::setTestNow();
+
+    $messagesTable = app(SpaceDefinitions::class)->get(SpaceId::from('forum'))->table('messages');
+    $messageQueries = array_values(array_filter(
+        $trace->queries,
+        static fn (array $query): bool => str_contains(str_replace(['"', '`'], '', strtolower($query['sql'])), 'from '.$messagesTable),
+    ));
+
+    $post = collect($response->json('posts.data'))
+        ->firstWhere('id', (string) $pollMessage->getKey());
+
+    expect($messageQueries)->toHaveCount(1)
+        ->and($post)->not->toBeNull()
+        ->and($post['viewer_state']['poll']['forum-budget-poll'])->toBe(['voted' => true, 'option_ids' => ['B']])
+        ->and($post['viewer_state']['capabilities']['can_accept'])->toBeTrue();
 });

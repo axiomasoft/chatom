@@ -189,7 +189,9 @@ final class ForumTopicController extends HttpController
             perPage: $perPage,
         );
 
-        return $this->views->topicResource($topic, $actor, $space)
+        $knownVisibleIds = array_map(static fn (MessageView $view): string => $view->id->value, $posts->items);
+
+        return $this->views->topicResource($topic, $actor, $space, knownVisibleIds: $knownVisibleIds)
             ->additional(['posts' => $postsEnvelope])
             ->response();
     }

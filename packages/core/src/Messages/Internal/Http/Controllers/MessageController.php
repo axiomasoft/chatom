@@ -142,7 +142,7 @@ final class MessageController extends Controller
             extraData: $request->extraDataPayload(),
             clientMessageId: $this->nullableString($request->validated('client_message_id')),
             silent: $request->boolean('silent'),
-        ));
+        ), channel: $model);
 
         return MessageResource::make($this->views->map($message, $this->scopes->space($this->space($request))))
             ->response()

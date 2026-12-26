@@ -67,7 +67,10 @@ final readonly class AuthorizeSender implements Stage
         // before any lock. Reauthorize runs before the receipt claim, so a replay is
         // refused there as well.
         $locked = $context->has(LockedSendChannel::class) ? $context->get(LockedSendChannel::class)->channel : null;
-        $channel = $locked ?? $this->channels->find(id: $data->channelId, space: $data->space);
+        $preloaded = $context->phase() === Phase::Authorize && $context->has(PreloadedChannel::class)
+            ? $context->get(PreloadedChannel::class)->channel
+            : null;
+        $channel = $locked ?? $preloaded ?? $this->channels->find(id: $data->channelId, space: $data->space);
         $channelType = $context->channelType() ?? ($channel instanceof Channel ? $channel->type : 'messaging');
 
         if ($channel instanceof Channel) {
