@@ -15,7 +15,7 @@ use PhpParser\ParserFactory;
  */
 const LIFECYCLE_WRITERS = [
     'forum' => ['Internal/Repair/ForumRankRebuilder.php'],
-    'poll' => ['Internal/Repair/PollTallyRebuilder.php', 'Internal/Handlers/PollHandler.php'],
+    'poll' => ['Internal/Repair/PollTallyRebuilder.php'],
     'attachments' => ['Internal/Services/AttachmentService.php', 'Internal/Console/SweepAttachmentsCommand.php'],
     'webhooks' => ['Internal/Services/EndpointAudience.php', 'Internal/Services/EncryptedColumnSecretStore.php'],
 ];

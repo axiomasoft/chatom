@@ -10,7 +10,7 @@ use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
-use Chatom\Poll\Internal\PollNode;
+use Chatom\Poll\Internal\Services\PollAggregateCalculator;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
@@ -34,6 +34,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
     public function __construct(
         private SchemaSpaceResolver $spaces,
         private MessageSnapshotReader $messages,
+        private PollAggregateCalculator $calculator,
     ) {}
 
     public function projection(): Projection
@@ -62,7 +63,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             $validKeys = [];
             foreach ($ids as $instanceId) {
                 if ($model->acceptsChatomKey($instanceId)) {
-                    $validKeys[$instanceId] = $model->getKeyType() === 'int' ? (int) $instanceId : $instanceId;
+                    $validKeys[$instanceId] = $this->calculator->bindKey($model, $instanceId);
                 }
             }
 
@@ -70,9 +71,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             $instances = [];
             foreach (array_chunk(array_values($validKeys), 500) as $chunk) {
                 foreach ($model->newQuery()->whereKey($chunk)->get() as $row) {
-                    /** @var int|string $rowKey */
-                    $rowKey = $row->getKey();
-                    $instances[(string) $rowKey] = $row;
+                    $instances[(string) $this->calculator->primaryKey($row)] = $row;
                 }
             }
 
@@ -80,12 +79,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             $countsByInstance = [];
             $voteModel = PollVote::forSpace($schemaSpace);
             $foundKeys = array_map(
-                static function (PollExtension $row): int|string {
-                    /** @var int|string $key */
-                    $key = $row->getKey();
-
-                    return $row->getKeyType() === 'int' ? (int) $key : (string) $key;
-                },
+                $this->calculator->primaryKey(...),
                 array_values($instances),
             );
             foreach (array_chunk($foundKeys, 500) as $chunk) {
@@ -127,7 +121,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
                     $countsByInstance[$instanceId] ?? [],
                     $this->documentOptionsFromSnapshot($instance, $snapshotsByMessage[$instance->message_id] ?? null),
                 );
-                $current = is_array($instance->data) ? $instance->data : [];
+                $current = $this->calculator->instanceData($instance);
 
                 if (! $this->matchesAggregate($current, $expected)) {
                     $drifted++;
@@ -154,7 +148,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('unknown_id');
         }
 
-        $query = $model->newQuery()->whereKey($model->getKeyType() === 'int' ? (int) $id : $id);
+        $query = $model->newQuery()->whereKey($this->calculator->bindKey($model, $id));
         $query->getQuery()->lockForUpdate();
         $instance = $query->first();
 
@@ -163,7 +157,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         }
 
         $aggregate = $this->aggregate($instance, $space);
-        $current = is_array($instance->data) ? $instance->data : [];
+        $current = $this->calculator->instanceData($instance);
 
         if (($current['closed'] ?? false) === true) {
             $aggregate['closed'] = true;
@@ -214,11 +208,9 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
      */
     private function aggregate(PollExtension $instance, Space $space): array
     {
-        /** @var int|string|null $key Eloquent primary key. */
-        $key = $instance->getKey();
         /** @var Collection<string, int|numeric-string> $counts SQL COUNT result. */
         $counts = PollVote::forSpace($this->spaces->resolve($space->getId()))->newQuery()->toBase()
-            ->where('poll_instance_id', $instance->getKeyType() === 'int' ? (int) $key : (string) $key)
+            ->where('poll_instance_id', $this->calculator->primaryKey($instance))
             ->selectRaw('option_id, COUNT(*) as aggregate')
             ->groupBy('option_id')
             ->pluck('aggregate', 'option_id');
@@ -243,38 +235,22 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
     {
         // Zero-vote choices cannot be recovered from ballots or a damaged tally map.
         // The document owns option identities; rows without a matching node keep their existing key set.
-        $optionIds = $documentOptions
-            ?? array_values(array_unique([
+        $optionIds = $documentOptions ?? array_map(
+            static fn (int|string $id): string => (string) $id,
+            array_values(array_unique([
                 ...array_keys(is_array($instance->data['tallies'] ?? null) ? $instance->data['tallies'] : []),
                 ...array_keys($counts),
-            ]));
-        $tallies = [];
-        $totalVotes = 0;
+            ])),
+        );
 
-        foreach ($optionIds as $optionId) {
-            $count = $counts[(string) $optionId] ?? 0;
-            $tallies[(string) $optionId] = $count;
-            $totalVotes += $count;
-        }
-
-        return [
-            'tallies' => $tallies,
-            'totalVotes' => $totalVotes,
-        ];
+        return $this->calculator->assembleAggregate($counts, $optionIds);
     }
 
     /** @return list<string>|null */
     private function documentOptionsFromSnapshot(PollExtension $instance, ?MessageSnapshot $message): ?array
     {
-        foreach ($message?->content->extensionNodes() ?? [] as $node) {
-            if (($node['ext'] ?? null) !== PollNode::SLUG || ($node['instanceId'] ?? null) !== $instance->instance_id) {
-                continue;
-            }
-            $data = is_array($node['data'] ?? null) ? $node['data'] : [];
+        $config = $this->calculator->configFromSnapshot($message, $instance->instance_id);
 
-            return array_values(PollData::fromArray($data)->optionIds());
-        }
-
-        return null;
+        return $config instanceof PollData ? array_values($config->optionIds()) : null;
     }
 }
