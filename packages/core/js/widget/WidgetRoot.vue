@@ -20,6 +20,7 @@ import {
   computed,
   onBeforeUnmount,
   reactive,
+  ref,
   shallowRef,
   toRaw,
   useHost,
@@ -68,6 +69,8 @@ provideExtensions(modules.freeze());
 
 /** The live chat facade; replaced wholesale when connection config changes. */
 const chat = shallowRef<ChatomChat | null>(null);
+/** Monotonic remount counter so secrets in connectionKey are never exposed on the VNode key. */
+const connectionVersion = ref(0);
 
 const objectIds = new WeakMap<object, number>();
 let nextObjectId = 1;
@@ -162,6 +165,7 @@ function build(): void {
     ...(config.tenant !== undefined ? { tenant: config.tenant } : {}),
   });
   next.connect();
+  connectionVersion.value += 1;
   chat.value = next;
   // Expose the freshly-built facade on the host element + announce it, so a
   // consumer (or the demo) can preload rosters / drive the store directly.
@@ -205,7 +209,7 @@ function onToggle(open: boolean): void {
   <div class="chatom-widget-host">
     <ChatomWidget
       v-if="chat"
-      :key="connectionKey"
+      :key="connectionVersion"
       :chat="chat"
       :variant="variant"
       :corner="corner"
