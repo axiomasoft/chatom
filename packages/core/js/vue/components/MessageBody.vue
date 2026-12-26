@@ -19,6 +19,7 @@
  */
 import { computed } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { useI18n } from "../keys.js";
 import { parseMentions, type MentionResolver } from "./mentions.js";
 import ChatomContent from "../content/ChatomContent.vue";
 
@@ -32,6 +33,7 @@ const props = defineProps<{
 const emit = defineEmits</** Fired when a mention chip is clicked, with the mentioned actor. */
 (event: "mention-click", actor: ActorRef) => void>();
 
+const { t } = useI18n();
 const isDeleted = computed(() => props.message.type === "deleted");
 
 /** Render the document when present; otherwise fall back to plaintext segments. */
@@ -51,7 +53,7 @@ const segments = computed(() =>
     v-if="isDeleted"
     class="chatom-message__deleted"
   >
-    Message deleted
+    {{ t("messageDeleted", "Message deleted") }}
   </span>
 
   <!-- Document path — the canonical body, walked by ChatomContent. The resolved

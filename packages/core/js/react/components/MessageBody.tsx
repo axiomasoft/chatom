@@ -12,9 +12,11 @@
  * adapter. Override the whole renderer via the `MessageBody` registry key.
  */
 
-import { Fragment, useMemo, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { useT } from "../context.js";
 import { ChatomContent } from "../content/ChatomContent.js";
+import { MentionChip } from "../content/nodes.js";
 import { parseMentions, type MentionResolver } from "./mentions.js";
 
 /** Props for {@link MessageBody}. */
@@ -32,19 +34,12 @@ export function MessageBody({
   resolveMention,
   onMentionClick,
 }: MessageBodyProps): ReactNode {
-  const isDeleted = message.type === "deleted";
-  const hasDocument =
-    message.content != null && Array.isArray(message.content.content);
-  const segments = useMemo(
-    () => (hasDocument ? [] : parseMentions(message.body, resolveMention ?? {})),
-    [hasDocument, message.body, resolveMention],
-  );
-
-  if (isDeleted) {
-    return <span className="chatom-message__deleted">Message deleted</span>;
+  const t = useT();
+  if (message.type === "deleted") {
+    return <span className="chatom-message__deleted">{t("messageDeleted", "Message deleted")}</span>;
   }
 
-  if (hasDocument) {
+  if (message.content != null && Array.isArray(message.content.content)) {
     return (
       <span className="chatom-message__body">
         <ChatomContent
@@ -61,29 +56,11 @@ export function MessageBody({
 
   return (
     <span className="chatom-message__body">
-      {segments.map((segment, i) => {
-        if (segment.kind === "mention" && segment.actor !== undefined) {
-          const actor = segment.actor;
-          return (
-            <button
-              key={i}
-              type="button"
-              className="chatom-mention chatom-mention--link"
-              onClick={() => onMentionClick?.(actor)}
-            >
-              {segment.label}
-            </button>
-          );
-        }
-        if (segment.kind === "mention") {
-          return (
-            <span key={i} className="chatom-mention">
-              {segment.label}
-            </span>
-          );
-        }
-        return <Fragment key={i}>{segment.text}</Fragment>;
-      })}
+      {parseMentions(message.body, resolveMention ?? {}).map((segment, i) =>
+        segment.kind === "mention"
+          ? <MentionChip key={i} actor={segment.actor} label={segment.label} onClick={onMentionClick} />
+          : <Fragment key={i}>{segment.text}</Fragment>,
+      )}
     </span>
   );
 }

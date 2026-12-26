@@ -8,7 +8,7 @@
  * server message (or a rejection).
  */
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { ChannelId, Message, SendMessageInput } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 
@@ -36,45 +36,25 @@ export function useSendMessage(channelId: ChannelId): UseSendMessage {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
-  const send = useCallback(
-    async (input: string | SendMessageInput): Promise<Message> => {
-      inFlight.current += 1;
-      setSending(true);
-      setError(null);
-      try {
-        return await handle.send(input).result;
-      } catch (err: unknown) {
-        setError(err);
-        throw err;
-      } finally {
-        inFlight.current -= 1;
-        setSending(inFlight.current > 0);
-      }
-    },
-    [handle],
-  );
+  async function track<T>(fn: () => Promise<T>): Promise<T> {
+    inFlight.current += 1;
+    setSending(true);
+    setError(null);
+    try {
+      return await fn();
+    } catch (err: unknown) {
+      setError(err);
+      throw err;
+    } finally {
+      inFlight.current -= 1;
+      setSending(inFlight.current > 0);
+    }
+  }
 
-  const retry = useCallback(
-    async (localId: string): Promise<Message | undefined> => {
-      inFlight.current += 1;
-      setSending(true);
-      setError(null);
-      try {
-        const pending = handle.retry(localId);
-        if (pending === undefined) {
-          return undefined;
-        }
-        return await pending.result;
-      } catch (err: unknown) {
-        setError(err);
-        throw err;
-      } finally {
-        inFlight.current -= 1;
-        setSending(inFlight.current > 0);
-      }
-    },
-    [handle],
-  );
-
-  return { sending, error, send, retry };
+  return {
+    sending,
+    error,
+    send: (input) => track(() => handle.send(input).result),
+    retry: (localId) => track(async () => handle.retry(localId)?.result),
+  };
 }

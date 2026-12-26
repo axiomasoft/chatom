@@ -12,7 +12,7 @@
  * the new channel; the previous channel's realtime subscription is released.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChannelId, StoredMessage, Unsubscribe } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 import { useSignal } from "../useSignal.js";
@@ -33,19 +33,13 @@ export interface UseMessages {
 
 export function useMessages(channelId: ChannelId): UseMessages {
   const chat = useChatom();
-
   const handle = useMemo(() => chat.channel(channelId), [chat, channelId]);
-
-  // `handle.messages` / `handle.cursor` create a fresh `derive` signal on every
-  // access, so memoize them per channel — `useSignal` keys its cache on signal
-  // identity, and a new signal each render would re-seed/re-subscribe needlessly.
-  const messagesSignal = useMemo(() => handle.messages, [handle]);
-  const cursorSignal = useMemo(() => handle.cursor, [handle]);
-  const messages = useSignal(messagesSignal);
-  const cursor = useSignal(cursorSignal);
+  const messages = useSignal(useMemo(() => handle.messages, [handle]));
+  const cursor = useSignal(useMemo(() => handle.cursor, [handle]));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const loadGeneration = useRef(0);
 
   // First-page load + realtime subscription, scoped to the active channel.
   useEffect(() => {
@@ -60,54 +54,31 @@ export function useMessages(channelId: ChannelId): UseMessages {
     })
       .then((result) => {
         if (!result) return;
-        const { unsubscribe } = result;
-        if (cancelled) {
-          unsubscribe();
-          return;
-        }
-        release = unsubscribe;
+        if (cancelled) result.unsubscribe();
+        else release = result.unsubscribe;
       })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setError(err);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
+      .catch((err: unknown) => { if (!cancelled) setError(err); })
+      .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => {
       cancelled = true;
+      loadGeneration.current += 1;
       release?.();
     };
   }, [handle]);
 
-  const loadGeneration = useRef(0);
-  const activeHandle = useRef<typeof handle | null>(handle);
-  useLayoutEffect(() => {
-    activeHandle.current = handle;
-    return () => { activeHandle.current = null; };
-  }, [handle]);
-
   const loadMore = useCallback(async (): Promise<boolean> => {
     const generation = ++loadGeneration.current;
-    const started = handle;
     setLoading(true);
     setError(null);
     try {
-      const more = await started.loadMore();
-      return generation === loadGeneration.current && activeHandle.current === started ? more : false;
+      const more = await handle.loadMore();
+      return generation === loadGeneration.current ? more : false;
     } catch (err: unknown) {
-      if (generation === loadGeneration.current && activeHandle.current === started) {
-        setError(err);
-      }
+      if (generation === loadGeneration.current) setError(err);
       return false;
     } finally {
-      if (generation === loadGeneration.current && activeHandle.current === started) {
-        setLoading(false);
-      }
+      if (generation === loadGeneration.current) setLoading(false);
     }
   }, [handle]);
 

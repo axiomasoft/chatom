@@ -18,7 +18,7 @@ import type {
   ChannelMember,
 } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
-import { useSignal, useSelector } from "../reactivity.js";
+import { useSignal } from "../reactivity.js";
 
 /** What {@link useChannel} returns. */
 export interface UseChannel {
@@ -37,17 +37,10 @@ export function useChannel(channelId: MaybeRefOrGetter<ChannelId>): UseChannel {
 
   const id = computed(() => toValue(channelId));
   const handle = computed<ChannelHandle>(() => chat.channel(id.value));
-
-  const channels = useSignal(chat.channels.signal());
-  const channel = computed<Channel | undefined>(() =>
-    channels.value.find((c) => c.id === id.value),
-  );
-
-  // The store exposes members only as a snapshot; project the whole state so the
-  // roster stays reactive to member.added / member.removed / message.read.
-  const allMembers = useSelector(chat.store.state, (s) => s.members);
+  const state = useSignal(chat.store.state);
+  const channel = computed<Channel | undefined>(() => state.value.channels[id.value]);
   const members = computed<readonly ChannelMember[]>(() => {
-    const byUser = allMembers.value[id.value];
+    const byUser = state.value.members[id.value];
     return byUser ? Object.values(byUser) : [];
   });
 

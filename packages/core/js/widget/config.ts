@@ -26,6 +26,7 @@ import type {
   HeaderRecord,
   HttpClientOptions,
 } from "@axiomasoft/chatom";
+import type { MentionResolver } from "@axiomasoft/chatom/vue";
 
 /** A minimal structural type for a Laravel Echo instance (peer/optional). */
 export interface EchoLikeOption {
@@ -35,7 +36,7 @@ export interface EchoLikeOption {
 }
 
 /** Which shell frames the chat window. */
-export type WidgetVariant = "popup" | "drawer";
+export type WidgetVariant = "popup" | "drawer" | "page";
 
 /** Light/dark for the bundled token theme. */
 export type WidgetTheme = "light" | "dark";
@@ -75,6 +76,8 @@ export interface WidgetConfig {
 
   /** Which shell frames the window. */
   variant?: WidgetVariant;
+  /** Start opened (reflected from the `default-open` HTML attribute). */
+  defaultOpen?: boolean;
   /** Launcher/popup corner. */
   corner?: WidgetCorner;
   /** Drawer edge (drawer variant only). */
@@ -113,26 +116,19 @@ export interface WidgetConfig {
   nameFor?: (userId: string, actor: ActorRef) => string | undefined;
   /** Author id → avatar url. */
   avatarFor?: (userId: string, actor: ActorRef) => string | null | undefined;
+  /** `@mention` handle → actor resolver. */
+  resolveMention?: MentionResolver;
+  /** Optional UI label overrides for i18n/localization. */
+  labels?: Record<string, string>;
+  /** Optional message/channel timestamp formatter. */
+  formatTime?: (iso: string) => string;
+  /** Optional date-divider day label formatter. */
+  formatDay?: (iso: string) => string;
+  /** Inline `--chatom-*` CSS custom property overrides applied inside the Shadow DOM. */
+  tokens?: Record<string, string>;
 }
 
-/** The set of attributes the custom element observes / maps to config. */
-export const OBSERVED_ATTRIBUTES = [
-  "base-url",
-  "actor-id",
-  "actor-type",
-  "auth-token",
-  "actor-header",
-  "space",
-  "tenant",
-  "variant",
-  "corner",
-  "side",
-  "title",
-  "launcher-label",
-  "theme",
-] as const;
-
-export const ATTRIBUTE_CONFIG_KEYS: Record<(typeof OBSERVED_ATTRIBUTES)[number], keyof WidgetConfig> = {
+export const ATTRIBUTE_CONFIG_KEYS = {
   "base-url": "baseUrl",
   "actor-id": "actorId",
   "actor-type": "actorType",
@@ -141,55 +137,42 @@ export const ATTRIBUTE_CONFIG_KEYS: Record<(typeof OBSERVED_ATTRIBUTES)[number],
   space: "space",
   tenant: "tenant",
   variant: "variant",
+  "default-open": "defaultOpen",
   corner: "corner",
   side: "side",
   title: "title",
   "launcher-label": "launcherLabel",
   theme: "theme",
+} as const satisfies Record<string, keyof WidgetConfig>;
+
+/** The set of attributes the custom element observes / maps to config. */
+export const OBSERVED_ATTRIBUTES = Object.keys(
+  ATTRIBUTE_CONFIG_KEYS,
+) as (keyof typeof ATTRIBUTE_CONFIG_KEYS)[];
+
+const ENUM_ATTRS: Record<string, readonly string[]> = {
+  variant: ["popup", "drawer", "page"],
+  corner: ["bottom-right", "bottom-left", "top-right", "top-left"],
+  side: ["right", "left"],
+  theme: ["light", "dark"],
 };
 
 /** Read the string attributes off an element into a partial config. */
 export function configFromAttributes(el: Element): WidgetConfig {
-  const read = (name: string): string | undefined => {
-    const value = el.getAttribute(name);
-    return value ?? undefined;
-  };
-
   const config: WidgetConfig = {};
-  const baseUrl = read("base-url");
-  if (baseUrl !== undefined) config.baseUrl = baseUrl;
-  const actorId = read("actor-id");
-  if (actorId !== undefined) config.actorId = actorId;
-  const actorType = read("actor-type");
-  if (actorType !== undefined) config.actorType = actorType;
-  const authToken = read("auth-token");
-  if (authToken !== undefined) config.authToken = authToken;
-  const actorHeader = read("actor-header");
-  if (actorHeader !== undefined) config.actorHeader = actorHeader;
-  const space = read("space");
-  if (space !== undefined) config.space = space;
-  const tenant = read("tenant");
-  if (tenant !== undefined) config.tenant = tenant;
-  const variant = read("variant");
-  if (variant === "popup" || variant === "drawer") config.variant = variant;
-  const corner = read("corner");
-  if (
-    corner === "bottom-right" ||
-    corner === "bottom-left" ||
-    corner === "top-right" ||
-    corner === "top-left"
-  ) {
-    config.corner = corner;
+  for (const attr of OBSERVED_ATTRIBUTES) {
+    if (!el.hasAttribute(attr)) continue;
+    const value = el.getAttribute(attr);
+    if (value === null) continue;
+    if (attr === "default-open") {
+      config.defaultOpen = value !== "false";
+    } else {
+      const allowed = ENUM_ATTRS[attr];
+      if (!allowed || allowed.includes(value)) {
+        config[ATTRIBUTE_CONFIG_KEYS[attr] as "baseUrl"] = value;
+      }
+    }
   }
-  const side = read("side");
-  if (side === "right" || side === "left") config.side = side;
-  const title = read("title");
-  if (title !== undefined) config.title = title;
-  const launcherLabel = read("launcher-label");
-  if (launcherLabel !== undefined) config.launcherLabel = launcherLabel;
-  const theme = read("theme");
-  if (theme === "light" || theme === "dark") config.theme = theme;
-
   return config;
 }
 

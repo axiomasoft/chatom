@@ -20,18 +20,21 @@
 import type { ChatomClient } from "./client.js";
 import type { ActorRef, ChannelId, Message, SendMessageInput } from "./types.js";
 import type { ChatomStore, StoredMessage } from "./store.js";
+import { emptyStoredMessage } from "./store/messageWindow.js";
 
 /** A monotonic-ish client message id generator. */
 export type ClientMessageIdFactory = () => string;
 
-/** The default `client_message_id` generator (`crypto.randomUUID` when present). */
-export const defaultClientMessageId: ClientMessageIdFactory = () => {
+/** @internal Generate a UUID or prefixed random fallback id. */
+export function randomId(prefix: string): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
-  if (c?.randomUUID) {
-    return c.randomUUID();
-  }
-  return `cmid_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-};
+  return c?.randomUUID
+    ? c.randomUUID()
+    : `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/** The default `client_message_id` generator (`crypto.randomUUID` when present). */
+export const defaultClientMessageId: ClientMessageIdFactory = () => randomId("cmid");
 
 /** A pending/settled optimistic send handle. */
 export interface OptimisticSend {
@@ -309,13 +312,7 @@ function buildPlaceholder(args: {
   sender: ActorRef;
   input: SendMessageInput;
 }): StoredMessage {
-  return {
-    content: null,
-    nodes: [],
-    position: 0,
-    revision: 1,
-    viewer_state: null,
-
+  return emptyStoredMessage({
     id: args.localId,
     channel_id: args.channelId,
     sender: args.sender,
@@ -325,16 +322,10 @@ function buildPlaceholder(args: {
     silent: args.input.silent ?? false,
     reply_to_id: args.input.reply_to_id ?? null,
     parent_id: args.input.parent_id ?? null,
-    reaction_summary: null,
     client_message_id: args.clientMessageId,
     extra_data: args.input.extra_data ?? null,
-    edited_at: null,
-    // No created_at → sorts to the front (newest) until the server timestamp lands.
-    created_at: null,
-    updated_at: null,
-    extra: null,
     _local: { status: "pending", clientMessageId: args.clientMessageId },
-  };
+  });
 }
 
 /**

@@ -74,14 +74,13 @@ export function useFocusTrap(
       return;
     }
     const items = tabbablesIn(root);
-    if (items.length === 0) {
-      // Nothing tabbable inside → keep focus on the window itself.
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!first || !last) {
       event.preventDefault();
       root.focus();
       return;
     }
-    const first = required(items[0]);
-    const last = required(items[items.length - 1]);
     const rootNode = root.getRootNode();
     const activeEl = (
       rootNode instanceof ShadowRoot || rootNode instanceof Document
@@ -89,30 +88,12 @@ export function useFocusTrap(
         : document.activeElement
     ) as HTMLElement | null;
 
-    if (event.shiftKey) {
-      // Backwards off the first (or off something outside) → wrap to the last.
-      if (activeEl === first || activeEl === root || !root.contains(activeEl)) {
-        event.preventDefault();
-        last.focus();
-      }
-      return;
-    }
-    // Forwards off the last (or off something outside) → wrap to the first.
-    if (activeEl === last || activeEl === root || !root.contains(activeEl)) {
+    const edge = event.shiftKey ? first : last;
+    const next = event.shiftKey ? last : first;
+    if (activeEl === edge || activeEl === root || !root.contains(activeEl)) {
       event.preventDefault();
-      first.focus();
+      next.focus();
     }
-  }
-
-  function focusFirst(): void {
-    const root = container.value;
-    if (!root) {
-      return;
-    }
-    const items = tabbablesIn(root);
-    // Prefer the first interactive control; otherwise the window itself (it is
-    // `tabindex="-1"`), so the dialog is announced and Esc/Tab have a home.
-    (items[0] ?? root).focus();
   }
 
   watch(
@@ -120,24 +101,18 @@ export function useFocusTrap(
     (isActive) => {
       if (isActive) {
         document.addEventListener("keydown", onKeydown, true);
-        // Defer until the window has rendered its first focusable child.
-        queueMicrotask(focusFirst);
+        queueMicrotask(() => {
+          const root = container.value;
+          if (root) (tabbablesIn(root)[0] ?? root).focus();
+        });
         return;
       }
       document.removeEventListener("keydown", onKeydown, true);
     },
-    // `immediate` so a dialog that mounts already-open (e.g. the page variant or
-    // a test) still arms the trap; `flush: post` so the window DOM exists first.
     { immediate: true, flush: "post" },
   );
 
   onScopeDispose(() => {
     document.removeEventListener("keydown", onKeydown, true);
   });
-}
-
-/** Narrow an expected value and fail at the owning boundary if absent. */
-function required<T>(value: T | null | undefined): T {
-  if (value === null || value === undefined) throw new Error("Expected a present value.");
-  return value;
 }

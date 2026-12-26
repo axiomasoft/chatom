@@ -23,7 +23,8 @@
 import { computed, ref, watch } from "vue";
 import type { ActorRef, Channel } from "@axiomasoft/chatom";
 import { useChatom } from "../composables/useChatom.js";
-import { useSelector } from "../reactivity.js";
+import { useI18n } from "../keys.js";
+import { useSignal } from "../reactivity.js";
 import type { MentionResolver } from "../components/mentions.js";
 import ChannelList from "../components/ChannelList.vue";
 import ChannelView from "../components/ChannelView.vue";
@@ -50,7 +51,7 @@ const props = withDefaults(
     activeChannelId: null,
     open: true,
     dialogId: "chatom-widget-dialog",
-    title: "Messages",
+    title: undefined,
     nameFor: undefined,
     avatarFor: undefined,
     resolveMention: undefined,
@@ -65,56 +66,35 @@ const emit = defineEmits<{
 }>();
 
 const chat = useChatom();
-
-// The window composes the SAME `ChannelList` / `ChannelView` the embedded layout
-// uses, so every component override (ChannelPreview, MessageInput, Avatar, …)
-// the host provides still applies inside the widget — those resolve through the
-// registry one level down, in the list/view themselves.
+const { t } = useI18n();
+const state = useSignal(chat.store.state);
 
 const windowRef = ref<HTMLElement | null>(null);
-const openRef = computed(() => props.open);
-useFocusTrap(windowRef, openRef);
+useFocusTrap(windowRef, computed(() => props.open));
 
 const inChannel = computed(() => props.activeChannelId != null);
-// Reactive channel map so the heading tracks a name that loads in after open.
-const channelsById = useSelector(chat.store.state, (s) => s.channels);
 const heading = computed(() => {
   const id = props.activeChannelId;
-  if (id == null) {
-    return props.title;
-  }
-  return channelsById.value[id]?.name ?? id;
+  return id == null ? (props.title ?? t("messages", "Messages")) : (state.value.channels[id]?.name ?? id);
 });
 
-// A polite live region announces a freshly-arrived message without stealing
-// focus. We surface only the LATEST incoming
-// (not-own) message so a burst does not spam the buffer, and reset on channel
-// switch so the announcement always belongs to the open channel.
 const liveMessage = ref("");
-const messages = useSelector(chat.store.state, (s) => {
-  const id = props.activeChannelId;
-  return id != null ? s.messages[id] : undefined;
-});
-const messageIds = useSelector(chat.store.state, (s) => {
-  const id = props.activeChannelId;
-  return id != null ? s.messageIds[id] : undefined;
-});
-
-// `messageIds` is newest-first, so its head is the latest arrival.
-const newestId = computed<string | null>(() => messageIds.value?.[0] ?? null);
+const newestId = computed<string | null>(() =>
+  props.activeChannelId != null ? (state.value.messageIds[props.activeChannelId]?.[0] ?? null) : null,
+);
 
 watch(newestId, (messageId, previous) => {
-  // Only announce a genuinely new arrival (skip first paint / channel switch).
-  if (messageId == null || previous == null || messageId === previous) {
+  if (messageId == null || previous == null || messageId === previous || props.activeChannelId == null) {
     return;
   }
-  const message = messages.value?.[messageId];
+  const message = state.value.messages[props.activeChannelId]?.[messageId];
   const me = chat.effectiveActor;
   if (!message || (me?.type === message.sender.type && me.id === message.sender.id)) {
     return;
   }
   const who = props.nameFor?.(message.sender.id, message.sender) ?? message.sender.id;
-  liveMessage.value = `New message from ${who}`;
+  const prefix = t("newMessageFrom", "");
+  liveMessage.value = prefix ? `${prefix} ${who}` : `New message from ${who}`;
 });
 
 watch(
@@ -136,6 +116,7 @@ function onKeydown(event: KeyboardEvent): void {
   <section
     :id="dialogId"
     ref="windowRef"
+    part="window"
     class="chatom-window"
     :class="{ 'chatom-window--channel': inChannel }"
     role="dialog"
@@ -144,13 +125,16 @@ function onKeydown(event: KeyboardEvent): void {
     tabindex="-1"
     @keydown="onKeydown"
   >
-    <header class="chatom-window__bar">
+    <header
+      part="header"
+      class="chatom-window__bar"
+    >
       <button
         v-if="inChannel"
         type="button"
         class="chatom-window__nav"
         data-testid="widget-back"
-        aria-label="Back to conversations"
+        :aria-label="t('backToConversations', 'Back to conversations')"
         @click="emit('back')"
       >
         <svg
@@ -175,7 +159,7 @@ function onKeydown(event: KeyboardEvent): void {
       <button
         type="button"
         class="chatom-window__nav chatom-window__close"
-        aria-label="Close chat"
+        :aria-label="t('closeChat', 'Close chat')"
         @click="emit('close')"
       >
         <svg

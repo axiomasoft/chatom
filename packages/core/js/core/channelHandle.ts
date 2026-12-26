@@ -106,54 +106,35 @@ export class ChannelHandle {
     return this.chat.loadHistoryPage(this.id, current.nextCursor);
   }
 
+  private optimisticOptions(action: "send" | "retry") {
+    const actor = this.chat.effectiveActor;
+    if (actor === undefined) {
+      throw new Error(
+        action === "send"
+          ? "ChatomChat.send requires an actor identifier. Pass `actor` or `userId` to the options or call setActor()/setUser()."
+          : "ChatomChat.retry requires an actor identifier.",
+      );
+    }
+    return {
+      senderId: actor.id,
+      sender: actor,
+      ...(this.chat.idFactory !== undefined ? { generateId: this.chat.idFactory } : {}),
+      ...this.spaceOpts(),
+    };
+  }
+
   /**
    * Send a message optimistically. Accepts a plain string (becomes `{ body }`)
    * or a full {@link SendMessageInput}. Requires a known actor identifier.
    */
   send(input: string | SendMessageInput): OptimisticSend {
-    const actor = this.chat.effectiveActor;
-    if (actor === undefined) {
-      throw new Error(
-        "ChatomChat.send requires an actor identifier. Pass `actor` or `userId` to the options or call setActor()/setUser().",
-      );
-    }
-    const payload: SendMessageInput =
-      typeof input === "string" ? { body: input } : input;
-
-    return sendOptimistic(this.chat.client, this.chat.store, this.id, payload, {
-      senderId: actor.id,
-      sender: actor,
-      ...(this.chat.idFactory !== undefined
-        ? { generateId: this.chat.idFactory }
-        : {}),
-      ...(this.chat.effectiveSpace !== undefined
-        ? { space: this.chat.effectiveSpace }
-        : {}),
-    });
+    const payload: SendMessageInput = typeof input === "string" ? { body: input } : input;
+    return sendOptimistic(this.chat.client, this.chat.store, this.id, payload, this.optimisticOptions("send"));
   }
 
   /** Retry a previously-failed optimistic message by its local id. */
   retry(localId: string): OptimisticSend | undefined {
-    const actor = this.chat.effectiveActor;
-    if (actor === undefined) {
-      throw new Error("ChatomChat.retry requires an actor identifier.");
-    }
-    return retryOptimistic(
-      this.chat.client,
-      this.chat.store,
-      this.id,
-      localId,
-      {
-        senderId: actor.id,
-        sender: actor,
-        ...(this.chat.idFactory !== undefined
-          ? { generateId: this.chat.idFactory }
-          : {}),
-        ...(this.chat.effectiveSpace !== undefined
-          ? { space: this.chat.effectiveSpace }
-          : {}),
-      },
-    );
+    return retryOptimistic(this.chat.client, this.chat.store, this.id, localId, this.optimisticOptions("retry"));
   }
 
   /**

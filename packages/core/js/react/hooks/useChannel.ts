@@ -37,15 +37,8 @@ export function useChannel(channelId: ChannelId): UseChannel {
     [chat, channelId],
   );
 
-  const channels = useSignal(useMemo(() => chat.channels.signal(), [chat]));
-  const channel = useMemo<Channel | undefined>(
-    () => channels.find((c) => c.id === channelId),
-    [channels, channelId],
-  );
-
-  // The store exposes members only as a snapshot; subscribe to the whole state
-  // so the roster stays reactive to member.added / member.removed / message.read.
   const state = useSignal(chat.store.state);
+  const channel = state.channels[channelId];
   const members = useMemo<readonly ChannelMember[]>(() => {
     const byUser = state.members[channelId];
     return byUser ? Object.values(byUser) : [];

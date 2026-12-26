@@ -43,15 +43,14 @@ export function useReactions(
   const source = shallowRef<unknown>();
   let generation = 0;
   let pending = new Set<string>();
-  const sync = () => {
-    const own = chat.store.snapshot().messages[toValue(channelId)]?.[toValue(messageId)]?.viewer_state?.own_reactions;
-    source.value = own;
-  };
+  const ownReactions = () =>
+    chat.store.snapshot().messages[toValue(channelId)]?.[toValue(messageId)]?.viewer_state?.own_reactions;
+  const sync = () => { source.value = ownReactions(); };
   watch([() => toValue(channelId), () => toValue(messageId), source], () => {
     generation += 1;
     pending = new Set();
     mine.clear();
-    const own = chat.store.snapshot().messages[toValue(channelId)]?.[toValue(messageId)]?.viewer_state?.own_reactions;
+    const own = ownReactions();
     if (Array.isArray(own)) for (const emoji of own) if (typeof emoji === "string") mine.add(emoji);
   }, { immediate: true, flush: "sync" });
   watch(() => [toValue(channelId), toValue(messageId)], sync, { immediate: true, flush: "sync" });

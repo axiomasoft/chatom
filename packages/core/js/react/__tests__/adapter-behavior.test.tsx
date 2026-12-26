@@ -362,5 +362,81 @@ describe("adapter components", () => {
     expect(explicitHook.result.current.unreadCount).toBe(9);
     chat.disconnect();
   });
+
+  it("supports custom labels, TypingIndicator nameFor, className forwarding, and composition render props", async () => {
+    const [{ ChannelList }, { MessageItem }, { channelPage }] = await Promise.all([
+      import("../components/ChannelList.js"),
+      import("../components/MessageItem.js"),
+      import("./helpers.js"),
+    ]);
+    const fetch: FetchLike = (url) => Promise.resolve(new Response(
+      JSON.stringify(url.includes("/recovery") ? recovery([], "cur-2", "c1") : channelPage([])),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    ));
+    const { chat } = makeChat(fetch);
+    const { chat: emptyChat } = makeChat(fetch);
+    chat.store.setTyping("c1", "staff:42");
+
+    const view = render(
+      <>
+        <ChatomProvider
+          chat={chat}
+          labels={{
+            noMessages: "Sin mensajes",
+            writeMessage: "Escribir…",
+            send: "Enviar",
+            loadOlder: "Más antiguos",
+            typing: "escribiendo…",
+          }}
+        >
+          <ChannelView
+            channelId="c1"
+            className="custom-view"
+            nameFor={(id, actor) => (actor.type === "staff" && id === "42" ? "Agent Maya" : undefined)}
+            renderHeader={({ title }) => <div data-testid="custom-header">HDR:{title}</div>}
+            renderLoadMore={({ loadMore }) => (
+              <button type="button" data-testid="custom-load-more" onClick={() => void loadMore()}>
+                Older
+              </button>
+            )}
+            renderEmpty={() => <div data-testid="custom-empty">Empty view</div>}
+            renderInput={({ channelId }) => <div data-testid="custom-input">IN:{channelId}</div>}
+          />
+          <MessageList channelId="c1" className="custom-list" />
+          <MessageInput channelId="c1" className="custom-composer" />
+          <MessageItem message={serverMessage({ id: "m1", channel_id: "c1" })} className="custom-item" />
+          <TypingIndicator
+            channelId="c1"
+            className="custom-typing"
+            nameFor={(raw) => (raw === "staff:42" ? "Maya" : undefined)}
+          />
+        </ChatomProvider>
+        <ChatomProvider chat={emptyChat}>
+          <ChannelList className="custom-channels" renderEmpty={() => <div data-testid="custom-ch-empty">None</div>} />
+        </ChatomProvider>
+      </>,
+    );
+
+    await waitFor(() => {
+      expect(view.getByTestId("custom-header").textContent).toBe("HDR:c1");
+      expect(view.getByTestId("custom-load-more").textContent).toBe("Older");
+      expect(view.getByTestId("custom-empty").textContent).toBe("Empty view");
+      expect(view.getByTestId("custom-input").textContent).toBe("IN:c1");
+      expect(view.getByTestId("custom-ch-empty").textContent).toBe("None");
+      expect(view.container.querySelector(".chatom-message-list.custom-list .chatom-message-list__empty")?.textContent).toBe("Sin mensajes");
+    });
+
+    expect(view.container.querySelector(".chatom-channel-view.custom-view")).not.toBeNull();
+    expect(view.container.querySelector(".chatom-channel-list.custom-channels")).not.toBeNull();
+    expect(view.container.querySelector(".chatom-message-input.custom-composer")).not.toBeNull();
+    expect(view.container.querySelector(".chatom-message.custom-item")).not.toBeNull();
+    expect(view.container.querySelector(".chatom-typing.custom-typing")?.textContent).toBe("Maya escribiendo…");
+    expect(view.container.querySelector(".custom-view .chatom-typing")?.textContent).toBe("Agent Maya escribiendo…");
+    expect(view.getByTestId("composer-input").getAttribute("placeholder")).toBe("Escribir…");
+    expect(view.getByTestId("composer-send").textContent).toBe("Enviar");
+    chat.disconnect();
+    emptyChat.disconnect();
+  });
 });
+
 

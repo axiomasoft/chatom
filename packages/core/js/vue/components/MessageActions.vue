@@ -15,11 +15,13 @@
  * a11y: a toolbar of real `<button>`s with labels; the react popover is a menu and
  * closes on Escape / outside click.
  */
-import { computed, onScopeDispose, ref, shallowRef, watch, type Component } from "vue";
+import { computed, ref, watch, type Component } from "vue";
 import type { StoredMessage } from "@axiomasoft/chatom";
 import { useMessageActions } from "../composables/useMessageActions.js";
 import { useReactions } from "../composables/useReactions.js";
 import { useChatom } from "../composables/useChatom.js";
+import { useI18n } from "../keys.js";
+import { useSignal } from "../reactivity.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultReactionPicker from "./ReactionPicker.vue";
 
@@ -42,6 +44,7 @@ const emit = defineEmits<{
 
 const channelId = computed(() => props.message.channel_id);
 const messageId = computed(() => props.message.id);
+const { t } = useI18n();
 
 const { isOwn, remove, pin, unpin } = useMessageActions(
   channelId,
@@ -72,19 +75,14 @@ async function onDelete(): Promise<void> {
   }
 }
 
-const chat = useChatom();
-const pins = shallowRef(chat.store.snapshot().pins?.[channelId.value]);
-onScopeDispose(chat.store.subscribe((next) => {
-  const nextPins = next.pins?.[channelId.value];
-  if (nextPins !== pins.value) pins.value = nextPins;
-}));
+const state = useSignal(useChatom().store.state);
+const pins = computed(() => state.value.pins?.[channelId.value]);
 const localPinned = ref(false);
 const pinPending = ref(false);
 let pinGeneration = 0;
-watch([channelId, messageId, pins], ([chId, msgId], [prevChId]) => {
-  if (chId !== prevChId) pins.value = chat.store.snapshot().pins?.[chId];
+watch([channelId, messageId, pins], ([, msgId, list]) => {
   pinGeneration += 1;
-  localPinned.value = chat.store.snapshot().pins?.[chId]?.includes(msgId) ?? false;
+  localPinned.value = list?.includes(msgId) ?? false;
   pinPending.value = false;
 }, { immediate: true });
 async function pinClick(): Promise<void> {
@@ -110,7 +108,7 @@ async function pinClick(): Promise<void> {
   <div
     class="chatom-message-actions"
     role="toolbar"
-    aria-label="Message actions"
+    :aria-label="t('messageActions', 'Message actions')"
   >
     <div class="chatom-message-actions__react">
       <button
@@ -118,7 +116,7 @@ async function pinClick(): Promise<void> {
         class="chatom-message-actions__btn"
         aria-haspopup="menu"
         :aria-expanded="pickerOpen"
-        aria-label="Add reaction"
+        :aria-label="t('addReaction', 'Add reaction')"
         @click="pickerOpen = !pickerOpen"
       >
         😊
@@ -140,7 +138,7 @@ async function pinClick(): Promise<void> {
       v-if="allowReply"
       type="button"
       class="chatom-message-actions__btn"
-      aria-label="Reply"
+      :aria-label="t('reply', 'Reply')"
       @click="emit('reply')"
     >
       ↩
@@ -150,7 +148,7 @@ async function pinClick(): Promise<void> {
       v-if="isOwn"
       type="button"
       class="chatom-message-actions__btn"
-      aria-label="Edit message"
+      :aria-label="t('editMessage', 'Edit message')"
       @click="emit('edit')"
     >
       ✎
@@ -159,7 +157,7 @@ async function pinClick(): Promise<void> {
     <button
       type="button"
       class="chatom-message-actions__btn"
-      :aria-label="localPinned ? 'Unpin message' : 'Pin message'"
+      :aria-label="localPinned ? t('unpinMessage', 'Unpin message') : t('pinMessage', 'Pin message')"
       :disabled="pinPending"
       @click="pinClick"
     >
@@ -169,7 +167,7 @@ async function pinClick(): Promise<void> {
     <button
       type="button"
       class="chatom-message-actions__btn chatom-message-actions__btn--danger"
-      aria-label="Delete message"
+      :aria-label="t('deleteMessage', 'Delete message')"
       @click="onDelete"
     >
       🗑

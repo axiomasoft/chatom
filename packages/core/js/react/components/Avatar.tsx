@@ -13,9 +13,10 @@
  * `{ id, name, src, size }` the default does.
  */
 
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { safeMediaUrl } from "../../core/url.js";
 import { resolveAvatarDisplay } from "../../shared/avatar.js";
+import { cx } from "../context.js";
 
 /** Props for {@link Avatar} — also the override contract. */
 export interface AvatarProps {
@@ -37,18 +38,13 @@ export function Avatar({
 }: AvatarProps): ReactNode {
   const [brokenSource, setBrokenSource] = useState<string | null>(null);
   const safeSrc = safeMediaUrl(src);
-  const broken = safeSrc !== undefined && brokenSource === safeSrc;
+  const { label, initial, hue } = resolveAvatarDisplay(id, name);
+  const sm = size === "sm" && "chatom-avatar--sm";
 
-  const { label, initial, hue } = useMemo(
-    () => resolveAvatarDisplay(id, name),
-    [id, name],
-  );
-  const showImage = safeSrc !== undefined && !broken;
-
-  if (showImage) {
+  if (safeSrc !== undefined && brokenSource !== safeSrc) {
     return (
       <img
-        className={`chatom-avatar chatom-avatar--image${size === "sm" ? " chatom-avatar--sm" : ""}`}
+        className={cx("chatom-avatar chatom-avatar--image", sm)}
         src={safeSrc}
         alt={label}
         loading="lazy"
@@ -57,20 +53,10 @@ export function Avatar({
     );
   }
 
-  const style =
-    hue === null
-      ? undefined
-      : ({ "--chatom-avatar-hue": String(hue) } as CSSProperties);
-
-  const className =
-    "chatom-avatar" +
-    (size === "sm" ? " chatom-avatar--sm" : "") +
-    (hue !== null ? " chatom-avatar--tinted" : "");
-
   return (
     <span
-      className={className}
-      style={style}
+      className={cx("chatom-avatar", sm, hue !== null && "chatom-avatar--tinted")}
+      style={hue === null ? undefined : ({ "--chatom-avatar-hue": String(hue) } as CSSProperties)}
       title={label || undefined}
       aria-hidden="true"
     >

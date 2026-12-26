@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ActorRef, Attachment, ChatomExtensionNode, ChatomNode, ChatomTextMark } from "@axiomasoft/chatom";
 import { safeHttpUrl, safeMediaUrl } from "../../core/url.js";
+import { cx } from "../context.js";
 
 /** Props every plugin renderer receives from ChatomContent. */
 export interface NodeProps {
@@ -13,22 +14,38 @@ export interface NodeProps {
   onMentionClick?: ((actor: ActorRef) => void) | undefined;
 }
 
+export const str = (v: unknown): string | undefined => (typeof v === "string" && v ? v : undefined);
+
+export function MentionChip({
+  actor,
+  label,
+  onClick,
+}: {
+  actor: ActorRef | undefined;
+  label: string;
+  onClick?: ((actor: ActorRef) => void) | undefined;
+}): ReactNode {
+  return actor
+    ? <button type="button" className="chatom-mention chatom-mention--link" onClick={() => onClick?.(actor)}>{label}</button>
+    : <span className="chatom-mention">{label}</span>;
+}
+
 export function TextNode({ text, marks }: { text: string; marks?: ChatomTextMark[] | undefined }): ReactNode {
-  const types = (marks ?? []).map((mark: unknown) => typeof mark === "string" ? mark : (mark as { type?: string } | null)?.type);
-  const classes = ["bold", "italic", "code"].filter((type) => types.includes(type));
-  return classes.length > 0
-    ? <span className={`chatom-text ${classes.map((type) => `chatom-text--${type}`).join(" ")}`}>{text}</span>
-    : text;
+  const types = (marks ?? []).map((m: unknown) => typeof m === "string" ? m : (m as { type?: string } | null)?.type);
+  const cls = cx(
+    types.includes("bold") && "chatom-text--bold",
+    types.includes("italic") && "chatom-text--italic",
+    types.includes("code") && "chatom-text--code",
+  );
+  return cls ? <span className={`chatom-text ${cls}`}>{text}</span> : text;
 }
 
 export function ExtensionFallbackNode({ node }: NodeProps): ReactNode {
-  const text = node.attrs.fallbackText;
-  return <span className="chatom-extension chatom-extension--fallback" data-ext={node.attrs.ext} data-node-type="extension">{typeof text === "string" ? text : ""}</span>;
+  return <span className="chatom-extension chatom-extension--fallback" data-ext={node.attrs.ext} data-node-type="extension">{str(node.attrs.fallbackText) ?? ""}</span>;
 }
 
 export function UnknownNode({ node, children }: { node: ChatomNode; children?: ReactNode }): ReactNode {
-  const text = (node as { attrs?: Record<string, unknown> }).attrs?.fallbackText;
-  return <span className="chatom-unknown" data-node-type={node.type}>{typeof text === "string" && text ? text : children ?? `[${node.type}]`}</span>;
+  return <span className="chatom-unknown" data-node-type={node.type}>{str((node as { attrs?: Record<string, unknown> }).attrs?.fallbackText) ?? children ?? `[${node.type}]`}</span>;
 }
 
 export function LinkCardRenderer({ node, state }: NodeProps): ReactNode {
@@ -36,7 +53,7 @@ export function LinkCardRenderer({ node, state }: NodeProps): ReactNode {
   const url = safeHttpUrl(data.url);
   const image = safeMediaUrl(data.imageUrl);
   const title = typeof data.title === "string" ? data.title : node.attrs.fallbackText;
-  const description = typeof data.description === "string" ? data.description : undefined;
+  const description = str(data.description);
   const body = <>
     {image && url && <img className="chatom-link-card__image" src={image} alt={title} loading="lazy" />}
     <span className="chatom-link-card__body">

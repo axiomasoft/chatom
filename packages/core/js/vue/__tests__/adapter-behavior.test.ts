@@ -281,3 +281,84 @@ describe("typed ActorRef identity in Vue adapter", () => {
   });
 });
 
+describe("i18n labels/formatters, TypingIndicator nameFor, and widget part landmarks", () => {
+  it("applies custom labels, formatTime, and formatDay through ChatProvider and ChatomWidget", async () => {
+    const [
+      { default: ChannelView },
+      { default: ChatomWidget },
+      { default: TypingIndicator },
+      { ChatomPlugin },
+      { channelPage, channelRecord, recovery },
+    ] = await Promise.all([
+      import("../components/ChannelView.vue"),
+      import("../widget/ChatomWidget.vue"),
+      import("../components/TypingIndicator.vue"),
+      import("../plugin.js"),
+      import("./helpers.js"),
+    ]);
+
+    const msg = serverMessage({
+      id: "m1",
+      channel_id: "c1",
+      body: "Hola",
+      created_at: "2026-07-01T14:30:00.000Z",
+    });
+    const fetch: FetchLike = (url) => Promise.resolve(new Response(
+      JSON.stringify(url.includes("/recovery") ? recovery([msg], "next-cur", "c1") : channelPage([channelRecord("c1", "Soporte")])),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    ));
+    const { chat } = makeChat(fetch);
+    chat.store.setTyping("c1", "staff:42");
+
+    const labels = {
+      loadOlder: "Cargar anteriores",
+      writeMessage: "Escribe un mensaje…",
+      send: "Enviar",
+      typing: "escribiendo…",
+      member: "miembro",
+      messages: "Mensajes",
+      openChat: "Abrir chat",
+    };
+    const formatTime = (iso: string) => `T:${iso.slice(11, 16)}`;
+    const formatDay = (iso: string) => `D:${iso.slice(0, 10)}`;
+
+    const view = mount(defineComponent({
+      setup: () => () => h(ChatProvider, { chat, labels, formatTime, formatDay }, {
+        default: () => h(ChannelView, {
+          channelId: "c1",
+          nameFor: (id: string, actor: { type: string; id: string }) => (actor.type === "staff" && id === "42" ? "Agent Maya" : undefined),
+        }),
+      }),
+    }));
+    disposers.push(() => { view.unmount(); chat.disconnect(); });
+    await flush();
+    await nextTick();
+
+    expect(view.find(".chatom-message-list__load-more button").text()).toBe("Cargar anteriores");
+    expect(view.find(".chatom-date-divider").text()).toBe("D:2026-07-01");
+    expect(view.find(".chatom-message__time").text()).toBe("T:14:30");
+    expect(view.find('[data-testid="composer-input"]').attributes("placeholder")).toBe("Escribe un mensaje…");
+    expect(view.find('[data-testid="composer-send"]').text()).toBe("Enviar");
+    expect(view.find(".chatom-typing").text()).toBe("Agent Maya escribiendo…");
+
+    // Direct TypingIndicator nameFor + ChatomPlugin app-level labels
+    const typing = mount(TypingIndicator, {
+      props: { channelId: "c1", nameFor: (raw) => (raw === "staff:42" ? "Maya" : undefined) },
+      global: { plugins: [[ChatomPlugin, { chat, labels }]] },
+    });
+    disposers.push(() => { typing.unmount(); });
+    expect(typing.text()).toBe("Maya escribiendo…");
+
+    // ChatomWidget exposes part landmarks and custom labels
+    const widget = mount(ChatomWidget, { props: { chat, labels, defaultOpen: true } });
+    disposers.push(() => { widget.unmount(); });
+    await flush();
+    await nextTick();
+    expect(widget.find('[part="launcher"]').attributes("aria-label")).toBe("Abrir chat");
+    expect(widget.find('[part="window"]').exists()).toBe(true);
+    expect(widget.find('[part="header"]').exists()).toBe(true);
+    expect(widget.find(".chatom-window__title").text()).toBe("Mensajes");
+  });
+});
+
+

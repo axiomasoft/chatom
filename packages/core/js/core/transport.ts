@@ -478,14 +478,15 @@ export class LaravelEchoTransport implements ChatomTransport {
    */
   private bindSocketState(): void {
     const connection = this.echo.connector?.pusher?.connection;
-    if (!connection) {
-      return;
+    if (!connection) return;
+    for (const [event, state] of [
+      ["connecting", "connecting"],
+      ["connected", "open"],
+      ["unavailable", "closed"],
+      ["disconnected", "closed"],
+      ["failed", "closed"],
+    ] as const) {
+      connection.bind(event, () => { this.machine.set(state); });
     }
-
-    connection.bind("connecting", () => { this.machine.set("connecting"); });
-    connection.bind("connected", () => { this.machine.set("open"); });
-    connection.bind("unavailable", () => { this.machine.set("closed"); });
-    connection.bind("disconnected", () => { this.machine.set("closed"); });
-    connection.bind("failed", () => { this.machine.set("closed"); });
   }
 }

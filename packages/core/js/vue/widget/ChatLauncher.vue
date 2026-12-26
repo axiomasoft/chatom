@@ -15,6 +15,7 @@
  * Styling is token-driven via `chatom-launcher*` classes in `theme/chatom.css`.
  */
 import { computed, ref } from "vue";
+import { useI18n } from "../keys.js";
 
 type Corner = "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
@@ -35,7 +36,7 @@ const props = withDefaults(
     open: false,
     unread: 0,
     corner: "bottom-right",
-    label: "Open chat",
+    label: undefined,
     controls: undefined,
   },
 );
@@ -43,6 +44,7 @@ const props = withDefaults(
 const emit = defineEmits</** Fired when the user activates the launcher (toggle intent). */
 (event: "toggle") => void>();
 
+const { t } = useI18n();
 const buttonRef = ref<HTMLButtonElement | null>(null);
 
 const hasUnread = computed(() => props.unread > 0);
@@ -50,8 +52,11 @@ const hasUnread = computed(() => props.unread > 0);
 const badgeText = computed(() =>
   props.unread > 99 ? "99+" : String(props.unread),
 );
+const resolvedLabel = computed(() => props.label ?? t("openChat", "Open chat"));
 const ariaLabel = computed(() =>
-  hasUnread.value ? `${props.label} (${String(props.unread)} unread)` : props.label,
+  hasUnread.value
+    ? `${resolvedLabel.value} (${String(props.unread)} ${t("unread", "unread")})`
+    : resolvedLabel.value,
 );
 
 /** Expose the button element so the widget can return focus to it on close. */
@@ -62,6 +67,7 @@ defineExpose({ el: buttonRef });
   <button
     ref="buttonRef"
     type="button"
+    part="launcher"
     class="chatom-launcher"
     data-testid="widget-launcher"
     :class="[`chatom-launcher--${corner}`, { 'chatom-launcher--open': open }]"
@@ -110,7 +116,7 @@ defineExpose({ el: buttonRef });
       v-if="hasUnread && !open"
       class="chatom-launcher__badge chatom-badge"
       data-testid="widget-launcher-badge"
-      :aria-label="`${unread} unread`"
+      :aria-label="`${unread} ${t('unread', 'unread')}`"
     >
       {{ badgeText }}
     </span>

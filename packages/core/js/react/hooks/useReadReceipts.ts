@@ -1,6 +1,5 @@
 /** Exact unread counts come from read responses and viewer.read, independently of roster data. */
 
-import { useCallback } from "react";
 import type { ActorRef, ChannelId, MessageId, UserId } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
 import { useSignal } from "../useSignal.js";
@@ -25,10 +24,5 @@ export function useReadReceipts(
     ? 0
     : (state.unreadCounts?.[channelId]?.[typeof target === "string" ? `user:${target}` : `${target.type}:${target.id}`] ?? 0);
 
-  const markRead = useCallback(
-    (upTo?: MessageId) => chat.channel(channelId).markRead(upTo),
-    [chat, channelId],
-  );
-
-  return { unreadCount, markRead };
+  return { unreadCount, markRead: (upTo?: MessageId) => chat.channel(channelId).markRead(upTo) };
 }

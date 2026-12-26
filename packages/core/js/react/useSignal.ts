@@ -33,9 +33,10 @@ import type { ReadableSignal } from "@axiomasoft/chatom";
  *
  * @typeParam T - the signal's value type (kept opaque; never deeply cloned).
  */
+const identity = <T,>(value: T): T => value;
+
 export function useSignal<T>(signal: ReadableSignal<T>): T {
-  const adapter = useMemo(() => readAdapter(signal, (value) => value), [signal]);
-  return useSyncExternalStore(adapter.subscribe, adapter.getSnapshot, adapter.getSnapshot);
+  return useSelector(signal, identity);
 }
 
 /**

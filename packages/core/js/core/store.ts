@@ -42,6 +42,7 @@ import {
 import {
   clearPendingPlaceholder,
   EMPTY_MESSAGES,
+  emptyStoredMessage,
   insertMessagesBatch,
   normCap,
   omit,
@@ -340,20 +341,20 @@ export class ChatomStore {
     this.clientIdIndex.delete(channelId);
     this.dedup.clearChannelDeleted(channelId);
     this.signal.update((s) => {
-      const channels = omit(s.channels, channelId);
+      const drop = <T,>(m: Record<string, T> | undefined) => omit(m, channelId);
       return {
         ...s,
-        channels,
+        channels: drop(s.channels),
         channelIds: s.channelIds.filter((id) => id !== channelId),
-        messages: omit(s.messages, channelId),
-        messageIds: omit(s.messageIds, channelId),
-        members: omit(s.members, channelId),
-        typing: omit(s.typing, channelId),
-        presence: omit(s.presence, channelId),
-        unreadCounts: omit(s.unreadCounts, channelId),
-        cursors: omit(s.cursors, channelId),
-        pins: omit(s.pins, channelId),
-        viewerReadPositions: omit(s.viewerReadPositions, channelId),
+        messages: drop(s.messages),
+        messageIds: drop(s.messageIds),
+        members: drop(s.members),
+        typing: drop(s.typing),
+        presence: drop(s.presence),
+        unreadCounts: drop(s.unreadCounts),
+        cursors: drop(s.cursors),
+        pins: drop(s.pins),
+        viewerReadPositions: drop(s.viewerReadPositions),
       };
     });
   }
@@ -442,29 +443,12 @@ export class ChatomStore {
       }
       const merged: StoredMessage = existing
         ? { ...existing }
-        : {
-            content: null,
-            nodes: [],
-            position: 0,
-            revision: 1,
-            viewer_state: null,
+        : emptyStoredMessage({
             id: notice.id,
             channel_id: notice.channel_id,
             sender: notice.sender,
             type: notice.type,
-            status: "sent",
-            body: null,
-            silent: false,
-            reply_to_id: null,
-            parent_id: null,
-            reaction_summary: null,
-            client_message_id: null,
-            extra_data: null,
-            edited_at: null,
-            created_at: null,
-            updated_at: null,
-            extra: null,
-          };
+          });
       merged.type = notice.type;
       merged.sender = notice.sender;
       if (notice.chatomorigin !== undefined) merged.chatomorigin = notice.chatomorigin;

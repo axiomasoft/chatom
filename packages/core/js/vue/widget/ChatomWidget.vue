@@ -21,7 +21,7 @@
  */
 import { computed, inject, provide, ref } from "vue";
 import type { ActorRef, Channel, ChatomChat } from "@axiomasoft/chatom";
-import { chatomKey } from "../keys.js";
+import { chatomKey, provideI18n } from "../keys.js";
 import { useSelector } from "../reactivity.js";
 import type { MentionResolver } from "../components/mentions.js";
 import ChatLauncher from "./ChatLauncher.vue";
@@ -59,18 +59,27 @@ const props = withDefaults(
     avatarFor?: ((userId: string, actor: ActorRef) => string | null | undefined) | undefined;
     /** `@mention` handle → actor resolver. */
     resolveMention?: MentionResolver | undefined;
+    /** Optional UI label overrides for i18n/localization. */
+    labels?: Record<string, string> | undefined;
+    /** Optional message/channel timestamp formatter. */
+    formatTime?: ((iso: string) => string) | undefined;
+    /** Optional date-divider day label formatter. */
+    formatDay?: ((iso: string) => string) | undefined;
   }>(),
   {
     chat: undefined,
     variant: "popup",
     corner: "bottom-right",
     side: "right",
-    title: "Messages",
-    launcherLabel: "Open chat",
+    title: undefined,
+    launcherLabel: undefined,
     defaultOpen: false,
     nameFor: undefined,
     avatarFor: undefined,
     resolveMention: undefined,
+    labels: undefined,
+    formatTime: undefined,
+    formatDay: undefined,
   },
 );
 
@@ -96,6 +105,11 @@ if (chat === null) {
   );
 }
 provide(chatomKey, chat);
+provideI18n(() => ({
+  labels: props.labels,
+  formatTime: props.formatTime,
+  formatDay: props.formatDay,
+}));
 
 const open = ref(props.defaultOpen);
 const activeChannelId = ref<string | null>(null);
@@ -106,96 +120,54 @@ const activeChannelId = ref<string | null>(null);
 const members = useSelector(chat.store.state, (s) => s.unreadCounts ?? {});
 const totalUnread = computed(() => {
   const me = chat.effectiveActor;
-  if (me === undefined) {
-    return 0;
-  }
+  if (!me) return 0;
   const key = `${me.type}:${me.id}`;
-  let total = 0;
-  for (const channelId of Object.keys(members.value)) {
-    total += members.value[channelId]?.[key] ?? 0;
-  }
-  return total;
+  return Object.values(members.value).reduce((total, byActor) => total + (byActor[key] ?? 0), 0);
 });
 
 widgetSeq += 1;
 const dialogId = `chatom-widget-dialog-${String(widgetSeq)}`;
-
-// The launcher element, so we can return focus to it when the dialog closes.
-// Focus-return lives HERE (not in the window's trap) because the window unmounts
-// on close, taking its trap with it — the still-mounted widget is the right
-// place to put focus back on the launcher.
 const launcher = ref<{ el: HTMLButtonElement | null } | null>(null);
 
-function restoreFocusToLauncher(): void {
-  const el = launcher.value?.el;
-  // Defer past the dialog's unmount (which blurs the focused control to <body>),
-  // so our restore is the last write to `document.activeElement`.
-  queueMicrotask(() => el?.focus());
-}
-
-function toggle(): void {
-  const next = !open.value;
+function setOpen(next: boolean): void {
+  if (open.value === next) return;
   open.value = next;
   emit("toggle", next);
-  if (!next) {
-    restoreFocusToLauncher();
-  }
+  if (!next) queueMicrotask(() => launcher.value?.el?.focus());
 }
 
-function close(): void {
-  if (!open.value) {
-    return;
-  }
-  open.value = false;
-  emit("toggle", false);
-  restoreFocusToLauncher();
-}
+function toggle(): void { setOpen(!open.value); }
+function close(): void { setOpen(false); }
 
 function onSelect(channel: Channel): void {
   activeChannelId.value = channel.id;
   emit("open-channel", channel);
 }
+function onBack(): void { activeChannelId.value = null; }
 
-function onBack(): void {
-  activeChannelId.value = null;
-}
-
-// `page` is always-on chrome — no separate launcher bubble.
 const isPage = computed(() => props.variant === "page");
+const shellComponent = computed(() =>
+  props.variant === "drawer" ? DrawerShell : isPage.value ? PageShell : PopupShell,
+);
+const shellProps = computed(() =>
+  props.variant === "drawer"
+    ? { open: open.value, side: props.side }
+    : isPage.value ? {} : { open: open.value, corner: props.corner },
+);
 </script>
 
 <template>
   <div class="chatom chatom-widget">
     <!-- The shared window, framed by the selected Shell. The window is identical
          across shells; only the wrapper differs (the Shell pattern). -->
-    <PopupShell
-      v-if="variant === 'popup'"
-      :open="open"
-      :corner="corner"
-    >
-      <ChatWindow
-        :dialog-id="dialogId"
-        :open="open"
-        :active-channel-id="activeChannelId"
-        :title="title"
-        :name-for="nameFor"
-        :avatar-for="avatarFor"
-        :resolve-mention="resolveMention"
-        @select="onSelect"
-        @back="onBack"
-        @close="close"
-      />
-    </PopupShell>
-
-    <DrawerShell
-      v-else-if="variant === 'drawer'"
-      :open="open"
-      :side="side"
+    <component
+      :is="shellComponent"
+      v-bind="shellProps"
       @close="close"
     >
       <ChatWindow
         :dialog-id="dialogId"
-        :open="open"
+        :open="isPage || open"
         :active-channel-id="activeChannelId"
         :title="title"
         :name-for="nameFor"
@@ -205,22 +177,7 @@ const isPage = computed(() => props.variant === "page");
         @back="onBack"
         @close="close"
       />
-    </DrawerShell>
-
-    <PageShell v-else>
-      <ChatWindow
-        :dialog-id="dialogId"
-        :open="true"
-        :active-channel-id="activeChannelId"
-        :title="title"
-        :name-for="nameFor"
-        :avatar-for="avatarFor"
-        :resolve-mention="resolveMention"
-        @select="onSelect"
-        @back="onBack"
-        @close="close"
-      />
-    </PageShell>
+    </component>
 
     <!-- The floating launcher (not shown for the always-on page variant). -->
     <ChatLauncher

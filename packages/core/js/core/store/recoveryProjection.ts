@@ -15,7 +15,7 @@ import type {
 } from "../types.js";
 import type { NormalizedState, StoredMessage } from "../store.js";
 import type { EventDedupTracker } from "./eventDedup.js";
-import { rebuildClientIdIndex, trimWindowInPlace } from "./messageWindow.js";
+import { emptyStoredMessage, rebuildClientIdIndex, trimWindowInPlace } from "./messageWindow.js";
 
 export function projectRecoverySnapshot(
   currentState: NormalizedState,
@@ -27,109 +27,72 @@ export function projectRecoverySnapshot(
   actorKeyFn: (actor: ActorRef | string) => string,
 ): NormalizedState {
   const snapshotChannel = snapshot.channel;
-  if (snapshotChannel === null) {
-    throw new Error("Recovery snapshot channel mismatch.");
-  }
-  if (snapshotChannel.id !== channelId) {
+  if (snapshotChannel?.id !== channelId) {
     throw new Error("Recovery snapshot channel mismatch.");
   }
 
   const existingChannel = currentState.channels[channelId];
-  const snapshotTitle =
-    typeof snapshotChannel.title === "string" || snapshotChannel.title === null
-      ? snapshotChannel.title
-      : undefined;
-  const snapshotLockedAt =
-    typeof snapshotChannel.locked_at === "string" ||
-    snapshotChannel.locked_at === null
-      ? snapshotChannel.locked_at
-      : undefined;
   const channel: Channel = {
     ...snapshotChannel,
     title:
-      snapshotTitle !== undefined
-        ? snapshotTitle
+      typeof snapshotChannel.title === "string" || snapshotChannel.title === null
+        ? snapshotChannel.title
         : (existingChannel?.title ?? null),
     locked_at:
-      snapshotLockedAt !== undefined
-        ? snapshotLockedAt
+      typeof snapshotChannel.locked_at === "string" || snapshotChannel.locked_at === null
+        ? snapshotChannel.locked_at
         : (existingChannel?.locked_at ?? null),
-    created_at:
-      snapshotChannel.created_at ?? existingChannel?.created_at ?? "",
-    updated_at:
-      snapshotChannel.updated_at ?? existingChannel?.updated_at ?? "",
+    created_at: snapshotChannel.created_at ?? existingChannel?.created_at ?? "",
+    updated_at: snapshotChannel.updated_at ?? existingChannel?.updated_at ?? "",
   };
 
   const reactionCounts = new Map<string, Record<string, number>>();
   for (const reaction of snapshot.reactions) {
-    const counts =
-      reactionCounts.get(reaction.message_id) ??
-      (Object.create(null) as Record<string, number>);
-    const current = Object.hasOwn(counts, reaction.emoji)
-      ? (counts[reaction.emoji] ?? 0)
-      : 0;
-    counts[reaction.emoji] = current + 1;
-    reactionCounts.set(reaction.message_id, counts);
+    let counts = reactionCounts.get(reaction.message_id);
+    if (!counts) {
+      counts = Object.create(null) as Record<string, number>;
+      reactionCounts.set(reaction.message_id, counts);
+    }
+    counts[reaction.emoji] = (counts[reaction.emoji] ?? 0) + 1;
   }
 
   const previousMessages = currentState.messages[channelId] ?? {};
   const byId: Record<MessageId, StoredMessage> = {};
   const ids: MessageId[] = [];
   for (const row of snapshot.messages) {
-    // A tombstone (deleted, pending, hidden) carries no sender, type or silence: it is only a place in the stream.
-    if (
-      !row.visible ||
-      row.deleted ||
-      row.sender === null ||
-      row.type === null ||
-      row.silent === null
-    ) {
+    if (!row.visible || row.deleted || row.sender === null || row.type === null || row.silent === null) {
       dedup.markMessageDeleted(channelId, row.id);
       continue;
     }
     dedup.clearMessageDeleted(channelId, row.id);
     const previous = previousMessages[row.id];
-    const sameSender =
-      previous !== undefined &&
-      actorKeyFn(previous.sender) === actorKeyFn(row.sender);
-    byId[row.id] = {
-      nodes: row.nodes ?? [],
-      position: row.position,
-      viewer_state: row.viewer_state ?? null,
-      ...(row.attachments !== undefined ? { attachments: row.attachments } : {}),
-
+    const sameSender = previous !== undefined && actorKeyFn(previous.sender) === actorKeyFn(row.sender);
+    byId[row.id] = emptyStoredMessage({
       id: row.id,
       channel_id: channelId,
       sender: row.sender,
-      ...(row.sender_kind !== undefined ? { sender_kind: row.sender_kind } : {}),
-      ...(sameSender && previous.chatomorigin !== undefined
-        ? { chatomorigin: previous.chatomorigin }
-        : {}),
-      ...(sameSender && previous.chatomactor !== undefined
-        ? { chatomactor: previous.chatomactor }
-        : {}),
       type: row.type,
-      status:
-        row.status === "pending" || row.status === "hidden"
-          ? "sent"
-          : row.status,
+      status: row.status === "pending" || row.status === "hidden" ? "sent" : row.status,
+      position: row.position,
       revision: row.revision,
       body: row.body,
       content: row.content,
+      nodes: row.nodes ?? [],
+      viewer_state: row.viewer_state ?? null,
       silent: row.silent,
       reply_to_id: row.reply_to_id,
       parent_id: row.parent_id,
-      reaction_summary:
-        row.reaction_summary !== undefined
-          ? row.reaction_summary
-          : (reactionCounts.get(row.id) ?? null),
+      reaction_summary: row.reaction_summary !== undefined ? row.reaction_summary : (reactionCounts.get(row.id) ?? null),
       client_message_id: row.client_message_id,
       extra_data: row.extra_data,
       edited_at: row.edited_at,
       created_at: row.created_at,
       updated_at: row.updated_at,
-      extra: null,
-    };
+      ...(row.attachments !== undefined ? { attachments: row.attachments } : {}),
+      ...(row.sender_kind !== undefined ? { sender_kind: row.sender_kind } : {}),
+      ...(sameSender && previous.chatomorigin !== undefined ? { chatomorigin: previous.chatomorigin } : {}),
+      ...(sameSender && previous.chatomactor !== undefined ? { chatomactor: previous.chatomactor } : {}),
+    });
     ids.push(row.id);
   }
 

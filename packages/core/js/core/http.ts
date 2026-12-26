@@ -136,20 +136,15 @@ export class ChatomApiError extends Error {
 }
 
 function isProblem(body: unknown): body is Problem {
+  if (typeof body !== "object" || body === null) return false;
+  const b = body as Record<string, unknown>;
   return (
-    typeof body === "object" &&
-    body !== null &&
-    "type" in body &&
-    typeof body.type === "string" &&
-    body.type.startsWith("urn:chatom:problem:") &&
-    "code" in body &&
-    typeof body.code === "string" &&
-    "detail" in body &&
-    typeof body.detail === "string" &&
-    "title" in body &&
-    typeof body.title === "string" &&
-    "status" in body &&
-    typeof body.status === "number"
+    typeof b.type === "string" &&
+    b.type.startsWith("urn:chatom:problem:") &&
+    typeof b.code === "string" &&
+    typeof b.detail === "string" &&
+    typeof b.title === "string" &&
+    typeof b.status === "number"
   );
 }
 
@@ -303,20 +298,14 @@ export class HttpClient {
       return parsed as T;
     }
 
-    const retryAfterHeader = response.headers.get("Retry-After");
-    const retryAfter =
-      retryAfterHeader !== null && retryAfterHeader.trim() !== ""
-        ? Number(retryAfterHeader)
-        : undefined;
+    const retryAfterHeader = response.headers.get("Retry-After")?.trim();
+    const retryAfterNum = retryAfterHeader ? Number(retryAfterHeader) : Number.NaN;
+    const retryAfter = Number.isFinite(retryAfterNum) ? { retryAfter: retryAfterNum } : {};
 
     if (isProblem(parsed)) {
       const errors = Object.create(null) as Record<string, string[]>;
       for (const entry of parsed.errors ?? []) {
-        const details = Object.hasOwn(errors, entry.pointer)
-          ? (errors[entry.pointer] ?? [])
-          : [];
-        details.push(entry.detail);
-        errors[entry.pointer] = details;
+        (errors[entry.pointer] ??= []).push(entry.detail);
       }
       throw new ChatomApiError({
         status: response.status,
@@ -324,9 +313,7 @@ export class HttpClient {
         message: parsed.detail,
         body: parsed,
         ...(parsed.errors !== undefined ? { errors } : {}),
-        ...(retryAfter !== undefined && Number.isFinite(retryAfter)
-          ? { retryAfter }
-          : {}),
+        ...retryAfter,
       });
     }
 
@@ -335,9 +322,7 @@ export class HttpClient {
       error: "http_error",
       message: `Request failed with status ${String(response.status)}.`,
       body: parsed ?? text,
-      ...(retryAfter !== undefined && Number.isFinite(retryAfter)
-        ? { retryAfter }
-        : {}),
+      ...retryAfter,
     });
   }
 }

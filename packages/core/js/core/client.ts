@@ -178,6 +178,9 @@ export class ChatomClient {
         { ...opts, body: { action_id: input.actionId, value: input.value, idempotency_key: input.idempotencyKey } },
       );
 
+    const pageOpts = (o: PageOptions = {}) => ({ ...o, query: { cursor: o.cursor, limit: o.limit } });
+    const searchOpts = (o: SearchOptions) => ({ ...o, query: { q: o.q, cursor: o.cursor, limit: o.limit } });
+
     this.channels = {
       recover: (id, o = {}) => req("GET", ch(id, "/recovery"), { ...o, query: { limit: o.limit, checkpoint: o.checkpoint } }),
       list: (o = {}) => req("GET", "/channels", { ...o, query: { type: o.type, include_archived: o.include_archived, cursor: o.cursor, limit: o.limit } }),
@@ -189,11 +192,11 @@ export class ChatomClient {
       unarchive: (id, revision, o) => res("POST", ch(id, "/unarchive"), { ...o, body: { revision } }),
       addMember: (id, body, o) => res("POST", ch(id, "/members"), { ...o, body }),
       removeMember: (id, memberId, o) => voidReq("DELETE", ch(id, `/members/${enc(memberId)}`), o),
-      search: (id, o) => res("GET", ch(id, "/search"), { ...o, query: { q: o.q, cursor: o.cursor, limit: o.limit } }),
-      searchPage: (id, o) => req("GET", ch(id, "/search"), { ...o, query: { q: o.q, cursor: o.cursor, limit: o.limit } }),
+      search: (id, o) => res("GET", ch(id, "/search"), searchOpts(o)),
+      searchPage: (id, o) => req("GET", ch(id, "/search"), searchOpts(o)),
     };
     this.messages = {
-      list: (id, o = {}) => req("GET", ch(id, "/messages"), { ...o, query: { cursor: o.cursor, limit: o.limit } }),
+      list: (id, o) => req("GET", ch(id, "/messages"), pageOpts(o)),
       send: (id, body, o) => res("POST", ch(id, "/messages"), { ...o, body }),
       get: (id, o) => res("GET", msg(id), o),
       edit: (id, body, o) => res("PATCH", msg(id), { ...o, body }),
@@ -210,10 +213,10 @@ export class ChatomClient {
     this.pins = {
       pin: (id, o) => res("POST", msg(id, "/pin"), o),
       unpin: (id, o) => voidReq("DELETE", msg(id, "/pin"), o),
-      list: (id, o = {}) => req("GET", ch(id, "/pins"), { ...o, query: { cursor: o.cursor, limit: o.limit } }),
+      list: (id, o) => req("GET", ch(id, "/pins"), pageOpts(o)),
     };
     this.mentions = {
-      inbox: (o = {}) => req("GET", "/mentions", { ...o, query: { cursor: o.cursor, limit: o.limit } }),
+      inbox: (o) => req("GET", "/mentions", pageOpts(o)),
     };
     this.reads = {
       mark: (id, body = {}, o) => req("POST", ch(id, "/read"), { ...o, body }),
