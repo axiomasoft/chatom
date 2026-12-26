@@ -3,8 +3,12 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -18,11 +22,15 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Messages\Data\SendMessage;
+use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Actors\TestActor;
@@ -333,4 +341,111 @@ it('rejects reserved chatom and agentools extra_data keys over HTTP while preser
         'note' => 'v2',
         'chatom.agent.depth' => 2,
     ]);
+});
+
+it('enforces ChannelPolicy::view() under Messages::delete(), blocks author delete of hidden messages, and keeps archived-channel delete working', function (): void {
+    hardeningBindHeaderActors();
+    $authorId = (string) Str::uuid7();
+    $modId = (string) Str::uuid7();
+
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by_type' => 'user',
+        'created_by_id' => $modId,
+    ]);
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'actor_type' => 'user',
+        'actor_id' => $authorId,
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'actor_type' => 'user',
+        'actor_id' => $modId,
+        'channel_role' => MemberRole::Moderator,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    $messages = app(Messages::class);
+    $authorRef = ActorRef::of('user', $authorId);
+    $modRef = ActorRef::of('user', $modId);
+
+    // 1. Hidden message cannot be deleted by its author (who only holds DeleteOwnMessage); body stays intact.
+    $hiddenMsg = $messages->send(new SendMessage(
+        channel: ChannelId::from((string) $channel->getKey()),
+        sender: $authorRef,
+        content: MessageDocument::fromPlainText('moderated evidence'),
+    ))->message;
+
+    Message::query()
+        ->whereKey($hiddenMsg->id->value)
+        ->update(['status' => MessageStatus::Hidden->value]);
+
+    expect(fn () => $messages->delete(new DeleteMessage(
+        message: $hiddenMsg->id,
+        actor: $authorRef,
+        scope: DeleteScope::Everyone,
+        expectedRevision: $hiddenMsg->revision,
+    )))->toThrow(MessageNotFoundException::class);
+
+    $afterAuthorAttempt = Message::withTrashed()->findOrFail($hiddenMsg->id->value);
+    expect($afterAuthorAttempt->trashed())->toBeFalse()
+        ->and($afterAuthorAttempt->body)->toBe('moderated evidence');
+
+    // A moderator with DeleteAnyMessage may still delete the hidden message.
+    $messages->delete(new DeleteMessage(
+        message: $hiddenMsg->id,
+        actor: $modRef,
+        scope: DeleteScope::Everyone,
+        expectedRevision: $hiddenMsg->revision,
+    ));
+    expect(Message::withTrashed()->findOrFail($hiddenMsg->id->value)->trashed())->toBeTrue();
+
+    // 2. Archived-channel deletion remains allowed under ChannelAccessIntent::Read.
+    $archivedMsg = $messages->send(new SendMessage(
+        channel: ChannelId::from((string) $channel->getKey()),
+        sender: $authorRef,
+        content: MessageDocument::fromPlainText('before archive'),
+    ))->message;
+
+    $channel->forceFill(['archived_at' => now()])->save();
+
+    $messages->delete(new DeleteMessage(
+        message: $archivedMsg->id,
+        actor: $authorRef,
+        scope: DeleteScope::Everyone,
+        expectedRevision: $archivedMsg->revision,
+    ));
+    expect(Message::withTrashed()->findOrFail($archivedMsg->id->value)->trashed())->toBeTrue();
+
+    // 3. Custom ChannelPolicy::view() returning false blocks Messages::delete() under lock.
+    $channel->forceFill(['archived_at' => null])->save();
+    $policyMsg = $messages->send(new SendMessage(
+        channel: ChannelId::from((string) $channel->getKey()),
+        sender: $authorRef,
+        content: MessageDocument::fromPlainText('policy protected'),
+    ))->message;
+
+    $denyViewPolicy = new readonly class(app(Authorizer::class), app(ActorDirectory::class)) extends ChannelPolicy
+    {
+        public function view(Actor $user, Channel $channel): bool
+        {
+            return false;
+        }
+    };
+    app()->bind(ChannelPolicy::class, static fn () => $denyViewPolicy);
+
+    expect(fn () => $messages->delete(new DeleteMessage(
+        message: $policyMsg->id,
+        actor: $authorRef,
+        scope: DeleteScope::Everyone,
+        expectedRevision: $policyMsg->revision,
+    )))->toThrow(ActionNotAllowedException::class);
+
+    expect(Message::withTrashed()->findOrFail($policyMsg->id->value)->trashed())->toBeFalse()
+        ->and(Message::withTrashed()->findOrFail($policyMsg->id->value)->body)->toBe('policy protected');
 });
