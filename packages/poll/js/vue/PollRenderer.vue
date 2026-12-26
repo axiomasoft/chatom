@@ -35,6 +35,14 @@ import type { ChatomExtensionNode } from "@axiomasoft/chatom";
 import { useChatom, useSignal, useExtensionState, useExtensionAction } from "@axiomasoft/chatom/vue";
 
 import type { PollOption } from "../generated/index.js";
+import {
+  extractViewerPollOptionIds,
+  nextPollSelection,
+  normalizePollVoted,
+  optimisticPollTallies,
+  pollPercent,
+  resolvePollModel,
+} from "../shared/pollModel.js";
 
 const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data` config snapshot, `fallbackText`). */
@@ -57,181 +65,58 @@ const instanceId = computed(
   () => props.instanceId ?? props.node.attrs.instanceId,
 );
 
-// The poll CONFIG snapshot — static across the instance's life. Prefer the node
-// snapshot (config never changes); fall back to walker-passed `state` for robustness.
-const config = computed<Record<string, unknown>>(
-  () => (props.node.attrs as { data?: Record<string, unknown> } | undefined)?.data ?? {},
-);
-
-/** The poll question, or `""` when absent (renders an empty heading, never blank-crashes). */
-const question = computed<string>(() => {
-  const value = config.value.question;
-  return typeof value === "string" ? value : "";
-});
-
-/** Whether more than one option may be selected (checkbox vs radio). */
-const allowMultiselect = computed<boolean>(
-  () => config.value.allowMultiselect === true,
-);
-
-/**
- * The poll options as `{ id, label }`, defensively normalized: only entries with a
- * non-empty string `id` survive (a malformed entry is skipped, never throws). A
- * missing/non-array `options` yields `[]` — an inert poll.
- */
-const options = computed<PollOption[]>(() => {
-  const raw = config.value.options;
-  if (!Array.isArray(raw)) {
-    return [];
-  }
-  const result: PollOption[] = [];
-  for (const entry of raw) {
-    if (entry === null || typeof entry !== "object") {
-      continue;
-    }
-    const id = (entry as { id?: unknown }).id;
-    if (typeof id !== "string" || id.length === 0) {
-      continue;
-    }
-    const label = (entry as { label?: unknown }).label;
-    result.push({ id, label: typeof label === "string" ? label : id });
-  }
-  return result;
-});
-
 // The live AGGREGATE — resolved `nodes[]` data (reactive; picks up the
 // `extension.updated` broadcast). Falls back to the walker-passed `state`, then the
 // node snapshot, so a poll with a seeded aggregate renders before any vote.
 const resolved = useExtensionState(instanceId);
-const aggregate = computed<Record<string, unknown>>(
-  () => resolved.value ?? props.state ?? props.node.attrs.data,
+
+const poll = computed(() =>
+  resolvePollModel(props.node, props.state, resolved.value),
 );
 
-/** The per-option vote counts, keyed by option id (`{}` when absent). */
-const tallies = computed<Record<string, number>>(() => {
-  const raw = aggregate.value.tallies;
-  if (raw === null || typeof raw !== "object") {
-    return {};
-  }
-  const result: Record<string, number> = {};
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof value === "number" && Number.isFinite(value)) {
-      result[key] = value;
-    }
-  }
-  return result;
-});
-
-/** Total votes — prefer the explicit aggregate, else the sum of tallies. */
-const totalVotes = computed<number>(() => {
-  const explicit = aggregate.value.totalVotes;
-  if (typeof explicit === "number" && Number.isFinite(explicit)) {
-    return explicit;
-  }
-  return Object.values(tallies.value).reduce((sum, n) => sum + n, 0);
-});
+const question = computed<string>(() => poll.value.question);
+const allowMultiselect = computed<boolean>(() => poll.value.allowMultiselect);
+const options = computed<PollOption[]>(() => poll.value.options);
+const tallies = computed<Record<string, number>>(() => poll.value.tallies);
+const totalVotes = computed<number>(() => poll.value.totalVotes);
+const closed = computed<boolean>(() => poll.value.closed);
 
 function tallyOf(optionId: string): number {
   return tallies.value[optionId] ?? 0;
 }
 
-/** Action `close` stores this on the aggregate. Absence means the poll is still open. */
-const closed = computed<boolean>(() => aggregate.value.closed === true);
-
 /** The bar fill percentage (0–100) for an option, guarding a zero total. */
 function percentOf(optionId: string): number {
-  const total = totalVotes.value;
-  if (total <= 0) {
-    return 0;
-  }
-  return Math.round((tallyOf(optionId) / total) * 100);
+  return pollPercent(tallyOf(optionId), totalVotes.value);
 }
 
 // Own selections come from the viewer projection; broadcasts remain shared aggregates.
 const votedIds = ref<readonly string[]>([]);
 const snapshot = useSignal(useChatom().store.state);
-const selection = computed(() => {
-  const poll = snapshot.value.messages[props.channelId ?? ""]?.[props.messageId ?? ""]?.viewer_state?.poll;
-  const overlay = isRecord(poll) ? poll[instanceId.value] : undefined;
-  return isRecord(overlay) ? overlay.option_ids : undefined;
-});
+const selection = computed(() =>
+  extractViewerPollOptionIds(
+    snapshot.value.messages[props.channelId ?? ""]?.[props.messageId ?? ""]?.viewer_state,
+    instanceId.value,
+  ),
+);
 watch([() => props.channelId, () => props.messageId, instanceId, selection], () => {
-  votedIds.value = normalizeVoted(selection.value);
+  votedIds.value = normalizePollVoted(selection.value);
 }, { immediate: true });
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function hasVoted(optionId: string): boolean {
   return votedIds.value.includes(optionId);
-}
-
-/** Normalize the REST `voted` (null | string | string[]) into an id array. */
-function normalizeVoted(voted: unknown): string[] {
-  if (typeof voted === "string") {
-    return [voted];
-  }
-  if (Array.isArray(voted)) {
-    return voted.filter((v): v is string => typeof v === "string");
-  }
-  return [];
 }
 
 // Threaded form: the channel/message ids come from the injected message context
 // (the same ids passed as props), so the renderer needs no host shim.
 const { act, pending, error } = useExtensionAction(instanceId);
 
-/**
- * Compute the next local selection for an option toggle: single-select replaces
- * the choice; multiselect toggles the option in/out of the set.
- */
-function nextSelection(optionId: string): string[] {
-  if (!allowMultiselect.value) {
-    return [optionId];
-  }
-  const current = votedIds.value;
-  return current.includes(optionId)
-    ? current.filter((id) => id !== optionId)
-    : [...current, optionId];
-}
-
-/**
- * Optimistically reconcile the tallies for a selection change so the bars move
- * instantly: increment newly-selected options, decrement deselected ones (vs the
- * previous local `votedIds`), clamped at zero. `totalVotes` follows the net delta.
- */
-function optimisticTallies(
-  current: Record<string, unknown>,
-  previous: readonly string[],
-  next: readonly string[],
-): Record<string, unknown> {
-  const baseTallies =
-    current.tallies !== null && typeof current.tallies === "object"
-      ? { ...(current.tallies as Record<string, number>) }
-      : {};
-  const baseTotal =
-    typeof current.totalVotes === "number" ? current.totalVotes : 0;
-
-  const added = next.filter((id) => !previous.includes(id));
-  const removed = previous.filter((id) => !next.includes(id));
-
-  for (const id of added) {
-    baseTallies[id] = (baseTallies[id] ?? 0) + 1;
-  }
-  for (const id of removed) {
-    baseTallies[id] = Math.max(0, (baseTallies[id] ?? 0) - 1);
-  }
-  const total = Math.max(0, baseTotal + added.length - removed.length);
-  return { ...current, tallies: baseTallies, totalVotes: total };
-}
-
 async function vote(optionId: string): Promise<void> {
   if (pending.value || closed.value || instanceId.value === "") {
     return;
   }
   const previous = votedIds.value;
-  const next = nextSelection(optionId);
+  const next = nextPollSelection(previous, optionId, allowMultiselect.value);
   // Optimistically reflect the selection locally so the highlight + bars move at once.
   votedIds.value = next;
 
@@ -240,12 +125,12 @@ async function vote(optionId: string): Promise<void> {
 
   try {
     const data = await act("vote", value, (cur) =>
-      optimisticTallies(cur, previous, next),
+      optimisticPollTallies(cur, previous, next),
     );
     // Reconcile the actor's OWN `voted` from the projected REST response. The
     // tallies/totalVotes already reconcile through the store (resolved state).
     if ("voted" in data) {
-      votedIds.value = normalizeVoted(data.voted);
+      votedIds.value = normalizePollVoted(data.voted);
     }
   } catch {
     // The composable reverts the optimistic store change + sets `error`; restore

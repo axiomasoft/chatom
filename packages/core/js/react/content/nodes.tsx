@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import type { ActorRef, Attachment, ChatomExtensionNode, ChatomNode, ChatomTextMark } from "@axiomasoft/chatom";
-
-const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
-const HTTP_HTTPS = /^https?:\/\/\S/i;
+import { safeLinkUrl, safeMediaUrl } from "../../core/url.js";
 
 /** Props every plugin renderer receives from ChatomContent. */
 export interface NodeProps {
@@ -13,22 +11,6 @@ export interface NodeProps {
   messageId?: string | undefined;
   instanceId?: string | undefined;
   onMentionClick?: ((actor: ActorRef) => void) | undefined;
-}
-
-export function safeHref(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const href = value.trim();
-  return href !== "" && !CONTROL_CHARS.test(href) && (HTTP_HTTPS.test(href) || /^mailto:\S/i.test(href))
-    ? href
-    : undefined;
-}
-
-export function safeMedia(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const src = value.trim();
-  if (src === "" || CONTROL_CHARS.test(src)) return undefined;
-  if (HTTP_HTTPS.test(src)) return src;
-  return src.startsWith("/") && !src.startsWith("//") ? src : undefined;
 }
 
 export function TextNode({ text, marks }: { text: string; marks?: ChatomTextMark[] | undefined }): ReactNode {
@@ -51,8 +33,8 @@ export function UnknownNode({ node, children }: { node: ChatomNode; children?: R
 
 export function LinkCardRenderer({ node, state }: NodeProps): ReactNode {
   const data = state ?? node.attrs.data;
-  const url = safeHref(data.url);
-  const image = safeMedia(data.imageUrl);
+  const url = safeLinkUrl(data.url);
+  const image = safeMediaUrl(data.imageUrl);
   const title = typeof data.title === "string" ? data.title : node.attrs.fallbackText;
   const description = typeof data.description === "string" ? data.description : undefined;
   const body = <>

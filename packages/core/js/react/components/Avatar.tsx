@@ -14,7 +14,8 @@
  */
 
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { safeMedia } from "../content/nodes.js";
+import { safeMediaUrl } from "../../core/url.js";
+import { resolveAvatarDisplay } from "../../shared/avatar.js";
 
 /** Props for {@link Avatar} — also the override contract. */
 export interface AvatarProps {
@@ -28,18 +29,6 @@ export interface AvatarProps {
   size?: "sm" | "md";
 }
 
-/** A deterministic hue (0–359) from `key`, or `null` for an empty key. */
-function hueFor(key: string): number | null {
-  if (key.length === 0) {
-    return null;
-  }
-  let h = 0;
-  for (let i = 0; i < key.length; i += 1) {
-    h = (h * 31 + key.charCodeAt(i)) % 360;
-  }
-  return h;
-}
-
 export function Avatar({
   id,
   name,
@@ -47,14 +36,14 @@ export function Avatar({
   size = "md",
 }: AvatarProps): ReactNode {
   const [brokenSource, setBrokenSource] = useState<string | null>(null);
-  const safeSrc = safeMedia(src);
+  const safeSrc = safeMediaUrl(src);
   const broken = safeSrc !== undefined && brokenSource === safeSrc;
 
-  const label = name ?? id ?? "";
-  const initial = label.trim().charAt(0).toUpperCase() || "?";
+  const { label, initial, hue } = useMemo(
+    () => resolveAvatarDisplay(id, name),
+    [id, name],
+  );
   const showImage = safeSrc !== undefined && !broken;
-
-  const hue = useMemo(() => hueFor(id ?? label), [id, label]);
 
   if (showImage) {
     return (
