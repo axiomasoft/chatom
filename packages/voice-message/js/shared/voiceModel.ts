@@ -4,7 +4,7 @@ import type { Attachment, ChatomExtensionNode } from "@axiomasoft/chatom";
 import type { VoiceMessageData } from "../generated/index.js";
 
 const MAX_WAVEFORM_BARS = 128;
-const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
+const UNSAFE_CHARS = /[\u0000-\u001F\u007F\\]/;
 
 /** Uniform fallback bars rendered when waveform peaks are absent. */
 export const PLACEHOLDER_BARS: readonly number[] = Array<number>(32).fill(40);
@@ -16,8 +16,8 @@ export const SPEED_STEPS = [1, 1.5, 2] as const;
 export function playableVoiceUrl(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
-  if (!trimmed || CONTROL_CHARS.test(trimmed)) return undefined;
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  if (!trimmed || UNSAFE_CHARS.test(trimmed)) return undefined;
+  if (trimmed.startsWith("/")) return trimmed.startsWith("//") ? undefined : trimmed;
   try {
     const { protocol } = new URL(trimmed);
     return protocol === "http:" || protocol === "https:" ? trimmed : undefined;

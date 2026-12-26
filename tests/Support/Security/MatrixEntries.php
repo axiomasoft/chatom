@@ -109,7 +109,7 @@ final class MatrixEntries
         }
 
         $data = match ($f->row['op']) {
-            'channel.create' => ['type' => 'messaging', 'name' => 'New channel'],
+            'channel.create' => ['type' => $f->space->value === 'forum' ? 'forum_topic' : 'messaging', 'name' => 'New channel'],
             'channel.update' => ['name' => 'Changed', 'revision' => $f->channel->revision],
             'channel.archive', 'channel.unarchive', 'channel.delete' => ['revision' => $f->channel->revision],
             'member.add' => ['user_id' => MatrixFixture::TARGET, 'role' => 'member'],

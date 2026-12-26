@@ -360,8 +360,7 @@ it('keeps hostile filenames out of storage paths and never overwrites another up
 
 dataset('attachment_mime_to_type', [
     'image bytes -> image' => [fn () => UploadedFile::fake()->image('p.jpg'), 'image'],
-    'non-image bytes labeled video -> document' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'document'],
-    'non-audio bytes labeled audio -> document' => [fn () => UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'document'],
+    'plain text -> document' => [fn () => UploadedFile::fake()->createWithContent('notes.txt', 'plain text'), 'document'],
     'pdf-labeled bytes -> document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
 ]);
 
@@ -902,3 +901,147 @@ it('sweeps only uploads with a known timestamp at or before the cutoff', functio
     'fresh' => [59, false],
     'missing timestamp' => [null, false],
 ]);
+
+it('does not classify M3U8 playlist uploads (audio/x-mpegurl) as MediaKind::Voice', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+
+    $probedKinds = [];
+    app()->instance(MediaProbe::class, new class($probedKinds) implements MediaProbe
+    {
+        /** @param array<int, MediaKind> $kinds */
+        public function __construct(private array &$kinds) {}
+
+        public function probe(UploadedFile $file, MediaKind $kind, MediaProbeResult $current): MediaProbeResult
+        {
+            $this->kinds[] = $kind;
+
+            return $current;
+        }
+    });
+
+    $file = UploadedFile::fake()->createWithContent(
+        'playlist.m3u8',
+        "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:10.0,\nfile:///etc/passwd\n#EXT-X-ENDLIST\n",
+    );
+
+    $response = $this->post(
+        route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => $file],
+        ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+    )->assertCreated();
+
+    expect($response->json('data.type'))->toBe(MediaKind::Document->value)
+        ->and($probedKinds)->not->toContain(MediaKind::Voice);
+});
+
+it('rejects raw SVG, HTML, and XHTML uploads and SVG disguised as image/png', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+    $html = '<!DOCTYPE html><html><body><script>alert(1)</script></body></html>';
+
+    // Raw SVG (both image/svg+xml and octet-stream client label) -> rejected as attachment_type_not_allowed.
+    $rawSvgPath = tempnam(sys_get_temp_dir(), 'chatom-svg-');
+    file_put_contents($rawSvgPath, $svg);
+    $rawHtmlPath = tempnam(sys_get_temp_dir(), 'chatom-html-');
+    file_put_contents($rawHtmlPath, $html);
+
+    try {
+        $this->post(
+            route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+            ['file' => new UploadedFile($rawSvgPath, 'vector.svg', 'image/svg+xml', null, true)],
+            ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+        )->assertStatus(422)->assertJsonPath('reason', 'attachment_type_not_allowed');
+
+        $this->post(
+            route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+            ['file' => new UploadedFile($rawSvgPath, 'vector.bin', 'application/octet-stream', null, true)],
+            ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+        )->assertStatus(422)->assertJsonPath('reason', 'attachment_type_not_allowed');
+
+        // SVG disguised as image/png -> rejected as attachment_mime_spoofed.
+        $this->post(
+            route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+            ['file' => new UploadedFile($rawSvgPath, 'fake.png', 'image/png', null, true)],
+            ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+        )->assertStatus(422)->assertJsonPath('reason', 'attachment_mime_spoofed');
+
+        // Raw HTML and XHTML -> rejected as attachment_type_not_allowed.
+        $this->post(
+            route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+            ['file' => new UploadedFile($rawHtmlPath, 'page.html', 'text/html', null, true)],
+            ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+        )->assertStatus(422)->assertJsonPath('reason', 'attachment_type_not_allowed');
+
+        $this->post(
+            route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+            ['file' => new UploadedFile($rawHtmlPath, 'page.xhtml', 'application/xhtml+xml', null, true)],
+            ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+        )->assertStatus(422)->assertJsonPath('reason', 'attachment_type_not_allowed');
+
+        // Valid raster PNG still classifies as MediaKind::Image.
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
+        $this->post(
+            route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+            ['file' => UploadedFile::fake()->createWithContent('pixel.png', (string) $pngBytes)],
+            ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+        )->assertCreated()->assertJsonPath('data.type', MediaKind::Image->value);
+    } finally {
+        @unlink($rawSvgPath);
+        @unlink($rawHtmlPath);
+    }
+});
+
+it('rejects spoofed audio/* and video/* client MIME types when bytes do not match', function (string $name, string $clientMime): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+
+    $path = tempnam(sys_get_temp_dir(), 'chatom-spoof-');
+    file_put_contents($path, 'definitely plain text not media');
+
+    try {
+        $this->post(
+            route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+            ['file' => new UploadedFile($path, $name, $clientMime, null, true)],
+            ['X-Chatom-Actor' => $actorId, 'Accept' => 'application/json'],
+        )->assertStatus(422)->assertJsonPath('reason', 'attachment_mime_spoofed');
+    } finally {
+        @unlink($path);
+    }
+})->with([
+    'spoofed audio/mpeg' => ['track.mp3', 'audio/mpeg'],
+    'spoofed audio/ogg' => ['voice.ogg', 'audio/ogg'],
+    'spoofed video/mp4' => ['clip.mp4', 'video/mp4'],
+]);
+
+it('strips ASCII control characters and Unicode bidi/format characters from attachment display names', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+
+    $path = tempnam(sys_get_temp_dir(), 'chatom-name-');
+    file_put_contents($path, 'safe plain text payload');
+
+    try {
+        $rloName = "invoice\u{202E}fdp.exe\r\n\x07\x7f";
+        $uploaded = app(AttachmentService::class)->uploadToChannel(
+            ChannelId::from((string) $channel->getKey()),
+            new UploadedFile($path, $rloName, 'text/plain', null, true),
+            actor: attachmentActor($actorId),
+        );
+
+        expect($uploaded->name)->toBe('invoicefdp.exe')
+            ->and($uploaded->name)->not->toContain("\u{202E}")
+            ->and($uploaded->name)->not->toMatch('/[\x00-\x1f\x7f]|\p{Cf}/u');
+
+        $onlyControls = app(AttachmentService::class)->uploadToChannel(
+            ChannelId::from((string) $channel->getKey()),
+            new UploadedFile($path, "\u{202E}\u{200B}\x01\x02", 'text/plain', null, true),
+            actor: attachmentActor($actorId),
+        );
+
+        expect($onlyControls->name)->toBe('upload');
+    } finally {
+        @unlink($path);
+    }
+});

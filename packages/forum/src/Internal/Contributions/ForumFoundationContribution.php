@@ -88,7 +88,7 @@ final class ForumFoundationContribution
     public static function messageStages(): array
     {
         return [
-            StageDefinition::make('forum.content-limits')->for('message.send')->in(Phase::Validate)
+            StageDefinition::make('forum.content-limits')->for('message.send', 'message.edit')->in(Phase::Validate)
                 ->onlyFor(channelType: ForumPlugin::TYPE)->handledBy(ContentLimitsStage::class),
         ];
     }

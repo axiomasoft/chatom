@@ -44,7 +44,7 @@ function voiceProbeFile(string $name = 'valid.ogg'): UploadedFile
 it('rejects a negative, infinite or overflowing measured duration', function (string $duration): void {
     $directory = sys_get_temp_dir().'/chatom-duration-'.bin2hex(random_bytes(4));
     mkdir($directory);
-    $output = json_encode(['format' => ['duration' => $duration]], JSON_THROW_ON_ERROR);
+    $output = json_encode(['format' => ['format_name' => 'ogg', 'duration' => $duration]], JSON_THROW_ON_ERROR);
     file_put_contents($directory.'/ffprobe', "#!/bin/sh\nprintf '%s' ".escapeshellarg($output)."\n");
     chmod($directory.'/ffprobe', 0755);
     $old = getenv('PATH');
@@ -247,7 +247,7 @@ it('keeps the measured duration but omits an oversized waveform', function (): v
     mkdir($directory);
     $ffprobe = $directory.'/ffprobe';
     $ffmpeg = $directory.'/ffmpeg';
-    file_put_contents($ffprobe, "#!/bin/sh\nprintf '{\"format\":{\"duration\":\"1.0\"}}'\n");
+    file_put_contents($ffprobe, "#!/bin/sh\nprintf '{\"format\":{\"format_name\":\"ogg\",\"duration\":\"1.0\"}}'\n");
     file_put_contents($ffmpeg, "#!/bin/sh\n/usr/bin/head -c 50000 /dev/zero\n");
     chmod($ffprobe, 0755);
     chmod($ffmpeg, 0755);
@@ -277,7 +277,7 @@ it('terminates bounded probe children before returning and collecting cycles', f
     $body .= $behavior === 'timeout'
         ? 'usleep(2000000);'
         : 'for ($i = 0; $i < 512; ++$i) { fwrite('.$stream.', str_repeat("x", 4096)); usleep(1000); }';
-    foreach (['ffprobe' => $branch === 'measure' ? $body : 'echo \'{"format":{"duration":"1.0"}}\';',
+    foreach (['ffprobe' => $branch === 'measure' ? $body : 'echo \'{"format":{"format_name":"ogg","duration":"1.0"}}\';',
         'ffmpeg' => $branch === 'waveform' ? $body : 'echo str_repeat("\\0", 16000);'] as $binary => $script) {
         file_put_contents($directory.'/'.$binary, '#!'.PHP_BINARY."\n<?php\n".$script."\n");
         chmod($directory.'/'.$binary, 0700);
@@ -333,3 +333,87 @@ it('terminates bounded probe children before returning and collecting cycles', f
     'measure timeout' => ['measure', 'STDOUT', 'timeout'],
     'waveform timeout' => ['waveform', 'STDOUT', 'timeout'],
 ]);
+
+it('rejects M3U8 playlist files (audio/x-mpegurl) before invoking ffprobe or ffmpeg', function (): void {
+    $path = tempnam(sys_get_temp_dir(), 'chatom-m3u8-');
+    file_put_contents($path, "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:10.0,\nfile:///etc/passwd\n#EXT-X-ENDLIST\n");
+    test()->beforeApplicationDestroyed(static fn (): bool => is_file($path) ? unlink($path) : true);
+    $file = new UploadedFile($path, 'playlist.m3u8', 'audio/x-mpegurl', null, true);
+
+    $directory = sys_get_temp_dir().'/chatom-m3u8-guard-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $marker = $directory.'/called';
+    foreach (['ffprobe', 'ffmpeg'] as $name) {
+        file_put_contents($directory.'/'.$name, "#!/bin/sh\nprintf called > ".escapeshellarg($marker)."\n");
+        chmod($directory.'/'.$name, 0755);
+    }
+    $old = getenv('PATH');
+
+    try {
+        putenv('PATH='.$directory);
+        expect(fn () => resolve(FfprobeMediaProbe::class)->probe($file, MediaKind::Voice, new MediaProbeResult))
+            ->toThrow(MediaProbeUnavailableException::class, 'probe_mime_mismatch');
+        expect(file_exists($marker))->toBeFalse();
+    } finally {
+        putenv($old === false ? 'PATH' : 'PATH='.$old);
+        (new Filesystem)->deleteDirectory($directory);
+    }
+});
+
+it('rejects non-allowlisted ffprobe format_name demuxers and never invokes ffmpeg', function (string $formatName): void {
+    $directory = sys_get_temp_dir().'/chatom-demuxer-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $marker = $directory.'/ffmpeg-called';
+    $output = json_encode(['format' => ['format_name' => $formatName, 'duration' => '2.5']], JSON_THROW_ON_ERROR);
+    file_put_contents($directory.'/ffprobe', "#!/bin/sh\nprintf '%s' ".escapeshellarg($output)."\n");
+    file_put_contents($directory.'/ffmpeg', "#!/bin/sh\nprintf called > ".escapeshellarg($marker)."\n");
+    chmod($directory.'/ffprobe', 0755);
+    chmod($directory.'/ffmpeg', 0755);
+    $old = getenv('PATH');
+
+    try {
+        putenv('PATH='.$directory);
+        expect(fn () => resolve(FfprobeMediaProbe::class)->probe(voiceProbeFile(), MediaKind::Voice, new MediaProbeResult))
+            ->toThrow(MediaProbeUnavailableException::class, 'probe_format_not_allowed');
+        expect(file_exists($marker))->toBeFalse();
+    } finally {
+        putenv($old === false ? 'PATH' : 'PATH='.$old);
+        (new Filesystem)->deleteDirectory($directory);
+    }
+})->with([
+    'hls' => ['hls'],
+    'applehttp' => ['applehttp'],
+    'hls,applehttp' => ['hls,applehttp'],
+    'concat' => ['concat'],
+    'dash' => ['dash'],
+    'sbg' => ['sbg'],
+    'tty' => ['tty'],
+    'mixed unsafe' => ['ogg,concat'],
+]);
+
+it('passes the verified safe demuxer via -f before -i when invoking ffmpeg', function (): void {
+    $directory = sys_get_temp_dir().'/chatom-demuxer-arg-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $argsFile = $directory.'/ffmpeg.args';
+    $output = json_encode(['format' => ['format_name' => 'mov,mp4,m4a,3gp,3g2,mj2', 'duration' => '1.0']], JSON_THROW_ON_ERROR);
+    file_put_contents($directory.'/ffprobe', "#!/bin/sh\nprintf '%s' ".escapeshellarg($output)."\n");
+    file_put_contents($directory.'/ffmpeg', "#!/bin/sh\nprintf '%s\\n' \"$@\" > ".escapeshellarg($argsFile)."\n");
+    chmod($directory.'/ffprobe', 0755);
+    chmod($directory.'/ffmpeg', 0755);
+    $old = getenv('PATH');
+
+    try {
+        putenv('PATH='.$directory);
+        $meta = resolve(FfprobeMediaProbe::class)->probe(voiceProbeFile(), MediaKind::Voice, new MediaProbeResult)->facts;
+        expect($meta['duration_ms'])->toBe(1000);
+        $args = file($argsFile, FILE_IGNORE_NEW_LINES);
+        expect($args)->toBeArray();
+        $inputIndex = array_search('-i', $args, true);
+        expect($inputIndex)->toBeInt()
+            ->and($args[$inputIndex - 2] ?? null)->toBe('-f')
+            ->and($args[$inputIndex - 1] ?? null)->toBe('mov');
+    } finally {
+        putenv($old === false ? 'PATH' : 'PATH='.$old);
+        (new Filesystem)->deleteDirectory($directory);
+    }
+});

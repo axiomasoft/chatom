@@ -68,7 +68,7 @@ final readonly class WebhookEgress
      */
     private function parse(string $url): array|EgressDecision
     {
-        if (preg_match('/[\s\\\\]/', $url) === 1 || str_contains($url, '%00') || str_contains($url, "\0")) {
+        if (preg_match('/[\s\x00-\x1f\x7f\\\\]/', $url) === 1 || stripos($url, '%00') !== false) {
             return EgressDecision::deny(SuppressionReason::UrlAmbiguous->value);
         }
 
@@ -96,10 +96,10 @@ final readonly class WebhookEgress
             return EgressDecision::deny(SuppressionReason::SchemeDenied->value);
         }
 
-        $host = isset($parts['host']) ? strtolower($parts['host']) : '';
-        $host = trim($host, '[]');
+        $rawHost = isset($parts['host']) ? strtolower($parts['host']) : '';
+        $host = $this->validatedHost($rawHost);
 
-        if ($host === '' || str_ends_with($host, '.') || preg_match('/^\d+$/', $host) === 1 || preg_match('/(^|\.)0\d/', $host) === 1) {
+        if ($host === null) {
             return EgressDecision::deny(SuppressionReason::UrlAmbiguous->value);
         }
 
@@ -152,6 +152,52 @@ final readonly class WebhookEgress
         }
 
         return $host;
+    }
+
+    private function validatedHost(string $rawHost): ?string
+    {
+        if ($rawHost === '') {
+            return null;
+        }
+
+        if (str_starts_with($rawHost, '[') || str_ends_with($rawHost, ']')) {
+            if (! str_starts_with($rawHost, '[') || ! str_ends_with($rawHost, ']')) {
+                return null;
+            }
+
+            $inner = substr($rawHost, 1, -1);
+
+            if ($inner === '' || str_contains($inner, '%') || filter_var($inner, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+                return null;
+            }
+
+            return $inner;
+        }
+
+        if (str_ends_with($rawHost, '.')) {
+            return null;
+        }
+
+        if (! str_contains($rawHost, '%') && filter_var($rawHost, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+            return $rawHost;
+        }
+
+        if (strlen($rawHost) > 253) {
+            return null;
+        }
+
+        if (preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/', $rawHost) !== 1) {
+            return null;
+        }
+
+        $labels = explode('.', $rawHost);
+        $lastLabel = array_last($labels);
+
+        if (preg_match('/^\d+$/', $lastLabel) === 1 || str_starts_with($lastLabel, '0x') || preg_match('/(^|\.)0\d/', $rawHost) === 1) {
+            return null;
+        }
+
+        return $rawHost;
     }
 
     private function profileAllows(EgressProfile $profile, string $host, string $ip): bool

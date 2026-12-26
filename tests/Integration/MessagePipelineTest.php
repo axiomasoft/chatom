@@ -533,6 +533,97 @@ it('preserves caller JSON extra data through the send and edit content capabilit
         ->and(Message::query()->findOrFail($sent->id->value)->extra_data->getArrayCopy())->toBeSameJson($editedData);
 });
 
+it('rejects editing a message beyond messages.max_length for plain body and structured content', function (): void {
+    ChatomConfig::set('chatom.messages.max_length', 10);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+    $message = messageService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'short',
+    ));
+
+    try {
+        messageService()->edit($message, EditMessageInput::forMessage($message, body: '01234567890'), $sender);
+        $this->fail('Expected MessageRejectedException for plain body edit exceeding max_length.');
+    } catch (MessageRejectedException $exception) {
+        expect($exception->reason())->toBe(RejectionCode::MessageTooLong);
+    }
+
+    $structuredOver = MessageDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => '123456']]],
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => '78901']]],
+        ],
+    ]);
+
+    try {
+        messageService()->edit($message, EditMessageInput::forMessage($message, body: '', content: $structuredOver), $sender);
+        $this->fail('Expected MessageRejectedException for structured edit exceeding max_length.');
+    } catch (MessageRejectedException $exception) {
+        expect($exception->reason())->toBe(RejectionCode::MessageTooLong);
+    }
+
+    expect($message->fresh()->body)->toBe('short')
+        ->and($message->fresh()->revision)->toBe(1);
+});
+
+it('allows editing beyond messages.max_length when unsafe_unbounded is enabled', function (): void {
+    ChatomConfig::set('chatom.messages.max_length', 5);
+    ChatomConfig::set('chatom.messages.unsafe_unbounded', true);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+    $message = messageService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'ok',
+    ));
+
+    $edited = messageService()->edit($message, EditMessageInput::forMessage($message, body: 'longer than five'), $sender);
+
+    expect($edited->body)->toBe('longer than five')
+        ->and($edited->revision)->toBe(2);
+});
+
+it('rejects editing a message to include a blocklisted term', function (): void {
+    ChatomConfig::set('chatom.content_filters.blocklist', ['forbidden-phrase']);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+    $message = messageService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'clean body',
+    ));
+
+    try {
+        messageService()->edit($message, EditMessageInput::forMessage($message, body: 'Contains FORBIDDEN-PHRASE now'), $sender);
+        $this->fail('Expected MessageRejectedException for blocklisted edit.');
+    } catch (MessageRejectedException $exception) {
+        expect($exception->reason())->toBe(RejectionCode::BlockedContent);
+    }
+
+    $structuredBlocked = MessageDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hidden forbidden-phrase inside doc']]],
+        ],
+    ]);
+
+    try {
+        messageService()->edit($message, EditMessageInput::forMessage($message, body: '', content: $structuredBlocked), $sender);
+        $this->fail('Expected MessageRejectedException for structured blocklisted edit.');
+    } catch (MessageRejectedException $exception) {
+        expect($exception->reason())->toBe(RejectionCode::BlockedContent);
+    }
+
+    expect($message->fresh()->body)->toBe('clean body')
+        ->and($message->fresh()->revision)->toBe(1);
+});
+
 // ---------------------------------------------------------------------------
 // delete — soft delete
 // ---------------------------------------------------------------------------

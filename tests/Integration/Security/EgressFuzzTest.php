@@ -121,6 +121,61 @@ it('denies the raw NUL EgressFuzz found in a URL', function (): void {
         ->and($decision->reason)->toBe('url_ambiguous');
 });
 
+it('denies non-canonical IPs, percent-encoded or IDN hosts, IPv6 zone IDs, and control chars before DNS resolution', function (string $url): void {
+    $dnsCalls = 0;
+    $egress = new WebhookEgress(new class($dnsCalls) implements DnsResolver
+    {
+        public function __construct(private int &$calls) {}
+
+        public function resolve(string $host): array
+        {
+            $this->calls++;
+
+            return ['93.184.216.34'];
+        }
+    });
+
+    $decision = $egress->inspect($url, EgressProfile::public());
+
+    expect($decision->allowed)->toBeFalse()
+        ->and($decision->reason)->toBe('url_ambiguous')
+        ->and($dnsCalls)->toBe(0);
+})->with([
+    'hex integer IPv4' => ['https://0x7f000001/hook'],
+    'hex dotted IPv4' => ['https://0x7f.0.0.1/hook'],
+    'all-hex dotted IPv4' => ['https://0x7f.0x0.0x0.0x1/hook'],
+    'shorthand loopback IPv4' => ['https://127.1/hook'],
+    'shorthand metadata IPv4' => ['https://169.254.43518/hook'],
+    'percent-encoded host' => ['https://%31%32%37.0.0.1/hook'],
+    'unicode fullwidth dot' => ['https://ex。ample.com/hook'],
+    'unicode IDN label' => ['https://exämple.com/hook'],
+    'IPv6 zone ID percent' => ['https://[fe80::1%25eth0]/hook'],
+    'IPv6 zone ID raw' => ['https://[fe80::1%eth0]/hook'],
+    'ASCII BEL control char' => ["https://example.com/hook\x07"],
+    'ASCII DEL control char' => ["https://example.com/hook\x7f"],
+    'bracketed IPv4' => ['https://[93.184.216.34]/hook'],
+]);
+
+it('always denies IPv6 benchmarking and ORCHID special-purpose CIDRs', function (string $ip): void {
+    $profile = new EgressProfile('adversarial', ['::/0'], []);
+    $egress = new WebhookEgress(new readonly class($ip) implements DnsResolver
+    {
+        public function __construct(private string $ip) {}
+
+        public function resolve(string $host): array
+        {
+            return [$this->ip];
+        }
+    });
+
+    expect($egress->inspect('https://hooks.example/hook', $profile)->reason)->toBe('address_denied')
+        ->and($egress->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+})->with([
+    'RFC 5180 benchmarking' => ['2001:2::1'],
+    'RFC 4843 ORCHID' => ['2001:10::1'],
+    'RFC 7343 ORCHIDv2' => ['2001:20::1'],
+]);
+
 /**
  * @param  array<string, mixed>  $example
  */

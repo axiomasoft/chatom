@@ -490,3 +490,74 @@ it('never caps a low-trust message with many links (gate is forum-space only)', 
     expect(Message::query()->count())->toBe(1)
         ->and(Message::query()->first()->status)->toBe(MessageStatus::Sent);
 });
+
+it('422s a below-threshold member editing a forum post over the cap and keeps the original body', function (string $capKey, string $docFn, string $reason): void {
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    config()->set("chatom-forum.moderation.content_limits.{$capKey}", 2);
+
+    [$channelId] = openGateTopic();
+
+    $actorId = 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e';
+    seatGateMember($channelId, $actorId);
+    setGateTrust($actorId, 0);
+
+    $created = postGateReply($channelId, $actorId, body: 'clean initial post')->assertCreated();
+    $messageId = (string) $created->json('data.id');
+    $revision = (int) $created->json('data.revision');
+
+    test()->patchJson(
+        route('chatom.messages.update', ['message' => $messageId]).'?space=forum',
+        ['content' => $docFn(3), 'revision' => $revision],
+        gateHeaders($actorId),
+    )
+        ->assertStatus(422)
+        ->assertJson(['code' => 'message_rejected']);
+
+    $fresh = ForumMessage::query()->findOrFail($messageId);
+    expect($fresh->body)->toBe('clean initial post')
+        ->and($fresh->revision)->toBe($revision);
+})->with('content_caps');
+
+it('allows a trusted member to edit a forum post above the low-trust cap', function (string $capKey, string $docFn): void {
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    config()->set("chatom-forum.moderation.content_limits.{$capKey}", 2);
+
+    [$channelId] = openGateTopic();
+
+    $actorId = 'a21fda5e-a719-f17f-cf0b-a17d5d0b8a75';
+    seatGateMember($channelId, $actorId);
+    setGateTrust($actorId, 10);
+
+    $created = postGateReply($channelId, $actorId, body: 'initial post')->assertCreated();
+    $messageId = (string) $created->json('data.id');
+    $revision = (int) $created->json('data.revision');
+
+    test()->patchJson(
+        route('chatom.messages.update', ['message' => $messageId]).'?space=forum',
+        ['content' => $docFn(4), 'revision' => $revision],
+        gateHeaders($actorId),
+    )->assertOk();
+
+    expect(ForumMessage::query()->findOrFail($messageId)->revision)->toBe($revision + 1);
+})->with('content_caps');
+
+it('cannot bypass forum content limits over HTTP by spoofing type=system', function (): void {
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    ChatomConfig::set('chatom-forum.moderation.content_limits.max_links', 1);
+
+    [$channelId] = openGateTopic();
+
+    $actorId = 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e';
+    seatGateMember($channelId, $actorId);
+    setGateTrust($actorId, 0);
+
+    $before = ForumMessage::query()->count();
+
+    test()->postJson(
+        route('chatom.messages.store', ['channel' => $channelId]),
+        ['content' => gateDocWithLinks(5), 'type' => 'system', 'space' => 'forum'],
+        gateHeaders($actorId),
+    )->assertStatus(422);
+
+    expect(ForumMessage::query()->count())->toBe($before);
+});

@@ -394,3 +394,24 @@ it('strips viewer-private fields and refuses an unbounded cross-scope endpoint',
 
     expect(app(DeliveryGate::class)->scopeAllows($foreign))->toBeFalse();
 });
+
+it('explicitly enables TLS certificate verification on outbound webhook HTTP requests', function (): void {
+    securityDns(['hooks.test' => ['93.184.216.34']]);
+    $capturedOptions = null;
+
+    Http::fake(function ($request, array $options) use (&$capturedOptions) {
+        $capturedOptions = $options;
+
+        return Http::response('', 200);
+    });
+
+    $endpoint = securityEndpoint();
+    $delivery = securityDelivery($endpoint);
+    securityDeliver($delivery);
+
+    expect($delivery->refresh()->status)->toBe('delivered')
+        ->and($capturedOptions)->toBeArray()
+        ->and($capturedOptions['verify'] ?? null)->toBeTrue()
+        ->and($capturedOptions['allow_redirects'] ?? null)->toBeFalse()
+        ->and($capturedOptions['proxy'] ?? null)->toBe('');
+});

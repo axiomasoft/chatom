@@ -545,3 +545,68 @@ it('422s a POST with an unknown forum_mode', function (): void {
     )->assertStatus(422)
         ->assertJsonFragment(['pointer' => '#/forum_mode']);
 });
+
+it('422s a POST whose body or structured content exceeds max_content_bytes before opening a topic', function (): void {
+    ChatomConfig::set('chatom.messages.max_content_bytes', 256);
+
+    $this->postJson(
+        forumUrl('topics.store'),
+        ['title' => 'Oversized Body', 'body' => str_repeat('a', 300)],
+        forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
+    )->assertStatus(422)
+        ->assertJsonFragment(['pointer' => '#/body']);
+
+    $this->postJson(
+        forumUrl('topics.store'),
+        [
+            'title' => 'Oversized Content',
+            'content' => [
+                'schemaVersion' => 1,
+                'type' => 'doc',
+                'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => str_repeat('b', 300)]]]],
+            ],
+        ],
+        forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
+    )->assertStatus(422)
+        ->assertJsonFragment(['pointer' => '#/content']);
+
+    expect(ForumTopic::query()->count())->toBe(0)
+        ->and(ForumChannel::query()->count())->toBe(0)
+        ->and(ForumMessage::query()->count())->toBe(0);
+});
+
+it('422s a POST with oversized category, too many tags, oversized tag, or oversized X-Idempotency-Key', function (): void {
+    $headers = forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f');
+
+    $this->postJson(
+        forumUrl('topics.store'),
+        ['title' => 'Long Category', 'body' => 'post', 'category' => str_repeat('c', 129)],
+        $headers,
+    )->assertStatus(422)
+        ->assertJsonFragment(['pointer' => '#/category']);
+
+    $this->postJson(
+        forumUrl('topics.store'),
+        ['title' => 'Many Tags', 'body' => 'post', 'tags' => array_map(static fn (int $i): string => "tag-{$i}", range(1, 51))],
+        $headers,
+    )->assertStatus(422)
+        ->assertJsonFragment(['pointer' => '#/tags']);
+
+    $this->postJson(
+        forumUrl('topics.store'),
+        ['title' => 'Long Tag', 'body' => 'post', 'tags' => [str_repeat('t', 129)]],
+        $headers,
+    )->assertStatus(422)
+        ->assertJsonFragment(['pointer' => '#/tags/0']);
+
+    $this->postJson(
+        forumUrl('topics.store'),
+        ['title' => 'Long Key', 'body' => 'post'],
+        array_merge($headers, ['X-Idempotency-Key' => str_repeat('k', 129)]),
+    )->assertStatus(422)
+        ->assertJsonFragment(['pointer' => '#/X-Idempotency-Key']);
+
+    expect(ForumTopic::query()->count())->toBe(0)
+        ->and(ForumChannel::query()->count())->toBe(0)
+        ->and(ForumMessage::query()->count())->toBe(0);
+});

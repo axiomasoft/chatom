@@ -8,6 +8,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Operations\Pipeline\OperationContext;
 use Packman\Attributes\Internal;
 
 /** Shared guards for forum message validation stages. */
@@ -26,6 +27,15 @@ trait GatesForumPosts
         }
 
         return $data->space() === $this->forumSpace();
+    }
+
+    /**
+     * Whether this edit targets a forum post in the configured forum space.
+     */
+    protected function gatesThisEdit(OperationContext $context): bool
+    {
+        return $context->operation() === 'message.edit'
+            && $context->space()->value === $this->forumSpace();
     }
 
     /**

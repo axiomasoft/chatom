@@ -161,7 +161,7 @@ final readonly class DocumentValidator
 
         $this->enforceByteBound(document: $document);
 
-        if ($document->schemaVersion > MessageDocument::SCHEMA_VERSION) {
+        if ($document->schemaVersion < 1 || $document->schemaVersion > MessageDocument::SCHEMA_VERSION) {
             $this->reject(
                 detail: 'unsupported_schema_version',
                 message: "Unsupported chatom document schemaVersion [{$document->schemaVersion}].",
@@ -352,6 +352,10 @@ final readonly class DocumentValidator
             $this->reject(detail: 'link_missing_href', message: 'A link node requires attrs.href.');
         }
 
+        if (preg_match('/[\x00-\x1f\x7f]/', $href) === 1) {
+            $this->reject(detail: 'link_invalid_href', message: 'A link node attrs.href may not contain control characters.');
+        }
+
         $scheme = strtolower((string) parse_url($href, PHP_URL_SCHEME));
 
         if (! in_array($scheme, self::ALLOWED_LINK_PROTOCOLS, strict: true)) {
@@ -361,8 +365,42 @@ final readonly class DocumentValidator
             );
         }
 
+        if ($scheme === 'http' || $scheme === 'https') {
+            $this->validateHttpHref($href);
+        } else {
+            $this->validateMailtoHref($href);
+        }
+
         foreach ($this->childNodes(node: $node) as $child) {
             $this->validateInlineNode(node: $child, depth: $depth + 1, state: $state);
+        }
+    }
+
+    private function validateHttpHref(string $href): void
+    {
+        if (preg_match('#^https?://\S#i', $href) !== 1) {
+            $this->reject(detail: 'link_invalid_href', message: 'An http(s) link href must begin with http:// or https:// followed by a host.');
+        }
+
+        $host = parse_url($href, PHP_URL_HOST);
+
+        if (! is_string($host) || $host === '') {
+            $this->reject(detail: 'link_invalid_href', message: 'An http(s) link href requires a non-empty host.');
+        }
+
+        $schemePos = strpos($href, '://');
+        $afterScheme = $schemePos !== false ? substr($href, $schemePos + 3) : '';
+        $authority = substr($afterScheme, 0, strcspn($afterScheme, '/?#'));
+
+        if (str_contains($authority, '\\')) {
+            $this->reject(detail: 'link_invalid_href', message: 'An http(s) link authority may not contain backslashes.');
+        }
+    }
+
+    private function validateMailtoHref(string $href): void
+    {
+        if (preg_match('/^mailto:\S+$/i', $href) !== 1) {
+            $this->reject(detail: 'link_invalid_href', message: 'A mailto link href must have a non-empty target with no whitespace.');
         }
     }
 

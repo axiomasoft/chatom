@@ -50,3 +50,22 @@ it("resolves attachments and rejects unsafe image URLs", () => {
   expect(view.container.querySelector("img")).toBeNull();
   expect(view.container.textContent).toBe("image preview");
 });
+
+it("never renders an external data.url fallback without a resolved attachment", () => {
+  const node: NodeProps["node"] = {
+    type: "extension",
+    attrs: {
+      status: "ok",
+      reason: null,
+      ext: "chatom.image",
+      instanceId: "img-smuggled",
+      version: 1,
+      data: { url: "https://evil.test/tracker.png", alt: "tracker" },
+      fallbackText: "blocked image",
+    },
+  };
+  const view = render(<ImageRenderer node={node} attachments={[]} />);
+  expect(view.container.querySelector("img")).toBeNull();
+  expect(view.container.querySelector("a")).toBeNull();
+  expect(view.container.textContent).toBe("blocked image");
+});

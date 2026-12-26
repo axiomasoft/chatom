@@ -351,4 +351,80 @@ describe("module plugins", () => {
     expect(el.getConfig().space).toBeUndefined();
     expect(el.getConfig().theme).toBeUndefined();
   });
+
+  it("remounts ChatomWidget on authToken changes without leaking authToken or headers into VNode keys", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const chats: ChatomChat[] = [];
+    host.addEventListener("chatom:chat-ready", (event) => {
+      chats.push((event as CustomEvent<{ chat: ChatomChat }>).detail.chat);
+    });
+
+    const el = mount(host, {
+      baseUrl: "https://api.test/api/v1/chatom",
+      actorId: "me",
+      authToken: "super-secret-token-alpha",
+      headers: { "X-Secret-Header": "super-secret-header-value" },
+    });
+    await flush();
+    await nextTick();
+
+    const firstRoot = el.shadowRoot?.querySelector(".chatom");
+    expect(firstRoot).not.toBeNull();
+    expect(chats).toHaveLength(1);
+
+    const collectVNodeKeys = (): unknown[] => {
+      const keys: unknown[] = [];
+      const visited = new Set<unknown>();
+      const walk = (vnode: unknown): void => {
+        if (typeof vnode !== "object" || vnode === null || visited.has(vnode)) return;
+        visited.add(vnode);
+        const node = vnode as {
+          key?: unknown;
+          children?: unknown;
+          component?: { subTree?: unknown } | null;
+        };
+        if (node.key !== undefined && node.key !== null) {
+          keys.push(node.key);
+        }
+        if (Array.isArray(node.children)) {
+          for (const child of node.children) walk(child);
+        }
+        if (node.component?.subTree !== undefined) {
+          walk(node.component.subTree);
+        }
+      };
+      const instance = (el as unknown as {
+        _instance?: { subTree?: unknown };
+      })._instance;
+      walk(instance?.subTree);
+      return keys;
+    };
+
+    const keysBefore = collectVNodeKeys();
+    expect(keysBefore).toContain(1);
+    expect(JSON.stringify(keysBefore)).not.toContain("super-secret-token-alpha");
+    expect(JSON.stringify(keysBefore)).not.toContain("super-secret-header-value");
+    expect(el.shadowRoot?.innerHTML ?? "").not.toContain("super-secret-token-alpha");
+    expect(el.shadowRoot?.innerHTML ?? "").not.toContain("super-secret-header-value");
+
+    el.configure({ authToken: "super-secret-token-beta" });
+    await flush();
+    await nextTick();
+
+    const secondRoot = el.shadowRoot?.querySelector(".chatom");
+    expect(secondRoot).not.toBeNull();
+    expect(secondRoot).not.toBe(firstRoot);
+    expect(chats).toHaveLength(2);
+    expect(chats[1]).not.toBe(chats[0]);
+
+    const keysAfter = collectVNodeKeys();
+    expect(keysAfter).toContain(2);
+    expect(JSON.stringify(keysAfter)).not.toContain("super-secret-token-beta");
+    expect(JSON.stringify(keysAfter)).not.toContain("super-secret-header-value");
+    expect(el.shadowRoot?.innerHTML ?? "").not.toContain("super-secret-token-beta");
+
+    el.remove();
+    await nextTick();
+  });
 });

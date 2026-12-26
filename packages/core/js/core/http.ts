@@ -218,9 +218,11 @@ export class HttpClient {
         : undefined;
 
     if (isProblem(parsed)) {
-      const errors: Record<string, string[]> = {};
+      const errors = Object.create(null) as Record<string, string[]>;
       for (const entry of parsed.errors ?? []) {
-        const details = errors[entry.pointer] ?? [];
+        const details = Object.hasOwn(errors, entry.pointer)
+          ? (errors[entry.pointer] ?? [])
+          : [];
         details.push(entry.detail);
         errors[entry.pointer] = details;
       }

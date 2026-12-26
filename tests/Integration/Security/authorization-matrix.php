@@ -21,6 +21,7 @@ $row = static fn (string $op, array $expect, string $why, array $routes = [], st
 ];
 $rows = [];
 $rows[] = $row('channel.create', $policy($roles), 'No existing channel: authenticated creator is seated as owner.', ['channels.store']);
+$rows[] = $row('channel.create', $policy([], 'action_not_allowed'), 'Forum space scenario: creator role guest lacks CreateTopic for direct channel creation.', ['channels.store'], 'forum', ['scenario' => 'creator-denied']);
 $rows[] = $row('channel.open-direct', $policy($roles), 'No existing channel: opening a direct channel seats both actors.');
 foreach (['update' => 'channels.update', 'archive' => 'channels.archive', 'unarchive' => 'channels.unarchive', 'delete' => 'channels.destroy'] as $verb => $route) {
     $rows[] = $row('channel.'.$verb, $policy(['owner']), 'Messaging UpdateChannel grant, including archive/delete.', [$route]);

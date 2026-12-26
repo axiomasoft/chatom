@@ -413,6 +413,42 @@ describe("error contract → ChatomApiError", () => {
     expect(e.error).toBe("rate_limit_exceeded");
     expect(e.retryAfter).toBe(30);
   });
+
+  it("parses Problem Details error pointers matching Object.prototype properties safely", async () => {
+    const { chat } = client([
+      {
+        status: 422,
+        json: {
+          type: "urn:chatom:problem:validation_failed",
+          title: "Validation failed",
+          code: "validation_failed",
+          status: 422,
+          detail: "Invalid fields.",
+          instance: "/chatom",
+          errors: [
+            { pointer: "constructor", detail: "bad constructor" },
+            { pointer: "toString", detail: "bad toString" },
+            { pointer: "__proto__", detail: "bad proto" },
+            { pointer: "__proto__", detail: "still bad proto" },
+          ],
+        },
+      },
+    ]);
+
+    const err = await chat.messages
+      .send("01J", { body: "hi" })
+      .catch((caught: unknown) => caught);
+
+    expect(err).toBeInstanceOf(ChatomApiError);
+    const apiError = err as ChatomApiError;
+    expect(apiError.errors).toBeDefined();
+    expect(Object.getPrototypeOf(apiError.errors)).toBeNull();
+    if (apiError.errors !== undefined) {
+      expect(Reflect.get(apiError.errors, "constructor")).toEqual(["bad constructor"]);
+      expect(Reflect.get(apiError.errors, "toString")).toEqual(["bad toString"]);
+      expect(Reflect.get(apiError.errors, "__proto__")).toEqual(["bad proto", "still bad proto"]);
+    }
+  });
 });
 
 describe("createChatomClient factory", () => {

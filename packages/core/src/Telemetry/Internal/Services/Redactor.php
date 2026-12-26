@@ -103,8 +103,9 @@ final class Redactor
 
     private static function looksSecret(string $value): bool
     {
-        return str_starts_with($value, 'Bearer ')
+        return str_contains($value, 'whsec_')
+            || preg_match('/^\s*(?:bearer|basic)\s+\S/i', $value) === 1
             || str_starts_with($value, 'sk_')
-            || str_contains($value, '://') && str_contains($value, '@');
+            || (str_contains($value, '://') && str_contains($value, '@'));
     }
 }

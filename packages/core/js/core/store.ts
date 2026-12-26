@@ -738,8 +738,14 @@ export class ChatomStore {
     delta: number,
   ): void {
     this.patchMessage(channelId, messageId, (existing) => {
-      const summary = { ...(existing.reaction_summary ?? {}) };
-      const nextCount = (summary[emoji] ?? 0) + delta;
+      const summary = Object.create(null) as Record<string, number>;
+      if (existing.reaction_summary !== null) {
+        for (const [key, count] of Object.entries(existing.reaction_summary)) {
+          summary[key] = count;
+        }
+      }
+      const previous = Object.hasOwn(summary, emoji) ? (summary[emoji] ?? 0) : 0;
+      const nextCount = previous + delta;
       if (nextCount > 0) {
         summary[emoji] = nextCount;
       } else {

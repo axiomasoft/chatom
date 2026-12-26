@@ -21,7 +21,7 @@
  */
 import { computed } from "vue";
 import type { ChatomExtensionNode } from "@axiomasoft/chatom";
-import { safeLinkUrl, safeMediaUrl } from "../../core/url.js";
+import { safeHttpUrl, safeMediaUrl } from "../../core/url.js";
 
 const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data` snapshot, `fallbackText`). */
@@ -37,7 +37,7 @@ const payload = computed<Record<string, unknown>>(
   () => props.state ?? ((props.node.attrs as { data?: Record<string, unknown> } | undefined)?.data ?? {}),
 );
 
-const url = computed<string | null>(() => safeLinkUrl(payload.value.url) ?? null);
+const url = computed<string | null>(() => safeHttpUrl(payload.value.url) ?? null);
 const imageUrl = computed<string | null>(() => safeMediaUrl(payload.value.imageUrl) ?? null);
 
 const title = computed<string | null>(() => {

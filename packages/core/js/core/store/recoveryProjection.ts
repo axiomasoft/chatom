@@ -62,8 +62,13 @@ export function projectRecoverySnapshot(
 
   const reactionCounts = new Map<string, Record<string, number>>();
   for (const reaction of snapshot.reactions) {
-    const counts = reactionCounts.get(reaction.message_id) ?? {};
-    counts[reaction.emoji] = (counts[reaction.emoji] ?? 0) + 1;
+    const counts =
+      reactionCounts.get(reaction.message_id) ??
+      (Object.create(null) as Record<string, number>);
+    const current = Object.hasOwn(counts, reaction.emoji)
+      ? (counts[reaction.emoji] ?? 0)
+      : 0;
+    counts[reaction.emoji] = current + 1;
     reactionCounts.set(reaction.message_id, counts);
   }
 

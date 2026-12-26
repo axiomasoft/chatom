@@ -10002,6 +10002,7 @@
                 "owning_test": "tests/Integration/Security/AuthorizationMatrixSensitivityTest.php",
                 "datasets": [
                     "dataset \"channel.archive\"",
+                    "dataset \"channel.create\"",
                     "dataset \"channel.delete\"",
                     "dataset \"channel.unarchive\"",
                     "dataset \"channel.update\"",
@@ -10040,6 +10041,21 @@
                     "gate_phases": [
                         "authorize",
                         "reauthorize"
+                    ],
+                    "mutant_transition_performed": true,
+                    "mutant_vs_expected": {
+                        "class": "PHPUnit\\Framework\\ExpectationFailedException",
+                        "rejected": true
+                    },
+                    "outcome": "rejected",
+                    "diagnostic": "deny:action_not_allowed"
+                },
+                "dataset \"channel.create\"": {
+                    "operation": "channel.create",
+                    "role": "guest",
+                    "baseline_decision": "deny:action_not_allowed",
+                    "gate_phases": [
+                        "authorize"
                     ],
                     "mutant_transition_performed": true,
                     "mutant_vs_expected": {
@@ -11451,7 +11467,7 @@
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
-                "graph_sha256": "6c3c5880879979f1ee5b3a61b653ab3103e9fa4a8b09ccf82b5696f09528b372",
+                "graph_sha256": "c7dd19181913ab7251c80618a35cb2efc37c76f48cb77c6666c239cfcaa8fee0",
                 "core_graph_sha256": "d2245ee891a24f7fb2c4b56d10484634dfb6f4a99a3173b6afea9496b4db28ab",
                 "surface_sha256": "79d32c1da8ef673d68d8d92fa34cbb5a2a3161f223539b38c74139d12afeb324",
                 "forum_operations": [

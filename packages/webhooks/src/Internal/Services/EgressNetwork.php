@@ -18,6 +18,8 @@ final class EgressNetwork
         '0.0.0.0/8', '127.0.0.0/8', '169.254.0.0/16', '192.0.0.0/24', '192.0.2.0/24',
         '198.18.0.0/15', '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/4', '240.0.0.0/4',
         '::/128', '::1/128', 'fe80::/10', 'ff00::/8', '100::/64', '2001:db8::/32', 'fec0::/10',
+        // Special-purpose IPv6 allocations: benchmarking (RFC 5180) and ORCHID / ORCHIDv2 (RFC 4843 / RFC 7343).
+        '2001:2::/48', '2001:10::/28', '2001:20::/28',
         // Deny complete transition prefixes: embedded IPv4 must not bypass metadata/private checks.
         // https://www.rfc-editor.org/rfc/rfc6052 (well-known NAT64)
         // https://www.rfc-editor.org/rfc/rfc8215 (local-use translation)

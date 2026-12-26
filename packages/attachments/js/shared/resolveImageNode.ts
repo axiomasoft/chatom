@@ -26,8 +26,7 @@ export function resolveImageNode(
     typeof index === "number" && Number.isInteger(index) && index >= 0
       ? attachments?.[index]
       : undefined;
-  const src =
-    safeAttachmentUrl(attachment?.url) ?? safeAttachmentUrl(payload.url);
+  const src = safeAttachmentUrl(attachment?.url);
   const alt =
     typeof payload.alt === "string" ? payload.alt : (attachment?.name ?? "");
   const rawFallback = node.attrs.fallbackText;

@@ -70,15 +70,20 @@ describe("ImageRenderer (chatom.image)", () => {
     expect(wrapper.find(".chatom-image--missing").text()).toBe("🖼 none");
   });
 
-  it("renders from a direct image url in data when present", () => {
+  it("never renders an external data.url fallback without a resolved attachment", () => {
     const doc = extensionDoc(
-      imageAttrs({ url: "https://cdn.test/direct.png", alt: "Direct" }),
+      imageAttrs(
+        { url: "https://evil.test/tracker.png", alt: "Tracker" },
+        "🖼 blocked",
+      ),
     );
-    const wrapper = mount(ChatomContent, { global: { plugins: [createChatom({ plugins: [attachments()] })] },
-      props: { doc } });
-    expect(wrapper.find("img.chatom-image__img").attributes("src")).toBe(
-      "https://cdn.test/direct.png",
-    );
+    const wrapper = mount(ChatomContent, {
+      global: { plugins: [createChatom({ plugins: [attachments()] })] },
+      props: { doc },
+    });
+    expect(wrapper.find("img").exists()).toBe(false);
+    expect(wrapper.find("a.chatom-image").exists()).toBe(false);
+    expect(wrapper.find(".chatom-image--missing").text()).toBe("🖼 blocked");
   });
 
   it("does not link/load an unsafe attachment url", () => {
