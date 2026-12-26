@@ -2,20 +2,22 @@
  * `useChannel` — a reactive wrapper around a {@link ChannelHandle}.
  *
  * Exposes the channel record and its member roster as reactive values, plus the
- * handle itself for actions. The channel record is derived from the channels
- * slice; members are derived from the whole-state signal (the store exposes
- * members only as a snapshot getter, so we project them from state).
+ * handle itself for actions. Both slices use fine-grained {@link useSelector}
+ * subscriptions so unrelated store updates do not re-render consumers.
  */
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type {
   Channel,
   ChannelHandle,
   ChannelId,
   ChannelMember,
+  NormalizedState,
 } from "@axiomasoft/chatom";
 import { useChatom } from "../context.js";
-import { useSignal } from "../useSignal.js";
+import { useSelector } from "../useSignal.js";
+
+const EMPTY_MEMBERS: readonly ChannelMember[] = [];
 
 /** What {@link useChannel} returns. */
 export interface UseChannel {
@@ -31,18 +33,19 @@ export interface UseChannel {
 
 export function useChannel(channelId: ChannelId): UseChannel {
   const chat = useChatom();
-
-  const handle = useMemo<ChannelHandle>(
-    () => chat.channel(channelId),
-    [chat, channelId],
+  const handle = useMemo<ChannelHandle>(() => chat.channel(channelId), [chat, channelId]);
+  const channel = useSelector(
+    chat.store.state,
+    useCallback((s: NormalizedState) => s.channels[channelId], [channelId]),
   );
-
-  const state = useSignal(chat.store.state);
-  const channel = state.channels[channelId];
-  const members = useMemo<readonly ChannelMember[]>(() => {
-    const byUser = state.members[channelId];
-    return byUser ? Object.values(byUser) : [];
-  }, [state, channelId]);
+  const byUser = useSelector(
+    chat.store.state,
+    useCallback((s: NormalizedState) => s.members[channelId], [channelId]),
+  );
+  const members = useMemo<readonly ChannelMember[]>(
+    () => (byUser ? Object.values(byUser) : EMPTY_MEMBERS),
+    [byUser],
+  );
 
   return { id: channelId, channel, members, handle };
 }

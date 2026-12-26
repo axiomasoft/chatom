@@ -15,7 +15,7 @@ export function formatCalendarDay(iso: string): string {
 }
 
 export function dateKey(d: Date): string {
-  return `${String(d.getFullYear())}-${String(d.getMonth())}-${String(d.getDate())}`;
+  return [d.getFullYear(), d.getMonth(), d.getDate()].join("-");
 }
 
 export function recentDayKeys(): readonly [string, string] {

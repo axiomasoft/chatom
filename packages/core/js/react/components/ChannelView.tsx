@@ -18,13 +18,13 @@ import type { MentionResolver } from "./mentions.js";
 import { cx, useT } from "../context.js";
 import { adaptTypingNameFor } from "../../shared/i18n.js";
 import { useChannel } from "../hooks/useChannel.js";
-import { useSendMessage } from "../hooks/useSendMessage.js";
-import { useTyping } from "../hooks/useTyping.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import { MessageList, type MessageRowRenderProps } from "./MessageList.js";
 import { MessageInput as DefaultMessageInput } from "./MessageInput.js";
 import { TypingIndicator as DefaultTypingIndicator } from "./TypingIndicator.js";
 import { Avatar as DefaultAvatar } from "./Avatar.js";
+
+const noop = (): void => undefined;
 
 /** Props for {@link ChannelView}. */
 export interface ChannelViewProps {
@@ -63,9 +63,7 @@ export function ChannelView({
   renderLoadMore,
   renderInput,
 }: ChannelViewProps): ReactNode {
-  const { channel, members } = useChannel(channelId);
-  const { retry } = useSendMessage(channelId);
-  const { start: startTyping, stop: stopTyping } = useTyping(channelId);
+  const { channel, members, handle } = useChannel(channelId);
   const t = useT();
 
   const registry = useComponents();
@@ -76,8 +74,8 @@ export function ChannelView({
   const title = channel?.name ?? channelId;
   const memberCount = channel?.member_count ?? members.length;
 
-  const onTyping = (): void => { void startTyping().catch(() => undefined); };
-  const onTypingStop = (): void => { void stopTyping().catch(() => undefined); };
+  const onTyping = (): void => { void handle.startTyping().catch(noop); };
+  const onTypingStop = (): void => { void handle.stopTyping().catch(noop); };
 
   return (
     <div className={cx("chatom-channel-view", className)}>
@@ -103,7 +101,7 @@ export function ChannelView({
         renderMessage={renderMessage}
         renderEmpty={renderEmpty}
         renderLoadMore={renderLoadMore}
-        onRetry={(id) => { void retry(id); }}
+        onRetry={(id) => { void handle.retry(id)?.result.catch(noop); }}
       />
 
       <TypingComponent channelId={channelId} nameFor={adaptTypingNameFor(nameFor)} />

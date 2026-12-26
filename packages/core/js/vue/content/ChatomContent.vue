@@ -117,10 +117,14 @@ const registry = computed<Readonly<NodeRegistry>>(() => ({
   ...provided,
 }));
 
+const EMPTY_NODES: readonly MessageExtension[] = [];
+const EMPTY_ATTACHMENTS: readonly Attachment[] = [];
+const EMPTY_MAP: ReadonlyMap<string, MessageExtension> = new Map();
+
 // Resolved extension state for the subtree, so a renderer (or `useExtensionState`)
 // can resolve its own instance by `instanceId`. Kept reactive via a computed.
 const extensionState = computed<readonly MessageExtension[]>(
-  () => props.nodes ?? [],
+  () => props.nodes ?? EMPTY_NODES,
 );
 provideExtensionState(extensionState);
 
@@ -136,11 +140,11 @@ const messageContext = computed<MessageContext>(() => ({
 provideMessageContext(messageContext);
 
 const attachments = computed<readonly Attachment[]>(
-  () => props.attachments ?? [],
+  () => props.attachments ?? EMPTY_ATTACHMENTS,
 );
 
 const resolvedById = computed<ReadonlyMap<string, MessageExtension>>(
-  () => new Map((props.nodes ?? []).map((entry) => [entry.instanceId, entry])),
+  () => (props.nodes?.length ? new Map(props.nodes.map((entry) => [entry.instanceId, entry])) : EMPTY_MAP),
 );
 
 const onMentionClick = (actor: ActorRef): void => { emit("mention-click", actor); };

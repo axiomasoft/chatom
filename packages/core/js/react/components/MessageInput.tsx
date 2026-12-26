@@ -41,50 +41,28 @@ export function MessageInput({
   const { send, sending, error } = useSendMessage(channelId);
   const t = useT();
   const [draft, setDraft] = useState("");
-  const state = useRef({
-    draft,
-    onTyping,
-    onTypingStop,
-    signalled: false,
-    timer: undefined as ReturnType<typeof setTimeout> | undefined,
-  });
+  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const callbacks = useRef({ onTyping, onTypingStop });
   useLayoutEffect(() => {
-    state.current.draft = draft;
-    state.current.onTyping = onTyping;
-    state.current.onTypingStop = onTypingStop;
-  }, [draft, onTyping, onTypingStop]);
-
-  function refreshTyping(): void {
-    if (state.current.timer !== undefined) return;
-    state.current.timer = setTimeout(() => {
-      state.current.timer = undefined;
-      if (!state.current.draft.trim()) return;
-      state.current.onTyping?.();
-      refreshTyping();
-    }, 4000);
-  }
+    callbacks.current = { onTyping, onTypingStop };
+  }, [onTyping, onTypingStop]);
 
   const stopTypingSignal = useCallback((): void => {
-    if (state.current.timer !== undefined) {
-      clearTimeout(state.current.timer);
-      state.current.timer = undefined;
-    }
-    if (!state.current.signalled) return;
-    state.current.signalled = false;
-    state.current.onTypingStop?.();
+    if (timer.current === undefined) return;
+    clearInterval(timer.current);
+    timer.current = undefined;
+    callbacks.current.onTypingStop?.();
   }, []);
 
   function onInput(value: string): void {
     setDraft(value);
-    if (value.trim()) {
-      if (!state.current.signalled) {
-        state.current.signalled = true;
-        state.current.onTyping?.();
-      }
-      refreshTyping();
+    if (!value.trim()) {
+      stopTypingSignal();
       return;
     }
-    stopTypingSignal();
+    if (timer.current !== undefined) return;
+    callbacks.current.onTyping?.();
+    timer.current = setInterval(() => { callbacks.current.onTyping?.(); }, 4000);
   }
 
   useLayoutEffect(() => stopTypingSignal, [channelId, stopTypingSignal]);
