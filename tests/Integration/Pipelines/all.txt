@@ -5,6 +5,7 @@ channel.archive  persist  core.persist-channel-archive  Chatom\Channels\Internal
 channel.archive  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
 channel.archive  after_commit  broadcasting.publish-channel-archived  Chatom\Broadcasting\Internal\Pipeline\PublishMutation
 channel.archive  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
+channel.create  authorize  forum.authorize-create-topic  Chatom\Forum\Topics\Internal\Pipeline\AuthorizeCreateTopic
 channel.create  validate  core.validate-channel-type  Chatom\Channels\Internal\Pipeline\ValidateChannelType
 channel.create  persist  core.persist-channel  Chatom\Channels\Internal\Pipeline\PersistNewChannel
 channel.create  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents

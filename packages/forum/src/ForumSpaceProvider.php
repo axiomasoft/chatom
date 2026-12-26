@@ -60,6 +60,7 @@ class ForumSpaceProvider extends ChatSpaceProvider
         $forum = $space
             ->id($name)
             ->channelType($settings->channelType)
+            ->channelTypes([$settings->channelType])
             ->idStrategy($this->settings()->get(IdStrategySettings::class)->default->value)
             ->tablePrefix("chatom_{$name}")
             ->models([

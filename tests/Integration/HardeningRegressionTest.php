@@ -449,3 +449,40 @@ it('enforces ChannelPolicy::view() under Messages::delete(), blocks author delet
     expect(Message::withTrashed()->findOrFail($policyMsg->id->value)->trashed())->toBeFalse()
         ->and(Message::withTrashed()->findOrFail($policyMsg->id->value)->body)->toBe('policy protected');
 });
+
+it('rejects unregistered channel types and guards direct channel creation on the forum space', function (): void {
+    hardeningBindHeaderActors();
+    $actorId = (string) Str::uuid7();
+
+    // 1. Unregistered channel type over HTTP returns 422.
+    $this->postJson(
+        route('chatom.channels.store'),
+        ['type' => 'unregistered_phantom_type', 'name' => 'Nope'],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertStatus(422);
+
+    // 2. Direct POST /channels?space=forum with a non-forum channel type (messaging) is rejected with 422.
+    $this->postJson(
+        route('chatom.channels.store', ['space' => 'forum']),
+        ['type' => 'messaging', 'name' => 'Sneaky chat channel in forum'],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertStatus(422);
+
+    // 3. Direct POST /channels?space=forum with forum_topic is rejected with 403 when CreateTopic is revoked.
+    ChatomConfig::set('chatom-forum.creator_role', 'guest');
+
+    $this->postJson(
+        route('chatom.channels.store', ['space' => 'forum']),
+        ['type' => 'forum_topic', 'name' => 'Bypassed topic'],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertStatus(403);
+
+    // 4. When CreateTopic is allowed, forum topic creation continues to work seamlessly.
+    ChatomConfig::set('chatom-forum.creator_role', 'member');
+
+    $this->postJson(
+        route('chatom.forum.topics.store', ['space' => 'forum']),
+        ['title' => 'Allowed topic', 'body' => 'First post'],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertCreated();
+});

@@ -30,7 +30,7 @@ final class ForumTopicContribution
         $registrar->stage(StageDefinition::make('forum.reauthorize-post-answer')->for(ForumPlugin::ACCEPT_ANSWER)->in(Phase::Reauthorize)->after('forum.reauthorize-accept-answer')->handledBy(LockPostAuthority::class));
         $registrar
             ->operation(OperationDefinition::make(ForumPlugin::CREATE_TOPIC)->receipts(CreateTopicReceipts::class)->command(CreateTopicCommand::class))
-            ->stage(ForumOperationStages::authorize('forum.authorize-create-topic', AuthorizeCreateTopic::class, ForumPlugin::CREATE_TOPIC))
+            ->stage(ForumOperationStages::authorize('forum.authorize-create-topic', AuthorizeCreateTopic::class, ForumPlugin::CREATE_TOPIC, 'channel.create'))
             ->stage(ForumOperationStages::reauthorize('forum.reauthorize-create-topic', AuthorizeCreateTopic::class, ForumPlugin::CREATE_TOPIC))
             ->stage(StageDefinition::make('forum.validate-create-topic')->for(ForumPlugin::CREATE_TOPIC)->in(Phase::Validate)->handledBy(ValidateCreateTopic::class))
             ->stage(ForumOperationStages::persist('forum.persist-create-topic', PersistCreateTopic::class, ForumPlugin::CREATE_TOPIC))

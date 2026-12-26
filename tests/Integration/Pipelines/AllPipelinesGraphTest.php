@@ -22,7 +22,7 @@ it('prints every pipeline: the 20 core operations match the approved catalog and
     }
     $catalog = [
         'channel.archive' => ['authorize:core.authorize-channel', 'lock:core.lock-channel-transition', 'reauthorize:core.reauthorize-channel', 'persist:core.persist-channel-archive', 'record:core.record-outbox', 'after_commit:broadcasting.publish-channel-archived', 'after_commit:core.dispatch-events'],
-        'channel.create' => ['validate:core.validate-channel-type', 'persist:core.persist-channel', 'record:core.record-outbox', 'after_commit:broadcasting.publish-member-added', 'after_commit:core.dispatch-events'],
+        'channel.create' => ['authorize:forum.authorize-create-topic', 'validate:core.validate-channel-type', 'persist:core.persist-channel', 'record:core.record-outbox', 'after_commit:broadcasting.publish-member-added', 'after_commit:core.dispatch-events'],
         'channel.delete' => ['authorize:core.authorize-channel', 'lock:core.lock-channel-transition', 'reauthorize:core.reauthorize-channel', 'persist:core.persist-channel-delete', 'record:core.record-outbox', 'after_commit:broadcasting.publish-channel-deleted', 'after_commit:core.dispatch-events'],
         'channel.open-direct' => ['validate:core.validate-direct', 'persist:core.persist-direct', 'record:core.record-outbox', 'after_commit:broadcasting.publish-member-added', 'after_commit:core.dispatch-events'],
         'channel.unarchive' => ['authorize:core.authorize-channel', 'lock:core.lock-channel-transition', 'reauthorize:core.reauthorize-channel', 'persist:core.persist-channel-unarchive', 'record:core.record-outbox', 'after_commit:broadcasting.publish-channel-archived', 'after_commit:core.dispatch-events'],

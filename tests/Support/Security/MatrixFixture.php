@@ -306,7 +306,7 @@ final class MatrixFixture
             return;
         }
         match ($op) {
-            'channel.create' => app(Channels::class)->create(new ChannelCommands\CreateChannel('messaging', $this->ref, $this->space, name: 'New channel')),
+            'channel.create' => app(Channels::class)->create(new ChannelCommands\CreateChannel($this->space->value === 'forum' ? 'forum_topic' : 'messaging', $this->ref, $this->space, name: 'New channel')),
             'channel.open-direct' => app(Channels::class)->openDirect(new ChannelCommands\OpenDirectChannel($this->ref, $target, $this->space)),
             'channel.update' => app(Channels::class)->update(new ChannelCommands\UpdateChannel($channel, $this->ref, $this->channel->revision, $this->space, name: 'Changed')),
             'channel.archive' => app(Channels::class)->archive(new ChannelCommands\ArchiveChannel($channel, $this->ref, $this->channel->revision, $this->space)),

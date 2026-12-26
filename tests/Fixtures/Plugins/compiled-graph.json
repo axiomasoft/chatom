@@ -725,6 +725,7 @@
                         "id": "forum.authorize-create-topic",
                         "operations": {
                             "@a": [
+                                "channel.create",
                                 "forum.create-topic"
                             ]
                         },
@@ -5013,6 +5014,7 @@
                                         "id": "forum.authorize-create-topic",
                                         "operations": {
                                             "@a": [
+                                                "channel.create",
                                                 "forum.create-topic"
                                             ]
                                         },

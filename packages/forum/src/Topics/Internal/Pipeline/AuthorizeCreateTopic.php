@@ -6,6 +6,7 @@ namespace Chatom\Forum\Topics\Internal\Pipeline;
 
 use Chatom\Forum\Internal\Pipeline\Facts\ResolvedTaxonomy;
 use Chatom\Forum\Internal\Services\ForumActorGuard;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
@@ -27,6 +28,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * row is written. The resolved taxonomy is handed to the next stages as a fact. In Reauthorize the same stage locks
  * that category and those tags and repeats the checks on the locked rows, so a tag made restricted or a category or
  * tag deleted after Authorize is not applied.
+ *
+ * Also guards core's `channel.create` operation whenever it targets the configured forum space, so direct
+ * `POST /channels?space=forum` cannot bypass `ForumTopicAuthorization::canCreateTopic()`.
  */
 #[Internal]
 final readonly class AuthorizeCreateTopic implements Stage
@@ -36,10 +40,19 @@ final readonly class AuthorizeCreateTopic implements Stage
         private ForumTopicAuthorization $authorization,
         private ForumCategoryReadRepository $categories,
         private ForumTagReadRepository $tags,
+        private ForumSettings $forumSettings,
     ) {}
 
     public function handle(OperationContext $context): void
     {
+        if ($context->operation() === 'channel.create') {
+            if ($context->space()->value === $this->forumSettings->space) {
+                $this->guard->assertAllowed($this->authorization->canCreateTopic());
+            }
+
+            return;
+        }
+
         $command = $context->command();
         assert($command instanceof CreateTopicCommand);
 
