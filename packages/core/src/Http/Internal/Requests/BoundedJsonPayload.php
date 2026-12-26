@@ -42,6 +42,39 @@ final class BoundedJsonPayload
         };
     }
 
+    /**
+     * Reject caller-supplied top-level keys inside reserved server namespaces (`chatom`, `chatom.*`, `agentools`, `agentools.*`).
+     *
+     * @return Closure(string, mixed, Closure(string): void): void
+     */
+    public static function rejectReservedKeys(): Closure
+    {
+        return static function (string $attribute, mixed $value, Closure $fail): void {
+            if (! is_array($value)) {
+                return;
+            }
+
+            foreach (array_keys($value) as $key) {
+                if (! is_string($key)) {
+                    continue;
+                }
+
+                $lower = strtolower($key);
+
+                if (
+                    $lower === 'chatom'
+                    || str_starts_with($lower, 'chatom.')
+                    || $lower === 'agentools'
+                    || str_starts_with($lower, 'agentools.')
+                ) {
+                    $fail("The {$attribute} payload may not contain reserved key [{$key}].");
+
+                    return;
+                }
+            }
+        };
+    }
+
     /** @param array<array-key, mixed> $value */
     private static function exceedsDepth(array $value, int $maxDepth, int $current = 1): bool
     {

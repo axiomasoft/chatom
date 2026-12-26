@@ -32,7 +32,7 @@ final class CreateChannelRequest extends ChatomFormRequest
             'members.*.type' => ['required', 'string', 'regex:'.ActorRef::TYPE_PATTERN],
             'members.*.id' => ['required', 'string', 'min:1', 'max:64'],
             'settings' => ['sometimes', 'array', BoundedJsonPayload::rule()],
-            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule()],
+            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule(), BoundedJsonPayload::rejectReservedKeys()],
         ];
     }
 

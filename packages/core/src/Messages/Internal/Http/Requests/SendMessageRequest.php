@@ -63,7 +63,7 @@ final class SendMessageRequest extends ChatomFormRequest
             'parent_id' => ['sometimes', 'nullable', 'string', 'max:64'],
             'client_message_id' => ['sometimes', 'nullable', 'string', 'max:128'],
             'silent' => ['sometimes', 'boolean'],
-            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule()],
+            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule(), BoundedJsonPayload::rejectReservedKeys()],
         ], $contributed);
     }
 

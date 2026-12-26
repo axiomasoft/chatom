@@ -266,3 +266,71 @@ it('rejects non-regular message types over HTTP while preserving regular HTTP se
 
     expect($system->type)->toBe(MessageType::System);
 });
+
+it('rejects reserved chatom and agentools extra_data keys over HTTP while preserving server-owned chatom keys on edit', function (): void {
+    hardeningBindHeaderActors();
+    $actorId = (string) Str::uuid7();
+
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by_type' => 'user',
+        'created_by_id' => $actorId,
+    ]);
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'actor_type' => 'user',
+        'actor_id' => $actorId,
+        'channel_role' => MemberRole::Owner,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    foreach (['chatom', 'chatom.agent.depth', 'CHATOM.agent.depth', 'agentools', 'agentools.response'] as $reservedKey) {
+        $this->postJson(
+            route('chatom.messages.store', ['channel' => $channel->getKey()]),
+            ['body' => 'hello', 'extra_data' => [$reservedKey => 99]],
+            ['X-Chatom-Actor' => $actorId],
+        )->assertStatus(422);
+
+        $this->postJson(
+            route('chatom.channels.store'),
+            ['type' => 'messaging', 'name' => 'bad', 'extra_data' => [$reservedKey => 99]],
+            ['X-Chatom-Actor' => $actorId],
+        )->assertStatus(422);
+
+        $this->patchJson(
+            route('chatom.channels.update', ['channel' => $channel->getKey()]),
+            ['name' => 'renamed', 'revision' => 1, 'extra_data' => [$reservedKey => 99]],
+            ['X-Chatom-Actor' => $actorId],
+        )->assertStatus(422);
+    }
+
+    // Internal PHP API may still write server-owned chatom.agent.depth.
+    $sent = app(Messages::class)->send(new SendMessage(
+        channel: ChannelId::from((string) $channel->getKey()),
+        sender: ActorRef::of('user', $actorId),
+        content: MessageDocument::fromPlainText('agent reply'),
+        extraData: ['chatom.agent.depth' => 2, 'note' => 'v1'],
+    ))->message;
+
+    expect($sent->extraData)->toBe(['chatom.agent.depth' => 2, 'note' => 'v1']);
+
+    // HTTP edit cannot supply a reserved key...
+    $this->patchJson(
+        route('chatom.messages.update', ['message' => $sent->id->value]),
+        ['body' => 'edited', 'revision' => $sent->revision, 'extra_data' => ['chatom.agent.depth' => 0]],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertStatus(422);
+
+    // ...and replacing extra_data on edit preserves existing server-owned chatom.* keys.
+    $edited = $this->patchJson(
+        route('chatom.messages.update', ['message' => $sent->id->value]),
+        ['body' => 'edited cleanly', 'revision' => $sent->revision, 'extra_data' => ['note' => 'v2']],
+        ['X-Chatom-Actor' => $actorId],
+    )->assertOk();
+
+    expect($edited->json('data.extra_data'))->toBe([
+        'note' => 'v2',
+        'chatom.agent.depth' => 2,
+    ]);
+});
