@@ -49,16 +49,18 @@ final readonly class ImageData implements MessageNodePayload
 
     /**
      * The node must reference a non-negative attachment index on its message; alt
-     * text is optional. The index is bound-checked against the actual attachments[]
-     * at attach time — here it is only shape-validated.
+     * text is optional. Untrusted `url` keys are prohibited so `chatom.image` can
+     * never smuggle external image URLs. The index is bound-checked against the
+     * actual attachments[] at attach time — here it is only shape-validated.
      *
-     * @return array{attachmentIndex: list<string>, alt: list<string>}
+     * @return array{attachmentIndex: list<string>, alt: list<string>, url: list<string>}
      */
     public function rules(): array
     {
         return [
             'attachmentIndex' => ['required', 'integer:strict', 'min:0'],
             'alt' => ['nullable', 'string', 'max:1024'],
+            'url' => ['prohibited', 'missing'],
         ];
     }
 }

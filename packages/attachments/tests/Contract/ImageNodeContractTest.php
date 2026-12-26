@@ -23,5 +23,7 @@ final class ImageNodeContractTest extends NodeContractTestCase
     public static function invalidPayloads(): iterable
     {
         yield 'invalid' => [['attachmentIndex' => -1, 'alt' => null], 'content_invalid:extension_payload_invalid:chatom.image:attachmentIndex'];
+        yield 'external url' => [['attachmentIndex' => 0, 'url' => 'https://evil.test/tracker.png'], 'content_invalid:extension_payload_invalid:chatom.image:url'];
+        yield 'unexpected key' => [['attachmentIndex' => 0, 'src' => 'https://evil.test/tracker.png'], 'content_invalid:extension_payload_invalid:chatom.image:unexpected_key:src'];
     }
 }

@@ -15,8 +15,20 @@ use Throwable;
 #[Internal]
 final class ImageCodec implements NodeCodec
 {
+    /** @var list<string> */
+    private const array ALLOWED_KEYS = ['attachmentIndex', 'alt', 'url'];
+
     public function decode(array $data): MessageNodePayload
     {
+        foreach (array_keys($data) as $key) {
+            if (! in_array($key, self::ALLOWED_KEYS, true)) {
+                throw new NodePayloadException(
+                    reason: "unexpected_key:{$key}",
+                    message: "Unexpected key [{$key}] in chatom.image payload.",
+                );
+            }
+        }
+
         try {
             return ImageData::fromArray($data);
         } catch (Throwable $exception) {
