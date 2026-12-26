@@ -19,12 +19,27 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class FanoutSettlement implements Expression
 {
-    public function __construct(private DeliveryRecord $record, private DeliveryResult $result, private int $maxAttempts,
-        private int $jitter, private string $driver, private string $column, private Expression $clock) {}
+    public function __construct(
+        private DeliveryRecord $record,
+        private DeliveryResult $result,
+        private int $maxAttempts,
+        private int $jitter,
+        private string $driver,
+        private string $column,
+        private Expression $clock,
+        private bool $fanout = true,
+        private bool $dispatched = true,
+    ) {}
 
     public function getValue(Grammar $grammar): string
     {
         $clock = Values::string($this->clock->getValue($grammar));
+        $operatorCancel = 'cancel_requested_at IS NOT NULL';
+
+        if (! $this->fanout) {
+            return $this->standardValue($grammar, $clock, $operatorCancel);
+        }
+
         $progress = $this->progress($grammar);
         $continued = $this->result->outcome === DeliveryOutcome::Continued;
         $retry = $this->result->outcome === DeliveryOutcome::Retry;
@@ -32,7 +47,6 @@ final readonly class FanoutSettlement implements Expression
         $succeeded = $this->result->outcome === DeliveryOutcome::Succeeded ? '1 = 1' : '1 = 0';
         $failure = $retry ? '1 = 1' : ($continued ? "NOT ({$progress})" : '1 = 0');
         $dead = $this->result->outcome === DeliveryOutcome::PermanentFailure ? '1 = 1' : "(({$failure}) AND attempts >= {$this->maxAttempts})";
-        $operatorCancel = 'cancel_requested_at IS NOT NULL';
         $reason = $grammar->escape($this->result->reason ?? 'DELIVERY_CANCELLED_BEFORE_SEND');
         $error = $grammar->escape($this->result->errorCode ?? 'DELIVERY_HANDLER_EXCEPTION');
 
@@ -45,6 +59,56 @@ final readonly class FanoutSettlement implements Expression
             'available_at' => $continued
                 ? "CASE WHEN {$progress} THEN ".$this->later($clock, $grammar).' ELSE '.$this->backoff($clock).' END'
                 : ($retry ? $this->later($this->backoff($clock), $grammar) : $clock),
+            default => throw new LogicException('FANOUT_SETTLEMENT_COLUMN_INVALID'),
+        };
+    }
+
+    private function standardValue(Grammar $grammar, string $clock, string $operatorCancel): string
+    {
+        $cancelCode = $grammar->escape($this->dispatched ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_CANCELLED_BEFORE_SEND');
+        $outcome = $this->result->outcome;
+
+        if ($outcome === DeliveryOutcome::Succeeded) {
+            return match ($this->column) {
+                'status' => "CASE WHEN {$operatorCancel} THEN '".DeliveryRowStatus::Cancelled->value."' ELSE '".DeliveryRowStatus::Succeeded->value."' END",
+                'last_error_code' => "CASE WHEN {$operatorCancel} THEN {$cancelCode} ELSE NULL END",
+                'completed_at' => $clock,
+                default => throw new LogicException('FANOUT_SETTLEMENT_COLUMN_INVALID'),
+            };
+        }
+
+        if ($outcome === DeliveryOutcome::Cancelled) {
+            $reason = $this->result->reason === null ? 'NULL' : $grammar->escape($this->result->reason);
+
+            return match ($this->column) {
+                'status' => "'".DeliveryRowStatus::Cancelled->value."'",
+                'last_error_code' => "CASE WHEN {$operatorCancel} THEN {$cancelCode} ELSE {$reason} END",
+                'completed_at' => $clock,
+                default => throw new LogicException('FANOUT_SETTLEMENT_COLUMN_INVALID'),
+            };
+        }
+
+        if ($outcome === DeliveryOutcome::PermanentFailure) {
+            $error = $this->result->errorCode === null ? 'NULL' : $grammar->escape($this->result->errorCode);
+
+            return match ($this->column) {
+                'status' => "CASE WHEN {$operatorCancel} THEN '".DeliveryRowStatus::Cancelled->value."' ELSE '".DeliveryRowStatus::Dead->value."' END",
+                'last_error_code' => "CASE WHEN {$operatorCancel} THEN {$cancelCode} ELSE {$error} END",
+                'completed_at' => $clock,
+                default => throw new LogicException('FANOUT_SETTLEMENT_COLUMN_INVALID'),
+            };
+        }
+
+        $continued = $outcome === DeliveryOutcome::Continued;
+        $code = $grammar->escape($continued ? 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS' : ($this->result->errorCode ?? 'DELIVERY_HANDLER_EXCEPTION'));
+        $exhausted = "attempts >= {$this->maxAttempts}";
+        $nextAvailable = $continued ? $this->backoff($clock) : $this->later($this->backoff($clock), $grammar);
+
+        return match ($this->column) {
+            'status' => "CASE WHEN {$operatorCancel} THEN '".DeliveryRowStatus::Cancelled->value."' WHEN {$exhausted} THEN '".DeliveryRowStatus::Dead->value."' ELSE '".DeliveryRowStatus::Pending->value."' END",
+            'last_error_code' => "CASE WHEN {$operatorCancel} THEN {$cancelCode} ELSE {$code} END",
+            'completed_at' => "CASE WHEN {$operatorCancel} OR {$exhausted} THEN {$clock} ELSE NULL END",
+            'available_at' => "CASE WHEN {$operatorCancel} OR {$exhausted} THEN available_at ELSE {$nextAvailable} END",
             default => throw new LogicException('FANOUT_SETTLEMENT_COLUMN_INVALID'),
         };
     }

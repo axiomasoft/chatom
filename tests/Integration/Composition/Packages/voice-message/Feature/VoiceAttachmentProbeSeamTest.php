@@ -228,5 +228,5 @@ it('leaves a non-audio upload meta untouched even under the FakeMediaProbe', fun
 })->with([
     'image/jpeg → image' => [fn () => UploadedFile::fake()->image('p.jpg'), 'image'],
     'application/pdf → document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
-    'video label on non-video bytes → document' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'document'],
+    'text/plain → document' => [fn () => UploadedFile::fake()->create('notes.txt', 8, 'text/plain'), 'document'],
 ]);

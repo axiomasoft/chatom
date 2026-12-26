@@ -10,6 +10,7 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -19,6 +20,7 @@ use Chatom\Messages\Internal\Data\DeleteMessageInput;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
+use Chatom\Messages\Internal\Pipeline\PreloadedChannel;
 use Chatom\Messages\Internal\Pipeline\SentMessageRow;
 use Chatom\Messages\Internal\Reads\SnapshotMapper;
 use Chatom\Messages\Models\Message;
@@ -62,20 +64,25 @@ final readonly class MessageService
         private ActorDirectory $actors,
     ) {}
 
-    public function send(SendMessageInput $data): Message
+    public function send(SendMessageInput $data, ?Channel $channel = null): Message
     {
-        return $this->sendWithReceipt($data)->message;
+        return $this->sendWithReceipt($data, $channel)->message;
     }
 
-    public function sendWithReceipt(SendMessageInput $data): MessageSendResult
+    public function sendWithReceipt(SendMessageInput $data, ?Channel $channel = null): MessageSendResult
     {
+        $resolvedChannel = $channel instanceof Channel && Values::string($channel->getKey()) === $data->channelId
+            ? $channel
+            : $this->channels->find(id: $data->channelId, space: $data->space);
+
         try {
             $operation = $this->runner->run($this->starts->for(
                 operation: 'message.send',
                 space: $this->spaces->get($data->space ?? 'default'),
                 actor: $data->sender,
                 command: $data,
-                channelType: $this->channels->find(id: $data->channelId, space: $data->space)?->type,
+                channelType: $resolvedChannel?->type,
+                facts: $resolvedChannel instanceof Channel ? [new PreloadedChannel($resolvedChannel)] : [],
             ));
         } catch (ReceiptConflictException $exception) {
             $this->signals->sendOutcome(operation: MetricOperation::MessageSend->value, outcome: MetricOutcome::Conflict->value);
@@ -214,11 +221,13 @@ final readonly class MessageService
      */
     public function history(Channel $channel, ?string $cursor = null, ?int $limit = null, ?Actor $viewer = null): CursorPaginator
     {
+        $spaceId = $channel->chatomSpaceId();
+
         return $this->messages->getHistory(
             channelId: Values::string($channel->getKey()),
             cursor: $cursor,
-            limit: $limit ?? $this->pagination->defaultLimit,
-            space: $channel->chatomSpaceId(),
+            limit: $limit ?? PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($spaceId))->defaultLimit,
+            space: $spaceId,
             viewer: $viewer instanceof Actor ? $this->actors->refOf($viewer) : null,
         );
     }

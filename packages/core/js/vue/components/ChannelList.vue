@@ -17,6 +17,7 @@ import { computed, type Component } from "vue";
 import type { Channel } from "@axiomasoft/chatom";
 import { useChannels } from "../composables/useChannels.js";
 import { useChatom } from "../composables/useChatom.js";
+import { useI18n } from "../keys.js";
 import { useSelector } from "../reactivity.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultAvatar from "./Avatar.vue";
@@ -30,6 +31,7 @@ const emit = defineEmits</** Fired with the channel the user activated. */
 (event: "select", channel: Channel) => void>();
 
 const { channels, loading, error } = useChannels();
+const { t, time } = useI18n();
 
 // Project the member roster so unread badges track `message.read` broadcasts.
 const chat = useChatom();
@@ -45,33 +47,17 @@ const AvatarComponent = computed<Component>(() =>
   resolveComponent(registry, "Avatar", DefaultAvatar),
 );
 
-function unreadFor(channelId: string): number {
-  const me = chat.effectiveUserId;
-  if (me === undefined) {
-    return 0;
-  }
-  return allMembers.value[channelId]?.[`user:${me}`] ?? 0;
-}
-
-function nameOf(channel: Channel): string {
-  return channel.name ?? channel.id;
-}
-
-/** `HH:MM` from the channel's last-activity timestamp; empty when absent. */
-function timeOf(channel: Channel): string {
-  const iso = channel.last_message_at;
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  return new Date(ms).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+const rows = computed(() => {
+  const me = chat.effectiveActor;
+  const actorKey = me ? `${me.type}:${me.id}` : undefined;
+  const unreadByChannel = allMembers.value;
+  return channels.value.map((channel) => ({
+    channel,
+    name: channel.name ?? channel.id,
+    time: time(channel.last_message_at),
+    unread: actorKey ? (unreadByChannel[channel.id]?.[actorKey] ?? 0) : 0,
+  }));
+});
 
 function select(channel: Channel): void {
   emit("select", channel);
@@ -87,7 +73,7 @@ const isEmpty = computed(() => channels.value.length === 0);
       name="loading"
     >
       <div class="chatom-channel-list__loading">
-        Loading channels…
+        {{ t("loadingChannels", "Loading channels…") }}
       </div>
     </slot>
 
@@ -97,7 +83,7 @@ const isEmpty = computed(() => channels.value.length === 0);
       :error="error"
     >
       <div class="chatom-channel-list__error">
-        Failed to load channels.
+        {{ t("failedChannels", "Failed to load channels.") }}
       </div>
     </slot>
 
@@ -106,7 +92,7 @@ const isEmpty = computed(() => channels.value.length === 0);
       name="empty"
     >
       <div class="chatom-channel-list__empty">
-        No channels yet.
+        {{ t("noChannels", "No channels yet.") }}
       </div>
     </slot>
 
@@ -115,61 +101,61 @@ const isEmpty = computed(() => channels.value.length === 0);
       class="chatom-channel-list__items"
     >
       <li
-        v-for="channel in channels"
-        :key="channel.id"
+        v-for="row in rows"
+        :key="row.channel.id"
         class="chatom-channel-list__item"
         :class="{
-          'chatom-channel-list__item--active': channel.id === activeChannelId,
+          'chatom-channel-list__item--active': row.channel.id === activeChannelId,
         }"
       >
         <slot
           name="item"
-          :channel="channel"
-          :select="() => select(channel)"
-          :unread="unreadFor(channel.id)"
+          :channel="row.channel"
+          :select="() => select(row.channel)"
+          :unread="row.unread"
         >
           <component
             :is="PreviewComponent"
             v-if="PreviewComponent"
-            :channel="channel"
-            :unread="unreadFor(channel.id)"
-            :active="channel.id === activeChannelId"
-            @select="select(channel)"
+            :channel="row.channel"
+            :unread="row.unread"
+            :active="row.channel.id === activeChannelId"
+            @select="select(row.channel)"
           />
           <button
             v-else
             type="button"
             class="chatom-channel-list__button"
             data-testid="channel-list-item"
-            @click="select(channel)"
+            @click="select(row.channel)"
           >
             <component
               :is="AvatarComponent"
-              :id="channel.id"
-              :name="nameOf(channel)"
+              :id="row.channel.id"
+              :name="row.name"
             />
             <span class="chatom-channel-list__main">
               <span class="chatom-channel-list__top">
                 <span class="chatom-channel-list__name">{{
-                  nameOf(channel)
+                  row.name
                 }}</span>
                 <time
-                  v-if="timeOf(channel)"
+                  v-if="row.time"
                   class="chatom-channel-list__time"
                 >
-                  {{ timeOf(channel) }}
+                  {{ row.time }}
                 </time>
               </span>
               <span class="chatom-channel-list__preview">
-                {{ channel.member_count }} members
+                {{ row.channel.member_count }} {{ t("members", "members") }}
               </span>
             </span>
             <span
-              v-if="unreadFor(channel.id) > 0"
+              v-if="row.unread > 0"
               class="chatom-badge"
-              :aria-label="`${unreadFor(channel.id)} unread`"
+              :aria-label="`${row.unread} ${t('unread', 'unread')}`"
             >
-              {{ unreadFor(channel.id) }}
+              {{ row.unread }}
             </span>
           </button>
         </slot>

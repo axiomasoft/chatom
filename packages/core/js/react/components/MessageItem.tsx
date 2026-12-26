@@ -15,8 +15,10 @@
  * are deferred (see package README "Deferred").
  */
 
-import { useMemo, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { formatClockTime } from "../../shared/time.js";
+import { cx, useT } from "../context.js";
 import type { MentionResolver } from "./mentions.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import { Avatar as DefaultAvatar } from "./Avatar.js";
@@ -26,6 +28,8 @@ import { MessageBody as DefaultMessageBody } from "./MessageBody.js";
 export interface MessageItemProps {
   /** The message to render (may carry optimistic `_local` state). */
   message: StoredMessage;
+  /** Optional extra CSS class on the root element. */
+  className?: string | undefined;
   /** True when this message was sent by the acting user (aligns right). */
   own?: boolean;
   /** True when the previous row shares this author (tightens the cluster). */
@@ -42,24 +46,10 @@ export interface MessageItemProps {
   onMentionClick?: ((actor: ActorRef) => void) | undefined;
 }
 
-/** `HH:MM` from an ISO timestamp; empty when unparseable/absent. */
-function timeOf(iso: string | null): string {
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  return new Date(ms).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 /* eslint-disable react-hooks/static-components -- Registry lookup returns pre-existing component identities. */
 export function MessageItem({
   message,
+  className: extraClass,
   own = false,
   grouped = false,
   authorName,
@@ -69,80 +59,64 @@ export function MessageItem({
   onMentionClick,
 }: MessageItemProps): ReactNode {
   const registry = useComponents();
-  const AvatarComponent = useMemo(() => resolveComponent(registry, "Avatar", DefaultAvatar), [registry]);
-  const BodyComponent = useMemo(() => resolveComponent(registry, "MessageBody", DefaultMessageBody), [registry]);
+  const t = useT();
+  const AvatarComponent = resolveComponent(registry, "Avatar", DefaultAvatar);
+  const BodyComponent = resolveComponent(registry, "MessageBody", DefaultMessageBody);
 
+  const { id, sender, created_at, edited_at, type } = message;
   const status = message._local?.status;
   const isAgent = (message.sender_kind ?? message.chatomorigin) === "agent";
-  const isDeleted = message.type === "deleted";
-  const displayName = authorName ?? message.sender.id;
-  const time = useMemo(() => timeOf(message.created_at), [message.created_at]);
+  const isDeleted = type === "deleted";
+  const displayName = authorName ?? sender.id;
+  const time = formatClockTime(created_at);
 
-  const className =
-    "chatom-message" +
-    (own ? " chatom-message--own" : "") +
-    (grouped ? " chatom-message--grouped" : "") +
-    (status === "pending" ? " chatom-message--pending" : "") +
-    (status === "failed" ? " chatom-message--failed" : "") +
-    (isDeleted ? " chatom-message--deleted" : "");
+  const className = cx(
+    "chatom-message",
+    own && "chatom-message--own",
+    grouped && "chatom-message--grouped",
+    status === "pending" && "chatom-message--pending",
+    status === "failed" && "chatom-message--failed",
+    isDeleted && "chatom-message--deleted",
+    extraClass,
+  );
+  const agent = isAgent ? t("agent", "Agent") : "";
 
   return (
     <div
       className={className}
       data-testid="message"
-      data-message-id={message.id}
+      data-message-id={id}
       data-actor-kind={isAgent ? "agent" : "human"}
     >
       <div className="chatom-message__avatar-slot">
         {!grouped && (
-
-          <AvatarComponent
-            id={message.sender.id}
-            name={displayName}
-            src={authorAvatar ?? null}
-            size="sm"
-          />
+          <AvatarComponent id={sender.id} name={displayName} src={authorAvatar ?? null} size="sm" />
         )}
       </div>
 
       <div className="chatom-message__content">
-        {!grouped && !own && (
-          <span className="chatom-message__author">{displayName}</span>
-        )}
+        {!grouped && !own && <span className="chatom-message__author">{displayName}</span>}
 
         <div className="chatom-message__bubble">
-          <BodyComponent
-            message={message}
-            resolveMention={resolveMention}
-            onMentionClick={onMentionClick}
-          />
+          <BodyComponent message={message} resolveMention={resolveMention} onMentionClick={onMentionClick} />
         </div>
 
         <div className="chatom-message__meta">
-          {isAgent && <span className="chatom-message__agent" aria-label="Agent">Agent</span>}
+          {isAgent && <span className="chatom-message__agent" aria-label={agent}>{agent}</span>}
           {time && (
-            <time
-              className="chatom-message__time"
-              dateTime={message.created_at ?? undefined}
-            >
+            <time className="chatom-message__time" dateTime={created_at ?? undefined}>
               {time}
             </time>
           )}
-          {message.edited_at && !isDeleted && (
-            <span className="chatom-message__edited">edited</span>
+          {edited_at && !isDeleted && (
+            <span className="chatom-message__edited">{t("edited", "edited")}</span>
           )}
           {status === "pending" && (
-            <span className="chatom-message__indicator" aria-label="Sending">
-              …
-            </span>
+            <span className="chatom-message__indicator" aria-label={t("sending", "Sending")}>…</span>
           )}
           {status === "failed" && (
-            <button
-              type="button"
-              className="chatom-message__retry"
-              onClick={() => onRetry?.(message.id)}
-            >
-              Retry
+            <button type="button" className="chatom-message__retry" onClick={() => onRetry?.(id)}>
+              {t("retry", "Retry")}
             </button>
           )}
         </div>

@@ -17,6 +17,7 @@
  */
 import { computed } from "vue";
 import type { Attachment, FileReference } from "@axiomasoft/chatom";
+import { safeAttachmentUrl } from "../shared/mediaUrl.js";
 
 const props = defineProps<{
   /** The files of the message. */
@@ -26,21 +27,9 @@ const props = defineProps<{
 const items = computed(() =>
   props.files.map((attachment) => ({
     attachment,
-    url: safeUrl(attachment.url),
+    url: safeAttachmentUrl(attachment.url) ?? null,
   })),
 );
-
-/**
- * Allowlisted protocols for an attachment url. Attachments are downloadable/viewable
- * binaries, so http/https only (no `mailto:`, never `data:`/`javascript:`).
- */
-const SAFE_PROTOCOL = /^https?:\/\/\S/i;
-
-/** A protocol-allowlisted, trimmed url, or `null` when unsafe/absent. */
-function safeUrl(value: unknown): string | null {
-  const raw = typeof value === "string" ? value.trim() : "";
-  return raw !== "" && !/[\u0000-\u001F\u007F]/.test(raw) && SAFE_PROTOCOL.test(raw) ? raw : null;
-}
 
 /** A type → emoji icon for the non-image file chip. */
 function icon(type: Attachment["type"]): string {

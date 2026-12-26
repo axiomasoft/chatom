@@ -6,6 +6,7 @@ namespace Chatom\Internal\Bootstrap;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Internal\Providers\EloquentUserProvider;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Agents\Contracts\AgentReplyPruner;
@@ -162,9 +163,10 @@ final class CoreBindings
         $app->bind(DefinitionsLoader::class);
 
         $app->scoped(ActorDirectory::class, static function (Application $app): ActorDirectory {
-            $classes = $app->make(ActorSettings::class)->providers;
+            $settings = $app->make(ActorSettings::class);
+            $classes = $settings->providers;
 
-            if ($classes === []) {
+            if ($classes === [] && $settings->includeDefaultUserProvider) {
                 $classes = [EloquentUserProvider::class];
             }
 
@@ -182,6 +184,11 @@ final class CoreBindings
                 },
                 $classes,
             );
+
+            if ($settings->includeDefaultUserProvider
+                && ! array_any($providers, static fn (ActorProvider $provider): bool => $provider->type() === ActorRef::USER)) {
+                $providers[] = $app->make(EloquentUserProvider::class);
+            }
 
             return new ActorRegistry($providers);
         });

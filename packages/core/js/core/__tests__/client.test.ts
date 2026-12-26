@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ChatomApiError, ChatomClient, createChatomClient } from "../index.js";
 import { makeFetch } from "./helpers.js";
@@ -413,6 +413,42 @@ describe("error contract → ChatomApiError", () => {
     expect(e.error).toBe("rate_limit_exceeded");
     expect(e.retryAfter).toBe(30);
   });
+
+  it("parses Problem Details error pointers matching Object.prototype properties safely", async () => {
+    const { chat } = client([
+      {
+        status: 422,
+        json: {
+          type: "urn:chatom:problem:validation_failed",
+          title: "Validation failed",
+          code: "validation_failed",
+          status: 422,
+          detail: "Invalid fields.",
+          instance: "/chatom",
+          errors: [
+            { pointer: "constructor", detail: "bad constructor" },
+            { pointer: "toString", detail: "bad toString" },
+            { pointer: "__proto__", detail: "bad proto" },
+            { pointer: "__proto__", detail: "still bad proto" },
+          ],
+        },
+      },
+    ]);
+
+    const err = await chat.messages
+      .send("01J", { body: "hi" })
+      .catch((caught: unknown) => caught);
+
+    expect(err).toBeInstanceOf(ChatomApiError);
+    const apiError = err as ChatomApiError;
+    expect(apiError.errors).toBeDefined();
+    expect(Object.getPrototypeOf(apiError.errors)).toBeNull();
+    if (apiError.errors !== undefined) {
+      expect(Reflect.get(apiError.errors, "constructor")).toEqual(["bad constructor"]);
+      expect(Reflect.get(apiError.errors, "toString")).toEqual(["bad toString"]);
+      expect(Reflect.get(apiError.errors, "__proto__")).toEqual(["bad proto", "still bad proto"]);
+    }
+  });
 });
 
 describe("createChatomClient factory", () => {
@@ -471,3 +507,136 @@ describe("remaining endpoint contracts", () => {
     expect(fake.last()).toMatchObject({ method: "POST", url: `${BASE}/channels/c/typing/stop` });
   });
 });
+
+describe("flexible HTTP transport options", () => {
+  it("forwards credentials to fetch and supports per-request override", async () => {
+    const seen: (RequestCredentials | undefined)[] = [];
+    const fetch = (_url: string, init?: RequestInit) => {
+      seen.push(init?.credentials);
+      return Promise.resolve(new Response(JSON.stringify({ data: [] }), { status: 200 }));
+    };
+    const chat = new ChatomClient({ baseUrl: BASE, fetch, credentials: "include" });
+    await chat.channels.list();
+    await chat.context.http.request("GET", "/channels", { credentials: "same-origin" });
+    expect(seen).toEqual(["include", "same-origin"]);
+  });
+
+  it("aborts requests after timeoutMs and respects caller signal alongside timeoutMs", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetch = (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          const fail = () => {
+            reject(init?.signal?.reason instanceof Error ? init.signal.reason : new Error("aborted"));
+          };
+          if (init?.signal?.aborted) {
+            fail();
+            return;
+          }
+          init?.signal?.addEventListener("abort", fail, { once: true });
+        });
+
+      const chat = new ChatomClient({ baseUrl: BASE, fetch, timeoutMs: 250 });
+      const timedOut = chat.channels.get("c1");
+      const timeoutAssertion = expect(timedOut).rejects.toThrow(/timed out/i);
+      await vi.advanceTimersByTimeAsync(250);
+      await timeoutAssertion;
+
+      const caller = new AbortController();
+      const cancelled = chat.channels.get("c2", { signal: caller.signal });
+      const cancelAssertion = expect(cancelled).rejects.toThrow("caller-stop");
+      caller.abort(new Error("caller-stop"));
+      await cancelAssertion;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("runs onRequest, onResponse, and onError with retry and refreshed auth headers", async () => {
+    let token = "expired";
+    const seenHeaders: Record<string, string>[] = [];
+    const responses: { url: string; method: string; status: number }[] = [];
+    const attempts: number[] = [];
+
+    const fetch = (_url: string, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      seenHeaders.push({ ...headers });
+      if (headers.Authorization === "Bearer expired") {
+        return Promise.resolve(new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 }));
+      }
+      return Promise.resolve(new Response(JSON.stringify({ data: { id: "c1", name: "General" } }), { status: 200 }));
+    };
+
+    const chat = new ChatomClient({
+      baseUrl: BASE,
+      fetch,
+      auth: () => ({ Authorization: `Bearer ${token}` }),
+      onRequest: (ctx) => {
+        ctx.headers["X-Trace"] = "trace-1";
+      },
+      onResponse: (res, ctx) => {
+        responses.push({ url: ctx.url, method: ctx.method, status: res.status });
+      },
+      onError: async (error, ctx, retry) => {
+        attempts.push(ctx.attempt);
+        if (error.status === 401 && ctx.attempt === 1) {
+          token = "fresh";
+          return retry();
+        }
+        return undefined;
+      },
+    });
+
+    const channel = await chat.channels.get("c1");
+    expect(channel.id).toBe("c1");
+    expect(attempts).toEqual([1]);
+    expect(seenHeaders.map((h) => [h.Authorization, h["X-Trace"]])).toEqual([
+      ["Bearer expired", "trace-1"],
+      ["Bearer fresh", "trace-1"],
+    ]);
+    expect(responses.map((r) => r.status)).toEqual([401, 200]);
+
+    // Returning void from onError rethrows the ChatomApiError.
+    const failing = new ChatomClient({
+      baseUrl: BASE,
+      fetch: () => Promise.resolve(new Response("boom", { status: 500 })),
+      onError: () => undefined,
+    });
+    await expect(failing.channels.get("c1")).rejects.toMatchObject({ status: 500 });
+  });
+
+  it("transmits space via header or omits it according to spaceTransport", async () => {
+    const headerCalls: { url: string; headers: Record<string, string> }[] = [];
+    const headerClient = new ChatomClient({
+      baseUrl: BASE,
+      space: "support",
+      spaceTransport: { header: "X-Chatom-Space" },
+      fetch: (url, init) => {
+        headerCalls.push({ url, headers: { ...((init?.headers ?? {}) as Record<string, string>) } });
+        return Promise.resolve(new Response(JSON.stringify({ data: { id: "c1" } }), { status: 200 }));
+      },
+    });
+
+    await headerClient.channels.get("c1");
+    await headerClient.channels.get("c1", { space: "billing" });
+    expect(headerCalls[0]?.url).toBe(`${BASE}/channels/c1`);
+    expect(headerCalls[0]?.headers["X-Chatom-Space"]).toBe("support");
+    expect(headerCalls[1]?.url).toBe(`${BASE}/channels/c1`);
+    expect(headerCalls[1]?.headers["X-Chatom-Space"]).toBe("billing");
+
+    const noneCalls: { url: string; headers: Record<string, string> }[] = [];
+    const noneClient = new ChatomClient({
+      baseUrl: BASE,
+      space: "subdomain-space",
+      spaceTransport: "none",
+      fetch: (url, init) => {
+        noneCalls.push({ url, headers: { ...((init?.headers ?? {}) as Record<string, string>) } });
+        return Promise.resolve(new Response(JSON.stringify({ data: { id: "c1" } }), { status: 200 }));
+      },
+    });
+    await noneClient.channels.get("c1");
+    expect(noneCalls[0]?.url).toBe(`${BASE}/channels/c1`);
+    expect(noneCalls[0]?.headers["X-Chatom-Space"]).toBeUndefined();
+  });
+});
+

@@ -15,29 +15,17 @@ use Chatom\Forum\Enums\ForumFeedOrder;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
-use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
-use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicViewerState;
-use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Http\Requests\AcceptAnswerRequest;
 use Chatom\Forum\Topics\Internal\Http\Requests\CreateTopicRequest;
-use Chatom\Forum\Topics\Internal\Http\Resources\ForumPostAccepted;
-use Chatom\Forum\Topics\Internal\Http\Resources\ForumTopicResource;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
-use Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization;
 use Chatom\Forum\Topics\Internal\Services\ForumTopicReads;
-use Chatom\Forum\Topics\Internal\Services\ForumTopicWithheldPointers;
-use Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote;
-use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
+use Chatom\Forum\Topics\Internal\Services\ForumTopicViewAssembler;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
-use Chatom\Messages\Contracts\MessageSnapshotReader;
-use Chatom\Messages\Contracts\MessageViewerProjection;
-use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
-use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Data\Page;
 use Illuminate\Http\JsonResponse;
@@ -66,14 +54,11 @@ final class ForumTopicController extends HttpController
     public function __construct(
         private readonly ForumOperations $operations,
         private readonly ForumTopicReadRepository $topics,
-        private readonly ForumTopicAuthorization $authorization,
-        private readonly MessageViewerProjection $viewerProjection,
-        private readonly ForumVoteReadRepository $votes,
-        private readonly ForumReadStateReadRepository $readState,
         private readonly ForumPostReadRepository $posts,
-        private readonly MessageSnapshotReader $snapshots,
-        private readonly ForumTopicWithheldPointers $withheldPointers,
         private readonly ForumTopicReads $reads,
+        private readonly ForumTopicViewAssembler $views,
+        private readonly ActorDirectory $actors,
+        private readonly PaginationLimits $pagination,
     ) {}
 
     /**
@@ -88,48 +73,25 @@ final class ForumTopicController extends HttpController
     {
         $space = $this->space($request);
         $viewer = $this->actor($request);
-        $memberId = resolve(ActorDirectory::class)->refOf($viewer);
+        $memberId = $this->actors->refOf($viewer);
 
         try {
             ['page' => $topics, 'scope' => $scope] = $this->reads->feedRows(new ForumFeedQuery(
-                SpaceId::from($space), $memberId,
-                $this->optionalString($request, 'category'), $this->optionalString($request, 'tag'),
+                SpaceId::from($space),
+                $memberId,
+                $this->optionalString($request, 'category'),
+                $this->optionalString($request, 'tag'),
                 ForumFeedOrder::tryFrom($this->optionalString($request, 'sort') ?? '') ?? ForumFeedOrder::New,
-                $this->inputCursor($request), min(100, resolve(PaginationLimits::class)->clamp($this->paginationLimit($request) ?? 20)),
+                $this->inputCursor($request),
+                min(100, $this->pagination->clamp($this->paginationLimit($request) ?? 20)),
             ));
         } catch (InvalidArgumentException $error) {
             throw ValidationException::withMessages(['query' => [$error->getMessage()]]);
         }
+
         $request->attributes->set('chatom_cursor_scope', $scope);
 
-        // Per-viewer UNREAD indicator, BATCHED across the whole page: one query for the
-        // viewer's watermarks and read cursors (WHERE member_id=? AND channel_id IN (...)),
-        // one grouped query for each topic's latest post ordinal, one for the viewer's muted topics
-        // — no per-topic N+1.
-        $channelIds = array_map(
-            static fn (ForumTopic $topic): string => (string) $topic->channel_id,
-            array_values($topics->items()),
-        );
-
-        [$watermarks, $unreadCounts] = $this->readState->watermarksAndUnreadCountsFor(memberId: $memberId, channelIds: $channelIds);
-        $latestPostNumbers = $this->readState->latestPostNumbersFor(channelIds: $channelIds);
-        $mutedChannelIds = $this->readState->mutedTopicChannelIds(memberId: $memberId, channelIds: $channelIds);
-
-        $masked = $this->withheldPointers->forViewer($topics->items(), $viewer, $space);
-
-        $topics->through(
-            fn (ForumTopic $topic): ForumTopicResource => ForumTopicResource::make($topic)
-                ->withMaskedMessages($masked[(string) $topic->channel_id] ?? [])
-                ->withViewerState(ForumTopicViewerState::forTopic(
-                    channelId: (string) $topic->channel_id,
-                    watermarks: $watermarks,
-                    latestPostNumbers: $latestPostNumbers,
-                    mutedChannelIds: $mutedChannelIds,
-                    unreadCounts: $unreadCounts,
-                )),
-        );
-
-        return ForumTopicResource::collection($topics)->response();
+        return $this->views->enrichFeed($topics, $viewer, $memberId, $space)->response();
     }
 
     /**
@@ -154,8 +116,7 @@ final class ForumTopicController extends HttpController
             clientKey: $request->idempotencyKey(),
         ));
 
-        return ForumTopicResource::make($topic)
-            ->withMaskedMessages($this->withheldPointers->forViewer([$topic], $author, $this->space($request))[(string) $topic->channel_id] ?? [])
+        return $this->views->topicResource($topic, $author, $this->space($request))
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
     }
@@ -184,9 +145,7 @@ final class ForumTopicController extends HttpController
             acceptor: $actor,
         ));
 
-        return ForumTopicResource::make($accepted)
-            ->withMaskedMessages($this->withheldPointers->forViewer([$accepted], $actor, $this->space($request))[(string) $accepted->channel_id] ?? [])
-            ->response();
+        return $this->views->topicResource($accepted, $actor, $this->space($request))->response();
     }
 
     /**
@@ -199,7 +158,7 @@ final class ForumTopicController extends HttpController
         $space = $this->space($request);
         $spaceId = SpaceId::from($space);
         $actor = $this->actor($request);
-        $actorRef = resolve(ActorDirectory::class)->refOf($actor);
+        $actorRef = $this->actors->refOf($actor);
 
         try {
             $topic = $this->reads->visibleTopic(new ForumTopicQuery($spaceId, $actorRef, $slug));
@@ -210,76 +169,29 @@ final class ForumTopicController extends HttpController
         if (! $topic instanceof ForumTopic) {
             throw ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}].");
         }
+
         $channel = $this->forumChannel($request, (string) $topic->channel_id, ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}]."));
+        $perPage = $this->paginationLimit($request) ?? 50;
 
         // A moderator (DeleteAnyMessage on the topic channel) sees hidden posts (flagged
         // for review); a non-moderator's page excludes them. This is a ROW filter over the
         // SAME cursor key core uses (created_at + id), so paging stays stable per viewer —
         // a hidden post simply drops out, the cursor never shifts.
-        $posts = $this->resolvePosts($request, $channel, $actorRef, $space);
-
-        $views = $posts->items;
-        $snapshots = $this->snapshots->findMany($spaceId, array_map(static fn (MessageView $view): MessageId => $view->id, $views));
-        $viewerState = $this->viewerProjection->forPage($spaceId, $actorRef, $snapshots, $channel->id);
-
-        // can_accept is a FORUM concern (core's ViewerProjection knows nothing about
-        // AcceptAnswer), computed ONCE per request through the SAME evaluator the
-        // accept endpoint enforces (ForumTopicAuthorization::canAcceptAnswer) — never
-        // reimplemented inline, never per-post (uniform across the whole page, since
-        // every post on this page belongs to this topic's own channel).
-        $canAccept = $this->authorization->canAcceptAnswer(channel: $channel, actor: $actor);
-
-        // Forum votes are NOT a core extension, so they do NOT flow through
-        // ViewerProjection. Add the forum vote alongside it, BATCHED: one query for the
-        // viewer's own votes across the page and one for the shared aggregates (no
-        // N+1). The per-viewer myVote is merged under viewer_state.vote (correct per
-        // distinct viewer); the shared score/up/down rides on the post resource.
-        $messageIds = array_map(static fn (MessageView $view): string => $view->id->value, $views);
-
-        $ownVotes = $this->votes->ownVotesForViewer(
-            messageIds: $messageIds,
-            memberId: $actorRef,
+        $posts = $this->resolvePosts($request, $channel, $actorRef, $space, $perPage);
+        $postsEnvelope = $this->views->assemblePostsEnvelope(
+            request: $request,
+            topic: $topic,
+            channel: $channel,
+            posts: $posts,
+            actor: $actor,
+            actorRef: $actorRef,
+            spaceId: $spaceId,
+            perPage: $perPage,
         );
 
-        $voteStats = $this->votes->statsForMessages(messageIds: $messageIds);
+        $knownVisibleIds = array_map(static fn (MessageView $view): string => $view->id->value, $posts->items);
 
-        // The topic's single accepted-answer pointer, read once from the already-loaded
-        // topic (no extra query) — each post is flagged is_accepted against it below.
-        $acceptedMessageId = $topic->accepted_message_id !== null
-            ? (string) $topic->accepted_message_id
-            : null;
-
-        $postsResources = array_map(
-            fn (MessageView $message): MessageResource => MessageResource::make($message)
-                ->withViewerState($this->mergeCanAccept(
-                    state: $this->mergeVoteState(
-                        state: $viewerState[$message->id->value]->data ?? [],
-                        messageId: $message->id->value,
-                        ownVotes: $ownVotes,
-                    ),
-                    canAccept: $canAccept,
-                ))
-                ->withSpaceExtras([
-                    ...ForumPostVote::extra(
-                        messageId: $message->id->value,
-                        voteStats: $voteStats,
-                    ),
-                    ...ForumPostAccepted::extra(
-                        messageId: $message->id->value,
-                        acceptedMessageId: $acceptedMessageId,
-                    ),
-                ]),
-            $views,
-        );
-
-        $postsEnvelope = StoredValue::map(MessageResource::collection($postsResources)->response($request)->getData(assoc: true));
-        $postsEnvelope['links'] = ['first' => null, 'last' => null, 'prev' => null,
-            'next' => $posts->nextCursor === null ? null : $request->fullUrlWithQuery(['cursor' => $posts->nextCursor])];
-        $postsEnvelope['meta'] = ['path' => $request->url(), 'per_page' => $this->paginationLimit($request) ?? 50,
-            'cursor' => $posts->nextCursor, 'next_cursor' => $posts->nextCursor, 'prev_cursor' => null];
-
-        return ForumTopicResource::make($topic)
-            ->withMaskedMessages($this->withheldPointers->forViewer([$topic], $actor, $space)[(string) $topic->channel_id] ?? [])
+        return $this->views->topicResource($topic, $actor, $space, knownVisibleIds: $knownVisibleIds)
             ->additional(['posts' => $postsEnvelope])
             ->response();
     }
@@ -313,70 +225,15 @@ final class ForumTopicController extends HttpController
      *
      * @return Page<MessageView>
      */
-    private function resolvePosts(Request $request, ChannelSnapshot $channel, ActorRef $viewer, string $space): Page
+    private function resolvePosts(Request $request, ChannelSnapshot $channel, ActorRef $viewer, string $space, int $limit): Page
     {
-        $cursor = $request->query('cursor');
-
-        if ($cursor !== null && ! is_string($cursor)) {
-            throw ValidationException::withMessages(['cursor' => ['The cursor must be a string.']]);
-        }
-
         return $this->posts->history(
             channelId: $channel->id->value,
             viewer: $viewer,
-            cursor: $cursor,
-            limit: $this->paginationLimit($request) ?? 50,
+            cursor: $this->inputCursor($request),
+            limit: $limit,
             space: $space,
         );
-    }
-
-    /**
-     * Merge the VIEWER-SPECIFIC forum vote into the message's viewer_state alongside
-     * the core own_reactions + extension state: viewer_state.vote = { myVote } — the
-     * per-viewer optimistic-UI truth. Attached ONLY when the viewer has actually voted,
-     * so a non-voter contributes no vote state and viewer_state stays sparse/null (the
-     * projection contract — a viewer with no state gets a null viewer_state). The
-     * SHARED score/up/down rides on the post resource (ForumPostVote::extra), NEVER
-     * here, so a cached shared resource never carries one viewer's ballot.
-     *
-     * @param  array<string, mixed>  $state
-     * @param  array<string, int>  $ownVotes
-     * @return array<string, mixed>
-     */
-    private function mergeVoteState(array $state, string $messageId, array $ownVotes): array
-    {
-        $myVote = $ownVotes[$messageId] ?? 0;
-
-        if ($myVote !== 0) {
-            $state['vote'] = ['myVote' => $myVote];
-        }
-
-        return $state;
-    }
-
-    /**
-     * Merge the topic-level can_accept capability into a post's viewer_state,
-     * mirroring core's can_edit/can_delete: explicit-when-member, absent otherwise.
-     * The capabilities block only exists when the viewer IS a member (core populated
-     * can_edit/can_delete for it); when the viewer is not a member there is no
-     * capabilities key at all, and we must NOT fabricate one just for can_accept —
-     * viewer_state stays sparse (canAcceptAnswer is false for a non-member anyway, so
-     * this never contradicts the invariant). can_accept is UNIFORM across the whole
-     * page — a single canAcceptAnswer() evaluation reused for every post, never a
-     * per-post authorization query.
-     *
-     * @param  array<string, mixed>  $state
-     * @return array<string, mixed>
-     */
-    private function mergeCanAccept(array $state, bool $canAccept): array
-    {
-        if (! isset($state['capabilities']) || ! is_array($state['capabilities'])) {
-            return $state;
-        }
-
-        $state['capabilities']['can_accept'] = $canAccept;
-
-        return $state;
     }
 
     private function optionalString(Request $request, string $key): ?string

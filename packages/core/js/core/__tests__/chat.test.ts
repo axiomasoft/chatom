@@ -1276,3 +1276,151 @@ describe("review regressions", () => {
     chat.disconnect();
   });
 });
+
+describe("ChatomChat — typed ActorRef acting identity", () => {
+  it("subscribes to chatom.user.staff:42, tags optimistic sends, updates staff unread counts, and preserves actorType on setUser", async () => {
+    const staff = { type: "staff", id: "42" };
+    const sent = serverMessage({
+      id: "m-srv",
+      channel_id: "c",
+      sender: staff,
+      body: "hello staff",
+      client_message_id: "cid-1",
+    });
+    const fake = makeFetch([
+      { json: sent },
+      {
+        json: {
+          channel_id: "c",
+          member: staff,
+          last_read_message_id: "m-srv",
+          last_read_position: 1,
+          unread_count: 0,
+        },
+      },
+    ]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({
+      client,
+      transport,
+      actor: staff,
+      generateId: () => "cid-1",
+    });
+
+    expect(chat.effectiveActor).toEqual(staff);
+    expect(chat.effectiveUserId).toBe("42");
+
+    chat.connect();
+    expect(transport.hasSubscription("chatom.user.staff:42")).toBe(true);
+    expect(transport.hasSubscription("chatom.user.user:42")).toBe(false);
+
+    // Optimistic send authors placeholder with typed staff sender.
+    const sentHandle = chat.channel("c").send("hello staff");
+    expect(chat.store.messages("c")[0]?.sender).toEqual(staff);
+    await sentHandle.result;
+
+    // markRead updates the staff:42 unread bucket (leaving user:42 untouched).
+    chat.store.applyMessageRead("c", staff, null, 3);
+    chat.store.applyMessageRead("c", { type: "user", id: "42" }, null, 7);
+    await chat.channel("c").markRead("m-srv");
+    expect(chat.store.snapshot().unreadCounts?.c?.["staff:42"]).toBe(0);
+    expect(chat.store.snapshot().unreadCounts?.c?.["user:42"]).toBe(7);
+
+    // setUser keeps the current actorType ("staff"), while setActor switches both type and id.
+    chat.setUser("99");
+    expect(chat.effectiveActor).toEqual({ type: "staff", id: "99" });
+    expect(transport.hasSubscription("chatom.user.staff:42")).toBe(false);
+    expect(transport.hasSubscription("chatom.user.staff:99")).toBe(true);
+
+    chat.setActor({ type: "bot", id: "7" });
+    expect(chat.effectiveActor).toEqual({ type: "bot", id: "7" });
+    expect(transport.hasSubscription("chatom.user.bot:7")).toBe(true);
+    chat.disconnect();
+  });
+
+  it("combines actorType with userId when actor is not explicitly passed", () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client, transport, userId: "42", actorType: "staff" });
+    chat.connect();
+    expect(chat.effectiveActor).toEqual({ type: "staff", id: "42" });
+    expect(transport.hasSubscription("chatom.user.staff:42")).toBe(true);
+    chat.disconnect();
+  });
+});
+
+describe("ChatomChat — channelNamer and custom eventHandlers", () => {
+  it("uses custom channelNamer for channel subscriptions, presenceChannel, and user channel", () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({
+      client,
+      transport,
+      actor: { type: "staff", id: "42" },
+      channelNamer: {
+        channel: (id) => `custom.ch.${id}`,
+        user: (actor) => `custom.inbox.${actor.type}.${actor.id}`,
+      },
+    });
+
+    chat.connect();
+    chat.ensureChannelSubscription("c-1");
+
+    expect(transport.hasSubscription("custom.ch.c-1")).toBe(true);
+    expect(transport.hasSubscription("custom.inbox.staff.42")).toBe(true);
+    expect(chat.channel("c-1").presenceChannel()).toBe("custom.ch.c-1");
+    chat.disconnect();
+  });
+
+  it("dispatches custom wire events to eventHandlers with deduplication and prototype safety", () => {
+    const client = new ChatomClient({ baseUrl: BASE });
+    const transport = new FakeTransport();
+    const handled: { type: string; id: string; storeMatched: boolean }[] = [];
+    const unknown = vi.fn();
+    const chat = new ChatomChat({
+      client,
+      transport,
+      actor: { type: "user", id: "42" },
+      onUnknownEvent: unknown,
+      eventHandlers: {
+        "acme.poll.closed": (event, store) => {
+          handled.push({ type: event.type, id: event.id, storeMatched: store === chat.store });
+        },
+      },
+    });
+
+    chat.connect();
+    chat.ensureChannelSubscription("c");
+
+    const customEnvelope = {
+      ...eventEnvelope("chatom.acme.poll.closed", { id: "evt-1", data: { channel_id: "c", poll_id: "p1" } }),
+      type: "acme.poll.closed",
+    };
+    transport.emit(channelName("c"), "acme.poll.closed", customEnvelope);
+    // Duplicate (source, id) must be deduplicated.
+    transport.emit(channelName("c"), "acme.poll.closed", customEnvelope);
+    expect(handled).toEqual([{ type: "acme.poll.closed", id: "evt-1", storeMatched: true }]);
+    expect(unknown).not.toHaveBeenCalled();
+
+    // Prototype keys (e.g. "toString") must never be invoked as handlers.
+    const protoEnvelope = {
+      ...eventEnvelope("chatom.proto.test", { id: "evt-proto", data: { channel_id: "c" } }),
+      type: "toString",
+    };
+    transport.emit(channelName("c"), "toString", protoEnvelope);
+    expect(unknown).toHaveBeenCalledTimes(1);
+
+    // Actor-level custom event without channel_id on user private channel.
+    const userEvent = {
+      ...eventEnvelope("chatom.acme.poll.closed", { id: "evt-2", data: { poll_id: "p2" } }),
+      type: "acme.poll.closed",
+    };
+    transport.emit("chatom.user.user:42", "acme.poll.closed", userEvent);
+    expect(handled).toHaveLength(2);
+    expect(handled[1]?.id).toBe("evt-2");
+    chat.disconnect();
+  });
+});
+
+

@@ -47,7 +47,11 @@ export function useReactions(
   ));
   const scope = useMemo(() => {
     const own = source?.own_reactions;
-    return { chat, channelId, messageId, mine: new Set(Array.isArray(own) ? own.filter((emoji): emoji is string => typeof emoji === "string") : []), pending: new Set<string>() };
+    return {
+      key: [chat, channelId, messageId],
+      mine: new Set(Array.isArray(own) ? own.filter((e): e is string => typeof e === "string") : []),
+      pending: new Set<string>(),
+    };
   }, [chat, channelId, messageId, source]);
   const [local, setLocal] = useState<{ scope: typeof scope; mine: ReadonlySet<string> } | null>(null);
   const mine = local?.scope === scope ? local.mine : scope.mine;
@@ -56,30 +60,30 @@ export function useReactions(
     if (scope.pending.has(emoji)) return;
     scope.pending.add(emoji);
     const had = mine.has(emoji);
-    const update = (present: boolean) => { setLocal((previous) => {
-      const next = new Set(previous?.scope === scope ? previous.mine : mine);
-      if (present) next.add(emoji); else next.delete(emoji);
-      return { scope, mine: next };
-    }); };
+    const update = (nextPresent: boolean, onlyIfActive = false) => {
+      setLocal((previous) => {
+        if (onlyIfActive && previous?.scope !== scope) return previous;
+        const next = new Set(previous?.scope === scope ? previous.mine : mine);
+        if (nextPresent) next.add(emoji); else next.delete(emoji);
+        return { scope, mine: next };
+      });
+    };
     update(present);
     try {
       await (present ? handle.react(messageId, emoji) : handle.unreact(messageId, emoji));
     } catch (error) {
       // A stale request cannot replace the ownership state of a different message.
-      setLocal((previous) => {
-        if (previous?.scope !== scope) return previous;
-        const reverted = new Set(previous.mine);
-        if (had) reverted.add(emoji); else reverted.delete(emoji);
-        return { scope, mine: reverted };
-      });
+      update(had, true);
       throw error;
     } finally {
       scope.pending.delete(emoji);
     }
   }, [scope, mine, handle, messageId]);
-  const add = useCallback((emoji: string) => change(emoji, true), [change]);
-  const remove = useCallback((emoji: string) => change(emoji, false), [change]);
-  const toggle = useCallback((emoji: string) => change(emoji, !mine.has(emoji)), [change, mine]);
-  const hasMine = useCallback((emoji: string) => mine.has(emoji), [mine]);
-  return { add, remove, toggle, hasMine, mine };
+  return {
+    add: (emoji) => change(emoji, true),
+    remove: (emoji) => change(emoji, false),
+    toggle: (emoji) => change(emoji, !mine.has(emoji)),
+    hasMine: (emoji) => mine.has(emoji),
+    mine,
+  };
 }

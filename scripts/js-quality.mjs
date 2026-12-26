@@ -233,7 +233,7 @@ export function checkBundleGraph(repo = root) {
     if (!existsSync(dist)) continue;
     for (const name of readdirSync(dist, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
       if (name in kinds) entries.push({ kind: name, owner, directory: join(dist, name), label: owner === "core" ? name : `${owner}/${name}` });
-      else if (owner === "core" && !["widget", "generated"].includes(name)) {
+      else if (owner === "core" && !["widget", "generated", "shared"].includes(name)) {
         violations.push(`${relative(repo, join(dist, name))}: companion output remains in core`);
       }
     }

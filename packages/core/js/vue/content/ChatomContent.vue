@@ -117,10 +117,14 @@ const registry = computed<Readonly<NodeRegistry>>(() => ({
   ...provided,
 }));
 
+const EMPTY_NODES: readonly MessageExtension[] = [];
+const EMPTY_ATTACHMENTS: readonly Attachment[] = [];
+const EMPTY_MAP: ReadonlyMap<string, MessageExtension> = new Map();
+
 // Resolved extension state for the subtree, so a renderer (or `useExtensionState`)
 // can resolve its own instance by `instanceId`. Kept reactive via a computed.
 const extensionState = computed<readonly MessageExtension[]>(
-  () => props.nodes ?? [],
+  () => props.nodes ?? EMPTY_NODES,
 );
 provideExtensionState(extensionState);
 
@@ -136,174 +140,85 @@ const messageContext = computed<MessageContext>(() => ({
 provideMessageContext(messageContext);
 
 const attachments = computed<readonly Attachment[]>(
-  () => props.attachments ?? [],
+  () => props.attachments ?? EMPTY_ATTACHMENTS,
 );
 
 const resolvedById = computed<ReadonlyMap<string, MessageExtension>>(
-  () => new Map((props.nodes ?? []).map((entry) => [entry.instanceId, entry])),
+  () => (props.nodes?.length ? new Map(props.nodes.map((entry) => [entry.instanceId, entry])) : EMPTY_MAP),
 );
 
-/** Read a node's optional `content` children, if it is a container. */
-function childrenOf(node: ChatomNode): ChatomNode[] | undefined {
-  const content = (node as { content?: unknown }).content;
-  return Array.isArray(content) ? (content as ChatomNode[]) : undefined;
-}
+const onMentionClick = (actor: ActorRef): void => { emit("mention-click", actor); };
 
-/** The walked children of a container node, as a slot-renderable VNode list. */
 function renderChildren(node: ChatomNode, depth: number): VNode[] {
-  return (childrenOf(node) ?? []).map((child, i) =>
-    renderNode(child, keyFor(child, i), depth),
-  );
+  const content = (node as { content?: unknown }).content;
+  return Array.isArray(content)
+    ? (content as ChatomNode[]).map((child, i) => renderNode(child, keyFor(child, i), depth))
+    : [];
 }
 
-/** Resolve a node's renderer; an extension prefers its per-slug renderer. */
 function resolve(node: ChatomNode, reg: Readonly<NodeRegistry>): Component {
   if (node.type === "extension") {
     const attrs = (node as ChatomExtensionNode).attrs;
     if (resolvedById.value.get(attrs.instanceId)?.status === "unknown") {
-      return required(BASE_NODES.extension);
+      return BASE_NODES.extension ?? UnknownNode;
     }
-    const ext = attrs.ext;
-    const slugRenderer = ext && Object.hasOwn(reg, ext) ? reg[ext] : undefined;
-    if (slugRenderer) {
-      return slugRenderer;
-    }
+    const slug = attrs.ext && Object.hasOwn(reg, attrs.ext) ? reg[attrs.ext] : undefined;
+    if (slug) return slug;
   }
   return (Object.hasOwn(reg, node.type) ? reg[node.type] : undefined) ?? reg.unknownNode ?? UnknownNode;
 }
 
-/**
- * Render one node to a VNode, shaping props per node type and recursing. `depth`
- * is the node's nesting level; once it exceeds `MAX_DEPTH` the node renders via
- * the placeholder fallback WITHOUT descending into its children — the recursion
- * stops, so a pathologically deep tree degrades gracefully instead of throwing.
- */
 function renderNode(node: ChatomNode, key: number | string, depth: number): VNode {
   const reg = registry.value;
-
-  // Depth guard: past the cap, render the node via the guaranteed fallback and
-  // do NOT recurse into its children. Never throw, never blank.
-  if (depth > MAX_DEPTH) {
-    const fallback = reg.unknownNode ?? UnknownNode;
-    return h(fallback, { key, node });
-  }
+  if (depth > MAX_DEPTH) return h(reg.unknownNode ?? UnknownNode, { key, node });
 
   const childDepth = depth + 1;
   const component = resolve(node, reg);
-  const onMention = {
-    onMentionClick: (actor: ActorRef) => { emit("mention-click", actor); },
-  };
+  const attrs = (node as { attrs?: Record<string, unknown> }).attrs ?? {};
 
   switch (node.type) {
     case "text": {
       const text = node as ChatomTextNode;
       return h(component, { key, text: text.text, marks: text.marks });
     }
-    case "mention": {
-      const attrs = (node as { attrs?: Record<string, unknown> }).attrs ?? {};
-      return h(component, {
-        key,
-        actor: mentionActor(attrs),
-        label: attrs.label,
-        ...onMention,
-      });
-    }
-    case "emoji": {
-      const attrs = (node as { attrs?: Record<string, unknown> }).attrs ?? {};
-      return h(component, {
-        key,
-        emoji: attrs.emoji,
-        shortcode: attrs.shortcode,
-      });
-    }
-    case "link": {
-      const attrs = (node as { attrs?: Record<string, unknown> }).attrs ?? {};
-      return h(
-        component,
-        { key, href: attrs.href },
-        { default: () => renderChildren(node, childDepth) },
-      );
-    }
-    case "paragraph": {
-      return h(
-        component,
-        { key },
-        { default: () => renderChildren(node, childDepth) },
-      );
-    }
+    case "mention":
+      return h(component, { key, actor: mentionActor(attrs), label: attrs.label, onMentionClick });
+    case "emoji":
+      return h(component, { key, emoji: attrs.emoji, shortcode: attrs.shortcode });
+    case "link":
+      return h(component, { key, href: attrs.href }, { default: () => renderChildren(node, childDepth) });
+    case "paragraph":
+      return h(component, { key }, { default: () => renderChildren(node, childDepth) });
     case "extension": {
-      // Per-slug renderer or the base extension fallback — both take
-      // the whole node. The renderer also receives the RESOLVED instance `state`
-      // (resolved `nodes[]` data merged OVER the node snapshot by
-      // `instanceId`) and the message `attachments[]` (for attachment-backed
-      // kinds). `mention-click` is forwarded for renderers that emit it.
-      //
-      // A STATEFUL renderer also gets the message context as props —
-      // `channelId`/`messageId` (from this document's host message) alongside the
-      // node's `instanceId`. With those three it can build its
-      // `useExtensionAction(channelId, messageId, instanceId)` target with no host
-      // shim. The same ids are available via `injectMessageContext()`; we pass
-      // props ONLY to extension renderers (not base nodes) to keep their props
-      // clean. The base ExtensionFallbackNode simply ignores the extra props.
-      const attrs = (node as ChatomExtensionNode).attrs;
-      const resolved = resolvedById.value.get(attrs.instanceId);
+      const extAttrs = (node as ChatomExtensionNode).attrs;
+      const resolved = resolvedById.value.get(extAttrs.instanceId);
       const renderedNode = resolved?.status === "unknown"
-        ? { ...node, attrs: { ...attrs, fallbackText: resolved.fallbackText ?? attrs.fallbackText } }
+        ? { ...node, attrs: { ...extAttrs, fallbackText: resolved.fallbackText ?? extAttrs.fallbackText } }
         : node;
-      const state = resolved !== undefined ? { ...attrs.data, ...resolved.data } : attrs.data;
       return h(component, {
         key,
         node: renderedNode,
-        state,
+        state: resolved !== undefined ? { ...extAttrs.data, ...resolved.data } : extAttrs.data,
         attachments: attachments.value,
         channelId: messageContext.value.channelId,
         messageId: messageContext.value.messageId,
-        instanceId: attrs.instanceId,
-        ...onMention,
+        instanceId: extAttrs.instanceId,
+        onMentionClick,
       });
     }
-    default: {
-      // Unknown node — hand the whole node to the fallback and walk any children
-      // (so an unknown CONTAINER still shows its readable inline content).
-      return h(
-        component,
-        { key, node },
-        { default: () => renderChildren(node, childDepth) },
-      );
-    }
+    default:
+      return h(component, { key, node }, { default: () => renderChildren(node, childDepth) });
   }
 }
 
-/**
- * A stable VNode key: an extension node's `attrs.instanceId` is stable across
- * re-renders, so prefer it where present. Otherwise the array index is fine —
- * the document is rendered immutably (no reordering/insertion mid-list), so the
- * index is a stable identity for the lifetime of a given render.
- */
 function keyFor(node: ChatomNode, index: number): number | string {
-  if (node.type === "extension") {
-    const instanceId = (node as ChatomExtensionNode).attrs.instanceId;
-    if (typeof instanceId === "string" && instanceId.length > 0) {
-      return instanceId;
-    }
-  }
-  return index;
+  return node.type === "extension" ? (node as ChatomExtensionNode).attrs.instanceId || index : index;
 }
 
-// A functional wrapper so the template can render the VNode list directly.
-const Tree: FunctionalComponent = () => {
-  const doc = props.doc;
-  if (!doc || !Array.isArray(doc.content)) {
-    return [];
-  }
-  return doc.content.map((node, i) => renderNode(node, keyFor(node, i), 0));
-};
-
-/** Narrow an expected value and fail at the owning boundary if absent. */
-function required<T>(value: T | null | undefined): T {
-  if (value === null || value === undefined) throw new Error("Expected a present value.");
-  return value;
-}
+const Tree: FunctionalComponent = () =>
+  Array.isArray(props.doc?.content)
+    ? props.doc.content.map((node, i) => renderNode(node, keyFor(node, i), 0))
+    : [];
 </script>
 
 <template>

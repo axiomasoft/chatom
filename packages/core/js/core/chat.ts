@@ -19,21 +19,8 @@
  */
 
 import type { ChatomClient } from "./client.js";
-import type {
-  Channel,
-  ChannelId,
-  ChannelMember,
-  MessageId,
-  Message,
-  SendMessageInput,
-  UserId,
-} from "./types.js";
-import {
-  ChatomStore,
-  type ChannelCursor,
-  type StoredMessage,
-  type NormalizedState,
-} from "./store.js";
+import type { ActorRef, Channel, ChannelId, UserId } from "./types.js";
+import { ChatomStore, type NormalizedState } from "./store.js";
 import {
   channelName,
   userChannelName,
@@ -41,25 +28,22 @@ import {
   type ChatomTransport,
   type Unsubscribe,
 } from "./transport.js";
-import { editDocumentText } from "./documentEdit.js";
-import { KNOWN_EVENT_TYPES, type ChatomEvent } from "../generated/events.js";
 import { MessageHydrator } from "./hydration.js";
-import { applyEvent, isChatomEnvelope } from "./realtime.js";
+import { isChatomEnvelope } from "./realtime.js";
 import {
   BackoffScheduler,
-  retryOptimistic,
-  sendOptimistic,
   type BackoffOptions,
   type ClientMessageIdFactory,
-  type OptimisticSend,
 } from "./optimistic.js";
-import {
-  dispatchExtensionAction,
-  invalidateExtensionActions,
-  type ExtensionActionDispatch,
-  type ExtensionActionOptions,
-} from "./extensionActions.js";
+import { invalidateExtensionActions } from "./extensionActions.js";
 import type { ReadableSignal } from "./signal.js";
+import { ChannelHandle } from "./channelHandle.js";
+import {
+  ChannelRecoveryController,
+  type RecoveryControllerHost,
+} from "./recoveryController.js";
+
+export { ChannelHandle } from "./channelHandle.js";
 
 /** Construction options for {@link ChatomChat}. */
 export interface ChatomChatOptions {
@@ -74,6 +58,10 @@ export interface ChatomChatOptions {
    * Required for `send()`; can be set later via {@link ChatomChat.setUser}.
    */
   userId?: UserId;
+  /** Typed acting actor identity (takes precedence over `userId`/`actorType`). */
+  actor?: ActorRef;
+  /** Actor type paired with `userId` and `setUser()` (defaults to `"user"`). */
+  actorType?: string;
   /** Default space threaded into every REST call and into the realtime channel names. */
   space?: string;
   /** Tenant of the host (the server's `TenantContext`): realtime channel names start with `chatom.tenant.{tenant}.` inside it. */
@@ -88,6 +76,16 @@ export interface ChatomChatOptions {
   pageSize?: number;
   /** Optional cap on retained settled messages per channel in the store. */
   maxMessagesPerChannel?: number;
+  /** Optional custom channel/user broadcast naming overrides (defaults to built-in channelName/userChannelName). */
+  channelNamer?: {
+    channel?: (id: ChannelId) => string;
+    user?: (actor: ActorRef) => string;
+  };
+  /** Optional handlers for custom plugin wire events, keyed by event type. */
+  eventHandlers?: Record<
+    string,
+    (event: import("../generated/events.js").UnknownChatomEvent, store: ChatomStore) => void
+  >;
 }
 
 /** The channel-list sub-facade. */
@@ -104,29 +102,6 @@ export interface ChannelsFacade {
   signal(): ReadableSignal<Channel[]>;
 }
 
-// Read tokens are private to this module so channel handles can share lifecycle fencing without new public API.
-const readVersions = new WeakMap<ChatomChat, Map<ChannelId, object>>();
-const historyVersions = new WeakMap<ChatomChat, Map<ChannelId, object>>();
-const channelListings = new WeakMap<ChatomChat, (next?: Promise<void>) => void>();
-function currentRead(chat: ChatomChat, channelId: ChannelId): () => boolean {
-  const channels = readVersions.get(chat) ?? new Map<ChannelId, object>();
-  readVersions.set(chat, channels);
-  const version = channels.get(channelId) ?? {};
-  channels.set(channelId, version);
-  return () => readVersions.get(chat) === channels && channels.get(channelId) === version;
-}
-function currentHistoryRead(chat: ChatomChat, channelId: ChannelId): () => boolean {
-  const isCurrentWatch = currentRead(chat, channelId);
-  const channels = historyVersions.get(chat) ?? new Map<ChannelId, object>();
-  historyVersions.set(chat, channels);
-  const version = {};
-  channels.set(channelId, version);
-  return () =>
-    isCurrentWatch() &&
-    historyVersions.get(chat) === channels &&
-    channels.get(channelId) === version;
-}
-
 /**
  * The headless reactive chat facade. One instance per logged-in actor; holds the
  * store, owns realtime subscriptions and reconnect reconciliation.
@@ -138,15 +113,22 @@ export class ChatomChat {
 
   readonly channels: ChannelsFacade;
 
-  private readonly onNotice: ChatomChatOptions["onNotice"];
   private readonly space: string | undefined;
   private readonly tenant: string | undefined;
   private readonly pageSize: number;
   private readonly generateId: ClientMessageIdFactory | undefined;
+  private readonly channelNamer: ChatomChatOptions["channelNamer"];
+  private readonly eventHandlers: ChatomChatOptions["eventHandlers"];
   private readonly backoff: BackoffScheduler;
-  private userId: UserId | undefined;
+  private actor: ActorRef | undefined;
+  private actorType: string;
   private actorVersion = 0;
   private actorTransitions = 0;
+
+  /** Lifecycle fences owned by this facade instance. */
+  private readonly readVersions = new Map<ChannelId, object>();
+  private readonly historyVersions = new Map<ChannelId, object>();
+  private cancelChannelListing: ((next?: Promise<void>) => void) | null = null;
 
   /** Channels we hold a live realtime subscription for → its teardown. */
   private readonly channelSubs = new Map<ChannelId, Unsubscribe>();
@@ -155,30 +137,52 @@ export class ChatomChat {
   private readonly channelWatchers = new Map<ChannelId, number>();
   private readonly lifecycleSubs: Unsubscribe[] = [];
   private userSubscription: Unsubscribe | null = null;
-  private readonly recoveryRequests = new Map<ChannelId, Promise<void>>();
-  private readonly recoveryBuffers = new Map<
-    ChannelId,
-    { event: string; payload: unknown }[]
-  >();
-  private readonly checkpoints = new Map<ChannelId, string>();
   private readonly hydrator: MessageHydrator;
   private detachHydrator: (() => void) | null = null;
+  private readonly recovery: ChannelRecoveryController;
 
   constructor(options: ChatomChatOptions) {
     this.client = options.client;
-    this.onNotice = options.onNotice;
     this.store = options.store ?? new ChatomStore(undefined, { maxMessagesPerChannel: options.maxMessagesPerChannel });
     this.transport = options.transport ?? new NullTransport();
     this.space = options.space;
     this.tenant = options.tenant;
     this.pageSize = options.pageSize ?? 50;
     this.generateId = options.generateId;
-    this.userId = options.userId;
+    this.channelNamer = options.channelNamer;
+    this.eventHandlers = options.eventHandlers;
+    this.actorType = options.actor?.type ?? options.actorType ?? "user";
+    this.actor = options.actor
+      ? { type: options.actor.type, id: options.actor.id }
+      : options.userId !== undefined
+        ? { type: this.actorType, id: options.userId }
+        : undefined;
     this.backoff = new BackoffScheduler(options.backoff);
 
     if (options.onUnknownEvent) this.store.onUnknownEvent(options.onUnknownEvent);
     this.hydrator = new MessageHydrator(this.client, this.store, this.space);
     this.detachHydrator = this.hydrator.attach();
+
+    const recoveryHost: RecoveryControllerHost = {
+      client: this.client,
+      store: this.store,
+      hydrator: this.hydrator,
+      space: this.space,
+      pageSize: this.pageSize,
+      onNotice: options.onNotice,
+      eventHandlers: this.eventHandlers,
+      isSubscribed: (channelId) => this.channelSubs.has(channelId),
+      isActorTransitioning: () => this.actorTransitions > 0,
+      getActorVersion: () => this.actorVersion,
+      currentReadFence: (channelId) => this.currentReadFence(channelId),
+      invalidateHistory: (channelId) => { this.historyVersions.delete(channelId); },
+      onChannelCleared: (channelId) => {
+        this.readVersions.delete(channelId);
+        this.channelWatchers.delete(channelId);
+        this.releaseChannelSubscription(channelId);
+      },
+    };
+    this.recovery = new ChannelRecoveryController(recoveryHost);
 
     this.channels = {
       watch: () => this.watchChannels(),
@@ -186,23 +190,21 @@ export class ChatomChat {
     };
   }
 
-  /** Set the actor identifier; pending extension actions reject when the actor changes. Already-sent requests may still commit. */
-  setUser(userId: UserId): void {
-    if (this.userId === userId) return;
+  /** Set the typed acting actor; pending extension actions reject when the actor changes. Already-sent requests may still commit. */
+  setActor(actor: ActorRef): void {
+    if (this.actor?.type === actor.type && this.actor.id === actor.id) return;
     this.actorTransitions += 1;
     try {
       this.actorVersion += 1;
-      stopChannelListing(this);
-      historyVersions.delete(this);
-      this.checkpoints.clear();
+      this.stopChannelListing();
+      this.historyVersions.clear();
       this.hydrator.cancelAll();
-      for (const channelId of this.recoveryBuffers.keys()) this.store.requireRecovery(channelId);
-      this.recoveryRequests.clear();
-      this.recoveryBuffers.clear();
+      this.recovery.resetForActorChange();
       invalidateExtensionActions(this.store);
       this.userSubscription?.();
       this.userSubscription = null;
-      this.userId = userId;
+      this.actorType = actor.type;
+      this.actor = { type: actor.type, id: actor.id };
       if (this.lifecycleSubs.length > 0 || this.channelSubs.size > 0) this.subscribeUser();
     } finally {
       this.actorTransitions -= 1;
@@ -218,6 +220,11 @@ export class ChatomChat {
         });
       }
     }
+  }
+
+  /** Set the actor identifier keeping the current `actorType` (default `"user"`). */
+  setUser(userId: UserId): void {
+    this.setActor({ type: this.actorType, id: userId });
   }
 
   /**
@@ -238,9 +245,9 @@ export class ChatomChat {
 
   /** Tear down all subscriptions and close the transport. */
   disconnect(): void {
-    stopChannelListing(this);
-    readVersions.delete(this);
-    historyVersions.delete(this);
+    this.stopChannelListing();
+    this.readVersions.clear();
+    this.historyVersions.clear();
     for (const unsub of this.channelSubs.values()) {
       unsub();
     }
@@ -248,9 +255,7 @@ export class ChatomChat {
     this.channelWatchers.clear();
     this.userSubscription?.();
     this.userSubscription = null;
-    this.recoveryBuffers.clear();
-    this.recoveryRequests.clear();
-    this.checkpoints.clear();
+    this.recovery.resetAll();
     for (const unsub of this.lifecycleSubs) {
       unsub();
     }
@@ -288,9 +293,14 @@ export class ChatomChat {
     return this.pageSize;
   }
 
+  /** The acting typed actor, when configured. */
+  get effectiveActor(): ActorRef | undefined {
+    return this.actor;
+  }
+
   /** @internal */
   get effectiveUserId(): UserId | undefined {
-    return this.userId;
+    return this.actor?.id;
   }
 
   /** @internal */
@@ -298,21 +308,53 @@ export class ChatomChat {
     return this.actorVersion;
   }
 
+  /** @internal Lifecycle fence for an active channel watch or recovery read. */
+  currentReadFence(channelId: ChannelId): () => boolean {
+    const version = this.readVersions.get(channelId) ?? {};
+    this.readVersions.set(channelId, version);
+    return () => this.readVersions.get(channelId) === version;
+  }
+
+  /** @internal Fetch and merge one history page fenced against superseded reads or channel release. */
+  async loadHistoryPage(channelId: ChannelId, cursor: string | null): Promise<boolean> {
+    const isCurrentWatch = this.currentReadFence(channelId);
+    const version = {};
+    this.historyVersions.set(channelId, version);
+    const isCurrent = () =>
+      isCurrentWatch() && this.historyVersions.get(channelId) === version;
+
+    const page = await this.client.messages.list(channelId, {
+      limit: this.pageSize,
+      ...(cursor !== null ? { cursor } : {}),
+      ...(this.space !== undefined ? { space: this.space } : {}),
+    });
+    if (!isCurrent()) return false;
+    this.store.upsertMessages(channelId, page.data);
+    // Synchronous message listeners can release the watch or start another read.
+    if (!isCurrent()) return false;
+    const nextCursor = page.meta.next_cursor ?? null;
+    this.store.setCursor(channelId, { nextCursor, hasMore: nextCursor !== null, loaded: true });
+    return page.data.length > 0;
+  }
+
   /** @internal Recover gaps detected after an action has left the realtime callback. */
   recoverActionGap(channelId: ChannelId, actorVersion: number): void {
-    if (this.actorTransitions > 0 || this.actorVersion !== actorVersion || !this.channelSubs.has(channelId)) return;
-    const isCurrent = currentRead(this, channelId);
-    const alreadyRecovering = this.recoveryRequests.has(channelId);
-    void this.recoverChannel(channelId).then(() => {
-      if (!alreadyRecovering || !isCurrent() || this.actorVersion !== actorVersion || !this.channelSubs.has(channelId)) return;
-      this.store.requireRecovery(channelId);
-      return this.recoverChannel(channelId);
-    }).catch(() => { /* Leave the gap for a later retry. */ });
+    this.recovery.recoverActionGap(channelId, actorVersion);
   }
 
   /** @internal */
   get idFactory(): ClientMessageIdFactory | undefined {
     return this.generateId;
+  }
+
+  /** @internal */
+  get customEventHandlers(): ChatomChatOptions["eventHandlers"] {
+    return this.eventHandlers;
+  }
+
+  /** @internal */
+  resolveChannelName(channelId: ChannelId): string {
+    return this.channelNamer?.channel?.(channelId) ?? channelName(channelId, this.space, this.tenant);
   }
 
   /**
@@ -328,19 +370,9 @@ export class ChatomChat {
     this.channelSubs.set(
       channelId,
       this.transport.subscribe(
-        channelName(channelId, this.space, this.tenant),
+        this.resolveChannelName(channelId),
         (event, payload) => {
-          const buffer = this.recoveryBuffers.get(channelId);
-          if (buffer) {
-            buffer.push({ event, payload });
-            return;
-          }
-          applyEvent(this.store, channelId, event, payload, this.onNotice);
-          if (this.store.recovery(channelId) === "gap") {
-            void this.recoverChannel(channelId).catch(() => {
-              // The gap flag remains set so the next reconnect or notice retries.
-            });
-          }
+          this.recovery.ingestEvent(channelId, event, payload);
         },
       ),
     );
@@ -373,15 +405,18 @@ export class ChatomChat {
   releaseChannelSubscription(channelId: ChannelId): void {
     const unsub = this.channelSubs.get(channelId);
     if (unsub) {
-      const discardedRecovery = this.recoveryBuffers.has(channelId);
       this.channelSubs.delete(channelId);
-      this.recoveryRequests.delete(channelId);
-      this.recoveryBuffers.delete(channelId);
-      readVersions.get(this)?.delete(channelId);
-      historyVersions.get(this)?.delete(channelId);
+      const discardedRecovery = this.recovery.dropChannel(channelId);
+      this.readVersions.delete(channelId);
+      this.historyVersions.delete(channelId);
       unsub();
       if (discardedRecovery) this.store.requireRecovery(channelId);
     }
+  }
+
+  private stopChannelListing(): void {
+    this.cancelChannelListing?.();
+    this.cancelChannelListing = null;
   }
 
   private async watchChannels(): Promise<{
@@ -389,12 +424,12 @@ export class ChatomChat {
     unsubscribe: Unsubscribe;
   }> {
     // All consumers waiting on the same actor follow the newest reload, including its errors.
-    const previous = channelListings.get(this);
+    const previous = this.cancelChannelListing;
     const current = new Promise<void>((resolve, reject) => {
-      channelListings.set(this, resolve);
-      const active = () => channelListings.get(this) === resolve;
-      void loadChannelPages(this, active).then(resolve, reject).finally(() => {
-        if (active()) channelListings.delete(this);
+      this.cancelChannelListing = resolve;
+      const active = () => this.cancelChannelListing === resolve;
+      void this.loadChannelPages(active).then(resolve, reject).finally(() => {
+        if (active()) this.cancelChannelListing = null;
       });
     });
     previous?.(current);
@@ -405,25 +440,45 @@ export class ChatomChat {
     };
   }
 
+  private async loadChannelPages(active: () => boolean): Promise<void> {
+    const seen = new Set<string>();
+    let cursor: string | undefined;
+    do {
+      const page = await this.client.channels.list({
+        ...(this.space !== undefined ? { space: this.space } : {}),
+        ...(cursor !== undefined ? { cursor } : {}),
+      });
+      if (!active()) return;
+      this.store.upsertChannels(page.data);
+      cursor = page.meta.next_cursor ?? undefined;
+      if (cursor !== undefined) {
+        if (seen.has(cursor)) throw new Error("Channel pagination repeated a cursor.");
+        seen.add(cursor);
+      }
+    } while (cursor !== undefined && active());
+  }
+
   /** Viewer-scoped facts (including delete-for-self) arrive on the actor's private channel. */
   private subscribeUser(): void {
-    if (this.userSubscription !== null || this.userId === undefined) return;
+    if (this.userSubscription !== null || this.actor === undefined) return;
+    const name = this.channelNamer?.user?.(this.actor) ?? userChannelName(this.actor, this.tenant);
     this.userSubscription = this.transport.subscribe(
-      userChannelName({ type: "user", id: this.userId }, this.tenant),
+      name,
       (event, payload) => {
         if (!isChatomEnvelope(payload) || payload.chatomspace !== (this.space ?? "default")) return;
         const data = payload.data;
-        if (typeof data !== "object" || data === null || !("channel_id" in data) || typeof data.channel_id !== "string") return;
-        const channelId = data.channel_id;
-        if (!this.channelSubs.has(channelId)) return;
-        const buffer = this.recoveryBuffers.get(channelId);
-        if (buffer) {
-          buffer.push({ event, payload });
+        if (typeof data === "object" && data !== null && "channel_id" in data && typeof data.channel_id === "string") {
+          const channelId = data.channel_id;
+          if (!this.channelSubs.has(channelId)) return;
+          this.recovery.ingestEvent(channelId, event, payload);
           return;
         }
-        applyEvent(this.store, channelId, event, payload, this.onNotice);
-        if (this.store.recovery(channelId) === "gap") {
-          void this.recoverChannel(channelId).catch(() => { /* Retain the gap until the next refresh. */ });
+        if (
+          this.eventHandlers &&
+          Object.hasOwn(this.eventHandlers, payload.type) &&
+          this.store.acceptEvent(JSON.stringify([payload.source, payload.id]))
+        ) {
+          this.eventHandlers[payload.type]?.(payload, this.store);
         }
       },
     );
@@ -443,398 +498,11 @@ export class ChatomChat {
 
   /** @internal Subscribe first, then buffer notices while fetching replacement. */
   recoverChannel(channelId: ChannelId): Promise<void> {
-    if (this.actorTransitions > 0) return Promise.reject(new Error("Actor change in progress."));
-    const current = this.recoveryRequests.get(channelId);
-    if (current) return current;
-    const isCurrentRead = currentRead(this, channelId);
-    const actorVersion = this.actorVersion;
-    const isCurrent = () => isCurrentRead() && this.actorVersion === actorVersion;
-    const buffer: { event: string; payload: unknown }[] = [];
-    this.recoveryBuffers.set(channelId, buffer);
-    let completed = false;
-    const request = (async () => {
-      const snapshot = await this.client.channels.recover(channelId, {
-        limit: this.pageSize,
-        ...(this.space !== undefined ? { space: this.space } : {}),
-        ...(this.checkpoints.has(channelId)
-          ? { checkpoint: required(this.checkpoints.get(channelId)) }
-          : {}),
-      });
-      if (!isCurrent()) return;
-      this.checkpoints.set(channelId, snapshot.checkpoint);
-      historyVersions.get(this)?.delete(channelId);
-      const clear = snapshot.disposition === "clear" || snapshot.channel === null;
-      if (clear) {
-        this.hydrator.cancelChannel(channelId);
-        readVersions.get(this)?.delete(channelId);
-        this.recoveryRequests.delete(channelId);
-        this.recoveryBuffers.delete(channelId);
-        this.channelWatchers.delete(channelId);
-        this.releaseChannelSubscription(channelId);
-      }
-      this.store.replaceRecoverySnapshot(channelId, snapshot);
-      if (clear || !isCurrent()) return;
-      this.recoveryBuffers.delete(channelId);
-      let needsRefresh = false;
-      for (const notice of buffer) {
-        if (!isCurrent()) return;
-        if (unorderedDurableNotice(notice.event, notice.payload)) {
-          needsRefresh = true;
-          continue;
-        }
-        applyEvent(this.store, channelId, notice.event, notice.payload, this.onNotice);
-      }
-      if (needsRefresh) this.store.requireRecovery(channelId);
-      completed = true;
-    })();
-    this.recoveryRequests.set(channelId, request);
-    void request
-      .finally(() => {
-        if (this.recoveryRequests.get(channelId) !== request) return;
-        this.recoveryBuffers.delete(channelId);
-        this.recoveryRequests.delete(channelId);
-        if (!completed && isCurrent() && (buffer.length > 0 || this.channelSubs.has(channelId))) {
-          this.store.requireRecovery(channelId);
-        }
-        if (
-          isCurrent() &&
-          completed &&
-          this.store.recovery(channelId) === "gap" &&
-          this.channelSubs.has(channelId)
-        ) {
-          void this.recoverChannel(channelId).catch(() => { /* No operation is required for this lifecycle callback. */ });
-        }
-      })
-      .catch(() => { /* No operation is required for this lifecycle callback. */ });
-    return request;
-  }
-}
-
-function stopChannelListing(chat: ChatomChat): void {
-  channelListings.get(chat)?.();
-  channelListings.delete(chat);
-}
-
-async function loadChannelPages(chat: ChatomChat, active: () => boolean): Promise<void> {
-  const seen = new Set<string>();
-  const space = chat.effectiveSpace;
-  let cursor: string | undefined;
-  do {
-    const page = await chat.client.channels.list({
-      ...(space !== undefined ? { space } : {}),
-      ...(cursor !== undefined ? { cursor } : {}),
-    });
-    if (!active()) return;
-    chat.store.upsertChannels(page.data);
-    cursor = page.meta.next_cursor ?? undefined;
-    if (cursor !== undefined) {
-      if (seen.has(cursor)) throw new Error("Channel pagination repeated a cursor.");
-      seen.add(cursor);
-    }
-  } while (cursor !== undefined && active());
-}
-
-async function loadHistoryPage(chat: ChatomChat, id: ChannelId, cursor: string | null): Promise<boolean> {
-  const isCurrent = currentHistoryRead(chat, id);
-  const page = await chat.client.messages.list(id, {
-    limit: chat.effectivePageSize,
-    ...(cursor !== null ? { cursor } : {}),
-    ...(chat.effectiveSpace !== undefined ? { space: chat.effectiveSpace } : {}),
-  });
-  if (!isCurrent()) return false;
-  chat.store.upsertMessages(id, page.data);
-  // Synchronous message listeners can release the watch or start another read.
-  if (!isCurrent()) return false;
-  const nextCursor = page.meta.next_cursor ?? null;
-  chat.store.setCursor(id, { nextCursor, hasMore: nextCursor !== null, loaded: true });
-  return page.data.length > 0;
-}
-
-function unorderedDurableNotice(event: string, payload: unknown): boolean {
-  if (!isChatomEnvelope(payload) || !KNOWN_EVENT_TYPES.includes(payload.type as ChatomEvent["type"]) || !/^(chatom\.)?(reaction\.|member\.|message\.|extension\.|channel\.)/.test(payload.type)) {
-    return false;
-  }
-  if (typeof payload !== "object") return true;
-  const envelope = payload as Record<string, unknown>;
-  return (
-    typeof envelope.chatomrevision !== "number" &&
-    typeof envelope.chatomposition !== "number"
-  );
-}
-
-/**
- * Per-channel handle: a reactive slice of the store plus the channel's actions.
- * Cheap to construct — it holds no state of its own beyond the channel id.
- */
-export class ChannelHandle {
-  constructor(
-    private readonly chat: ChatomChat,
-    readonly id: ChannelId,
-  ) {}
-
-  /** A signal of this channel's messages (newest-first). */
-  get messages(): ReadableSignal<readonly StoredMessage[]> {
-    return this.chat.store.selectMessages(this.id);
-  }
-
-  /** A signal of this channel's typing user ids. */
-  get typing(): ReadableSignal<readonly UserId[]> {
-    return this.chat.store.selectTyping(this.id);
-  }
-
-  /** A signal of this channel's online presence ids. */
-  get presence(): ReadableSignal<readonly UserId[]> {
-    return this.chat.store.selectPresence(this.id);
-  }
-
-  /** A signal of this channel's cursor/pagination state. */
-  get cursor(): ReadableSignal<ChannelCursor> {
-    return this.chat.store.selectCursor(this.id);
-  }
-
-  /** The current member roster (snapshot). */
-  members(): ChannelMember[] {
-    return this.chat.store.members(this.id);
-  }
-
-  /**
-   * Subscribe, buffer live notices, install a snapshot, then replay newer notices.
-   */
-  async watch(): Promise<{
-    messages: ReadableSignal<readonly StoredMessage[]>;
-    unsubscribe: Unsubscribe;
-  }> {
-    const isCurrent = currentRead(this.chat, this.id);
-    this.chat.acquireChannelWatch(this.id);
-    try {
-      await this.chat.recoverChannel(this.id);
-    } catch (error) {
-      if (isCurrent()) this.chat.releaseChannelWatch(this.id);
-      throw error;
-    }
-    let released = false;
-    return {
-      messages: this.messages,
-      unsubscribe: () => {
-        if (released) return;
-        released = true;
-        if (isCurrent()) this.chat.releaseChannelWatch(this.id);
-      },
-    };
-  }
-
-  /** Load the first (newest) history page and set the cursor. */
-  async loadFirstPage(): Promise<void> {
-    await loadHistoryPage(this.chat, this.id, null);
-  }
-
-  /**
-   * Load the next older page via the stored cursor and merge it (dedup by id).
-   * No-op (returns `false`) when there is no more history.
-   */
-  async loadMore(): Promise<boolean> {
-    const current = this.chat.store.cursor(this.id);
-    if (current.loaded && !current.hasMore) {
-      return false;
-    }
-    return loadHistoryPage(this.chat, this.id, current.nextCursor);
-  }
-
-  /**
-   * Send a message optimistically. Accepts a plain string (becomes `{ body }`)
-   * or a full {@link SendMessageInput}. Requires a known actor identifier.
-   */
-  send(input: string | SendMessageInput): OptimisticSend {
-    const userId = this.chat.effectiveUserId;
-    if (userId === undefined) {
-      throw new Error(
-        "ChatomChat.send requires an actor identifier. Pass `userId` to the options or call setUser().",
-      );
-    }
-    const payload: SendMessageInput =
-      typeof input === "string" ? { body: input } : input;
-
-    return sendOptimistic(this.chat.client, this.chat.store, this.id, payload, {
-      senderId: userId,
-      ...(this.chat.idFactory !== undefined
-        ? { generateId: this.chat.idFactory }
-        : {}),
-      ...(this.chat.effectiveSpace !== undefined
-        ? { space: this.chat.effectiveSpace }
-        : {}),
-    });
-  }
-
-  /** Retry a previously-failed optimistic message by its local id. */
-  retry(localId: string): OptimisticSend | undefined {
-    const userId = this.chat.effectiveUserId;
-    if (userId === undefined) {
-      throw new Error("ChatomChat.retry requires an actor identifier.");
-    }
-    return retryOptimistic(
-      this.chat.client,
-      this.chat.store,
-      this.id,
-      localId,
-      {
-        senderId: userId,
-        ...(this.chat.idFactory !== undefined
-          ? { generateId: this.chat.idFactory }
-          : {}),
-        ...(this.chat.effectiveSpace !== undefined
-          ? { space: this.chat.effectiveSpace }
-          : {}),
-      },
-    );
-  }
-
-  /**
-   * Add a reaction. The REST call is idempotent; the store also updates live off
-   * the `reaction.added` broadcast, so we let the broadcast drive the summary and
-   * only await the REST acknowledgement here.
-   */
-  async react(messageId: MessageId, emoji: string): Promise<void> {
-    await this.chat.client.reactions.add(
-      messageId,
-      { emoji },
-      this.spaceOpts(),
-    );
-  }
-
-  /** Remove a reaction (REST; store reflects the `reaction.removed` broadcast). */
-  async unreact(messageId: MessageId, emoji: string): Promise<void> {
-    await this.chat.client.reactions.remove(
-      messageId,
-      { emoji },
-      this.spaceOpts(),
-    );
-  }
-
-  /**
-   * Dispatch an optimistic action and reconcile its actor projection. A crossed
-   * update triggers receipt-only replay; failed confirmation marks recovery.
-   */
-  extensionAction(
-    messageId: MessageId,
-    instanceId: string,
-    options: ExtensionActionOptions,
-  ): ExtensionActionDispatch {
-    const actorVersion = this.chat.currentActorVersion;
-    return dispatchExtensionAction(
-      this.chat.client,
-      this.chat.store,
-      this.id,
-      messageId,
-      instanceId,
-      {
-        ...options,
-        ...(this.chat.effectiveSpace !== undefined &&
-        options.space === undefined
-          ? { space: this.chat.effectiveSpace }
-          : {}),
-      },
-      () => { this.chat.recoverActionGap(this.id, actorVersion); },
-      () => this.chat.currentActorVersion === actorVersion,
-    );
-  }
-
-  /** Pin a message (REST). */
-  async pin(messageId: MessageId): Promise<void> {
-    await this.chat.client.pins.pin(messageId, this.spaceOpts());
-  }
-
-  /** Unpin a message (REST). */
-  async unpin(messageId: MessageId): Promise<void> {
-    await this.chat.client.pins.unpin(messageId, this.spaceOpts());
-  }
-
-  /** Edit a message (REST; store reflects the `message.updated` broadcast). */
-  async edit(messageId: MessageId, body: string): Promise<Message> {
-    const message = this.chat.store.snapshot().messages[this.id]?.[messageId];
-    const content = message?.content;
-    return this.chat.client.messages.edit(
-      messageId,
-      {
-        ...(content === undefined || content === null
-          ? { body }
-          : { content: editDocumentText(content, message?.body ?? "", body) }),
-        revision: this.messageRevision(messageId),
-      },
-      this.spaceOpts(),
-    );
-  }
-
-  /** Delete a message (REST; store reflects the `message.deleted` broadcast). */
-  async deleteMessage(
-    messageId: MessageId,
-    scope?: "self" | "everyone",
-  ): Promise<void> {
-    await this.chat.client.messages.delete(messageId, {
-      revision: this.messageRevision(messageId),
-      ...(scope !== undefined ? { scope } : {}),
-      ...this.spaceOpts(),
-    });
-  }
-
-  private messageRevision(messageId: MessageId): number {
-    const revision =
-      this.chat.store.snapshot().messages[this.id]?.[messageId]?.revision;
-    if (revision === undefined) {
-      throw new Error(
-        `Message ${messageId} has no revision in the channel store.`,
-      );
-    }
-    return revision;
-  }
-
-  /** Advance the watermark (REST; store reflects the `message.read` broadcast). */
-  async markRead(upTo?: MessageId): Promise<void> {
-    const result = await this.chat.client.reads.mark(
-      this.id,
-      upTo !== undefined ? { up_to: upTo } : {},
-      this.spaceOpts(),
-    );
-    const me = this.chat.effectiveUserId;
-    if (me !== undefined) {
-      // The read response supplies a count, not the committed watermark (a stale upTo may be a no-op).
-      this.chat.store.applyMessageRead(this.id, me, undefined, result.unread_count);
-    }
-  }
-
-  /** Signal typing start (REST → presence broadcast). */
-  async startTyping(): Promise<void> {
-    await this.chat.client.typing.start(this.id, this.spaceOpts());
-  }
-
-  /** Signal typing stop (REST → presence broadcast). */
-  async stopTyping(): Promise<void> {
-    await this.chat.client.typing.stop(this.id, this.spaceOpts());
-  }
-
-  /** Apply a single raw broadcast event to the store (escape hatch / tests). */
-  applyEvent(event: string, payload: unknown): void {
-    applyEvent(this.chat.store, this.id, event, payload);
-  }
-
-  /** The presence channel name this channel's typing events arrive on. */
-  presenceChannel(): string {
-    return channelName(this.id, this.chat.effectiveSpace, this.chat.effectiveTenant);
-  }
-
-  private spaceOpts(): { space?: string } {
-    return this.chat.effectiveSpace !== undefined
-      ? { space: this.chat.effectiveSpace }
-      : {};
+    return this.recovery.recoverChannel(channelId);
   }
 }
 
 /** Convenience factory mirroring {@link createChatomClient}. */
 export function createChatomChat(options: ChatomChatOptions): ChatomChat {
   return new ChatomChat(options);
-}
-
-/** Narrow an expected value and fail at the owning boundary if absent. */
-function required<T>(value: T | null | undefined): T {
-  if (value === null || value === undefined) throw new Error("Expected a present value.");
-  return value;
 }

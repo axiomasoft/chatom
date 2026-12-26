@@ -77,39 +77,37 @@ final class DeliveryRelay
     {
         $fanout = $claim->record->key === 'core.push.fanout';
 
-        if ($fanout) {
-            $this->tenants->verify($claim->tenant);
-            $connection = $this->transactions->connection($claim->record->space);
+        $this->tenants->verify($claim->tenant);
+        $connection = $this->transactions->connection($claim->record->space);
 
-            if ($connection->transactionLevel() !== 0 || $connection->getPdo()->inTransaction()) {
-                throw new LogicException('DELIVERY_SEND_INSIDE_TRANSACTION');
-            }
+        if ($connection->transactionLevel() !== 0 || $connection->getPdo()->inTransaction()) {
+            throw new LogicException('DELIVERY_SEND_INSIDE_TRANSACTION');
         }
 
-        if (! $fanout && ! $this->leases->beforeSend($claim)) {
-            $this->observe($claim, 0, null);
-
-            return false;
-        }
         DeliveryTimeout::assertAvailable();
         $started = hrtime(true);
+        $result = null;
+        $handler = null;
 
         try {
-            // Construction can perform host work: verify lease and cancellation again afterwards.
+            // Construction can perform host work: verify lease and cancellation afterwards.
             $handler = $this->container->make($claim->definition->handler, in_array($claim->record->key, ['core.agent', 'core.push', 'core.push.fanout', 'core.broadcast', 'core.search'], true) ? ['claim' => $claim] : []);
+        } catch (Throwable) {
+            $result = $this->retryOnException($claim, $fanout);
+        }
 
+        if (! $result instanceof DeliveryResult) {
             if (! $handler instanceof DeliveryHandler || (! $fanout && ! $this->leases->beforeSend($claim))) {
                 $this->observe($claim, $this->latency($started), null);
 
                 return false;
             }
-            $result = DeliveryTimeout::run($claim->definition->timeoutSeconds, fn (): DeliveryResult => $handler->deliver($claim->record));
-        } catch (Throwable) {
-            $this->tenants->verify($claim->tenant);
-            // Never persist exception messages, private bodies, credentials or stack arguments.
-            $clock = $fanout ? $claim->renewalDeadline->modify('-'.($claim->definition->leaseSeconds * 2).' seconds')
-                : DeliveryClock::read($this->transactions->connection($claim->record->space));
-            $result = DeliveryResult::retry($clock, 'DELIVERY_HANDLER_EXCEPTION');
+
+            try {
+                $result = DeliveryTimeout::run($claim->definition->timeoutSeconds, fn (): DeliveryResult => $handler->deliver($claim->record));
+            } catch (Throwable) {
+                $result = $this->retryOnException($claim, $fanout);
+            }
         }
         $settled = $this->leases->settle($claim, $result);
 
@@ -120,6 +118,16 @@ final class DeliveryRelay
         }
 
         return $settled;
+    }
+
+    private function retryOnException(DeliveryClaim $claim, bool $fanout): DeliveryResult
+    {
+        $this->tenants->verify($claim->tenant);
+        // Never persist exception messages, private bodies, credentials or stack arguments.
+        $clock = $fanout ? $claim->renewalDeadline->modify('-'.($claim->definition->leaseSeconds * 2).' seconds')
+            : DeliveryClock::read($this->transactions->connection($claim->record->space));
+
+        return DeliveryResult::retry($clock, 'DELIVERY_HANDLER_EXCEPTION');
     }
 
     private function observe(DeliveryClaim $claim, int $latency, ?DeliveryResult $result): string

@@ -13,8 +13,10 @@
  * `{ id, name, src, size }` the default does.
  */
 
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { safeMedia } from "../content/nodes.js";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { safeMediaUrl } from "../../core/url.js";
+import { resolveAvatarDisplay } from "../../shared/avatar.js";
+import { cx } from "../context.js";
 
 /** Props for {@link Avatar} — also the override contract. */
 export interface AvatarProps {
@@ -28,18 +30,6 @@ export interface AvatarProps {
   size?: "sm" | "md";
 }
 
-/** A deterministic hue (0–359) from `key`, or `null` for an empty key. */
-function hueFor(key: string): number | null {
-  if (key.length === 0) {
-    return null;
-  }
-  let h = 0;
-  for (let i = 0; i < key.length; i += 1) {
-    h = (h * 31 + key.charCodeAt(i)) % 360;
-  }
-  return h;
-}
-
 export function Avatar({
   id,
   name,
@@ -47,19 +37,14 @@ export function Avatar({
   size = "md",
 }: AvatarProps): ReactNode {
   const [brokenSource, setBrokenSource] = useState<string | null>(null);
-  const safeSrc = safeMedia(src);
-  const broken = safeSrc !== undefined && brokenSource === safeSrc;
+  const safeSrc = safeMediaUrl(src);
+  const { label, initial, hue } = resolveAvatarDisplay(id, name);
+  const sm = size === "sm" && "chatom-avatar--sm";
 
-  const label = name ?? id ?? "";
-  const initial = label.trim().charAt(0).toUpperCase() || "?";
-  const showImage = safeSrc !== undefined && !broken;
-
-  const hue = useMemo(() => hueFor(id ?? label), [id, label]);
-
-  if (showImage) {
+  if (safeSrc !== undefined && brokenSource !== safeSrc) {
     return (
       <img
-        className={`chatom-avatar chatom-avatar--image${size === "sm" ? " chatom-avatar--sm" : ""}`}
+        className={cx("chatom-avatar chatom-avatar--image", sm)}
         src={safeSrc}
         alt={label}
         loading="lazy"
@@ -68,20 +53,10 @@ export function Avatar({
     );
   }
 
-  const style =
-    hue === null
-      ? undefined
-      : ({ "--chatom-avatar-hue": String(hue) } as CSSProperties);
-
-  const className =
-    "chatom-avatar" +
-    (size === "sm" ? " chatom-avatar--sm" : "") +
-    (hue !== null ? " chatom-avatar--tinted" : "");
-
   return (
     <span
-      className={className}
-      style={style}
+      className={cx("chatom-avatar", sm, hue !== null && "chatom-avatar--tinted")}
+      style={hue === null ? undefined : ({ "--chatom-avatar-hue": String(hue) } as CSSProperties)}
       title={label || undefined}
       aria-hidden="true"
     >

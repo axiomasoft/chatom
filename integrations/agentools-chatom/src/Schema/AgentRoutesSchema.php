@@ -10,6 +10,7 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\SpaceSchema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\ColumnDefinition;
+use InvalidArgumentException;
 use PDO;
 
 /**
@@ -140,9 +141,50 @@ final class AgentRoutesSchema implements SchemaComponent, SchemaStep
         $schema->drop(self::ROUTES_TABLE);
     }
 
+    public static function deliveryReceiptsDdl(string $driver, string $table = self::DELIVERY_RECEIPTS_TABLE): string
+    {
+        if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $table) !== 1) {
+            throw new InvalidArgumentException('Invalid delivery receipts table identifier.');
+        }
+
+        if ($driver === 'pgsql') {
+            return sprintf(
+                <<<'SQL'
+CREATE TABLE IF NOT EXISTS %s (
+    client_message_id VARCHAR(128) NOT NULL PRIMARY KEY,
+    payload_hash VARCHAR(64) NOT NULL,
+    state VARCHAR(16) NOT NULL CHECK (state IN ('claimed', 'committed')),
+    space_id VARCHAR(64) NOT NULL,
+    channel_id VARCHAR(64) NOT NULL,
+    message_id VARCHAR(128) NULL,
+    revision BIGINT NULL
+)
+SQL,
+                $table,
+            );
+        }
+
+        return sprintf(
+            <<<'SQL'
+CREATE TABLE IF NOT EXISTS %s (
+    client_message_id TEXT NOT NULL PRIMARY KEY,
+    payload_hash TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('claimed', 'committed')),
+    space_id TEXT NOT NULL,
+    channel_id TEXT NOT NULL,
+    message_id TEXT NULL,
+    revision INTEGER NULL
+)
+SQL,
+            $table,
+        );
+    }
+
     public static function sqliteDdl(): string
     {
-        return <<<'SQL'
+        $receipts = self::deliveryReceiptsDdl('sqlite');
+
+        return <<<SQL
 CREATE TABLE IF NOT EXISTS agent_routes (
     bot_id TEXT NOT NULL,
     channel_id TEXT NOT NULL,
@@ -158,15 +200,7 @@ CREATE TABLE IF NOT EXISTS channel_events (
     PRIMARY KEY (channel_id, event_seq)
 );
 
-CREATE TABLE IF NOT EXISTS agentools_delivery_receipts (
-    client_message_id TEXT NOT NULL PRIMARY KEY,
-    payload_hash TEXT NOT NULL,
-    state TEXT NOT NULL CHECK (state IN ('claimed', 'committed')),
-    space_id TEXT NOT NULL,
-    channel_id TEXT NOT NULL,
-    message_id TEXT NULL,
-    revision INTEGER NULL
-);
+{$receipts};
 
 CREATE TABLE IF NOT EXISTS agent_capture_bindings (
     bot_id TEXT NOT NULL,
@@ -181,7 +215,9 @@ SQL;
 
     public static function postgresDdl(): string
     {
-        return <<<'SQL'
+        $receipts = self::deliveryReceiptsDdl('pgsql');
+
+        return <<<SQL
 CREATE TABLE IF NOT EXISTS agent_routes (
     bot_id VARCHAR(64) NOT NULL,
     channel_id VARCHAR(64) NOT NULL,
@@ -197,15 +233,7 @@ CREATE TABLE IF NOT EXISTS channel_events (
     PRIMARY KEY (channel_id, event_seq)
 );
 
-CREATE TABLE IF NOT EXISTS agentools_delivery_receipts (
-    client_message_id VARCHAR(128) NOT NULL PRIMARY KEY,
-    payload_hash VARCHAR(64) NOT NULL,
-    state VARCHAR(16) NOT NULL CHECK (state IN ('claimed', 'committed')),
-    space_id VARCHAR(64) NOT NULL,
-    channel_id VARCHAR(64) NOT NULL,
-    message_id VARCHAR(128) NULL,
-    revision BIGINT NULL
-);
+{$receipts};
 
 CREATE TABLE IF NOT EXISTS agent_capture_bindings (
     bot_id VARCHAR(64) NOT NULL,

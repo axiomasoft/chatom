@@ -15,15 +15,12 @@
  * `chatom-date-divider` class hooks as the Vue adapter.
  */
 
-import {
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
+import { dayKey } from "../../shared/time.js";
+import { formatDayValue } from "../../shared/i18n.js";
 import { useMessages } from "../hooks/useMessages.js";
-import { useChatom } from "../context.js";
+import { cx, useChatom, useT } from "../context.js";
 import type { MentionResolver } from "./mentions.js";
 import {
   resolveComponent,
@@ -46,6 +43,8 @@ export interface MessageRowRenderProps {
 export interface MessageListProps {
   /** The channel whose history to render. */
   channelId: string;
+  /** Optional extra CSS class on the root element. */
+  className?: string | undefined;
   /** Map an author id → display name for the default message row. */
   nameFor?: ((userId: string, actor: ActorRef) => string | undefined) | undefined;
   /** Map an author id → avatar url for the default message row. */
@@ -58,108 +57,78 @@ export interface MessageListProps {
   onMentionClick?: ((actor: ActorRef) => void) | undefined;
   /** Override a single row at this call site (wins over the registry). */
   renderMessage?: ((props: MessageRowRenderProps) => ReactNode) | undefined;
+  /** Override the empty state. */
+  renderEmpty?: (() => ReactNode) | undefined;
+  /** Override the load-more trigger. */
+  renderLoadMore?: ((props: { loadMore: () => Promise<boolean>; loading: boolean }) => ReactNode) | undefined;
 }
 
-/** A display row: either a message (with derived flags) or a date divider. */
-type Row =
-  | { kind: "message"; message: StoredMessage; own: boolean; grouped: boolean }
-  | { kind: "divider"; key: string; label: string };
-
-/** `YYYY-M-D` bucket for a message's day (local), or `""` when unknown. */
-function dayKey(iso: string | null): string {
-  if (!iso) {
-    return "";
-  }
-  const ms = Date.parse(iso);
-  if (Number.isNaN(ms)) {
-    return "";
-  }
-  const d = new Date(ms);
-  return `${String(d.getFullYear())}-${String(d.getMonth())}-${String(d.getDate())}`;
-}
-
-/** A friendly day label (Today / Yesterday / locale date). */
-function dayLabel(iso: string): string {
-  const ms = Date.parse(iso);
-  const d = new Date(ms);
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
-  if (dayKey(iso) === dayKey(today.toISOString())) {
-    return "Today";
-  }
-  if (dayKey(iso) === dayKey(yesterday.toISOString())) {
-    return "Yesterday";
-  }
-  return d.toLocaleDateString([], {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
+/* eslint-disable react-hooks/static-components -- Registry lookup returns pre-existing component identities. */
 export function MessageList({
   channelId,
+  className,
   nameFor,
   avatarFor,
   resolveMention,
   onRetry,
   onMentionClick,
   renderMessage,
+  renderEmpty,
+  renderLoadMore,
 }: MessageListProps): ReactNode {
   const chat = useChatom();
+  const t = useT();
   const { messages, loading, hasMore, loadMore } = useMessages(channelId);
+  const MessageComponent = resolveComponent<MessageItemProps>(useComponents(), "Message", DefaultMessageItem);
 
-  const registry = useComponents();
-  const MessageComponent = resolveComponent<MessageItemProps>(
-    registry,
-    "Message",
-    DefaultMessageItem,
-  );
-
-  // Store order is newest-first; display oldest-first and weave in dividers +
-  // grouping/ownership flags.
-  const rows = useMemo<Row[]>(() => {
-    const ordered = [...messages].reverse();
-    const me = chat.effectiveUserId;
-    const out: Row[] = [];
-    let prevDay = "";
-    let prevSender: string | null = null;
-
-    for (const message of ordered) {
-      const day = dayKey(message.created_at);
-      if (day !== "" && day !== prevDay) {
-        out.push({
-          kind: "divider",
-          key: `divider-${day}`,
-          label: dayLabel(required(message.created_at)),
-        });
-        prevSender = null;
-      }
-      prevDay = day;
-
-      const senderKey = `${message.sender.type}:${message.sender.id}`;
-      const own = me !== undefined && message.sender.type === "user" && message.sender.id === me;
-      const grouped = senderKey === prevSender;
-      prevSender = senderKey;
-
-      out.push({ kind: "message", message, own, grouped });
+  const me = chat.effectiveActor;
+  const items: ReactNode[] = [];
+  let prevDay = "";
+  let prevSender: string | null = null;
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (!message) continue;
+    const day = dayKey(message.created_at);
+    if (day && day !== prevDay && message.created_at) {
+      items.push(
+        <div key={`divider-${day}`} className="chatom-date-divider">
+          {formatDayValue(message.created_at, day, t)}
+        </div>,
+      );
+      prevSender = null;
     }
-    return out;
-  }, [messages, chat]);
+    prevDay = day;
+    const senderKey = `${message.sender.type}:${message.sender.id}`;
+    const own = me?.type === message.sender.type && me.id === message.sender.id;
+    const grouped = senderKey === prevSender;
+    prevSender = senderKey;
+    items.push(
+      renderMessage ? (
+        <div key={message.id}>
+          {renderMessage({ message, own, grouped, retry: (id) => onRetry?.(id) })}
+        </div>
+      ) : (
+        <MessageComponent
+          key={message.id}
+          message={message}
+          own={own}
+          grouped={grouped}
+          authorName={nameFor?.(message.sender.id, message.sender)}
+          authorAvatar={avatarFor?.(message.sender.id, message.sender) ?? null}
+          resolveMention={resolveMention}
+          onRetry={onRetry}
+          onMentionClick={onMentionClick}
+        />
+      ),
+    );
+  }
 
-  const isEmpty = messages.length === 0 && !loading;
-
-  // Stay on the newest row only when it changes and the reader is already there.
-  // Older pages are prepended, so keep the row that was on screen.
   const scroller = useRef<HTMLDivElement | null>(null);
   const scrollAnchor = useRef<{ newest: string | undefined; height: number; top: number } | null>(null);
   const newestId = messages[0]?.id;
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (!el) {
-      return;
-    }
+    if (!el) return;
     const previous = scrollAnchor.current;
     const nearBottom = previous === null || previous.height - previous.top - el.clientHeight < 80;
     if (previous === null || (newestId !== previous.newest && nearBottom)) {
@@ -170,12 +139,10 @@ export function MessageList({
     scrollAnchor.current = { newest: newestId, height: el.scrollHeight, top: el.scrollTop };
   }, [messages.length, newestId]);
 
-  const retry = (localId: string): void => onRetry?.(localId);
-
   return (
     <div
       ref={scroller}
-      className="chatom-message-list"
+      className={cx("chatom-message-list", className)}
       data-testid="message-list"
       onScroll={(event) => {
         const el = event.currentTarget;
@@ -184,54 +151,20 @@ export function MessageList({
     >
       {hasMore && (
         <div className="chatom-message-list__load-more">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => void loadMore()}
-          >
-            Load older messages
-          </button>
+          {renderLoadMore ? renderLoadMore({ loadMore, loading }) : (
+            <button type="button" disabled={loading} onClick={() => void loadMore()}>
+              {t("loadOlder", "Load older messages")}
+            </button>
+          )}
         </div>
       )}
 
-      {isEmpty && (
-        <div className="chatom-message-list__empty">No messages yet.</div>
-      )}
+      {!loading && messages.length === 0 && (renderEmpty ? renderEmpty() : (
+        <div className="chatom-message-list__empty">{t("noMessages", "No messages yet.")}</div>
+      ))}
 
-      {rows.map((row) =>
-        row.kind === "divider" ? (
-          <div key={row.key} className="chatom-date-divider">
-            {row.label}
-          </div>
-        ) : renderMessage ? (
-          <div key={row.message.id}>
-            {renderMessage({
-              message: row.message,
-              own: row.own,
-              grouped: row.grouped,
-              retry,
-            })}
-          </div>
-        ) : (
-          <MessageComponent
-            key={row.message.id}
-            message={row.message}
-            own={row.own}
-            grouped={row.grouped}
-            authorName={nameFor?.(row.message.sender.id, row.message.sender)}
-            authorAvatar={avatarFor?.(row.message.sender.id, row.message.sender) ?? null}
-            resolveMention={resolveMention}
-            onRetry={retry}
-            onMentionClick={onMentionClick}
-          />
-        ),
-      )}
+      {items}
     </div>
   );
 }
-
-/** Narrow an expected value and fail at the owning boundary if absent. */
-function required<T>(value: T | null | undefined): T {
-  if (value === null || value === undefined) throw new Error("Expected a present value.");
-  return value;
-}
+/* eslint-enable react-hooks/static-components */

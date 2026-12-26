@@ -12,9 +12,13 @@ interface Span {
  * A change touching an atomic node or a block boundary needs a rich-text editor;
  * rejecting that change is preferable to silently discarding the document.
  */
+function fail(kind: "document" | "change" = "change"): never {
+  throw new Error(`This ${kind} requires a rich-text editor.`);
+}
+
 export function editDocumentText(document: MessageDocument, previousBody: string, body: string): MessageDocument {
   const { text, spans } = projection(document);
-  if (text !== previousBody) throw new Error("This document requires a rich-text editor.");
+  if (text !== previousBody) fail("document");
   if (text === body) return document;
   let start = 0;
   while (start < text.length && start < body.length && text[start] === body[start]) start += 1;
@@ -25,10 +29,10 @@ export function editDocumentText(document: MessageDocument, previousBody: string
     nextEnd -= 1;
   }
   const affected = spans.filter((span) => span.start < end && span.end > start);
-  if (affected.some((span) => span.node === undefined)) throw new Error("This change requires a rich-text editor.");
+  if (affected.some((span) => span.node === undefined)) fail();
   const first = affected.find((span) => span.node !== undefined)
     ?? spans.find((span) => span.node !== undefined && span.start <= start && span.end >= start);
-  if (first?.node === undefined) throw new Error("This change requires a rich-text editor.");
+  if (first?.node === undefined) fail();
   const changes = new Map<ChatomNode, string>();
   for (const span of affected.length > 0 ? affected : [first]) {
     const node = span.node;
@@ -44,7 +48,7 @@ export function editDocumentText(document: MessageDocument, previousBody: string
     return children === undefined ? node : { ...node, content: children.map(rewrite) };
   };
   const edited: MessageDocument = { ...document, content: document.content.map(rewrite) };
-  if (projection(edited).text !== body) throw new Error("This change requires a rich-text editor.");
+  if (projection(edited).text !== body) fail();
   return edited;
 }
 
@@ -61,7 +65,7 @@ function projection(document: MessageDocument): { text: string; spans: Span[] } 
     text += value;
   };
   const inline = (node: ChatomNode, depth: number): void => {
-    if (depth > 64) throw new Error("This document requires a rich-text editor.");
+    if (depth > 64) fail("document");
     const attrs: Record<string, unknown> = "attrs" in node && typeof node.attrs === "object" && node.attrs !== null ? node.attrs as Record<string, unknown> : {};
     switch (node.type) {
       case "text": append(typeof node.text === "string" ? node.text : "", node); return;

@@ -14,6 +14,7 @@
  */
 import { computed, ref, watch } from "vue";
 import { safeMediaUrl } from "../../core/url.js";
+import { resolveAvatarDisplay } from "../../shared/avatar.js";
 
 defineOptions({ name: "ChatomAvatar" });
 
@@ -44,46 +45,16 @@ watch(
 );
 
 const safeSrc = computed(() => safeMediaUrl(props.src));
-
-const showImage = computed(
-  () => safeSrc.value !== undefined && !broken.value,
-);
-
-const label = computed(() => props.name ?? props.id ?? "");
-const initial = computed(() => label.value.trim().charAt(0).toUpperCase() || "?");
-
-/**
- * A deterministic hue (0–359) from the id, so the initials chip is stable and
- * distinct per actor without a colour table. Falls back to the brand fill (via
- * the unset custom property) when there is no id.
- */
-const hue = computed(() => {
-  const key = props.id ?? label.value;
-  if (key.length === 0) {
-    return null;
-  }
-  let h = 0;
-  for (let i = 0; i < key.length; i += 1) {
-    h = (h * 31 + key.charCodeAt(i)) % 360;
-  }
-  return h;
-});
-
-/** Inline custom property the stylesheet consumes for the initials background. */
-const style = computed(() =>
-  hue.value === null
-    ? undefined
-    : { "--chatom-avatar-hue": String(hue.value) },
-);
+const display = computed(() => resolveAvatarDisplay(props.id, props.name));
 </script>
 
 <template>
   <img
-    v-if="showImage"
+    v-if="safeSrc !== undefined && !broken"
     class="chatom-avatar chatom-avatar--image"
     :class="{ 'chatom-avatar--sm': size === 'sm' }"
     :src="safeSrc"
-    :alt="label"
+    :alt="display.label"
     loading="lazy"
     @error="broken = true"
   >
@@ -92,12 +63,12 @@ const style = computed(() =>
     class="chatom-avatar"
     :class="{
       'chatom-avatar--sm': size === 'sm',
-      'chatom-avatar--tinted': hue !== null,
+      'chatom-avatar--tinted': display.hue !== null,
     }"
-    :style="style"
-    :title="label || undefined"
+    :style="display.hue === null ? undefined : { '--chatom-avatar-hue': String(display.hue) }"
+    :title="display.label || undefined"
     aria-hidden="true"
   >
-    {{ initial }}
+    {{ display.initial }}
   </span>
 </template>

@@ -13,6 +13,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Override;
 use Packman\Attributes\Internal;
 use Throwable;
 
@@ -20,8 +21,10 @@ use Throwable;
 #[Internal]
 final class SweepAttachmentsCommand extends Command
 {
+    #[Override]
     protected $signature = 'chatom:attachments:sweep {--minutes=60 : Minimum age of an unfinished upload} {--validated-minutes= : Optional age for unused validated uploads}';
 
+    #[Override]
     protected $description = 'Delete abandoned attachment blobs and mark their staging rows deleted';
 
     public function handle(SpaceDefinitions $spaces, SpaceTransactions $transactions, ChatManager $manager, DriverSettings $drivers): int
@@ -73,66 +76,161 @@ final class SweepAttachmentsCommand extends Command
                 continue;
             }
 
-            $model->newQuery()
-                ->tap(static fn (Builder $query) => $query->getQuery()->whereNull('message_id'))
-                ->where(function (Builder $query) use ($cutoff, $validatedCutoff): void {
-                    $query->where(function (Builder $unfinished) use ($cutoff): void {
-                        $unfinished->tap(static fn (Builder $query) => $query->getQuery()->whereIn('state', [MediaState::Staging->value, MediaState::Failed->value]))
-                            ->where('created_at', '<=', $cutoff);
-                    });
+            $keyName = $model->getKeyName();
+            $lastId = null;
 
-                    if ($validatedCutoff !== null) {
-                        $query->orWhere(function (Builder $validated) use ($validatedCutoff): void {
-                            $validated->where('state', MediaState::Validated->value)
-                                ->where('created_at', '<=', $validatedCutoff);
-                        });
-                    }
-                })
-                ->chunkById(200, function ($rows) use ($model, $space, $spaceId, $transactions, $manager, $drivers, $cutoff, $validatedCutoff, &$cleaned, &$failed): void {
-                    foreach ($rows as $row) {
-                        try {
-                            $outcome = $transactions->run($spaceId, function () use ($model, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
-                                $locked = $model->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
+            while (true) {
+                try {
+                    /** @var list<array{id: int|string, state: MediaState, storage_key: ?string, storage_driver: ?string}> $claimed */
+                    $claimed = $transactions->run($spaceId, function () use ($model, $keyName, $cutoff, $validatedCutoff, $lastId): array {
+                        $query = $model->newQuery()
+                            ->tap(static fn (Builder $query) => $query->getQuery()->whereNull('message_id'))
+                            ->whereNotNull('created_at')
+                            ->where(function (Builder $query) use ($cutoff, $validatedCutoff): void {
+                                $query->where(function (Builder $unfinished) use ($cutoff): void {
+                                    $unfinished->tap(static fn (Builder $query) => $query->getQuery()->whereIn('state', [MediaState::Staging->value, MediaState::Failed->value]))
+                                        ->where('created_at', '<=', $cutoff);
+                                });
 
-                                if (! $locked instanceof Attachment
-                                    || $locked->message_id !== null
-                                    || $locked->created_at === null) {
-                                    return 'skipped';
+                                if ($validatedCutoff !== null) {
+                                    $query->orWhere(function (Builder $validated) use ($validatedCutoff): void {
+                                        $validated->where('state', MediaState::Validated->value)
+                                            ->where('created_at', '<=', $validatedCutoff);
+                                    });
                                 }
+                            })
+                            ->orderBy($keyName)
+                            ->limit(200);
 
-                                $eligible = match ($locked->state) {
-                                    MediaState::Staging, MediaState::Failed => $locked->created_at->lessThanOrEqualTo($cutoff),
-                                    MediaState::Validated => $validatedCutoff !== null && $locked->created_at->lessThanOrEqualTo($validatedCutoff),
-                                    default => false,
-                                };
+                        if ($lastId !== null) {
+                            $query->where($keyName, '>', $lastId);
+                        }
 
-                                if (! $eligible) {
-                                    return 'skipped';
-                                }
+                        $rows = $query
+                            ->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())
+                            ->get([$keyName, 'state', 'storage_key', 'storage_driver']);
 
-                                $name = ($locked->storage_driver !== null && $locked->storage_driver !== '' ? $locked->storage_driver : null) ?? ($space->driverOverride('storage') ?? $drivers->storage);
-                                $driver = $manager->storageDriver($name);
+                        if ($rows->isEmpty()) {
+                            return [];
+                        }
 
-                                if ($locked->storage_key !== null && ! $driver->delete($locked->storage_key)) {
-                                    return 'failed';
-                                }
+                        $batch = [];
+                        $claimIds = [];
 
-                                $locked->state = MediaState::Deleted;
-                                $locked->save();
+                        foreach ($rows as $row) {
+                            $key = $row->getKey();
 
-                                return 'cleaned';
-                            });
-
-                            if ($outcome === 'failed') {
-                                $failed++;
-                            } elseif ($outcome === 'cleaned') {
-                                $cleaned++;
+                            if (! is_int($key) && ! is_string($key)) {
+                                continue;
                             }
-                        } catch (Throwable) {
-                            $failed++;
+
+                            $state = $row->state;
+                            $batch[] = [
+                                'id' => $key,
+                                'state' => $state,
+                                'storage_key' => $row->storage_key,
+                                'storage_driver' => $row->storage_driver,
+                            ];
+
+                            if ($state !== MediaState::Failed) {
+                                $claimIds[] = $key;
+                            }
+                        }
+
+                        if ($claimIds !== []) {
+                            $model->newQuery()
+                                ->whereIn($keyName, $claimIds)
+                                ->whereNull('message_id')
+                                ->update([
+                                    'state' => MediaState::Failed->value,
+                                    'updated_at' => $model->freshTimestampString(),
+                                ]);
+                        }
+
+                        return $batch;
+                    });
+                } catch (Throwable) {
+                    $failed++;
+
+                    break;
+                }
+
+                if ($claimed === []) {
+                    break;
+                }
+
+                $lastId = array_last($claimed)['id'];
+                $deletedIds = [];
+                /** @var array<string, list<int|string>> $restoreByState */
+                $restoreByState = [];
+
+                // Phase 2: delete storage blobs outside any DB transaction.
+                foreach ($claimed as $entry) {
+                    try {
+                        $storageKey = $entry['storage_key'];
+
+                        if ($storageKey !== null) {
+                            $name = ($entry['storage_driver'] !== null && $entry['storage_driver'] !== '' ? $entry['storage_driver'] : null)
+                                ?? ($space->driverOverride('storage') ?? $drivers->storage);
+                            $driver = $manager->storageDriver($name);
+
+                            if (! $driver->delete($storageKey)) {
+                                $failed++;
+
+                                if ($entry['state'] !== MediaState::Failed) {
+                                    $restoreByState[$entry['state']->value][] = $entry['id'];
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        $deletedIds[] = $entry['id'];
+                    } catch (Throwable) {
+                        $failed++;
+
+                        if ($entry['state'] !== MediaState::Failed) {
+                            $restoreByState[$entry['state']->value][] = $entry['id'];
                         }
                     }
-                });
+                }
+
+                // Phase 3: batch-mark deleted blobs as Deleted and restore any failed non-Failed rows.
+                $nowString = $model->freshTimestampString();
+
+                if ($deletedIds !== []) {
+                    try {
+                        $model->newQuery()
+                            ->whereIn($keyName, $deletedIds)
+                            ->where('state', MediaState::Failed->value)
+                            ->update([
+                                'state' => MediaState::Deleted->value,
+                                'updated_at' => $nowString,
+                            ]);
+                        $cleaned += count($deletedIds);
+                    } catch (Throwable) {
+                        $failed += count($deletedIds);
+                    }
+                }
+
+                foreach ($restoreByState as $originalState => $restoreIds) {
+                    try {
+                        $model->newQuery()
+                            ->whereIn($keyName, $restoreIds)
+                            ->where('state', MediaState::Failed->value)
+                            ->update([
+                                'state' => $originalState,
+                                'updated_at' => $nowString,
+                            ]);
+                    } catch (Throwable) {
+                        // Leave Failed so a subsequent sweep retries the blob.
+                    }
+                }
+
+                if (count($claimed) < 200) {
+                    break;
+                }
+            }
         }
 
         $this->components->info("Cleaned {$cleaned} abandoned attachment(s); {$failed} pending retry.");

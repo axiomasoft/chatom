@@ -14,7 +14,6 @@
 
 import {
   computed,
-  onScopeDispose,
   readonly,
   ref,
   shallowReadonly,
@@ -47,100 +46,61 @@ export interface UseMessages {
 
 export function useMessages(channelId: MaybeRefOrGetter<ChannelId>): UseMessages {
   const chat = useChatom();
-
   const id = computed(() => toValue(channelId));
-
   const messages = shallowRef<readonly StoredMessage[]>([]);
   const hasMore = ref(false);
   const loading = ref(false);
   const error = ref<unknown>(null);
 
-  let releaseWatch: Unsubscribe | null = null;
-  let unsubscribeSignals: Unsubscribe | null = null;
-  /** Bumped when the channel binding is torn down, so a late watch cannot stick. */
   let watchEpoch = 0;
-  /** Bumped per `loadMore`, so an older page cannot clear the newer request's loading flag. */
   let loadEpoch = 0;
 
-  function teardown(): void {
-    watchEpoch += 1;
-    unsubscribeSignals?.();
-    unsubscribeSignals = null;
-    releaseWatch?.();
-    releaseWatch = null;
-  }
-
-  /** (Re)bind the store signals + kick off the first-page load for `id.value`. */
-  function bind(currentId: ChannelId): void {
-    teardown();
-    const generation = watchEpoch;
-
+  watch(id, (currentId, _prev, onCleanup) => {
+    const generation = ++watchEpoch;
     const handle = chat.channel(currentId);
     const messagesSignal = handle.messages;
     const cursorSignal = handle.cursor;
 
-    // Seed synchronously, then track both signals; teardown drops both.
     messages.value = messagesSignal.get();
     hasMore.value = cursorSignal.get().hasMore;
-    const unMsg = messagesSignal.subscribe((next) => {
-      messages.value = next;
-    });
-    const unCur = cursorSignal.subscribe((next) => {
-      hasMore.value = next.hasMore;
-    });
-    unsubscribeSignals = () => {
+    const unMsg = messagesSignal.subscribe((next) => { messages.value = next; });
+    const unCur = cursorSignal.subscribe((next) => { hasMore.value = next.hasMore; });
+    let releaseWatch: Unsubscribe | null = null;
+
+    onCleanup(() => {
+      watchEpoch += 1;
       unMsg();
       unCur();
-    };
+      releaseWatch?.();
+    });
 
     loading.value = true;
     error.value = null;
-    handle
-      .watch()
+    handle.watch()
       .then(({ unsubscribe }) => {
-        if (generation !== watchEpoch) {
-          unsubscribe();
-          return;
-        }
-        releaseWatch = unsubscribe;
+        if (generation !== watchEpoch) unsubscribe();
+        else releaseWatch = unsubscribe;
       })
-      .catch((err: unknown) => {
-        if (generation !== watchEpoch) {
-          return;
-        }
-        error.value = err;
-      })
-      .finally(() => {
-        if (generation !== watchEpoch) {
-          return;
-        }
-        loading.value = false;
-      });
-  }
+      .catch((err: unknown) => { if (generation === watchEpoch) error.value = err; })
+      .finally(() => { if (generation === watchEpoch) loading.value = false; });
+  }, { immediate: true });
 
   async function loadMore(): Promise<boolean> {
     const watched = watchEpoch;
     const generation = ++loadEpoch;
+    const current = () => watched === watchEpoch && generation === loadEpoch;
     loading.value = true;
     error.value = null;
     try {
       const more = await chat.channel(id.value).loadMore();
-      return watched === watchEpoch && generation === loadEpoch ? more : false;
+      return current() ? more : false;
     } catch (err: unknown) {
-      if (watched !== watchEpoch || generation !== loadEpoch) {
-        return false;
-      }
-      error.value = err;
+      if (current()) error.value = err;
       return false;
     } finally {
-      if (watched === watchEpoch && generation === loadEpoch) {
-        loading.value = false;
-      }
+      if (current()) loading.value = false;
     }
   }
-
-  watch(id, (next) => { bind(next); }, { immediate: true });
-  onScopeDispose(teardown);
 
   return {
     messages: shallowReadonly(messages),

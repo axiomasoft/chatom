@@ -234,4 +234,45 @@ describe("ChatomContent", () => {
     expect(overridden.getByTestId("custom-body").textContent).toBe("custom");
     expect(overridden.container.querySelector(".chatom-link-card__title")).toBeNull();
   });
+
+  it("LinkCardRenderer rejects mailto: urls and backslash protocol-relative imageUrl", () => {
+    const view = render(
+      <ChatomContent
+        document={doc([
+          {
+            type: "extension",
+            attrs: {
+              status: "ok",
+              reason: null,
+              ext: "chatom.link-card",
+              instanceId: "card-mailto",
+              version: 1,
+              data: { url: "mailto:phish@evil.test", title: "Mail card" },
+              fallbackText: "preview",
+            },
+          },
+          {
+            type: "extension",
+            attrs: {
+              status: "ok",
+              reason: null,
+              ext: "chatom.link-card",
+              instanceId: "card-img",
+              version: 1,
+              data: {
+                url: "https://example.test",
+                title: "Safe card",
+                imageUrl: "/\\evil.com/tracker.png",
+              },
+              fallbackText: "preview",
+            },
+          },
+        ])}
+      />,
+    );
+
+    expect(view.container.querySelectorAll("a.chatom-link-card")).toHaveLength(1);
+    expect(view.container.querySelector(".chatom-link-card--unsafe")).not.toBeNull();
+    expect(view.container.querySelector("img.chatom-link-card__image")).toBeNull();
+  });
 });

@@ -1,14 +1,13 @@
 import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from "react";
-import { RendererRegistry, type ChatomPlugin } from "@axiomasoft/chatom";
+import { ChatomRegistryError, RendererRegistry, type ChatomPlugin } from "@axiomasoft/chatom";
 import type { NodeProps } from "./content/nodes.js";
 
-export { RendererRegistry, ChatomRegistryError } from "@axiomasoft/chatom";
+export { RendererRegistry, ChatomRegistryError };
 
 export type NodeRenderer = ComponentType<NodeProps>;
 export type ReactChatomPlugin = ChatomPlugin<NodeRenderer>;
 
-const EMPTY = Object.freeze({});
-const RenderersContext = createContext<Readonly<Record<string, NodeRenderer>>>(EMPTY);
+const RenderersContext = createContext<Readonly<Record<string, NodeRenderer>>>({});
 
 /** Internal provider shared with ChatomProvider; nested registries stay isolated. */
 export function NodeRenderersProvider({ plugins, children }: {

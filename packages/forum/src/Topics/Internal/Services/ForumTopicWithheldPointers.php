@@ -23,22 +23,27 @@ final readonly class ForumTopicWithheldPointers
     public function __construct(private ViewerMessageReader $messages, private ActorDirectory $actors) {}
 
     /**
-     * @param iterable<ForumTopic> $topics
-     * @return array<string, list<string>> */
-    public function forViewer(iterable $topics, Actor $viewer, ?string $space): array
+     * @param  iterable<ForumTopic>  $topics
+     * @param  list<string>  $knownVisibleIds  Message IDs already returned by ViewerMessageReader::history() for this viewer
+     * @return array<string, list<string>>
+     */
+    public function forViewer(iterable $topics, Actor $viewer, ?string $space, array $knownVisibleIds = []): array
     {
-        return $this->forReference($topics, $this->actors->refOf($viewer), SpaceId::from($space ?? 'default'));
+        return $this->forReference($topics, $this->actors->refOf($viewer), SpaceId::from($space ?? 'default'), $knownVisibleIds);
     }
 
     /**
-     * @param iterable<ForumTopic> $topics
-     * @return array<string, list<string>> */
-    public function forReference(iterable $topics, ActorRef $viewer, SpaceId $space): array
+     * @param  iterable<ForumTopic>  $topics
+     * @param  list<string>  $knownVisibleIds
+     * @return array<string, list<string>>
+     */
+    public function forReference(iterable $topics, ActorRef $viewer, SpaceId $space, array $knownVisibleIds = []): array
     {
+        $known = $knownVisibleIds === [] ? [] : array_fill_keys($knownVisibleIds, true);
         $references = [];
         foreach ($topics as $topic) {
             foreach ([$topic->first_message_id, $topic->accepted_message_id] as $id) {
-                if ($id !== null) {
+                if ($id !== null && ! isset($known[(string) $id])) {
                     $references[] = new MessageReferenceId(ChannelId::from((string) $topic->channel_id), MessageId::from((string) $id));
                 }
             }

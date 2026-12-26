@@ -19,6 +19,7 @@ final readonly class OperationStart
     /**
      * @param  object  $command  an OperationCommand for core operations; the plugin command for plugin operations
      * @param  list<string>  $capabilities  capabilities enabled for writes in the space
+     * @param  list<object>  $facts  initial pre-transaction facts seeded onto the blackboard
      */
     public function __construct(
         public string $operation,
@@ -31,5 +32,6 @@ final readonly class OperationStart
         public ?string $channelType = null,
         public array $capabilities = [],
         public ?ActorDirectory $actors = null,
+        public array $facts = [],
     ) {}
 }

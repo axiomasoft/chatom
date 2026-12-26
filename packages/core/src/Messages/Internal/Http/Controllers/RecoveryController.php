@@ -8,6 +8,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Internal\Contract\HistoryCursor;
 use Chatom\Http\Internal\Contract\HttpError;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Services\RecoveryService;
@@ -30,6 +31,7 @@ final class RecoveryController extends Controller
     public function show(Request $request, string $channel): JsonResponse
     {
         $spaceId = $this->space($request) ?? 'default';
+        $space = $this->spaces->get($spaceId);
         $checkpoint = $request->input('checkpoint');
 
         if ($checkpoint !== null && ! is_string($checkpoint)) {
@@ -40,13 +42,13 @@ final class RecoveryController extends Controller
             new OperationSnapshot(
                 operationId: 'recovery.snapshot',
                 spaceId: $spaceId,
-                connection: $this->spaces->get($spaceId)->connectionName(),
+                connection: $space->connectionName(),
                 actor: $this->actor($request),
                 channelId: $channel,
             ),
             new RecoveryRequest(
                 channelId: $channel,
-                messageLimit: $this->paginationLimit($request) ?? 50,
+                messageLimit: $this->paginationLimit($request) ?? PaginationQuery::defaultLimit($request, $space),
                 presentedCheckpoint: $checkpoint,
             ),
             // Recovery answers a missing channel with a 200 `clear`, reason not_found; one the caller may not view

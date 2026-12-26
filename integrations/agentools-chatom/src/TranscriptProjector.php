@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AgenTools\Chatom;
 
+use AgenTools\Chatom\Bridge\PinnedSourceVerifier;
 use AgenTools\Chatom\Data\ResponseIdentity;
 use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Nodes\ReferenceV1ToV2;
@@ -19,13 +20,19 @@ use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Messages\Contracts\MessageSnapshotReader;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
-use Chatom\Messages\Enums\MessageType;
 use Chatom\Spaces\Data\SpaceId;
 
 /** Uses the existing batched viewer projection seam. References never execute an action. */
 final readonly class TranscriptProjector implements ExtensionHandler, ProvidesViewerProjection
 {
-    public function __construct(private MessageSnapshotReader $messages, private SourceAccess $sources) {}
+    private PinnedSourceVerifier $pinned;
+
+    public function __construct(
+        private MessageSnapshotReader $messages,
+        private SourceAccess $sources,
+    ) {
+        $this->pinned = new PinnedSourceVerifier($messages);
+    }
 
     public function handle(NodeActionContext $context): ExtensionActionResult
     {
@@ -124,18 +131,13 @@ final readonly class TranscriptProjector implements ExtensionHandler, ProvidesVi
                         }
                         $currentGrants = $this->sources->visible($space, $viewer, $outer);
                     }
-                    $pinned = [];
+                    $pinnedReferences = [];
                     foreach ($candidates as [, , , $reference, , $sourceRevision]) {
-                        if ($sourceRevision !== null && $reference instanceof SourceReference && $reference->owner === 'chatom') {
-                            $pinned[$reference->id] = MessageId::from($reference->id);
+                        if ($sourceRevision !== null && $reference instanceof SourceReference) {
+                            $pinnedReferences[] = $reference;
                         }
                     }
-                    $sourceRows = [];
-                    foreach (array_chunk(array_values($pinned), 200) as $batch) {
-                        foreach ($this->messages->findMany($space, $batch) as $sourceRow) {
-                            $sourceRows[$sourceRow->id->value] = $sourceRow;
-                        }
-                    }
+                    $sourceRows = $this->pinned->loadPinnedSnapshots($space, $pinnedReferences);
                     // Raw source rows only attest an already authorized exact version after the last owner IO.
                     foreach ($candidates as [$outerRef, $instance, $response, $reference, $revision, $sourceRevision, $outerKey]) {
                         $message = $outerRef->id;
@@ -146,14 +148,10 @@ final readonly class TranscriptProjector implements ExtensionHandler, ProvidesVi
                             continue;
                         }
 
-                        $sourceRow = $reference instanceof SourceReference ? ($sourceRows[$reference->id] ?? null) : null;
-
                         if ($reference instanceof SourceReference && (! ($grants[$reference->key()] ?? false)
                             || $sourceRevision !== null && ($reference->owner !== 'chatom'
                                 ? ($externalVersions[$reference->key()] ?? null) !== $sourceRevision
-                                : ($sourceRow === null || $sourceRow->revision !== $sourceRevision
-                                    || $sourceRow->channel->value !== $reference->channel || $sourceRow->type !== MessageType::Regular
-                                    || $sourceRow->status->isHiddenFromStream())))) {
+                                : (! is_int($sourceRevision) || ! $this->pinned->matchesPinnedChatomMessage($reference, $sourceRevision, $sourceRows))))) {
                             $result[$message][$instance] = ['redacted' => true];
 
                             continue;

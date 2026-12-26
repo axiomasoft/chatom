@@ -55,12 +55,15 @@ final readonly class DeliveryLeases
 
         return ConnectionWork::run($connection, function () use ($space, $limit, $tenant, $connection, $definitions, $allOrigins, $origins): array {
             $this->tenants->verify($tenant);
-            $query = $this->rows($space, $allOrigins)->where('status', DeliveryRowStatus::Pending->value)->whereNull('cancel_requested_at')
+            $query = $this->rows($space, $allOrigins)
+                ->select('*')
+                ->selectRaw(DeliveryClock::sql($connection).' as __db_now')
+                ->where('status', DeliveryRowStatus::Pending->value)->whereNull('cancel_requested_at')
                 ->where('available_at', '<=', DeliveryClock::now($connection))
                 ->where($this->compatible(...));
 
-            if ($allOrigins) {
-                $query->orderByRaw('CASE WHEN originating_space = ? THEN 0 ELSE 1 END', [$origins[0] ?? $space->value]);
+            if ($allOrigins && count($origins) > 1) {
+                $query->orderByRaw('CASE WHEN originating_space = ? THEN 0 ELSE 1 END', [$origins[0]]);
             }
             $query->oldest('available_at')->orderBy('id')->limit($limit);
             $this->lock($query, $connection);
@@ -71,7 +74,10 @@ final readonly class DeliveryLeases
             }
 
             $nowExpr = DeliveryClock::now($connection);
-            $dbNow = DeliveryClock::read($connection);
+            $first = $rows->first();
+            $dbNow = isset($first->__db_now)
+                ? new DateTimeImmutable(Values::string($first->__db_now), new DateTimeZone('UTC'))
+                : DeliveryClock::read($connection);
             $claims = [];
             foreach ($rows as $row) {
                 $definition = $definitions[Values::string($row->consumer_key)];
@@ -196,42 +202,29 @@ final readonly class DeliveryLeases
         $this->tenants->verify($claim->tenant);
         $space = $claim->record->space;
         $connection = $this->transactions->connection($space);
+        $fanout = $claim->record->key === 'core.push.fanout';
+        $clock = DeliveryClock::now($connection);
+        $jitter = random_int(0, 5);
+        $changes = ['lease_token' => null, 'leased_until' => null, 'last_error_summary' => null, 'updated_at' => $clock];
+        $columns = $fanout || in_array($result->outcome, [DeliveryOutcome::Retry, DeliveryOutcome::Continued], true)
+            ? ['status', 'last_error_code', 'completed_at', 'available_at']
+            : ['status', 'last_error_code', 'completed_at'];
 
-        if ($claim->record->key === 'core.push.fanout') {
-            $clock = DeliveryClock::now($connection);
-            $jitter = random_int(0, 5);
-            $changes = ['lease_token' => null, 'leased_until' => null, 'last_error_summary' => null, 'updated_at' => $clock];
-            foreach (['status', 'last_error_code', 'completed_at', 'available_at'] as $column) {
-                $changes[$column] = new FanoutSettlement($claim->record, $result, $claim->definition->maxAttempts,
-                    $jitter, $connection->getDriverName(), $column, $clock);
-            }
-
-            return $this->live($claim)->update($changes) === 1;
+        foreach ($columns as $column) {
+            $changes[$column] = new FanoutSettlement(
+                record: $claim->record,
+                result: $result,
+                maxAttempts: $claim->definition->maxAttempts,
+                jitter: $jitter,
+                driver: $connection->getDriverName(),
+                column: $column,
+                clock: $clock,
+                fanout: $fanout,
+                dispatched: $dispatched,
+            );
         }
 
-        return ConnectionWork::run($connection, function () use ($claim, $result, $dispatched, $connection): bool {
-            $query = $this->live($claim);
-            $row = $query->lockForUpdate()->first();
-
-            if ($row === null) {
-                return false;
-            }
-
-            if ($row->cancel_requested_at !== null) {
-                $changes = $this->terminal($connection, DeliveryRowStatus::Cancelled, $dispatched ? 'cancel_requested_after_dispatch_possible' : 'DELIVERY_CANCELLED_BEFORE_SEND');
-            } elseif ($result->outcome === DeliveryOutcome::Continued) {
-                $changes = $this->retry($connection, $claim, Values::integer($row->attempts), 'DELIVERY_CONTINUATION_WITHOUT_PROGRESS');
-            } else {
-                $changes = match ($result->outcome) {
-                    DeliveryOutcome::Succeeded => $this->terminal($connection, DeliveryRowStatus::Succeeded, null),
-                    DeliveryOutcome::Cancelled => $this->terminal($connection, DeliveryRowStatus::Cancelled, $result->reason),
-                    DeliveryOutcome::PermanentFailure => $this->terminal($connection, DeliveryRowStatus::Dead, $result->errorCode),
-                    default => $this->retry($connection, $claim, Values::integer($row->attempts), $result->errorCode ?? 'DELIVERY_HANDLER_EXCEPTION', $result),
-                };
-            }
-
-            return $this->live($claim)->update($changes) === 1;
-        }, attempts: 3);
+        return $this->live($claim)->update($changes) === 1;
     }
 
     /** Bounded renewal can never extend the current claim past its original lease budget. */
@@ -298,24 +291,6 @@ final readonly class DeliveryLeases
     {
         return ['status' => $status->value, 'lease_token' => null, 'leased_until' => null, 'last_error_code' => $code,
             'last_error_summary' => null, 'completed_at' => DeliveryClock::now($connection), 'updated_at' => DeliveryClock::now($connection)];
-    }
-
-    /** @return array<string, mixed> */
-    private function retry(Connection $connection, DeliveryClaim $claim, int $attempts, string $code, ?DeliveryResult $result = null): array
-    {
-        if ($attempts >= $claim->definition->maxAttempts) {
-            return $this->terminal($connection, DeliveryRowStatus::Dead, $code);
-        }
-        $delay = min(3600, 2 ** min(12, max(1, $attempts))) + random_int(0, 5);
-        $available = DeliveryClock::read($connection)->modify('+'.$delay.' seconds');
-
-        if ($result?->availableAt instanceof DateTimeImmutable && $result->availableAt > $available) {
-            $available = $result->availableAt;
-        }
-
-        return ['status' => DeliveryRowStatus::Pending->value, 'lease_token' => null, 'leased_until' => null,
-            'available_at' => $available->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
-            'last_error_code' => $code, 'last_error_summary' => null, 'updated_at' => DeliveryClock::now($connection)];
     }
 
     private function validScope(DeliveryRecord $record, ?string $tenant, string $hash): bool

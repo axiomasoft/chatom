@@ -24,6 +24,7 @@ use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -34,7 +35,6 @@ use Chatom\Storage\Data\MediaProbeResult;
 use Chatom\Storage\Enums\MediaKind;
 use DateTimeImmutable;
 use finfo;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Packman\Attributes\Internal;
@@ -100,6 +100,7 @@ final readonly class AttachmentService
         $prefix = $this->pathFor(channel: $channel, space: $resolved);
         $serverMime = $this->serverMime(file: $file);
         $this->assertNotSpoofed(file: $file, serverMime: $serverMime);
+        $this->assertNotDisallowedMime(file: $file, serverMime: $serverMime);
 
         $type = $this->typeFromMime(mime: $serverMime);
         $sizeBytes = (int) $file->getSize();
@@ -119,16 +120,27 @@ final readonly class AttachmentService
             throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadInTransaction);
         }
 
+        $preId = match (IdStrategy::from($resolved->idStrategyKey())) {
+            IdStrategy::Uuid7 => (string) Str::uuid7(),
+            IdStrategy::Ulid => (string) Str::ulid(),
+            IdStrategy::Bigint => null,
+        };
+
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $row = new $class;
         $this->transactions->assertSame(space: $spaceId, model: $row);
 
         $key = $prefix.'/'.bin2hex(random_bytes(24));
+
+        if ($preId !== null) {
+            $row->setAttribute($row->getKeyName(), $preId);
+        }
+
         $row->fill([
             'message_id' => null,
             'type' => $type,
-            'url' => 'staging',
+            'url' => $preId ?? 'staging',
             'size_bytes' => $sizeBytes,
             'name' => $this->displayName(file: $file),
             'meta' => null,
@@ -141,56 +153,87 @@ final readonly class AttachmentService
         ]);
         $row->save();
 
-        $token = StoredValue::string($row->getKey());
-        $row->fill(['url' => $token]);
-        $row->save();
+        if ($preId === null) {
+            $token = StoredValue::string($row->getKey());
+            $row->fill(['url' => $token]);
+            $row->save();
+        }
 
+        // Perform storage upload and media probing outside any database transaction so
+        // no DB connection or row lock is held across network/subprocess I/O.
         try {
-            return $this->transactions->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
-                $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->firstOrFail();
+            $driver->storeAt($file, $key);
 
-                if ($locked->state !== MediaState::Staging) {
-                    throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadExpired);
-                }
-
-                $driver->storeAt($file, $key);
-
-                try {
-                    $meta = $this->probes->probe($file, $type, new MediaProbeResult)->facts;
-                } catch (Throwable) {
-                    throw new MessageRejectedException(reason: RejectionCode::MediaProbeFailed);
-                }
-
-                $locked->fill([
-                    'meta' => $meta === [] ? null : $meta,
-                    'state' => MediaState::Validated,
-                ]);
-                $locked->save();
-
-                return $locked;
-            });
-        } catch (Throwable $exception) {
             try {
-                $this->transactions->run($spaceId, function () use ($row, $driver): void {
-                    $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
-
-                    if (! $locked instanceof Attachment || $locked->state !== MediaState::Staging) {
-                        return;
-                    }
-
-                    $locked->state = MediaState::Failed;
-                    $locked->save();
-
-                    if ($driver->delete((string) $locked->storage_key)) {
-                        $locked->state = MediaState::Deleted;
-                        $locked->save();
-                    }
-                });
+                $meta = $this->probes->probe($file, $type, new MediaProbeResult)->facts;
             } catch (Throwable) {
-                // The durable staging row remains available for the sweeper.
+                throw new MessageRejectedException(reason: RejectionCode::MediaProbeFailed);
             }
+        } catch (Throwable $exception) {
+            $this->cleanupFailedUpload(row: $row, driver: $driver, key: $key);
 
             throw $exception;
+        }
+
+        $encodedMeta = $meta === [] ? null : json_encode($meta, JSON_THROW_ON_ERROR);
+        $updatedAt = $row->freshTimestampString();
+        $updated = $row->newQuery()
+            ->whereKey($row->getKey())
+            ->where('state', MediaState::Staging->value)
+            ->update([
+                'meta' => $encodedMeta,
+                'state' => MediaState::Validated->value,
+                'updated_at' => $updatedAt,
+            ]);
+
+        if ($updated !== 1) {
+            // The staging row was swept concurrently while bytes were uploading/probing:
+            // clean up the newly uploaded orphan blob outside any transaction and reject.
+            try {
+                $driver->delete($key);
+            } catch (Throwable) {
+                // Best-effort orphan cleanup; the sweeper already transitioned this row.
+            }
+
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentUploadExpired);
+        }
+
+        $row->setRawAttributes([
+            ...$row->getAttributes(),
+            'meta' => $encodedMeta,
+            'state' => MediaState::Validated->value,
+            'updated_at' => $updatedAt,
+        ], sync: true);
+
+        return $row;
+    }
+
+    private function cleanupFailedUpload(Attachment $row, AddressableStorageDriver $driver, string $key): void
+    {
+        try {
+            $markedFailed = $row->newQuery()
+                ->whereKey($row->getKey())
+                ->where('state', MediaState::Staging->value)
+                ->update([
+                    'state' => MediaState::Failed->value,
+                    'updated_at' => $row->freshTimestampString(),
+                ]);
+
+            if ($markedFailed !== 1) {
+                return;
+            }
+
+            if ($driver->delete($key)) {
+                $row->newQuery()
+                    ->whereKey($row->getKey())
+                    ->where('state', MediaState::Failed->value)
+                    ->update([
+                        'state' => MediaState::Deleted->value,
+                        'updated_at' => $row->freshTimestampString(),
+                    ]);
+            }
+        } catch (Throwable) {
+            // The durable staging/failed row remains available for the sweeper.
         }
     }
 
@@ -211,21 +254,100 @@ final readonly class AttachmentService
         return is_string($mime) && $mime !== '' ? $mime : 'application/octet-stream';
     }
 
+    /**
+     * Explicit allowlist of safe raster image MIME types eligible for MediaKind::Image.
+     * Excludes active/scriptable XML image formats such as image/svg+xml and image/svg.
+     *
+     * @var list<string>
+     */
+    private const array ALLOWED_IMAGE_MIMES = [
+        'image/png',
+        'image/jpeg',
+        'image/gif',
+        'image/webp',
+        'image/avif',
+    ];
+
+    /**
+     * Active/scriptable MIME types refused regardless of allowed attachment categories.
+     *
+     * @var list<string>
+     */
+    private const array DISALLOWED_MIMES = [
+        'image/svg+xml',
+        'image/svg',
+        'text/html',
+        'application/xhtml+xml',
+    ];
+
+    /**
+     * Explicit allowlist of non-playlist audio MIME types eligible for MediaKind::Voice classification.
+     * Excludes playlist MIMEs (audio/x-mpegurl, audio/mpegurl, audio/vnd.apple.mpegurl, audio/x-scpls)
+     * so they never trigger voice-message media probing.
+     *
+     * @var list<string>
+     */
+    private const array ALLOWED_VOICE_MIMES = [
+        'audio/ogg',
+        'audio/opus',
+        'audio/mpeg',
+        'audio/mp3',
+        'audio/mp4',
+        'audio/x-m4a',
+        'audio/mp4a-latm',
+        'audio/webm',
+        'audio/wav',
+        'audio/x-wav',
+        'audio/flac',
+        'audio/x-flac',
+        'audio/aac',
+        'audio/x-aac',
+        'audio/amr',
+        'audio/3gpp',
+        'audio/3gpp2',
+        'audio/aiff',
+        'audio/x-aiff',
+        'audio/x-caf',
+    ];
+
     private function assertNotSpoofed(UploadedFile $file, string $serverMime): void
     {
         $client = strtolower($file->getClientMimeType());
+        $server = strtolower($serverMime);
 
-        if (str_starts_with($client, 'image/') && ! str_starts_with($serverMime, 'image/')) {
+        if (str_starts_with($client, 'image/')
+            && ! in_array($client, self::DISALLOWED_MIMES, true)
+            && ! in_array($server, self::ALLOWED_IMAGE_MIMES, true)) {
             throw new MessageRejectedException(reason: RejectionCode::AttachmentMimeSpoofed);
+        }
+
+        if (str_starts_with($client, 'audio/') && ! in_array($server, self::ALLOWED_VOICE_MIMES, true)) {
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentMimeSpoofed);
+        }
+
+        if (str_starts_with($client, 'video/') && ! str_starts_with($server, 'video/')) {
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentMimeSpoofed);
+        }
+    }
+
+    private function assertNotDisallowedMime(UploadedFile $file, string $serverMime): void
+    {
+        $server = strtolower($serverMime);
+        $client = strtolower($file->getClientMimeType());
+
+        if (in_array($server, self::DISALLOWED_MIMES, true) || in_array($client, self::DISALLOWED_MIMES, true)) {
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentTypeNotAllowed);
         }
     }
 
     private function typeFromMime(string $mime): MediaKind
     {
+        $normalized = strtolower($mime);
+
         return match (true) {
-            str_starts_with($mime, 'image/') => MediaKind::Image,
-            str_starts_with($mime, 'video/') => MediaKind::Video,
-            str_starts_with($mime, 'audio/') => MediaKind::Voice,
+            in_array($normalized, self::ALLOWED_IMAGE_MIMES, true) => MediaKind::Image,
+            str_starts_with($normalized, 'video/') => MediaKind::Video,
+            in_array($normalized, self::ALLOWED_VOICE_MIMES, true) => MediaKind::Voice,
             default => MediaKind::Document,
         };
     }
@@ -251,13 +373,16 @@ final readonly class AttachmentService
     }
 
     /**
-     * Display name is metadata only. Path separators never become a storage key.
+     * Display name is metadata only. Path separators never become a storage key, and ASCII
+     * control characters or Unicode invisible/bidi format controls are stripped.
      */
     private function displayName(UploadedFile $file): string
     {
         $name = str_replace(['\\', "\0"], '/', $file->getClientOriginalName());
         $base = basename($name);
+        $sanitized = preg_replace('/[\x00-\x1f\x7f]|\p{Cf}/u', '', $base);
+        $clean = is_string($sanitized) ? trim($sanitized) : '';
 
-        return in_array($base, ['', '.', '..'], true) ? 'upload' : Str::substr($base, 0, 255);
+        return in_array($clean, ['', '.', '..'], true) ? 'upload' : Str::substr($clean, 0, 255);
     }
 }

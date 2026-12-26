@@ -25,7 +25,9 @@ import {
   serverMessage,
 } from "./helpers.js";
 import { ChatomProvider, useChatom } from "../context.js";
+import { useChannel } from "../hooks/useChannel.js";
 import { useChannels } from "../hooks/useChannels.js";
+import { useReadReceipts } from "../hooks/useReadReceipts.js";
 import { useSendMessage } from "../hooks/useSendMessage.js";
 import { useSignal } from "../useSignal.js";
 import { MessageItem } from "../components/MessageItem.js";
@@ -382,3 +384,75 @@ describe("useSendMessage concurrency", () => {
     expect(result.current.sending).toBe(false);
   });
 });
+
+describe("fine-grained selector isolation", () => {
+  it("causes zero re-renders in useReadReceipts and useChannel on unrelated store updates", () => {
+    const { chat } = makeChat(makeFetch([]).fetch, { actor: { type: "staff", id: "42" } });
+    chat.store.upsertChannel(channelRecord("c", "General"));
+    chat.store.upsertChannel(channelRecord("other", "Other"));
+
+    let receiptRenders = 0;
+    let channelRenders = 0;
+    let latestUnread = -1;
+    let latestName: string | undefined;
+
+    function ReadBadge() {
+      receiptRenders += 1;
+      const { unreadCount } = useReadReceipts("c");
+      latestUnread = unreadCount;
+      return <span data-testid="badge">{unreadCount}</span>;
+    }
+
+    function ChannelHeader() {
+      channelRenders += 1;
+      const { channel } = useChannel("c");
+      latestName = channel?.name ?? undefined;
+      return <span data-testid="header">{channel?.name}</span>;
+    }
+
+    render(
+      <>
+        <ReadBadge />
+        <ChannelHeader />
+      </>,
+      { wrapper: wrap(chat) },
+    );
+
+    const initialReceiptRenders = receiptRenders;
+    const initialChannelRenders = channelRenders;
+    expect(latestUnread).toBe(0);
+    expect(latestName).toBe("General");
+
+    // Unrelated mutations: typing, presence, messages, and another channel's unread/channel record.
+    act(() => {
+      chat.store.setTyping("c", "u-other");
+      chat.store.setPresence("c", ["u-other"]);
+      chat.store.upsertMessages("other", [
+        serverMessage({ id: "o1", channel_id: "other", body: "hi" }),
+      ]);
+      chat.store.applyMessageRead("other", { type: "staff", id: "42" }, null, 5);
+      chat.store.upsertChannel(channelRecord("other", "Renamed Other"));
+    });
+
+    expect(receiptRenders).toBe(initialReceiptRenders);
+    expect(channelRenders).toBe(initialChannelRenders);
+
+    // Updating this channel's own unread count re-renders ONLY ReadBadge, not ChannelHeader.
+    act(() => {
+      chat.store.applyMessageRead("c", { type: "staff", id: "42" }, null, 3);
+    });
+    expect(receiptRenders).toBeGreaterThan(initialReceiptRenders);
+    expect(latestUnread).toBe(3);
+    expect(channelRenders).toBe(initialChannelRenders);
+
+    // Updating this channel's own record re-renders ONLY ChannelHeader, not ReadBadge.
+    const receiptsBeforeChannelUpdate = receiptRenders;
+    act(() => {
+      chat.store.upsertChannel(channelRecord("c", "General Renamed"));
+    });
+    expect(channelRenders).toBeGreaterThan(initialChannelRenders);
+    expect(latestName).toBe("General Renamed");
+    expect(receiptRenders).toBe(receiptsBeforeChannelUpdate);
+  });
+});
+

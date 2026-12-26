@@ -51,3 +51,24 @@ it('redacts nested bodies, secrets, tokens, URLs, fingerprints and viewer projec
         ->and($encoded)->not->toContain('client-key')
         ->and($encoded)->not->toContain('moderator free text');
 });
+
+it('redacts whsec_ secrets and case-insensitive Bearer/Basic values under non-denied keys', function (): void {
+    $fields = Redactor::fields([
+        'raw_whsec' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
+        'embedded_whsec' => 'endpoint failed using whsec_abc123def456',
+        'lower_bearer' => 'bearer secret-jwt-token',
+        'padded_bearer' => '  BEARER   padded-token',
+        'basic_auth' => 'Basic dXNlcjpwYXNz',
+        'lower_basic' => 'basic dXNlcjpwYXNz',
+        'plain_label' => 'basic tier',
+        'plain_word' => 'bearer',
+    ]);
+
+    expect($fields['raw_whsec'])->toBe('[redacted]')
+        ->and($fields['embedded_whsec'])->toBe('[redacted]')
+        ->and($fields['lower_bearer'])->toBe('[redacted]')
+        ->and($fields['padded_bearer'])->toBe('[redacted]')
+        ->and($fields['basic_auth'])->toBe('[redacted]')
+        ->and($fields['lower_basic'])->toBe('[redacted]')
+        ->and($fields['plain_word'])->toBe('bearer');
+});

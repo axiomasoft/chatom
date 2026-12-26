@@ -77,13 +77,23 @@ final readonly class CoreOutboxWriter implements OutboxWriter
      */
     public function completeLocked(Space $space, array $row): OutboxStageResult
     {
+        $eventId = Values::string($row['event_id']);
+        $status = isset($row['status']) ? Values::string($row['status']) : '';
+
+        if ($status !== '' && ! in_array($status, OutboxRowStatus::values(OutboxRowStatus::Open, OutboxRowStatus::Pending), true)) {
+            return new OutboxStageResult($eventId, $status, true, []);
+        }
+
         $stored = $row['payload'] ?? [];
         $payload = is_string($stored) ? json_decode($stored, true, flags: JSON_THROW_ON_ERROR) : $stored;
-
-        return $this->expand(
-            $space, Values::string($row['event']), Values::string($row['event_id']),
-            is_array($payload) ? Values::record($payload) : [], isset($row['topic']) ? Values::string($row['topic']) : null,
+        $record = new OutboxRecord(
+            eventId: $eventId,
+            event: Values::string($row['event']),
+            payload: is_array($payload) ? Values::record($payload) : [],
+            topic: isset($row['topic']) ? Values::string($row['topic']) : null,
         );
+
+        return $this->fanOutAndFinalize($space, $record);
     }
 
     /** @param array<string, mixed> $payload */
@@ -120,6 +130,16 @@ final readonly class CoreOutboxWriter implements OutboxWriter
         if (! $record instanceof OutboxRecord) {
             return new OutboxStageResult($eventId, $record, true, []);
         }
+
+        return $this->fanOutAndFinalize($space, $record);
+    }
+
+    private function fanOutAndFinalize(Space $space, OutboxRecord $record): OutboxStageResult
+    {
+        $connection = $this->transactions->connection($space->spaceId());
+        $table = DeliveryStorage::table($this->spaces, $space->spaceId(), 'outbox');
+        $now = DeliveryClock::now($connection);
+
         $worked = [];
         $isRestrictedIntegration = isset($record->payload['__integration'])
             && ! ($this->families->findWire($record->event)?->shared() ?? false);
@@ -138,11 +158,11 @@ final readonly class CoreOutboxWriter implements OutboxWriter
             }
         }
         $status = ($worked === [] ? OutboxRowStatus::Settled : OutboxRowStatus::Fanned)->value;
-        $connection->table($table)->where('event_id', $eventId)->update([
+        $connection->table($table)->where('event_id', $record->eventId)->update([
             'status' => $status, 'dispatched_at' => $now, 'updated_at' => $now,
         ]);
 
-        return new OutboxStageResult($eventId, $status, false, $worked);
+        return new OutboxStageResult($record->eventId, $status, false, $worked);
     }
 
     /**

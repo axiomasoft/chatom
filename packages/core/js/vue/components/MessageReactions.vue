@@ -13,17 +13,14 @@
  */
 import { computed } from "vue";
 import type { StoredMessage } from "@axiomasoft/chatom";
-import { useReactions } from "../composables/useReactions.js";
+import { usePropReactions } from "./propReactions.js";
 
 const props = defineProps<{
   /** The message whose reaction summary to render. */
   message: StoredMessage;
 }>();
 
-const { toggle, hasMine } = useReactions(
-  () => props.message.channel_id,
-  () => props.message.id,
-);
+const { toggle, hasMine } = usePropReactions(() => props.message);
 
 const entries = computed(() =>
   Object.entries(props.message.reaction_summary ?? {}),

@@ -11,11 +11,24 @@
 import { computed, defineComponent, type PropType } from "vue";
 import type { ChatomChat } from "@axiomasoft/chatom";
 import { provideChatom } from "../composables/useChatom.js";
+import { provideI18n } from "../keys.js";
 
 const props = defineProps<{
   /** The headless reactive chat facade to provide to the subtree. */
   chat: ChatomChat;
+  /** Optional UI label overrides for i18n/localization. */
+  labels?: Record<string, string> | undefined;
+  /** Optional message/channel timestamp formatter. */
+  formatTime?: ((iso: string) => string) | undefined;
+  /** Optional date-divider day label formatter. */
+  formatDay?: ((iso: string) => string) | undefined;
 }>();
+
+provideI18n(() => ({
+  labels: props.labels,
+  formatTime: props.formatTime,
+  formatDay: props.formatDay,
+}));
 
 const identities = new WeakMap<ChatomChat, number>();
 let nextIdentity = 0;

@@ -12,6 +12,7 @@ use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Internal\Reads\SqlChannelListing;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Internal\Data\MembershipTransitionContext;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
@@ -21,11 +22,12 @@ use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Messages\Internal\Reads\ReadVisibilityRule as MessageVisibility;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
+use Chatom\Spaces\Internal\Persistence\SpaceKeyBinder;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -34,6 +36,7 @@ use Illuminate\Pagination\CursorPaginator as ConcreteCursorPaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Str;
 use Packman\Attributes\Internal;
 use stdClass;
 
@@ -50,6 +53,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
+        private SpaceKeyBinder $keys,
         private SqlChannelListing $listing,
     ) {}
 
@@ -91,7 +95,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
         return $channel->newQuery()
             ->withTrashed()
-            ->where($channel->getKeyName(), $this->bindKey($space, $channelId))
+            ->where($channel->getKeyName(), $this->keys->bind($space, $channelId))
             ->sharedLock()
             ->first();
     }
@@ -102,7 +106,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
         return $channel->newQuery()
             ->withTrashed()
-            ->where($channel->getKeyName(), $this->bindKey($space, $channelId))
+            ->where($channel->getKeyName(), $this->keys->bind($space, $channelId))
             ->lockForUpdate()
             ->first()
             ?? throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
@@ -126,7 +130,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $updated = $channel->newQuery()
-            ->where($channel->getKeyName(), $this->bindKey($channel->chatomSpaceId(), Values::string($channel->getKey())))
+            ->where($channel->getKeyName(), $this->keys->bind($channel->chatomSpaceId(), Values::string($channel->getKey())))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->toBase()->update([
@@ -153,7 +157,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $updated = $channel->newQuery()
-            ->where($channel->getKeyName(), $this->bindKey($channel->chatomSpaceId(), Values::string($channel->getKey())))
+            ->where($channel->getKeyName(), $this->keys->bind($channel->chatomSpaceId(), Values::string($channel->getKey())))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->update([
@@ -168,30 +172,30 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
         return ChannelTransitionResult::created($channel->newQuery()->withTrashed()->where(
             $channel->getKeyName(),
-            $this->bindKey($channel->chatomSpaceId(), Values::string($channel->getKey())),
+            $this->keys->bind($channel->chatomSpaceId(), Values::string($channel->getKey())),
         )->first() ?? $channel);
     }
 
     public function find(string $id, ?string $space = null): ?Channel
     {
-        if (! $this->wellFormed(id: $id, space: $space)) {
+        if (! $this->keys->wellFormed(id: $id, space: $space)) {
             return null;
         }
 
         $model = $this->channel(space: $space);
 
-        return $model->newQuery()->where($model->getKeyName(), $this->bindKey($space, $id))->first();
+        return $model->newQuery()->where($model->getKeyName(), $this->keys->bind($space, $id))->first();
     }
 
     public function findIncludingTrashed(string $id, ?string $space = null): ?Channel
     {
-        if (! $this->wellFormed(id: $id, space: $space)) {
+        if (! $this->keys->wellFormed(id: $id, space: $space)) {
             return null;
         }
 
         $model = $this->channel(space: $space);
 
-        return $model->newQuery()->withTrashed()->where($model->getKeyName(), $this->bindKey($space, $id))->first();
+        return $model->newQuery()->withTrashed()->where($model->getKeyName(), $this->keys->bind($space, $id))->first();
     }
 
     public function paginateForUser(
@@ -203,7 +207,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ?string $space = null,
         Builder|array|null $channelIds = null,
     ): CursorPaginator {
-        $limit = $this->pagination->clamp($limit);
+        $limit = PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($space ?? 'default'))->clamp($limit);
 
         $channel = $this->channel(space: $space);
 
@@ -230,11 +234,11 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = $this->pagination->clamp($limit);
+        $limit = PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($space ?? 'default'))->clamp($limit);
         $model = $this->member(space: $space);
 
         return $model->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->whereNull('left_at')
             ->orderBy($model->getKeyName())
             ->cursorPaginate(
@@ -250,7 +254,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = $this->pagination->clamp($limit);
+        $limit = PaginationQuery::limitsForSpace($this->pagination, $this->spaces->get($space ?? 'default'))->clamp($limit);
         $types = array_values(array_unique(array_filter($actorTypes, static fn (string $type): bool => $type !== '')));
 
         if ($types === []) {
@@ -260,7 +264,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $model = $this->member(space: $space);
 
         return $model->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->whereIn('actor_type', $types)
             ->whereNull('left_at')
             ->orderBy($model->getKeyName())
@@ -305,7 +309,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channel = $this->channel(space: $space);
 
         return $channel->newQuery()
-            ->where($channel->getKeyName(), $this->bindKey($space, $channelId))
+            ->where($channel->getKeyName(), $this->keys->bind($space, $channelId))
             ->where('type', 'direct')
             ->first();
     }
@@ -328,12 +332,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function memberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
     {
-        if (! $this->wellFormed(id: $channelId, space: $space)) {
+        if (! $this->keys->wellFormed(id: $channelId, space: $space)) {
             return null;
         }
 
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
             ->first();
@@ -342,7 +346,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function activeMembers(string $channelId, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->whereNull('left_at')
             ->get();
     }
@@ -350,7 +354,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function membersReadThrough(string $channelId, int $position, ActorRef $except, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->whereNull('left_at')
             ->whereNotNull('last_read_position')
             ->where('last_read_position', '>=', $position)
@@ -384,12 +388,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ActorRef $userId,
         ?string $space = null,
     ): ?ChannelMember {
-        if (! $this->wellFormed(id: $channelId, space: $space)) {
+        if (! $this->keys->wellFormed(id: $channelId, space: $space)) {
             return null;
         }
 
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
             ->lockForUpdate()
@@ -411,7 +415,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $updated = $this->member(space: $space)->newQuery()
-            ->where($member->getKeyName(), $this->bindKey($space, Values::string($member->getKey())))
+            ->where($member->getKeyName(), $this->keys->bind($space, Values::string($member->getKey())))
             ->whereNull('left_at')
             ->where(function ($query) use ($targetPosition): void {
                 $query->whereNull('last_read_position')
@@ -442,7 +446,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     ): MembershipTransitionContext {
         $model = $this->channel(space: $space);
         $channel = $model->newQuery()
-            ->where($model->getKeyName(), $this->bindKey($space, $channelId))
+            ->where($model->getKeyName(), $this->keys->bind($space, $channelId))
             ->lockForUpdate()
             ->first();
 
@@ -451,7 +455,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $member = $this->member(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->lockForUpdate()
             ->first();
@@ -468,7 +472,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     {
         $model = $this->channel(space: $space);
         $channel = $model->newQuery()
-            ->where($model->getKeyName(), $this->bindKey($space, $channelId))
+            ->where($model->getKeyName(), $this->keys->bind($space, $channelId))
             ->lockForUpdate()
             ->first();
 
@@ -481,10 +485,75 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function seatNewRoster(Channel $channel, ActorRef $owner, array $members, ?string $space = null): array
     {
-        $seated = [$this->seat(channel: $channel, userId: $owner, role: MemberRole::Owner, space: $space)];
+        $resolvedSpace = $this->spaces->get($space ?? 'default');
+        $strategy = IdStrategy::from($resolvedSpace->idStrategyKey());
+        $model = $this->member(space: $space);
 
+        if ($strategy === IdStrategy::Bigint && $members === []) {
+            $seated = [$this->seat(channel: $channel, userId: $owner, role: MemberRole::Owner, space: $space)];
+            $channel->forceFill(['member_count' => 1])->save();
+
+            return $seated;
+        }
+
+        $now = $model->fromDateTime($model->freshTimestamp());
+        $channelId = $channel->getKey();
+        $joinPosition = Values::integer($channel->getAttribute('next_message_position') ?? 0);
+
+        $entries = [[$owner, MemberRole::Owner]];
         foreach ($members as $member) {
-            $seated[] = $this->seat(channel: $channel, userId: $member, role: MemberRole::Member, space: $space);
+            $entries[] = [$member, MemberRole::Member];
+        }
+
+        $rows = [];
+        foreach ($entries as [$actor, $role]) {
+            $row = [
+                'channel_id' => $channelId,
+                'actor_type' => $actor->type,
+                'actor_id' => $actor->id,
+                'channel_role' => $role->value,
+                'revision' => 1,
+                'joined_at' => $now,
+                'left_at' => null,
+                'muted_until' => null,
+                'last_read_message_id' => null,
+                'last_read_at' => null,
+                'last_read_position' => null,
+                'notifications' => true,
+                'notification_join_position' => $joinPosition,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+
+            if ($strategy === IdStrategy::Uuid7) {
+                $row = ['id' => (string) Str::uuid7(), ...$row];
+            } elseif ($strategy === IdStrategy::Ulid) {
+                $row = ['id' => (string) Str::ulid(), ...$row];
+            }
+
+            $rows[] = $row;
+        }
+
+        $connection = $this->transactions->connection($resolvedSpace->spaceId());
+        $table = $model->getTable();
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            $connection->table($table)->insert($chunk);
+        }
+
+        if ($strategy === IdStrategy::Bigint) {
+            /** @var list<ChannelMember> $seated */
+            $seated = $model->newQuery()
+                ->where('channel_id', $channelId)
+                ->orderBy($model->getKeyName())
+                ->get()
+                ->all();
+        } else {
+            $connectionName = $model->getConnectionName();
+            $seated = [];
+            foreach ($rows as $row) {
+                $seated[] = $model->newFromBuilder($row, $connectionName);
+            }
         }
 
         // The channel had no seats before this batch, so the active count is the batch size.
@@ -658,7 +727,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $model = $this->member(space: $context->space);
 
         return count($model->newQuery()
-            ->where('channel_id', $this->bindKey($context->space, Values::string($context->channel->getKey())))
+            ->where('channel_id', $this->keys->bind($context->space, Values::string($context->channel->getKey())))
             ->whereNull('left_at')
             ->where('channel_role', MemberRole::Owner)
             ->toBase()
@@ -677,15 +746,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $this->memberOf(channelId: $channelId, userId: $userId, space: $space)?->channel_role;
     }
 
-    private function bindKey(?string $space, string|int $id): string|int
-    {
-        return KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
-    }
-
     public function notifiableMembers(string $channelId, ActorRef $except, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->whereNull('left_at')
             ->where('notifications', true)
             ->where(fn (Builder $query) => $query->where('actor_type', '!=', $except->type)->orWhere('actor_id', '!=', $except->id))
@@ -699,12 +763,11 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function notificationPage(string $channelId, int $messagePosition, string|int|null $cursor, ?string $space = null): Collection
     {
         $resolved = $this->spaces->get($space ?? 'default');
-        $strategy = $resolved->idStrategyKey();
         $query = $this->transactions->connection($resolved->spaceId())->table($resolved->table('members'))
-            ->where('channel_id', KeyShape::bind($strategy, $channelId))->where('notification_join_position', '<', $messagePosition);
+            ->where('channel_id', $this->keys->bind($space, $channelId))->where('notification_join_position', '<', $messagePosition);
 
         if ($cursor !== null) {
-            $query->where('id', '>', KeyShape::bind($strategy, $cursor));
+            $query->where('id', '>', $this->keys->bind($space, $cursor));
         }
 
         return $query->orderBy('id')->limit(101)->get(['id', 'actor_type', 'actor_id', 'left_at', 'notifications', 'notification_join_position']);
@@ -714,10 +777,8 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     {
         $resolved = $this->spaces->get($space ?? 'default');
 
-        $strategy = $resolved->idStrategyKey();
-
         return $this->transactions->connection($resolved->spaceId())->table($resolved->table('members'))
-            ->where('id', KeyShape::bind($strategy, $memberId))->where('channel_id', KeyShape::bind($strategy, $channelId))->where('actor_type', $actor->type)->where('actor_id', $actor->id)
+            ->where('id', $this->keys->bind($space, $memberId))->where('channel_id', $this->keys->bind($space, $channelId))->where('actor_type', $actor->type)->where('actor_id', $actor->id)
             ->first(['left_at', 'notifications', 'notification_join_position']);
     }
 
@@ -742,12 +803,6 @@ final readonly class EloquentChannelRepository implements ChannelRepository
                 ->where("{$membersTable}.actor_type", $userId->type)->where("{$membersTable}.actor_id", $userId->id)
                 ->whereNull("{$membersTable}.left_at");
         });
-    }
-
-    /** Only PostgreSQL rejects a malformed key instead of matching nothing; other drivers keep answering from the table. */
-    private function wellFormed(string $id, ?string $space): bool
-    {
-        return KeyShape::accepts($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
     }
 
     private function channel(?string $space): Channel

@@ -20,6 +20,7 @@ import {
   computed,
   onBeforeUnmount,
   reactive,
+  ref,
   shallowRef,
   toRaw,
   useHost,
@@ -52,146 +53,106 @@ const emit = defineEmits<{
  * WidgetRoot directly with a host stub).
  */
 const host = useHost();
-const props = {
-  config:
-    (host as (HTMLElement & { __chatomConfig?: WidgetConfig }) | null)?.__chatomConfig ??
-    reactive<WidgetConfig>({}),
-};
+const config: WidgetConfig =
+  (host as (HTMLElement & { __chatomConfig?: WidgetConfig }) | null)?.__chatomConfig ??
+  reactive<WidgetConfig>({});
 
 // Module renderers are an explicit list (`config.plugins`); nothing is registered by default.
 const modules = new RendererRegistry<Component>();
 // The config bag is deeply reactive: unwrap so components are never proxied.
-for (const plugin of toRaw(props.config.plugins) ?? []) {
+for (const plugin of toRaw(config.plugins) ?? []) {
   for (const [slug, renderer] of Object.entries(plugin.renderers ?? {})) modules.register(slug, renderer);
 }
 provideExtensions(modules.freeze());
 
 /** The live chat facade; replaced wholesale when connection config changes. */
 const chat = shallowRef<ChatomChat | null>(null);
+/** Monotonic remount counter so secrets in connectionKey are never exposed on the VNode key. */
+const connectionVersion = ref(0);
 
 const objectIds = new WeakMap<object, number>();
 let nextObjectId = 1;
-
-function objectIdentity(value: object | null | undefined): number | null {
-  if (value === undefined || value === null) {
-    return null;
-  }
-  const known = objectIds.get(value);
-  if (known !== undefined) {
-    return known;
-  }
-  objectIds.set(value, nextObjectId);
-  return nextObjectId++;
-}
-
-function headerKey(headers: WidgetConfig["headers"]): string {
-  if (headers === undefined) {
-    return "";
-  }
-  return JSON.stringify(Object.keys(headers).sort().map((key) => [key, headers[key]]));
-}
+const oid = (v: object | null | undefined): number | null => {
+  if (!v) return null;
+  let id = objectIds.get(v);
+  if (id === undefined) objectIds.set(v, (id = nextObjectId++));
+  return id;
+};
 
 /** A connection-identity key: rebuild only when one of these actually changes. */
-const connectionKey = computed(() =>
-  JSON.stringify({
-    baseUrl: props.config.baseUrl ?? null,
-    actorId: props.config.actorId ?? null,
-    authToken: props.config.authToken ?? null,
-    actorHeader: props.config.actorHeader ?? null,
-    space: props.config.space ?? null,
-    tenant: props.config.tenant ?? null,
-    headers: headerKey(props.config.headers),
-    fetch: objectIdentity(props.config.fetch),
-    transport: objectIdentity(props.config.transport),
-    echo: objectIdentity(props.config.echo),
-    auth: objectIdentity(props.config.auth),
-  }),
-);
+const connectionKey = computed(() => JSON.stringify([
+  config.baseUrl, config.actorId, config.actorType, config.authToken, config.actorHeader,
+  config.space, config.spaceTransport, config.tenant, config.credentials, config.timeoutMs,
+  config.headers ? Object.keys(config.headers).sort().map((k) => [k, config.headers?.[k]]) : "",
+  ...[config.fetch, config.onRequest, config.onResponse, config.onError, config.transport, config.echo, config.auth].map(oid),
+]));
 
 function teardown(): void {
-  if (chat.value) {
-    chat.value.disconnect();
-    chat.value = null;
-  }
+  chat.value?.disconnect();
+  chat.value = null;
 }
 
-function isEchoLike(value: unknown): value is EchoLike {
-  if (typeof value !== "object" || value === null) return false;
-  const echo = value as Record<string, unknown>;
-  return typeof echo.private === "function" && typeof echo.leaveChannel === "function" &&
-    (echo.disconnect === undefined || typeof echo.disconnect === "function");
+function isEchoLike(v: unknown): v is EchoLike {
+  if (typeof v !== "object" || v === null) return false;
+  const e = v as Record<string, unknown>;
+  return (
+    typeof e.private === "function" &&
+    typeof e.leaveChannel === "function" &&
+    (e.disconnect === undefined || typeof e.disconnect === "function")
+  );
 }
 
-function pickTransport(config: WidgetConfig): ChatomTransport | undefined {
-  if (config.transport !== undefined) {
-    return config.transport;
+function pickTransport(cfg: WidgetConfig): ChatomTransport | undefined {
+  if (cfg.transport !== undefined) return cfg.transport;
+  if (cfg.echo === undefined) return undefined;
+  if (!isEchoLike(cfg.echo)) {
+    throw new TypeError("[@axiomasoft/chatom/widget] Invalid Echo instance");
   }
-  if (config.echo !== undefined) {
-    if (!isEchoLike(config.echo)) {
-      throw new TypeError("[@axiomasoft/chatom/widget] Invalid Echo instance");
-    }
-    return new LaravelEchoTransport(config.echo);
-  }
-  return undefined; // REST-only (NullTransport) by default.
+  return new LaravelEchoTransport(cfg.echo);
 }
 
 function build(): void {
   teardown();
-  const config = props.config;
-  if (config.baseUrl === undefined || config.baseUrl === "") {
-    // No base URL yet → render the launcher but build nothing. The element
-    // surfaces a console warning so a missing `base-url` is obvious.
-    return;
-  }
+  if (!config.baseUrl) return;
 
-  const auth = resolveAuth(config);
-  const client = new ChatomClient({
-    baseUrl: config.baseUrl,
-    ...(auth !== undefined ? { auth } : {}),
-    ...(config.headers !== undefined ? { headers: config.headers } : {}),
-    ...(config.fetch !== undefined ? { fetch: config.fetch } : {}),
-    ...(config.space !== undefined ? { space: config.space } : {}),
-  });
-
+  const raw = toRaw(config);
+  const auth = resolveAuth(raw);
+  const client = new ChatomClient({ ...raw, baseUrl: config.baseUrl, ...(auth && { auth }) });
   const transport = pickTransport(config);
   const next = new ChatomChat({
     client,
-    ...(transport !== undefined ? { transport } : {}),
-    ...(config.actorId !== undefined ? { userId: config.actorId } : {}),
-    ...(config.space !== undefined ? { space: config.space } : {}),
-    ...(config.tenant !== undefined ? { tenant: config.tenant } : {}),
+    ...(transport && { transport }),
+    ...(config.actorId !== undefined
+      ? { actor: { type: config.actorType ?? "user", id: config.actorId } }
+      : config.actorType !== undefined ? { actorType: config.actorType } : {}),
+    ...(config.space !== undefined && { space: config.space }),
+    ...(config.tenant !== undefined && { tenant: config.tenant }),
   });
   next.connect();
+  connectionVersion.value += 1;
   chat.value = next;
   // Expose the freshly-built facade on the host element + announce it, so a
   // consumer (or the demo) can preload rosters / drive the store directly.
   if (host) {
     (host as HTMLElement & { chat?: ChatomChat }).chat = next;
-    host.dispatchEvent(
-      new CustomEvent("chatom:chat-ready", { detail: { chat: next }, bubbles: true }),
-    );
+    host.dispatchEvent(new CustomEvent("chatom:chat-ready", { detail: { chat: next }, bubbles: true }));
   }
 }
 
 watch(connectionKey, build, { immediate: true });
 onBeforeUnmount(teardown);
 
-// Cosmetic props with defaults, threaded straight into <ChatomWidget>.
-const variant = computed(() => props.config.variant ?? "popup");
-const corner = computed(() => props.config.corner ?? "bottom-right");
-const side = computed(() => props.config.side ?? "right");
-const title = computed(() => props.config.title ?? "Messages");
-const launcherLabel = computed(() => props.config.launcherLabel ?? "Open chat");
-const theme = computed(() => props.config.theme ?? "light");
-const nameFor = computed(() => props.config.nameFor);
-const avatarFor = computed(() => props.config.avatarFor);
-
-function onOpenChannel(channel: { id: string }): void {
-  emit("open-channel", channel.id);
-}
-function onToggle(open: boolean): void {
-  emit("toggle", open);
-}
+const tokenStyle = computed<Record<string, string> | undefined>(() => {
+  const tokens = config.tokens;
+  if (!tokens) return undefined;
+  const style: Record<string, string> = {};
+  for (const [k, v] of Object.entries(tokens)) {
+    if (typeof v !== "string") continue;
+    const name = k.startsWith("--chatom-") ? k : /^[a-z0-9-]+$/i.test(k) ? `--chatom-${k}` : "";
+    if (name) style[name] = v;
+  }
+  return style;
+});
 </script>
 
 <template>
@@ -202,21 +163,30 @@ function onToggle(open: boolean): void {
        `.chatom` re-declares the light semantic tokens, so `data-chatom-theme`
        must sit on that same `.chatom` element to win — putting it on an
        ancestor would be overridden by the inner light defaults. -->
-  <div class="chatom-widget-host">
+  <div
+    class="chatom-widget-host"
+    :class="{ 'chatom-widget-host--page': config?.variant === 'page' }"
+  >
     <ChatomWidget
       v-if="chat"
-      :key="connectionKey"
+      :key="connectionVersion"
       :chat="chat"
-      :variant="variant"
-      :corner="corner"
-      :side="side"
-      :title="title"
-      :launcher-label="launcherLabel"
-      :name-for="nameFor"
-      :avatar-for="avatarFor"
-      :data-chatom-theme="theme"
-      @open-channel="onOpenChannel"
-      @toggle="onToggle"
+      :variant="config.variant"
+      :default-open="config.defaultOpen"
+      :corner="config.corner"
+      :side="config.side"
+      :title="config.title"
+      :launcher-label="config.launcherLabel"
+      :name-for="config.nameFor"
+      :avatar-for="config.avatarFor"
+      :resolve-mention="config.resolveMention"
+      :labels="config.labels"
+      :format-time="config.formatTime"
+      :format-day="config.formatDay"
+      :style="tokenStyle"
+      :data-chatom-theme="config.theme ?? 'light'"
+      @open-channel="(ch) => emit('open-channel', ch.id)"
+      @toggle="(open) => emit('toggle', open)"
     />
   </div>
 </template>
@@ -232,6 +202,15 @@ function onToggle(open: boolean): void {
   inset: 0;
   z-index: 2147483000;
   pointer-events: none;
+}
+
+.chatom-widget-host--page {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  pointer-events: auto;
+  width: 100%;
+  height: 100%;
 }
 
 .chatom-widget-host > * {

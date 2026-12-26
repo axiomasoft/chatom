@@ -33,6 +33,27 @@ import {
   type Signal,
   type Unsubscribe,
 } from "./signal.js";
+import {
+  clearRegisteredOwnActionEchoes,
+  EventDedupTracker,
+  registerDedupTracker,
+  type ExtensionEchoTarget,
+} from "./store/eventDedup.js";
+import {
+  clearPendingPlaceholder,
+  EMPTY_MESSAGES,
+  emptyStoredMessage,
+  insertMessagesBatch,
+  normCap,
+  omit,
+  orderedMessages,
+  rebuildClientIdIndex,
+  removeMessageFrom,
+  required,
+  toStored,
+} from "./store/messageWindow.js";
+import { PresenceBuffer } from "./store/presenceBuffer.js";
+import { projectRecoverySnapshot } from "./store/recoveryProjection.js";
 
 /**
  * Asks the owner of the REST client to fetch one message (`GET /messages/{id}`) because a
@@ -127,7 +148,6 @@ function emptyState(): NormalizedState {
   };
 }
 
-const EMPTY_MESSAGES: readonly StoredMessage[] = Object.freeze([]);
 const EMPTY_IDS: readonly UserId[] = Object.freeze([]);
 const DEFAULT_CURSOR: ChannelCursor = Object.freeze({
   nextCursor: null,
@@ -141,47 +161,29 @@ export interface ChatomStoreOptions {
   maxMessagesPerChannel?: number | undefined;
 }
 
-/** Max remembered own-action idempotency keys before the oldest is evicted. */
-const OWN_ECHO_CAP = 256;
-/** Max remembered event ids for realtime deduplication. */
-const MAX_SEEN_EVENTS = 500;
-/** Max remembered message deletion tombstones before the oldest is evicted. */
-const MAX_TOMBSTONES = 2000;
-
-interface ExtensionEchoTarget {
-  channelId: ChannelId;
-  messageId: MessageId;
-  instanceId: string;
-}
-
 /**
  * The normalized store: a signal of {@link NormalizedState} plus typed,
  * idempotent mutators and granular selectors. Realtime, optimistic and REST
  * layers all funnel their changes through these mutators, so dedup/reconcile
  * logic lives in exactly one place.
  */
-let resetOwnActionEchoes: (store: ChatomStore) => void;
-
 export class ChatomStore {
   private readonly signal: Signal<NormalizedState>;
-
-  /** Bounded keys used to skip locally initiated extension echoes. */
-  private readonly ownActionEchoes = new Set<string>();
+  private readonly dedup = new EventDedupTracker();
+  private readonly presenceBuffer = new PresenceBuffer();
   private readonly unknownEventHandlers = new Set<(event: UnknownChatomEvent) => void>();
-  private readonly seenEventIds = new Set<string>();
-  private readonly deletedMessages = new Set<string>();
   private readonly lastChannelPosition = new Map<string, number>();
   private readonly recoveryByChannel = new Map<string, "current" | "gap">();
   private messageHydration: MessageHydrationRequest | null = null;
-  private readonly presenceSnapshots = new Map<ChannelId, Set<Map<UserId, boolean>>>();
   private readonly clientIdIndex = new Map<ChannelId, Map<string, MessageId>>();
   private readonly maxMessagesPerChannel: number | undefined;
 
   constructor(initial: NormalizedState = emptyState(), options: ChatomStoreOptions = {}) {
     this.signal = createSignal(initial);
     this.maxMessagesPerChannel = normCap(options.maxMessagesPerChannel);
+    registerDedupTracker(this, this.dedup);
     for (const [channelId, byId] of Object.entries(initial.messages)) {
-      this.rebuildClientIdIndex(channelId, byId);
+      rebuildClientIdIndex(this.channelClientIdIndex(channelId), byId);
     }
   }
 
@@ -333,32 +335,26 @@ export class ChatomStore {
 
   /** Remove a channel and all of its scoped state. */
   removeChannel(channelId: ChannelId): void {
-    this.presenceSnapshots.get(channelId)?.clear();
-    this.presenceSnapshots.delete(channelId);
+    this.presenceBuffer.clearChannel(channelId);
     this.lastChannelPosition.delete(channelId);
     this.recoveryByChannel.delete(channelId);
     this.clientIdIndex.delete(channelId);
-    const prefix = `${channelId}\0`;
-    for (const key of this.deletedMessages) {
-      if (key.startsWith(prefix)) {
-        this.deletedMessages.delete(key);
-      }
-    }
+    this.dedup.clearChannelDeleted(channelId);
     this.signal.update((s) => {
-      const channels = omit(s.channels, channelId);
+      const drop = <T,>(m: Record<string, T> | undefined) => omit(m, channelId);
       return {
         ...s,
-        channels,
+        channels: drop(s.channels),
         channelIds: s.channelIds.filter((id) => id !== channelId),
-        messages: omit(s.messages, channelId),
-        messageIds: omit(s.messageIds, channelId),
-        members: omit(s.members, channelId),
-        typing: omit(s.typing, channelId),
-        presence: omit(s.presence, channelId),
-        unreadCounts: omit(s.unreadCounts, channelId),
-        cursors: omit(s.cursors, channelId),
-        pins: omit(s.pins, channelId),
-        viewerReadPositions: omit(s.viewerReadPositions, channelId),
+        messages: drop(s.messages),
+        messageIds: drop(s.messageIds),
+        members: drop(s.members),
+        typing: drop(s.typing),
+        presence: drop(s.presence),
+        unreadCounts: drop(s.unreadCounts),
+        cursors: drop(s.cursors),
+        pins: drop(s.pins),
+        viewerReadPositions: drop(s.viewerReadPositions),
       };
     });
   }
@@ -371,7 +367,7 @@ export class ChatomStore {
    * ordering by `created_at` then id; ties keep existing position.
    */
   upsertMessage(message: Message): void {
-    if (this.deletedMessages.has(this.messageKey(message.channel_id, message.id))) return;
+    if (this.dedup.isMessageDeleted(message.channel_id, message.id)) return;
     this.insertBatch(message.channel_id, [toStored(message)], false);
   }
 
@@ -380,7 +376,9 @@ export class ChatomStore {
     if (messages.length === 0) return;
     const items: StoredMessage[] = [];
     for (const message of messages) {
-      if (!this.deletedMessages.has(this.messageKey(channelId, message.id))) items.push(toStored(message));
+      if (!this.dedup.isMessageDeleted(channelId, message.id)) {
+        items.push(toStored(message));
+      }
     }
     if (items.length > 0) this.insertBatch(channelId, items, false, false);
   }
@@ -415,7 +413,7 @@ export class ChatomStore {
     const index = this.channelClientIdIndex(channelId);
     this.signal.update((s) => {
       const next = clearPendingPlaceholder(s, channelId, server.client_message_id, server.id, index);
-      if (this.deletedMessages.has(this.messageKey(channelId, server.id))) return next;
+      if (this.dedup.isMessageDeleted(channelId, server.id)) return next;
       return insertMessagesBatch(next, channelId, [toStored(server)], this.maxMessagesPerChannel, false, index);
     });
   }
@@ -429,7 +427,7 @@ export class ChatomStore {
     notice: Partial<Message> & Pick<StoredMessage, "chatomorigin" | "chatomactor"> &
       Pick<Message, "id" | "channel_id" | "sender" | "type">,
   ): void {
-    if (this.deletedMessages.has(this.messageKey(channelId, notice.id))) {
+    if (this.dedup.isMessageDeleted(channelId, notice.id)) {
       return;
     }
     const index = this.channelClientIdIndex(channelId);
@@ -445,29 +443,12 @@ export class ChatomStore {
       }
       const merged: StoredMessage = existing
         ? { ...existing }
-        : {
-            content: null,
-            nodes: [],
-            position: 0,
-            revision: 1,
-            viewer_state: null,
+        : emptyStoredMessage({
             id: notice.id,
             channel_id: notice.channel_id,
             sender: notice.sender,
             type: notice.type,
-            status: "sent",
-            body: null,
-            silent: false,
-            reply_to_id: null,
-            parent_id: null,
-            reaction_summary: null,
-            client_message_id: null,
-            extra_data: null,
-            edited_at: null,
-            created_at: null,
-            updated_at: null,
-            extra: null,
-          };
+          });
       merged.type = notice.type;
       merged.sender = notice.sender;
       if (notice.chatomorigin !== undefined) merged.chatomorigin = notice.chatomorigin;
@@ -506,11 +487,7 @@ export class ChatomStore {
 
   /** True when this event id was not seen before. */
   acceptEvent(eventId: string): boolean {
-    if (this.seenEventIds.has(eventId)) {
-      return false;
-    }
-    addBounded(this.seenEventIds, eventId, MAX_SEEN_EVENTS);
-    return true;
+    return this.dedup.acceptEvent(eventId);
   }
 
   /**
@@ -544,7 +521,7 @@ export class ChatomStore {
     this.recoveryByChannel.set(channelId, "current");
     this.lastChannelPosition.delete(channelId);
     for (const message of messages) {
-      this.deletedMessages.delete(this.messageKey(channelId, message.id));
+      this.dedup.clearMessageDeleted(channelId, message.id);
     }
     this.insertBatch(channelId, messages.map(toStored), true);
   }
@@ -569,121 +546,18 @@ export class ChatomStore {
       this.recoveryByChannel.set(channelId, "current");
       return;
     }
-    if (snapshot.channel.id !== channelId) {
-      throw new Error("Recovery snapshot channel mismatch.");
-    }
-    const existingChannel = this.signal.get().channels[channelId];
-    const snapshotTitle =
-      typeof snapshot.channel.title === "string" || snapshot.channel.title === null
-        ? snapshot.channel.title
-        : undefined;
-    const snapshotLockedAt =
-      typeof snapshot.channel.locked_at === "string" || snapshot.channel.locked_at === null
-        ? snapshot.channel.locked_at
-        : undefined;
-    const channel: Channel = {
-      ...snapshot.channel,
-      title: snapshotTitle !== undefined ? snapshotTitle : (existingChannel?.title ?? null),
-      locked_at: snapshotLockedAt !== undefined ? snapshotLockedAt : (existingChannel?.locked_at ?? null),
-      created_at: snapshot.channel.created_at ?? existingChannel?.created_at ?? "",
-      updated_at: snapshot.channel.updated_at ?? existingChannel?.updated_at ?? "",
-    };
-    const reactionCounts = new Map<string, Record<string, number>>();
-    for (const reaction of snapshot.reactions) {
-      const counts = reactionCounts.get(reaction.message_id) ?? {};
-      counts[reaction.emoji] = (counts[reaction.emoji] ?? 0) + 1;
-      reactionCounts.set(reaction.message_id, counts);
-    }
-    const previousMessages = this.signal.get().messages[channelId] ?? {};
-    const byId: Record<MessageId, StoredMessage> = {};
-    const ids: MessageId[] = [];
-    for (const row of snapshot.messages) {
-      // A tombstone (deleted, pending, hidden) carries no sender, type or silence: it is only a place in the stream.
-      if (!row.visible || row.deleted || row.sender === null || row.type === null || row.silent === null) {
-        addBounded(this.deletedMessages, this.messageKey(channelId, row.id), MAX_TOMBSTONES);
-        continue;
-      }
-      this.deletedMessages.delete(this.messageKey(channelId, row.id));
-      const previous = previousMessages[row.id];
-      const sameSender = previous !== undefined && actorKey(previous.sender) === actorKey(row.sender);
-      byId[row.id] = {
-        nodes: row.nodes ?? [],
-        position: row.position,
-        viewer_state: row.viewer_state ?? null,
-        ...(row.attachments !== undefined ? { attachments: row.attachments } : {}),
-
-        id: row.id,
-        channel_id: channelId,
-        sender: row.sender,
-        ...(row.sender_kind !== undefined ? { sender_kind: row.sender_kind } : {}),
-        ...(sameSender && previous.chatomorigin !== undefined ? { chatomorigin: previous.chatomorigin } : {}),
-        ...(sameSender && previous.chatomactor !== undefined ? { chatomactor: previous.chatomactor } : {}),
-        type: row.type,
-        status:
-          row.status === "pending" || row.status === "hidden"
-            ? "sent"
-            : row.status,
-        revision: row.revision,
-        body: row.body,
-        content: row.content,
-        silent: row.silent,
-        reply_to_id: row.reply_to_id,
-        parent_id: row.parent_id,
-        reaction_summary: row.reaction_summary !== undefined ? row.reaction_summary : reactionCounts.get(row.id) ?? null,
-        client_message_id: row.client_message_id,
-        extra_data: row.extra_data,
-        edited_at: row.edited_at,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
-        extra: null,
-      };
-      ids.push(row.id);
-    }
-    const settledClientIds = new Set(Object.values(byId).map((message) => message.client_message_id).filter((id): id is string => id !== null));
-    const pendingIds: MessageId[] = [];
-    for (const [id, message] of Object.entries(previousMessages)) {
-      if (byId[id] !== undefined) {
-        continue;
-      }
-      if (message._local?.status === "pending" || message._local?.status === "failed") {
-        if (settledClientIds.has(message._local.clientMessageId)) continue;
-        byId[id] = message;
-        pendingIds.push(id);
-      }
-    }
-    const members: Record<UserId, ChannelMember> = {};
-    for (const member of snapshot.members) {
-      members[actorKey(member.member)] = member;
-    }
-    pendingIds.push(...ids);
-    trimWindowInPlace(byId, pendingIds, this.maxMessagesPerChannel);
-    this.rebuildClientIdIndex(channelId, byId);
-    this.signal.update((state) => ({
-      ...state,
-      channels: { ...state.channels, [channelId]: channel },
-      channelIds: state.channelIds.includes(channelId)
-        ? state.channelIds
-        : [...state.channelIds, channelId],
-      messages: { ...state.messages, [channelId]: byId },
-      messageIds: { ...state.messageIds, [channelId]: pendingIds },
-      members: { ...state.members, [channelId]: members },
-      pins: {
-        ...state.pins,
-        [channelId]: snapshot.pins.map((pin) => pin.message_id),
-      },
-      viewerReadPositions: {
-        ...state.viewerReadPositions,
-        [channelId]: snapshot.viewer.last_read_position,
-      },
-      cursors: {
-        ...state.cursors,
-        [channelId]: {
-          nextCursor: snapshot.history_cursor,
-          hasMore: snapshot.history_cursor !== null,
-          loaded: true,
-        },
-      },
-    }));
+    const index = this.channelClientIdIndex(channelId);
+    this.signal.update((state) =>
+      projectRecoverySnapshot(
+        state,
+        channelId,
+        snapshot,
+        this.maxMessagesPerChannel,
+        this.dedup,
+        index,
+        actorKey,
+      ),
+    );
     this.lastChannelPosition.set(channelId, snapshot.high_position);
     this.recoveryByChannel.set(channelId, "current");
   }
@@ -728,7 +602,7 @@ export class ChatomStore {
     edited_at?: string | null;
     revision?: number;
   }): void {
-    if (this.deletedMessages.has(this.messageKey(patch.channel_id, patch.id))) {
+    if (this.dedup.isMessageDeleted(patch.channel_id, patch.id)) {
       return;
     }
     this.noteRevisionGap(patch.channel_id, patch.id, patch.revision);
@@ -754,7 +628,7 @@ export class ChatomStore {
   ): void {
     const previousRevision = this.noteRevisionGap(channelId, messageId, revision);
     if (previousRevision !== undefined && revision !== undefined && revision <= previousRevision) return;
-    addBounded(this.deletedMessages, this.messageKey(channelId, messageId), MAX_TOMBSTONES);
+    this.dedup.markMessageDeleted(channelId, messageId);
     this.signal.update((s) => removeMessageFrom(s, channelId, messageId, this.clientIdIndex.get(channelId)));
   }
 
@@ -765,14 +639,6 @@ export class ChatomStore {
       this.clientIdIndex.set(channelId, index);
     }
     return index;
-  }
-
-  private rebuildClientIdIndex(channelId: ChannelId, byId: Record<MessageId, StoredMessage>): void {
-    const index = this.channelClientIdIndex(channelId);
-    index.clear();
-    for (const message of Object.values(byId)) {
-      indexMessageClientId(index, message);
-    }
   }
 
   private noteRevisionGap(
@@ -794,7 +660,7 @@ export class ChatomStore {
 
   /** Ask the registered consumer for the full message; a no-op without one or for a tombstoned id. */
   requestMessageHydration(channelId: ChannelId, messageId: MessageId, revision?: number): void {
-    if (this.deletedMessages.has(this.messageKey(channelId, messageId))) return;
+    if (this.dedup.isMessageDeleted(channelId, messageId)) return;
     this.messageHydration?.(channelId, messageId, revision);
   }
 
@@ -808,15 +674,11 @@ export class ChatomStore {
    * response older than the stored revision is discarded; an equal revision completes a partial row.
    */
   applyHydratedMessage(channelId: ChannelId, message: Message): HydrationOutcome {
-    if (this.deletedMessages.has(this.messageKey(channelId, message.id))) return "deleted";
+    if (this.dedup.isMessageDeleted(channelId, message.id)) return "deleted";
     const existing = this.signal.get().messages[channelId]?.[message.id];
     if (existing !== undefined && message.revision < existing.revision) return "stale";
     this.insertBatch(channelId, [toStored(message)], false);
     return "applied";
-  }
-
-  private messageKey(channelId: ChannelId, messageId: MessageId): string {
-    return `${channelId}\0${messageId}`;
   }
 
   /** Set/replace a channel's cursor state (after a history load). */
@@ -860,8 +722,14 @@ export class ChatomStore {
     delta: number,
   ): void {
     this.patchMessage(channelId, messageId, (existing) => {
-      const summary = { ...(existing.reaction_summary ?? {}) };
-      const nextCount = (summary[emoji] ?? 0) + delta;
+      const summary = Object.create(null) as Record<string, number>;
+      if (existing.reaction_summary !== null) {
+        for (const [key, count] of Object.entries(existing.reaction_summary)) {
+          summary[key] = count;
+        }
+      }
+      const previous = Object.hasOwn(summary, emoji) ? (summary[emoji] ?? 0) : 0;
+      const nextCount = previous + delta;
       if (nextCount > 0) {
         summary[emoji] = nextCount;
       } else {
@@ -928,28 +796,12 @@ export class ChatomStore {
 
   /** Record a key for echo deduplication, evicting the oldest at the limit. */
   markOwnExtensionAction(idempotencyKey: string, target?: ExtensionEchoTarget): void {
-    addBounded(this.ownActionEchoes, echoKey(idempotencyKey, target), OWN_ECHO_CAP);
+    this.dedup.markOwnExtensionAction(idempotencyKey, target);
   }
 
   /** Check whether an extension echo carries a locally initiated key. */
   isOwnExtensionAction(idempotencyKey: string, target?: ExtensionEchoTarget): boolean {
-    if (target === undefined) {
-      for (const entry of this.ownActionEchoes) {
-        if ((JSON.parse(entry) as string[])[0] === idempotencyKey) return true;
-      }
-      return false;
-    }
-    return this.ownActionEchoes.has(echoKey(idempotencyKey)) ||
-      this.ownActionEchoes.has(echoKey(idempotencyKey, target));
-  }
-
-  // Module-private reset hook: the echo keys are cleared only by the extension
-  // action layer when the acting user changes, so the reset is not a member of
-  // the public ChatomStore type. See clearExtensionActionEchoes() below.
-  static {
-    resetOwnActionEchoes = (store) => {
-      store.ownActionEchoes.clear();
-    };
+    return this.dedup.isOwnExtensionAction(idempotencyKey, target);
   }
 
   // -- members ---------------------------------------------------------------
@@ -1057,14 +909,13 @@ export class ChatomStore {
 
   /** Replace a channel's online presence set. */
   setPresence(channelId: ChannelId, userIds: UserId[]): void {
-    this.presenceSnapshots.get(channelId)?.clear();
-    this.presenceSnapshots.delete(channelId);
+    this.presenceBuffer.clearChannel(channelId);
     this.replacePresence(channelId, userIds);
   }
 
   /** Apply and buffer a live presence transition. */
   applyPresenceChange(channelId: ChannelId, userId: UserId, online: boolean): void {
-    for (const changes of this.presenceSnapshots.get(channelId) ?? []) changes.set(userId, online);
+    this.presenceBuffer.recordLiveChange(channelId, userId, online);
     const current = this.presence(channelId);
     const present = current.includes(userId);
     if (online === present) return;
@@ -1076,24 +927,9 @@ export class ChatomStore {
 
   /** Seed presence and replay buffered transitions. */
   seedPresence(channelId: ChannelId, snapshot: Promise<readonly UserId[]>): Unsubscribe {
-    const pending = this.presenceSnapshots.get(channelId) ?? new Set<Map<UserId, boolean>>();
-    this.presenceSnapshots.set(channelId, pending);
-    const changes = new Map<UserId, boolean>();
-    pending.add(changes);
-    const cancel = () => {
-      if (!pending.delete(changes)) return;
-      if (pending.size === 0) this.presenceSnapshots.delete(channelId);
-    };
-    void snapshot.then((online) => {
-      if (!pending.has(changes)) return;
-      const merged = new Set(online);
-      for (const [id, present] of changes) {
-        if (present) merged.add(id); else merged.delete(id);
-      }
-      cancel();
-      this.replacePresence(channelId, [...merged]);
-    }).catch(cancel);
-    return cancel;
+    return this.presenceBuffer.seed(channelId, snapshot, (merged) => {
+      this.replacePresence(channelId, merged);
+    });
   }
 
   private replacePresence(channelId: ChannelId, userIds: UserId[]): void {
@@ -1107,27 +943,6 @@ export class ChatomStore {
   subscribe(listener: (state: NormalizedState) => void): () => void {
     return this.signal.subscribe(listener);
   }
-}
-
-// ---------------------------------------------------------------------------
-// Pure helpers (no `this`) — keep mutators small and the logic testable.
-// ---------------------------------------------------------------------------
-
-function orderedMessages(
-  ids: MessageId[] | undefined,
-  byId: Record<MessageId, StoredMessage> | undefined,
-): readonly StoredMessage[] {
-  if (!ids || !byId) return EMPTY_MESSAGES;
-  const result: StoredMessage[] = [];
-  for (const id of ids) {
-    const message = byId[id];
-    if (message) result.push(message);
-  }
-  return result;
-}
-
-function toStored(message: Message): StoredMessage {
-  return { ...message };
 }
 
 function synthMember(
@@ -1146,231 +961,6 @@ function synthMember(
     last_read_at: null,
     last_read_message_id: null,
   };
-}
-
-function normCap(n: number | undefined): number | undefined {
-  return n !== undefined && n >= 1 && Number.isFinite(n) ? Math.floor(n) : undefined;
-}
-
-function echoKey(key: string, target?: ExtensionEchoTarget): string {
-  return JSON.stringify(target ? [key, target.channelId, target.messageId, target.instanceId] : [key]);
-}
-
-function indexMessageClientId(index: Map<string, MessageId>, message: StoredMessage): void {
-  if (message._local?.clientMessageId !== undefined) {
-    index.set(message._local.clientMessageId, message.id);
-  }
-  if (message.client_message_id !== null) {
-    index.set(message.client_message_id, message.id);
-  }
-}
-
-function unindexMessageClientId(index: Map<string, MessageId> | undefined, message: StoredMessage): void {
-  if (index === undefined) return;
-  const localId = message._local?.clientMessageId;
-  if (localId !== undefined && index.get(localId) === message.id) {
-    index.delete(localId);
-  }
-  const serverId = message.client_message_id;
-  if (serverId !== null && index.get(serverId) === message.id) {
-    index.delete(serverId);
-  }
-}
-
-function clearPendingPlaceholder(
-  s: NormalizedState,
-  channelId: ChannelId,
-  clientId: string | null | undefined,
-  incomingId: MessageId,
-  clientIdIndex: Map<string, MessageId>,
-): NormalizedState {
-  if (clientId === null || clientId === undefined) return s;
-  const pendingId = findByClientMessageId(s, channelId, clientId, clientIdIndex);
-  return pendingId !== undefined && pendingId !== incomingId
-    ? removeMessageFrom(s, channelId, pendingId, clientIdIndex)
-    : s;
-}
-
-/** Batch-insert messages into a channel with a single object/array copy. */
-function insertMessagesBatch(
-  state: NormalizedState,
-  channelId: ChannelId,
-  messages: StoredMessage[],
-  maxMessages: number | undefined,
-  replace: boolean,
-  clientIdIndex: Map<string, MessageId>,
-): NormalizedState {
-  const nextById: Record<MessageId, StoredMessage> = replace ? {} : { ...(state.messages[channelId] ?? {}) };
-  let nextIds: MessageId[] | undefined = replace ? [] : undefined;
-  let changed = replace;
-
-  for (const message of messages) {
-    const existing = nextById[message.id];
-    if (existing && message.revision < existing.revision) {
-      continue;
-    }
-    let merged: StoredMessage;
-    if (existing) {
-      unindexMessageClientId(clientIdIndex, existing);
-      merged = { ...existing, ...message };
-      if (message._local === undefined) Reflect.deleteProperty(merged, "_local");
-    } else {
-      merged = message;
-      nextIds ??= replace ? [] : [...(state.messageIds[channelId] ?? [])];
-      insertOrderedInPlace(nextIds, merged, nextById);
-    }
-    nextById[message.id] = merged;
-    indexMessageClientId(clientIdIndex, merged);
-    changed = true;
-  }
-
-  if (maxMessages !== undefined) {
-    const currentIds = nextIds ?? state.messageIds[channelId];
-    if (currentIds !== undefined && currentIds.length > maxMessages) {
-      const candidateIds = nextIds ?? [...currentIds];
-      if (trimWindowInPlace(nextById, candidateIds, maxMessages, clientIdIndex)) {
-        nextIds = candidateIds;
-        changed = true;
-      }
-    }
-  }
-  if (!changed) {
-    return state;
-  }
-  return {
-    ...state,
-    messages: { ...state.messages, [channelId]: nextById },
-    ...(nextIds !== undefined ? { messageIds: { ...state.messageIds, [channelId]: nextIds } } : {}),
-  };
-}
-
-const tsCache = new WeakMap<StoredMessage, number>();
-
-function cachedTs(message: StoredMessage): number {
-  let ts = tsCache.get(message);
-  if (ts !== undefined) return ts;
-  const parsed = message.created_at ? Date.parse(message.created_at) : Number.NaN;
-  // Pending (no created_at) → +Infinity so it sorts newest (front).
-  ts = Number.isNaN(parsed) ? Number.POSITIVE_INFINITY : parsed;
-  tsCache.set(message, ts);
-  return ts;
-}
-
-/**
- * Insert a new id into a newest-first id list at the right position by
- * (`created_at`, id) in O(log N) comparisons. Pending messages sort to the front.
- */
-function insertOrderedInPlace(
-  result: MessageId[],
-  message: StoredMessage,
-  byId: Record<MessageId, StoredMessage>,
-): void {
-  const keyTs = cachedTs(message);
-  const keyId = message.id;
-
-  let lo = 0;
-  let hi = result.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1;
-    const other = byId[required(result[mid])];
-    if (!other) {
-      hi = mid;
-      continue;
-    }
-    const otherTs = cachedTs(other);
-    const cmp = keyTs !== otherTs ? otherTs - keyTs : keyId < other.id ? 1 : keyId > other.id ? -1 : 0;
-    if (cmp < 0) hi = mid;
-    else lo = mid + 1;
-  }
-  result.splice(lo, 0, keyId);
-}
-
-/** Evict oldest settled messages beyond `maxMessages` while keeping pending/failed rows. */
-function trimWindowInPlace(
-  byId: Record<MessageId, StoredMessage>,
-  ids: MessageId[],
-  maxMessages: number | undefined,
-  clientIdIndex?: Map<string, MessageId>,
-): boolean {
-  if (maxMessages === undefined || ids.length <= maxMessages) return false;
-  let trimmed = false;
-  for (let i = ids.length - 1; i >= 0 && ids.length > maxMessages; i -= 1) {
-    const id = required(ids[i]);
-    const existing = byId[id];
-    const st = existing?._local?.status;
-    if (st === "pending" || st === "failed") continue;
-    ids.splice(i, 1);
-    if (existing !== undefined) {
-      unindexMessageClientId(clientIdIndex, existing);
-    }
-    Reflect.deleteProperty(byId, id);
-    trimmed = true;
-  }
-  return trimmed;
-}
-
-function addBounded(set: Set<string>, value: string, cap: number): void {
-  if (set.has(value)) return;
-  set.add(value);
-  if (set.size > cap) {
-    for (const oldest of set) {
-      set.delete(oldest);
-      break;
-    }
-  }
-}
-
-function removeMessageFrom(
-  state: NormalizedState,
-  channelId: ChannelId,
-  messageId: MessageId,
-  clientIdIndex?: Map<string, MessageId>,
-): NormalizedState {
-  const byId = state.messages[channelId];
-  const existing = byId?.[messageId];
-  if (existing === undefined) {
-    return state;
-  }
-  unindexMessageClientId(clientIdIndex, existing);
-  return {
-    ...state,
-    messages: { ...state.messages, [channelId]: omit(byId, messageId) },
-    messageIds: { ...state.messageIds, [channelId]: (state.messageIds[channelId] ?? []).filter((id) => id !== messageId) },
-  };
-}
-
-function findByClientMessageId(
-  state: NormalizedState,
-  channelId: ChannelId,
-  clientMessageId: string,
-  clientIdIndex: Map<string, MessageId>,
-): MessageId | undefined {
-  const byId = state.messages[channelId];
-  if (!byId) {
-    return undefined;
-  }
-  const indexedId = clientIdIndex.get(clientMessageId);
-  if (indexedId !== undefined) {
-    const candidate = byId[indexedId];
-    if (
-      candidate !== undefined &&
-      (candidate._local?.clientMessageId === clientMessageId ||
-        candidate.client_message_id === clientMessageId)
-    ) {
-      return candidate.id;
-    }
-    clientIdIndex.delete(clientMessageId);
-  }
-  return undefined;
-}
-
-function omit<T>(record: Record<string, T> | undefined, key: string): Record<string, T> {
-  if (record?.[key] === undefined) {
-    return record ?? {};
-  }
-  const rest = { ...record };
-  Reflect.deleteProperty(rest, key);
-  return rest;
 }
 
 function shallowArrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
@@ -1394,17 +984,11 @@ function shallowArrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
  * member, and not re-exported from the package entrypoint.
  */
 export function clearExtensionActionEchoes(store: ChatomStore): void {
-  resetOwnActionEchoes(store);
+  clearRegisteredOwnActionEchoes(store);
 }
 
 export function actorKey(actor: ActorRef | string): string {
   return typeof actor === "string"
     ? `user:${actor}`
     : `${actor.type}:${actor.id}`;
-}
-
-/** Narrow an expected value and fail at the owning boundary if absent. */
-function required<T>(value: T | null | undefined): T {
-  if (value === null || value === undefined) throw new Error("Expected a present value.");
-  return value;
 }

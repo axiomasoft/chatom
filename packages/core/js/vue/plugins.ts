@@ -5,13 +5,19 @@ import {
   type ChatomPlugin,
 } from "@axiomasoft/chatom";
 import { extensionsKey, provideExtensions, useExtensions } from "./content/nodes.js";
-import { chatomKey } from "./keys.js";
+import { chatomKey, provideAppI18n } from "./keys.js";
 
 export { RendererRegistry, ChatomRegistryError } from "@axiomasoft/chatom";
 
 export interface CreateChatomOptions {
   chat?: ChatomChat;
   plugins?: readonly ChatomPlugin<Component>[];
+  /** Optional UI label overrides for i18n/localization. */
+  labels?: Record<string, string>;
+  /** Optional message/channel timestamp formatter. */
+  formatTime?: (iso: string) => string;
+  /** Optional date-divider day label formatter. */
+  formatDay?: (iso: string) => string;
 }
 
 /** Install a separate renderer snapshot in each Vue application. */
@@ -26,6 +32,7 @@ export function createChatom(options: CreateChatomOptions = {}): Plugin {
       }
       app.provide(extensionsKey, registry.freeze());
       if (options.chat) app.provide(chatomKey, options.chat);
+      provideAppI18n(app, options);
     },
   };
 }

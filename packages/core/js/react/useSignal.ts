@@ -33,9 +33,10 @@ import type { ReadableSignal } from "@axiomasoft/chatom";
  *
  * @typeParam T - the signal's value type (kept opaque; never deeply cloned).
  */
+const identity = <T,>(value: T): T => value;
+
 export function useSignal<T>(signal: ReadableSignal<T>): T {
-  const adapter = useMemo(() => readAdapter(signal, (value) => value), [signal]);
-  return useSyncExternalStore(adapter.subscribe, adapter.getSnapshot, adapter.getSnapshot);
+  return useSelector(signal, identity);
 }
 
 /**
@@ -56,15 +57,15 @@ export function useSelector<T, U>(
   signal: ReadableSignal<T>,
   selector: (value: T) => U,
 ): U {
-  const adapter = useMemo(() => readAdapter(signal, selector), [signal, selector]);
-  return useSyncExternalStore(adapter.subscribe, adapter.getSnapshot, adapter.getSnapshot);
+  const [sub, get] = useMemo(() => readAdapter(signal, selector), [signal, selector]);
+  return useSyncExternalStore(sub, get, get);
 }
 
 /** Cache external snapshots outside the render function. */
 function readAdapter<T, U>(signal: ReadableSignal<T>, selector: (value: T) => U) {
   let value = selector(signal.get());
-  return {
-    subscribe: (onStoreChange: () => void) =>
+  return [
+    (onStoreChange: () => void) =>
       signal.subscribe((next) => {
         const nextValue = selector(next);
         if (!Object.is(value, nextValue)) {
@@ -72,6 +73,6 @@ function readAdapter<T, U>(signal: ReadableSignal<T>, selector: (value: T) => U)
           onStoreChange();
         }
       }),
-    getSnapshot: () => value,
-  };
+    () => value,
+  ] as const;
 }

@@ -36,6 +36,7 @@
   },
   "include": [
     "core/**/*.ts",
+    "shared/**/*.ts",
     "vue/**/*.ts",
     "vue/**/*.vue",
     "widget/**/*.ts",

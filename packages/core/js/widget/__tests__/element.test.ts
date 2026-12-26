@@ -351,4 +351,277 @@ describe("module plugins", () => {
     expect(el.getConfig().space).toBeUndefined();
     expect(el.getConfig().theme).toBeUndefined();
   });
+
+  it("remounts ChatomWidget on authToken changes without leaking authToken or headers into VNode keys", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const chats: ChatomChat[] = [];
+    host.addEventListener("chatom:chat-ready", (event) => {
+      chats.push((event as CustomEvent<{ chat: ChatomChat }>).detail.chat);
+    });
+
+    const el = mount(host, {
+      baseUrl: "https://api.test/api/v1/chatom",
+      actorId: "me",
+      authToken: "super-secret-token-alpha",
+      headers: { "X-Secret-Header": "super-secret-header-value" },
+    });
+    await flush();
+    await nextTick();
+
+    const firstRoot = el.shadowRoot?.querySelector(".chatom");
+    expect(firstRoot).not.toBeNull();
+    expect(chats).toHaveLength(1);
+
+    const collectVNodeKeys = (): unknown[] => {
+      const keys: unknown[] = [];
+      const visited = new Set<unknown>();
+      const walk = (vnode: unknown): void => {
+        if (typeof vnode !== "object" || vnode === null || visited.has(vnode)) return;
+        visited.add(vnode);
+        const node = vnode as {
+          key?: unknown;
+          children?: unknown;
+          component?: { subTree?: unknown } | null;
+        };
+        if (node.key !== undefined && node.key !== null) {
+          keys.push(node.key);
+        }
+        if (Array.isArray(node.children)) {
+          for (const child of node.children) walk(child);
+        }
+        if (node.component?.subTree !== undefined) {
+          walk(node.component.subTree);
+        }
+      };
+      const instance = (el as unknown as {
+        _instance?: { subTree?: unknown };
+      })._instance;
+      walk(instance?.subTree);
+      return keys;
+    };
+
+    const keysBefore = collectVNodeKeys();
+    expect(keysBefore).toContain(1);
+    expect(JSON.stringify(keysBefore)).not.toContain("super-secret-token-alpha");
+    expect(JSON.stringify(keysBefore)).not.toContain("super-secret-header-value");
+    expect(el.shadowRoot?.innerHTML ?? "").not.toContain("super-secret-token-alpha");
+    expect(el.shadowRoot?.innerHTML ?? "").not.toContain("super-secret-header-value");
+
+    el.configure({ authToken: "super-secret-token-beta" });
+    await flush();
+    await nextTick();
+
+    const secondRoot = el.shadowRoot?.querySelector(".chatom");
+    expect(secondRoot).not.toBeNull();
+    expect(secondRoot).not.toBe(firstRoot);
+    expect(chats).toHaveLength(2);
+    expect(chats[1]).not.toBe(chats[0]);
+
+    const keysAfter = collectVNodeKeys();
+    expect(keysAfter).toContain(2);
+    expect(JSON.stringify(keysAfter)).not.toContain("super-secret-token-beta");
+    expect(JSON.stringify(keysAfter)).not.toContain("super-secret-header-value");
+    expect(el.shadowRoot?.innerHTML ?? "").not.toContain("super-secret-token-beta");
+
+    el.remove();
+    await nextTick();
+  });
+
+  it("supports actor-type attribute and configure({ actorType }) for non-user acting actors", async () => {
+    const echo = { private: vi.fn(() => ({ listen: vi.fn() })), leaveChannel: vi.fn(), disconnect: vi.fn() };
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const chats: ChatomChat[] = [];
+    host.addEventListener("chatom:chat-ready", (event) => {
+      chats.push((event as CustomEvent<{ chat: ChatomChat }>).detail.chat);
+    });
+
+    const el = document.createElement(TAG_NAME) as ChatomWidgetElement;
+    el.setAttribute("base-url", "https://api.test/api/v1/chatom");
+    el.setAttribute("actor-id", "42");
+    el.setAttribute("actor-type", "staff");
+    el.configure({ echo });
+    host.appendChild(el);
+    await flush();
+    await nextTick();
+
+    expect(el.getConfig().actorType).toBe("staff");
+    expect(chats).toHaveLength(1);
+    expect(chats[0]?.effectiveActor).toEqual({ type: "staff", id: "42" });
+    expect(echo.private).toHaveBeenCalledWith("chatom.user.staff:42");
+
+    el.setAttribute("actor-type", "agent");
+    await flush();
+    await nextTick();
+    expect(chats).toHaveLength(2);
+    expect(chats[1]?.effectiveActor).toEqual({ type: "agent", id: "42" });
+    expect(echo.private).toHaveBeenCalledWith("chatom.user.agent:42");
+
+    el.removeAttribute("actor-type");
+    expect(el.getConfig().actorType).toBeUndefined();
+    el.remove();
+    await nextTick();
+  });
+
+  it("forwards credentials, spaceTransport, and HTTP interceptors into the widget ChatomClient", async () => {
+    const calls: { url: string; headers: Record<string, string>; credentials: RequestCredentials | undefined }[] = [];
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    let readyChat: ChatomChat | undefined;
+    host.addEventListener("chatom:chat-ready", (event) => {
+      readyChat = (event as CustomEvent<{ chat: ChatomChat }>).detail.chat;
+    });
+
+    const el = mount(host, {
+      baseUrl: "https://api.test/api/v1/chatom",
+      space: "helpdesk",
+      spaceTransport: { header: "X-Chatom-Space" },
+      credentials: "include",
+      timeoutMs: 5000,
+      onRequest: (ctx) => {
+        ctx.headers["X-Widget-Trace"] = "1";
+      },
+      fetch: (url, init) => {
+        calls.push({
+          url,
+          headers: { ...((init?.headers ?? {}) as Record<string, string>) },
+          credentials: init?.credentials,
+        });
+        return Promise.resolve(new Response(JSON.stringify({ data: { id: "c1" } }), { status: 200 }));
+      },
+    });
+    await flush();
+    await nextTick();
+
+    await readyChat?.client.channels.get("c1");
+    expect(calls[0]?.url).toBe("https://api.test/api/v1/chatom/channels/c1");
+    expect(calls[0]?.headers["X-Chatom-Space"]).toBe("helpdesk");
+    expect(calls[0]?.headers["X-Widget-Trace"]).toBe("1");
+    expect(calls[0]?.credentials).toBe("include");
+    el.remove();
+    await nextTick();
+  });
+
+  it("supports default-open attribute, variant=page, inline --chatom-* tokens, part landmarks, i18n, and resolveMention", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+
+    // 1. default-open attribute parsing (boolean presence, "false", removal)
+    const attrEl = document.createElement(TAG_NAME) as ChatomWidgetElement;
+    attrEl.setAttribute("base-url", "https://api.test/api/v1/chatom");
+    attrEl.setAttribute("default-open", "");
+    attrEl.setAttribute("variant", "popup");
+    attrEl.configure({
+      fetch: () => Promise.resolve(new Response(JSON.stringify({ data: [], meta: { next_cursor: null } }), { status: 200 })),
+      labels: { messages: "Inbox", openChat: "Launch Chat" },
+      tokens: { accent: "#ff3366", "--chatom-radius": "12px", "background-image": "url(bad)" },
+    });
+    host.appendChild(attrEl);
+    await flush();
+    await nextTick();
+
+    expect(attrEl.getConfig().defaultOpen).toBe(true);
+    expect(attrEl.shadowRoot?.querySelector('[part="launcher"]')?.getAttribute("aria-label")).toBe("Launch Chat");
+    expect(attrEl.shadowRoot?.querySelector('[part="window"]')).not.toBeNull();
+    expect(attrEl.shadowRoot?.querySelector('[part="header"]')?.textContent).toContain("Inbox");
+
+    const widgetRootEl = attrEl.shadowRoot?.querySelector<HTMLElement>(".chatom-widget");
+    expect(widgetRootEl?.style.getPropertyValue("--chatom-accent")).toBe("#ff3366");
+    expect(widgetRootEl?.style.getPropertyValue("--chatom-radius")).toBe("12px");
+    expect(widgetRootEl?.style.getPropertyValue("background-image")).toBe("");
+
+    attrEl.setAttribute("default-open", "false");
+    expect(attrEl.getConfig().defaultOpen).toBe(false);
+    attrEl.removeAttribute("default-open");
+    expect(attrEl.getConfig().defaultOpen).toBeUndefined();
+    attrEl.remove();
+    await nextTick();
+
+    // 2. variant="page" with resolveMention, labels, formatTime, and formatDay
+    const channel = {
+      id: "c1",
+      name: "General",
+      type: "public",
+      member_count: 1,
+      last_message_at: "2026-07-02T09:15:00.000Z",
+      created_at: "2026-07-02T09:00:00.000Z",
+      updated_at: "2026-07-02T09:15:00.000Z",
+      archived_at: null,
+      locked_at: null,
+      title: null,
+      revision: 1,
+    };
+    const pageEl = mount(host, {
+      baseUrl: "https://api.test/api/v1/chatom",
+      actorId: "me",
+      variant: "page",
+      labels: { noMessages: "Nada", send: "Go" },
+      formatTime: (iso) => `AT-${iso.slice(11, 16)}`,
+      formatDay: (iso) => `DAY-${iso.slice(0, 10)}`,
+      resolveMention: {
+        actorFor: (handle) => (handle === "alice" ? { type: "user", id: "u-alice" } : undefined),
+        nameFor: (handle) => (handle === "alice" ? "Alice Smith" : undefined),
+      },
+      fetch: (url) => {
+        if (url.includes("/recovery")) {
+          return Promise.resolve(new Response(JSON.stringify({
+            channel,
+            messages: [{
+              id: "m1",
+              channel_id: "c1",
+              sender: { type: "user", id: "other" },
+              type: "regular",
+              status: "sent",
+              position: 1,
+              revision: 1,
+              visible: true,
+              deleted: false,
+              body: "Hi @alice",
+              content: null,
+              nodes: [],
+              silent: false,
+              reply_to_id: null,
+              parent_id: null,
+              client_message_id: null,
+              extra_data: null,
+              edited_at: null,
+              created_at: "2026-07-02T09:15:00.000Z",
+              updated_at: "2026-07-02T09:15:00.000Z",
+            }],
+            members: [],
+            reactions: [],
+            pins: [],
+            viewer: { last_read_position: null, unread_count: 0 },
+            high_position: 1,
+            history_cursor: null,
+            checkpoint: "cp1",
+            disposition: "replace",
+          }), { status: 200 }));
+        }
+        return Promise.resolve(new Response(JSON.stringify({ data: [channel], meta: { next_cursor: null } }), { status: 200 }));
+      },
+    });
+    await flush();
+    await nextTick();
+
+    expect(pageEl.shadowRoot?.querySelector(".chatom-widget-host--page")).not.toBeNull();
+    expect(pageEl.shadowRoot?.querySelector('[part="launcher"]')).toBeNull();
+    expect(pageEl.shadowRoot?.querySelector('[part="window"]')).not.toBeNull();
+    expect(pageEl.shadowRoot?.querySelector(".chatom-channel-list__time")?.textContent.trim()).toBe("AT-09:15");
+
+    pageEl.shadowRoot?.querySelector<HTMLButtonElement>('[data-testid="channel-list-item"]')?.click();
+    await flush();
+    await nextTick();
+
+    expect(pageEl.shadowRoot?.querySelector(".chatom-date-divider")?.textContent.trim()).toBe("DAY-2026-07-02");
+    expect(pageEl.shadowRoot?.querySelector(".chatom-message__time")?.textContent.trim()).toBe("AT-09:15");
+    expect(pageEl.shadowRoot?.querySelector(".chatom-mention--link")?.textContent).toBe("@Alice Smith");
+    expect(pageEl.shadowRoot?.querySelector('[data-testid="composer-send"]')?.textContent.trim()).toBe("Go");
+    pageEl.remove();
+    await nextTick();
+  });
 });
+
+
+

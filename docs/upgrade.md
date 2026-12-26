@@ -1352,10 +1352,16 @@ This section is generated from the API transition map. It lists every supported 
 | Owner | Key | Change | Value in 1.0 |
 | --- | --- | --- | --- |
 | `broadcasting` | `chatom-broadcasting.max_payload_bytes` | removed |  |
+| `core` | `chatom.actors.guard` | added | `null` |
+| `core` | `chatom.actors.include_default_user_provider` | added | `1` |
 | `core` | `chatom.audit.destination` | added | `core.database` |
 | `core` | `chatom.audit.enabled` | added | `1` |
+| `core` | `chatom.broadcasting.echo_connection` | added | `null` |
 | `core` | `chatom.broadcasting.max_payload_bytes` | added | `8192` |
+| `core` | `chatom.broadcasting.redis_connection` | added | `null` |
 | `core` | `chatom.http.space_selector` | added | `null` |
+| `core` | `chatom.presence.cache_store` | added | `null` |
+| `core` | `chatom.presence.redis_connection` | added | `null` |
 | `core` | `chatom.push.delivery_mode` | added | `durable` |
 | `core` | `chatom.push.destination_revisions` | added |  |
 | `core` | `chatom.route.core_enabled` | added | `1` |

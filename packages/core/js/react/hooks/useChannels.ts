@@ -28,9 +28,7 @@ export interface UseChannels {
 export function useChannels(): UseChannels {
   const chat = useChatom();
 
-  // The channels signal is stable for the lifetime of the chat instance.
-  const signal = useMemo(() => chat.channels.signal(), [chat]);
-  const channels = useSignal(signal);
+  const channels = useSignal(useMemo(() => chat.channels.signal(), [chat]));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);

@@ -22,17 +22,14 @@
  * SAFETY: text interpolation only — no `v-html`. Theme strictly via `--chatom-*`
  * tokens (the same design tokens `@axiomasoft/chatom/vue` ships).
  */
-import type { VoiceMessageData } from "../generated/index.js";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { Attachment, ChatomExtensionNode } from "@axiomasoft/chatom";
-
-/** The number of bars a peak-less voice message renders as a flat placeholder. */
-const PLACEHOLDER_BAR_COUNT = 32;
-/** Cap rendered waveform bars so oversized payloads cannot flood the DOM. */
-const MAX_WAVEFORM_BARS = 128;
-
-/** The speed steps the speed control cycles through, in order. */
-const SPEED_STEPS = [1, 1.5, 2] as const;
+import {
+  PLACEHOLDER_BARS,
+  SPEED_STEPS,
+  formatDuration,
+  resolveVoicePayload,
+} from "../shared/voiceModel.js";
 
 const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data`, `fallbackText`). */
@@ -56,107 +53,20 @@ const props = defineProps<{
   attachments?: readonly Attachment[] | undefined;
 }>();
 
-/** The node `data` snapshot (`{ attachmentIndex }`), tolerating an absent object. */
-const data = computed<Record<string, unknown>>(
-  () => (props.node.attrs as { data?: Record<string, unknown> } | undefined)?.data ?? {},
+const payload = computed(() =>
+  resolveVoicePayload(props.node, props.state, props.attachments),
 );
 
-/** Which attachment this voice node points at (default 0, non-negative integer). */
-const attachmentIndex = computed<VoiceMessageData["attachmentIndex"]>(() => {
-  const raw = data.value.attachmentIndex;
-  if (typeof raw === "number" && Number.isInteger(raw) && raw >= 0) {
-    return raw;
-  }
-  return 0;
-});
-
-/** The plaintext shown when the renderer degrades (never blank/crash). */
 const fallbackText = computed<string>(() => {
   const value = props.node.attrs.fallbackText;
   return typeof value === "string" ? value : "";
 });
-
-/**
- * The resolved voice attachment, or `null` when out of range / not a voice
- * attachment. Bounds-guarded — an absent list or bad index degrades to `null`.
- */
-const attachment = computed<Attachment | null>(() => {
-  const list = props.attachments;
-  const found = list?.[attachmentIndex.value];
-  if (found === undefined) {
-    return null;
-  }
-  if (found.type !== "voice") {
-    return null;
-  }
-  return found;
-});
-
-/** The attachment `meta`, narrowed to an object (`{}` when absent/non-object). */
-const meta = computed<Record<string, unknown>>(() => {
-  const raw = attachment.value?.meta;
-  if (raw === null || raw === undefined || typeof raw !== "object") {
-    return {};
-  }
-  return raw as Record<string, unknown>;
-});
-
-/**
- * The waveform peaks (each 0..100), defensively normalized: only finite numbers
- * survive, clamped into 0..100. A missing/non-array `waveform_peaks` yields `[]`.
- */
-const peaks = computed<number[]>(() => {
-  const raw = meta.value.waveform_peaks;
-  if (!Array.isArray(raw)) {
-    return [];
-  }
-  const result: number[] = [];
-  for (const value of raw) {
-    if (typeof value === "number" && Number.isFinite(value)) {
-      result.push(Math.min(100, Math.max(0, value)));
-    }
-  }
-  if (result.length <= MAX_WAVEFORM_BARS) {
-    return result;
-  }
-  const sampled: number[] = [];
-  const step = result.length / MAX_WAVEFORM_BARS;
-  for (let i = 0; i < MAX_WAVEFORM_BARS; i += 1) {
-    sampled.push(result[Math.floor(i * step)] ?? 0);
-  }
-  return sampled;
-});
-
-/** Whether we render real peaks or the flat placeholder strip. */
-const hasPeaks = computed<boolean>(() => peaks.value.length > 0);
-
-/**
- * The bars to render: the real normalized peaks, or a flat placeholder strip of
- * uniform low bars when no peaks are present (still playable).
- */
-const bars = computed<number[]>(() =>
-  hasPeaks.value
-    ? peaks.value
-    : Array.from({ length: PLACEHOLDER_BAR_COUNT }, () => 40),
+const attachment = computed<Attachment | null>(() => payload.value.attachment);
+const hasPeaks = computed<boolean>(() => payload.value.peaks.length > 0);
+const bars = computed<readonly number[]>(() =>
+  hasPeaks.value ? payload.value.peaks : PLACEHOLDER_BARS,
 );
-
-/** The clip duration in milliseconds from meta, or `0` when absent/malformed. */
-const durationMs = computed<number>(() => {
-  const raw = meta.value.duration_ms;
-  if (typeof raw === "number" && Number.isFinite(raw) && raw >= 0) {
-    return raw;
-  }
-  return 0;
-});
-
-/** Format milliseconds as `m:ss` (e.g. 18342 → "0:18", 83000 → "1:23"). */
-function formatDuration(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes)}:${seconds.toString().padStart(2, "0")}`;
-}
-
+const durationMs = computed<number>(() => payload.value.durationMs);
 const durationLabel = computed<string>(() => formatDuration(durationMs.value));
 
 // ── Playback state ──────────────────────────────────────────────────────────
@@ -214,33 +124,12 @@ function teardownAudio(): void {
   el.pause();
 }
 
-/** http(s) and a same-origin path. Rejects javascript:, data:, and protocol-relative URLs. */
-function playableVoiceUrl(url: string): string | undefined {
-  const trimmed = url.trim();
-  if (trimmed === "" || /[\u0000-\u001F\u007F]/.test(trimmed)) {
-    return undefined;
-  }
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
-    return trimmed;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return trimmed;
-    }
-  } catch {
-    return undefined;
-  }
-  return undefined;
-}
-
 /** Create the audio element for the resolved attachment url, wiring listeners. */
 function ensureAudio(): HTMLAudioElement | null {
   if (audio.value) {
     return audio.value;
   }
-  const raw = attachment.value?.url;
-  const url = typeof raw === "string" ? playableVoiceUrl(raw) : undefined;
+  const url = payload.value.url;
   if (url === undefined) {
     return null;
   }

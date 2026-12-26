@@ -15,8 +15,8 @@ use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
+use Chatom\Spaces\Internal\Persistence\SpaceKeyBinder;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -34,6 +34,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
     public function __construct(
         private SpaceTransactions $transactions,
         private SpaceRegistry $spaces,
+        private SpaceKeyBinder $keys,
         private ChannelRepository $channels,
     ) {}
 
@@ -47,15 +48,15 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
 
         $member = $this->member(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->lockForUpdate()
             ->first();
 
         $model = $this->message(space: $space);
         $message = $model->newQuery()
-            ->where($model->getKeyName(), $this->bindKey($space, $messageId))
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where($model->getKeyName(), $this->keys->bind($space, $messageId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->lockForUpdate()
             ->first();
 
@@ -63,7 +64,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
 
         if ($message instanceof Message) {
             $reaction = $this->query(space: $space)->newQuery()
-                ->where('message_id', $this->bindKey($space, $messageId))
+                ->where('message_id', $this->keys->bind($space, $messageId))
                 ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
                 ->where('emoji', $emoji)
                 ->lockForUpdate()
@@ -97,7 +98,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
 
         $reaction = $this->query(space: $context->space);
         $reaction->fill([
-            'message_id' => $this->bindKey($context->space, Values::string($context->message->getKey())),
+            'message_id' => $this->keys->bind($context->space, Values::string($context->message->getKey())),
             'actor_type' => $context->userId->type, 'actor_id' => $context->userId->id,
             'emoji' => $context->emoji,
             'created_at' => now(),
@@ -113,7 +114,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
             }
 
             $existing = $this->query(space: $context->space)->newQuery()
-                ->where('message_id', $this->bindKey($context->space, Values::string($context->message->getKey())))
+                ->where('message_id', $this->keys->bind($context->space, Values::string($context->message->getKey())))
                 ->where('actor_type', $context->userId->type)->where('actor_id', $context->userId->id)
                 ->where('emoji', $context->emoji)
                 ->first();
@@ -165,14 +166,14 @@ final readonly class EloquentReactionRepository implements ReactionRepository
     public function forMessage(string $messageId, ?string $space = null): Collection
     {
         return $this->query(space: $space)->newQuery()
-            ->where('message_id', $this->bindKey($space, $messageId))
+            ->where('message_id', $this->keys->bind($space, $messageId))
             ->get();
     }
 
     public function summaryFor(string $messageId, ?string $space = null): array
     {
         return Values::integers($this->query(space: $space)->newQuery()
-            ->where('message_id', $this->bindKey($space, $messageId))
+            ->where('message_id', $this->keys->bind($space, $messageId))
             ->toBase()->selectRaw('emoji, count(*) as aggregate')
             ->groupBy('emoji')
             ->pluck('aggregate', 'emoji')
@@ -192,7 +193,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
 
         $own = [];
 
-        $bound = array_map(fn (string $id): string|int => $this->bindKey($space, $id), $messageIds);
+        $bound = array_map(fn (string $id): string|int => $this->keys->bind($space, $id), $messageIds);
         $rows = $this->query(space: $space)->newQuery()
             ->whereIn('message_id', $bound)
             ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
@@ -223,11 +224,6 @@ final readonly class EloquentReactionRepository implements ReactionRepository
                 && str_contains($message, 'actor_type')
                 && str_contains($message, 'actor_id')
                 && str_contains($message, 'emoji'));
-    }
-
-    private function bindKey(?string $space, string|int $id): string|int
-    {
-        return KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
     }
 
     /** A fresh model of the space's bound reaction class. */

@@ -26,7 +26,7 @@ final class UpdateChannelRequest extends ChatomFormRequest
         return [
             'name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'settings' => ['sometimes', 'array', BoundedJsonPayload::rule()],
-            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule()],
+            'extra_data' => ['sometimes', 'array', BoundedJsonPayload::rule(), BoundedJsonPayload::rejectReservedKeys()],
             'revision' => ['required', 'integer', 'min:1'],
         ];
     }

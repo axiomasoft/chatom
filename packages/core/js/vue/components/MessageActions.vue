@@ -15,11 +15,11 @@
  * a11y: a toolbar of real `<button>`s with labels; the react popover is a menu and
  * closes on Escape / outside click.
  */
-import { computed, onScopeDispose, ref, shallowRef, watch, type Component } from "vue";
+import { computed, inject, ref, watch, type Component } from "vue";
 import type { StoredMessage } from "@axiomasoft/chatom";
-import { useMessageActions } from "../composables/useMessageActions.js";
-import { useReactions } from "../composables/useReactions.js";
 import { useChatom } from "../composables/useChatom.js";
+import { channelPins, pinsKey, useI18n } from "../keys.js";
+import { usePropReactions } from "./propReactions.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import DefaultReactionPicker from "./ReactionPicker.vue";
 
@@ -40,16 +40,14 @@ const emit = defineEmits<{
   (event: "error", error: unknown): void;
 }>();
 
-const channelId = computed(() => props.message.channel_id);
-const messageId = computed(() => props.message.id);
+const chat = useChatom();
+const { t } = useI18n();
 
-const { isOwn, remove, pin, unpin } = useMessageActions(
-  channelId,
-  messageId,
-  () => props.message.sender.id,
-  () => props.message.sender.type,
-);
-const { toggle } = useReactions(channelId, messageId);
+const isOwn = computed(() => {
+  const me = chat.effectiveActor;
+  return me?.id === props.message.sender.id && me.type === props.message.sender.type;
+});
+const { toggle } = usePropReactions(() => props.message);
 
 const registry = useComponents();
 const PickerComponent = computed<Component>(() =>
@@ -66,25 +64,19 @@ function onReact(emoji: string): void {
 async function onDelete(): Promise<void> {
   try {
     // Own message → delete for self; otherwise a moderation delete for everyone.
-    await remove(isOwn.value ? "self" : "everyone");
+    await chat.channel(props.message.channel_id).deleteMessage(props.message.id, isOwn.value ? "self" : "everyone");
   } catch (error) {
     emit("error", error);
   }
 }
 
-const chat = useChatom();
-const pins = shallowRef(chat.store.snapshot().pins?.[channelId.value]);
-onScopeDispose(chat.store.subscribe((next) => {
-  const nextPins = next.pins?.[channelId.value];
-  if (nextPins !== pins.value) pins.value = nextPins;
-}));
+const pins = inject(pinsKey, undefined) ?? channelPins(chat, () => props.message.channel_id);
 const localPinned = ref(false);
 const pinPending = ref(false);
 let pinGeneration = 0;
-watch([channelId, messageId, pins], ([chId, msgId], [prevChId]) => {
-  if (chId !== prevChId) pins.value = chat.store.snapshot().pins?.[chId];
+watch([() => props.message.channel_id, () => props.message.id, pins], ([, msgId, set]) => {
   pinGeneration += 1;
-  localPinned.value = chat.store.snapshot().pins?.[chId]?.includes(msgId) ?? false;
+  localPinned.value = set.has(msgId);
   pinPending.value = false;
 }, { immediate: true });
 async function pinClick(): Promise<void> {
@@ -94,7 +86,8 @@ async function pinClick(): Promise<void> {
   pinPending.value = true;
   localPinned.value = !wasPinned;
   try {
-    await (wasPinned ? unpin() : pin());
+    const handle = chat.channel(props.message.channel_id);
+    await (wasPinned ? handle.unpin(props.message.id) : handle.pin(props.message.id));
   } catch (error) {
     if (generation === pinGeneration) {
       localPinned.value = wasPinned;
@@ -110,7 +103,7 @@ async function pinClick(): Promise<void> {
   <div
     class="chatom-message-actions"
     role="toolbar"
-    aria-label="Message actions"
+    :aria-label="t('messageActions', 'Message actions')"
   >
     <div class="chatom-message-actions__react">
       <button
@@ -118,7 +111,7 @@ async function pinClick(): Promise<void> {
         class="chatom-message-actions__btn"
         aria-haspopup="menu"
         :aria-expanded="pickerOpen"
-        aria-label="Add reaction"
+        :aria-label="t('addReaction', 'Add reaction')"
         @click="pickerOpen = !pickerOpen"
       >
         😊
@@ -140,7 +133,7 @@ async function pinClick(): Promise<void> {
       v-if="allowReply"
       type="button"
       class="chatom-message-actions__btn"
-      aria-label="Reply"
+      :aria-label="t('reply', 'Reply')"
       @click="emit('reply')"
     >
       ↩
@@ -150,7 +143,7 @@ async function pinClick(): Promise<void> {
       v-if="isOwn"
       type="button"
       class="chatom-message-actions__btn"
-      aria-label="Edit message"
+      :aria-label="t('editMessage', 'Edit message')"
       @click="emit('edit')"
     >
       ✎
@@ -159,7 +152,7 @@ async function pinClick(): Promise<void> {
     <button
       type="button"
       class="chatom-message-actions__btn"
-      :aria-label="localPinned ? 'Unpin message' : 'Pin message'"
+      :aria-label="localPinned ? t('unpinMessage', 'Unpin message') : t('pinMessage', 'Pin message')"
       :disabled="pinPending"
       @click="pinClick"
     >
@@ -169,7 +162,7 @@ async function pinClick(): Promise<void> {
     <button
       type="button"
       class="chatom-message-actions__btn chatom-message-actions__btn--danger"
-      aria-label="Delete message"
+      :aria-label="t('deleteMessage', 'Delete message')"
       @click="onDelete"
     >
       🗑

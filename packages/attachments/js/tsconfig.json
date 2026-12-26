@@ -33,6 +33,7 @@
   },
   "include": [
     "headless/**/*.ts",
+    "shared/**/*.ts",
     "vue/**/*.ts",
     "vue/**/*.vue"
   ],

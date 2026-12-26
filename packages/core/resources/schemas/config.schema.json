@@ -9,6 +9,17 @@
                 "actors": {
                     "type": "object",
                     "properties": {
+                        "guard": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
+                        },
+                        "include_default_user_provider": {
+                            "type": "boolean",
+                            "default": true
+                        },
                         "providers": {
                             "type": [
                                 "array",
@@ -45,9 +56,23 @@
                 "broadcasting": {
                     "type": "object",
                     "properties": {
+                        "echo_connection": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
+                        },
                         "max_payload_bytes": {
                             "type": "integer",
                             "default": 8192
+                        },
+                        "redis_connection": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
                         }
                     },
                     "additionalProperties": false
@@ -230,9 +255,23 @@
                 "presence": {
                     "type": "object",
                     "properties": {
+                        "cache_store": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
+                        },
                         "heartbeat_ttl": {
                             "type": "integer",
                             "default": 30
+                        },
+                        "redis_connection": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
                         },
                         "typing_ttl": {
                             "type": "integer",
@@ -364,6 +403,18 @@
         "sections": {
             "type": "object",
             "properties": {
+                "chatom.actors.guard": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Laravel auth guard used by the built-in user actor provider; null uses the default guard."
+                },
+                "chatom.actors.include_default_user_provider": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Automatically append the built-in user actor provider when no configured provider handles the default user actor-kind."
+                },
                 "chatom.actors.providers": {
                     "type": "array",
                     "items": {
@@ -392,12 +443,26 @@
                     "default": true,
                     "description": "Required first-party audit intents. Disabled creates no audit obligation."
                 },
+                "chatom.broadcasting.echo_connection": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Named Laravel broadcasting connection passed to ->via() by the echo broadcast driver; null uses the default broadcasting connection."
+                },
                 "chatom.broadcasting.max_payload_bytes": {
                     "type": "integer",
                     "default": 8192,
                     "minimum": 1024,
                     "maximum": 1048576,
                     "description": "Largest serialized realtime envelope in bytes; message.created and message.updated drop content, then body, and set partial when they exceed it."
+                },
+                "chatom.broadcasting.redis_connection": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Named Laravel Redis connection used by the redis broadcast driver; null uses the default Redis connection."
                 },
                 "chatom.channel_types": {
                     "type": "object",
@@ -560,12 +625,26 @@
                     "default": [],
                     "description": "Plugin ids to leave out of the plugin graph, e.g. [\"chatom.poll\"]; an unknown id fails the compile."
                 },
+                "chatom.presence.cache_store": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Named Laravel cache store used by the cache presence driver; null uses the default cache store."
+                },
                 "chatom.presence.heartbeat_ttl": {
                     "type": "integer",
                     "default": 30,
                     "minimum": 1,
                     "maximum": 3600,
                     "description": "Seconds an actor stays online after a heartbeat."
+                },
+                "chatom.presence.redis_connection": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Named Laravel Redis connection used by the redis presence driver; null uses the default Redis connection."
                 },
                 "chatom.presence.typing_ttl": {
                     "type": "integer",

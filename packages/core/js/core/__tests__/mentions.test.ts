@@ -32,4 +32,20 @@ describe("mentionActor", () => {
       expect(mentionActor(attrs)).toBeUndefined();
     }
   });
+
+  it("enforces the 64-byte UTF-8 ceiling for both ASCII and multibyte actor ids", () => {
+    // 21 three-byte CJK code units = 63 UTF-8 bytes (allowed by <= 21 fast-path and byte limit).
+    expect(mentionActor({ actorType: "user", actorId: "漢".repeat(21) })).toEqual({
+      type: "user",
+      id: "漢".repeat(21),
+    });
+    // 22 three-byte CJK code units = 66 UTF-8 bytes (must be rejected despite length 22).
+    expect(mentionActor({ actorType: "user", actorId: "漢".repeat(22) })).toBeUndefined();
+    // 64 ASCII bytes accepted; 65 rejected.
+    expect(mentionActor({ actorType: "user", actorId: "a".repeat(64) })).toEqual({
+      type: "user",
+      id: "a".repeat(64),
+    });
+    expect(mentionActor({ actorType: "user", actorId: "a".repeat(65) })).toBeUndefined();
+  });
 });

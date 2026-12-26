@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Settings;
 
+use Chatom\Spaces\Space;
 use Packman\Attributes\Internal;
 
 /**
@@ -20,6 +21,26 @@ final readonly class MessageLimits
         public int $maxDepth,
         public bool $unbounded = false,
     ) {}
+
+    public function forSpace(Space $space): self
+    {
+        $maxLength = $space->settingValue('messages.max_length');
+        $maxNodes = $space->settingValue('messages.max_nodes');
+        $maxContentBytes = $space->settingValue('messages.max_content_bytes');
+        $maxDepth = $space->settingValue('messages.max_depth');
+
+        if ($maxLength === null && $maxNodes === null && $maxContentBytes === null && $maxDepth === null) {
+            return $this;
+        }
+
+        return new self(
+            maxLength: is_int($maxLength) ? $maxLength : $this->maxLength,
+            maxNodes: is_int($maxNodes) ? $maxNodes : $this->maxNodes,
+            maxContentBytes: is_int($maxContentBytes) ? $maxContentBytes : $this->maxContentBytes,
+            maxDepth: is_int($maxDepth) ? $maxDepth : $this->maxDepth,
+            unbounded: $this->unbounded,
+        );
+    }
 
     public function exceedsLength(int $length): bool
     {

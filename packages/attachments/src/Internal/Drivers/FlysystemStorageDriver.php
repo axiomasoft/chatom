@@ -9,6 +9,7 @@ use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
+use finfo;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -35,6 +36,15 @@ use RuntimeException;
 #[Internal]
 final readonly class FlysystemStorageDriver implements AddressableStorageDriver
 {
+    /** @var list<string> */
+    private const array SAFE_INLINE_IMAGE_MIMES = [
+        'image/png',
+        'image/jpeg',
+        'image/gif',
+        'image/webp',
+        'image/avif',
+    ];
+
     public function __construct(private AttachmentSettings $settings) {}
 
     public function store(UploadedFile $file, string $path): string
@@ -52,11 +62,29 @@ final readonly class FlysystemStorageDriver implements AddressableStorageDriver
 
     public function storeAt(UploadedFile $file, string $key): void
     {
-        $stored = $this->disk()->putFileAs(dirname($key), $file, basename($key));
+        $stored = $this->disk()->putFileAs(dirname($key), $file, basename($key), $this->storageOptions($file));
 
         if (in_array($stored, [false, '', '0'], true)) {
             throw new RuntimeException('Unable to persist the attachment blob.');
         }
+    }
+
+    /**
+     * Pass `ContentDisposition => attachment` for non-raster-image uploads so object stores
+     * force download rather than inline browser execution.
+     *
+     * @return array<string, mixed>
+     */
+    private function storageOptions(UploadedFile $file): array
+    {
+        $path = $file->getRealPath();
+        $mime = is_string($path) && $path !== '' ? new finfo(FILEINFO_MIME_TYPE)->file($path) : false;
+
+        if (is_string($mime) && in_array(strtolower($mime), self::SAFE_INLINE_IMAGE_MIMES, true)) {
+            return [];
+        }
+
+        return ['ContentDisposition' => 'attachment'];
     }
 
     public function delete(string $url): bool

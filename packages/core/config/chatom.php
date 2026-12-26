@@ -38,6 +38,8 @@ return [
     */
     'broadcasting' => [
         'max_payload_bytes' => env('CHATOM_BROADCAST_MAX_PAYLOAD_BYTES', 8192),
+        'redis_connection' => null,
+        'echo_connection' => null,
     ],
 
     /*
@@ -51,6 +53,8 @@ return [
     'actors' => [
         'providers' => [],
         'user_model' => env('CHATOM_USER_MODEL'),
+        'guard' => null,
+        'include_default_user_provider' => true,
     ],
 
     /*
@@ -107,6 +111,8 @@ return [
     'presence' => [
         'heartbeat_ttl' => 30,
         'typing_ttl' => 5,
+        'redis_connection' => null,
+        'cache_store' => null,
     ],
 
     /*

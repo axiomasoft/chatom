@@ -19,6 +19,7 @@ import {
   HttpClient,
   type AuthHeaders,
   type ChannelId,
+  type ChatomClient,
   type CursorPage,
   type FetchLike,
   type HeaderRecord,
@@ -64,10 +65,17 @@ export const DEFAULT_FORUM_SPACE = "forum";
 /** Construction options for {@link ForumClient}. */
 export interface ForumClientOptions {
   /**
+   * Optional shared {@link ChatomClient}. When provided, its HTTP transport
+   * (base URL, auth, credentials, interceptors, `spaceTransport`) and default
+   * space are reused directly instead of constructing a separate `HttpClient`.
+   */
+  client?: ChatomClient;
+  /**
    * Full base URL including the shared route prefix, e.g.
    * `https://app.test/api/v1/chatom`. Forum routes live under `forum/*` beneath it.
+   * Required when `client` is not provided.
    */
-  baseUrl: string;
+  baseUrl?: string;
   /**
    * Auth headers — a static record or a (possibly async) factory. Scheme-agnostic:
    * a Bearer token, the `X-Chatom-Actor` header, or both.
@@ -79,7 +87,8 @@ export interface ForumClientOptions {
   fetch?: FetchLike;
   /**
    * The forum space selector threaded into a REPLY (a core message send). Defaults to
-   * {@link DEFAULT_FORUM_SPACE}. Set this if the host renamed `config('forum.space')`.
+   * the shared client's space (if configured) or {@link DEFAULT_FORUM_SPACE}. Set this
+   * if the host renamed `config('forum.space')`.
    */
   space?: string;
 }
@@ -128,13 +137,20 @@ export class ForumClient {
   private readonly forumSpace: string;
 
   constructor(options: ForumClientOptions) {
-    this.http = new HttpClient({
-      baseUrl: options.baseUrl,
-      ...(options.auth !== undefined ? { auth: options.auth } : {}),
-      ...(options.headers !== undefined ? { headers: options.headers } : {}),
-      ...(options.fetch !== undefined ? { fetch: options.fetch } : {}),
-    });
-    this.forumSpace = options.space ?? DEFAULT_FORUM_SPACE;
+    if (options.client) {
+      this.http = options.client.context.http;
+    } else {
+      if (!options.baseUrl) {
+        throw new Error("ForumClient requires either `client` or `baseUrl`.");
+      }
+      this.http = new HttpClient({
+        baseUrl: options.baseUrl,
+        ...(options.auth !== undefined ? { auth: options.auth } : {}),
+        ...(options.headers !== undefined ? { headers: options.headers } : {}),
+        ...(options.fetch !== undefined ? { fetch: options.fetch } : {}),
+      });
+    }
+    this.forumSpace = options.space ?? options.client?.context.space() ?? DEFAULT_FORUM_SPACE;
   }
 
   // -------------------------------------------------------------------------

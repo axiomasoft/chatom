@@ -18,8 +18,8 @@ import { computed, type Component } from "vue";
 import type { ActorRef, StoredMessage } from "@axiomasoft/chatom";
 import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../composables/useChannel.js";
-import { useSendMessage } from "../composables/useSendMessage.js";
-import { useTyping } from "../composables/useTyping.js";
+import { useI18n } from "../keys.js";
+import { adaptTypingNameFor } from "../../shared/i18n.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import MessageList from "./MessageList.vue";
 import DefaultMessageInput from "./MessageInput.vue";
@@ -37,9 +37,8 @@ const props = defineProps<{
   resolveMention?: MentionResolver | undefined;
 }>();
 
-const { channel, members } = useChannel(() => props.channelId);
-const { retry } = useSendMessage(() => props.channelId);
-const { start: startTyping, stop: stopTyping } = useTyping(() => props.channelId);
+const { channel, members, handle } = useChannel(() => props.channelId);
+const { t } = useI18n();
 
 // Registry-resolved sub-components: a consumer can swap the composer,
 // the typing indicator or the avatar globally without touching this container.
@@ -59,16 +58,20 @@ const memberCount = computed(
   () => channel.value?.member_count ?? members.value.length,
 );
 
+const typingNameFor = computed(() => adaptTypingNameFor(props.nameFor));
+
+const noop = (): void => undefined;
+
 function onRetry(localId: string): void {
-  void retry(localId);
+  void handle.value.retry(localId)?.result.catch(noop);
 }
 
 function onTyping(): void {
-  void startTyping().catch(() => { /* Typing is best effort. */ });
+  void handle.value.startTyping().catch(noop);
 }
 
 function onTypingStop(): void {
-  void stopTyping().catch(() => { /* The server TTL also clears typing. */ });
+  void handle.value.stopTyping().catch(noop);
 }
 </script>
 
@@ -91,7 +94,7 @@ function onTypingStop(): void {
             v-if="memberCount"
             class="chatom-channel-view__subtitle"
           >
-            {{ memberCount }} {{ memberCount === 1 ? "member" : "members" }}
+            {{ memberCount }} {{ memberCount === 1 ? t("member", "member") : t("members", "members") }}
           </span>
         </span>
       </header>
@@ -127,6 +130,7 @@ function onTypingStop(): void {
       <component
         :is="TypingComponent"
         :channel-id="channelId"
+        :name-for="typingNameFor"
       />
     </slot>
 

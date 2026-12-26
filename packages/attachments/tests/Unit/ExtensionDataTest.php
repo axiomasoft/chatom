@@ -149,3 +149,13 @@ it('treats alt as an optional string on ImageData', function (): void {
 
     expect(payloadFails(ImageData::fromArray($data), $data))->toBeFalse();
 });
+
+it('rejects an untrusted external url key on ImageData', function (mixed $url): void {
+    $data = ['attachmentIndex' => 0, 'url' => $url];
+
+    expect(payloadFails(ImageData::fromArray($data), $data))->toBeTrue();
+})->with([
+    'https url' => ['https://evil.test/tracker.png'],
+    'empty string' => [''],
+    'null' => [null],
+]);

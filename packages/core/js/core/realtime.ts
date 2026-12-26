@@ -72,6 +72,7 @@ export function applyEvent(
   _event: string,
   envelope: unknown,
   onNotice?: (event: string, payload: unknown) => void,
+  eventHandlers?: Record<string, (event: UnknownChatomEvent, store: ChatomStore) => void>,
 ): void {
   const malformed = () => {
     try { onNotice?.("malformed", envelope); } catch { /* Consumer diagnostics cannot break the stream. */ }
@@ -89,43 +90,124 @@ export function applyEvent(
     if (envelope.chatomposition !== undefined) store.noteChannelPosition(channelId, envelope.chatomposition);
   }
   const event = envelope as ChatomEvent;
-  const payload: Record<string, unknown> = {
-    ...(isRecord(envelope.data) ? envelope.data : {}),
-    ...(envelope.chatomrevision !== undefined ? { revision: envelope.chatomrevision } : {}),
-    ...(envelope.chatomposition !== undefined ? { position: envelope.chatomposition } : {}),
-    chatomorigin: envelope.chatomorigin,
-    ...(envelope.chatomactor !== undefined ? { chatomactor: envelope.chatomactor } : {}),
-  };
   switch (event.type) {
-    case "chatom.message.created": onMessageCreated(store, payload); return;
-    case "chatom.message.updated": onMessageUpdated(store, payload); return;
-    case "chatom.message.deleted":
-    case "chatom.message.hidden": onMessageDeleted(store, payload); return;
-    case "chatom.message.restored": store.requireRecovery(channelId); return;
-    case "chatom.reaction.added": onReaction(store, payload, "add"); return;
-    case "chatom.reaction.removed": onReaction(store, payload, "remove"); return;
-    case "chatom.extension.updated": onExtensionUpdated(store, payload, event.id, event.chatomspace); return;
-    case "chatom.member.added":
-    case "chatom.member.role_changed": onMemberAdded(store, payload); return;
-    case "chatom.member.removed": onMemberRemoved(store, payload); return;
-    case "chatom.message.read":
-    case "chatom.viewer.read": onMessageRead(store, payload); return;
-    case "chatom.typing.started": onTyping(store, payload, "start"); return;
-    case "chatom.typing.stopped": onTyping(store, payload, "stop"); return;
-    case "chatom.presence.changed": {
-      const actor = event.data.actor;
-      store.applyPresenceChange(channelId, actorKey(actor), event.data.online);
+    case "chatom.message.created": {
+      const d = event.data;
+      const doc = isMessageDocument(d.content) ? d.content : undefined;
+      store.mergeMessageNotice(d.channel_id, {
+        id: d.id,
+        channel_id: d.channel_id,
+        sender: d.sender,
+        type: coerceMessageType(d.type),
+        chatomorigin: event.chatomorigin,
+        ...(event.chatomactor !== undefined ? { chatomactor: event.chatomactor } : {}),
+        ...(d.body !== undefined ? { body: d.body } : {}),
+        ...(doc !== undefined ? { content: doc } : {}),
+        ...(d.client_message_id !== undefined ? { client_message_id: d.client_message_id } : {}),
+        ...(event.chatomrevision !== undefined ? { revision: event.chatomrevision } : {}),
+        ...(event.chatomposition !== undefined ? { position: event.chatomposition } : {}),
+      });
+      if (d.partial === true || (doc !== undefined && needsProjection(doc)) || (doc === undefined && !store.hasMessageContent(d.channel_id, d.id))) {
+        store.requestMessageHydration(d.channel_id, d.id, event.chatomrevision);
+      }
       return;
     }
+    case "chatom.message.updated": {
+      const d = event.data;
+      const doc = isMessageDocument(d.content) ? d.content : undefined;
+      store.applyMessageEdited({
+        id: d.id,
+        channel_id: d.channel_id,
+        type: coerceMessageType(d.type),
+        ...(Object.hasOwn(d, "body") ? { body: d.body ?? null } : {}),
+        ...(doc !== undefined ? { content: doc } : {}),
+        ...(Object.hasOwn(d, "edited_at") ? { edited_at: d.edited_at ?? null } : {}),
+        ...(event.chatomrevision !== undefined ? { revision: event.chatomrevision } : {}),
+      });
+      if (d.partial === true || doc === undefined || needsProjection(doc)) {
+        store.requestMessageHydration(d.channel_id, d.id, event.chatomrevision);
+      }
+      return;
+    }
+    case "chatom.message.deleted":
+    case "chatom.message.hidden":
+      store.removeMessage(
+        event.data.channel_id,
+        event.data.id,
+        "scope" in event.data && event.data.scope === "self" ? undefined : event.chatomrevision,
+      );
+      return;
+    case "chatom.message.restored":
     case "chatom.channel.created":
     case "chatom.channel.updated":
     case "chatom.channel.archived":
     case "chatom.message.pinned":
     case "chatom.message.unpinned":
     case "chatom.viewer.extension_state":
-      // These thin facts lack the complete channel/viewer projection.
-      store.requireRecovery(channelId); return;
-    default: store.recordUnknownEvent(envelope); return;
+      store.requireRecovery(channelId);
+      return;
+    case "chatom.reaction.added":
+      store.applyReactionAdded(event.data.channel_id, event.data.message_id, event.data.emoji);
+      return;
+    case "chatom.reaction.removed":
+      store.applyReactionRemoved(event.data.channel_id, event.data.message_id, event.data.emoji);
+      return;
+    case "chatom.extension.updated": {
+      const d = event.data;
+      if (
+        typeof d.idempotency_key === "string" &&
+        skipExtensionActionEvent(store, event.chatomspace, {
+          channelId: d.channel_id, messageId: d.message_id, instanceId: d.instance_id,
+        }, d.idempotency_key, event.id)
+      ) {
+        return;
+      }
+      store.applyExtensionUpdated({
+        channelId: d.channel_id,
+        messageId: d.message_id,
+        instanceId: d.instance_id,
+        ...(typeof d.version === "number" ? { version: d.version } : {}),
+        data: isRecord(d.data) ? d.data : {},
+        type: d.type,
+      });
+      return;
+    }
+    case "chatom.member.added":
+    case "chatom.member.role_changed":
+      store.applyMemberAdded(event.data.channel_id, event.data.member, coerceRole(event.data.role));
+      return;
+    case "chatom.member.removed":
+      store.applyMemberRemoved(event.data.channel_id, event.data.member);
+      return;
+    case "chatom.message.read":
+    case "chatom.viewer.read":
+      store.applyMessageRead(
+        event.data.channel_id,
+        event.data.reader,
+        event.data.last_read_message_id ?? null,
+        "unread_count" in event.data ? event.data.unread_count : undefined,
+      );
+      return;
+    case "chatom.typing.started":
+      onTyping(store, event.data.channel_id, event.data.actor, event.data.ttl_seconds);
+      return;
+    case "chatom.typing.stopped":
+      onTyping(store, event.data.channel_id, event.data.actor);
+      return;
+    case "chatom.presence.changed":
+      store.applyPresenceChange(channelId, actorKey(event.data.actor), event.data.online);
+      return;
+    default: {
+      const custom = eventHandlers && Object.hasOwn(eventHandlers, envelope.type)
+        ? eventHandlers[envelope.type]
+        : undefined;
+      if (custom) {
+        if (!store.acceptEvent(JSON.stringify([envelope.source, envelope.id]))) return;
+        custom(envelope, store);
+        return;
+      }
+      store.recordUnknownEvent(envelope);
+    }
   }
 }
 
@@ -171,76 +253,6 @@ function validKnownData(type: ChatomEvent["type"], d: Record<string, unknown>): 
   }
 }
 
-function onMessageCreated(
-  store: ChatomStore,
-  payload: Record<string, unknown>,
-): void {
-  if (
-    !isString(payload.id) ||
-    !isString(payload.channel_id) ||
-    !isActorRef(payload.sender) ||
-    !isString(payload.type)
-  ) {
-    return;
-  }
-  const document = isMessageDocument(payload.content) ? payload.content : undefined;
-  const revision = typeof payload.revision === "number" ? payload.revision : undefined;
-  store.mergeMessageNotice(payload.channel_id, {
-    id: payload.id,
-    channel_id: payload.channel_id,
-    sender: payload.sender,
-    type: coerceMessageType(payload.type),
-    ...(payload.chatomorigin === "human" || payload.chatomorigin === "agent" || payload.chatomorigin === "system" ? { chatomorigin: payload.chatomorigin } : {}),
-    ...(isString(payload.chatomactor) ? { chatomactor: payload.chatomactor } : {}),
-    ...(isString(payload.body) || payload.body === null ? { body: payload.body } : {}),
-    ...(document !== undefined ? { content: document } : {}),
-    ...(isString(payload.client_message_id) || payload.client_message_id === null
-      ? { client_message_id: payload.client_message_id }
-      : {}),
-    ...(typeof payload.revision === "number"
-      ? { revision: payload.revision }
-      : {}),
-    ...(typeof payload.position === "number"
-      ? { position: payload.position }
-      : {}),
-  });
-  // A degraded (`partial`) or document-less notice is completed from `GET /messages/{id}`,
-  // unless the row already holds its document (for example from the send response).
-  if (payload.partial === true || (document !== undefined && needsProjection(document)) || (document === undefined && !store.hasMessageContent(payload.channel_id, payload.id))) {
-    store.requestMessageHydration(payload.channel_id, payload.id, revision);
-  }
-}
-
-function onMessageUpdated(
-  store: ChatomStore,
-  payload: Record<string, unknown>,
-): void {
-  if (
-    !isString(payload.id) ||
-    !isString(payload.channel_id) ||
-    !isString(payload.type)
-  ) {
-    return;
-  }
-  const document = isMessageDocument(payload.content) ? payload.content : undefined;
-  const revision = typeof payload.revision === "number" ? payload.revision : undefined;
-  store.applyMessageEdited({
-    id: payload.id,
-    channel_id: payload.channel_id,
-    type: coerceMessageType(payload.type),
-    ...(Object.hasOwn(payload, "body") ? { body: isString(payload.body) ? payload.body : null } : {}),
-    ...(document !== undefined ? { content: document } : {}),
-    ...(Object.hasOwn(payload, "edited_at")
-      ? { edited_at: typeof payload.edited_at === "string" ? payload.edited_at : null }
-      : {}),
-    ...(revision !== undefined ? { revision } : {}),
-  });
-  // An edit changes the document, so a notice that lost it must be re-read.
-  if (payload.partial === true || document === undefined || needsProjection(document)) {
-    store.requestMessageHydration(payload.channel_id, payload.id, revision);
-  }
-}
-
 /** Extension renderers may need companion resources and viewer state absent from broadcast. */
 function needsProjection(document: { content: unknown[] }): boolean {
   const pending: unknown[] = [...document.content];
@@ -248,150 +260,37 @@ function needsProjection(document: { content: unknown[] }): boolean {
     const node = pending.pop();
     if (!isRecord(node)) continue;
     if (node.type === "extension") return true;
-    if (Array.isArray(node.content)) {
-      const children: unknown[] = node.content;
-      pending.push(...children);
-    }
+    if (Array.isArray(node.content)) pending.push(...(node.content as unknown[]));
   }
   return false;
-}
-
-function onMessageDeleted(
-  store: ChatomStore,
-  payload: Record<string, unknown>,
-): void {
-  if (!isString(payload.id) || !isString(payload.channel_id)) {
-    return;
-  }
-  store.removeMessage(
-    payload.channel_id,
-    payload.id,
-    payload.scope !== "self" && typeof payload.revision === "number" ? payload.revision : undefined,
-  );
-}
-
-function onReaction(
-  store: ChatomStore,
-  payload: Record<string, unknown>,
-  mode: "add" | "remove",
-): void {
-  if (
-    !isString(payload.message_id) ||
-    !isString(payload.channel_id) ||
-    !isString(payload.emoji)
-  ) {
-    return;
-  }
-  if (mode === "add") {
-    store.applyReactionAdded(payload.channel_id, payload.message_id, payload.emoji);
-  } else {
-    store.applyReactionRemoved(payload.channel_id, payload.message_id, payload.emoji);
-  }
-}
-
-function onExtensionUpdated(
-  store: ChatomStore,
-  payload: Record<string, unknown>,
-  eventId: string,
-  space: string,
-): void {
-  if (
-    !isString(payload.message_id) ||
-    !isString(payload.channel_id) ||
-    !isString(payload.instance_id) ||
-    (payload.data !== undefined && !isRecord(payload.data))
-  ) {
-    return;
-  }
-
-  // Matching keys and targets may be local echoes; actor identity is not known here.
-  if (
-    typeof payload.idempotency_key === "string" &&
-    skipExtensionActionEvent(store, space, {
-      channelId: payload.channel_id, messageId: payload.message_id, instanceId: payload.instance_id,
-    }, payload.idempotency_key, eventId)
-  ) {
-    return;
-  }
-
-  store.applyExtensionUpdated({
-    channelId: payload.channel_id,
-    messageId: payload.message_id,
-    instanceId: payload.instance_id,
-    ...(typeof payload.version === "number" ? { version: payload.version } : {}),
-    data: isRecord(payload.data) ? payload.data : {},
-    ...(isString(payload.type) ? { type: payload.type } : {}),
-  });
-}
-
-function onMemberAdded(
-  store: ChatomStore,
-  payload: Record<string, unknown>,
-): void {
-  if (
-    !isString(payload.channel_id) ||
-    !isActorRef(payload.member) ||
-    !isString(payload.role)
-  ) {
-    return;
-  }
-  store.applyMemberAdded(payload.channel_id, payload.member, coerceRole(payload.role));
-}
-
-function onMemberRemoved(
-  store: ChatomStore,
-  payload: Record<string, unknown>,
-): void {
-  if (!isString(payload.channel_id) || !isActorRef(payload.member)) {
-    return;
-  }
-  store.applyMemberRemoved(payload.channel_id, payload.member);
-}
-
-function onMessageRead(
-  store: ChatomStore,
-  payload: Record<string, unknown>,
-): void {
-  if (!isString(payload.channel_id) || !isActorRef(payload.reader)) {
-    return;
-  }
-  store.applyMessageRead(
-    payload.channel_id,
-    payload.reader,
-    typeof payload.last_read_message_id === "string" ? payload.last_read_message_id : null,
-    typeof payload.unread_count === "number" ? payload.unread_count : undefined,
-  );
 }
 
 const typingTimers = new WeakMap<ChatomStore, Map<string, ReturnType<typeof setTimeout>>>();
 
 function onTyping(
   store: ChatomStore,
-  payload: Record<string, unknown>,
-  mode: "start" | "stop",
+  channelId: ChannelId,
+  actorRef: import("./types.js").ActorRef,
+  ttlSeconds?: number,
 ): void {
-  if (!isString(payload.channel_id) || !isActorRef(payload.actor)) {
-    return;
+  const actor = actorKey(actorRef);
+  let timers = typingTimers.get(store);
+  if (!timers) {
+    timers = new Map();
+    typingTimers.set(store, timers);
   }
-  const channelId = payload.channel_id;
-  const actor = actorKey(payload.actor);
-  const timers = typingTimers.get(store) ?? new Map<string, ReturnType<typeof setTimeout>>();
-  typingTimers.set(store, timers);
   const timerKey = `${channelId}\0${actor}`;
   const pending = timers.get(timerKey);
   if (pending !== undefined) {
     clearTimeout(pending);
     timers.delete(timerKey);
   }
-  if (mode === "stop") {
+  if (ttlSeconds === undefined) {
     store.clearTyping(channelId, actor);
     return;
   }
   store.setTyping(channelId, actor);
-  // The server does not broadcast typing.stopped when the key expires.
-  const ttl = typeof payload.ttl_seconds === "number" && Number.isFinite(payload.ttl_seconds) && payload.ttl_seconds > 0
-    ? payload.ttl_seconds
-    : 5;
+  const ttl = Number.isFinite(ttlSeconds) && ttlSeconds > 0 ? ttlSeconds : 5;
   const handle = setTimeout(() => {
     timers.delete(timerKey);
     store.clearTyping(channelId, actor);
@@ -403,27 +302,15 @@ function onTyping(
   timers.set(timerKey, handle);
 }
 
-// -- coercion / guards --------------------------------------------------------
-
-const MESSAGE_TYPES = [
-  "regular",
-  "system",
-  "ephemeral",
-  "error",
-  "deleted",
-] as const;
+const MESSAGE_TYPES = ["regular", "system", "ephemeral", "error", "deleted"] as const;
 const ROLES = ["owner", "moderator", "member", "guest"] as const;
 
 function coerceMessageType(value: string): (typeof MESSAGE_TYPES)[number] {
-  return (MESSAGE_TYPES as readonly string[]).includes(value)
-    ? (value as (typeof MESSAGE_TYPES)[number])
-    : "regular";
+  return (MESSAGE_TYPES as readonly string[]).includes(value) ? (value as (typeof MESSAGE_TYPES)[number]) : "regular";
 }
 
 function coerceRole(value: string): (typeof ROLES)[number] {
-  return (ROLES as readonly string[]).includes(value)
-    ? (value as (typeof ROLES)[number])
-    : "member";
+  return (ROLES as readonly string[]).includes(value) ? (value as (typeof ROLES)[number]) : "member";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

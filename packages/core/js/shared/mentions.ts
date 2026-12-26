@@ -1,0 +1,68 @@
+/**
+ * Mention parsing for message bodies — shared between Vue and React adapters.
+ *
+ * Splits a raw message body into an ordered list of plain-text and `@mention`
+ * segments. The split is done on tokens, never by injecting HTML — the segments
+ * are rendered as escaped text nodes downstream, so there is no raw-HTML
+ * injection surface.
+ *
+ * A mention token is `@` followed by a handle of word characters, dots or
+ * hyphens (`@anna`, `@anna.k`, `@release-ops`). An optional `resolve` map turns a
+ * handle into a display name + actor identifier, so a click handler can map the
+ * chip back to an actor; unknown handles still render as a non-actionable chip.
+ */
+
+import type { ActorRef } from "@axiomasoft/chatom";
+
+/** A handle → actor mapping, used to resolve `@handle` to a known actor. */
+export interface MentionResolver {
+  /** Map a bare handle (no `@`) to its actor (`{ type, id }`), or `undefined` if unknown. */
+  actorFor?: (handle: string) => ActorRef | undefined;
+  /** Map a bare handle to a display name; defaults to the handle itself. */
+  nameFor?: (handle: string) => string | undefined;
+}
+
+/** One parsed segment of a message body. */
+export type BodySegment =
+  | { kind: "text"; text: string }
+  | {
+      kind: "mention";
+      /** The raw handle without the leading `@` (e.g. `anna`). */
+      handle: string;
+      /** The text to display in the chip (`@` + display name). */
+      label: string;
+      /** Resolved actor, when the handle maps to a known one. */
+      actor: ActorRef | undefined;
+    };
+
+/** Matches `@handle` where handle is word chars, dot or hyphen (min 1 char). */
+const MENTION_RE = /@([\w][\w.-]*)/g;
+
+/**
+ * Parse `body` into ordered text/mention segments. A `null`/empty body yields an
+ * empty array. Consecutive runs of plain text between mentions are preserved
+ * verbatim (including the whitespace), so re-joining the `text`/raw `@handle`
+ * reconstructs the original string.
+ */
+export function parseMentions(
+  body: string | null,
+  resolve: MentionResolver = {},
+): BodySegment[] {
+  if (!body) return [];
+  const segments: BodySegment[] = [];
+  let last = 0;
+  for (const match of body.matchAll(MENTION_RE)) {
+    const i = match.index;
+    if (i > last) segments.push({ kind: "text", text: body.slice(last, i) });
+    const handle = match[1] ?? "";
+    segments.push({
+      kind: "mention",
+      handle,
+      label: `@${resolve.nameFor?.(handle) ?? handle}`,
+      actor: resolve.actorFor?.(handle),
+    });
+    last = i + match[0].length;
+  }
+  if (last < body.length) segments.push({ kind: "text", text: body.slice(last) });
+  return segments;
+}

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Settings\ForumContentLimits;
 use Chatom\Forum\Moderation\Internal\Services\ForumDocumentInventory;
 use Chatom\Forum\Moderation\Internal\Services\ForumTrust;
+use Chatom\Messages\Contracts\MessageContentData;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\RejectionCode;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -30,35 +32,51 @@ final readonly class ContentLimitsStage implements Stage
 
     public function handle(OperationContext $context): void
     {
-        $data = $context->command();
-        assert($data instanceof MessagePipeData);
-
-        if ($this->applies($data)) {
-            $this->enforce(document: $this->documentOf($data));
+        if ($this->limits->maxLinks === null && $this->limits->maxMentions === null) {
+            return;
         }
 
+        $target = $this->resolveTarget($context);
+
+        if ($target === null) {
+            return;
+        }
+
+        [$actorRef, $document] = $target;
+
+        if (! $this->trust->isAtLeast(memberId: $actorRef, threshold: $this->limits->belowTrustLevel)) {
+            $this->enforce(document: $document);
+        }
     }
 
     /**
-     * Whether the caps apply to this send: a gate-relevant forum post whose sender is
-     * BELOW the configured trust threshold. A trusted member (>= threshold) is skipped.
+     * Resolve the actor and document to inspect for a gated forum send or edit, or null when out of scope.
+     *
+     * @return array{0: ActorRef, 1: MessageDocument}|null
      */
-    private function applies(MessagePipeData $data): bool
+    private function resolveTarget(OperationContext $context): ?array
     {
-        if ($this->limits->maxLinks === null && $this->limits->maxMentions === null) {
-            return false;
+        $data = $context->command();
+
+        if ($data instanceof MessagePipeData) {
+            if (! $this->gatesThisSend($data)) {
+                return null;
+            }
+
+            return [$this->actors->refOf($data->sender()), $this->documentOf($data)];
         }
 
-        if (! $this->gatesThisSend($data)) {
-            return false;
+        if ($data instanceof MessageContentData && $this->gatesThisEdit($context)) {
+            $document = $data->content();
+
+            if (! $document instanceof MessageDocument) {
+                return null;
+            }
+
+            return [$context->actor(), $document];
         }
 
-        $threshold = $this->limits->belowTrustLevel;
-
-        return ! $this->trust->isAtLeast(
-            memberId: $this->actors->refOf($data->sender()),
-            threshold: $threshold,
-        );
+        return null;
     }
 
     /**

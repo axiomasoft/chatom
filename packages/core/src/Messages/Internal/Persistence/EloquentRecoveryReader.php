@@ -13,6 +13,7 @@ use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -105,7 +106,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             return $empty;
         }
 
-        $limit = max(1, min($messageLimit, $this->pagination->maxLimit));
+        $limit = max(1, min($messageLimit, PaginationQuery::limitsForSpace($this->pagination, $space)->maxLimit));
         $messages = $connection->table($space->table('messages'))
             ->where('channel_id', $boundChannel)
             ->orderByDesc('position')
@@ -158,8 +159,18 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
                 $ownReactions[$reaction['message_id']][] = $reaction['emoji'];
             }
         }
-        $views = $this->views->mapMany($visibleMessages, $space);
-        $viewerState = $viewer instanceof Actor ? $this->viewerState->forPage($visibleMessages, $viewer, $spaceId, $channelId, $ownReactions) : [];
+        $documents = $this->views->canonicalDocuments($visibleMessages);
+        $views = $this->views->mapMany($visibleMessages, $space, documents: $documents);
+        $viewerState = $viewer instanceof Actor ? $this->viewerState->forPage(
+            messages: $visibleMessages,
+            viewer: $viewer,
+            space: $spaceId,
+            channelId: $channelId,
+            ownReactions: $ownReactions,
+            channel: $channel,
+            member: $actor,
+            documents: $documents,
+        ) : [];
         foreach ($projectedMessages as &$row) {
             $id = Values::string($row['id']);
             $view = $views[$id] ?? null;

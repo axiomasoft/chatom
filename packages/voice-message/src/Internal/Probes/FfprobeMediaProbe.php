@@ -68,6 +68,60 @@ final readonly class FfprobeMediaProbe implements MediaProbe
     private const int WAVEFORM_SAMPLE_RATE = 8000;
 
     /**
+     * Explicit allowlist of non-playlist audio MIME types accepted for ffprobe/ffmpeg inspection.
+     * Excludes playlist formats (audio/x-mpegurl, audio/mpegurl, audio/vnd.apple.mpegurl, audio/x-scpls).
+     *
+     * @var list<string>
+     */
+    private const array ALLOWED_AUDIO_MIMES = [
+        'audio/ogg',
+        'audio/opus',
+        'audio/mpeg',
+        'audio/mp3',
+        'audio/mp4',
+        'audio/x-m4a',
+        'audio/mp4a-latm',
+        'audio/webm',
+        'audio/wav',
+        'audio/x-wav',
+        'audio/flac',
+        'audio/x-flac',
+        'audio/aac',
+        'audio/x-aac',
+        'audio/amr',
+        'audio/3gpp',
+        'audio/3gpp2',
+        'audio/aiff',
+        'audio/x-aiff',
+        'audio/x-caf',
+    ];
+
+    /**
+     * Explicit allowlist of single-container non-playlist FFmpeg audio demuxers.
+     * Rejects playlist/meta demuxers such as hls, applehttp, concat, dash, sbg, and tty.
+     *
+     * @var list<string>
+     */
+    private const array ALLOWED_DEMUXERS = [
+        'ogg',
+        'mp3',
+        'mov',
+        'mp4',
+        'm4a',
+        '3gp',
+        '3g2',
+        'mj2',
+        'matroska',
+        'webm',
+        'wav',
+        'flac',
+        'aac',
+        'amr',
+        'caf',
+        'aiff',
+    ];
+
+    /**
      * The full-scale amplitude of signed 16-bit PCM, used to normalize peaks 0..100.
      */
     private const int PCM_S16_MAX = 32768;
@@ -81,11 +135,11 @@ final readonly class FfprobeMediaProbe implements MediaProbe
         $path = $this->guard($file);
 
         // REQUIRED: a failed duration probe throws and aborts the upload.
-        $probed = $this->measure(path: $path);
+        ['meta' => $probed, 'format' => $demuxer] = $this->measure(path: $path);
 
         // BEST-EFFORT: peaks are added only when ffmpeg decodes cleanly; on any
         // failure this returns [] and the upload proceeds with duration alone.
-        $waveform = $this->waveform(path: $path);
+        $waveform = $this->waveform(path: $path, demuxer: $demuxer);
 
         return new MediaProbeResult([...$current->facts, ...$probed, ...$waveform]);
     }
@@ -116,7 +170,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
         }
         $mime = new finfo(FILEINFO_MIME_TYPE)->file($real);
 
-        if (! is_string($mime) || ! str_starts_with($mime, 'audio/')) {
+        if (! is_string($mime) || ! in_array(strtolower($mime), self::ALLOWED_AUDIO_MIMES, true)) {
             throw MediaProbeUnavailableException::inputRejected('probe_mime_mismatch');
         }
         $size = filesize($real);
@@ -151,10 +205,10 @@ final readonly class FfprobeMediaProbe implements MediaProbe
     }
 
     /**
-     * Run ffprobe against the file and return the measured facts, or throw when the
-     * binary is missing or the probe fails / yields no usable duration.
+     * Run ffprobe against the file and return the measured facts plus verified demuxer name,
+     * or throw when the binary is missing or the probe fails / yields an unsafe format or no usable duration.
      *
-     * @return array<string, mixed>
+     * @return array{meta: array<string, mixed>, format: string}
      */
     private function measure(string $path): array
     {
@@ -169,7 +223,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
             '-v', 'error',
             '-protocol_whitelist', 'file',
             '-select_streams', 'a:0',
-            '-show_entries', 'format=duration:stream=codec_name',
+            '-show_entries', 'format=format_name,duration:stream=codec_name',
             '-of', 'json',
             'file:'.$path,
         ]);
@@ -199,10 +253,10 @@ final readonly class FfprobeMediaProbe implements MediaProbe
     }
 
     /**
-     * Parse ffprobe's JSON into the metadata shape. A missing/non-numeric duration
-     * is a probe failure — we do not guess.
+     * Parse ffprobe's JSON into the metadata shape and verified demuxer. A missing/disallowed
+     * format_name or missing/non-numeric duration is a probe failure — we do not guess.
      *
-     * @return array<string, mixed>
+     * @return array{meta: array<string, mixed>, format: string}
      */
     private function parse(string $output): array
     {
@@ -214,6 +268,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
         }
 
         $format = is_array($decoded) && is_array($decoded['format'] ?? null) ? $decoded['format'] : [];
+        $demuxer = $this->verifiedDemuxer(formatName: $format['format_name'] ?? null);
         $duration = $format['duration'] ?? null;
 
         if (! is_numeric($duration)) {
@@ -234,7 +289,31 @@ final readonly class FfprobeMediaProbe implements MediaProbe
             $meta['codec'] = $codec;
         }
 
-        return $meta;
+        return ['meta' => $meta, 'format' => $demuxer];
+    }
+
+    /**
+     * Validate every comma-separated demuxer token reported by ffprobe against the strict allowlist
+     * and return the primary safe demuxer name to pass via `-f` to ffmpeg.
+     */
+    private function verifiedDemuxer(mixed $formatName): string
+    {
+        if (! is_string($formatName) || trim($formatName) === '') {
+            throw MediaProbeUnavailableException::probeFailed(reason: 'no format_name in ffprobe output');
+        }
+
+        $tokens = array_map(
+            static fn (string $token): string => strtolower(trim($token)),
+            explode(',', $formatName),
+        );
+
+        foreach ($tokens as $token) {
+            if ($token === '' || ! in_array($token, self::ALLOWED_DEMUXERS, true)) {
+                throw MediaProbeUnavailableException::inputRejected('probe_format_not_allowed');
+            }
+        }
+
+        return $tokens[0];
     }
 
     /**
@@ -261,7 +340,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
      *
      * @return array<string, mixed>
      */
-    private function waveform(string $path): array
+    private function waveform(string $path, string $demuxer): array
     {
         $binary = (new ExecutableFinder)->find('ffmpeg');
 
@@ -283,6 +362,7 @@ final readonly class FfprobeMediaProbe implements MediaProbe
             '-v', 'error',
             '-nostdin',
             '-protocol_whitelist', 'file',
+            '-f', $demuxer,
             '-i', 'file:'.$path,
             '-map', '0:a:0',
             '-vn',

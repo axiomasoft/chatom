@@ -76,9 +76,8 @@ const VueChatomElement = defineCustomElement(WidgetRoot, {
 export class ChatomWidgetElement extends VueChatomElement {
   static get observedAttributes(): string[] {
     // Merge our config attributes with whatever the Vue element observes (props).
-    const base = ("observedAttributes" in VueChatomElement && Array.isArray(VueChatomElement.observedAttributes)
-      ? VueChatomElement.observedAttributes.filter((value: unknown): value is string => typeof value === "string")
-      : []);
+    const raw = (VueChatomElement as { observedAttributes?: unknown }).observedAttributes;
+    const base = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string") : [];
     return [...new Set([...base, ...OBSERVED_ATTRIBUTES])];
   }
 
@@ -95,11 +94,10 @@ export class ChatomWidgetElement extends VueChatomElement {
   // chain. This callback is purely additive: reflect OUR observed attributes
   // into the reactive config bag whenever one changes.
   attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null): void {
-    if (!(OBSERVED_ATTRIBUTES as readonly string[]).includes(name)) return;
+    if (!Object.hasOwn(ATTRIBUTE_CONFIG_KEYS, name)) return;
     const bag = hostConfig(this);
     if (newValue === null) {
-      const key = ATTRIBUTE_CONFIG_KEYS[name as keyof typeof ATTRIBUTE_CONFIG_KEYS];
-      Reflect.deleteProperty(bag, key);
+      Reflect.deleteProperty(bag, ATTRIBUTE_CONFIG_KEYS[name as keyof typeof ATTRIBUTE_CONFIG_KEYS]);
     }
     Object.assign(bag, configFromAttributes(this));
   }

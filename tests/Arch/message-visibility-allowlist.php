@@ -93,7 +93,6 @@ return [
         'Chatom\\Forum\\Search\\Internal\\Persistence\\ForumSearchReadRepository::projectCurrent' => 'P2.4: current snapshots supply snippets only after visibilityOf masks each hit and accepted pointer.',
         'Chatom\\Documents\\Internal\\Services\\DocumentsApi::act' => 'trusted PHP API: node.act decides on the locked row (NodeActions::resolve)',
         'Chatom\\Forum\\Internal\\Services\\ForumActorGuard::flaggedPostIn' => 'lookup: the flag\'s post for its channel binding; PersistResolveFlag decides with lockShownPost',
-        'Chatom\\Messages\\Internal\\Pipeline\\AuthorizeMessageDelete::handle' => 'delete stays possible on a withheld message; its fan-out carries the id only (WithheldEventSurfaceTest)',
         'Chatom\\Messages\\Internal\\Pipeline\\EnforceRateLimit::isIdempotentRetry' => 'lookup: the sender\'s own idempotent retry is not rate-limited; nothing of the row is returned',
         'Chatom\\Messages\\Internal\\Pipeline\\SendMessageReceipts::replay' => 'replay: MessageReplayGuard::message() applies MessageVisibility to the locked row',
         'Chatom\\Messages\\Internal\\Pipeline\\ValidateReferences::target' => 'helper: inChannel() decides with MessageVisibility for the sender (D19)',

@@ -8,6 +8,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
+use Chatom\Telemetry\Internal\Services\Redactor;
 use Chatom\Tests\Support\Security\CanaryScanner;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
@@ -151,3 +152,27 @@ it('scans logs, failures, queued jobs, audits, telemetry, exports and operator o
         ini_set('zend.exception_ignore_args', $prior);
     }
 })->with(['deliver', 'redirect', 'failure', 'timeout', 'egress-deny', 'store-failure']);
+
+it('redacts whsec_ canaries and case-insensitive Bearer or Basic credentials from arbitrary telemetry fields', function (): void {
+    $canary = 'whsec_'.base64_encode(random_bytes(32));
+    $scanner = new CanaryScanner($canary);
+
+    $redacted = Redactor::fields([
+        'diagnostic' => $canary,
+        'context' => "signing failed with {$canary}",
+        'auth_lower' => 'bearer secret-token-123',
+        'auth_basic' => 'Basic c2VjcmV0OnBhc3M=',
+        'auth_basic_lower' => '  basic c2VjcmV0OnBhc3M=',
+    ]);
+
+    $encoded = json_encode($redacted, JSON_THROW_ON_ERROR);
+    $scanner->assertNoCanary($encoded);
+
+    expect($redacted['diagnostic'])->toBe('[redacted]')
+        ->and($redacted['context'])->toBe('[redacted]')
+        ->and($redacted['auth_lower'])->toBe('[redacted]')
+        ->and($redacted['auth_basic'])->toBe('[redacted]')
+        ->and($redacted['auth_basic_lower'])->toBe('[redacted]')
+        ->and($encoded)->not->toContain('secret-token-123')
+        ->and($encoded)->not->toContain('c2VjcmV0OnBhc3M=');
+});

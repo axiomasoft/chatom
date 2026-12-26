@@ -11,12 +11,15 @@
  */
 
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { cx, useT } from "../context.js";
 import { useSendMessage } from "../hooks/useSendMessage.js";
 
 /** Props for {@link MessageInput}. */
 export interface MessageInputProps {
   /** The channel to send into. */
   channelId: string;
+  /** Optional extra CSS class on the root element. */
+  className?: string | undefined;
   /** Placeholder for the textarea. */
   placeholder?: string | undefined;
   /** Called when the user begins typing a non-empty draft, and again before the server ttl. */
@@ -29,66 +32,44 @@ export interface MessageInputProps {
 
 export function MessageInput({
   channelId,
+  className,
   placeholder,
   onTyping,
   onTypingStop,
   onSent,
 }: MessageInputProps): ReactNode {
   const { send, sending, error } = useSendMessage(channelId);
+  const t = useT();
   const [draft, setDraft] = useState("");
-  const draftRef = useRef(draft);
-  useLayoutEffect(() => { draftRef.current = draft; }, [draft]);
-  const typingCallbacks = useRef({ onTyping, onTypingStop });
-  useLayoutEffect(() => { typingCallbacks.current = { onTyping, onTypingStop }; }, [onTyping, onTypingStop]);
-  const typingSignalled = useRef(false);
-  const typingRefresh = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  const canSend = !sending && draft.trim().length > 0;
-
-  function refreshTyping(): void {
-    if (typingRefresh.current !== undefined) return;
-    typingRefresh.current = setTimeout(() => {
-      typingRefresh.current = undefined;
-      if (draftRef.current.trim().length === 0) {
-        return;
-      }
-      typingCallbacks.current.onTyping?.();
-      refreshTyping();
-    }, 4000);
-  }
+  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const callbacks = useRef({ onTyping, onTypingStop });
+  useLayoutEffect(() => {
+    callbacks.current = { onTyping, onTypingStop };
+  }, [onTyping, onTypingStop]);
 
   const stopTypingSignal = useCallback((): void => {
-    if (typingRefresh.current !== undefined) {
-      clearTimeout(typingRefresh.current);
-      typingRefresh.current = undefined;
-    }
-    if (!typingSignalled.current) {
-      return;
-    }
-    typingSignalled.current = false;
-    typingCallbacks.current.onTypingStop?.();
+    if (timer.current === undefined) return;
+    clearInterval(timer.current);
+    timer.current = undefined;
+    callbacks.current.onTypingStop?.();
   }, []);
 
   function onInput(value: string): void {
     setDraft(value);
-    if (value.trim().length > 0) {
-      if (!typingSignalled.current) {
-        typingSignalled.current = true;
-        typingCallbacks.current.onTyping?.();
-      }
-      refreshTyping();
+    if (!value.trim()) {
+      stopTypingSignal();
       return;
     }
-    stopTypingSignal();
+    if (timer.current !== undefined) return;
+    callbacks.current.onTyping?.();
+    timer.current = setInterval(() => { callbacks.current.onTyping?.(); }, 4000);
   }
 
   useLayoutEffect(() => stopTypingSignal, [channelId, stopTypingSignal]);
 
   async function submit(): Promise<void> {
     const body = draft.trim();
-    if (body.length === 0 || sending) {
-      return;
-    }
+    if (!body || sending) return;
     setDraft("");
     stopTypingSignal();
     try {
@@ -99,43 +80,35 @@ export function MessageInput({
     }
   }
 
-  function onKeydown(event: KeyboardEvent<HTMLTextAreaElement>): void {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      void submit();
-    }
-  }
-
   return (
     <form
-      className="chatom-message-input"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void submit();
-      }}
+      className={cx("chatom-message-input", className)}
+      onSubmit={(e) => { e.preventDefault(); void submit(); }}
     >
       <div className="chatom-message-input__row">
         <textarea
           className="chatom-message-input__textarea"
           data-testid="composer-input"
-          placeholder={placeholder ?? "Write a message…"}
+          placeholder={placeholder ?? t("writeMessage", "Write a message…")}
           rows={1}
           value={draft}
           onChange={(e) => { onInput(e.target.value); }}
-          onKeyDown={onKeydown}
+          onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
+            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); }
+          }}
         />
         <button
           type="submit"
           className="chatom-message-input__send"
           data-testid="composer-send"
-          disabled={!canSend}
+          disabled={sending || !draft.trim()}
         >
-          Send
+          {t("send", "Send")}
         </button>
       </div>
 
       {error ? (
-        <span className="chatom-message-input__error">Failed to send.</span>
+        <span className="chatom-message-input__error">{t("failedSend", "Failed to send.")}</span>
       ) : null}
     </form>
   );

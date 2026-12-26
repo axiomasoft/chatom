@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
+use Chatom\Webhooks\Internal\Services\WebhookHttpClient;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use GuzzleHttp\ProxySelection;
 use Illuminate\Container\Container;
@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
 
 require_once dirname(__DIR__, 3).'/packages/webhooks/src/Internal/Settings/WebhookDeliveryPolicy.php';
-require_once dirname(__DIR__, 3).'/packages/webhooks/src/Internal/Jobs/DeliverWebhook.php';
+require_once dirname(__DIR__, 3).'/packages/webhooks/src/Internal/Services/WebhookHttpClient.php';
 
 it('does not let an ambient forward proxy replace the pinned webhook address', function (): void {
     $app = new Container;
@@ -29,9 +29,9 @@ it('does not let an ambient forward proxy replace the pinned webhook address', f
     });
 
     try {
-        $job = (new ReflectionClass(DeliverWebhook::class))->newInstanceWithoutConstructor();
-        $response = (new ReflectionMethod(DeliverWebhook::class, 'post'))->invoke(
-            $job,
+        $client = (new ReflectionClass(WebhookHttpClient::class))->newInstanceWithoutConstructor();
+        $response = (new ReflectionMethod(WebhookHttpClient::class, 'post'))->invoke(
+            $client,
             '{}',
             [],
             'https://hook.invalid/probe',

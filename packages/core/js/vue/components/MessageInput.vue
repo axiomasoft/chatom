@@ -17,6 +17,7 @@ import { computed, defineComponent, h, onBeforeUnmount, ref } from "vue";
 import type { MessageAttachmentInput, SendMessageInput } from "@axiomasoft/chatom";
 import { useSendMessage } from "../composables/useSendMessage.js";
 import { COMPOSER_FILES_SLOT, useExtensions } from "../content/nodes.js";
+import { useI18n } from "../keys.js";
 
 const props = defineProps<{
   /** The channel to send into. */
@@ -31,6 +32,7 @@ const props = defineProps<{
 const emit = defineEmits<(event: "typing" | "typing-stop" | "sent") => void>();
 
 const { send, sending, error } = useSendMessage(() => props.channelId);
+const { t } = useI18n();
 
 /** The plain composer row used when no module fills the slot. */
 const PlainRow = defineComponent({
@@ -57,9 +59,7 @@ function onFilesChange(state: { attachments: MessageAttachmentInput[]; uploading
 }
 
 const draft = ref("");
-let typingSignalled = false;
-let typingRefresh: ReturnType<typeof setTimeout> | undefined;
-const TYPING_REFRESH_MS = 4000;
+let typingTimer: ReturnType<typeof setInterval> | undefined;
 
 const canSend = computed(
   () =>
@@ -68,40 +68,21 @@ const canSend = computed(
     (draft.value.trim().length > 0 || files.value.length > 0),
 );
 
-function refreshTyping(): void {
-  if (typingRefresh !== undefined) return;
-  typingRefresh = setTimeout(() => {
-    typingRefresh = undefined;
-    if (draft.value.trim().length === 0) {
-      return;
-    }
-    emit("typing");
-    refreshTyping();
-  }, TYPING_REFRESH_MS);
-}
-
 function stopTypingSignal(): void {
-  if (typingRefresh !== undefined) {
-    clearTimeout(typingRefresh);
-    typingRefresh = undefined;
-  }
-  if (!typingSignalled) {
-    return;
-  }
-  typingSignalled = false;
+  if (typingTimer === undefined) return;
+  clearInterval(typingTimer);
+  typingTimer = undefined;
   emit("typing-stop");
 }
 
 function onInput(): void {
-  if (draft.value.trim().length > 0) {
-    if (!typingSignalled) {
-      typingSignalled = true;
-      emit("typing");
-    }
-    refreshTyping();
+  if (draft.value.trim().length === 0) {
+    stopTypingSignal();
     return;
   }
-  stopTypingSignal();
+  if (typingTimer !== undefined) return;
+  emit("typing");
+  typingTimer = setInterval(() => { emit("typing"); }, 4000);
 }
 
 onBeforeUnmount(stopTypingSignal);
@@ -151,7 +132,7 @@ function onKeydown(event: KeyboardEvent): void {
         v-model="draft"
         class="chatom-message-input__textarea"
         data-testid="composer-input"
-        :placeholder="placeholder ?? 'Write a message…'"
+        :placeholder="placeholder ?? t('writeMessage', 'Write a message…')"
         rows="1"
         @input="onInput"
         @keydown="onKeydown"
@@ -163,17 +144,17 @@ function onKeydown(event: KeyboardEvent): void {
         data-testid="composer-send"
         :disabled="!canSend"
       >
-        Send
+        {{ t("send", "Send") }}
       </button>
     </component>
 
     <span
       v-if="uploading"
       class="chatom-message-input__status"
-    >Uploading…</span>
+    >{{ t("uploading", "Uploading…") }}</span>
     <span
       v-if="error"
       class="chatom-message-input__error"
-    >Failed to send.</span>
+    >{{ t("failedSend", "Failed to send.") }}</span>
   </form>
 </template>

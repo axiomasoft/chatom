@@ -33,7 +33,7 @@ final class EditMessageRequest extends ChatomFormRequest
         return [
             'content' => ['required_without:body', 'nullable', 'array', $this->contentSizeRule()],
             'body' => ['required_without:content', 'nullable', 'string', $this->bodySizeRule()],
-            'extra_data' => ['sometimes', 'nullable', 'array', BoundedJsonPayload::rule()],
+            'extra_data' => ['sometimes', 'nullable', 'array', BoundedJsonPayload::rule(), BoundedJsonPayload::rejectReservedKeys()],
             'revision' => ['required', 'integer', 'min:1'],
         ];
     }
