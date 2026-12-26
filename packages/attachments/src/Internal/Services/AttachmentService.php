@@ -100,6 +100,7 @@ final readonly class AttachmentService
         $prefix = $this->pathFor(channel: $channel, space: $resolved);
         $serverMime = $this->serverMime(file: $file);
         $this->assertNotSpoofed(file: $file, serverMime: $serverMime);
+        $this->assertNotDisallowedMime(file: $file, serverMime: $serverMime);
 
         $type = $this->typeFromMime(mime: $serverMime);
         $sizeBytes = (int) $file->getSize();
@@ -211,14 +212,31 @@ final readonly class AttachmentService
         return is_string($mime) && $mime !== '' ? $mime : 'application/octet-stream';
     }
 
-    private function assertNotSpoofed(UploadedFile $file, string $serverMime): void
-    {
-        $client = strtolower($file->getClientMimeType());
+    /**
+     * Explicit allowlist of safe raster image MIME types eligible for MediaKind::Image.
+     * Excludes active/scriptable XML image formats such as image/svg+xml and image/svg.
+     *
+     * @var list<string>
+     */
+    private const array ALLOWED_IMAGE_MIMES = [
+        'image/png',
+        'image/jpeg',
+        'image/gif',
+        'image/webp',
+        'image/avif',
+    ];
 
-        if (str_starts_with($client, 'image/') && ! str_starts_with($serverMime, 'image/')) {
-            throw new MessageRejectedException(reason: RejectionCode::AttachmentMimeSpoofed);
-        }
-    }
+    /**
+     * Active/scriptable MIME types refused regardless of allowed attachment categories.
+     *
+     * @var list<string>
+     */
+    private const array DISALLOWED_MIMES = [
+        'image/svg+xml',
+        'image/svg',
+        'text/html',
+        'application/xhtml+xml',
+    ];
 
     /**
      * Explicit allowlist of non-playlist audio MIME types eligible for MediaKind::Voice classification.
@@ -250,12 +268,42 @@ final readonly class AttachmentService
         'audio/x-caf',
     ];
 
+    private function assertNotSpoofed(UploadedFile $file, string $serverMime): void
+    {
+        $client = strtolower($file->getClientMimeType());
+        $server = strtolower($serverMime);
+
+        if (str_starts_with($client, 'image/')
+            && ! in_array($client, self::DISALLOWED_MIMES, true)
+            && ! in_array($server, self::ALLOWED_IMAGE_MIMES, true)) {
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentMimeSpoofed);
+        }
+
+        if (str_starts_with($client, 'audio/') && ! in_array($server, self::ALLOWED_VOICE_MIMES, true)) {
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentMimeSpoofed);
+        }
+
+        if (str_starts_with($client, 'video/') && ! str_starts_with($server, 'video/')) {
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentMimeSpoofed);
+        }
+    }
+
+    private function assertNotDisallowedMime(UploadedFile $file, string $serverMime): void
+    {
+        $server = strtolower($serverMime);
+        $client = strtolower($file->getClientMimeType());
+
+        if (in_array($server, self::DISALLOWED_MIMES, true) || in_array($client, self::DISALLOWED_MIMES, true)) {
+            throw new MessageRejectedException(reason: RejectionCode::AttachmentTypeNotAllowed);
+        }
+    }
+
     private function typeFromMime(string $mime): MediaKind
     {
         $normalized = strtolower($mime);
 
         return match (true) {
-            str_starts_with($normalized, 'image/') => MediaKind::Image,
+            in_array($normalized, self::ALLOWED_IMAGE_MIMES, true) => MediaKind::Image,
             str_starts_with($normalized, 'video/') => MediaKind::Video,
             in_array($normalized, self::ALLOWED_VOICE_MIMES, true) => MediaKind::Voice,
             default => MediaKind::Document,
@@ -283,13 +331,16 @@ final readonly class AttachmentService
     }
 
     /**
-     * Display name is metadata only. Path separators never become a storage key.
+     * Display name is metadata only. Path separators never become a storage key, and ASCII
+     * control characters or Unicode invisible/bidi format controls are stripped.
      */
     private function displayName(UploadedFile $file): string
     {
         $name = str_replace(['\\', "\0"], '/', $file->getClientOriginalName());
         $base = basename($name);
+        $sanitized = preg_replace('/[\x00-\x1f\x7f]|\p{Cf}/u', '', $base);
+        $clean = is_string($sanitized) ? trim($sanitized) : '';
 
-        return in_array($base, ['', '.', '..'], true) ? 'upload' : Str::substr($base, 0, 255);
+        return in_array($clean, ['', '.', '..'], true) ? 'upload' : Str::substr($clean, 0, 255);
     }
 }

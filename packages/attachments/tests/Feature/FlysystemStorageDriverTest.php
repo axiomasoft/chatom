@@ -228,3 +228,35 @@ it('refuses an ambiguous URL when distinct safe suffix keys round-trip to it', f
         ->and($disk->get('chatom/default/c1/a1'))->toBe('owned')
         ->and($disk->get('chatom/base/chatom/default/c1/a1'))->toBe('foreign');
 });
+
+it('passes ContentDisposition=attachment for non-raster uploads and omits it for safe raster images', function (): void {
+    $local = Storage::fake('attachments-test');
+    $captured = [];
+    $disk = new class($local->getDriver(), $local->getAdapter(), $local->getConfig(), $captured) extends FilesystemAdapter
+    {
+        /** @param array<int, mixed> $captured */
+        public function __construct(mixed $driver, mixed $adapter, array $config, private array &$captured)
+        {
+            parent::__construct($driver, $adapter, $config);
+        }
+
+        public function putFileAs($path, $file, $name = null, $options = []): false|string
+        {
+            $this->captured[] = $options;
+
+            return parent::putFileAs($path, $file, $name, $options);
+        }
+    };
+    Storage::set('attachments-test', $disk);
+
+    $driver = app(FlysystemStorageDriver::class);
+    $driver->storeAt(UploadedFile::fake()->createWithContent('doc.txt', 'hello'), 'chatom/default/c1/doc');
+
+    $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
+    $driver->storeAt(UploadedFile::fake()->createWithContent('pixel.png', (string) $pngBytes), 'chatom/default/c1/img');
+
+    expect($captured)->toBe([
+        ['ContentDisposition' => 'attachment'],
+        [],
+    ]);
+});
