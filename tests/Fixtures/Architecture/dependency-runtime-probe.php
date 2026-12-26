@@ -35,7 +35,7 @@ if ($scenario === 'filesystem') {
     'webhook bus' => ['illuminate/bus', 'Illuminate\\Bus\\Queueable', 'Chatom\\Webhooks\\Internal\\Jobs\\DeliverWebhook', 'proof'],
     'webhook queue' => ['illuminate/queue', 'Illuminate\\Queue\\InteractsWithQueue', 'Chatom\\Webhooks\\Internal\\Jobs\\DeliverWebhook', 1],
     'console attribute' => ['symfony/console', 'Symfony\\Component\\Console\\Attribute\\AsCommand', 'Chatom\\Configuration\\Internal\\Console\\ClearDefinitionsCommand', 'chatom:clear'],
-    'curl' => ['ext-curl', 'CURLOPT_RESOLVE', 'Chatom\\Webhooks\\Internal\\Jobs\\DeliverWebhook', ['hook.invalid:443:203.0.113.10']],
+    'curl' => ['ext-curl', 'CURLOPT_RESOLVE', 'Chatom\\Webhooks\\Internal\\Services\\WebhookHttpClient', ['hook.invalid:443:203.0.113.10']],
 };
 $failure = $scenario === 'curl' ? 'CURLOPT_RESOLVE' : 'Controlled unavailable '.$dependency;
 
