@@ -9,6 +9,17 @@
                 "actors": {
                     "type": "object",
                     "properties": {
+                        "guard": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
+                        },
+                        "include_default_user_provider": {
+                            "type": "boolean",
+                            "default": true
+                        },
                         "providers": {
                             "type": [
                                 "array",
@@ -364,6 +375,18 @@
         "sections": {
             "type": "object",
             "properties": {
+                "chatom.actors.guard": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Laravel auth guard used by the built-in user actor provider; null uses the default guard."
+                },
+                "chatom.actors.include_default_user_provider": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Automatically append the built-in user actor provider when no configured provider handles the user type."
+                },
                 "chatom.actors.providers": {
                     "type": "array",
                     "items": {

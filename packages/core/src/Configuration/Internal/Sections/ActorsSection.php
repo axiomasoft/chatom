@@ -30,6 +30,8 @@ final class ActorsSection implements ConfigSection
     {
         $providers = $config->classList('providers', [EloquentUserProvider::class], ActorProvider::class, doc: 'ActorProvider classes, one per stable actor type.');
         $model = $config->nullableClassName('user_model', null, Model::class, doc: 'Model of the built-in user actor provider; null falls back to auth.providers.users.model.') ?? $config->context()->userModelFallback;
+        $guard = $config->nullableString('guard', null, doc: 'Laravel auth guard used by the built-in user actor provider; null uses the default guard.');
+        $includeDefaultUserProvider = $config->bool('include_default_user_provider', true, doc: 'Automatically append the built-in user actor provider when no configured provider handles the user type.');
 
         if ($model === null) {
             $config->fail('user_model', 'must be set when auth.providers.users.model is not');
@@ -40,6 +42,15 @@ final class ActorsSection implements ConfigSection
             $model = null;
         }
 
-        return new ActorSettings($providers === [] ? [EloquentUserProvider::class] : $providers, $model ?? User::class);
+        $resolvedProviders = $providers === [] && $includeDefaultUserProvider
+            ? [EloquentUserProvider::class]
+            : $providers;
+
+        return new ActorSettings(
+            providers: $resolvedProviders,
+            userModel: $model ?? User::class,
+            guard: $guard,
+            includeDefaultUserProvider: $includeDefaultUserProvider,
+        );
     }
 }

@@ -51,6 +51,8 @@ return [
     'actors' => [
         'providers' => [],
         'user_model' => env('CHATOM_USER_MODEL'),
+        'guard' => null,
+        'include_default_user_provider' => true,
     ],
 
     /*

@@ -57,7 +57,7 @@ final readonly class EloquentUserProvider implements ActorProvider
 
     public function fromRequest(Request $request): ?Actor
     {
-        $actor = $this->auth->guard()->user();
+        $actor = $this->auth->guard($this->settings->guard)->user();
 
         return $actor instanceof Actor && $this->recognizes($actor) ? $actor : null;
     }

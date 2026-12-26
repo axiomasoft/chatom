@@ -4,6 +4,18 @@
     "root": "chatom",
     "keys": [
         {
+            "path": "chatom.actors.guard",
+            "type": "?string",
+            "default": null,
+            "doc": "Laravel auth guard used by the built-in user actor provider; null uses the default guard."
+        },
+        {
+            "path": "chatom.actors.include_default_user_provider",
+            "type": "bool",
+            "default": true,
+            "doc": "Automatically append the built-in user actor provider when no configured provider handles the user type."
+        },
+        {
             "path": "chatom.actors.providers",
             "type": "list<class-string>",
             "default": [
