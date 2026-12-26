@@ -11,5 +11,9 @@ final readonly class BroadcastingSettings
 {
     public const int DEFAULT_MAX_PAYLOAD_BYTES = 8192;
 
-    public function __construct(public int $maxPayloadBytes) {}
+    public function __construct(
+        public int $maxPayloadBytes,
+        public ?string $redisConnection = null,
+        public ?string $echoConnection = null,
+    ) {}
 }

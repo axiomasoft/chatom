@@ -44,12 +44,24 @@
             "doc": "Required first-party audit intents. Disabled creates no audit obligation."
         },
         {
+            "path": "chatom.broadcasting.echo_connection",
+            "type": "?string",
+            "default": null,
+            "doc": "Named Laravel broadcasting connection passed to ->via() by the echo broadcast driver; null uses the default broadcasting connection."
+        },
+        {
             "path": "chatom.broadcasting.max_payload_bytes",
             "type": "int",
             "default": 8192,
             "doc": "Largest serialized realtime envelope in bytes; message.created and message.updated drop content, then body, and set partial when they exceed it.",
             "min": 1024,
             "max": 1048576
+        },
+        {
+            "path": "chatom.broadcasting.redis_connection",
+            "type": "?string",
+            "default": null,
+            "doc": "Named Laravel Redis connection used by the redis broadcast driver; null uses the default Redis connection."
         },
         {
             "path": "chatom.channel_types",
@@ -226,12 +238,24 @@
             "doc": "Plugin ids to leave out of the plugin graph, e.g. [\"chatom.poll\"]; an unknown id fails the compile."
         },
         {
+            "path": "chatom.presence.cache_store",
+            "type": "?string",
+            "default": null,
+            "doc": "Named Laravel cache store used by the cache presence driver; null uses the default cache store."
+        },
+        {
             "path": "chatom.presence.heartbeat_ttl",
             "type": "int",
             "default": 30,
             "doc": "Seconds an actor stays online after a heartbeat.",
             "min": 1,
             "max": 3600
+        },
+        {
+            "path": "chatom.presence.redis_connection",
+            "type": "?string",
+            "default": null,
+            "doc": "Named Laravel Redis connection used by the redis presence driver; null uses the default Redis connection."
         },
         {
             "path": "chatom.presence.typing_ttl",

@@ -31,28 +31,36 @@ use Packman\Attributes\Internal;
 #[Internal]
 final readonly class LaravelEchoBroadcastDriver implements BroadcastDriver
 {
-    public function __construct(private ChannelNamer $names) {}
+    public function __construct(
+        private ChannelNamer $names,
+        private ?string $connection = null,
+    ) {}
 
     public function toChannel(SpaceId $space, string $channelId, string $event, array $payload): void
     {
-        Broadcast::private(channel: $this->names->channel($space, $channelId))
-            ->as($event)
-            ->with($payload)
-            ->sendNow();
+        $this->send(Broadcast::private(channel: $this->names->channel($space, $channelId)), $event, $payload);
     }
 
     public function toUser(ActorRef $actor, string $event, array $payload): void
     {
-        Broadcast::private(channel: $this->names->user($actor))
-            ->as($event)
-            ->with($payload)
-            ->sendNow();
+        $this->send(Broadcast::private(channel: $this->names->user($actor)), $event, $payload);
     }
 
     public function toPresence(SpaceId $space, string $channelId, string $event, array $payload): void
     {
-        Broadcast::presence(channel: $this->names->presence($space, $channelId))
-            ->as($event)
+        $this->send(Broadcast::presence(channel: $this->names->presence($space, $channelId)), $event, $payload);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function send(AnonymousEvent $broadcast, string $event, array $payload): void
+    {
+        if ($this->connection !== null) {
+            $broadcast->via($this->connection);
+        }
+
+        $broadcast->as($event)
             ->with($payload)
             ->sendNow();
     }
