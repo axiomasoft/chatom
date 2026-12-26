@@ -292,6 +292,103 @@ describe("ChatomStore — reactions", () => {
     expect(() => { store.applyReactionAdded("c", "ghost", "👍"); }).not.toThrow();
     expect(store.messages("c")).toHaveLength(0);
   });
+
+  it("handles Object.prototype key names as reaction emojis without collision or prototype mutation", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c" }));
+
+    for (const emoji of ["constructor", "toString", "valueOf", "__proto__"]) {
+      store.applyReactionAdded("c", "a", emoji);
+      store.applyReactionAdded("c", "a", emoji);
+    }
+
+    const summary = store.messages("c")[0]?.reaction_summary;
+    expect(summary).not.toBeNull();
+    expect(Object.getPrototypeOf(summary)).toBeNull();
+    expect(summary?.constructor).toBe(2);
+    expect(summary?.toString).toBe(2);
+    expect(summary?.valueOf).toBe(2);
+    expect(summary?.["__proto__"]).toBe(2);
+
+    for (const emoji of ["constructor", "toString", "valueOf", "__proto__"]) {
+      store.applyReactionRemoved("c", "a", emoji);
+      store.applyReactionRemoved("c", "a", emoji);
+    }
+    expect(store.messages("c")[0]?.reaction_summary).toBeNull();
+  });
+
+  it("tallies Object.prototype key names safely in recovery snapshot reactions", () => {
+    const store = new ChatomStore();
+    store.replaceRecoverySnapshot("c", {
+      schema: 1,
+      disposition: "replace",
+      core_only: false,
+      checkpoint: "cp-proto",
+      checkpoint_verdict: "fresh",
+      high_position: 1,
+      history_cursor: null,
+      history_continuation: null,
+      reason: null,
+      removed_members: [],
+      replacement: [],
+      nodes: [],
+      channel: {
+        id: "c",
+        name: "general",
+        type: "group",
+        archived_at: null,
+        frozen: false,
+        member_count: 1,
+        last_message_at: null,
+        settings: null,
+        extra_data: null,
+        revision: 1,
+        created_at: null,
+        updated_at: null,
+      },
+      messages: [
+        {
+          id: "m1",
+          channel_id: "c",
+          position: 1,
+          revision: 1,
+          visible: true,
+          deleted: false,
+          sender: { type: "user", id: "u1" },
+          type: "regular",
+          status: "sent",
+          body: "hello",
+          content: null,
+          silent: false,
+          reply_to_id: null,
+          parent_id: null,
+          client_message_id: null,
+          extra_data: null,
+          edited_at: null,
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+        },
+      ],
+      members: [],
+      pins: [],
+      reactions: [
+        { id: "r1", message_id: "m1", emoji: "constructor", reactor: { type: "user", id: "u1" } },
+        { id: "r2", message_id: "m1", emoji: "toString", reactor: { type: "user", id: "u1" } },
+        { id: "r3", message_id: "m1", emoji: "valueOf", reactor: { type: "user", id: "u1" } },
+        { id: "r4", message_id: "m1", emoji: "__proto__", reactor: { type: "user", id: "u1" } },
+        { id: "r5", message_id: "m1", emoji: "__proto__", reactor: { type: "user", id: "u2" } },
+      ],
+      viewer: { last_read_position: null },
+    });
+
+    const summary = store.messages("c")[0]?.reaction_summary;
+    expect(summary).not.toBeNull();
+    expect(Object.getPrototypeOf(summary)).toBeNull();
+    expect(summary?.constructor).toBe(1);
+    expect(summary?.toString).toBe(1);
+    expect(summary?.valueOf).toBe(1);
+    expect(summary?.["__proto__"]).toBe(2);
+  });
 });
 
 describe("ChatomStore — members & read cursors", () => {
