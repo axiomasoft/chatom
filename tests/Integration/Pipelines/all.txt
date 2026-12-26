@@ -165,6 +165,7 @@ message.delete  after_commit  core.dispatch-events  Chatom\Operations\Internal\P
 message.edit  prepare  core.resolve-document  Chatom\Messages\Internal\Pipeline\ResolveEditDocument
 message.edit  authorize  core.authorize-edit  Chatom\Messages\Internal\Pipeline\AuthorizeMessageUpdate
 message.edit  validate  core.validate-edit  Chatom\Messages\Internal\Pipeline\ValidateEdit
+message.edit  validate  forum.content-limits  Chatom\Forum\Internal\Pipeline\ContentLimitsStage  [channel_types=forum_topic]
 message.edit  validate  core.validate-final-edit  Chatom\Messages\Internal\Pipeline\ValidateEdit
 message.edit  lock  core.lock-message  Chatom\Messages\Internal\Pipeline\LockMessage
 message.edit  reauthorize  core.reauthorize-edit  Chatom\Messages\Internal\Pipeline\AuthorizeMessageUpdate

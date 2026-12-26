@@ -11451,7 +11451,7 @@
             "outcome": "accepted",
             "diagnostic": "",
             "assertions": {
-                "graph_sha256": "6c3c5880879979f1ee5b3a61b653ab3103e9fa4a8b09ccf82b5696f09528b372",
+                "graph_sha256": "4666054e2ed4ba1f443490fa852d925ebb95e986b27aced70a1af3703223f2c2",
                 "core_graph_sha256": "d2245ee891a24f7fb2c4b56d10484634dfb6f4a99a3173b6afea9496b4db28ab",
                 "surface_sha256": "79d32c1da8ef673d68d8d92fa34cbb5a2a3161f223539b38c74139d12afeb324",
                 "forum_operations": [
