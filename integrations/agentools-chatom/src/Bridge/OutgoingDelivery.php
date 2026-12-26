@@ -614,33 +614,8 @@ final readonly class OutgoingDelivery
     private function ensureReceiptTable(PDO $pdo): void
     {
         $driver = (string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $sql = $driver === 'pgsql'
-            ? sprintf(
-                'CREATE TABLE IF NOT EXISTS %s ('
-                .' client_message_id VARCHAR(128) NOT NULL PRIMARY KEY,'
-                .' payload_hash VARCHAR(64) NOT NULL,'
-                ." state VARCHAR(16) NOT NULL CHECK (state IN ('claimed', 'committed')),"
-                .' space_id VARCHAR(64) NOT NULL,'
-                .' channel_id VARCHAR(64) NOT NULL,'
-                .' message_id VARCHAR(128) NULL,'
-                .' revision BIGINT NULL'
-                .')',
-                $this->table,
-            )
-            : sprintf(
-                'CREATE TABLE IF NOT EXISTS %s ('
-                .' client_message_id TEXT NOT NULL PRIMARY KEY,'
-                .' payload_hash TEXT NOT NULL,'
-                ." state TEXT NOT NULL CHECK (state IN ('claimed', 'committed')),"
-                .' space_id TEXT NOT NULL,'
-                .' channel_id TEXT NOT NULL,'
-                .' message_id TEXT NULL,'
-                .' revision INTEGER NULL'
-                .')',
-                $this->table,
-            );
 
-        $this->execOrThrow($pdo, $sql);
+        $this->execOrThrow($pdo, AgentRoutesSchema::deliveryReceiptsDdl($driver, $this->table));
     }
 
     /** @phpstan-impure */
