@@ -6,9 +6,9 @@ use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Storage\Enums\MediaKind;
-use Chatom\Testkit\Internal\Services\QueryProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -57,13 +57,19 @@ it('sweeps 200 expired staging rows in O(1) batched SQL statements instead of pe
         ]);
     }
 
-    $exit = null;
-    $trace = QueryProbe::capture(function () use (&$exit): void {
+    $connection = DB::connection();
+    $connection->flushQueryLog();
+    $connection->enableQueryLog();
+
+    try {
         $exit = Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]);
-    });
+        $queries = $connection->getQueryLog();
+    } finally {
+        $connection->disableQueryLog();
+    }
 
     $attachmentSql = array_values(array_filter(
-        array_map(static fn (array $q): string => str_replace(['"', '`'], '', strtolower($q['sql'])), $trace->queries),
+        array_map(static fn (array $q): string => str_replace(['"', '`'], '', strtolower((string) $q['query'])), $queries),
         static fn (string $sql): bool => str_contains($sql, 'chatom_attachments') && ! str_contains($sql, 'sqlite_master'),
     ));
 

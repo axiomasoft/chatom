@@ -6,10 +6,10 @@ import {
 } from "../../shared/voiceModel.js";
 
 describe("voiceModel helpers", () => {
-  it("validates playable voice URLs with new URL() and single-slash same-origin paths", () => {
+  it("validates playable voice-message URLs with new URL() and single-slash same-origin paths", () => {
     expect(playableVoiceUrl("https://cdn.example.test/clip.ogg")).toBe("https://cdn.example.test/clip.ogg");
     expect(playableVoiceUrl("http://cdn.example.test/clip.ogg")).toBe("http://cdn.example.test/clip.ogg");
-    expect(playableVoiceUrl("/storage/voice/1.ogg")).toBe("/storage/voice/1.ogg");
+    expect(playableVoiceUrl("/storage/voice-message/1.ogg")).toBe("/storage/voice-message/1.ogg");
 
     expect(playableVoiceUrl(null)).toBeUndefined();
     expect(playableVoiceUrl("   ")).toBeUndefined();

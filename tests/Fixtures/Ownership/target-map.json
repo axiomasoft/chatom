@@ -452,9 +452,94 @@
                 "Chatom\\Webhooks\\Panels\\WebhooksPanelProvider",
                 "Chatom\\Webhooks\\Schema\\WebhooksSchemaSets"
             ]
+        },
+        "D-improvements-2026-12": {
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI.",
+            "types": [
+                "Chatom\\Documents\\Internal\\Services\\DocumentWalkState",
+                "Chatom\\Documents\\Internal\\Services\\ExtensionNodeValidator",
+                "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicViewAssembler",
+                "Chatom\\Messages\\Internal\\Pipeline\\PreloadedChannel",
+                "Chatom\\Poll\\Internal\\Persistence\\PollBallotRepository",
+                "Chatom\\Poll\\Internal\\Services\\PollAggregateCalculator",
+                "Chatom\\Spaces\\Internal\\Persistence\\SpaceKeyBinder",
+                "Chatom\\Webhooks\\Internal\\Services\\WebhookDeliveryRunner",
+                "Chatom\\Webhooks\\Internal\\Services\\WebhookHttpClient",
+                "Chatom\\Webhooks\\Internal\\Services\\WebhookPayloadBuilder"
+            ]
         }
     },
     "types": [
+        {
+            "fqcn": "Chatom\\Attachments\\Contracts\\AttachmentProbe",
+            "owner": "attachments",
+            "target": null,
+            "target_owner": null,
+            "target_path": null,
+            "target_marker": null,
+            "action": "retire",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Enums\\AttachmentType",
+            "owner": "attachments",
+            "target": null,
+            "target_owner": null,
+            "target_path": null,
+            "target_marker": null,
+            "action": "retire",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Attachments\\Internal\\Services\\NullAttachmentProbe",
+            "owner": "attachments",
+            "target": null,
+            "target_owner": null,
+            "target_path": null,
+            "target_marker": null,
+            "action": "retire",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
+            "owner": "broadcasting",
+            "target": null,
+            "target_owner": null,
+            "target_path": null,
+            "target_marker": null,
+            "action": "retire",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Internal\\Models\\ForumAttachment",
+            "owner": "forum",
+            "target": null,
+            "target_owner": null,
+            "target_path": null,
+            "target_marker": null,
+            "action": "retire",
+            "phase": "P2"
+        },
+        {
+            "fqcn": "Chatom\\Presence\\PresenceServiceProvider",
+            "owner": "presence",
+            "target": null,
+            "target_owner": null,
+            "target_path": null,
+            "target_marker": null,
+            "action": "retire",
+            "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Search\\SearchServiceProvider",
+            "owner": "search",
+            "target": null,
+            "target_owner": null,
+            "target_path": null,
+            "target_marker": null,
+            "action": "retire",
+            "phase": "P3"
+        },
         {
             "fqcn": "Chatom\\Actors\\Contracts\\Actor",
             "owner": "core",
@@ -837,16 +922,6 @@
             "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
         },
         {
-            "fqcn": "Chatom\\Attachments\\Contracts\\AttachmentProbe",
-            "owner": "attachments",
-            "target": null,
-            "target_owner": null,
-            "target_path": null,
-            "target_marker": null,
-            "action": "retire",
-            "phase": "P2"
-        },
-        {
             "fqcn": "Chatom\\Attachments\\Contracts\\Internal\\AttachmentStoreRepository",
             "owner": "attachments",
             "target": "Chatom\\Attachments\\Contracts\\Internal\\AttachmentStoreRepository",
@@ -896,16 +971,6 @@
             "action": "new",
             "phase": "P4",
             "basis": "Stage 4 Packman integration: closed-schema *Options, *ErrorCode, *ProblemDefinitions, *DoctorCheck, *SchemaSets, *Registrars, ChatomExtension, and ChatomCorePlugin."
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Enums\\AttachmentType",
-            "owner": "attachments",
-            "target": null,
-            "target_owner": null,
-            "target_path": null,
-            "target_marker": null,
-            "action": "retire",
-            "phase": "P2"
         },
         {
             "fqcn": "Chatom\\Attachments\\Enums\\AttachmentsErrorCode",
@@ -1178,16 +1243,6 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
-        },
-        {
-            "fqcn": "Chatom\\Attachments\\Internal\\Services\\NullAttachmentProbe",
-            "owner": "attachments",
-            "target": null,
-            "target_owner": null,
-            "target_path": null,
-            "target_marker": null,
-            "action": "retire",
-            "phase": "P2"
         },
         {
             "fqcn": "Chatom\\Attachments\\Internal\\Settings\\AttachmentSettings",
@@ -1754,16 +1809,6 @@
             "target_marker": "SpiI",
             "action": "keep",
             "phase": null
-        },
-        {
-            "fqcn": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
-            "owner": "broadcasting",
-            "target": null,
-            "target_owner": null,
-            "target_path": null,
-            "target_marker": null,
-            "action": "retire",
-            "phase": "P3"
         },
         {
             "fqcn": "Chatom\\Broadcasting\\BroadcastingPlugin",
@@ -3991,6 +4036,17 @@
             "phase": null
         },
         {
+            "fqcn": "Chatom\\Documents\\Internal\\Services\\DocumentWalkState",
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Services\\DocumentWalkState",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Services/DocumentWalkState.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
+        },
+        {
             "fqcn": "Chatom\\Documents\\Internal\\Services\\DocumentsApi",
             "owner": "core",
             "target": "Chatom\\Documents\\Internal\\Services\\DocumentsApi",
@@ -4019,6 +4075,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Documents\\Internal\\Services\\ExtensionNodeValidator",
+            "owner": "core",
+            "target": "Chatom\\Documents\\Internal\\Services\\ExtensionNodeValidator",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Documents/Internal/Services/ExtensionNodeValidator.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
         },
         {
             "fqcn": "Chatom\\Documents\\Internal\\Services\\MentionTarget",
@@ -4726,16 +4793,6 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
-        },
-        {
-            "fqcn": "Chatom\\Forum\\Internal\\Models\\ForumAttachment",
-            "owner": "forum",
-            "target": null,
-            "target_owner": null,
-            "target_path": null,
-            "target_marker": null,
-            "action": "retire",
-            "phase": "P2"
         },
         {
             "fqcn": "Chatom\\Forum\\Internal\\Models\\ForumChannel",
@@ -6508,6 +6565,17 @@
             "action": "new",
             "phase": "P2",
             "basis": "P2.6 confirmed F1/F2: ADR 0011 owner-read ports, value-only action/state protocol, bounded host compatibility and transaction authority; implemented by P2.1-P2.5 and the cumulative correction."
+        },
+        {
+            "fqcn": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicViewAssembler",
+            "owner": "forum",
+            "target": "Chatom\\Forum\\Topics\\Internal\\Services\\ForumTopicViewAssembler",
+            "target_owner": "forum",
+            "target_path": "packages/forum/src/Topics/Internal/Services/ForumTopicViewAssembler.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
         },
         {
             "fqcn": null,
@@ -8530,6 +8598,17 @@
             "target_marker": "internal",
             "action": "keep",
             "phase": null
+        },
+        {
+            "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\PreloadedChannel",
+            "owner": "core",
+            "target": "Chatom\\Messages\\Internal\\Pipeline\\PreloadedChannel",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Messages/Internal/Pipeline/PreloadedChannel.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
         },
         {
             "fqcn": "Chatom\\Messages\\Internal\\Pipeline\\ReconcileNodes",
@@ -10963,6 +11042,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Poll\\Internal\\Persistence\\PollBallotRepository",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Internal\\Persistence\\PollBallotRepository",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Internal/Persistence/PollBallotRepository.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
+        },
+        {
             "fqcn": null,
             "owner": "poll",
             "target": "Chatom\\Poll\\Internal\\Persistence\\PollStateStore",
@@ -11032,6 +11122,17 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Poll\\Internal\\Services\\PollAggregateCalculator",
+            "owner": "poll",
+            "target": "Chatom\\Poll\\Internal\\Services\\PollAggregateCalculator",
+            "target_owner": "poll",
+            "target_path": "packages/poll/src/Internal/Services/PollAggregateCalculator.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
         },
         {
             "fqcn": null,
@@ -11185,16 +11286,6 @@
             "target_path": "packages/core/src/Presence/Internal/PresencePlugin.php",
             "target_marker": "internal",
             "action": "close+move",
-            "phase": "P3"
-        },
-        {
-            "fqcn": "Chatom\\Presence\\PresenceServiceProvider",
-            "owner": "presence",
-            "target": null,
-            "target_owner": null,
-            "target_path": null,
-            "target_marker": null,
-            "action": "retire",
             "phase": "P3"
         },
         {
@@ -13001,16 +13092,6 @@
             "phase": "P3"
         },
         {
-            "fqcn": "Chatom\\Search\\SearchServiceProvider",
-            "owner": "search",
-            "target": null,
-            "target_owner": null,
-            "target_path": null,
-            "target_marker": null,
-            "action": "retire",
-            "phase": "P3"
-        },
-        {
             "fqcn": "Chatom\\Spaces\\ChatSpaceProvider",
             "owner": "core",
             "target": "Chatom\\Spaces\\ChatSpaceProvider",
@@ -13250,6 +13331,17 @@
             "action": "new",
             "phase": "P4",
             "basis": "D-review2026-11-14: docs/architecture/adr/0013-review-owner-read-ports.md; bounded stream-watermark and outbox-age owner reads, plus optional alias materialization; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "fqcn": "Chatom\\Spaces\\Internal\\Persistence\\SpaceKeyBinder",
+            "owner": "core",
+            "target": "Chatom\\Spaces\\Internal\\Persistence\\SpaceKeyBinder",
+            "target_owner": "core",
+            "target_path": "packages/core/src/Spaces/Internal/Persistence/SpaceKeyBinder.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
         },
         {
             "fqcn": "Chatom\\Spaces\\Internal\\ScopeResolver",
@@ -15039,6 +15131,17 @@
             "phase": "P3"
         },
         {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookDeliveryRunner",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookDeliveryRunner",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookDeliveryRunner.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
+        },
+        {
             "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookDispatcher",
             "owner": "webhooks",
             "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookDispatcher",
@@ -15077,6 +15180,28 @@
             "target_marker": "internal",
             "action": "relocate",
             "phase": "P3"
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookHttpClient",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookHttpClient",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookHttpClient.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
+        },
+        {
+            "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookPayloadBuilder",
+            "owner": "webhooks",
+            "target": "Chatom\\Webhooks\\Internal\\Services\\WebhookPayloadBuilder",
+            "target_owner": "webhooks",
+            "target_path": "packages/webhooks/src/Internal/Services/WebhookPayloadBuilder.php",
+            "target_marker": "internal",
+            "action": "new",
+            "phase": "P4",
+            "basis": "Architecture and performance refactoring: extracted #[Internal] services, repositories, and pre-transaction facts without changing public API/SPI."
         },
         {
             "fqcn": "Chatom\\Webhooks\\Internal\\Services\\WebhookRedirectUrl",

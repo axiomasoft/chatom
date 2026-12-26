@@ -283,7 +283,7 @@ final readonly class AttachmentService
     /**
      * Explicit allowlist of non-playlist audio MIME types eligible for MediaKind::Voice classification.
      * Excludes playlist MIMEs (audio/x-mpegurl, audio/mpegurl, audio/vnd.apple.mpegurl, audio/x-scpls)
-     * so they never trigger voice media probing.
+     * so they never trigger voice-message media probing.
      *
      * @var list<string>
      */

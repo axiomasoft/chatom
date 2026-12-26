@@ -15,7 +15,7 @@ export interface UseReadReceipts {
 
 export function useReadReceipts(
   channelId: ChannelId,
-  /** The acting actor or user id; defaults to `chat.effectiveActor` when omitted. */
+  /** The acting actor-ref or identifier; defaults to `chat.effectiveActor` when omitted. */
   ...rest: [actor?: UserId | ActorRef | undefined]
 ): UseReadReceipts {
   const chat = useChatom();

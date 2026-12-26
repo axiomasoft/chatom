@@ -53,7 +53,7 @@ const props = defineProps<{
   attachments?: readonly Attachment[] | undefined;
 }>();
 
-const voice = computed(() =>
+const payload = computed(() =>
   resolveVoicePayload(props.node, props.state, props.attachments),
 );
 
@@ -61,12 +61,12 @@ const fallbackText = computed<string>(() => {
   const value = props.node.attrs.fallbackText;
   return typeof value === "string" ? value : "";
 });
-const attachment = computed<Attachment | null>(() => voice.value.attachment);
-const hasPeaks = computed<boolean>(() => voice.value.peaks.length > 0);
+const attachment = computed<Attachment | null>(() => payload.value.attachment);
+const hasPeaks = computed<boolean>(() => payload.value.peaks.length > 0);
 const bars = computed<readonly number[]>(() =>
-  hasPeaks.value ? voice.value.peaks : PLACEHOLDER_BARS,
+  hasPeaks.value ? payload.value.peaks : PLACEHOLDER_BARS,
 );
-const durationMs = computed<number>(() => voice.value.durationMs);
+const durationMs = computed<number>(() => payload.value.durationMs);
 const durationLabel = computed<string>(() => formatDuration(durationMs.value));
 
 // ── Playback state ──────────────────────────────────────────────────────────
@@ -129,7 +129,7 @@ function ensureAudio(): HTMLAudioElement | null {
   if (audio.value) {
     return audio.value;
   }
-  const url = voice.value.url;
+  const url = payload.value.url;
   if (url === undefined) {
     return null;
   }

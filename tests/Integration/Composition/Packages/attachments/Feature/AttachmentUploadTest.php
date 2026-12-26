@@ -1012,7 +1012,7 @@ it('rejects spoofed audio/* and video/* client MIME types when bytes do not matc
     }
 })->with([
     'spoofed audio/mpeg' => ['track.mp3', 'audio/mpeg'],
-    'spoofed audio/ogg' => ['voice.ogg', 'audio/ogg'],
+    'spoofed audio/ogg' => ['audio-clip.ogg', 'audio/ogg'],
     'spoofed video/mp4' => ['clip.mp4', 'video/mp4'],
 ]);
 

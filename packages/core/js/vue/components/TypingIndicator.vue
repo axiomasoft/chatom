@@ -11,7 +11,7 @@ import { useI18n } from "../keys.js";
 const props = defineProps<{
   /** The channel to observe typing for. */
   channelId: string;
-  /** Optional user/actor id → display name resolver. */
+  /** Optional actor-ref identifier to display name resolver. */
   nameFor?: ((userId: string) => string | undefined) | undefined;
 }>();
 

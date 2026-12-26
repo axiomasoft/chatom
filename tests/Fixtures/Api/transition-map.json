@@ -3974,11 +3974,11 @@
     ],
     "platform": [
         {
-            "package": "core",
-            "key": "command:chatom:relay",
-            "change": "added",
-            "to": "chatom:relay [options]",
-            "basis": "upgrade-map#config-cli: chatom:relay moves to core (D12)"
+            "package": "broadcasting",
+            "key": "composer",
+            "change": "removed",
+            "to": null,
+            "basis": "upgrade-map#config-cli: axiomasoft/chatom-broadcasting retires into axiomasoft/chatom (P3.4, F20)"
         },
         {
             "package": "broadcasting",
@@ -3986,20 +3986,6 @@
             "change": "removed",
             "to": null,
             "basis": "upgrade-map#config-cli: chatom.broadcasting.max_payload_bytes (D9, P3.4)"
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.broadcasting.max_payload_bytes",
-            "change": "added",
-            "to": "8192",
-            "basis": "upgrade-map#config-cli (D9, P3.4)"
-        },
-        {
-            "package": "broadcasting",
-            "key": "composer",
-            "change": "removed",
-            "to": null,
-            "basis": "upgrade-map#config-cli: axiomasoft/chatom-broadcasting retires into axiomasoft/chatom (P3.4, F20)"
         },
         {
             "package": "broadcasting",
@@ -4017,10 +4003,122 @@
         },
         {
             "package": "core",
+            "key": "command:chatom:outbox",
+            "change": "added",
+            "to": "chatom:outbox [options] [--] <action>",
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
+        },
+        {
+            "package": "core",
+            "key": "command:chatom:pipelines",
+            "change": "changed",
+            "to": "chatom:pipelines [options] [--] [<operation>]",
+            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
+        },
+        {
+            "package": "core",
+            "key": "command:chatom:relay",
+            "change": "added",
+            "to": "chatom:relay [options]",
+            "basis": "upgrade-map#config-cli: chatom:relay moves to core (D12)"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.actors.guard",
+            "change": "added",
+            "to": "null",
+            "basis": "Flexibility improvements: configurable auth guard for built-in user actor provider"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.actors.include_default_user_provider",
+            "change": "added",
+            "to": "true",
+            "basis": "Flexibility improvements: retain default user actor provider when custom non-user providers are registered"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.audit.destination",
+            "change": "added",
+            "to": "\"core.database\"",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.audit.enabled",
+            "change": "added",
+            "to": "true",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.broadcasting.echo_connection",
+            "change": "added",
+            "to": "null",
+            "basis": "Flexibility improvements: configurable Echo broadcast connection"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.broadcasting.max_payload_bytes",
+            "change": "added",
+            "to": "8192",
+            "basis": "upgrade-map#config-cli (D9, P3.4)"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.broadcasting.redis_connection",
+            "change": "added",
+            "to": "null",
+            "basis": "Flexibility improvements: configurable Redis broadcast connection"
+        },
+        {
+            "package": "core",
             "key": "config:chatom.http.space_selector",
             "change": "added",
             "to": "null",
             "basis": "D15 (contracts#tenancy)"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.presence.cache_store",
+            "change": "added",
+            "to": "null",
+            "basis": "Flexibility improvements: configurable cache store for CachePresenceStore"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.presence.redis_connection",
+            "change": "added",
+            "to": "null",
+            "basis": "Flexibility improvements: configurable Redis connection for RedisPresenceStore"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.push.delivery_mode",
+            "change": "added",
+            "to": "\"durable\"",
+            "basis": "P3.9 durable push opt-in; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.push.destination_revisions",
+            "change": "added",
+            "to": "[]",
+            "basis": "P3.9 durable push opt-in; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.route.core_enabled",
+            "change": "added",
+            "to": "true",
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.route.disabled_groups",
+            "change": "added",
+            "to": "[]",
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
         },
         {
             "package": "core",
@@ -4035,6 +4133,27 @@
             "change": "added",
             "to": "[]",
             "basis": "upgrade-map#config-cli: presence/typing/search routes by chatom.route.endpoints (D8, P3.4)"
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.search_projection.destination",
+            "change": "added",
+            "to": "null",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.search_projection.generation",
+            "change": "added",
+            "to": "1",
+            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
+        },
+        {
+            "package": "core",
+            "key": "config:chatom.tenancy.context",
+            "change": "added",
+            "to": "null",
+            "basis": "D15 (contracts#tenancy)"
         },
         {
             "package": "core",
@@ -4066,10 +4185,45 @@
         },
         {
             "package": "core",
+            "key": "route:POST messages/{message}/nodes/{instance}/actions/replay",
+            "change": "added",
+            "to": "chatom.nodes.actions.replay",
+            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
+        },
+        {
+            "package": "core",
             "key": "route:POST presence/heartbeat",
             "change": "added",
             "to": "chatom.presence.heartbeat",
             "basis": "identities#routes: endpoint group presence (D8, P3.4)"
+        },
+        {
+            "package": "forum",
+            "key": "config:chatom-forum.features",
+            "change": "added",
+            "to": "[]",
+            "basis": "D9/D10"
+        },
+        {
+            "package": "forum",
+            "key": "config:chatom-forum.http.profile",
+            "change": "added",
+            "to": "\"standard-ui\"",
+            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
+        },
+        {
+            "package": "forum",
+            "key": "config:chatom-forum.models",
+            "change": "added",
+            "to": "[]",
+            "basis": "D9/D10"
+        },
+        {
+            "package": "forum",
+            "key": "config:chatom-forum.moderation.new_member_trust_level",
+            "change": "removed",
+            "to": null,
+            "basis": "upgrade-map#config-cli: the reserved key was never read; set trust through the trust store and default_trust_level"
         },
         {
             "package": "presence",
@@ -4135,27 +4289,6 @@
             "basis": "moves to core, endpoint group search (P3.4)"
         },
         {
-            "package": "core",
-            "key": "config:chatom.tenancy.context",
-            "change": "added",
-            "to": "null",
-            "basis": "D15 (contracts#tenancy)"
-        },
-        {
-            "package": "forum",
-            "key": "config:chatom-forum.features",
-            "change": "added",
-            "to": "[]",
-            "basis": "D9/D10"
-        },
-        {
-            "package": "forum",
-            "key": "config:chatom-forum.models",
-            "change": "added",
-            "to": "[]",
-            "basis": "D9/D10"
-        },
-        {
             "package": "webhooks",
             "key": "command:chatom:redrive",
             "change": "removed",
@@ -4171,23 +4304,9 @@
         },
         {
             "package": "webhooks",
-            "key": "command:chatom:webhooks:redrive",
+            "key": "command:chatom:webhooks:disable",
             "change": "added",
-            "to": "chatom:webhooks:redrive [options]",
-            "basis": "upgrade-map#config-cli"
-        },
-        {
-            "package": "webhooks",
-            "key": "command:chatom:webhooks:retry",
-            "change": "added",
-            "to": "chatom:webhooks:retry [options]",
-            "basis": "upgrade-map#config-cli"
-        },
-        {
-            "package": "webhooks",
-            "key": "command:chatom:webhooks:register",
-            "change": "added",
-            "to": "chatom:webhooks:register [options] [--] <url> <events>...",
+            "to": "chatom:webhooks:disable [options] [--] <endpoint>",
             "basis": "identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34"
         },
         {
@@ -4199,10 +4318,24 @@
         },
         {
             "package": "webhooks",
-            "key": "command:chatom:webhooks:show",
+            "key": "command:chatom:webhooks:redrive",
             "change": "added",
-            "to": "chatom:webhooks:show [options] [--] <endpoint>",
+            "to": "chatom:webhooks:redrive [options]",
+            "basis": "upgrade-map#config-cli"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:webhooks:register",
+            "change": "added",
+            "to": "chatom:webhooks:register [options] [--] <url> <events>...",
             "basis": "identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34"
+        },
+        {
+            "package": "webhooks",
+            "key": "command:chatom:webhooks:retry",
+            "change": "added",
+            "to": "chatom:webhooks:retry [options]",
+            "basis": "upgrade-map#config-cli"
         },
         {
             "package": "webhooks",
@@ -4213,9 +4346,9 @@
         },
         {
             "package": "webhooks",
-            "key": "command:chatom:webhooks:disable",
+            "key": "command:chatom:webhooks:show",
             "change": "added",
-            "to": "chatom:webhooks:disable [options] [--] <endpoint>",
+            "to": "chatom:webhooks:show [options] [--] <endpoint>",
             "basis": "identities#commands: chatom:webhooks:{register,list,show,rotate,disable} (new P3), D34"
         },
         {
@@ -4231,97 +4364,6 @@
             "change": "changed",
             "to": "0",
             "basis": "upgrade-map#rest-events: redirects off by default (P1)"
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.push.delivery_mode",
-            "change": "added",
-            "to": "\"durable\"",
-            "basis": "P3.9 durable push opt-in; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.push.destination_revisions",
-            "change": "added",
-            "to": "[]",
-            "basis": "P3.9 durable push opt-in; P3.10 cumulative conformance amendment: docs/architecture/durable-delivery-conformance.md; implemented P3.1-P3.9 owner contracts and scoped proofs."
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.route.core_enabled",
-            "change": "added",
-            "to": "true",
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.route.disabled_groups",
-            "change": "added",
-            "to": "[]",
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
-        },
-        {
-            "package": "forum",
-            "key": "config:chatom-forum.http.profile",
-            "change": "added",
-            "to": "\"standard-ui\"",
-            "basis": "P4.5 cumulative correction: typed contribution identities, HTTP dependency profiles, pure values and split bootstrap assemblies; additive surface with legacy host compatibility retained."
-        },
-        {
-            "package": "forum",
-            "key": "config:chatom-forum.moderation.new_member_trust_level",
-            "change": "removed",
-            "to": null,
-            "basis": "upgrade-map#config-cli: the reserved key was never read; set trust through the trust store and default_trust_level"
-        },
-        {
-            "package": "core",
-            "key": "command:chatom:outbox",
-            "change": "added",
-            "to": "chatom:outbox [options] [--] <action>",
-            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
-        },
-        {
-            "package": "core",
-            "key": "command:chatom:pipelines",
-            "change": "changed",
-            "to": "chatom:pipelines [options] [--] [<operation>]",
-            "basis": "D37 / P5.2 acceptance correction: docs/architecture/adr/0012-outbox-observability-conformance.md; bounded operator diagnosis and lifecycle telemetry, existing Implement signatures and wire identities retained."
-        },
-        {
-            "package": "core",
-            "key": "route:POST messages/{message}/nodes/{instance}/actions/replay",
-            "change": "added",
-            "to": "chatom.nodes.actions.replay",
-            "basis": "D-review2026-11-15: docs/architecture/adr/0014-receipt-only-action-replay.md; additive receipt-only replay route and event id, with internal fail-closed committed-receipt contracts; existing Implement contracts and frozen baselines remain unchanged."
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.audit.destination",
-            "change": "added",
-            "to": "\"core.database\"",
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.audit.enabled",
-            "change": "added",
-            "to": "true",
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.search_projection.destination",
-            "change": "added",
-            "to": "null",
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
-        },
-        {
-            "package": "core",
-            "key": "config:chatom.search_projection.generation",
-            "change": "added",
-            "to": "1",
-            "basis": "Stage 4 Packman integration: framework contracts, plugin facets, option types and RFC 9457 error descriptors moved to or backed by axiomasoft/packman packages."
         }
     ],
     "surfaces": [

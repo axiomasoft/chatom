@@ -686,6 +686,12 @@
         },
         {
             "rule": "G09",
+            "path": "packages/voice-message/js/shared/voiceModel.ts",
+            "contains": "found?.type === \"voice\"",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
             "path": "packages/voice-message/js/react/__tests__/VoiceMessageRenderer.test.tsx",
             "contains": "type: \"voice\",",
             "term": "voice"

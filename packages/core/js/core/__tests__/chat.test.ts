@@ -1359,7 +1359,7 @@ describe("ChatomChat — channelNamer and custom eventHandlers", () => {
       transport,
       actor: { type: "staff", id: "42" },
       channelNamer: {
-        channel: (id) => `custom.room.${id}`,
+        channel: (id) => `custom.ch.${id}`,
         user: (actor) => `custom.inbox.${actor.type}.${actor.id}`,
       },
     });
@@ -1367,9 +1367,9 @@ describe("ChatomChat — channelNamer and custom eventHandlers", () => {
     chat.connect();
     chat.ensureChannelSubscription("c-1");
 
-    expect(transport.hasSubscription("custom.room.c-1")).toBe(true);
+    expect(transport.hasSubscription("custom.ch.c-1")).toBe(true);
     expect(transport.hasSubscription("custom.inbox.staff.42")).toBe(true);
-    expect(chat.channel("c-1").presenceChannel()).toBe("custom.room.c-1");
+    expect(chat.channel("c-1").presenceChannel()).toBe("custom.ch.c-1");
     chat.disconnect();
   });
 

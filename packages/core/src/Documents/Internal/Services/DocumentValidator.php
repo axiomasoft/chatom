@@ -70,7 +70,7 @@ final readonly class DocumentValidator
      */
     private const array ALLOWED_LINK_PROTOCOLS = ['http', 'https', 'mailto'];
 
-    private ExtensionNodeValidator $extensions;
+    private ExtensionNodeValidator $nodeValidator;
 
     /**
      * The extension-node allowlist + payload-rule source. Optional: a null or
@@ -81,7 +81,7 @@ final readonly class DocumentValidator
         private MessageLimits $limits,
         private ?NodeRegistry $nodes = null,
     ) {
-        $this->extensions = new ExtensionNodeValidator($nodes);
+        $this->nodeValidator = new ExtensionNodeValidator($nodes);
     }
 
     /**
@@ -125,7 +125,7 @@ final readonly class DocumentValidator
 
             foreach ($nodes as $attrs) {
                 $slug = Values::string($attrs['ext']);
-                $this->extensions->validatePayload(definition: $this->nodes->get($slug), slug: $slug, attrs: Values::record($attrs));
+                $this->nodeValidator->validatePayload(definition: $this->nodes->get($slug), slug: $slug, attrs: Values::record($attrs));
             }
         }
 
@@ -190,7 +190,7 @@ final readonly class DocumentValidator
         }
 
         if ($type === 'extension') {
-            $this->extensions->validate(node: $node, state: $state);
+            $this->nodeValidator->validate(node: $node, state: $state);
 
             return;
         }
@@ -225,7 +225,7 @@ final readonly class DocumentValidator
             'mention' => $this->validateMentionNode(node: $node),
             'link' => $this->validateLinkNode(node: $node, depth: $depth, state: $state),
             'emoji' => $this->validateEmojiNode(node: $node),
-            default => $this->extensions->validate(node: $node, state: $state),
+            default => $this->nodeValidator->validate(node: $node, state: $state),
         };
     }
 

@@ -21,7 +21,7 @@ export const chatomKey: InjectionKey<ChatomChat> = Symbol("chatom");
 /** @internal Injection key carrying reactive i18n labels and time/day formatters. */
 const i18nKey: InjectionKey<() => I18nOptions> = Symbol("chatom.i18n");
 
-/** @internal Injection key carrying the current channel's pinned message id set from MessageList. */
+/** @internal Injection key carrying the current channel's pinned-id set from MessageList. */
 export const pinsKey: InjectionKey<ComputedRef<ReadonlySet<MessageId>>> = Symbol("chatom.pins");
 
 /** @internal Build a reactive pinned-id Set for one channel via a single selector on `store.state.pins`. */

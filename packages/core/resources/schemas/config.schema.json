@@ -413,7 +413,7 @@
                 "chatom.actors.include_default_user_provider": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Automatically append the built-in user actor provider when no configured provider handles the user type."
+                    "description": "Automatically append the built-in user actor provider when no configured provider handles the default user actor-kind."
                 },
                 "chatom.actors.providers": {
                     "type": "array",
