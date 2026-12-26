@@ -54,8 +54,7 @@ final readonly class EnforceRateLimit implements Stage
             throw new RateLimitExceededException(retryAfter: RateLimiter::availableIn(key: $key));
         }
 
-        RateLimiter::hit(key: $key, decaySeconds: $slowMode);
-
+        RateLimiter::increment(key: $key, decaySeconds: $slowMode);
     }
 
     /**

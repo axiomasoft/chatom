@@ -18,8 +18,8 @@ use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
+use Chatom\Spaces\Internal\Persistence\SpaceKeyBinder;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\SqliteUniqueColumns;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -38,6 +38,7 @@ final readonly class EloquentPinRepository implements PinRepository
         private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
+        private SpaceKeyBinder $keys,
         private ChannelRepository $channels,
     ) {}
 
@@ -50,21 +51,21 @@ final readonly class EloquentPinRepository implements PinRepository
         $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
 
         $member = $this->member(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->where('actor_type', $pinnedBy->type)->where('actor_id', $pinnedBy->id)
             ->lockForUpdate()
             ->first();
 
         $model = $this->message(space: $space);
         $message = $model->newQuery()
-            ->where($model->getKeyName(), $this->bindKey($space, $messageId))
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where($model->getKeyName(), $this->keys->bind($space, $messageId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->lockForUpdate()
             ->first();
 
         $pin = $this->query(space: $space)->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
-            ->where('message_id', $this->bindKey($space, $messageId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
+            ->where('message_id', $this->keys->bind($space, $messageId))
             ->lockForUpdate()
             ->first();
 
@@ -94,8 +95,8 @@ final readonly class EloquentPinRepository implements PinRepository
 
         $pin = $this->query(space: $context->space);
         $pin->fill([
-            'channel_id' => $this->bindKey($context->space, Values::string($context->channel->getKey())),
-            'message_id' => $this->bindKey($context->space, Values::string($context->message->getKey())),
+            'channel_id' => $this->keys->bind($context->space, Values::string($context->channel->getKey())),
+            'message_id' => $this->keys->bind($context->space, Values::string($context->message->getKey())),
             'pinned_by_type' => $context->pinnedBy->type, 'pinned_by_id' => $context->pinnedBy->id,
             'pinned_at' => now(),
         ]);
@@ -108,8 +109,8 @@ final readonly class EloquentPinRepository implements PinRepository
             }
 
             $existing = $this->query(space: $context->space)->newQuery()
-                ->where('channel_id', $this->bindKey($context->space, Values::string($context->channel->getKey())))
-                ->where('message_id', $this->bindKey($context->space, Values::string($context->message->getKey())))
+                ->where('channel_id', $this->keys->bind($context->space, Values::string($context->channel->getKey())))
+                ->where('message_id', $this->keys->bind($context->space, Values::string($context->message->getKey())))
                 ->first();
 
             return PinTransitionResult::unchanged($existing);
@@ -144,11 +145,11 @@ final readonly class EloquentPinRepository implements PinRepository
 
         $model = $this->query(space: $space);
         $message = $this->message($space);
-        $shown = $message->newQuery()->select($message->getKeyName())->where('channel_id', $this->bindKey($space, $channelId));
+        $shown = $message->newQuery()->select($message->getKeyName())->where('channel_id', $this->keys->bind($space, $channelId));
         ($viewer instanceof ActorRef ? MessageVisibility::forActor($viewer, SpaceId::from($space ?? 'default')) : MessageVisibility::stream())->constrain($shown);
 
         return $model->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             // A pin of a deleted, pending or hidden message is absent, as the message is from history.
             ->whereIn('message_id', $shown)
             ->with('message')
@@ -177,11 +178,6 @@ final readonly class EloquentPinRepository implements PinRepository
     }
 
     /** A fresh model of the space's bound pin class. */
-    private function bindKey(?string $space, string|int $id): string|int
-    {
-        return KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
-    }
-
     private function query(?string $space): Pin
     {
         $pin = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'pin');

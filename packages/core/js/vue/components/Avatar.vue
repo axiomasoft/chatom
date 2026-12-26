@@ -14,6 +14,7 @@
  */
 import { computed, ref, watch } from "vue";
 import { safeMediaUrl } from "../../core/url.js";
+import { resolveAvatarDisplay } from "../../shared/avatar.js";
 
 defineOptions({ name: "ChatomAvatar" });
 
@@ -49,25 +50,10 @@ const showImage = computed(
   () => safeSrc.value !== undefined && !broken.value,
 );
 
-const label = computed(() => props.name ?? props.id ?? "");
-const initial = computed(() => label.value.trim().charAt(0).toUpperCase() || "?");
-
-/**
- * A deterministic hue (0–359) from the id, so the initials chip is stable and
- * distinct per actor without a colour table. Falls back to the brand fill (via
- * the unset custom property) when there is no id.
- */
-const hue = computed(() => {
-  const key = props.id ?? label.value;
-  if (key.length === 0) {
-    return null;
-  }
-  let h = 0;
-  for (let i = 0; i < key.length; i += 1) {
-    h = (h * 31 + key.charCodeAt(i)) % 360;
-  }
-  return h;
-});
+const display = computed(() => resolveAvatarDisplay(props.id, props.name));
+const label = computed(() => display.value.label);
+const initial = computed(() => display.value.initial);
+const hue = computed(() => display.value.hue);
 
 /** Inline custom property the stylesheet consumes for the initials background. */
 const style = computed(() =>

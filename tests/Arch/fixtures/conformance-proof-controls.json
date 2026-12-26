@@ -11895,7 +11895,7 @@
                     "scenario": "curl",
                     "available": false,
                     "result": null,
-                    "diagnostic": "Undefined constant \"Chatom\\Webhooks\\Internal\\Jobs\\CURLOPT_RESOLVE\"",
+                    "diagnostic": "Undefined constant \"Chatom\\Webhooks\\Internal\\Services\\CURLOPT_RESOLVE\"",
                     "outcome": "rejected"
                 },
                 "('filesystem') / ('unavailable')": {

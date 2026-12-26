@@ -20,8 +20,8 @@ use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Persistence\SpaceBoundModel;
+use Chatom\Spaces\Internal\Persistence\SpaceKeyBinder;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
@@ -51,6 +51,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
+        private SpaceKeyBinder $keys,
         private ChannelRepository $channels,
         private MessageHides $hides,
     ) {}
@@ -72,7 +73,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
         $message = $this->query(space: $space);
         $message->fill(array_replace($attributes, [
-            'channel_id' => $this->bindKey($space, $channelId),
+            'channel_id' => $this->keys->bind($space, $channelId),
             'position' => $next,
             'position_source' => PositionSource::Commit,
             'revision' => 1,
@@ -85,7 +86,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $channel->forceFill([
             'next_message_position' => $next,
             ...(MessageVisibility::stream()->shows($message) ? [
-                'last_message_id' => $this->bindKey($space, Values::string($message->getKey())),
+                'last_message_id' => $this->keys->bind($space, Values::string($message->getKey())),
                 'last_message_at' => $message->getAttribute('created_at') ?? now(),
             ] : []),
         ])->save();
@@ -95,24 +96,24 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
     public function find(string $id, ?string $space = null): ?Message
     {
-        if (! $this->wellFormed(id: $id, space: $space)) {
+        if (! $this->keys->wellFormed(id: $id, space: $space)) {
             return null;
         }
 
         $model = $this->query(space: $space);
 
-        return $model->newQuery()->where($model->getKeyName(), $this->bindKey($space, $id))->first();
+        return $model->newQuery()->where($model->getKeyName(), $this->keys->bind($space, $id))->first();
     }
 
     public function findWithTrashed(string $id, ?string $space = null): ?Message
     {
-        if (! $this->wellFormed(id: $id, space: $space)) {
+        if (! $this->keys->wellFormed(id: $id, space: $space)) {
             return null;
         }
 
         $model = $this->query(space: $space);
 
-        return $model->newQuery()->withTrashed()->where($model->getKeyName(), $this->bindKey($space, $id))->first();
+        return $model->newQuery()->withTrashed()->where($model->getKeyName(), $this->keys->bind($space, $id))->first();
     }
 
     public function threadRootOf(Message $reply, ?string $space = null): ?string
@@ -174,7 +175,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         // The unique key still holds a soft-deleted client id. Slow-mode retry must see that row.
         $query = $this->query(space: $space)->newQuery()
             ->withTrashed()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->where('client_message_id', $clientMessageId);
 
         if ($senderId instanceof ActorRef) {
@@ -201,7 +202,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
     {
         $query = $message->newQuery()->withTrashed()->where(
             $message->getKeyName(),
-            $this->bindKey($message->chatomSpaceId(), Values::string($message->getKey())),
+            $this->keys->bind($message->chatomSpaceId(), Values::string($message->getKey())),
         );
 
         return ($shared ? $query->sharedLock() : $query->lockForUpdate())->first();
@@ -211,8 +212,8 @@ final readonly class EloquentMessageRepository implements MessageRepository
     {
         $message = $this->query(space: $space);
 
-        return $message->newQuery()->withTrashed()->where($message->getKeyName(), $this->bindKey($space, $messageId))
-            ->where('channel_id', $this->bindKey($space, $channelId))->lockForUpdate()->first();
+        return $message->newQuery()->withTrashed()->where($message->getKeyName(), $this->keys->bind($space, $messageId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))->lockForUpdate()->first();
     }
 
     public function lockMessageTransition(
@@ -228,8 +229,8 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $model = $this->query(space: $space);
         $message = $model->newQuery()
             ->withTrashed()
-            ->where($model->getKeyName(), $this->bindKey($space, $messageId))
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where($model->getKeyName(), $this->keys->bind($space, $messageId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->lockForUpdate()
             ->first();
 
@@ -266,7 +267,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $payload['updated_at'] = $message->freshTimestampString();
 
         $updated = $message->newQuery()
-            ->where($message->getKeyName(), $this->bindKey($context->space, Values::string($message->getKey())))
+            ->where($message->getKeyName(), $this->keys->bind($context->space, Values::string($message->getKey())))
             ->where('revision', $expectedRevision)
             ->toBase()
             ->update($payload);
@@ -302,7 +303,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $shown = MessageVisibility::stream()->shows($message);
 
         $updated = $message->newQuery()
-            ->where($message->getKeyName(), $this->bindKey($context->space, Values::string($message->getKey())))
+            ->where($message->getKeyName(), $this->keys->bind($context->space, Values::string($message->getKey())))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->update([
@@ -319,7 +320,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
         $deleted = $message->newQuery()->withTrashed()->where(
             $message->getKeyName(),
-            $this->bindKey($context->space, Values::string($message->getKey())),
+            $this->keys->bind($context->space, Values::string($message->getKey())),
         )->first() ?? $message;
 
         // A deleted message that was the channel's latest changes the channel's activity; non-tail deletes do not.
@@ -338,14 +339,14 @@ final readonly class EloquentMessageRepository implements MessageRepository
      */
     private function refreshActivity(MessageTransitionContext $context, Message $changed): void
     {
-        $query = $changed->newQuery()->where('channel_id', $this->bindKey($context->space, Values::string($changed->channel_id)));
+        $query = $changed->newQuery()->where('channel_id', $this->keys->bind($context->space, Values::string($changed->channel_id)));
         $query->getQuery()->where('position_source', PositionSource::Commit->value);
         MessageVisibility::stream()->constrain($query);
         $latest = $query->orderByDesc('position')->orderByDesc($changed->getKeyName())->first();
         $channel = $context->channel;
 
-        $channel->newQuery()->where($channel->getKeyName(), $this->bindKey($context->space, Values::string($channel->getKey())))->update([
-            'last_message_id' => $latest instanceof Message ? $this->bindKey($context->space, Values::string($latest->getKey())) : null,
+        $channel->newQuery()->where($channel->getKeyName(), $this->keys->bind($context->space, Values::string($channel->getKey())))->update([
+            'last_message_id' => $latest instanceof Message ? $this->keys->bind($context->space, Values::string($latest->getKey())) : null,
             'last_message_at' => $latest instanceof Message ? $latest->getAttribute('created_at') : $channel->getAttribute('created_at'),
         ]);
         $channel->forceFill([
@@ -360,7 +361,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
         $model = $this->query(space: $space);
 
-        $query = $model->newQuery()->where('channel_id', $this->bindKey($space, $channelId));
+        $query = $model->newQuery()->where('channel_id', $this->keys->bind($space, $channelId));
 
         if ($viewer instanceof ActorRef) {
             $this->hides->constrain($query, SpaceId::from($space ?? 'default'), $viewer, $model->getTable().'.id');
@@ -406,7 +407,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
     {
         $model = $this->query(space: $space);
 
-        $query = $model->newQuery()->where('channel_id', $this->bindKey($space, $channelId));
+        $query = $model->newQuery()->where('channel_id', $this->keys->bind($space, $channelId));
         MessageVisibility::stream()->constrain($query);
 
         return $query->orderByDesc('position')->orderByDesc($model->getKeyName())->first();
@@ -421,7 +422,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $model = $this->query(space: $space);
 
         $query = $model->newQuery()
-            ->where('channel_id', $this->bindKey($space, $channelId))
+            ->where('channel_id', $this->keys->bind($space, $channelId))
             ->where(fn ($query) => $query->where('sender_type', '!=', $readerId->type)->orWhere('sender_id', '!=', $readerId->id))
             ->where('silent', false);
         MessageVisibility::forActor($readerId, SpaceId::from($space ?? 'default'))->constrain($query);
@@ -464,17 +465,6 @@ final readonly class EloquentMessageRepository implements MessageRepository
      * class through the space registry (not a hardcoded::class) is what makes
      * every operation honour the per-space table/model map.
      */
-    private function bindKey(?string $space, string|int $id): string|int
-    {
-        return KeyShape::bind($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
-    }
-
-    /** Only PostgreSQL rejects a malformed key instead of matching nothing; other drivers keep answering from the table. */
-    private function wellFormed(string $id, ?string $space): bool
-    {
-        return KeyShape::accepts($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
-    }
-
     private function query(?string $space): Message
     {
         $message = SpaceBoundModel::make($this->spaces, $this->transactions, $space, 'message');

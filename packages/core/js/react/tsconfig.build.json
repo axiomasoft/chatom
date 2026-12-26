@@ -5,8 +5,8 @@
     "emitDeclarationOnly": true,
     "declaration": true,
     "declarationMap": true,
-    "outDir": "../../dist/react",
-    "rootDir": "."
+    "outDir": "../../dist",
+    "rootDir": ".."
   },
   "exclude": [
     "**/__tests__/**",

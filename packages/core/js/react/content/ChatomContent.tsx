@@ -1,8 +1,9 @@
 import { Fragment, type ReactNode } from "react";
 import { mentionActor } from "@axiomasoft/chatom";
 import type { ActorRef, Attachment, ChatomExtensionNode, ChatomNode, ChatomTextNode, MessageDocument, MessageExtension } from "@axiomasoft/chatom";
+import { safeLinkUrl } from "../../core/url.js";
 import { useNodeRenderers } from "../plugins.js";
-import { ExtensionFallbackNode, LinkCardRenderer, TextNode, UnknownNode, safeHref } from "./nodes.js";
+import { ExtensionFallbackNode, LinkCardRenderer, TextNode, UnknownNode } from "./nodes.js";
 
 export interface ChatomContentProps {
   document: MessageDocument | null | undefined;
@@ -43,7 +44,7 @@ export function ChatomContent({ document, nodes, attachments, channelId, message
         return emoji || shortcode ? <span className="chatom-emoji" role="img" aria-label={shortcode ?? emoji}>{emoji ?? `:${String(shortcode)}:`}</span> : null;
       }
       case "link": {
-        const href = safeHref(attrs.href);
+        const href = safeLinkUrl(attrs.href);
         return href ? <a className="chatom-link" href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <span className="chatom-link chatom-link--unsafe">{children}</span>;
       }
       case "extension": {

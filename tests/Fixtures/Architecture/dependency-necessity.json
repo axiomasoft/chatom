@@ -527,7 +527,7 @@
             },
             "ext-curl": {
                 "constraint": "*",
-                "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+                "path": "packages/webhooks/src/Internal/Services/WebhookHttpClient.php",
                 "kind": "constant",
                 "symbol": "CURLOPT_RESOLVE"
             },
@@ -605,7 +605,7 @@
             },
             "illuminate/http": {
                 "constraint": "^13.0",
-                "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+                "path": "packages/webhooks/src/Internal/Services/WebhookHttpClient.php",
                 "kind": "type",
                 "symbol": "Illuminate\\Http\\Client\\Response"
             },
